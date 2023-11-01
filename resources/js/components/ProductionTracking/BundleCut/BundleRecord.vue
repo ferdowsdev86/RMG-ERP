@@ -15,17 +15,17 @@
                         </div>
                         <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
                             
-                            <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()"
+                            <span type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport(item.id)"
                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
                                 style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
-                                <i class="las la-print"></i>
-                            </button>
+                                <i class="las la-print"></i> Print
+                            </span>
 
                         </div>
                     </div>
 
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" id="printArea">
                     <table class="table table-bordered">
                         <thead>
                             <tr>
@@ -40,11 +40,11 @@
                                         <span>Number of Layers: </span>
                                         <template v-if="!isEdit">
                                             <span style="border: 1px solid #cccccc; width: 100px; border-radius: 4px; text-align: center; padding: 0.200rem 0.75rem;">{{ numberOfItem }}</span>
-                                            <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i></button>
+                                            <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i> Edit</button>
                                         </template>
                                         <template v-else>
                                             <span><input type="text" style="width: 100px;" v-model="numberOfItem" class="form-control"/></span>
-                                            <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i></button>
+                                            <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i> Save</button>
                                         </template>
                                         
                                     </div>
@@ -157,15 +157,18 @@ export default {
         this.numberOfItem = this.item.num_of_item ?? '--';
     },
     methods: {
-        printReport() {
-            var base_url = window.location.origin;
-            var print = new SimplePrint({
-                styles: [
-                    // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
-                ],
-            });
-            print.render(document.getElementById("printArea"));
+        printReport(masterId) {
+            console.log('oops');
+            window.open(`${this.$parent.dataUrl}/${masterId}/records?action=print`, '_blank');
+            // console.log('invoke print');
+            // var base_url = window.location.origin;
+            // var print = new SimplePrint({
+            //     styles: [
+            //         // base_url + "/assets/css/bootstrap-5-2-0.css",
+            //         base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
+            //     ],
+            // });
+            // print.render(document.getElementById("printArea"));
         },
         saveNumOfItem(masterId) {
             axios.patch(`${this.$parent.dataUrl}/${masterId}/records`, { 'num_of_item': this.numberOfItem })

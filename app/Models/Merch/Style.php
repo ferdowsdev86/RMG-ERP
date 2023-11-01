@@ -4,11 +4,14 @@ namespace App\Models\Merch;
 
 use DB;
 use App\Models\Merch\Style;
+use App\Models\Merch\Season;
 use App\Models\ApprovalProcess;
 use App\Models\Merch\StyleImage;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Models\ProductionTracking\BundlePart;
+use App\Models\ProductionTracking\BundleCutPart;
 
 class Style extends Model
 {
@@ -50,7 +53,7 @@ class Style extends Model
             ->first();
 
         }
-    	
+
     }
     // public static function checkStyleNoTextWise($stl_no)
     // {
@@ -169,7 +172,7 @@ class Style extends Model
     public static function getDynamicFieldWiseStyleList(array $data)
     {
         $query = self::toBase()->select('stl_id','stl_no');
-        
+
         if(isset($data['buyer']))
         {
             if(is_array($data['buyer']) && count($data['buyer']) > 0)
@@ -181,7 +184,7 @@ class Style extends Model
                         $q->where('mr_buyer_b_id',$data['buyer']);
                     });
                 }
-                
+
             }
         }
         if(isset($data['brand']))
@@ -218,7 +221,7 @@ class Style extends Model
                 $query->whereIn('gmt_id',$data['gmt_type'])->orderBy('gmt_id','asc');
             }else{
                 if(!is_array($data['gmt_type']))
-                {    
+                {
                     $query->when($data['gmt_type'] != '',function($q) use ($data) {
                         $q->where('gmt_id',$data['gmt_type']);
                     });
@@ -232,5 +235,14 @@ class Style extends Model
             });
         }
         return $query->orderBy('stl_id','asc')->get();
+    }
+
+    public function bundle_parts()
+    {
+        return $this->hasMany(BundlePart::class,'stl_id','stl_id');
+    }
+    public function season()
+    {
+        return $this->belongsTo(Season::class,'mr_season_se_id','se_id');
     }
 }

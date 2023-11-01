@@ -86,6 +86,3632 @@
 /************************************************************************/
 /******/ ({
 
+/***/ "./node_modules/@chenfengyuan/vue-barcode/dist/vue-barcode.js":
+/*!********************************************************************!*\
+  !*** ./node_modules/@chenfengyuan/vue-barcode/dist/vue-barcode.js ***!
+  \********************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+/*!
+ * vue-barcode v1.0.1
+ * https://fengyuanchen.github.io/vue-barcode
+ *
+ * Copyright 2018-present Chen Fengyuan
+ * Released under the MIT license
+ *
+ * Date: 2020-01-18T06:33:23.843Z
+ */
+
+(function (global, factory) {
+	 true ? module.exports = factory() :
+	undefined;
+}(this, (function () { 'use strict';
+
+	function unwrapExports (x) {
+		return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, 'default') ? x['default'] : x;
+	}
+
+	function createCommonjsModule(fn, module) {
+		return module = { exports: {} }, fn(module, module.exports), module.exports;
+	}
+
+	var Barcode_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	var Barcode = function Barcode(data, options) {
+		_classCallCheck(this, Barcode);
+
+		this.data = data;
+		this.text = options.text || data;
+		this.options = options;
+	};
+
+	exports.default = Barcode;
+	});
+
+	unwrapExports(Barcode_1);
+
+	var CODE39_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.CODE39 = undefined;
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation:
+	// https://en.wikipedia.org/wiki/Code_39#Encoding
+
+	var CODE39 = function (_Barcode) {
+		_inherits(CODE39, _Barcode);
+
+		function CODE39(data, options) {
+			_classCallCheck(this, CODE39);
+
+			data = data.toUpperCase();
+
+			// Calculate mod43 checksum if enabled
+			if (options.mod43) {
+				data += getCharacter(mod43checksum(data));
+			}
+
+			return _possibleConstructorReturn(this, (CODE39.__proto__ || Object.getPrototypeOf(CODE39)).call(this, data, options));
+		}
+
+		_createClass(CODE39, [{
+			key: "encode",
+			value: function encode() {
+				// First character is always a *
+				var result = getEncoding("*");
+
+				// Take every character and add the binary representation to the result
+				for (var i = 0; i < this.data.length; i++) {
+					result += getEncoding(this.data[i]) + "0";
+				}
+
+				// Last character is always a *
+				result += getEncoding("*");
+
+				return {
+					data: result,
+					text: this.text
+				};
+			}
+		}, {
+			key: "valid",
+			value: function valid() {
+				return this.data.search(/^[0-9A-Z\-\.\ \$\/\+\%]+$/) !== -1;
+			}
+		}]);
+
+		return CODE39;
+	}(_Barcode3.default);
+
+	// All characters. The position in the array is the (checksum) value
+
+
+	var characters = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "-", ".", " ", "$", "/", "+", "%", "*"];
+
+	// The decimal representation of the characters, is converted to the
+	// corresponding binary with the getEncoding function
+	var encodings = [20957, 29783, 23639, 30485, 20951, 29813, 23669, 20855, 29789, 23645, 29975, 23831, 30533, 22295, 30149, 24005, 21623, 29981, 23837, 22301, 30023, 23879, 30545, 22343, 30161, 24017, 21959, 30065, 23921, 22385, 29015, 18263, 29141, 17879, 29045, 18293, 17783, 29021, 18269, 17477, 17489, 17681, 20753, 35770];
+
+	// Get the binary representation of a character by converting the encodings
+	// from decimal to binary
+	function getEncoding(character) {
+		return getBinary(characterValue(character));
+	}
+
+	function getBinary(characterValue) {
+		return encodings[characterValue].toString(2);
+	}
+
+	function getCharacter(characterValue) {
+		return characters[characterValue];
+	}
+
+	function characterValue(character) {
+		return characters.indexOf(character);
+	}
+
+	function mod43checksum(data) {
+		var checksum = 0;
+		for (var i = 0; i < data.length; i++) {
+			checksum += characterValue(data[i]);
+		}
+
+		checksum = checksum % 43;
+		return checksum;
+	}
+
+	exports.CODE39 = CODE39;
+	});
+
+	unwrapExports(CODE39_1);
+	var CODE39_2 = CODE39_1.CODE39;
+
+	var constants = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _SET_BY_CODE;
+
+	function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+	// constants for internal usage
+	var SET_A = exports.SET_A = 0;
+	var SET_B = exports.SET_B = 1;
+	var SET_C = exports.SET_C = 2;
+
+	// Special characters
+	var SHIFT = exports.SHIFT = 98;
+	var START_A = exports.START_A = 103;
+	var START_B = exports.START_B = 104;
+	var START_C = exports.START_C = 105;
+	var MODULO = exports.MODULO = 103;
+	var STOP = exports.STOP = 106;
+	var FNC1 = exports.FNC1 = 207;
+
+	// Get set by start code
+	var SET_BY_CODE = exports.SET_BY_CODE = (_SET_BY_CODE = {}, _defineProperty(_SET_BY_CODE, START_A, SET_A), _defineProperty(_SET_BY_CODE, START_B, SET_B), _defineProperty(_SET_BY_CODE, START_C, SET_C), _SET_BY_CODE);
+
+	// Get next set by code
+	var SWAP = exports.SWAP = {
+		101: SET_A,
+		100: SET_B,
+		99: SET_C
+	};
+
+	var A_START_CHAR = exports.A_START_CHAR = String.fromCharCode(208); // START_A + 105
+	var B_START_CHAR = exports.B_START_CHAR = String.fromCharCode(209); // START_B + 105
+	var C_START_CHAR = exports.C_START_CHAR = String.fromCharCode(210); // START_C + 105
+
+	// 128A (Code Set A)
+	// ASCII characters 00 to 95 (0–9, A–Z and control codes), special characters, and FNC 1–4
+	var A_CHARS = exports.A_CHARS = "[\x00-\x5F\xC8-\xCF]";
+
+	// 128B (Code Set B)
+	// ASCII characters 32 to 127 (0–9, A–Z, a–z), special characters, and FNC 1–4
+	var B_CHARS = exports.B_CHARS = "[\x20-\x7F\xC8-\xCF]";
+
+	// 128C (Code Set C)
+	// 00–99 (encodes two digits with a single code point) and FNC1
+	var C_CHARS = exports.C_CHARS = "(\xCF*[0-9]{2}\xCF*)";
+
+	// CODE128 includes 107 symbols:
+	// 103 data symbols, 3 start symbols (A, B and C), and 1 stop symbol (the last one)
+	// Each symbol consist of three black bars (1) and three white spaces (0).
+	var BARS = exports.BARS = [11011001100, 11001101100, 11001100110, 10010011000, 10010001100, 10001001100, 10011001000, 10011000100, 10001100100, 11001001000, 11001000100, 11000100100, 10110011100, 10011011100, 10011001110, 10111001100, 10011101100, 10011100110, 11001110010, 11001011100, 11001001110, 11011100100, 11001110100, 11101101110, 11101001100, 11100101100, 11100100110, 11101100100, 11100110100, 11100110010, 11011011000, 11011000110, 11000110110, 10100011000, 10001011000, 10001000110, 10110001000, 10001101000, 10001100010, 11010001000, 11000101000, 11000100010, 10110111000, 10110001110, 10001101110, 10111011000, 10111000110, 10001110110, 11101110110, 11010001110, 11000101110, 11011101000, 11011100010, 11011101110, 11101011000, 11101000110, 11100010110, 11101101000, 11101100010, 11100011010, 11101111010, 11001000010, 11110001010, 10100110000, 10100001100, 10010110000, 10010000110, 10000101100, 10000100110, 10110010000, 10110000100, 10011010000, 10011000010, 10000110100, 10000110010, 11000010010, 11001010000, 11110111010, 11000010100, 10001111010, 10100111100, 10010111100, 10010011110, 10111100100, 10011110100, 10011110010, 11110100100, 11110010100, 11110010010, 11011011110, 11011110110, 11110110110, 10101111000, 10100011110, 10001011110, 10111101000, 10111100010, 11110101000, 11110100010, 10111011110, 10111101110, 11101011110, 11110101110, 11010000100, 11010010000, 11010011100, 1100011101011];
+	});
+
+	unwrapExports(constants);
+	var constants_1 = constants.SET_A;
+	var constants_2 = constants.SET_B;
+	var constants_3 = constants.SET_C;
+	var constants_4 = constants.SHIFT;
+	var constants_5 = constants.START_A;
+	var constants_6 = constants.START_B;
+	var constants_7 = constants.START_C;
+	var constants_8 = constants.MODULO;
+	var constants_9 = constants.STOP;
+	var constants_10 = constants.FNC1;
+	var constants_11 = constants.SET_BY_CODE;
+	var constants_12 = constants.SWAP;
+	var constants_13 = constants.A_START_CHAR;
+	var constants_14 = constants.B_START_CHAR;
+	var constants_15 = constants.C_START_CHAR;
+	var constants_16 = constants.A_CHARS;
+	var constants_17 = constants.B_CHARS;
+	var constants_18 = constants.C_CHARS;
+	var constants_19 = constants.BARS;
+
+	var CODE128_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	// This is the master class,
+	// it does require the start code to be included in the string
+	var CODE128 = function (_Barcode) {
+		_inherits(CODE128, _Barcode);
+
+		function CODE128(data, options) {
+			_classCallCheck(this, CODE128);
+
+			// Get array of ascii codes from data
+			var _this = _possibleConstructorReturn(this, (CODE128.__proto__ || Object.getPrototypeOf(CODE128)).call(this, data.substring(1), options));
+
+			_this.bytes = data.split('').map(function (char) {
+				return char.charCodeAt(0);
+			});
+			return _this;
+		}
+
+		_createClass(CODE128, [{
+			key: 'valid',
+			value: function valid() {
+				// ASCII value ranges 0-127, 200-211
+				return (/^[\x00-\x7F\xC8-\xD3]+$/.test(this.data)
+				);
+			}
+
+			// The public encoding function
+
+		}, {
+			key: 'encode',
+			value: function encode() {
+				var bytes = this.bytes;
+				// Remove the start code from the bytes and set its index
+				var startIndex = bytes.shift() - 105;
+				// Get start set by index
+				var startSet = constants.SET_BY_CODE[startIndex];
+
+				if (startSet === undefined) {
+					throw new RangeError('The encoding does not start with a start character.');
+				}
+
+				if (this.shouldEncodeAsEan128() === true) {
+					bytes.unshift(constants.FNC1);
+				}
+
+				// Start encode with the right type
+				var encodingResult = CODE128.next(bytes, 1, startSet);
+
+				return {
+					text: this.text === this.data ? this.text.replace(/[^\x20-\x7E]/g, '') : this.text,
+					data:
+					// Add the start bits
+					CODE128.getBar(startIndex) +
+					// Add the encoded bits
+					encodingResult.result +
+					// Add the checksum
+					CODE128.getBar((encodingResult.checksum + startIndex) % constants.MODULO) +
+					// Add the end bits
+					CODE128.getBar(constants.STOP)
+				};
+			}
+
+			// GS1-128/EAN-128
+
+		}, {
+			key: 'shouldEncodeAsEan128',
+			value: function shouldEncodeAsEan128() {
+				var isEAN128 = this.options.ean128 || false;
+				if (typeof isEAN128 === 'string') {
+					isEAN128 = isEAN128.toLowerCase() === 'true';
+				}
+				return isEAN128;
+			}
+
+			// Get a bar symbol by index
+
+		}], [{
+			key: 'getBar',
+			value: function getBar(index) {
+				return constants.BARS[index] ? constants.BARS[index].toString() : '';
+			}
+
+			// Correct an index by a set and shift it from the bytes array
+
+		}, {
+			key: 'correctIndex',
+			value: function correctIndex(bytes, set) {
+				if (set === constants.SET_A) {
+					var charCode = bytes.shift();
+					return charCode < 32 ? charCode + 64 : charCode - 32;
+				} else if (set === constants.SET_B) {
+					return bytes.shift() - 32;
+				} else {
+					return (bytes.shift() - 48) * 10 + bytes.shift() - 48;
+				}
+			}
+		}, {
+			key: 'next',
+			value: function next(bytes, pos, set) {
+				if (!bytes.length) {
+					return { result: '', checksum: 0 };
+				}
+
+				var nextCode = void 0,
+				    index = void 0;
+
+				// Special characters
+				if (bytes[0] >= 200) {
+					index = bytes.shift() - 105;
+					var nextSet = constants.SWAP[index];
+
+					// Swap to other set
+					if (nextSet !== undefined) {
+						nextCode = CODE128.next(bytes, pos + 1, nextSet);
+					}
+					// Continue on current set but encode a special character
+					else {
+							// Shift
+							if ((set === constants.SET_A || set === constants.SET_B) && index === constants.SHIFT) {
+								// Convert the next character so that is encoded correctly
+								bytes[0] = set === constants.SET_A ? bytes[0] > 95 ? bytes[0] - 96 : bytes[0] : bytes[0] < 32 ? bytes[0] + 96 : bytes[0];
+							}
+							nextCode = CODE128.next(bytes, pos + 1, set);
+						}
+				}
+				// Continue encoding
+				else {
+						index = CODE128.correctIndex(bytes, set);
+						nextCode = CODE128.next(bytes, pos + 1, set);
+					}
+
+				// Get the correct binary encoding and calculate the weight
+				var enc = CODE128.getBar(index);
+				var weight = index * pos;
+
+				return {
+					result: enc + nextCode.result,
+					checksum: weight + nextCode.checksum
+				};
+			}
+		}]);
+
+		return CODE128;
+	}(_Barcode3.default);
+
+	exports.default = CODE128;
+	});
+
+	unwrapExports(CODE128_1);
+
+	var auto = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	// Match Set functions
+	var matchSetALength = function matchSetALength(string) {
+		return string.match(new RegExp('^' + constants.A_CHARS + '*'))[0].length;
+	};
+	var matchSetBLength = function matchSetBLength(string) {
+		return string.match(new RegExp('^' + constants.B_CHARS + '*'))[0].length;
+	};
+	var matchSetC = function matchSetC(string) {
+		return string.match(new RegExp('^' + constants.C_CHARS + '*'))[0];
+	};
+
+	// CODE128A or CODE128B
+	function autoSelectFromAB(string, isA) {
+		var ranges = isA ? constants.A_CHARS : constants.B_CHARS;
+		var untilC = string.match(new RegExp('^(' + ranges + '+?)(([0-9]{2}){2,})([^0-9]|$)'));
+
+		if (untilC) {
+			return untilC[1] + String.fromCharCode(204) + autoSelectFromC(string.substring(untilC[1].length));
+		}
+
+		var chars = string.match(new RegExp('^' + ranges + '+'))[0];
+
+		if (chars.length === string.length) {
+			return string;
+		}
+
+		return chars + String.fromCharCode(isA ? 205 : 206) + autoSelectFromAB(string.substring(chars.length), !isA);
+	}
+
+	// CODE128C
+	function autoSelectFromC(string) {
+		var cMatch = matchSetC(string);
+		var length = cMatch.length;
+
+		if (length === string.length) {
+			return string;
+		}
+
+		string = string.substring(length);
+
+		// Select A/B depending on the longest match
+		var isA = matchSetALength(string) >= matchSetBLength(string);
+		return cMatch + String.fromCharCode(isA ? 206 : 205) + autoSelectFromAB(string, isA);
+	}
+
+	// Detect Code Set (A, B or C) and format the string
+
+	exports.default = function (string) {
+		var newString = void 0;
+		var cLength = matchSetC(string).length;
+
+		// Select 128C if the string start with enough digits
+		if (cLength >= 2) {
+			newString = constants.C_START_CHAR + autoSelectFromC(string);
+		} else {
+			// Select A/B depending on the longest match
+			var isA = matchSetALength(string) > matchSetBLength(string);
+			newString = (isA ? constants.A_START_CHAR : constants.B_START_CHAR) + autoSelectFromAB(string, isA);
+		}
+
+		return newString.replace(/[\xCD\xCE]([^])[\xCD\xCE]/, // Any sequence between 205 and 206 characters
+		function (match, char) {
+			return String.fromCharCode(203) + char;
+		});
+	};
+	});
+
+	unwrapExports(auto);
+
+	var CODE128_AUTO = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	var _CODE3 = _interopRequireDefault(CODE128_1);
+
+
+
+	var _auto2 = _interopRequireDefault(auto);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var CODE128AUTO = function (_CODE) {
+		_inherits(CODE128AUTO, _CODE);
+
+		function CODE128AUTO(data, options) {
+			_classCallCheck(this, CODE128AUTO);
+
+			// ASCII value ranges 0-127, 200-211
+			if (/^[\x00-\x7F\xC8-\xD3]+$/.test(data)) {
+				var _this = _possibleConstructorReturn(this, (CODE128AUTO.__proto__ || Object.getPrototypeOf(CODE128AUTO)).call(this, (0, _auto2.default)(data), options));
+			} else {
+				var _this = _possibleConstructorReturn(this, (CODE128AUTO.__proto__ || Object.getPrototypeOf(CODE128AUTO)).call(this, data, options));
+			}
+			return _possibleConstructorReturn(_this);
+		}
+
+		return CODE128AUTO;
+	}(_CODE3.default);
+
+	exports.default = CODE128AUTO;
+	});
+
+	unwrapExports(CODE128_AUTO);
+
+	var CODE128A_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _CODE3 = _interopRequireDefault(CODE128_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var CODE128A = function (_CODE) {
+		_inherits(CODE128A, _CODE);
+
+		function CODE128A(string, options) {
+			_classCallCheck(this, CODE128A);
+
+			return _possibleConstructorReturn(this, (CODE128A.__proto__ || Object.getPrototypeOf(CODE128A)).call(this, constants.A_START_CHAR + string, options));
+		}
+
+		_createClass(CODE128A, [{
+			key: 'valid',
+			value: function valid() {
+				return new RegExp('^' + constants.A_CHARS + '+$').test(this.data);
+			}
+		}]);
+
+		return CODE128A;
+	}(_CODE3.default);
+
+	exports.default = CODE128A;
+	});
+
+	unwrapExports(CODE128A_1);
+
+	var CODE128B_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _CODE3 = _interopRequireDefault(CODE128_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var CODE128B = function (_CODE) {
+		_inherits(CODE128B, _CODE);
+
+		function CODE128B(string, options) {
+			_classCallCheck(this, CODE128B);
+
+			return _possibleConstructorReturn(this, (CODE128B.__proto__ || Object.getPrototypeOf(CODE128B)).call(this, constants.B_START_CHAR + string, options));
+		}
+
+		_createClass(CODE128B, [{
+			key: 'valid',
+			value: function valid() {
+				return new RegExp('^' + constants.B_CHARS + '+$').test(this.data);
+			}
+		}]);
+
+		return CODE128B;
+	}(_CODE3.default);
+
+	exports.default = CODE128B;
+	});
+
+	unwrapExports(CODE128B_1);
+
+	var CODE128C_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _CODE3 = _interopRequireDefault(CODE128_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var CODE128C = function (_CODE) {
+		_inherits(CODE128C, _CODE);
+
+		function CODE128C(string, options) {
+			_classCallCheck(this, CODE128C);
+
+			return _possibleConstructorReturn(this, (CODE128C.__proto__ || Object.getPrototypeOf(CODE128C)).call(this, constants.C_START_CHAR + string, options));
+		}
+
+		_createClass(CODE128C, [{
+			key: 'valid',
+			value: function valid() {
+				return new RegExp('^' + constants.C_CHARS + '+$').test(this.data);
+			}
+		}]);
+
+		return CODE128C;
+	}(_CODE3.default);
+
+	exports.default = CODE128C;
+	});
+
+	unwrapExports(CODE128C_1);
+
+	var CODE128 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+	  value: true
+	});
+	exports.CODE128C = exports.CODE128B = exports.CODE128A = exports.CODE128 = undefined;
+
+
+
+	var _CODE128_AUTO2 = _interopRequireDefault(CODE128_AUTO);
+
+
+
+	var _CODE128A2 = _interopRequireDefault(CODE128A_1);
+
+
+
+	var _CODE128B2 = _interopRequireDefault(CODE128B_1);
+
+
+
+	var _CODE128C2 = _interopRequireDefault(CODE128C_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	exports.CODE128 = _CODE128_AUTO2.default;
+	exports.CODE128A = _CODE128A2.default;
+	exports.CODE128B = _CODE128B2.default;
+	exports.CODE128C = _CODE128C2.default;
+	});
+
+	unwrapExports(CODE128);
+	var CODE128_1$1 = CODE128.CODE128C;
+	var CODE128_2 = CODE128.CODE128B;
+	var CODE128_3 = CODE128.CODE128A;
+	var CODE128_4 = CODE128.CODE128;
+
+	var constants$1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	// Standard start end and middle bits
+	var SIDE_BIN = exports.SIDE_BIN = '101';
+	var MIDDLE_BIN = exports.MIDDLE_BIN = '01010';
+
+	var BINARIES = exports.BINARIES = {
+		'L': [// The L (left) type of encoding
+		'0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'],
+		'G': [// The G type of encoding
+		'0100111', '0110011', '0011011', '0100001', '0011101', '0111001', '0000101', '0010001', '0001001', '0010111'],
+		'R': [// The R (right) type of encoding
+		'1110010', '1100110', '1101100', '1000010', '1011100', '1001110', '1010000', '1000100', '1001000', '1110100'],
+		'O': [// The O (odd) encoding for UPC-E
+		'0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'],
+		'E': [// The E (even) encoding for UPC-E
+		'0100111', '0110011', '0011011', '0100001', '0011101', '0111001', '0000101', '0010001', '0001001', '0010111']
+	};
+
+	// Define the EAN-2 structure
+	var EAN2_STRUCTURE = exports.EAN2_STRUCTURE = ['LL', 'LG', 'GL', 'GG'];
+
+	// Define the EAN-5 structure
+	var EAN5_STRUCTURE = exports.EAN5_STRUCTURE = ['GGLLL', 'GLGLL', 'GLLGL', 'GLLLG', 'LGGLL', 'LLGGL', 'LLLGG', 'LGLGL', 'LGLLG', 'LLGLG'];
+
+	// Define the EAN-13 structure
+	var EAN13_STRUCTURE = exports.EAN13_STRUCTURE = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+	});
+
+	unwrapExports(constants$1);
+	var constants_1$1 = constants$1.SIDE_BIN;
+	var constants_2$1 = constants$1.MIDDLE_BIN;
+	var constants_3$1 = constants$1.BINARIES;
+	var constants_4$1 = constants$1.EAN2_STRUCTURE;
+	var constants_5$1 = constants$1.EAN5_STRUCTURE;
+	var constants_6$1 = constants$1.EAN13_STRUCTURE;
+
+	var encoder = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	// Encode data string
+	var encode = function encode(data, structure, separator) {
+		var encoded = data.split('').map(function (val, idx) {
+			return constants$1.BINARIES[structure[idx]];
+		}).map(function (val, idx) {
+			return val ? val[data[idx]] : '';
+		});
+
+		if (separator) {
+			var last = data.length - 1;
+			encoded = encoded.map(function (val, idx) {
+				return idx < last ? val + separator : val;
+			});
+		}
+
+		return encoded.join('');
+	};
+
+	exports.default = encode;
+	});
+
+	unwrapExports(encoder);
+
+	var EAN_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+
+
+	var _encoder2 = _interopRequireDefault(encoder);
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	// Base class for EAN8 & EAN13
+	var EAN = function (_Barcode) {
+		_inherits(EAN, _Barcode);
+
+		function EAN(data, options) {
+			_classCallCheck(this, EAN);
+
+			// Make sure the font is not bigger than the space between the guard bars
+			var _this = _possibleConstructorReturn(this, (EAN.__proto__ || Object.getPrototypeOf(EAN)).call(this, data, options));
+
+			_this.fontSize = !options.flat && options.fontSize > options.width * 10 ? options.width * 10 : options.fontSize;
+
+			// Make the guard bars go down half the way of the text
+			_this.guardHeight = options.height + _this.fontSize / 2 + options.textMargin;
+			return _this;
+		}
+
+		_createClass(EAN, [{
+			key: 'encode',
+			value: function encode() {
+				return this.options.flat ? this.encodeFlat() : this.encodeGuarded();
+			}
+		}, {
+			key: 'leftText',
+			value: function leftText(from, to) {
+				return this.text.substr(from, to);
+			}
+		}, {
+			key: 'leftEncode',
+			value: function leftEncode(data, structure) {
+				return (0, _encoder2.default)(data, structure);
+			}
+		}, {
+			key: 'rightText',
+			value: function rightText(from, to) {
+				return this.text.substr(from, to);
+			}
+		}, {
+			key: 'rightEncode',
+			value: function rightEncode(data, structure) {
+				return (0, _encoder2.default)(data, structure);
+			}
+		}, {
+			key: 'encodeGuarded',
+			value: function encodeGuarded() {
+				var textOptions = { fontSize: this.fontSize };
+				var guardOptions = { height: this.guardHeight };
+
+				return [{ data: constants$1.SIDE_BIN, options: guardOptions }, { data: this.leftEncode(), text: this.leftText(), options: textOptions }, { data: constants$1.MIDDLE_BIN, options: guardOptions }, { data: this.rightEncode(), text: this.rightText(), options: textOptions }, { data: constants$1.SIDE_BIN, options: guardOptions }];
+			}
+		}, {
+			key: 'encodeFlat',
+			value: function encodeFlat() {
+				var data = [constants$1.SIDE_BIN, this.leftEncode(), constants$1.MIDDLE_BIN, this.rightEncode(), constants$1.SIDE_BIN];
+
+				return {
+					data: data.join(''),
+					text: this.text
+				};
+			}
+		}]);
+
+		return EAN;
+	}(_Barcode3.default);
+
+	exports.default = EAN;
+	});
+
+	unwrapExports(EAN_1);
+
+	var EAN13_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+	var _get = function get(object, property, receiver) { if (object === null) object = Function.prototype; var desc = Object.getOwnPropertyDescriptor(object, property); if (desc === undefined) { var parent = Object.getPrototypeOf(object); if (parent === null) { return undefined; } else { return get(parent, property, receiver); } } else if ("value" in desc) { return desc.value; } else { var getter = desc.get; if (getter === undefined) { return undefined; } return getter.call(receiver); } };
+
+
+
+
+
+	var _EAN3 = _interopRequireDefault(EAN_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation:
+	// https://en.wikipedia.org/wiki/International_Article_Number_(EAN)#Binary_encoding_of_data_digits_into_EAN-13_barcode
+
+	// Calculate the checksum digit
+	// https://en.wikipedia.org/wiki/International_Article_Number_(EAN)#Calculation_of_checksum_digit
+	var checksum = function checksum(number) {
+		var res = number.substr(0, 12).split('').map(function (n) {
+			return +n;
+		}).reduce(function (sum, a, idx) {
+			return idx % 2 ? sum + a * 3 : sum + a;
+		}, 0);
+
+		return (10 - res % 10) % 10;
+	};
+
+	var EAN13 = function (_EAN) {
+		_inherits(EAN13, _EAN);
+
+		function EAN13(data, options) {
+			_classCallCheck(this, EAN13);
+
+			// Add checksum if it does not exist
+			if (data.search(/^[0-9]{12}$/) !== -1) {
+				data += checksum(data);
+			}
+
+			// Adds a last character to the end of the barcode
+			var _this = _possibleConstructorReturn(this, (EAN13.__proto__ || Object.getPrototypeOf(EAN13)).call(this, data, options));
+
+			_this.lastChar = options.lastChar;
+			return _this;
+		}
+
+		_createClass(EAN13, [{
+			key: 'valid',
+			value: function valid() {
+				return this.data.search(/^[0-9]{13}$/) !== -1 && +this.data[12] === checksum(this.data);
+			}
+		}, {
+			key: 'leftText',
+			value: function leftText() {
+				return _get(EAN13.prototype.__proto__ || Object.getPrototypeOf(EAN13.prototype), 'leftText', this).call(this, 1, 6);
+			}
+		}, {
+			key: 'leftEncode',
+			value: function leftEncode() {
+				var data = this.data.substr(1, 6);
+				var structure = constants$1.EAN13_STRUCTURE[this.data[0]];
+				return _get(EAN13.prototype.__proto__ || Object.getPrototypeOf(EAN13.prototype), 'leftEncode', this).call(this, data, structure);
+			}
+		}, {
+			key: 'rightText',
+			value: function rightText() {
+				return _get(EAN13.prototype.__proto__ || Object.getPrototypeOf(EAN13.prototype), 'rightText', this).call(this, 7, 6);
+			}
+		}, {
+			key: 'rightEncode',
+			value: function rightEncode() {
+				var data = this.data.substr(7, 6);
+				return _get(EAN13.prototype.__proto__ || Object.getPrototypeOf(EAN13.prototype), 'rightEncode', this).call(this, data, 'RRRRRR');
+			}
+
+			// The "standard" way of printing EAN13 barcodes with guard bars
+
+		}, {
+			key: 'encodeGuarded',
+			value: function encodeGuarded() {
+				var data = _get(EAN13.prototype.__proto__ || Object.getPrototypeOf(EAN13.prototype), 'encodeGuarded', this).call(this);
+
+				// Extend data with left digit & last character
+				if (this.options.displayValue) {
+					data.unshift({
+						data: '000000000000',
+						text: this.text.substr(0, 1),
+						options: { textAlign: 'left', fontSize: this.fontSize }
+					});
+
+					if (this.options.lastChar) {
+						data.push({
+							data: '00'
+						});
+						data.push({
+							data: '00000',
+							text: this.options.lastChar,
+							options: { fontSize: this.fontSize }
+						});
+					}
+				}
+
+				return data;
+			}
+		}]);
+
+		return EAN13;
+	}(_EAN3.default);
+
+	exports.default = EAN13;
+	});
+
+	unwrapExports(EAN13_1);
+
+	var EAN8_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+	var _get = function get(object, property, receiver) { if (object === null) object = Function.prototype; var desc = Object.getOwnPropertyDescriptor(object, property); if (desc === undefined) { var parent = Object.getPrototypeOf(object); if (parent === null) { return undefined; } else { return get(parent, property, receiver); } } else if ("value" in desc) { return desc.value; } else { var getter = desc.get; if (getter === undefined) { return undefined; } return getter.call(receiver); } };
+
+
+
+	var _EAN3 = _interopRequireDefault(EAN_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation:
+	// http://www.barcodeisland.com/ean8.phtml
+
+	// Calculate the checksum digit
+	var checksum = function checksum(number) {
+		var res = number.substr(0, 7).split('').map(function (n) {
+			return +n;
+		}).reduce(function (sum, a, idx) {
+			return idx % 2 ? sum + a : sum + a * 3;
+		}, 0);
+
+		return (10 - res % 10) % 10;
+	};
+
+	var EAN8 = function (_EAN) {
+		_inherits(EAN8, _EAN);
+
+		function EAN8(data, options) {
+			_classCallCheck(this, EAN8);
+
+			// Add checksum if it does not exist
+			if (data.search(/^[0-9]{7}$/) !== -1) {
+				data += checksum(data);
+			}
+
+			return _possibleConstructorReturn(this, (EAN8.__proto__ || Object.getPrototypeOf(EAN8)).call(this, data, options));
+		}
+
+		_createClass(EAN8, [{
+			key: 'valid',
+			value: function valid() {
+				return this.data.search(/^[0-9]{8}$/) !== -1 && +this.data[7] === checksum(this.data);
+			}
+		}, {
+			key: 'leftText',
+			value: function leftText() {
+				return _get(EAN8.prototype.__proto__ || Object.getPrototypeOf(EAN8.prototype), 'leftText', this).call(this, 0, 4);
+			}
+		}, {
+			key: 'leftEncode',
+			value: function leftEncode() {
+				var data = this.data.substr(0, 4);
+				return _get(EAN8.prototype.__proto__ || Object.getPrototypeOf(EAN8.prototype), 'leftEncode', this).call(this, data, 'LLLL');
+			}
+		}, {
+			key: 'rightText',
+			value: function rightText() {
+				return _get(EAN8.prototype.__proto__ || Object.getPrototypeOf(EAN8.prototype), 'rightText', this).call(this, 4, 4);
+			}
+		}, {
+			key: 'rightEncode',
+			value: function rightEncode() {
+				var data = this.data.substr(4, 4);
+				return _get(EAN8.prototype.__proto__ || Object.getPrototypeOf(EAN8.prototype), 'rightEncode', this).call(this, data, 'RRRR');
+			}
+		}]);
+
+		return EAN8;
+	}(_EAN3.default);
+
+	exports.default = EAN8;
+	});
+
+	unwrapExports(EAN8_1);
+
+	var EAN5_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+
+
+	var _encoder2 = _interopRequireDefault(encoder);
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation:
+	// https://en.wikipedia.org/wiki/EAN_5#Encoding
+
+	var checksum = function checksum(data) {
+		var result = data.split('').map(function (n) {
+			return +n;
+		}).reduce(function (sum, a, idx) {
+			return idx % 2 ? sum + a * 9 : sum + a * 3;
+		}, 0);
+		return result % 10;
+	};
+
+	var EAN5 = function (_Barcode) {
+		_inherits(EAN5, _Barcode);
+
+		function EAN5(data, options) {
+			_classCallCheck(this, EAN5);
+
+			return _possibleConstructorReturn(this, (EAN5.__proto__ || Object.getPrototypeOf(EAN5)).call(this, data, options));
+		}
+
+		_createClass(EAN5, [{
+			key: 'valid',
+			value: function valid() {
+				return this.data.search(/^[0-9]{5}$/) !== -1;
+			}
+		}, {
+			key: 'encode',
+			value: function encode() {
+				var structure = constants$1.EAN5_STRUCTURE[checksum(this.data)];
+				return {
+					data: '1011' + (0, _encoder2.default)(this.data, structure, '01'),
+					text: this.text
+				};
+			}
+		}]);
+
+		return EAN5;
+	}(_Barcode3.default);
+
+	exports.default = EAN5;
+	});
+
+	unwrapExports(EAN5_1);
+
+	var EAN2_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+
+
+	var _encoder2 = _interopRequireDefault(encoder);
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation:
+	// https://en.wikipedia.org/wiki/EAN_2#Encoding
+
+	var EAN2 = function (_Barcode) {
+		_inherits(EAN2, _Barcode);
+
+		function EAN2(data, options) {
+			_classCallCheck(this, EAN2);
+
+			return _possibleConstructorReturn(this, (EAN2.__proto__ || Object.getPrototypeOf(EAN2)).call(this, data, options));
+		}
+
+		_createClass(EAN2, [{
+			key: 'valid',
+			value: function valid() {
+				return this.data.search(/^[0-9]{2}$/) !== -1;
+			}
+		}, {
+			key: 'encode',
+			value: function encode() {
+				// Choose the structure based on the number mod 4
+				var structure = constants$1.EAN2_STRUCTURE[parseInt(this.data) % 4];
+				return {
+					// Start bits + Encode the two digits with 01 in between
+					data: '1011' + (0, _encoder2.default)(this.data, structure, '01'),
+					text: this.text
+				};
+			}
+		}]);
+
+		return EAN2;
+	}(_Barcode3.default);
+
+	exports.default = EAN2;
+	});
+
+	unwrapExports(EAN2_1);
+
+	var UPC_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+	exports.checksum = checksum;
+
+
+
+	var _encoder2 = _interopRequireDefault(encoder);
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation:
+	// https://en.wikipedia.org/wiki/Universal_Product_Code#Encoding
+
+	var UPC = function (_Barcode) {
+		_inherits(UPC, _Barcode);
+
+		function UPC(data, options) {
+			_classCallCheck(this, UPC);
+
+			// Add checksum if it does not exist
+			if (data.search(/^[0-9]{11}$/) !== -1) {
+				data += checksum(data);
+			}
+
+			var _this = _possibleConstructorReturn(this, (UPC.__proto__ || Object.getPrototypeOf(UPC)).call(this, data, options));
+
+			_this.displayValue = options.displayValue;
+
+			// Make sure the font is not bigger than the space between the guard bars
+			if (options.fontSize > options.width * 10) {
+				_this.fontSize = options.width * 10;
+			} else {
+				_this.fontSize = options.fontSize;
+			}
+
+			// Make the guard bars go down half the way of the text
+			_this.guardHeight = options.height + _this.fontSize / 2 + options.textMargin;
+			return _this;
+		}
+
+		_createClass(UPC, [{
+			key: "valid",
+			value: function valid() {
+				return this.data.search(/^[0-9]{12}$/) !== -1 && this.data[11] == checksum(this.data);
+			}
+		}, {
+			key: "encode",
+			value: function encode() {
+				if (this.options.flat) {
+					return this.flatEncoding();
+				} else {
+					return this.guardedEncoding();
+				}
+			}
+		}, {
+			key: "flatEncoding",
+			value: function flatEncoding() {
+				var result = "";
+
+				result += "101";
+				result += (0, _encoder2.default)(this.data.substr(0, 6), "LLLLLL");
+				result += "01010";
+				result += (0, _encoder2.default)(this.data.substr(6, 6), "RRRRRR");
+				result += "101";
+
+				return {
+					data: result,
+					text: this.text
+				};
+			}
+		}, {
+			key: "guardedEncoding",
+			value: function guardedEncoding() {
+				var result = [];
+
+				// Add the first digit
+				if (this.displayValue) {
+					result.push({
+						data: "00000000",
+						text: this.text.substr(0, 1),
+						options: { textAlign: "left", fontSize: this.fontSize }
+					});
+				}
+
+				// Add the guard bars
+				result.push({
+					data: "101" + (0, _encoder2.default)(this.data[0], "L"),
+					options: { height: this.guardHeight }
+				});
+
+				// Add the left side
+				result.push({
+					data: (0, _encoder2.default)(this.data.substr(1, 5), "LLLLL"),
+					text: this.text.substr(1, 5),
+					options: { fontSize: this.fontSize }
+				});
+
+				// Add the middle bits
+				result.push({
+					data: "01010",
+					options: { height: this.guardHeight }
+				});
+
+				// Add the right side
+				result.push({
+					data: (0, _encoder2.default)(this.data.substr(6, 5), "RRRRR"),
+					text: this.text.substr(6, 5),
+					options: { fontSize: this.fontSize }
+				});
+
+				// Add the end bits
+				result.push({
+					data: (0, _encoder2.default)(this.data[11], "R") + "101",
+					options: { height: this.guardHeight }
+				});
+
+				// Add the last digit
+				if (this.displayValue) {
+					result.push({
+						data: "00000000",
+						text: this.text.substr(11, 1),
+						options: { textAlign: "right", fontSize: this.fontSize }
+					});
+				}
+
+				return result;
+			}
+		}]);
+
+		return UPC;
+	}(_Barcode3.default);
+
+	// Calulate the checksum digit
+	// https://en.wikipedia.org/wiki/International_Article_Number_(EAN)#Calculation_of_checksum_digit
+
+
+	function checksum(number) {
+		var result = 0;
+
+		var i;
+		for (i = 1; i < 11; i += 2) {
+			result += parseInt(number[i]);
+		}
+		for (i = 0; i < 11; i += 2) {
+			result += parseInt(number[i]) * 3;
+		}
+
+		return (10 - result % 10) % 10;
+	}
+
+	exports.default = UPC;
+	});
+
+	unwrapExports(UPC_1);
+	var UPC_2 = UPC_1.checksum;
+
+	var UPCE_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _encoder2 = _interopRequireDefault(encoder);
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation:
+	// https://en.wikipedia.org/wiki/Universal_Product_Code#Encoding
+	//
+	// UPC-E documentation:
+	// https://en.wikipedia.org/wiki/Universal_Product_Code#UPC-E
+
+	var EXPANSIONS = ["XX00000XXX", "XX10000XXX", "XX20000XXX", "XXX00000XX", "XXXX00000X", "XXXXX00005", "XXXXX00006", "XXXXX00007", "XXXXX00008", "XXXXX00009"];
+
+	var PARITIES = [["EEEOOO", "OOOEEE"], ["EEOEOO", "OOEOEE"], ["EEOOEO", "OOEEOE"], ["EEOOOE", "OOEEEO"], ["EOEEOO", "OEOOEE"], ["EOOEEO", "OEEOOE"], ["EOOOEE", "OEEEOO"], ["EOEOEO", "OEOEOE"], ["EOEOOE", "OEOEEO"], ["EOOEOE", "OEEOEO"]];
+
+	var UPCE = function (_Barcode) {
+		_inherits(UPCE, _Barcode);
+
+		function UPCE(data, options) {
+			_classCallCheck(this, UPCE);
+
+			var _this = _possibleConstructorReturn(this, (UPCE.__proto__ || Object.getPrototypeOf(UPCE)).call(this, data, options));
+			// Code may be 6 or 8 digits;
+			// A 7 digit code is ambiguous as to whether the extra digit
+			// is a UPC-A check or number system digit.
+
+
+			_this.isValid = false;
+			if (data.search(/^[0-9]{6}$/) !== -1) {
+				_this.middleDigits = data;
+				_this.upcA = expandToUPCA(data, "0");
+				_this.text = options.text || '' + _this.upcA[0] + data + _this.upcA[_this.upcA.length - 1];
+				_this.isValid = true;
+			} else if (data.search(/^[01][0-9]{7}$/) !== -1) {
+				_this.middleDigits = data.substring(1, data.length - 1);
+				_this.upcA = expandToUPCA(_this.middleDigits, data[0]);
+
+				if (_this.upcA[_this.upcA.length - 1] === data[data.length - 1]) {
+					_this.isValid = true;
+				} else {
+					// checksum mismatch
+					return _possibleConstructorReturn(_this);
+				}
+			} else {
+				return _possibleConstructorReturn(_this);
+			}
+
+			_this.displayValue = options.displayValue;
+
+			// Make sure the font is not bigger than the space between the guard bars
+			if (options.fontSize > options.width * 10) {
+				_this.fontSize = options.width * 10;
+			} else {
+				_this.fontSize = options.fontSize;
+			}
+
+			// Make the guard bars go down half the way of the text
+			_this.guardHeight = options.height + _this.fontSize / 2 + options.textMargin;
+			return _this;
+		}
+
+		_createClass(UPCE, [{
+			key: 'valid',
+			value: function valid() {
+				return this.isValid;
+			}
+		}, {
+			key: 'encode',
+			value: function encode() {
+				if (this.options.flat) {
+					return this.flatEncoding();
+				} else {
+					return this.guardedEncoding();
+				}
+			}
+		}, {
+			key: 'flatEncoding',
+			value: function flatEncoding() {
+				var result = "";
+
+				result += "101";
+				result += this.encodeMiddleDigits();
+				result += "010101";
+
+				return {
+					data: result,
+					text: this.text
+				};
+			}
+		}, {
+			key: 'guardedEncoding',
+			value: function guardedEncoding() {
+				var result = [];
+
+				// Add the UPC-A number system digit beneath the quiet zone
+				if (this.displayValue) {
+					result.push({
+						data: "00000000",
+						text: this.text[0],
+						options: { textAlign: "left", fontSize: this.fontSize }
+					});
+				}
+
+				// Add the guard bars
+				result.push({
+					data: "101",
+					options: { height: this.guardHeight }
+				});
+
+				// Add the 6 UPC-E digits
+				result.push({
+					data: this.encodeMiddleDigits(),
+					text: this.text.substring(1, 7),
+					options: { fontSize: this.fontSize }
+				});
+
+				// Add the end bits
+				result.push({
+					data: "010101",
+					options: { height: this.guardHeight }
+				});
+
+				// Add the UPC-A check digit beneath the quiet zone
+				if (this.displayValue) {
+					result.push({
+						data: "00000000",
+						text: this.text[7],
+						options: { textAlign: "right", fontSize: this.fontSize }
+					});
+				}
+
+				return result;
+			}
+		}, {
+			key: 'encodeMiddleDigits',
+			value: function encodeMiddleDigits() {
+				var numberSystem = this.upcA[0];
+				var checkDigit = this.upcA[this.upcA.length - 1];
+				var parity = PARITIES[parseInt(checkDigit)][parseInt(numberSystem)];
+				return (0, _encoder2.default)(this.middleDigits, parity);
+			}
+		}]);
+
+		return UPCE;
+	}(_Barcode3.default);
+
+	function expandToUPCA(middleDigits, numberSystem) {
+		var lastUpcE = parseInt(middleDigits[middleDigits.length - 1]);
+		var expansion = EXPANSIONS[lastUpcE];
+
+		var result = "";
+		var digitIndex = 0;
+		for (var i = 0; i < expansion.length; i++) {
+			var c = expansion[i];
+			if (c === 'X') {
+				result += middleDigits[digitIndex++];
+			} else {
+				result += c;
+			}
+		}
+
+		result = '' + numberSystem + result;
+		return '' + result + (0, UPC_1.checksum)(result);
+	}
+
+	exports.default = UPCE;
+	});
+
+	unwrapExports(UPCE_1);
+
+	var EAN_UPC = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+	  value: true
+	});
+	exports.UPCE = exports.UPC = exports.EAN2 = exports.EAN5 = exports.EAN8 = exports.EAN13 = undefined;
+
+
+
+	var _EAN2 = _interopRequireDefault(EAN13_1);
+
+
+
+	var _EAN4 = _interopRequireDefault(EAN8_1);
+
+
+
+	var _EAN6 = _interopRequireDefault(EAN5_1);
+
+
+
+	var _EAN8 = _interopRequireDefault(EAN2_1);
+
+
+
+	var _UPC2 = _interopRequireDefault(UPC_1);
+
+
+
+	var _UPCE2 = _interopRequireDefault(UPCE_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	exports.EAN13 = _EAN2.default;
+	exports.EAN8 = _EAN4.default;
+	exports.EAN5 = _EAN6.default;
+	exports.EAN2 = _EAN8.default;
+	exports.UPC = _UPC2.default;
+	exports.UPCE = _UPCE2.default;
+	});
+
+	unwrapExports(EAN_UPC);
+	var EAN_UPC_1 = EAN_UPC.UPCE;
+	var EAN_UPC_2 = EAN_UPC.UPC;
+	var EAN_UPC_3 = EAN_UPC.EAN2;
+	var EAN_UPC_4 = EAN_UPC.EAN5;
+	var EAN_UPC_5 = EAN_UPC.EAN8;
+	var EAN_UPC_6 = EAN_UPC.EAN13;
+
+	var constants$2 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	var START_BIN = exports.START_BIN = '1010';
+	var END_BIN = exports.END_BIN = '11101';
+
+	var BINARIES = exports.BINARIES = ['00110', '10001', '01001', '11000', '00101', '10100', '01100', '00011', '10010', '01010'];
+	});
+
+	unwrapExports(constants$2);
+	var constants_1$2 = constants$2.START_BIN;
+	var constants_2$2 = constants$2.END_BIN;
+	var constants_3$2 = constants$2.BINARIES;
+
+	var ITF_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var ITF = function (_Barcode) {
+		_inherits(ITF, _Barcode);
+
+		function ITF() {
+			_classCallCheck(this, ITF);
+
+			return _possibleConstructorReturn(this, (ITF.__proto__ || Object.getPrototypeOf(ITF)).apply(this, arguments));
+		}
+
+		_createClass(ITF, [{
+			key: 'valid',
+			value: function valid() {
+				return this.data.search(/^([0-9]{2})+$/) !== -1;
+			}
+		}, {
+			key: 'encode',
+			value: function encode() {
+				var _this2 = this;
+
+				// Calculate all the digit pairs
+				var encoded = this.data.match(/.{2}/g).map(function (pair) {
+					return _this2.encodePair(pair);
+				}).join('');
+
+				return {
+					data: constants$2.START_BIN + encoded + constants$2.END_BIN,
+					text: this.text
+				};
+			}
+
+			// Calculate the data of a number pair
+
+		}, {
+			key: 'encodePair',
+			value: function encodePair(pair) {
+				var second = constants$2.BINARIES[pair[1]];
+
+				return constants$2.BINARIES[pair[0]].split('').map(function (first, idx) {
+					return (first === '1' ? '111' : '1') + (second[idx] === '1' ? '000' : '0');
+				}).join('');
+			}
+		}]);
+
+		return ITF;
+	}(_Barcode3.default);
+
+	exports.default = ITF;
+	});
+
+	unwrapExports(ITF_1);
+
+	var ITF14_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _ITF3 = _interopRequireDefault(ITF_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	// Calculate the checksum digit
+	var checksum = function checksum(data) {
+		var res = data.substr(0, 13).split('').map(function (num) {
+			return parseInt(num, 10);
+		}).reduce(function (sum, n, idx) {
+			return sum + n * (3 - idx % 2 * 2);
+		}, 0);
+
+		return Math.ceil(res / 10) * 10 - res;
+	};
+
+	var ITF14 = function (_ITF) {
+		_inherits(ITF14, _ITF);
+
+		function ITF14(data, options) {
+			_classCallCheck(this, ITF14);
+
+			// Add checksum if it does not exist
+			if (data.search(/^[0-9]{13}$/) !== -1) {
+				data += checksum(data);
+			}
+			return _possibleConstructorReturn(this, (ITF14.__proto__ || Object.getPrototypeOf(ITF14)).call(this, data, options));
+		}
+
+		_createClass(ITF14, [{
+			key: 'valid',
+			value: function valid() {
+				return this.data.search(/^[0-9]{14}$/) !== -1 && +this.data[13] === checksum(this.data);
+			}
+		}]);
+
+		return ITF14;
+	}(_ITF3.default);
+
+	exports.default = ITF14;
+	});
+
+	unwrapExports(ITF14_1);
+
+	var ITF = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+	  value: true
+	});
+	exports.ITF14 = exports.ITF = undefined;
+
+
+
+	var _ITF2 = _interopRequireDefault(ITF_1);
+
+
+
+	var _ITF4 = _interopRequireDefault(ITF14_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	exports.ITF = _ITF2.default;
+	exports.ITF14 = _ITF4.default;
+	});
+
+	unwrapExports(ITF);
+	var ITF_1$1 = ITF.ITF14;
+	var ITF_2 = ITF.ITF;
+
+	var MSI_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation
+	// https://en.wikipedia.org/wiki/MSI_Barcode#Character_set_and_binary_lookup
+
+	var MSI = function (_Barcode) {
+		_inherits(MSI, _Barcode);
+
+		function MSI(data, options) {
+			_classCallCheck(this, MSI);
+
+			return _possibleConstructorReturn(this, (MSI.__proto__ || Object.getPrototypeOf(MSI)).call(this, data, options));
+		}
+
+		_createClass(MSI, [{
+			key: "encode",
+			value: function encode() {
+				// Start bits
+				var ret = "110";
+
+				for (var i = 0; i < this.data.length; i++) {
+					// Convert the character to binary (always 4 binary digits)
+					var digit = parseInt(this.data[i]);
+					var bin = digit.toString(2);
+					bin = addZeroes(bin, 4 - bin.length);
+
+					// Add 100 for every zero and 110 for every 1
+					for (var b = 0; b < bin.length; b++) {
+						ret += bin[b] == "0" ? "100" : "110";
+					}
+				}
+
+				// End bits
+				ret += "1001";
+
+				return {
+					data: ret,
+					text: this.text
+				};
+			}
+		}, {
+			key: "valid",
+			value: function valid() {
+				return this.data.search(/^[0-9]+$/) !== -1;
+			}
+		}]);
+
+		return MSI;
+	}(_Barcode3.default);
+
+	function addZeroes(number, n) {
+		for (var i = 0; i < n; i++) {
+			number = "0" + number;
+		}
+		return number;
+	}
+
+	exports.default = MSI;
+	});
+
+	unwrapExports(MSI_1);
+
+	var checksums = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.mod10 = mod10;
+	exports.mod11 = mod11;
+	function mod10(number) {
+		var sum = 0;
+		for (var i = 0; i < number.length; i++) {
+			var n = parseInt(number[i]);
+			if ((i + number.length) % 2 === 0) {
+				sum += n;
+			} else {
+				sum += n * 2 % 10 + Math.floor(n * 2 / 10);
+			}
+		}
+		return (10 - sum % 10) % 10;
+	}
+
+	function mod11(number) {
+		var sum = 0;
+		var weights = [2, 3, 4, 5, 6, 7];
+		for (var i = 0; i < number.length; i++) {
+			var n = parseInt(number[number.length - 1 - i]);
+			sum += weights[i % weights.length] * n;
+		}
+		return (11 - sum % 11) % 11;
+	}
+	});
+
+	unwrapExports(checksums);
+	var checksums_1 = checksums.mod10;
+	var checksums_2 = checksums.mod11;
+
+	var MSI10_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	var _MSI3 = _interopRequireDefault(MSI_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var MSI10 = function (_MSI) {
+		_inherits(MSI10, _MSI);
+
+		function MSI10(data, options) {
+			_classCallCheck(this, MSI10);
+
+			return _possibleConstructorReturn(this, (MSI10.__proto__ || Object.getPrototypeOf(MSI10)).call(this, data + (0, checksums.mod10)(data), options));
+		}
+
+		return MSI10;
+	}(_MSI3.default);
+
+	exports.default = MSI10;
+	});
+
+	unwrapExports(MSI10_1);
+
+	var MSI11_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	var _MSI3 = _interopRequireDefault(MSI_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var MSI11 = function (_MSI) {
+		_inherits(MSI11, _MSI);
+
+		function MSI11(data, options) {
+			_classCallCheck(this, MSI11);
+
+			return _possibleConstructorReturn(this, (MSI11.__proto__ || Object.getPrototypeOf(MSI11)).call(this, data + (0, checksums.mod11)(data), options));
+		}
+
+		return MSI11;
+	}(_MSI3.default);
+
+	exports.default = MSI11;
+	});
+
+	unwrapExports(MSI11_1);
+
+	var MSI1010_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	var _MSI3 = _interopRequireDefault(MSI_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var MSI1010 = function (_MSI) {
+		_inherits(MSI1010, _MSI);
+
+		function MSI1010(data, options) {
+			_classCallCheck(this, MSI1010);
+
+			data += (0, checksums.mod10)(data);
+			data += (0, checksums.mod10)(data);
+			return _possibleConstructorReturn(this, (MSI1010.__proto__ || Object.getPrototypeOf(MSI1010)).call(this, data, options));
+		}
+
+		return MSI1010;
+	}(_MSI3.default);
+
+	exports.default = MSI1010;
+	});
+
+	unwrapExports(MSI1010_1);
+
+	var MSI1110_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	var _MSI3 = _interopRequireDefault(MSI_1);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var MSI1110 = function (_MSI) {
+		_inherits(MSI1110, _MSI);
+
+		function MSI1110(data, options) {
+			_classCallCheck(this, MSI1110);
+
+			data += (0, checksums.mod11)(data);
+			data += (0, checksums.mod10)(data);
+			return _possibleConstructorReturn(this, (MSI1110.__proto__ || Object.getPrototypeOf(MSI1110)).call(this, data, options));
+		}
+
+		return MSI1110;
+	}(_MSI3.default);
+
+	exports.default = MSI1110;
+	});
+
+	unwrapExports(MSI1110_1);
+
+	var MSI = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+	  value: true
+	});
+	exports.MSI1110 = exports.MSI1010 = exports.MSI11 = exports.MSI10 = exports.MSI = undefined;
+
+
+
+	var _MSI2 = _interopRequireDefault(MSI_1);
+
+
+
+	var _MSI4 = _interopRequireDefault(MSI10_1);
+
+
+
+	var _MSI6 = _interopRequireDefault(MSI11_1);
+
+
+
+	var _MSI8 = _interopRequireDefault(MSI1010_1);
+
+
+
+	var _MSI10 = _interopRequireDefault(MSI1110_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	exports.MSI = _MSI2.default;
+	exports.MSI10 = _MSI4.default;
+	exports.MSI11 = _MSI6.default;
+	exports.MSI1010 = _MSI8.default;
+	exports.MSI1110 = _MSI10.default;
+	});
+
+	unwrapExports(MSI);
+	var MSI_1$1 = MSI.MSI1110;
+	var MSI_2 = MSI.MSI1010;
+	var MSI_3 = MSI.MSI11;
+	var MSI_4 = MSI.MSI10;
+	var MSI_5 = MSI.MSI;
+
+	var pharmacode_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.pharmacode = undefined;
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding documentation
+	// http://www.gomaro.ch/ftproot/Laetus_PHARMA-CODE.pdf
+
+	var pharmacode = function (_Barcode) {
+		_inherits(pharmacode, _Barcode);
+
+		function pharmacode(data, options) {
+			_classCallCheck(this, pharmacode);
+
+			var _this = _possibleConstructorReturn(this, (pharmacode.__proto__ || Object.getPrototypeOf(pharmacode)).call(this, data, options));
+
+			_this.number = parseInt(data, 10);
+			return _this;
+		}
+
+		_createClass(pharmacode, [{
+			key: "encode",
+			value: function encode() {
+				var z = this.number;
+				var result = "";
+
+				// http://i.imgur.com/RMm4UDJ.png
+				// (source: http://www.gomaro.ch/ftproot/Laetus_PHARMA-CODE.pdf, page: 34)
+				while (!isNaN(z) && z != 0) {
+					if (z % 2 === 0) {
+						// Even
+						result = "11100" + result;
+						z = (z - 2) / 2;
+					} else {
+						// Odd
+						result = "100" + result;
+						z = (z - 1) / 2;
+					}
+				}
+
+				// Remove the two last zeroes
+				result = result.slice(0, -2);
+
+				return {
+					data: result,
+					text: this.text
+				};
+			}
+		}, {
+			key: "valid",
+			value: function valid() {
+				return this.number >= 3 && this.number <= 131070;
+			}
+		}]);
+
+		return pharmacode;
+	}(_Barcode3.default);
+
+	exports.pharmacode = pharmacode;
+	});
+
+	unwrapExports(pharmacode_1);
+	var pharmacode_2 = pharmacode_1.pharmacode;
+
+	var codabar_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.codabar = undefined;
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; } // Encoding specification:
+	// http://www.barcodeisland.com/codabar.phtml
+
+	var codabar = function (_Barcode) {
+		_inherits(codabar, _Barcode);
+
+		function codabar(data, options) {
+			_classCallCheck(this, codabar);
+
+			if (data.search(/^[0-9\-\$\:\.\+\/]+$/) === 0) {
+				data = "A" + data + "A";
+			}
+
+			var _this = _possibleConstructorReturn(this, (codabar.__proto__ || Object.getPrototypeOf(codabar)).call(this, data.toUpperCase(), options));
+
+			_this.text = _this.options.text || _this.text.replace(/[A-D]/g, '');
+			return _this;
+		}
+
+		_createClass(codabar, [{
+			key: "valid",
+			value: function valid() {
+				return this.data.search(/^[A-D][0-9\-\$\:\.\+\/]+[A-D]$/) !== -1;
+			}
+		}, {
+			key: "encode",
+			value: function encode() {
+				var result = [];
+				var encodings = this.getEncodings();
+				for (var i = 0; i < this.data.length; i++) {
+					result.push(encodings[this.data.charAt(i)]);
+					// for all characters except the last, append a narrow-space ("0")
+					if (i !== this.data.length - 1) {
+						result.push("0");
+					}
+				}
+				return {
+					text: this.text,
+					data: result.join('')
+				};
+			}
+		}, {
+			key: "getEncodings",
+			value: function getEncodings() {
+				return {
+					"0": "101010011",
+					"1": "101011001",
+					"2": "101001011",
+					"3": "110010101",
+					"4": "101101001",
+					"5": "110101001",
+					"6": "100101011",
+					"7": "100101101",
+					"8": "100110101",
+					"9": "110100101",
+					"-": "101001101",
+					"$": "101100101",
+					":": "1101011011",
+					"/": "1101101011",
+					".": "1101101101",
+					"+": "101100110011",
+					"A": "1011001001",
+					"B": "1001001011",
+					"C": "1010010011",
+					"D": "1010011001"
+				};
+			}
+		}]);
+
+		return codabar;
+	}(_Barcode3.default);
+
+	exports.codabar = codabar;
+	});
+
+	unwrapExports(codabar_1);
+	var codabar_2 = codabar_1.codabar;
+
+	var GenericBarcode_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.GenericBarcode = undefined;
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _Barcode3 = _interopRequireDefault(Barcode_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var GenericBarcode = function (_Barcode) {
+		_inherits(GenericBarcode, _Barcode);
+
+		function GenericBarcode(data, options) {
+			_classCallCheck(this, GenericBarcode);
+
+			return _possibleConstructorReturn(this, (GenericBarcode.__proto__ || Object.getPrototypeOf(GenericBarcode)).call(this, data, options)); // Sets this.data and this.text
+		}
+
+		// Return the corresponding binary numbers for the data provided
+
+
+		_createClass(GenericBarcode, [{
+			key: "encode",
+			value: function encode() {
+				return {
+					data: "10101010101010101010101010101010101010101",
+					text: this.text
+				};
+			}
+
+			// Resturn true/false if the string provided is valid for this encoder
+
+		}, {
+			key: "valid",
+			value: function valid() {
+				return true;
+			}
+		}]);
+
+		return GenericBarcode;
+	}(_Barcode3.default);
+
+	exports.GenericBarcode = GenericBarcode;
+	});
+
+	unwrapExports(GenericBarcode_1);
+	var GenericBarcode_2 = GenericBarcode_1.GenericBarcode;
+
+	var barcodes = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	exports.default = {
+		CODE39: CODE39_1.CODE39,
+		CODE128: CODE128.CODE128, CODE128A: CODE128.CODE128A, CODE128B: CODE128.CODE128B, CODE128C: CODE128.CODE128C,
+		EAN13: EAN_UPC.EAN13, EAN8: EAN_UPC.EAN8, EAN5: EAN_UPC.EAN5, EAN2: EAN_UPC.EAN2, UPC: EAN_UPC.UPC, UPCE: EAN_UPC.UPCE,
+		ITF14: ITF.ITF14,
+		ITF: ITF.ITF,
+		MSI: MSI.MSI, MSI10: MSI.MSI10, MSI11: MSI.MSI11, MSI1010: MSI.MSI1010, MSI1110: MSI.MSI1110,
+		pharmacode: pharmacode_1.pharmacode,
+		codabar: codabar_1.codabar,
+		GenericBarcode: GenericBarcode_1.GenericBarcode
+	};
+	});
+
+	unwrapExports(barcodes);
+
+	var merge = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+	  value: true
+	});
+
+	var _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; };
+
+	exports.default = function (old, replaceObj) {
+	  return _extends({}, old, replaceObj);
+	};
+	});
+
+	unwrapExports(merge);
+
+	var linearizeEncodings_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.default = linearizeEncodings;
+
+	// Encodings can be nestled like [[1-1, 1-2], 2, [3-1, 3-2]
+	// Convert to [1-1, 1-2, 2, 3-1, 3-2]
+
+	function linearizeEncodings(encodings) {
+		var linearEncodings = [];
+		function nextLevel(encoded) {
+			if (Array.isArray(encoded)) {
+				for (var i = 0; i < encoded.length; i++) {
+					nextLevel(encoded[i]);
+				}
+			} else {
+				encoded.text = encoded.text || "";
+				encoded.data = encoded.data || "";
+				linearEncodings.push(encoded);
+			}
+		}
+		nextLevel(encodings);
+
+		return linearEncodings;
+	}
+	});
+
+	unwrapExports(linearizeEncodings_1);
+
+	var fixOptions_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.default = fixOptions;
+
+
+	function fixOptions(options) {
+		// Fix the margins
+		options.marginTop = options.marginTop || options.margin;
+		options.marginBottom = options.marginBottom || options.margin;
+		options.marginRight = options.marginRight || options.margin;
+		options.marginLeft = options.marginLeft || options.margin;
+
+		return options;
+	}
+	});
+
+	unwrapExports(fixOptions_1);
+
+	var optionsFromStrings_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.default = optionsFromStrings;
+
+	// Convert string to integers/booleans where it should be
+
+	function optionsFromStrings(options) {
+		var intOptions = ["width", "height", "textMargin", "fontSize", "margin", "marginTop", "marginBottom", "marginLeft", "marginRight"];
+
+		for (var intOption in intOptions) {
+			if (intOptions.hasOwnProperty(intOption)) {
+				intOption = intOptions[intOption];
+				if (typeof options[intOption] === "string") {
+					options[intOption] = parseInt(options[intOption], 10);
+				}
+			}
+		}
+
+		if (typeof options["displayValue"] === "string") {
+			options["displayValue"] = options["displayValue"] != "false";
+		}
+
+		return options;
+	}
+	});
+
+	unwrapExports(optionsFromStrings_1);
+
+	var defaults_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	var defaults = {
+		width: 2,
+		height: 100,
+		format: "auto",
+		displayValue: true,
+		fontOptions: "",
+		font: "monospace",
+		text: undefined,
+		textAlign: "center",
+		textPosition: "bottom",
+		textMargin: 2,
+		fontSize: 20,
+		background: "#ffffff",
+		lineColor: "#000000",
+		margin: 10,
+		marginTop: undefined,
+		marginBottom: undefined,
+		marginLeft: undefined,
+		marginRight: undefined,
+		valid: function valid() {}
+	};
+
+	exports.default = defaults;
+	});
+
+	unwrapExports(defaults_1);
+
+	var getOptionsFromElement_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+
+
+	var _optionsFromStrings2 = _interopRequireDefault(optionsFromStrings_1);
+
+
+
+	var _defaults2 = _interopRequireDefault(defaults_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function getOptionsFromElement(element) {
+		var options = {};
+		for (var property in _defaults2.default) {
+			if (_defaults2.default.hasOwnProperty(property)) {
+				// jsbarcode-*
+				if (element.hasAttribute("jsbarcode-" + property.toLowerCase())) {
+					options[property] = element.getAttribute("jsbarcode-" + property.toLowerCase());
+				}
+
+				// data-*
+				if (element.hasAttribute("data-" + property.toLowerCase())) {
+					options[property] = element.getAttribute("data-" + property.toLowerCase());
+				}
+			}
+		}
+
+		options["value"] = element.getAttribute("jsbarcode-value") || element.getAttribute("data-value");
+
+		// Since all atributes are string they need to be converted to integers
+		options = (0, _optionsFromStrings2.default)(options);
+
+		return options;
+	}
+
+	exports.default = getOptionsFromElement;
+	});
+
+	unwrapExports(getOptionsFromElement_1);
+
+	var shared = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+	exports.getTotalWidthOfEncodings = exports.calculateEncodingAttributes = exports.getBarcodePadding = exports.getEncodingHeight = exports.getMaximumHeightOfEncodings = undefined;
+
+
+
+	var _merge2 = _interopRequireDefault(merge);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function getEncodingHeight(encoding, options) {
+		return options.height + (options.displayValue && encoding.text.length > 0 ? options.fontSize + options.textMargin : 0) + options.marginTop + options.marginBottom;
+	}
+
+	function getBarcodePadding(textWidth, barcodeWidth, options) {
+		if (options.displayValue && barcodeWidth < textWidth) {
+			if (options.textAlign == "center") {
+				return Math.floor((textWidth - barcodeWidth) / 2);
+			} else if (options.textAlign == "left") {
+				return 0;
+			} else if (options.textAlign == "right") {
+				return Math.floor(textWidth - barcodeWidth);
+			}
+		}
+		return 0;
+	}
+
+	function calculateEncodingAttributes(encodings, barcodeOptions, context) {
+		for (var i = 0; i < encodings.length; i++) {
+			var encoding = encodings[i];
+			var options = (0, _merge2.default)(barcodeOptions, encoding.options);
+
+			// Calculate the width of the encoding
+			var textWidth;
+			if (options.displayValue) {
+				textWidth = messureText(encoding.text, options, context);
+			} else {
+				textWidth = 0;
+			}
+
+			var barcodeWidth = encoding.data.length * options.width;
+			encoding.width = Math.ceil(Math.max(textWidth, barcodeWidth));
+
+			encoding.height = getEncodingHeight(encoding, options);
+
+			encoding.barcodePadding = getBarcodePadding(textWidth, barcodeWidth, options);
+		}
+	}
+
+	function getTotalWidthOfEncodings(encodings) {
+		var totalWidth = 0;
+		for (var i = 0; i < encodings.length; i++) {
+			totalWidth += encodings[i].width;
+		}
+		return totalWidth;
+	}
+
+	function getMaximumHeightOfEncodings(encodings) {
+		var maxHeight = 0;
+		for (var i = 0; i < encodings.length; i++) {
+			if (encodings[i].height > maxHeight) {
+				maxHeight = encodings[i].height;
+			}
+		}
+		return maxHeight;
+	}
+
+	function messureText(string, options, context) {
+		var ctx;
+
+		if (context) {
+			ctx = context;
+		} else if (typeof document !== "undefined") {
+			ctx = document.createElement("canvas").getContext("2d");
+		} else {
+			// If the text cannot be messured we will return 0.
+			// This will make some barcode with big text render incorrectly
+			return 0;
+		}
+		ctx.font = options.fontOptions + " " + options.fontSize + "px " + options.font;
+
+		// Calculate the width of the encoding
+		var size = ctx.measureText(string).width;
+
+		return size;
+	}
+
+	exports.getMaximumHeightOfEncodings = getMaximumHeightOfEncodings;
+	exports.getEncodingHeight = getEncodingHeight;
+	exports.getBarcodePadding = getBarcodePadding;
+	exports.calculateEncodingAttributes = calculateEncodingAttributes;
+	exports.getTotalWidthOfEncodings = getTotalWidthOfEncodings;
+	});
+
+	unwrapExports(shared);
+	var shared_1 = shared.getTotalWidthOfEncodings;
+	var shared_2 = shared.calculateEncodingAttributes;
+	var shared_3 = shared.getBarcodePadding;
+	var shared_4 = shared.getEncodingHeight;
+	var shared_5 = shared.getMaximumHeightOfEncodings;
+
+	var canvas = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _merge2 = _interopRequireDefault(merge);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	var CanvasRenderer = function () {
+		function CanvasRenderer(canvas, encodings, options) {
+			_classCallCheck(this, CanvasRenderer);
+
+			this.canvas = canvas;
+			this.encodings = encodings;
+			this.options = options;
+		}
+
+		_createClass(CanvasRenderer, [{
+			key: "render",
+			value: function render() {
+				// Abort if the browser does not support HTML5 canvas
+				if (!this.canvas.getContext) {
+					throw new Error('The browser does not support canvas.');
+				}
+
+				this.prepareCanvas();
+				for (var i = 0; i < this.encodings.length; i++) {
+					var encodingOptions = (0, _merge2.default)(this.options, this.encodings[i].options);
+
+					this.drawCanvasBarcode(encodingOptions, this.encodings[i]);
+					this.drawCanvasText(encodingOptions, this.encodings[i]);
+
+					this.moveCanvasDrawing(this.encodings[i]);
+				}
+
+				this.restoreCanvas();
+			}
+		}, {
+			key: "prepareCanvas",
+			value: function prepareCanvas() {
+				// Get the canvas context
+				var ctx = this.canvas.getContext("2d");
+
+				ctx.save();
+
+				(0, shared.calculateEncodingAttributes)(this.encodings, this.options, ctx);
+				var totalWidth = (0, shared.getTotalWidthOfEncodings)(this.encodings);
+				var maxHeight = (0, shared.getMaximumHeightOfEncodings)(this.encodings);
+
+				this.canvas.width = totalWidth + this.options.marginLeft + this.options.marginRight;
+
+				this.canvas.height = maxHeight;
+
+				// Paint the canvas
+				ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+				if (this.options.background) {
+					ctx.fillStyle = this.options.background;
+					ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+				}
+
+				ctx.translate(this.options.marginLeft, 0);
+			}
+		}, {
+			key: "drawCanvasBarcode",
+			value: function drawCanvasBarcode(options, encoding) {
+				// Get the canvas context
+				var ctx = this.canvas.getContext("2d");
+
+				var binary = encoding.data;
+
+				// Creates the barcode out of the encoded binary
+				var yFrom;
+				if (options.textPosition == "top") {
+					yFrom = options.marginTop + options.fontSize + options.textMargin;
+				} else {
+					yFrom = options.marginTop;
+				}
+
+				ctx.fillStyle = options.lineColor;
+
+				for (var b = 0; b < binary.length; b++) {
+					var x = b * options.width + encoding.barcodePadding;
+
+					if (binary[b] === "1") {
+						ctx.fillRect(x, yFrom, options.width, options.height);
+					} else if (binary[b]) {
+						ctx.fillRect(x, yFrom, options.width, options.height * binary[b]);
+					}
+				}
+			}
+		}, {
+			key: "drawCanvasText",
+			value: function drawCanvasText(options, encoding) {
+				// Get the canvas context
+				var ctx = this.canvas.getContext("2d");
+
+				var font = options.fontOptions + " " + options.fontSize + "px " + options.font;
+
+				// Draw the text if displayValue is set
+				if (options.displayValue) {
+					var x, y;
+
+					if (options.textPosition == "top") {
+						y = options.marginTop + options.fontSize - options.textMargin;
+					} else {
+						y = options.height + options.textMargin + options.marginTop + options.fontSize;
+					}
+
+					ctx.font = font;
+
+					// Draw the text in the correct X depending on the textAlign option
+					if (options.textAlign == "left" || encoding.barcodePadding > 0) {
+						x = 0;
+						ctx.textAlign = 'left';
+					} else if (options.textAlign == "right") {
+						x = encoding.width - 1;
+						ctx.textAlign = 'right';
+					}
+					// In all other cases, center the text
+					else {
+							x = encoding.width / 2;
+							ctx.textAlign = 'center';
+						}
+
+					ctx.fillText(encoding.text, x, y);
+				}
+			}
+		}, {
+			key: "moveCanvasDrawing",
+			value: function moveCanvasDrawing(encoding) {
+				var ctx = this.canvas.getContext("2d");
+
+				ctx.translate(encoding.width, 0);
+			}
+		}, {
+			key: "restoreCanvas",
+			value: function restoreCanvas() {
+				// Get the canvas context
+				var ctx = this.canvas.getContext("2d");
+
+				ctx.restore();
+			}
+		}]);
+
+		return CanvasRenderer;
+	}();
+
+	exports.default = CanvasRenderer;
+	});
+
+	unwrapExports(canvas);
+
+	var svg = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+
+
+	var _merge2 = _interopRequireDefault(merge);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	var svgns = "http://www.w3.org/2000/svg";
+
+	var SVGRenderer = function () {
+		function SVGRenderer(svg, encodings, options) {
+			_classCallCheck(this, SVGRenderer);
+
+			this.svg = svg;
+			this.encodings = encodings;
+			this.options = options;
+			this.document = options.xmlDocument || document;
+		}
+
+		_createClass(SVGRenderer, [{
+			key: "render",
+			value: function render() {
+				var currentX = this.options.marginLeft;
+
+				this.prepareSVG();
+				for (var i = 0; i < this.encodings.length; i++) {
+					var encoding = this.encodings[i];
+					var encodingOptions = (0, _merge2.default)(this.options, encoding.options);
+
+					var group = this.createGroup(currentX, encodingOptions.marginTop, this.svg);
+
+					this.setGroupOptions(group, encodingOptions);
+
+					this.drawSvgBarcode(group, encodingOptions, encoding);
+					this.drawSVGText(group, encodingOptions, encoding);
+
+					currentX += encoding.width;
+				}
+			}
+		}, {
+			key: "prepareSVG",
+			value: function prepareSVG() {
+				// Clear the SVG
+				while (this.svg.firstChild) {
+					this.svg.removeChild(this.svg.firstChild);
+				}
+
+				(0, shared.calculateEncodingAttributes)(this.encodings, this.options);
+				var totalWidth = (0, shared.getTotalWidthOfEncodings)(this.encodings);
+				var maxHeight = (0, shared.getMaximumHeightOfEncodings)(this.encodings);
+
+				var width = totalWidth + this.options.marginLeft + this.options.marginRight;
+				this.setSvgAttributes(width, maxHeight);
+
+				if (this.options.background) {
+					this.drawRect(0, 0, width, maxHeight, this.svg).setAttribute("style", "fill:" + this.options.background + ";");
+				}
+			}
+		}, {
+			key: "drawSvgBarcode",
+			value: function drawSvgBarcode(parent, options, encoding) {
+				var binary = encoding.data;
+
+				// Creates the barcode out of the encoded binary
+				var yFrom;
+				if (options.textPosition == "top") {
+					yFrom = options.fontSize + options.textMargin;
+				} else {
+					yFrom = 0;
+				}
+
+				var barWidth = 0;
+				var x = 0;
+				for (var b = 0; b < binary.length; b++) {
+					x = b * options.width + encoding.barcodePadding;
+
+					if (binary[b] === "1") {
+						barWidth++;
+					} else if (barWidth > 0) {
+						this.drawRect(x - options.width * barWidth, yFrom, options.width * barWidth, options.height, parent);
+						barWidth = 0;
+					}
+				}
+
+				// Last draw is needed since the barcode ends with 1
+				if (barWidth > 0) {
+					this.drawRect(x - options.width * (barWidth - 1), yFrom, options.width * barWidth, options.height, parent);
+				}
+			}
+		}, {
+			key: "drawSVGText",
+			value: function drawSVGText(parent, options, encoding) {
+				var textElem = this.document.createElementNS(svgns, 'text');
+
+				// Draw the text if displayValue is set
+				if (options.displayValue) {
+					var x, y;
+
+					textElem.setAttribute("style", "font:" + options.fontOptions + " " + options.fontSize + "px " + options.font);
+
+					if (options.textPosition == "top") {
+						y = options.fontSize - options.textMargin;
+					} else {
+						y = options.height + options.textMargin + options.fontSize;
+					}
+
+					// Draw the text in the correct X depending on the textAlign option
+					if (options.textAlign == "left" || encoding.barcodePadding > 0) {
+						x = 0;
+						textElem.setAttribute("text-anchor", "start");
+					} else if (options.textAlign == "right") {
+						x = encoding.width - 1;
+						textElem.setAttribute("text-anchor", "end");
+					}
+					// In all other cases, center the text
+					else {
+							x = encoding.width / 2;
+							textElem.setAttribute("text-anchor", "middle");
+						}
+
+					textElem.setAttribute("x", x);
+					textElem.setAttribute("y", y);
+
+					textElem.appendChild(this.document.createTextNode(encoding.text));
+
+					parent.appendChild(textElem);
+				}
+			}
+		}, {
+			key: "setSvgAttributes",
+			value: function setSvgAttributes(width, height) {
+				var svg = this.svg;
+				svg.setAttribute("width", width + "px");
+				svg.setAttribute("height", height + "px");
+				svg.setAttribute("x", "0px");
+				svg.setAttribute("y", "0px");
+				svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+
+				svg.setAttribute("xmlns", svgns);
+				svg.setAttribute("version", "1.1");
+
+				svg.setAttribute("style", "transform: translate(0,0)");
+			}
+		}, {
+			key: "createGroup",
+			value: function createGroup(x, y, parent) {
+				var group = this.document.createElementNS(svgns, 'g');
+				group.setAttribute("transform", "translate(" + x + ", " + y + ")");
+
+				parent.appendChild(group);
+
+				return group;
+			}
+		}, {
+			key: "setGroupOptions",
+			value: function setGroupOptions(group, options) {
+				group.setAttribute("style", "fill:" + options.lineColor + ";");
+			}
+		}, {
+			key: "drawRect",
+			value: function drawRect(x, y, width, height, parent) {
+				var rect = this.document.createElementNS(svgns, 'rect');
+
+				rect.setAttribute("x", x);
+				rect.setAttribute("y", y);
+				rect.setAttribute("width", width);
+				rect.setAttribute("height", height);
+
+				parent.appendChild(rect);
+
+				return rect;
+			}
+		}]);
+
+		return SVGRenderer;
+	}();
+
+	exports.default = SVGRenderer;
+	});
+
+	unwrapExports(svg);
+
+	var object = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	var ObjectRenderer = function () {
+		function ObjectRenderer(object, encodings, options) {
+			_classCallCheck(this, ObjectRenderer);
+
+			this.object = object;
+			this.encodings = encodings;
+			this.options = options;
+		}
+
+		_createClass(ObjectRenderer, [{
+			key: "render",
+			value: function render() {
+				this.object.encodings = this.encodings;
+			}
+		}]);
+
+		return ObjectRenderer;
+	}();
+
+	exports.default = ObjectRenderer;
+	});
+
+	unwrapExports(object);
+
+	var renderers = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+	  value: true
+	});
+
+
+
+	var _canvas2 = _interopRequireDefault(canvas);
+
+
+
+	var _svg2 = _interopRequireDefault(svg);
+
+
+
+	var _object2 = _interopRequireDefault(object);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	exports.default = { CanvasRenderer: _canvas2.default, SVGRenderer: _svg2.default, ObjectRenderer: _object2.default };
+	});
+
+	unwrapExports(renderers);
+
+	var exceptions = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+	function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+	var InvalidInputException = function (_Error) {
+		_inherits(InvalidInputException, _Error);
+
+		function InvalidInputException(symbology, input) {
+			_classCallCheck(this, InvalidInputException);
+
+			var _this = _possibleConstructorReturn(this, (InvalidInputException.__proto__ || Object.getPrototypeOf(InvalidInputException)).call(this));
+
+			_this.name = "InvalidInputException";
+
+			_this.symbology = symbology;
+			_this.input = input;
+
+			_this.message = '"' + _this.input + '" is not a valid input for ' + _this.symbology;
+			return _this;
+		}
+
+		return InvalidInputException;
+	}(Error);
+
+	var InvalidElementException = function (_Error2) {
+		_inherits(InvalidElementException, _Error2);
+
+		function InvalidElementException() {
+			_classCallCheck(this, InvalidElementException);
+
+			var _this2 = _possibleConstructorReturn(this, (InvalidElementException.__proto__ || Object.getPrototypeOf(InvalidElementException)).call(this));
+
+			_this2.name = "InvalidElementException";
+			_this2.message = "Not supported type to render on";
+			return _this2;
+		}
+
+		return InvalidElementException;
+	}(Error);
+
+	var NoElementException = function (_Error3) {
+		_inherits(NoElementException, _Error3);
+
+		function NoElementException() {
+			_classCallCheck(this, NoElementException);
+
+			var _this3 = _possibleConstructorReturn(this, (NoElementException.__proto__ || Object.getPrototypeOf(NoElementException)).call(this));
+
+			_this3.name = "NoElementException";
+			_this3.message = "No element to render on.";
+			return _this3;
+		}
+
+		return NoElementException;
+	}(Error);
+
+	exports.InvalidInputException = InvalidInputException;
+	exports.InvalidElementException = InvalidElementException;
+	exports.NoElementException = NoElementException;
+	});
+
+	unwrapExports(exceptions);
+	var exceptions_1 = exceptions.InvalidInputException;
+	var exceptions_2 = exceptions.InvalidElementException;
+	var exceptions_3 = exceptions.NoElementException;
+
+	var getRenderProperties_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol" ? function (obj) { return typeof obj; } : function (obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; /* global HTMLImageElement */
+	/* global HTMLCanvasElement */
+	/* global SVGElement */
+
+
+
+	var _getOptionsFromElement2 = _interopRequireDefault(getOptionsFromElement_1);
+
+
+
+	var _renderers2 = _interopRequireDefault(renderers);
+
+
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	// Takes an element and returns an object with information about how
+	// it should be rendered
+	// This could also return an array with these objects
+	// {
+	//   element: The element that the renderer should draw on
+	//   renderer: The name of the renderer
+	//   afterRender (optional): If something has to done after the renderer
+	//     completed, calls afterRender (function)
+	//   options (optional): Options that can be defined in the element
+	// }
+
+	function getRenderProperties(element) {
+		// If the element is a string, query select call again
+		if (typeof element === "string") {
+			return querySelectedRenderProperties(element);
+		}
+		// If element is array. Recursivly call with every object in the array
+		else if (Array.isArray(element)) {
+				var returnArray = [];
+				for (var i = 0; i < element.length; i++) {
+					returnArray.push(getRenderProperties(element[i]));
+				}
+				return returnArray;
+			}
+			// If element, render on canvas and set the uri as src
+			else if (typeof HTMLCanvasElement !== 'undefined' && element instanceof HTMLImageElement) {
+					return newCanvasRenderProperties(element);
+				}
+				// If SVG
+				else if (element && element.nodeName === 'svg' || typeof SVGElement !== 'undefined' && element instanceof SVGElement) {
+						return {
+							element: element,
+							options: (0, _getOptionsFromElement2.default)(element),
+							renderer: _renderers2.default.SVGRenderer
+						};
+					}
+					// If canvas (in browser)
+					else if (typeof HTMLCanvasElement !== 'undefined' && element instanceof HTMLCanvasElement) {
+							return {
+								element: element,
+								options: (0, _getOptionsFromElement2.default)(element),
+								renderer: _renderers2.default.CanvasRenderer
+							};
+						}
+						// If canvas (in node)
+						else if (element && element.getContext) {
+								return {
+									element: element,
+									renderer: _renderers2.default.CanvasRenderer
+								};
+							} else if (element && (typeof element === "undefined" ? "undefined" : _typeof(element)) === 'object' && !element.nodeName) {
+								return {
+									element: element,
+									renderer: _renderers2.default.ObjectRenderer
+								};
+							} else {
+								throw new exceptions.InvalidElementException();
+							}
+	}
+
+	function querySelectedRenderProperties(string) {
+		var selector = document.querySelectorAll(string);
+		if (selector.length === 0) {
+			return undefined;
+		} else {
+			var returnArray = [];
+			for (var i = 0; i < selector.length; i++) {
+				returnArray.push(getRenderProperties(selector[i]));
+			}
+			return returnArray;
+		}
+	}
+
+	function newCanvasRenderProperties(imgElement) {
+		var canvas = document.createElement('canvas');
+		return {
+			element: canvas,
+			options: (0, _getOptionsFromElement2.default)(imgElement),
+			renderer: _renderers2.default.CanvasRenderer,
+			afterRender: function afterRender() {
+				imgElement.setAttribute("src", canvas.toDataURL());
+			}
+		};
+	}
+
+	exports.default = getRenderProperties;
+	});
+
+	unwrapExports(getRenderProperties_1);
+
+	var ErrorHandler_1 = createCommonjsModule(function (module, exports) {
+
+	Object.defineProperty(exports, "__esModule", {
+		value: true
+	});
+
+	var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+	function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+	/*eslint no-console: 0 */
+
+	var ErrorHandler = function () {
+		function ErrorHandler(api) {
+			_classCallCheck(this, ErrorHandler);
+
+			this.api = api;
+		}
+
+		_createClass(ErrorHandler, [{
+			key: "handleCatch",
+			value: function handleCatch(e) {
+				// If babel supported extending of Error in a correct way instanceof would be used here
+				if (e.name === "InvalidInputException") {
+					if (this.api._options.valid !== this.api._defaults.valid) {
+						this.api._options.valid(false);
+					} else {
+						throw e.message;
+					}
+				} else {
+					throw e;
+				}
+
+				this.api.render = function () {};
+			}
+		}, {
+			key: "wrapBarcodeCall",
+			value: function wrapBarcodeCall(func) {
+				try {
+					var result = func.apply(undefined, arguments);
+					this.api._options.valid(true);
+					return result;
+				} catch (e) {
+					this.handleCatch(e);
+
+					return this.api;
+				}
+			}
+		}]);
+
+		return ErrorHandler;
+	}();
+
+	exports.default = ErrorHandler;
+	});
+
+	unwrapExports(ErrorHandler_1);
+
+	var JsBarcode_1 = createCommonjsModule(function (module) {
+
+
+
+	var _barcodes2 = _interopRequireDefault(barcodes);
+
+
+
+	var _merge2 = _interopRequireDefault(merge);
+
+
+
+	var _linearizeEncodings2 = _interopRequireDefault(linearizeEncodings_1);
+
+
+
+	var _fixOptions2 = _interopRequireDefault(fixOptions_1);
+
+
+
+	var _getRenderProperties2 = _interopRequireDefault(getRenderProperties_1);
+
+
+
+	var _optionsFromStrings2 = _interopRequireDefault(optionsFromStrings_1);
+
+
+
+	var _ErrorHandler2 = _interopRequireDefault(ErrorHandler_1);
+
+
+
+
+
+	var _defaults2 = _interopRequireDefault(defaults_1);
+
+	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+	// The protype of the object returned from the JsBarcode() call
+
+
+	// Help functions
+	var API = function API() {};
+
+	// The first call of the library API
+	// Will return an object with all barcodes calls and the data that is used
+	// by the renderers
+
+
+	// Default values
+
+
+	// Exceptions
+	// Import all the barcodes
+	var JsBarcode = function JsBarcode(element, text, options) {
+		var api = new API();
+
+		if (typeof element === "undefined") {
+			throw Error("No element to render on was provided.");
+		}
+
+		// Variables that will be pased through the API calls
+		api._renderProperties = (0, _getRenderProperties2.default)(element);
+		api._encodings = [];
+		api._options = _defaults2.default;
+		api._errorHandler = new _ErrorHandler2.default(api);
+
+		// If text is set, use the simple syntax (render the barcode directly)
+		if (typeof text !== "undefined") {
+			options = options || {};
+
+			if (!options.format) {
+				options.format = autoSelectBarcode();
+			}
+
+			api.options(options)[options.format](text, options).render();
+		}
+
+		return api;
+	};
+
+	// To make tests work TODO: remove
+	JsBarcode.getModule = function (name) {
+		return _barcodes2.default[name];
+	};
+
+	// Register all barcodes
+	for (var name in _barcodes2.default) {
+		if (_barcodes2.default.hasOwnProperty(name)) {
+			// Security check if the propery is a prototype property
+			registerBarcode(_barcodes2.default, name);
+		}
+	}
+	function registerBarcode(barcodes, name) {
+		API.prototype[name] = API.prototype[name.toUpperCase()] = API.prototype[name.toLowerCase()] = function (text, options) {
+			var api = this;
+			return api._errorHandler.wrapBarcodeCall(function () {
+				// Ensure text is options.text
+				options.text = typeof options.text === 'undefined' ? undefined : '' + options.text;
+
+				var newOptions = (0, _merge2.default)(api._options, options);
+				newOptions = (0, _optionsFromStrings2.default)(newOptions);
+				var Encoder = barcodes[name];
+				var encoded = encode(text, Encoder, newOptions);
+				api._encodings.push(encoded);
+
+				return api;
+			});
+		};
+	}
+
+	// encode() handles the Encoder call and builds the binary string to be rendered
+	function encode(text, Encoder, options) {
+		// Ensure that text is a string
+		text = "" + text;
+
+		var encoder = new Encoder(text, options);
+
+		// If the input is not valid for the encoder, throw error.
+		// If the valid callback option is set, call it instead of throwing error
+		if (!encoder.valid()) {
+			throw new exceptions.InvalidInputException(encoder.constructor.name, text);
+		}
+
+		// Make a request for the binary data (and other infromation) that should be rendered
+		var encoded = encoder.encode();
+
+		// Encodings can be nestled like [[1-1, 1-2], 2, [3-1, 3-2]
+		// Convert to [1-1, 1-2, 2, 3-1, 3-2]
+		encoded = (0, _linearizeEncodings2.default)(encoded);
+
+		// Merge
+		for (var i = 0; i < encoded.length; i++) {
+			encoded[i].options = (0, _merge2.default)(options, encoded[i].options);
+		}
+
+		return encoded;
+	}
+
+	function autoSelectBarcode() {
+		// If CODE128 exists. Use it
+		if (_barcodes2.default["CODE128"]) {
+			return "CODE128";
+		}
+
+		// Else, take the first (probably only) barcode
+		return Object.keys(_barcodes2.default)[0];
+	}
+
+	// Sets global encoder options
+	// Added to the api by the JsBarcode function
+	API.prototype.options = function (options) {
+		this._options = (0, _merge2.default)(this._options, options);
+		return this;
+	};
+
+	// Will create a blank space (usually in between barcodes)
+	API.prototype.blank = function (size) {
+		var zeroes = new Array(size + 1).join("0");
+		this._encodings.push({ data: zeroes });
+		return this;
+	};
+
+	// Initialize JsBarcode on all HTML elements defined.
+	API.prototype.init = function () {
+		// Should do nothing if no elements where found
+		if (!this._renderProperties) {
+			return;
+		}
+
+		// Make sure renderProperies is an array
+		if (!Array.isArray(this._renderProperties)) {
+			this._renderProperties = [this._renderProperties];
+		}
+
+		var renderProperty;
+		for (var i in this._renderProperties) {
+			renderProperty = this._renderProperties[i];
+			var options = (0, _merge2.default)(this._options, renderProperty.options);
+
+			if (options.format == "auto") {
+				options.format = autoSelectBarcode();
+			}
+
+			this._errorHandler.wrapBarcodeCall(function () {
+				var text = options.value;
+				var Encoder = _barcodes2.default[options.format.toUpperCase()];
+				var encoded = encode(text, Encoder, options);
+
+				render(renderProperty, encoded, options);
+			});
+		}
+	};
+
+	// The render API call. Calls the real render function.
+	API.prototype.render = function () {
+		if (!this._renderProperties) {
+			throw new exceptions.NoElementException();
+		}
+
+		if (Array.isArray(this._renderProperties)) {
+			for (var i = 0; i < this._renderProperties.length; i++) {
+				render(this._renderProperties[i], this._encodings, this._options);
+			}
+		} else {
+			render(this._renderProperties, this._encodings, this._options);
+		}
+
+		return this;
+	};
+
+	API.prototype._defaults = _defaults2.default;
+
+	// Prepares the encodings and calls the renderer
+	function render(renderProperties, encodings, options) {
+		encodings = (0, _linearizeEncodings2.default)(encodings);
+
+		for (var i = 0; i < encodings.length; i++) {
+			encodings[i].options = (0, _merge2.default)(options, encodings[i].options);
+			(0, _fixOptions2.default)(encodings[i].options);
+		}
+
+		(0, _fixOptions2.default)(options);
+
+		var Renderer = renderProperties.renderer;
+		var renderer = new Renderer(renderProperties.element, encodings, options);
+		renderer.render();
+
+		if (renderProperties.afterRender) {
+			renderProperties.afterRender();
+		}
+	}
+
+	// Export to browser
+	if (typeof window !== "undefined") {
+		window.JsBarcode = JsBarcode;
+	}
+
+	// Export to jQuery
+	/*global jQuery */
+	if (typeof jQuery !== 'undefined') {
+		jQuery.fn.JsBarcode = function (content, options) {
+			var elementArray = [];
+			jQuery(this).each(function () {
+				elementArray.push(this);
+			});
+			return JsBarcode(elementArray, content, options);
+		};
+	}
+
+	// Export to commonJS
+	module.exports = JsBarcode;
+	});
+
+	var JsBarcode = unwrapExports(JsBarcode_1);
+
+	var index = {
+	  name: 'barcode',
+	  props: {
+	    /**
+	     * The value of the bar code.
+	     */
+	    value: null,
+
+	    /**
+	     * The options for the bar code generator.
+	     * {@link https://github.com/lindell/JsBarcode#options}
+	     */
+	    options: Object,
+
+	    /**
+	     * The tag name of the component's root element.
+	     */
+	    tag: {
+	      type: String,
+	      default: 'canvas'
+	    }
+	  },
+	  render: function render(createElement) {
+	    return createElement(this.tag, this.$slots.default);
+	  },
+	  watch: {
+	    $props: {
+	      deep: true,
+	      immediate: true,
+
+	      /**
+	       * Update the bar code when props changed.
+	       */
+	      handler: function handler() {
+	        if (this.$el) {
+	          this.generate();
+	        }
+	      }
+	    }
+	  },
+	  methods: {
+	    /**
+	     * Generate bar code.
+	     */
+	    generate: function generate() {
+	      JsBarcode(this.$el, String(this.value), this.options);
+	    }
+	  },
+	  mounted: function mounted() {
+	    this.generate();
+	  }
+	};
+
+	return index;
+
+})));
+
+
+/***/ }),
+
 /***/ "./node_modules/axios/index.js":
 /*!*************************************!*\
   !*** ./node_modules/axios/index.js ***!
@@ -6893,14 +10519,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.numberOfItem = (_this$item$num_of_ite = this.item.num_of_item) !== null && _this$item$num_of_ite !== void 0 ? _this$item$num_of_ite : '--';
   },
   methods: {
-    printReport: function printReport() {
-      var base_url = window.location.origin;
-      var print = new SimplePrint({
-        styles: [
-        // base_url + "/assets/css/bootstrap-5-2-0.css",
-        base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css")]
-      });
-      print.render(document.getElementById("printArea"));
+    printReport: function printReport(masterId) {
+      console.log('oops');
+      window.open("".concat(this.$parent.dataUrl, "/").concat(masterId, "/records?action=print"), '_blank');
+      // console.log('invoke print');
+      // var base_url = window.location.origin;
+      // var print = new SimplePrint({
+      //     styles: [
+      //         // base_url + "/assets/css/bootstrap-5-2-0.css",
+      //         base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
+      //     ],
+      // });
+      // print.render(document.getElementById("printArea"));
     },
     saveNumOfItem: function saveNumOfItem(masterId) {
       var _this = this;
@@ -7001,9 +10631,7 @@ __webpack_require__.r(__webpack_exports__);
     printReport: function printReport() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [
-        // base_url + "/assets/css/bootstrap-5-2-0.css",
-        base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css")]
+        styles: [base_url + "/assets/css/print/production/bundle_slip.css"]
       });
       print.render(document.getElementById("printArea"));
     }
@@ -7095,6 +10723,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "Body",
+          type: "text",
+          key: "body",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Start No",
           type: "text",
           key: "start_no",
@@ -7135,7 +10770,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     };
   },
-  props: ['attributes'],
   mounted: function mounted() {
     this.getListData();
   },
@@ -7408,9 +11042,378 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     //         .catch(err => console.log(err));
     // },
     bundleSlip: function bundleSlip(data) {
-      axios.get("".concat(this.dataUrl, "/").concat(data.id, "/slips")).then(function (res) {})["catch"](function (err) {
+      var _this5 = this;
+      axios.get("".concat(this.dataUrl, "/").concat(data.id, "/slips")).then(function (res) {
+        _this5.viewData = res.data;
+        _this5.bundleSlipModal = true;
+      })["catch"](function (err) {
         return console.log(err);
       });
+    },
+    onStyleSearch: function onStyleSearch(search, loading) {
+      var _this6 = this;
+      if (search.length) {
+        loading(true);
+        this.style_list = [];
+        axios.get("/production/bundle-cut-style-list?search_text=".concat(search)).then(function (response) {
+          _this6.style_list = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this6.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    onPOSearch: function onPOSearch(search, loading) {
+      var _this7 = this;
+      if (search.length && this.fields.stl_id) {
+        loading(true);
+        this.po_list = [];
+        axios.get("/production/bundle-cut-po-list?stl_id=".concat(this.fields.stl_id, "&search_text=").concat(search)).then(function (response) {
+          _this7.po_list = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this7.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    getPOSizeData: function getPOSizeData() {
+      var _this8 = this;
+      if (this.fields.po_id) {
+        this.fields.po_size = [];
+        axios.get("/production/bundle-cut-po-size-list?po_id=".concat(this.fields.po_id)).then(function (response) {
+          _this8.fields.po_size = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this8.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    getStylePartsData: function getStylePartsData() {
+      var _this9 = this;
+      if (this.fields.stl_id) {
+        this.fields.parts = [];
+        axios.get("/production/bundle-cut-style-parts-list?stl_id=".concat(this.fields.stl_id)).then(function (response) {
+          _this9.fields.parts = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this9.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    setDeliveryDate: function setDeliveryDate() {
+      var _this10 = this;
+      if (this.fields.shades.length > 0 && this.fields.po_id) {
+        var po = this.po_list.filter(function (po) {
+          return parseInt(po.po_id) == parseInt(_this10.fields.po_id);
+        })[0];
+        Object.values(this.fields.shades).forEach(function (item) {
+          if (parseInt(item.qty) > 0) {
+            item.delivery_dt = po ? po.delivery_date : '';
+          }
+        });
+      }
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: 'BundleCutParts',
+  data: function data() {
+    return {
+      btnLoader: false,
+      dialog: false,
+      modalType: 'Add',
+      modalTitle: '',
+      fields: {},
+      errors: {},
+      style_list: [],
+      viewData: [],
+      editIndex: '',
+      top: "0px",
+      left: "0px",
+      defaultOrder: "",
+      checkPerPage: "",
+      oldRowIndex: "",
+      showPerPage: [10, 20, 30, 50, 100, "All"],
+      dataUrl: window.location.origin + "/production/bundle-cut-parts-data-list",
+      options: {
+        loader: false,
+        title: "Custom Datatable",
+        responseData: [],
+        columns: [{
+          title: "SL",
+          type: "sl",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Style",
+          type: "text",
+          key: "stl_no",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Season",
+          type: "text",
+          key: "se_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Action",
+          type: "action",
+          key: "actions",
+          isVisible: true,
+          orderable: false,
+          componentName: "action-button",
+          textAlign: 'center'
+        }],
+        meta: {},
+        links: {},
+        request: {
+          per_page: 20,
+          search: "",
+          orderBy: "",
+          orderDir: ""
+        },
+        exports: {
+          csv: "",
+          excel: "",
+          pdf: "",
+          print: ""
+        },
+        filter: {}
+      }
+    };
+  },
+  mounted: function mounted() {
+    this.getListData();
+  },
+  watch: {
+    "options.request.per_page": function optionsRequestPer_page() {
+      this.getListData();
+    },
+    "options.request.search": function optionsRequestSearch() {
+      this.getListData();
+    }
+  },
+  methods: {
+    //Start::DataTable
+    getListData: function getListData(url) {
+      var _this = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) {
+            switch (_context.prev = _context.next) {
+              case 0:
+                _this.options.loader = true;
+                _this.options.responseData = [];
+                _this.options.meta = {};
+                _this.options.links = {};
+                _context.next = 6;
+                return axios.get(url !== null && url !== void 0 ? url : _this.dataUrl, {
+                  params: Object.assign(_this.options.request, _this.options.filter)
+                }).then(function (res) {
+                  _this.options.responseData = res.data.data;
+                  _this.options.links = res.data.links;
+                  _this.options.meta = res.data.meta;
+                  _this.options.loader = false;
+                })["catch"](function (err) {
+                  console.log(err);
+                });
+              case 6:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
+    },
+    setOrderable: function setOrderable(orderBy, orderDir) {
+      this.options.request.orderBy = orderBy;
+      this.options.request.orderDir = orderDir;
+      this.getListData();
+    },
+    loadPerPageData: function loadPerPageData(value) {
+      this.checkPerPage = value;
+      this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+    },
+    resetColumnHide: function resetColumnHide() {
+      this.options.columns.map(function (item) {
+        return item.isVisible = true;
+      });
+    },
+    exportData: function exportData(url, type) {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var params;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) {
+            switch (_context2.prev = _context2.next) {
+              case 0:
+                params = {
+                  columns: _this2.options.columns,
+                  filter: Object.assign(_this2.options.filter, _this2.options.request)
+                };
+                if (type === "print") {
+                  _this2.printFunction(url + "&q=" + JSON.stringify(params));
+                } else {
+                  window.open(url + "&q=" + JSON.stringify(params), "_blank");
+                }
+              case 2:
+              case "end":
+                return _context2.stop();
+            }
+          }
+        }, _callee2);
+      }))();
+    },
+    printFunction: function printFunction(url) {
+      window.open(url, "_blank", "height=600,width=800");
+    },
+    refreshTable: function refreshTable() {
+      this.options.request.search = "";
+      for (var keyIndex in this.options.filter) {
+        if (this.options.filter.hasOwnProperty(keyIndex)) {
+          if (keyIndex === "status") {
+            this.options.filter[keyIndex] = 1;
+          } else {
+            this.options.filter[keyIndex] = "";
+          }
+        }
+      }
+    },
+    orderable: function orderable(column) {
+      if (this.defaultOrder === "") {
+        this.defaultOrder = "desc";
+        this.setOrderable(column.key, this.defaultOrder);
+      } else if (this.defaultOrder === "desc") {
+        this.defaultOrder = "asc";
+        this.setOrderable(column.key, this.defaultOrder);
+      } else {
+        this.defaultOrder = "";
+        this.setOrderable(column.key, this.defaultOrder);
+      }
+    },
+    openDropDown: function openDropDown(row_index) {
+      this.closeAction();
+      this.$nextTick(function () {
+        var e = event;
+        $("#open-dropdown-" + row_index).css({
+          left: e.pageX - 0,
+          top: e.pageY - 300
+        });
+      });
+      document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+    },
+    closeAction: function closeAction() {
+      var dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+      for (var i = 0; i < dropdownCollection.length; ++i) {
+        var item = dropdownCollection[i];
+        item.classList.remove("show");
+      }
+    },
+    //End::DataTable
+    removeRow: function removeRow(i) {
+      this.fields.parts.splice(i, 1);
+    },
+    addRow: function addRow() {
+      this.fields.parts.push({
+        name: ''
+      });
+    },
+    addItem: function addItem() {
+      this.fields = {
+        id: "",
+        stl_id: "",
+        parts: [{
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }, {
+          name: ''
+        }]
+      };
+      this.dialog = true;
+      this.modalType = 'Add';
+      this.modalTitle = "Parts Entry";
+      this.editIndex = '';
+    },
+    editItem: function editItem(data) {
+      var _this3 = this;
+      this.style_list = [{
+        stl_id: data.stl_id,
+        stl_no: data.stl_no + ' ' + (data === null || data === void 0 ? void 0 : data.season.se_name)
+      }];
+      this.fields = {
+        id: data.stl_id,
+        stl_id: data.stl_id,
+        parts: []
+      };
+      axios.get("/production/bundle-cut-style-parts/".concat(this.fields.stl_id)).then(function (response) {
+        _this3.fields.parts = response.data;
+        _this3.dialog = true;
+        _this3.modalType = 'Edit';
+        _this3.modalTitle = "Parts Edit";
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    save: function save() {
+      var _this4 = this;
+      if (this.fields.stl_id) {
+        this.btnLoader = true;
+        axios.post('/production/bundle-cut-parts', this.fields).then(function (res) {
+          _this4.btnLoader = false;
+          $.notify(res.data.message, res.data.status);
+          if (res.data.status === 'success') {
+            _this4.dialog = false;
+            _this4.getListData();
+          }
+        })["catch"](function (err) {
+          console.log(err);
+        });
+      } else {
+        $.notify('The bundle start no is required', 'error');
+      }
     },
     onStyleSearch: function onStyleSearch(search, loading) {
       var _this5 = this;
@@ -7422,49 +11425,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         })["catch"](function (error) {
           console.log(error);
           _this5.errors = true;
-        })["finally"](function () {
-          loading(false);
-        });
-      }
-    },
-    onPOSearch: function onPOSearch(search, loading) {
-      var _this6 = this;
-      if (search.length && this.fields.stl_id) {
-        loading(true);
-        this.po_list = [];
-        axios.get("/production/bundle-cut-po-list?stl_id=".concat(this.fields.stl_id, "&search_text=").concat(search)).then(function (response) {
-          _this6.po_list = response.data;
-        })["catch"](function (error) {
-          console.log(error);
-          _this6.errors = true;
-        })["finally"](function () {
-          loading(false);
-        });
-      }
-    },
-    getPOSizeData: function getPOSizeData() {
-      var _this7 = this;
-      if (this.fields.po_id) {
-        this.fields.po_size = [];
-        axios.get("/production/bundle-cut-po-size-list?po_id=".concat(this.fields.po_id)).then(function (response) {
-          _this7.fields.po_size = response.data;
-        })["catch"](function (error) {
-          console.log(error);
-          _this7.errors = true;
-        })["finally"](function () {
-          loading(false);
-        });
-      }
-    },
-    getStylePartsData: function getStylePartsData() {
-      var _this8 = this;
-      if (this.fields.stl_id) {
-        this.fields.parts = [];
-        axios.get("/production/bundle-cut-style-parts-list?stl_id=".concat(this.fields.stl_id)).then(function (response) {
-          _this8.fields.parts = response.data;
-        })["catch"](function (error) {
-          console.log(error);
-          _this8.errors = true;
         })["finally"](function () {
           loading(false);
         });
@@ -29172,7 +33132,7 @@ var render = function render() {
       "justify-content": "end",
       "align-items": "center"
     }
-  }, [_c("button", {
+  }, [_c("span", {
     staticClass: "btn btn-sm btn-primary hidden-print",
     staticStyle: {
       "font-size": "14px",
@@ -29188,13 +33148,16 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.printReport();
+        return _vm.printReport(_vm.item.id);
       }
     }
   }, [_c("i", {
     staticClass: "las la-print"
-  })])])])]), _vm._v(" "), _c("div", {
-    staticClass: "modal-body"
+  }), _vm._v(" Print\n                        ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body",
+    attrs: {
+      id: "printArea"
+    }
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
@@ -29230,7 +33193,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-edit"
-  })])] : [_c("span", [_c("input", {
+  }), _vm._v(" Edit")])] : [_c("span", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -29262,7 +33225,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-save"
-  })])]], 2)]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.item.sg))])])]), _vm._v(" "), _c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.records, function (size) {
+  }), _vm._v(" Save")])]], 2)]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.item.sg))])])]), _vm._v(" "), _c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.records, function (size) {
     return [_vm._l(size, function (row) {
       return [_vm._l(row, function (_row, _r) {
         return [_c("tr", [_c("td", [_vm._v(_vm._s(_row.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.size) + " (" + _vm._s(_row.size_group) + ")")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.shade))]), _vm._v(" "), _c("td", [_c("button", {
@@ -29549,9 +33512,239 @@ var render = function render() {
     staticClass: "las la-print"
   })])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
-  })])])]);
+  }, [_c("div", {
+    staticClass: "com-md-12",
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_vm._l(_vm.item, function (size, i) {
+    return [_vm._l(size, function (group, j) {
+      return _vm._l(group, function (shade, k) {
+        return _c("tr", {
+          key: i + "_" + j + "_" + k
+        }, [_vm._l(shade, function (part, l) {
+          return _c("td", {
+            key: i + "_" + j + "_" + k + "_" + l,
+            staticStyle: {
+              width: "25%",
+              padding: "0 !important"
+            }
+          }, [_c("table", {
+            staticClass: "table table-borderd",
+            staticStyle: {
+              margin: "0",
+              padding: "0",
+              width: "100%"
+            }
+          }, [_c("tr", [_c("td", {
+            staticClass: "td6",
+            staticStyle: {
+              "text-align": "center",
+              "padding-top": "15px"
+            },
+            attrs: {
+              colspan: "2"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "7pt"
+            }
+          }, [_vm._v(_vm._s(part.shade))])]), _vm._v(" "), _c("td", {
+            staticClass: "td6",
+            staticStyle: {
+              "text-align": "center",
+              "padding-top": "15px"
+            },
+            attrs: {
+              colspan: "2"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "7pt"
+            }
+          }, [_vm._v(_vm._s(part.delivery_dt))])])]), _vm._v(" "), _c("tr", [_c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "white-space": "nowrap",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("CUT #")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "text-align": "right"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.cut_no))])]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "white-space": "nowrap",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("Size:")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "text-align": "center",
+              "white-space": "nowrap"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.size) + " (" + _vm._s(part.size_group) + ")")])])]), _vm._v(" "), _c("tr", [_c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "white-space": "nowrap",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("Style:")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.stl_remarks))]), _vm._v(" "), _vm._m(0, true), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "text-align": "center"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.bundle_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "white-space": "nowrap",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("Color: ")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.po_remarks))]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "white-space": "nowrap",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("St. Ply")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "text-align": "center"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.start_ply))])])]), _vm._v(" "), _c("tr", [_c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "white-space": "nowrap",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("Body: ")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.body))]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "white-space": "nowrap",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("End Ply")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "text-align": "center"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(_vm._s(part.end_ply))])])]), _vm._v(" "), _c("tr", [_c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "text-align": "center",
+              "font-size": "6pt"
+            },
+            attrs: {
+              colspan: "2"
+            }
+          }, [_vm._v("(" + _vm._s(k + 1) + ") " + _vm._s(part.part))]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "font-size": "6pt",
+              "padding-left": "2px"
+            }
+          }, [_vm._v("Pcs")]), _vm._v(" "), _c("td", {
+            staticClass: "td5",
+            staticStyle: {
+              "text-align": "center"
+            }
+          }, [_c("b", {
+            staticStyle: {
+              "font-size": "6pt"
+            }
+          }, [_vm._v(" " + _vm._s(part.qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
+            staticStyle: {
+              "text-align": "center"
+            },
+            attrs: {
+              colspan: "4"
+            }
+          }, [_c("barcode", {
+            attrs: {
+              value: part.barcode,
+              tag: "svg",
+              options: {
+                height: 20,
+                width: 0.8,
+                displayValue: false
+              }
+            }
+          })], 1)])])]);
+        }), _vm._v(" "), Object.values(shade).length < 4 ? _vm._l(4 - Object.values(shade).length, function (row, f) {
+          return _c("td", {
+            key: f + "_extra",
+            style: "width:".concat(4 - Object.values(shade).length * 25, "%")
+          });
+        }) : _vm._e()], 2);
+      });
+    })];
+  })], 2)])])])])])]);
 };
-var staticRenderFns = [];
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "td5"
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "6pt",
+      "white-space": "nowrap",
+      "padding-left": "2px"
+    }
+  }, [_vm._v("Bdl No")])]);
+}];
 render._withStripped = true;
 
 
@@ -29766,7 +33959,21 @@ var render = function render() {
         staticClass: "text-info fa fa-list bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Bundle Record")])])])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("Bundle Record")])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.bundleSlip(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-success fa fa-th-large bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("Bundle Slip")])])])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))
@@ -30279,7 +34486,7 @@ var render = function render() {
     staticStyle: {
       height: "45px !important"
     }
-  })]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.fields.parts.length))])])]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-5"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
@@ -30305,10 +34512,10 @@ var render = function render() {
         value: shade.qty
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(shade, "qty", $event.target.value);
-        }
+        }, _vm.setDeliveryDate]
       }
     })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
@@ -30371,11 +34578,11 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
     })]) : _vm._e()])]);
-  }), _vm._v(" "), _c("tr", [_c("td", {
-    attrs: {
-      colspan: "3"
-    }
-  }), _c("td", {
+  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.fields.po_size.length > 0 && _vm.fields.shades.length > 0 ? parseInt(_vm.fields.po_size.reduce(function (total, item) {
+    return parseInt(total) + parseInt(item.no_of_size || 0);
+  }, 0) * _vm.fields.shades.reduce(function (total, item) {
+    return parseInt(total) + parseInt(item.qty || 0);
+  }, 0)) : 0))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("button", {
     staticClass: "btn btn-xs btn-success mb-1",
@@ -30492,6 +34699,541 @@ var staticRenderFns = [function () {
   }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary text-white"
   }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_c("i", {
+    staticClass: "fa fa-trash"
+  })])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Total")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=template&id=632b535d&scoped=true&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=template&id=632b535d&scoped=true& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "panel panel-info"
+  }, [_c("div", {
+    staticClass: "col-md-12 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-primary btn-sm",
+    on: {
+      click: _vm.addItem
+    }
+  }, [_c("i", {
+    staticClass: "las la-plus-circle"
+  }), _vm._v(" Add New")])]), _vm._v(" "), _c("div", {
+    staticClass: "panel panel-info"
+  }, [_c("div", {
+    staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12 col-md-10"
+  }, [_c("div", {
+    staticClass: "btn-group",
+    attrs: {
+      role: "group"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-outline-primary btn-sm dropdown-toggle",
+    attrs: {
+      id: "per-page-dropdown",
+      type: "button",
+      "data-toggle": "dropdown",
+      "aria-haspopup": "true",
+      "aria-expanded": "false"
+    }
+  }, [_vm._v("\n                                    " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                                ")]), _vm._v(" "), _c("div", {
+    staticClass: "dropdown-menu",
+    attrs: {
+      "aria-labelledby": "btnGroupDrop1"
+    }
+  }, _vm._l(_vm.showPerPage, function (show_per_page, show_per_page_index) {
+    return _c("a", {
+      key: show_per_page_index,
+      staticClass: "dropdown-item",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.loadPerPageData(show_per_page);
+        }
+      }
+    }, [_vm._v(_vm._s(show_per_page))]);
+  }), 0)]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-primary btn-sm ml-2",
+    attrs: {
+      href: "javascript:void(0)"
+    },
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.refreshTable.apply(null, arguments);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "la la-refresh"
+  }), _vm._v(" Refresh ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-search"
+  }, [_c("span", {
+    staticClass: "fa fa-search form-control-feedback"
+  }), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.trim",
+      value: _vm.options.request.search,
+      expression: "options.request.search",
+      modifiers: {
+        trim: true
+      }
+    }],
+    staticClass: "form-control border-primary search-input",
+    attrs: {
+      type: "search",
+      autofocus: "",
+      placeholder: "Type here to search..."
+    },
+    domProps: {
+      value: _vm.options.request.search
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.options.request, "search", $event.target.value.trim());
+      },
+      blur: function blur($event) {
+        return _vm.$forceUpdate();
+      }
+    }
+  })])])]), _vm._v(" "), _c("br"), _vm._v(" "), [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12 col-md-12"
+  }, [_c("div", {
+    staticClass: "table-container"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    attrs: {
+      id: "app-table"
+    }
+  }, [_c("thead", [_c("tr", _vm._l(_vm.options.columns, function (column, index) {
+    return column.isVisible ? _c("th", {
+      key: index,
+      staticClass: "text-center table-title"
+    }, [_vm._v("\n                                                    " + _vm._s(column.title) + "\n\n                                                    "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : _vm._e()], 2) : _vm._e();
+  }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
+    attrs: {
+      columns: _vm.options.columns
+    }
+  }) : _vm._l(_vm.options.responseData, function (row, row_index) {
+    return _c("tr", {
+      key: row_index,
+      style: parseInt(row.lc_type_id) == 4 ? "background:#ffe3b0;" : ""
+    }, _vm._l(_vm.options.columns, function (column, column_index) {
+      return _c("td", {
+        key: column_index,
+        style: "text-align:".concat(column.textAlign)
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "se_name" ? [_vm._v("\n                                                            " + _vm._s(row.season.se_name) + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
+        attrs: {
+          href: column.url
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
+        tag: "component",
+        attrs: {
+          value: row[column.key]
+        }
+      })] : column.type === "action" ? [_c("div", {
+        staticClass: "btn-group"
+      }, [_c("a", {
+        attrs: {
+          type: "button",
+          "data-toggle": "dropdown",
+          "aria-haspopup": "true",
+          "aria-expanded": "true",
+          title: "Action"
+        },
+        on: {
+          click: function click($event) {
+            $event.preventDefault();
+            return _vm.closeAction.apply(null, arguments);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "las la-cog icon-action action-icon-group"
+      })]), _vm._v(" "), _c("div", {
+        staticClass: "dropdown-menu dropdown-button-menu"
+      }, [_c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.editItem(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-pencil bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("Edit")])])])])] : column.type === "custom-html" ? [_c("span", {
+        "class": column.className,
+        domProps: {
+          innerHTML: _vm._s(column.modifier(row[column.key], row))
+        }
+      })] : _vm._e()], 2);
+    }), 0);
+  })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
+    staticClass: "row row-pagination pt-3"
+  }, [_c("div", {
+    staticClass: "col-sm-12 col-md-12 d-flex justify-content-center"
+  }, [_c("nav", {
+    attrs: {
+      "aria-label": "Page navigation example"
+    }
+  }, [_c("ul", {
+    staticClass: "pagination justify-content-end"
+  }, [_c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.first);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-angle-double-left"
+  }), _vm._v(" First ")])]), _vm._v(" "), _c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    attrs: {
+      title: "Previous"
+    },
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.prev);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-angle-left"
+  })])]), _vm._v(" "), _vm._l(_vm.options.links.pagination_links, function (pagination, pagination_index) {
+    return [_c("li", {
+      staticClass: "page-item",
+      "class": [pagination.active === true ? "active" : pagination.url === null ? "disabled" : ""]
+    }, [_c("a", {
+      staticClass: "page-link",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.getListData(pagination.url);
+        }
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(pagination.label) + "\n                                                ")])])];
+  }), _vm._v(" "), _c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.last_page === _vm.options.meta.current_page ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    attrs: {
+      title: "Next"
+    },
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.next);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-angle-right"
+  })])]), _vm._v(" "), _c("li", {
+    staticClass: "page-item",
+    "class": _vm.options.meta.last_page === _vm.options.meta.current_page ? "disabled" : ""
+  }, [_c("a", {
+    staticClass: "page-link",
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.getListData(_vm.options.links.last);
+      }
+    }
+  }, [_vm._v(" Last "), _c("i", {
+    staticClass: "las la-angle-double-right"
+  })])])], 2)])])]) : _vm._e()]], 2)])])]), _vm._v(" "), _vm.dialog ? _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0, 0, 0, 0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        _vm.dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(" " + _vm._s(_vm.modalTitle) + " ")]), _vm._v(" "), _vm._m(0)]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      "padding-top": "0"
+    }
+  }, [_c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "10px 0 0 0"
+    }
+  }, [_c("div", {
+    staticClass: "container-fluid pt-3"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      filterable: false,
+      options: _vm.style_list,
+      label: "stl_no",
+      reduce: function reduce(stl) {
+        return stl.stl_id;
+      },
+      id: "stl_no",
+      placeholder: "Search Style No. ..."
+    },
+    on: {
+      search: _vm.onStyleSearch
+    },
+    model: {
+      value: _vm.fields.stl_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "stl_id", $$v);
+      },
+      expression: "fields.stl_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                                    Type to search Style No. ...\n                                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "stl_no"
+    }
+  }, [_vm._v("Style No.")]), _vm._v(" "), _vm.errors.stl_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.stl_id[0]))]) : _vm._e()], 1)])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.parts, function (part, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: part.name,
+        expression: "part.name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "name_".concat(i)
+      },
+      domProps: {
+        value: part.name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(part, "name", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [i !== 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-danger mb-1",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Remove",
+        "data-original-title": "Remove"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeRow(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })]) : _vm._e()])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }), _c("td", {
+    staticClass: "text-center"
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-success mb-1",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "Remove",
+      "data-original-title": "Remove"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.addRow();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus-circle"
+  })])])])], 2)])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("div", {
+    staticClass: "col-md-12 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.save();
+      }
+    }
+  }, [_vm.btnLoader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "las la-check"
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])])])]) : _vm._e()]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("button", {
+    staticClass: "close text-white",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Sl")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white"
+  }, [_vm._v("Part Name")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary text-white"
   }, [_c("i", {
     staticClass: "fa fa-trash"
@@ -46074,7 +50816,26 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\r\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\r\ntable#app-table td[data-v-c45bcf62] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\ntable#app-table td[data-v-c45bcf62] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css&":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css& ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\n    display: none !important;\n}\n.card[data-v-632b535d] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\ntable#app-table td[data-v-632b535d] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
 
 // exports
 
@@ -100962,6 +105723,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=style&index=0&id=c45bcf62&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Index.vue?vue&type=style&index=0&id=c45bcf62&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css&":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -178924,6 +183715,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue":
+/*!************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/BundleCut/Parts.vue ***!
+  \************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Parts_vue_vue_type_template_id_632b535d_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Parts.vue?vue&type=template&id=632b535d&scoped=true& */ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=template&id=632b535d&scoped=true&");
+/* harmony import */ var _Parts_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Parts.vue?vue&type=script&lang=js& */ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _Parts_vue_vue_type_style_index_0_id_632b535d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css& */ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _Parts_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Parts_vue_vue_type_template_id_632b535d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Parts_vue_vue_type_template_id_632b535d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "632b535d",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/ProductionTracking/BundleCut/Parts.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=script&lang=js&":
+/*!*************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Parts.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css&":
+/*!*********************************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css& ***!
+  \*********************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_style_index_0_id_632b535d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=style&index=0&id=632b535d&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_style_index_0_id_632b535d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_style_index_0_id_632b535d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_style_index_0_id_632b535d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_style_index_0_id_632b535d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=template&id=632b535d&scoped=true&":
+/*!*******************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=template&id=632b535d&scoped=true& ***!
+  \*******************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_template_id_632b535d_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Parts.vue?vue&type=template&id=632b535d&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/BundleCut/Parts.vue?vue&type=template&id=632b535d&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_template_id_632b535d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Parts_vue_vue_type_template_id_632b535d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/ProductionTracking/CuttingProductionReport.vue":
 /*!********************************************************************************!*\
   !*** ./resources/js/components/ProductionTracking/CuttingProductionReport.vue ***!
@@ -180786,6 +185664,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! vuetify */ "./node_modules/vuetify/dist/vuetify.js");
 /* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(vuetify__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _chenfengyuan_vue_barcode__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @chenfengyuan/vue-barcode */ "./node_modules/@chenfengyuan/vue-barcode/dist/vue-barcode.js");
+/* harmony import */ var _chenfengyuan_vue_barcode__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_chenfengyuan_vue_barcode__WEBPACK_IMPORTED_MODULE_6__);
 __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
 
@@ -180807,6 +185687,10 @@ __webpack_require__(/*! ./resources/productionTracking */ "./resources/js/resour
 
 // Datatable Core Component
 __webpack_require__(/*! ./resources/datatable */ "./resources/js/resources/datatable.js");
+
+//import vue barcoade
+
+Vue.component(_chenfengyuan_vue_barcode__WEBPACK_IMPORTED_MODULE_6___default.a.name, _chenfengyuan_vue_barcode__WEBPACK_IMPORTED_MODULE_6___default.a);
 var app = new Vue({
   el: '#app',
   http: {
@@ -180885,6 +185769,7 @@ Vue.component('daily-production-scan', __webpack_require__(/*! ../components/Pro
 // defect report
 Vue.component('defect-production-report', __webpack_require__(/*! ../components/ProductionTracking/reports/DefectProduction.vue */ "./resources/js/components/ProductionTracking/reports/DefectProduction.vue")["default"]);
 Vue.component('bundle-cut', __webpack_require__(/*! ../components/ProductionTracking/BundleCut/Index.vue */ "./resources/js/components/ProductionTracking/BundleCut/Index.vue")["default"]);
+Vue.component('bundle-cut-parts', __webpack_require__(/*! ../components/ProductionTracking/BundleCut/Parts.vue */ "./resources/js/components/ProductionTracking/BundleCut/Parts.vue")["default"]);
 
 /***/ }),
 
@@ -180895,7 +185780,7 @@ Vue.component('bundle-cut', __webpack_require__(/*! ../components/ProductionTrac
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

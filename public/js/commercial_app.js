@@ -27972,7 +27972,8 @@ __webpack_require__.r(__webpack_exports__);
         mushokfile: null,
         pi_type: 0,
         manual_pi: [],
-        comments: ""
+        comments: "",
+        pre_imp_con_value: null
       },
       pi_input: {
         // inv_no: "",
@@ -28363,6 +28364,7 @@ __webpack_require__.r(__webpack_exports__);
       this.Accessories_field = false;
       this.Fabric_field = false;
       this.inputField.bbk_reference_no = "";
+      this.inputField.pre_imp_con_value = "";
       this.inputField.insurance_cover_no = "";
       this.inputField.supplier = "";
       this.inputField.unit = "";
@@ -28406,6 +28408,7 @@ __webpack_require__.r(__webpack_exports__);
             _this6.inputField.item = val.item_name;
             _this6.inputField.bank = val.bank_short_name;
             _this6.inputField.bbk_reference_no = val.bbk_reference_no;
+            _this6.inputField.pre_imp_con_value = val.pre_imp_con_value;
             _this6.inputField.insurance_cover_no = val.insurance_cover_no;
             _this6.inputField.total_amend_amount = val.total_pi_qty;
             _this6.inputField.total_amend_value = val.total_amend_amount;
@@ -28425,7 +28428,8 @@ __webpack_require__.r(__webpack_exports__);
     checkTotalvalue: function checkTotalvalue() {
       var total_amend_value = this.inputField.total_amend_value ? parseFloat(this.inputField.total_amend_value) : 0;
       this.total_inputed_value = this.inputField.pkg_value ? parseFloat(this.inputField.pkg_value) : 0;
-      if (this.total_inputed_value > total_amend_value) {
+      var total_imp_value = parseFloat(this.total_inputed_value) + parseFloat(this.inputField.pre_imp_con_value);
+      if (total_imp_value > total_amend_value) {
         this.totalValueCheck = true;
       } else {
         this.totalValueCheck = false;
@@ -28511,7 +28515,7 @@ __webpack_require__.r(__webpack_exports__);
         if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
           $.notify("Quantity must be less than or equal total Inputed Quantity!", "error");
         } else if (this.totalValueCheck || this.totalPiInputedValueCheck) {
-          $.notify("Value must be less than or equal total Consignment Value!", "error");
+          $.notify("Value must be less than or equal total Consignment Value and Pre. Imp Con Value!", "error");
         } else {
           this.inputField.status = status;
           var formData = new FormData();
@@ -28775,7 +28779,8 @@ __webpack_require__.r(__webpack_exports__);
         mushokfile: null,
         pi_type: 0,
         manual_pi: [],
-        comments: ""
+        comments: "",
+        pre_imp_con_value: null
       },
       pi_input: {
         // inv_no: "",
@@ -29122,6 +29127,7 @@ __webpack_require__.r(__webpack_exports__);
       this.Accessories_field = false;
       this.Fabric_field = false;
       this.inputField.bbk_reference_no = "";
+      this.inputField.pre_imp_con_value = "";
       this.inputField.insurance_cover_no = "";
       this.inputField.lc_status = "";
       this.inputField.supplier = "";
@@ -29167,6 +29173,7 @@ __webpack_require__.r(__webpack_exports__);
             _this7.inputField.item = val.item_name;
             _this7.inputField.bank = val.bank_short_name;
             _this7.inputField.bbk_reference_no = val.bbk_reference_no;
+            _this7.inputField.pre_imp_con_value = val.pre_imp_con_value;
             _this7.inputField.insurance_cover_no = val.insurance_cover_no;
             _this7.inputField.total_amend_amount = val.total_pi_qty;
             _this7.inputField.total_amend_value = val.total_amend_amount;
@@ -29186,7 +29193,8 @@ __webpack_require__.r(__webpack_exports__);
     checkTotalvalue: function checkTotalvalue() {
       var total_amend_value = this.inputField.total_amend_value ? parseFloat(this.inputField.total_amend_value) : 0;
       this.total_inputed_value = this.inputField.pkg_value ? parseFloat(this.inputField.pkg_value) : 0;
-      if (this.total_inputed_value > total_amend_value) {
+      var total_imp_value = parseFloat(this.total_inputed_value) + parseFloat(this.inputField.pre_imp_con_value);
+      if (total_imp_value > total_amend_value) {
         this.totalValueCheck = true;
       } else {
         this.totalValueCheck = false;
@@ -29272,7 +29280,7 @@ __webpack_require__.r(__webpack_exports__);
         if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
           $.notify("Quantity must be less than or equal total Inputed Quantity!", "error");
         } else if (this.totalValueCheck || this.totalPiInputedValueCheck) {
-          $.notify("Value must be less than or equal total Consignment Value!", "error");
+          $.notify("Value must be less than or equal total Consignment Value and Pre. Imp Con Value!", "error");
         } else {
           this.inputField.status = status;
           var formData = new FormData();
@@ -125999,7 +126007,40 @@ var render = function render() {
       "margin-top": "0px"
     }
   }, [_c("div", {
-    staticClass: "col-sm-4",
+    staticClass: "col-sm-3",
+    staticStyle: {
+      "padding-top": "0px"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.pre_imp_con_value,
+      expression: "inputField.pre_imp_con_value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off",
+      readonly: "readonly"
+    },
+    domProps: {
+      value: _vm.inputField.pre_imp_con_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "pre_imp_con_value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pre_imp_con_value"
+    }
+  }, [_vm._v("PRE IMP CON Value")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-3",
     staticStyle: {
       "padding-top": "0px"
     }
@@ -126032,7 +126073,7 @@ var render = function render() {
       "for": "bbk_reference_no"
     }
   }, [_vm._v("BD Bank Ref.#")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4",
+    staticClass: "col-sm-3",
     staticStyle: {
       "padding-top": "0px"
     }
@@ -126065,7 +126106,7 @@ var render = function render() {
       "for": "insurance_cover_no"
     }
   }, [_vm._v("Insurance Cover #")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4",
+    staticClass: "col-sm-3",
     staticStyle: {
       "padding-top": "0px"
     }
@@ -128393,7 +128434,40 @@ var render = function render() {
       "margin-top": "0px"
     }
   }, [_c("div", {
-    staticClass: "col-sm-4",
+    staticClass: "col-sm-3",
+    staticStyle: {
+      "padding-top": "0px"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.pre_imp_con_value,
+      expression: "inputField.pre_imp_con_value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off",
+      readonly: "readonly"
+    },
+    domProps: {
+      value: _vm.inputField.pre_imp_con_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "pre_imp_con_value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pre_imp_con_value"
+    }
+  }, [_vm._v("PRE IMP CON Value")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-3",
     staticStyle: {
       "padding-top": "0px"
     }
@@ -128426,7 +128500,7 @@ var render = function render() {
       "for": "bbk_reference_no"
     }
   }, [_vm._v("BD Bank Ref.#")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4",
+    staticClass: "col-sm-3",
     staticStyle: {
       "padding-top": "0px"
     }
@@ -128459,7 +128533,7 @@ var render = function render() {
       "for": "insurance_cover_no"
     }
   }, [_vm._v("Insurance Cover #")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4",
+    staticClass: "col-sm-3",
     staticStyle: {
       "padding-top": "0px"
     }

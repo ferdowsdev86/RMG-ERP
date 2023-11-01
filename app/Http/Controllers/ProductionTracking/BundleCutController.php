@@ -1,18 +1,26 @@
 <?php
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Exceptions\UserDisplayableException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\ProductionTracking\BundleCutMaster;
-use App\Models\ProductionTracking\BundleCutShade;
+use App\Exceptions\UserDisplayableException;
+use App\Models\ProductionTracking\BundlePart;
 use App\Models\ProductionTracking\BundleCutSize;
+use App\Models\ProductionTracking\BundleCutSlip;
+use App\Models\ProductionTracking\BundleCutShade;
+use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\BundleCutSizeShade;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class BundleCutController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
+    }
+
     public function index(){
         return view('production.bundle-cut.index');
     }
@@ -132,14 +140,55 @@ class BundleCutController extends Controller
                 BundleCutSizeShade::insert($size_shade_data);
             }
 
-            if($master_data)
+            $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
+                    ->select('csz.id','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                    'csz.end_ply', 's.qty', DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as sg"))
+                    ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                    ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                    ->where('csz.bcm_id', $master_data->id)
+                    ->get()->groupBy('sg');
+            $slip_data = [];
+
+            foreach ($records as $key => $record) {
+                foreach ($record as $value) {
+                    foreach ($request->parts as $part) {
+                        $slip_data[] = [
+                            "bcm_id" => $master_data->id,
+                            "part" => $part['name'],
+                            "bcss_id" => $value->id,
+                        ];
+                    }
+                }
+            }
+
+            $numberOfZeros = 7;
+            $counter = 0;
+            foreach (collect($slip_data)->chunk(100) as $data) {
+                foreach ($data as $value) {
+                    $slip = BundleCutSlip::create([
+                        'bcm_id' => $value['bcm_id'],
+                        'bcss_id' => $value['bcss_id'],
+                        'part' => $value['part'],
+                        'created_by' => auth()->user()->id
+                    ]);
+                    if($slip)
+                    {
+                        $barcode = (int) date('ym').str_pad($slip->id, ($numberOfZeros - strlen($slip->id))  + strlen($slip->id), '0', STR_PAD_LEFT);
+                        BundleCutSlip::find($slip->id)->update(['barcode'=>$barcode]);
+                        $counter++;
+                    }
+                }
+            }
+
+            if($master_data && $counter > 0)
             {
+                DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Saved Successfully';
             }else{
+                DB::rollback();
                 $data['message'] = 'Failed to Save';
             }
-            DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
@@ -147,15 +196,40 @@ class BundleCutController extends Controller
         return response()->json($data);
     }
 
-    public function record(int $id)
+    public function getSlips(int $id)
     {
+        $data['status'] = 'error';
+
+        $slip_records =  DB::table('mbm_production.bundle_cut_slips as sp')
+        ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+        ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
+        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+        ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+        ->select('sp.barcode','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
+        'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+        'bcm.po_remarks','bcm.body',"sp.part")
+        ->where('sp.bcm_id',$id)
+        ->orderBy('sp.id','asc')
+        ->get();
+        $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
+            return collect($q)->groupBy('shade')->chunk(4);
+        });
+        $secondArray = [];
+        foreach ($slip_data as $i => $size) {
+            foreach ($size as $j => $group) {
+                foreach ($group as $shade => $entries) {
+                    foreach ($entries as $index => $entry) {
+                        $secondArray[$i][$j][$index][$shade] = $entry;
+                    }
+                }
+            }
+        }
+        return response()->json($secondArray);
 
     }
 
-    public function slip(int $id)
-    {
 
-    }
 
     public function updateNumberOfItem(Request $request, int $id)
     {
@@ -168,7 +242,7 @@ class BundleCutController extends Controller
         } catch (\Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
-        
+
     }
 
     public function getRecords(int $id)
@@ -210,15 +284,19 @@ class BundleCutController extends Controller
         //     return [
         //         'bundle_no' => $record->bundle_no,
         //         'size' => $record->mr_product_pallete_name,
-        //         'size_group' => $record->size_group, 
+        //         'size_group' => $record->size_group,
         //         'start_ply' => $record->start_ply,
         //         'end_ply' => $record->end_ply,
         //         'shade' => 'Shade: ' . $record->shade,
         //         'qty' => $record->qty,
         //     ];
         // });
-        
+
         $data['records'] = $records->groupby(['size', 'size_group']);
+
+        if (request()->has('action') && request()->action == 'print') {
+            return view('production.bundle-cut.print', compact('data'));
+        }
         // dd($data['records']);
         return response()->json($data);
 
@@ -237,11 +315,7 @@ class BundleCutController extends Controller
         // dd($records);
     }
 
-    public function getSlips(int $id)
-    {
 
-    }
-    
     public function style_list(Request $request)
     {
         $styles = DB::table('mr_style as s')
@@ -258,7 +332,7 @@ class BundleCutController extends Controller
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->where('po.po_no', "LIKE", "%{$request->search_text}%")
             ->where('o.mr_style_stl_id',$request->stl_id)
-            ->select('po.po_id', 'po.po_no')
+            ->select('po.po_id', 'po.po_no','po.po_ex_fty as delivery_date')
             ->orderBy('po.po_id', 'asc')
             ->get();
         return response()->json($po);

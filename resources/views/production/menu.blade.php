@@ -243,7 +243,14 @@ $segment5 = request()->segment(5);
         @if (auth()->user()->canany(['Bundle Cut']))
         <li class="{{ $segment2 == 'budle-cut' ? 'active' : '' }}">
             <a href="{{ url('production/bundle-cut') }}" class="iq-waves-effect">
-                <i class="las la-qrcode"></i><span>Bundle Cut</span>
+                <i class="las la-file"></i><span>Bundle Cut</span>
+            </a>
+        </li>
+        @endif
+        @if (auth()->user()->canany(['Bundle Cut Parts']))
+        <li class="{{ $segment2 == 'budle-cut-parts' ? 'active' : '' }}">
+            <a href="{{ url('production/bundle-cut-parts') }}" class="iq-waves-effect">
+                <i class="las la-file"></i><span>Style Parts</span>
             </a>
         </li>
         @endif

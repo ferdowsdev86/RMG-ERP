@@ -104,7 +104,8 @@ class ExportEntryController extends Controller
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*',DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invdate"),
+        ->select('e.*',
+        DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invdate"),
         DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as expdate"),
         DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elcdate"),
         'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
@@ -2279,11 +2280,10 @@ class ExportEntryController extends Controller
             ->get();
 
         }else{
+            // $start_time = microtime(true);
             $po = DB::table('mr_purchase_order as po')
-            ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
             ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
             ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
-            ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
             ->where(function($q) use ($search_text){
@@ -2293,29 +2293,93 @@ class ExportEntryController extends Controller
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS
             })
-            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),
-            'o.cm_sales_contract_id as contract_id','o.cm_sales_contract_amend_id')
+            ->select('po.po_id','ord.order_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no")
+            )
             ->orderBy('po.po_id', 'asc')
-            ->orderByDesc('o.cm_sales_contract_amend_id')
             ->get();
 
-            $sales_contracts = DB::table('cm_sales_contract as s')->select("id",
-            DB::raw("(SELECT a.id FROM cm_sales_contract_amend as a WHERE a.cm_sales_contract_id = s.id ORDER BY a.id DESC LIMIT 1) as cm_sales_contract_amend_id"))
-            ->whereIn('id',collect($po)->pluck('contract_id')->unique()->all())
-            ->pluck('cm_sales_contract_amend_id','id');
+            $order_list = collect($po)->pluck('order_id')->chunk(100)->all();
+            $sales_contracts = [];
+            foreach ($order_list as $key => $orders) {
+
+                $sc_orders = DB::table('cm_sales_contract_order as o')
+                ->join('cm_sales_contract_amend as a', function ($join) {
+                    $join->on('o.cm_sales_contract_amend_id', '=', 'a.id')
+                         ->where('a.id', '=', DB::raw('(SELECT MAX(id) FROM cm_sales_contract_amend WHERE lock_status = 1 AND cm_sales_contract_id = o.cm_sales_contract_id)'));
+                })
+                ->whereIn('o.mr_order_entry_order_id', $orders)
+                ->select('o.mr_order_entry_order_id as order_id','o.cm_sales_contract_id as contract_id','o.cm_sales_contract_amend_id as contract_amend_id')
+                ->get();
+                $sales_contracts = collect($sales_contracts)->merge($sc_orders);
+            }
+            $order_sales_contracts = $sales_contracts->keyBy('order_id');
+
+            $sales_contract_amends = DB::table('cm_sales_contract_amend')
+            ->select(DB::raw('MAX(id) as contract_amend_id'),'cm_sales_contract_id as contract_id')
+            ->where('lock_status', 1)
+            ->whereIn('cm_sales_contract_id', collect($order_sales_contracts)->pluck('contract_id')->all())
+            ->groupBy('cm_sales_contract_id')->get()->keyBy('contract_id');
+
 
             if(collect($po)->count() > 0)
             {
-                $po = collect($po)->map(function($q) use ($sales_contracts){
-
-                    if($q->cm_sales_contract_amend_id == $sales_contracts[$q->contract_id])
+                $po = collect($po)->map(function($q) use ($order_sales_contracts,$sales_contract_amends){
+                    $q->contract_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id]->contract_id : '';
+                    $q->contract_amend_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id]->contract_amend_id : '';
+                    if($q->contract_id && $q->contract_amend_id)
                     {
-                        return $q;
+                        if($q->contract_amend_id == $sales_contract_amends[$q->contract_id]->contract_amend_id)
+                        {
+                            return $q;
+                        }
                     }
+
                     return null;
                 })->filter()->values()->all();
             }
+
+            //Old Code
+            // $po = DB::table('mr_purchase_order as po')
+            //     ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
+            //     ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
+            //     ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
+            //     ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
+            //     ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+            //     ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
+            //     ->where(function($q) use ($search_text){
+            //         $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
+            //     })
+            //     ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
+            //     ->when($type == 3,function($q){
+            //         $q->where('ord.order_type',5);//5=SMS
+            //     })
+            //     ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),
+            //     'o.cm_sales_contract_id as contract_id','o.cm_sales_contract_amend_id')
+            //     ->orderBy('po.po_id', 'asc')
+            //     ->orderByDesc('o.cm_sales_contract_amend_id')
+            //     ->get();
+
+            //     $sales_contracts = DB::table('cm_sales_contract as s')->select("id",
+            //     DB::raw("(SELECT a.id FROM cm_sales_contract_amend as a WHERE a.cm_sales_contract_id = s.id ORDER BY a.id DESC LIMIT 1) as cm_sales_contract_amend_id"))
+            //     ->whereIn('id',collect($po)->pluck('contract_id')->unique()->all())
+            //     ->pluck('cm_sales_contract_amend_id','id');
+
+            // if(collect($po)->count() > 0)
+            // {
+            //     $po = collect($po)->map(function($q) use ($sales_contracts){
+            //         if($q->cm_sales_contract_amend_id == $sales_contracts[$q->contract_id])
+            //         {
+            //             return $q;
+            //         }
+            //         return null;
+            //     })->filter()->values()->all();
+            // }
+            // $end_time = microtime(true);
+            // $execution_time = ($end_time - $start_time);
+            // echo "Execution Time: " . number_format($execution_time, 4) . " seconds";
+            // exit;
         }
+
         return response()->json($po);
     }
 

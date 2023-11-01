@@ -33690,7 +33690,7 @@ var render = function render() {
               "text-align": "center"
             },
             attrs: {
-              colspan: "4"
+              colspan: "2"
             }
           }, [_c("barcode", {
             attrs: {
@@ -33702,7 +33702,15 @@ var render = function render() {
                 displayValue: false
               }
             }
-          })], 1)])])]);
+          })], 1), _vm._v(" "), _c("td", {
+            staticClass: "td6",
+            staticStyle: {
+              "text-align": "center"
+            },
+            attrs: {
+              colspan: "2"
+            }
+          }, [_vm._v(_vm._s(part.barcode))])])])]);
         }), _vm._v(" "), Object.values(shade).length < 4 ? _vm._l(4 - Object.values(shade).length, function (row, f) {
           return _c("td", {
             key: f + "_extra",

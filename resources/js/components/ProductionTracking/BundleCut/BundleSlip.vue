@@ -72,11 +72,12 @@
                                                                 <td class="td5" style="text-align: center;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td>
                                                             </tr>
                                                             <tr>
-                                                                <td colspan="4" style="text-align: center;">
+                                                                <td colspan="2" style="text-align: center;">
                                                                     <barcode :value="part.barcode" tag="svg"
                                                                         :options="{ height: 20, width: 0.8, displayValue: false, }">
                                                                     </barcode>
                                                                 </td>
+                                                                <td colspan="2" class="td6" style="text-align: center;">{{ part.barcode }}</td>
                                                             </tr>
                                                         </table>
                                                     </td>

@@ -313,7 +313,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                showPerPage: [10, 20, 30, 50, 100, "All"],
+                showPerPage: [10, 15, 25, 50, 100, "All"],
                 dataUrl: window.location.origin + "/commercial/export/shipping_info_list",
                 options: {
                     loader: false,
@@ -363,6 +363,14 @@
                             title: "EX Factory Date",
                             type: "text",
                             key: "ex_factory_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Shipping Mode",
+                            type: "text",
+                            key: "shipping_mode",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -511,7 +519,7 @@
                     meta: {},
                     links: {},
                     request: {
-                        per_page: 100,
+                        per_page: 15,
                         search: "",
                         orderBy: "",
                         orderDir: "",
@@ -560,7 +568,10 @@
                 this.getListData();
             },
             "options.request.search": function () {
-                this.getListData();
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    this.getListData();
+                }, 800);
             },
             "options.filter.file_no": function () {
                 this.getListData();

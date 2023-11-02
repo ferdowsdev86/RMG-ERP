@@ -264,7 +264,7 @@ class ProductController extends Controller
                 'suppliers' => Suppliers::where('status', 'Active')->pluck('name','id')->all(),
                 'brands' => Brand::pluck('name','id')->all(),
                 'unit' => ProductUnit::pluck('unit_name','id')->all(),
-                'sku' => $sku,
+                'sku' => '',
                 'attributes' => Attribute::with('options')->get(),
                 'categoryOptions' => categoryOptions([], 0, 0, request()->has('fixed-assets'), request()->has('cwip')),
                 'accounts' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
@@ -292,7 +292,7 @@ class ProductController extends Controller
             'product_unit_id' => ['required', 'string', 'max:255'],
             'tax' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
             'unit_price' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
-            'sku' => ['required'],
+            // 'sku' => ['required'],
             'supplier' => ['required'],
             'inventory_account_id' => ['required'],
             // 'inventory_adjustments_account_id' => ['required'],
@@ -319,8 +319,12 @@ class ProductController extends Controller
             unset($inputs['_method']);
             unset($inputs['supplier']);
             unset($inputs['buffer_inventory']);
+            unset($inputs['sku']);
 
             $inputs['is_service'] = Category::findOrFail($request->category_id)->is_service;
+
+            $prefix = 'P-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
+            $inputs['sku'] = uniqueCode(14, $prefix, 'pms.products', 'id');
 
             $product = Product::create($inputs);
             $product->suppliers()->sync($suppliers);
@@ -348,8 +352,11 @@ class ProductController extends Controller
                 }
             }
 
-            $productAttributes = getProductAttributesFaster($product);
+          // Duplicate Product Entry Check
 
+          $productAttributes = getProductAttributesFaster($product);
+
+          if(!empty($product->attributes->pluck('attribute_option_id')->toArray())){
             $products = Product::with([
                 'attributes.attributeOption.attribute'
             ])
@@ -358,9 +365,12 @@ class ProductController extends Controller
                 ['name', $product->name],
             ])
             ->whereHas('attributes', function ($query) use ($product) {
-                $query->whereIn('attribute_option_id', $product->attributes->pluck('attribute_option_id')->toArray());
+                    $query->whereIn('attribute_option_id', $product->attributes->pluck('attribute_option_id')->toArray());
             })
             ->get();
+
+            
+
             $count = 0;
             if(isset($products[0])){
                 foreach($products as $key => $this_product){
@@ -373,6 +383,23 @@ class ProductController extends Controller
                 }
             }
 
+            }
+            else
+            {
+                
+                $productExist = Product::where([
+                    ['id', '!=', $product->id],
+                    ['name', $product->name],
+                    ['category_id', $product->name]
+                ])->exists(); 
+
+                if($productExist){
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Product Already Exists!',
+                    ]);
+                }
+            }
 
             $message = '<span class="notification-links" data-src="'.url('pms/product-management/product/'.$product->id.'/details').'" data-title="Product Details">Product '.$product->name.' '.$productAttributes.' is waiting for approval.</span>';
 

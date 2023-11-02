@@ -61,14 +61,14 @@
                         @csrf
                         <input type="hidden" name="where_to_go" id="where_to_go" value="save">
                             <div class="form-row">
-                                <div class="col-md-2">
+                                {{-- <div class="col-md-2">
                                     <p class="mb-1 font-weight-bold"><label for="sku"><strong>
                                         {{ __('Code') }}<span class="text-danger">&nbsp;*</span>
                                     </strong></label> {!! $errors->has('sku')? '<span class="text-danger text-capitalize">'. $errors->first('sku').'</span>':'' !!}</p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <input type="text" name="sku" id="sku" class="form-control rounded" aria-label="Large" placeholder="{{__('Item Code')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('sku')?old('sku'):$sku }}" data-sku="{{ old('sku')?old('sku'):$sku }}">
                                     </div>
-                                </div>
+                                </div> --}}
 
                                 <div class="col-md-4">
                                     <p class="mb-1 font-weight-bold"><label for="name"><strong>{{ __('Name') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('name')? '<span class="text-danger text-capitalize">'. $errors->first('name').'</span>':'' !!}</p>

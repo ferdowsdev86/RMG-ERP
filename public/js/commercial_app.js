@@ -17279,7 +17279,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       defaultOrder: "",
       checkPerPage: "",
       oldRowIndex: "",
-      showPerPage: [10, 20, 30, 50, 100, "All"],
+      showPerPage: [10, 15, 25, 50, 100, "All"],
       dataUrl: window.location.origin + "/commercial/export/export-document/invoice-list",
       options: {
         loader: false,
@@ -17457,7 +17457,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 20,
+          per_page: 15,
           search: "",
           orderBy: "",
           orderDir: ""
@@ -17483,7 +17483,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.getListData();
     },
     "options.request.search": function optionsRequestSearch() {
-      this.getListData();
+      var _this = this;
+      clearTimeout(this.delayTimeout);
+      this.delayTimeout = setTimeout(function () {
+        _this.getListData();
+      }, 800);
     },
     "options.filter.lc_code": function optionsFilterLc_code() {
       this.getListData();
@@ -17517,44 +17521,44 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   methods: {
     //Start::DataTable
     showBenificiaryAttestation: function showBenificiaryAttestation(exportId) {
-      var _this = this;
+      var _this2 = this;
       axios.get("/commercial/export/export-document/benificiary-attestation/".concat(exportId)).then(function (response) {
         if (response.status == 200) {
-          _this.benisiciaryAttestationData = response.data;
+          _this2.benisiciaryAttestationData = response.data;
         }
       })["catch"](function (error) {
         $.notify("Something went wrong!");
       });
     },
     showMenaCoc: function showMenaCoc(exportId) {
-      var _this2 = this;
+      var _this3 = this;
       axios.get("/commercial/export/export-document/mena-coc/".concat(exportId)).then(function (response) {
         if (response.status == 200) {
-          _this2.menaCocData = response.data;
+          _this3.menaCocData = response.data;
         }
       })["catch"](function (error) {
         $.notify("Something went wrong!");
       });
     },
     getListData: function getListData(url) {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this3.options.loader = true;
-                _this3.options.responseData = [];
-                _this3.options.meta = {};
-                _this3.options.links = {};
+                _this4.options.loader = true;
+                _this4.options.responseData = [];
+                _this4.options.meta = {};
+                _this4.options.links = {};
                 _context.next = 6;
-                return axios.get(url !== null && url !== void 0 ? url : _this3.dataUrl, {
-                  params: Object.assign(_this3.options.request, _this3.options.filter)
+                return axios.get(url !== null && url !== void 0 ? url : _this4.dataUrl, {
+                  params: Object.assign(_this4.options.request, _this4.options.filter)
                 }).then(function (res) {
-                  _this3.options.responseData = res.data.data;
-                  _this3.options.links = res.data.links;
-                  _this3.options.meta = res.data.meta;
-                  _this3.options.loader = false;
+                  _this4.options.responseData = res.data.data;
+                  _this4.options.links = res.data.links;
+                  _this4.options.meta = res.data.meta;
+                  _this4.options.loader = false;
                 })["catch"](function (err) {
                   console.log(err);
                 });
@@ -17581,7 +17585,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     exportData: function exportData(url, type) {
-      var _this4 = this;
+      var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var params;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
@@ -17589,11 +17593,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context2.prev = _context2.next) {
               case 0:
                 params = {
-                  columns: _this4.options.columns,
-                  filter: Object.assign(_this4.options.filter, _this4.options.request)
+                  columns: _this5.options.columns,
+                  filter: Object.assign(_this5.options.filter, _this5.options.request)
                 };
                 if (type === "print") {
-                  _this4.printFunction(url + "&q=" + JSON.stringify(params));
+                  _this5.printFunction(url + "&q=" + JSON.stringify(params));
                 } else {
                   window.open(url + "&q=" + JSON.stringify(params), "_blank");
                 }
@@ -17661,14 +17665,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     billOfDraftReport: function billOfDraftReport(data, k) {
-      var _this5 = this;
+      var _this6 = this;
       try {
         this.BillOfDraftModal = true;
         var export_master_id = data.id;
         axios.get('/commercial/export/export-document/bill-of-lading/' + export_master_id).then(function (response) {
           if (response.data.type === 'success') {
-            _this5.billOfDraftData = response.data["export"];
-            console.log(_this5.billOfDraftData);
+            _this6.billOfDraftData = response.data["export"];
+            console.log(_this6.billOfDraftData);
           }
         });
       } catch (e) {
@@ -18136,7 +18140,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       defaultOrder: "",
       checkPerPage: "",
       oldRowIndex: "",
-      showPerPage: [10, 20, 30, 50, 100, "All"],
+      showPerPage: [10, 15, 25, 50, 100, "All"],
       dataUrl: window.location.origin + "/commercial/export/export-entry/invoice-list",
       options: {
         loader: false,
@@ -18258,7 +18262,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 20,
+          per_page: 15,
           search: "",
           orderBy: "",
           orderDir: ""
@@ -18286,7 +18290,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.getListData();
     },
     "options.request.search": function optionsRequestSearch() {
-      this.getListData();
+      var _this = this;
+      clearTimeout(this.delayTimeout);
+      this.delayTimeout = setTimeout(function () {
+        _this.getListData();
+      }, 700);
     },
     "options.filter.lc_code": function optionsFilterLc_code() {
       this.getListData();
@@ -18323,12 +18331,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return this.tableData;
     },
     poList: function poList() {
-      var _this = this;
+      var _this2 = this;
       var resultArray = this.po_list;
       if (this.searchValue != "" && this.searchValue) {
         resultArray = resultArray.filter(function (item) {
           var _item$po_no, _item$order_code, _item$cnt_name, _item$stl_no, _item$clr_name, _item$fob_date;
-          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$cnt_name = item.cnt_name) === null || _item$cnt_name === void 0 ? void 0 : _item$cnt_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$clr_name = item.clr_name) === null || _item$clr_name === void 0 ? void 0 : _item$clr_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$fob_date = item.fob_date) === null || _item$fob_date === void 0 ? void 0 : _item$fob_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$cnt_name = item.cnt_name) === null || _item$cnt_name === void 0 ? void 0 : _item$cnt_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$clr_name = item.clr_name) === null || _item$clr_name === void 0 ? void 0 : _item$clr_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$fob_date = item.fob_date) === null || _item$fob_date === void 0 ? void 0 : _item$fob_date.toLowerCase().includes(_this2.searchValue.toLowerCase().trim()));
         });
       }
       return resultArray;
@@ -18337,24 +18345,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   methods: {
     //Start::DataTable
     getListData: function getListData(url) {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this2.options.loader = true;
-                _this2.options.responseData = [];
-                _this2.options.meta = {};
-                _this2.options.links = {};
+                _this3.options.loader = true;
+                _this3.options.responseData = [];
+                _this3.options.meta = {};
+                _this3.options.links = {};
                 _context.next = 6;
-                return axios.get(url !== null && url !== void 0 ? url : _this2.dataUrl, {
-                  params: Object.assign(_this2.options.request, _this2.options.filter)
+                return axios.get(url !== null && url !== void 0 ? url : _this3.dataUrl, {
+                  params: Object.assign(_this3.options.request, _this3.options.filter)
                 }).then(function (res) {
-                  _this2.options.responseData = res.data.data;
-                  _this2.options.links = res.data.links;
-                  _this2.options.meta = res.data.meta;
-                  _this2.options.loader = false;
+                  _this3.options.responseData = res.data.data;
+                  _this3.options.links = res.data.links;
+                  _this3.options.meta = res.data.meta;
+                  _this3.options.loader = false;
                 })["catch"](function (err) {
                   console.log(err);
                 });
@@ -18381,7 +18389,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     exportData: function exportData(url, type) {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var params;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
@@ -18389,11 +18397,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context2.prev = _context2.next) {
               case 0:
                 params = {
-                  columns: _this3.options.columns,
-                  filter: Object.assign(_this3.options.filter, _this3.options.request)
+                  columns: _this4.options.columns,
+                  filter: Object.assign(_this4.options.filter, _this4.options.request)
                 };
                 if (type === "print") {
-                  _this3.printFunction(url + "&q=" + JSON.stringify(params));
+                  _this4.printFunction(url + "&q=" + JSON.stringify(params));
                 } else {
                   window.open(url + "&q=" + JSON.stringify(params), "_blank");
                 }
@@ -18452,141 +18460,141 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //End::DataTable
     buyerAddress: function buyerAddress() {
-      var _this4 = this;
+      var _this5 = this;
       if (this.fields.buyer_id && this.fields.country_id) {
         axios.get("/commercial/export/export-entry/buyer-address/".concat(this.fields.buyer_id, "/").concat(this.fields.country_id)).then(function (response) {
-          _this4.buyer_address = response.data;
-          if (!_this4.fields.id && response.data.length === 1) {
-            _this4.fields.buyer_address_id = response.data[0].id;
+          _this5.buyer_address = response.data;
+          if (!_this5.fields.id && response.data.length === 1) {
+            _this5.fields.buyer_address_id = response.data[0].id;
           }
         })["catch"](function (error) {
           console.log(error);
-          _this4.errors = true;
+          _this5.errors = true;
         });
       }
     },
     viewAZOFreeCertificate: function viewAZOFreeCertificate(item) {
-      var _this5 = this;
+      var _this6 = this;
       this.azoFreeCertificateData = {};
       try {
         axios.get("/commercial/export/export-entry/show/" + item.id).then(function (response) {
-          _this5.azoFreeCertificateData = response.data;
+          _this6.azoFreeCertificateData = response.data;
           // console.log(this.azoFreeCertificateData);
-          _this5.azoFreeCertificateModal = true;
+          _this6.azoFreeCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewBeneficiarysStatement: function viewBeneficiarysStatement(item) {
-      var _this6 = this;
+      var _this7 = this;
       this.azoFreeCertificateData = {};
       try {
         axios.get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
         //   .get("/commercial/export/export-entry/show/" + item.id)
         .then(function (response) {
-          _this6.beneficiarysStatementData = response.data;
+          _this7.beneficiarysStatementData = response.data;
           //    console.log(this.beneficiarysStatementData);
-          _this6.beneficiarysStatementModal = true;
+          _this7.beneficiarysStatementModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewBeneficiarysCertificateOne: function viewBeneficiarysCertificateOne(item) {
-      var _this7 = this;
+      var _this8 = this;
       this.beneficiarysCertificateOneData = {};
       try {
         axios
         // .get("/commercial/export/export-entry/beneficiarys-certificate-one/" + item.id)
         .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id).then(function (response) {
-          _this7.beneficiarysCertificateOneData = response.data;
-          _this7.beneficiarysCertificateOneModal = true;
+          _this8.beneficiarysCertificateOneData = response.data;
+          _this8.beneficiarysCertificateOneModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewBeneficiarysCertificateTwo: function viewBeneficiarysCertificateTwo(item) {
-      var _this8 = this;
+      var _this9 = this;
       this.beneficiarysCertificateTwoData = {};
       try {
         axios.get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id).then(function (response) {
-          _this8.beneficiarysCertificateTwoData = response.data;
-          _this8.beneficiarysCertificateTwoModal = true;
+          _this9.beneficiarysCertificateTwoData = response.data;
+          _this9.beneficiarysCertificateTwoModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewBeneficiarysCertificateThree: function viewBeneficiarysCertificateThree(item) {
-      var _this9 = this;
+      var _this10 = this;
       this.beneficiarysCertificateTwoData = {};
       try {
         axios.get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id).then(function (response) {
-          _this9.beneficiarysCertificateThreeData = response.data;
-          _this9.beneficiarysCertificateThreeModal = true;
+          _this10.beneficiarysCertificateThreeData = response.data;
+          _this10.beneficiarysCertificateThreeModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewProducerCertificate: function viewProducerCertificate(item) {
-      var _this10 = this;
+      var _this11 = this;
       this.producerCertificateData = {};
       try {
         axios.get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id).then(function (response) {
-          _this10.producerCertificateData = response.data;
-          _this10.producerCertificateModal = true;
+          _this11.producerCertificateData = response.data;
+          _this11.producerCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewLodingAdvice: function viewLodingAdvice(item) {
-      var _this11 = this;
+      var _this12 = this;
       this.lodingAdviceData = {};
       try {
         axios.get("/commercial/export/export-entry/loding-advice/" + item.id).then(function (response) {
-          _this11.lodingAdviceData = response.data;
-          _this11.lodingAdviceModal = true;
+          _this12.lodingAdviceData = response.data;
+          _this12.lodingAdviceModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewAntiMoldBagsStatement: function viewAntiMoldBagsStatement(item) {
-      var _this12 = this;
+      var _this13 = this;
       this.antiMoldBagsStatementData = {};
       try {
         axios.get("/commercial/export/export-entry/show/" + item.id).then(function (response) {
-          _this12.antiMoldBagsStatementData = response.data;
-          _this12.antiMoldBagsStatementModal = true;
+          _this13.antiMoldBagsStatementData = response.data;
+          _this13.antiMoldBagsStatementModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewStatementOfAcceptance: function viewStatementOfAcceptance(item) {
-      var _this13 = this;
+      var _this14 = this;
       this.statementOfAcceptanceData = {};
       try {
         axios.get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id).then(function (response) {
-          _this13.statementOfAcceptanceData = response.data;
-          _this13.statementOfAcceptanceModal = true;
+          _this14.statementOfAcceptanceData = response.data;
+          _this14.statementOfAcceptanceModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     ovsAllReport: function ovsAllReport(item) {
-      var _this14 = this;
+      var _this15 = this;
       this.ovsAllReportData = {};
       try {
         axios.get("/commercial/export/export-entry/loding-advice/" + item).then(function (response) {
-          _this14.ovsAllReportData = response.data;
-          _this14.ovsAllReportModal = true;
-          _this14.viewWeightReportModal = false;
+          _this15.ovsAllReportData = response.data;
+          _this15.ovsAllReportModal = true;
+          _this15.viewWeightReportModal = false;
         });
       } catch (e) {
         console.log(e);
@@ -18738,85 +18746,91 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.master_lc_dt = "";
     },
     invoice_info: function invoice_info(contract_id) {
-      var _this15 = this;
+      var _this16 = this;
       this.lcDataModal = false;
       this.reset_form();
       axios.get("/commercial/export/export-entry/invoice_info/".concat(this.fields.lc_type, "/").concat(contract_id)).then(function (response) {
         var data = response.data;
-        if (_this15.po_id) {
-          _this15.files = [{
+        if (_this16.po_id) {
+          _this16.files = [{
             id: data.file_id,
             file_no: data.file_no
           }];
-          _this15.lc_list = [{
-            elc_id: _this15.checkedLC,
+          _this16.lc_list = [{
+            elc_id: _this16.checkedLC,
             elc_no: data.elc_no,
             elc_date: data.elc_date,
             buyer_name: data.buyer_name,
             bank_name: data.bank_name,
             buyer_bank: data.buyer_bank_name
           }];
-          _this15.fields.file_id = data.file_id;
-          _this15.fields.file_no = data.file_no;
+          _this16.fields.file_id = data.file_id;
+          _this16.fields.file_no = data.file_no;
         }
-        _this15.fields.invoice_no = data.invoice_no;
-        _this15.fields.invoice_date = data.invoice_date;
-        _this15.fields.exp_date = data.exp_date;
-        _this15.fields.buyer_id = data.buyer_id;
-        _this15.fields.buyer = data.buyer_name;
-        _this15.fields.bank = data.bank_name;
-        _this15.fields.buyer_bank = data.buyer_bank_name;
-        _this15.fields.elc_id = data.elc_id;
-        _this15.fields.contract_pi_id = data.contract_pi_id;
-        _this15.fields.elc_no = data.elc_no;
-        _this15.fields.elc_date = data.elc_date;
+        _this16.fields.invoice_no = data.invoice_no;
+        _this16.fields.invoice_date = data.invoice_date;
+        _this16.fields.exp_date = data.exp_date;
+        _this16.fields.buyer_id = data.buyer_id;
+        _this16.fields.buyer = data.buyer_name;
+        _this16.fields.bank = data.bank_name;
+        _this16.fields.buyer_bank = data.buyer_bank_name;
+        _this16.fields.elc_id = data.elc_id;
+        _this16.fields.contract_pi_id = data.contract_pi_id;
+        _this16.fields.elc_no = data.elc_no;
+        _this16.fields.elc_date = data.elc_date;
       })["catch"](function (error) {
         console.log(error);
-        _this15.errors = true;
+        _this16.errors = true;
       });
     },
     getPoList: function getPoList() {
-      var _this16 = this;
+      var _this17 = this;
       this.searchValue = "";
       axios.get("/commercial/export/export-entry/po_information/".concat(this.fields.lc_type, "/").concat(this.checkedLC)).then(function (response) {
         if (Object.values(response.data.po_list).length > 0) {
-          _this16.po_list = Object.values(response.data.po_list);
-          if (_this16.po_id) {
-            _this16.poListDataModal = false;
-            var po_data = _this16.po_list.filter(function (po) {
-              return parseInt(po.po_id) == parseInt(_this16.po_id);
+          _this17.po_list = Object.values(response.data.po_list);
+          if (_this17.po_id) {
+            _this17.poListDataModal = false;
+            var po_data = _this17.po_list.filter(function (po) {
+              return parseInt(po.po_id) == parseInt(_this17.po_id);
             })[0];
-            _this16.checkedPO.push(po_data.rand_code);
-            _this16.confirmSelectedPo();
+            _this17.checkedPO.push(po_data.rand_code);
+            _this17.confirmSelectedPo();
           }
         } else {
           $.notify('No PO Data Found', 'error');
         }
       })["catch"](function (error) {
         console.log(error);
-        _this16.errors = true;
+        _this17.errors = true;
       });
     },
     onPOSearch: function onPOSearch(search, loading) {
-      var _this17 = this;
-      if (search.length) {
-        loading(true);
-        axios.get("/commercial/export/export-entry/po_list/".concat(this.fields.lc_type, "/").concat(search)).then(function (response) {
-          _this17.pos = response.data;
-        })["catch"](function (error) {
-          console.log(error);
-          _this17.errors = true;
-        })["finally"](function () {
-          loading(false);
-        });
-      }
+      var _this18 = this;
+      // Clear the previous timeout to avoid rapid firing
+      clearTimeout(this.delayTimeout);
+
+      // Set a new timeout to delay the search
+      this.delayTimeout = setTimeout(function () {
+        if (search.length) {
+          loading(true);
+          axios.get("/commercial/export/export-entry/po_list/".concat(_this18.fields.lc_type, "/").concat(search)).then(function (response) {
+            _this18.pos = response.data;
+          })["catch"](function (error) {
+            console.log(error);
+            _this18.errors = true;
+          })["finally"](function () {
+            loading(false);
+          });
+        }
+      }, 500); // Adjust the delay time (in milliseconds) as needed
     },
     getPOData: function getPOData() {
-      var _this18 = this;
+      var _this19 = this;
       var elc_id = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : '';
       if (this.po_id) {
         var po_data = this.pos.filter(function (po) {
-          return parseInt(po.po_id) == parseInt(_this18.po_id);
+          return parseInt(po.po_id) == parseInt(_this19.po_id);
         })[0];
         this.checkedLC = po_data.contract_id;
         this.invoice_info(po_data.contract_id);
@@ -18828,38 +18842,38 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     onSearch: function onSearch(search, loading) {
-      var _this19 = this;
+      var _this20 = this;
       if (search.length) {
         loading(true);
         axios.get("/commercial/export/export-entry/file_list/".concat(search)).then(function (response) {
-          _this19.files = response.data;
+          _this20.files = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this19.errors = true;
+          _this20.errors = true;
         })["finally"](function () {
           loading(false);
         });
       }
     },
     getFileData: function getFileData() {
-      var _this20 = this;
+      var _this21 = this;
       this.reset_form();
       this.lc_list = [];
       this.checkedLC = "";
       axios.get("/commercial/export/export-entry/file_information/".concat(this.fields.lc_type, "/").concat(this.fields.file_id)).then(function (response) {
         if (Object.values(response.data).length) {
-          _this20.lc_list = Object.values(response.data);
-          _this20.lcDataModal = true;
+          _this21.lc_list = Object.values(response.data);
+          _this21.lcDataModal = true;
         } else {
           $.notify("No ELC Data Found", "error");
         }
       })["catch"](function (error) {
         console.log(error);
-        _this20.errors = true;
+        _this21.errors = true;
       });
     },
     save: function save() {
-      var _this21 = this;
+      var _this22 = this;
       var count = 0;
       if (parseInt(this.fields.buyer_id) !== 51) {
         if (this.fields.po_list.length > 0) {
@@ -18873,15 +18887,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       if (parseInt(count) === 0) {
         this.btnloader = true;
         axios.post("/commercial/export/export-entry/store", this.fields).then(function (res) {
-          _this21.btnloader = false;
+          _this22.btnloader = false;
           $.notify(res.data.message, res.data.type);
           if (res.data.type === 'success') {
-            _this21.invoice_no = res.data.invoice_no;
-            _this21.dialog = false;
-            _this21.invoiceModal = true;
-            _this21.getListData();
+            _this22.invoice_no = res.data.invoice_no;
+            _this22.dialog = false;
+            _this22.invoiceModal = true;
+            _this22.getListData();
           } else {
-            _this21.errors = res.data.errors;
+            _this22.errors = res.data.errors;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -18891,7 +18905,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     editItem: function editItem(data, k) {
-      var _this22 = this;
+      var _this23 = this;
       this.btnloader = false;
       this.invoiceModal = false;
       this.ex_fty = '';
@@ -18966,46 +18980,46 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.port_of_loading = data.port_of_loading;
       axios.get("/commercial/export/export-entry/notify-party-list/".concat(this.fields.country_id, "/").concat(this.fields.buyer_id)).then(function (response) {
         if (response.data.status === true) {
-          _this22.parties = response.data.value;
-          _this22.getNotifyPartyContacts();
+          _this23.parties = response.data.value;
+          _this23.getNotifyPartyContacts();
         }
       })["catch"](function (error) {
         console.log(error);
-        _this22.errors = true;
+        _this23.errors = true;
       });
       if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
       })[0].ports.length > 0) {
         this.ports = this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
         })[0].ports;
       }
       if (this.ports.filter(function (port) {
-        return parseInt(port.id) == parseInt(_this22.fields.mr_port_id);
+        return parseInt(port.id) == parseInt(_this23.fields.mr_port_id);
       })[0].delivery_addresses.length > 0) {
         this.delivery_addresses = this.ports.filter(function (port) {
-          return parseInt(port.id) == parseInt(_this22.fields.mr_port_id);
+          return parseInt(port.id) == parseInt(_this23.fields.mr_port_id);
         })[0].delivery_addresses;
       }
       if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
       })[0].country_dccodes.length > 0) {
         this.country_dccodes = this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
         })[0].country_dccodes;
       }
       if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
       })[0].shipping_documents.length > 0) {
         this.shipping_documents = this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
         })[0].shipping_documents;
       }
       if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
       })[0].warehouse_addresses.length > 0) {
         this.warehouse_addresses = this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this22.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
         })[0].warehouse_addresses;
       }
       this.fields.item = data.item;
@@ -19018,19 +19032,19 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.editIndex = k;
       this.buyerAddress();
       axios.get("/commercial/export/export-entry/edit/" + data.id).then(function (response) {
-        _this22.checkedPO = response.data.checked_po_list;
-        _this22.fields.notify_party_contact_id = response.data.notify_party_contacts;
-        _this22.po_list = response.data.po_list;
-        _this22.confirmSelectedPo();
+        _this23.checkedPO = response.data.checked_po_list;
+        _this23.fields.notify_party_contact_id = response.data.notify_party_contacts;
+        _this23.po_list = response.data.po_list;
+        _this23.confirmSelectedPo();
         setTimeout(function () {
-          _this22.loader = false;
+          _this23.loader = false;
         }, 500);
       });
       setTimeout(function () {
-        axios.get("/commercial/export/export-entry/po_information/".concat(parseInt(_this22.fields.lc_type), "/").concat(parseInt(_this22.checkedLC), "?export_id=").concat(data.id)).then(function (response) {
+        axios.get("/commercial/export/export-entry/po_information/".concat(parseInt(_this23.fields.lc_type), "/").concat(parseInt(_this23.checkedLC), "?export_id=").concat(data.id)).then(function (response) {
           if (Object.values(response.data.po_list).length > 0) {
             Object.values(response.data.po_list).forEach(function (item) {
-              _this22.po_list.push(item);
+              _this23.po_list.push(item);
             });
           } else {
             console.log('No more po data');
@@ -19041,7 +19055,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }, 500);
     },
     update: function update() {
-      var _this23 = this;
+      var _this24 = this;
       var count = 0;
       if (parseInt(this.fields.buyer_id) !== 51) {
         if (this.fields.po_list.length > 0) {
@@ -19055,10 +19069,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       if (parseInt(count) === 0) {
         this.btnloader = true;
         axios.put("/commercial/export/export-entry/update/" + this.fields.id, this.fields).then(function (res) {
-          _this23.btnloader = false;
+          _this24.btnloader = false;
           $.notify(res.data.message, res.data.type);
           if (res.data.type === 'success') {
-            _this23.getListData();
+            _this24.getListData();
             // var k = this.editIndex;
             // this.filteredData[k].invoice_date = res.data.value.invoice_date;
             // this.filteredData[k].exp_no = res.data.value.exp_no;
@@ -19093,10 +19107,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             // this.filteredData[k].pli_discount = res.data.value.pli_discount;
             // this.filteredData[k].spl_discount = res.data.value.spl_discount;
             // // this.filteredData[k].size_group_status = res.data.value.size_group_status;
-            _this23.dialog = false;
-            _this23.editIndex = "";
+            _this24.dialog = false;
+            _this24.editIndex = "";
           } else {
-            _this23.errors = res.data.errors;
+            _this24.errors = res.data.errors;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -19106,36 +19120,36 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     viewItem: function viewItem(data) {
-      var _this24 = this;
+      var _this25 = this;
       this.viewData = {};
       try {
         axios.get("/commercial/export/export-entry/show/" + data.id).then(function (response) {
-          _this24.viewData = response.data;
-          _this24.viewModal = true;
+          _this25.viewData = response.data;
+          _this25.viewModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewWeightListReport: function viewWeightListReport(data) {
-      var _this25 = this;
+      var _this26 = this;
       this.weightReportData = {};
       try {
         axios.get("/commercial/export/export-entry/weight-list-report/" + data.id).then(function (response) {
-          _this25.weightReportData = response.data;
-          _this25.viewWeightReportModal = true;
+          _this26.weightReportData = response.data;
+          _this26.viewWeightReportModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewSanmarReport: function viewSanmarReport(data) {
-      var _this26 = this;
+      var _this27 = this;
       this.viewReportData = {};
       try {
         axios.get("/commercial/export/export-entry/show/" + data.id).then(function (response) {
-          _this26.viewReportData = response.data;
-          _this26.viewSanmarReportModal = true;
+          _this27.viewReportData = response.data;
+          _this27.viewSanmarReportModal = true;
         });
       } catch (e) {
         console.log(e);
@@ -19199,24 +19213,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     removeRow: function removeRow(index) {
-      var _this27 = this;
+      var _this28 = this;
       var id = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
       if (confirm("Are you sure for remove po - ".concat(this.fields.po_list[index].po_no, " from invoice permanently? You won't revert it."))) {
         this.po_remove_index = index;
         this.po_remove_loader = true;
         if (id) {
           axios.get("/commercial/export/export-entry/remove-invoice-po/".concat(id)).then(function (response) {
-            _this27.po_remove_loader = false;
+            _this28.po_remove_loader = false;
             $.notify(response.data.message, response.data.type);
             if (response.data.type === "success") {
-              var checked_po_array_index = _this27.checkedPO.indexOf(_this27.fields.po_list[index].rand_code);
+              var checked_po_array_index = _this28.checkedPO.indexOf(_this28.fields.po_list[index].rand_code);
               if (checked_po_array_index > -1) {
                 // only splice array when item is found
-                _this27.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
-                _this27.fields.po_list.splice(index, 1);
-                _this27.po_remove_loader = false;
-                _this27.po_remove_index = '';
-                _this27.calculateTotalValue();
+                _this28.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
+                _this28.fields.po_list.splice(index, 1);
+                _this28.po_remove_loader = false;
+                _this28.po_remove_index = '';
+                _this28.calculateTotalValue();
               }
             }
           });
@@ -19234,7 +19248,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     showPOList: function showPOList(lc) {
-      var _this28 = this;
+      var _this29 = this;
       this.searchValue = "";
       this.fields.invoice_no = lc.invoice_no;
       this.fields.elc_id = lc.elc_id;
@@ -19249,10 +19263,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.po_list = [];
       this.checkedPO = [];
       if (this.lc_list.filter(function (lc) {
-        return parseInt(lc.elc_id) == parseInt(_this28.fields.elc_id);
+        return parseInt(lc.elc_id) == parseInt(_this29.fields.elc_id);
       })[0].po_list.length > 0) {
         this.po_list = this.lc_list.filter(function (lc) {
-          return parseInt(lc.elc_id) == parseInt(_this28.fields.elc_id);
+          return parseInt(lc.elc_id) == parseInt(_this29.fields.elc_id);
         })[0].po_list;
         this.poListDataModal = true;
       } else {
@@ -19273,14 +19287,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     confirmSelectedPo: function confirmSelectedPo() {
-      var _this29 = this;
+      var _this30 = this;
       if (this.checkedPO.length > 0) {
         this.fields.po_list = [];
         Object.values(this.checkedPO).forEach(function (item) {
-          var po_data = _this29.po_list.filter(function (po) {
+          var po_data = _this30.po_list.filter(function (po) {
             return po.rand_code == item;
           })[0];
-          _this29.fields.po_list.push(po_data);
+          _this30.fields.po_list.push(po_data);
         });
         if (this.fields.po_list.length > 0) {
           this.fields.item = this.fields.po_list[0].item;
@@ -19363,7 +19377,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     getBuyerNotifyParty: function getBuyerNotifyParty() {
-      var _this30 = this;
+      var _this31 = this;
       if (this.fields.buyer) {
         this.ports = [];
         this.delivery_addresses = [];
@@ -19377,40 +19391,40 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         this.fields.notify_party_name = "";
         this.fields.notify_party_address = "";
         if (this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
         })[0].ports.length > 0) {
           this.ports = this.countries.filter(function (cnt) {
-            return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+            return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
           })[0].ports;
         }
         if (this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
         })[0].country_dccodes.length > 0) {
           this.country_dccodes = this.countries.filter(function (cnt) {
-            return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+            return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
           })[0].country_dccodes;
         }
         if (this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
         })[0].shipping_documents.length > 0) {
           this.shipping_documents = this.countries.filter(function (cnt) {
-            return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+            return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
           })[0].shipping_documents;
         }
         if (this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+          return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
         })[0].warehouse_addresses.length > 0) {
           this.warehouse_addresses = this.countries.filter(function (cnt) {
-            return parseInt(cnt.cnt_id) == parseInt(_this30.fields.country_id);
+            return parseInt(cnt.cnt_id) == parseInt(_this31.fields.country_id);
           })[0].warehouse_addresses;
         }
         axios.get("/commercial/export/export-entry/notify-party-list/".concat(this.fields.country_id, "/").concat(this.fields.buyer_id)).then(function (response) {
           if (response.data.status === true) {
-            _this30.parties = response.data.value;
+            _this31.parties = response.data.value;
           }
         })["catch"](function (error) {
           console.log(error);
-          _this30.errors = true;
+          _this31.errors = true;
         });
       } else {
         this.fields.country_id = "";
@@ -19420,15 +19434,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     getDeliveryAddress: function getDeliveryAddress() {
-      var _this31 = this;
+      var _this32 = this;
       if (this.fields.mr_port_id) {
         this.delivery_addresses = [];
         this.fields.delivery_address_id = "";
         if (this.ports.filter(function (port) {
-          return parseInt(port.id) == parseInt(_this31.fields.mr_port_id);
+          return parseInt(port.id) == parseInt(_this32.fields.mr_port_id);
         })[0].delivery_addresses.length > 0) {
           this.delivery_addresses = this.ports.filter(function (port) {
-            return parseInt(port.id) == parseInt(_this31.fields.mr_port_id);
+            return parseInt(port.id) == parseInt(_this32.fields.mr_port_id);
           })[0].delivery_addresses;
           if (this.delivery_addresses.length === 1) {
             this.fields.delivery_address_id = this.delivery_addresses[0].id;
@@ -19440,14 +19454,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     getNotifyPartyContacts: function getNotifyPartyContacts() {
-      var _this32 = this;
+      var _this33 = this;
       if (this.parties.length > 0) {
         this.contacts = [];
         if (this.parties.filter(function (party) {
-          return parseInt(party.id) == parseInt(_this32.fields.notify_party_id);
+          return parseInt(party.id) == parseInt(_this33.fields.notify_party_id);
         })[0].contacts.length > 0) {
           this.contacts = this.parties.filter(function (party) {
-            return parseInt(party.id) == parseInt(_this32.fields.notify_party_id);
+            return parseInt(party.id) == parseInt(_this33.fields.notify_party_id);
           })[0].contacts;
         }
       }
@@ -19468,7 +19482,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.upload_file = e.target.files[0];
     },
     uploadFile: function uploadFile() {
-      var _this33 = this;
+      var _this34 = this;
       try {
         if (!this.upload_export_info.file_type) {
           $.notify("Please select file type!", "error");
@@ -19485,7 +19499,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           formData.append("export_data", JSON.stringify(this.upload_export_info));
           axios.post("/commercial/export/export-entry/file-upload", formData, config).then(function (response) {
             if (response.data.type === "success") {
-              _this33.uploadFileModal = false;
+              _this34.uploadFileModal = false;
             }
             $.notify(response.data.message, response.data.type);
           });
@@ -19495,7 +19509,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     loadingAdviceUploadFile: function loadingAdviceUploadFile() {
-      var _this34 = this;
+      var _this35 = this;
       try {
         if (!this.upload_file) {
           $.notify("Please upload file!", "error");
@@ -19510,7 +19524,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           formData.append("export_data", JSON.stringify(this.upload_export_info));
           axios.post("/commercial/export/export-entry/loding-advice-file-upload", formData, config).then(function (response) {
             if (response.data.type === "success") {
-              _this34.lodingAdviceUploadFileModal = false;
+              _this35.lodingAdviceUploadFileModal = false;
             }
             $.notify(response.data.message, response.data.type);
           });
@@ -19520,17 +19534,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     type_wise_file_show: function type_wise_file_show() {
-      var _this35 = this;
+      var _this36 = this;
       if (this.upload_export_info.export_master_id && this.upload_export_info.file_type) {
         axios.post("/commercial/export/export-entry/type-wise-file-show", this.upload_export_info).then(function (response) {
           if (response.data.type === "success") {
-            _this35.fileShow = true;
-            _this35.file.id = response.data.export_file.id;
-            _this35.file.icon = response.data.export_file.icon;
-            _this35.file.path = response.data.export_file.path;
+            _this36.fileShow = true;
+            _this36.file.id = response.data.export_file.id;
+            _this36.file.icon = response.data.export_file.icon;
+            _this36.file.path = response.data.export_file.path;
           } else {
-            _this35.fileShow = false;
-            _this35.file = {
+            _this36.fileShow = false;
+            _this36.file = {
               id: "",
               icon: "",
               path: ""
@@ -19540,11 +19554,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     export_upload_file_delete: function export_upload_file_delete(id) {
-      var _this36 = this;
+      var _this37 = this;
       axios.get("/commercial/export/export-entry/export-file-delete/".concat(id)).then(function (response) {
         if (response.data.type === "success") {
-          _this36.fileShow = false;
-          _this36.file = {
+          _this37.fileShow = false;
+          _this37.file = {
             id: "",
             icon: "",
             path: ""
@@ -19577,13 +19591,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.lodingAdviceUploadFileModal = true;
     },
     lockConfirm: function lockConfirm() {
-      var _this37 = this;
+      var _this38 = this;
       try {
         axios.get("/commercial/export/export-entry/export-file-lock/".concat(this.deleteItem.id)).then(function (response) {
           if (response.data.type === "success") {
-            var k = _this37.deleteItem.index;
-            _this37.filteredData[k].status = 1;
-            _this37.showLockConfirm = false;
+            var k = _this38.deleteItem.index;
+            _this38.filteredData[k].status = 1;
+            _this38.showLockConfirm = false;
           }
           $.notify(response.data.message, response.data.type);
         });
@@ -19598,16 +19612,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.showUnlockPOConfirm = true;
     },
     unlockConfirm: function unlockConfirm() {
-      var _this38 = this;
+      var _this39 = this;
       if (this.unlock_po_id) {
         try {
           axios.get("/commercial/export/export-entry/export-child-po-unlock/".concat(this.unlock_po_id)).then(function (response) {
             if (response.data.type === "success") {
-              _this38.fields.po_list[_this38.unlock_po_index].lock_status = '0';
-              _this38.showUnlockPOConfirm = false;
-              _this38.unlock_po_index = '';
-              _this38.unlock_po_id = '';
-              _this38.unlock_po_no = '';
+              _this39.fields.po_list[_this39.unlock_po_index].lock_status = '0';
+              _this39.showUnlockPOConfirm = false;
+              _this39.unlock_po_index = '';
+              _this39.unlock_po_id = '';
+              _this39.unlock_po_no = '';
             }
             $.notify(response.data.message, response.data.type);
           });
@@ -19617,24 +19631,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     setLoadingPorts: function setLoadingPorts() {
-      var _this39 = this;
+      var _this40 = this;
       if (this.ship_mode.filter(function (mode) {
-        return parseInt(mode.id) == parseInt(_this39.fields.ship_mode_id);
+        return parseInt(mode.id) == parseInt(_this40.fields.ship_mode_id);
       })[0].ports.length > 0) {
         this.loading_ports = this.ship_mode.filter(function (mode) {
-          return parseInt(mode.id) == parseInt(_this39.fields.ship_mode_id);
+          return parseInt(mode.id) == parseInt(_this40.fields.ship_mode_id);
         })[0].ports;
       }
     },
     setGoodsDescription: function setGoodsDescription(type) {
-      var _this40 = this;
+      var _this41 = this;
       if (type === 'fc') {
         Object.values(this.fields.po_list).forEach(function (item) {
-          item.fabric_description = _this40.fields.fabric_description;
+          item.fabric_description = _this41.fields.fabric_description;
         });
       } else if (type === 'dg') {
         Object.values(this.fields.po_list).forEach(function (item) {
-          item.garment_description = _this40.fields.garment_description;
+          item.garment_description = _this41.fields.garment_description;
         });
       }
     },
@@ -19682,12 +19696,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.poPackingModal = true;
     },
     viewJCPReport: function viewJCPReport(data) {
-      var _this41 = this;
+      var _this42 = this;
       this.viewReportData = {};
       try {
         axios.get("/commercial/export/export-entry/show/" + data.id).then(function (response) {
-          _this41.viewJCPReportData = response.data;
-          _this41.viewJCPReportModal = true;
+          _this42.viewJCPReportData = response.data;
+          _this42.viewJCPReportModal = true;
         });
       } catch (e) {
         console.log(e);
@@ -19697,20 +19711,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       data.gs_value = parseFloat((data.gs_upx ? data.gs_upx : 0) * (data.invoice_qty ? data.invoice_qty : 0)).toFixed(2);
     },
     editSizeGender: function editSizeGender(po, index) {
-      var _this42 = this;
+      var _this43 = this;
       this.po_size_gender = {};
       this.po_size_list = [];
       this.po_size_gender = po;
       this.po_index = index;
       this.po_loader = true;
       axios.get("/commercial/export/export-entry/po-size-gender/".concat(po.po_id, "?id=").concat(po.id)).then(function (response) {
-        _this42.po_loader = false;
+        _this43.po_loader = false;
         if (response.data.type === "success") {
-          _this42.po_size_list = response.data.sizes;
-          if (!_this42.po_size_gender.packing_data[0].gender && _this42.po_size_gender.packing_data[0].pr_po_packing.length === 0 && response.data.packing_data.length > 0) {
-            _this42.po_size_gender.packing_data = response.data.packing_data;
+          _this43.po_size_list = response.data.sizes;
+          if (!_this43.po_size_gender.packing_data[0].gender && _this43.po_size_gender.packing_data[0].pr_po_packing.length === 0 && response.data.packing_data.length > 0) {
+            _this43.po_size_gender.packing_data = response.data.packing_data;
           }
-          _this42.poGenderSizeModal = true;
+          _this43.poGenderSizeModal = true;
         } else {
           $.notify('No Packing Data Found!', 'warning');
         }
@@ -22305,7 +22319,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       defaultOrder: "",
       checkPerPage: "",
       oldRowIndex: "",
-      showPerPage: [10, 20, 30, 50, 100, "All"],
+      showPerPage: [10, 15, 25, 50, 100, "All"],
       dataUrl: window.location.origin + "/commercial/export/shipping_info_list",
       options: {
         loader: false,
@@ -22349,6 +22363,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: "EX Factory Date",
           type: "text",
           key: "ex_factory_date",
+          isVisible: true,
+          orderable: true,
+          textAlign: "center"
+        }, {
+          title: "Shipping Mode",
+          type: "text",
+          key: "shipping_mode",
           isVisible: true,
           orderable: true,
           textAlign: "center"
@@ -22476,7 +22497,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 100,
+          per_page: 15,
           search: "",
           orderBy: "",
           orderDir: ""
@@ -22522,7 +22543,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.getListData();
     },
     "options.request.search": function optionsRequestSearch() {
-      this.getListData();
+      var _this = this;
+      clearTimeout(this.delayTimeout);
+      this.delayTimeout = setTimeout(function () {
+        _this.getListData();
+      }, 800);
     },
     "options.filter.file_no": function optionsFilterFile_no() {
       this.getListData();
@@ -22658,24 +22683,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   methods: {
     //Start::DataTable
     getListData: function getListData(url) {
-      var _this = this;
+      var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this.options.loader = true;
-                _this.options.responseData = [];
-                _this.options.meta = {};
-                _this.options.links = {};
+                _this2.options.loader = true;
+                _this2.options.responseData = [];
+                _this2.options.meta = {};
+                _this2.options.links = {};
                 _context.next = 6;
-                return axios.get(url !== null && url !== void 0 ? url : _this.dataUrl, {
-                  params: Object.assign(_this.options.request, _this.options.filter)
+                return axios.get(url !== null && url !== void 0 ? url : _this2.dataUrl, {
+                  params: Object.assign(_this2.options.request, _this2.options.filter)
                 }).then(function (res) {
-                  _this.options.responseData = res.data.data;
-                  _this.options.links = res.data.links;
-                  _this.options.meta = res.data.meta;
-                  _this.options.loader = false;
+                  _this2.options.responseData = res.data.data;
+                  _this2.options.links = res.data.links;
+                  _this2.options.meta = res.data.meta;
+                  _this2.options.loader = false;
                 })["catch"](function (err) {
                   console.log(err);
                 });
@@ -22709,7 +22734,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     exportData: function exportData(url, type) {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var params;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
@@ -22717,11 +22742,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context2.prev = _context2.next) {
               case 0:
                 params = {
-                  columns: _this2.options.columns,
-                  filter: Object.assign(_this2.options.filter, _this2.options.request)
+                  columns: _this3.options.columns,
+                  filter: Object.assign(_this3.options.filter, _this3.options.request)
                 };
                 if (type === "print") {
-                  _this2.printFunction(url + "&q=" + JSON.stringify(params));
+                  _this3.printFunction(url + "&q=" + JSON.stringify(params));
                 } else {
                   window.open(url + "&q=" + JSON.stringify(params), "_blank");
                 }
@@ -22780,14 +22805,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //End::DataTable
     billOfDraftReport: function billOfDraftReport(data, k) {
-      var _this3 = this;
+      var _this4 = this;
       try {
         this.BillOfDraftModal = true;
         var export_master_id = data.id;
         axios.get("/commercial/export/export-document/bill-of-lading/" + export_master_id).then(function (response) {
           if (response.data.type === "success") {
-            _this3.billOfDraftData = response.data["export"];
-            console.log(_this3.billOfDraftData);
+            _this4.billOfDraftData = response.data["export"];
+            console.log(_this4.billOfDraftData);
           }
         });
       } catch (e) {
@@ -22795,14 +22820,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     edit: function edit(id) {
-      var _this4 = this;
+      var _this5 = this;
       var self = this;
       this.shippingInfoData = [];
       try {
         axios.get("/commercial/export/shipping_info/" + id + "/edit").then(function (response) {
           if (response.data.type === "success") {
-            _this4.shippingInfoData = response.data;
-            _this4.shippingInfoData.permission = _this4.attributes.permission;
+            _this5.shippingInfoData = response.data;
+            _this5.shippingInfoData.permission = _this5.attributes.permission;
             self.viewModalUpdate = true;
           }
         });
@@ -22811,13 +22836,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     view: function view(id) {
-      var _this5 = this;
+      var _this6 = this;
       var self = this;
       this.shippingInfoData = [];
       try {
         axios.get("/commercial/export/shipping_info/" + id + "/view").then(function (response) {
           if (response.data.type === "success") {
-            _this5.shippingInfoData = response.data;
+            _this6.shippingInfoData = response.data;
             self.viewModal = true;
           }
         });
@@ -332051,7 +332076,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

@@ -1,17 +1,19 @@
 <?php
 namespace App\Http\Controllers\ProductionTracking;
 
+use App\Exceptions\UserDisplayableException;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\ProductionTracking\BundleCutMaster;
+use App\Models\ProductionTracking\BundleCutShade;
+use App\Models\ProductionTracking\BundleCutSize;
+use App\Models\ProductionTracking\BundleCutSizeShade;
+use App\Models\ProductionTracking\BundleCutSlip;
+use App\Models\ProductionTracking\BundlePart;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use App\Exceptions\UserDisplayableException;
-use App\Models\ProductionTracking\BundlePart;
-use App\Models\ProductionTracking\BundleCutSize;
-use App\Models\ProductionTracking\BundleCutSlip;
-use App\Models\ProductionTracking\BundleCutShade;
-use App\Models\ProductionTracking\BundleCutMaster;
-use App\Models\ProductionTracking\BundleCutSizeShade;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class BundleCutController extends Controller
 {
@@ -62,7 +64,7 @@ class BundleCutController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
-
+            // dd($request->po_id);
             $code = date('Ymd');
             $code_data = BundleCutMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
             if($code_data)
@@ -83,12 +85,12 @@ class BundleCutController extends Controller
             $shades = collect($request->shades)->whereNotNull('qty')->whereNotNull('shade');
             $bundle_qty = $shades->sum('qty');
             $total_bundle = $shades->count();
-
+            $prodQty = 0;
             $shade_data = [];
+            
             if(count($shades) > 0)
             {
                 foreach ($shades  as $key => $value) {
-
                     $shade = BundleCutShade::create([
                         'bcm_id' => $master_data->id,
                         'qty' => $value['qty'],
@@ -100,10 +102,14 @@ class BundleCutController extends Controller
             }
 
             $bundle_sizes = collect($request->po_size)->whereNotNull('no_of_size');
+            $shadeQty = array_column($shades->toArray(), 'qty');
             $size_data = [];
             if(count($bundle_sizes) > 0)
             {
                 foreach ($bundle_sizes as $key => $value) {
+                    foreach ($shadeQty as $key => $qty) {
+                        $prodQty += ($qty*$value['no_of_size']);
+                    }
                     $size = BundleCutSize::create([
                         'bcm_id' => $master_data->id,
                         'size_id' => $value['id'],
@@ -116,7 +122,7 @@ class BundleCutController extends Controller
                     $size_data[] = collect($size)->all();
                 }
             }
-
+            
             $start_no = $master_data->start_no;
             $bundle_start_no = $master_data->bundle_start_no;
             $size_shade_data = [];
@@ -184,6 +190,67 @@ class BundleCutController extends Controller
 
             if($master_data && $counter > 0)
             {
+                // auto create cutting production 
+                $purchase = DB::table('mr_purchase_order as p')
+                    ->select('p.po_id','p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'o.unit_id as hr_unit_id')
+                    ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                    ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                    ->where('p.po_id', $request->po_id)->first();
+                if($purchase == null){
+                    DB::rollback();
+                    $data['message'] = "PO not found!";
+                    return response()->json($data);
+                }
+                // dd($purchase);
+                
+                $cutOprId = 1;
+                if($purchase->hr_unit_id == 1){
+                    $lineId = 620;
+                    $floorId = 112;
+                }elseif($purchase->hr_unit_id == 2){
+                    $lineId = 290;
+                    $floorId = 85;
+                }else{
+                    $lineId = 241;
+                    $floorId = 67;
+                }
+                $prod_date = date('Y-m-d');
+                $ptCut = DailyLineTarget::firstOrCreate(
+                    [
+                        'hr_unit_id' => $purchase->hr_unit_id,
+                        'hr_floor_id' => $floorId,
+                        'hr_line_id' => $lineId,
+                        'production_date' => $prod_date,
+                        'opr_id' => $cutOprId,
+                    ],
+                    [
+                        'hour' => 0,
+                        'number_worker' => 0,
+                        'target_qty' => 0,
+                        'plan_target' => 0,
+                        'allocated_qty' => 0,
+                    ]
+                );
+                $cutProd = DailyProduction::firstOrCreate(
+                    [
+                        'pt_daily_line_target_id' => $ptCut->id,
+                        'hr_unit_id' => $ptCut->hr_unit_id,
+                        'mr_operation_type_id' => $cutOprId,
+                        'po_id' => $purchase->po_id,
+                        'status' => 'Out',
+                        'prod_date' => $prod_date,
+                    ],
+                    [
+                        'order_id' => $purchase->order_id,
+                        'stl_id' => $purchase->stl_id??'',
+                        'clr_id' => $purchase->clr_id,
+                        'clr_qty' => $purchase->po_qty,
+                        'prod_unit_id' => $purchase->hr_unit_id,
+                    ]
+                );
+                $cutProd->prod_qty += (int)$prodQty;
+                $cutProd->save();
+                // 
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Saved Successfully';

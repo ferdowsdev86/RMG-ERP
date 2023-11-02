@@ -281,4 +281,30 @@ class UserDashboardController extends Controller
     {
         DB::table('notifications')->where('id', $request->id)->update(['read_at'=>date('Y-m-d H:i:s')]);
     }
+
+    public function scanQr(Request $request)
+    {
+        $data['type'] = 'text-danger';
+        try {
+            $user = User::where('associate_id', $request->associate)->first();
+            if($user != null){
+                // check line
+                $line = line_by_id()[$request->associate]??'';
+                if($line != ''){
+                    Auth::login($user);
+                    if(auth()->user()){
+                        $data['type'] = 'text-success';
+                        $data['url'] = url('/');
+                        $data['message'] = 'Login Successfully';
+                        return response()->json($data);
+                    }
+                }
+                
+            }
+            $data['message'] = 'Invalid user!';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

@@ -1089,6 +1089,18 @@
                                     <div class="row">
                                         @if($user->can('Production Scan Sewing'))
                                         <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('/production/production-scan-process?opr_id=2&status=In') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-barcode"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Sewing In</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('/production/production-scan-process?opr_id=2&status=Out') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-primary d-block mauto">

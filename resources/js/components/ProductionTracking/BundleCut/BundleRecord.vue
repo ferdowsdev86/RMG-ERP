@@ -15,17 +15,17 @@
                         </div>
                         <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
                             
-                            <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()"
+                            <span type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport(item.id)"
                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
                                 style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
-                                <i class="las la-print"></i>
-                            </button>
+                                <i class="las la-print"></i> Print
+                            </span>
 
                         </div>
                     </div>
 
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" id="printArea">
                     <table class="table table-bordered">
                         <thead>
                             <tr>
@@ -40,11 +40,11 @@
                                         <span>Number of Layers: </span>
                                         <template v-if="!isEdit">
                                             <span style="border: 1px solid #cccccc; width: 100px; border-radius: 4px; text-align: center; padding: 0.200rem 0.75rem;">{{ numberOfItem }}</span>
-                                            <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i></button>
+                                            <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i> Edit</button>
                                         </template>
                                         <template v-else>
                                             <span><input type="text" style="width: 100px;" v-model="numberOfItem" class="form-control"/></span>
-                                            <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i></button>
+                                            <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i> Save</button>
                                         </template>
                                         
                                     </div>
@@ -107,17 +107,23 @@
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
 
-                                <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:15px;page-break-after: always;">
-                                    <div class="text-center" style="width:120px">
-                                        <p style="font-size:14px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                        <p style="font-size:14px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.clr_name }}</p>
+                                <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
+                                    <div class="text-center" style="width:120px;">
+                                        <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
+                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
+                                            <!-- {{ p.clr_name }} -->
+                                            {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
+                                        </p>
                                         
-                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center">
+                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
                                             {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
                                         </p>
-                                        <p style="font-size:13px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">Size: {{ p.size }}</p>
-                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 115px;text-align:center">
-                                        <p style="font-size:23px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase">
+                                        <p style="font-size:12px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">Size: {{ p.size }}</p>
+                                        <p style="font-size:15px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                            C#{{ p.cut_no }}-B#{{ p.bundle_no }}
+                                        </p>
+                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 105px;text-align:center">
+                                        <p style="font-size:18px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
                                             {{ p.shade }}-{{ p.shrinkage }}
                                         </p>
                                     </div>
@@ -151,15 +157,18 @@ export default {
         this.numberOfItem = this.item.num_of_item ?? '--';
     },
     methods: {
-        printReport() {
-            var base_url = window.location.origin;
-            var print = new SimplePrint({
-                styles: [
-                    // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
-                ],
-            });
-            print.render(document.getElementById("printArea"));
+        printReport(masterId) {
+            console.log('oops');
+            window.open(`${this.$parent.dataUrl}/${masterId}/records?action=print`, '_blank');
+            // console.log('invoke print');
+            // var base_url = window.location.origin;
+            // var print = new SimplePrint({
+            //     styles: [
+            //         // base_url + "/assets/css/bootstrap-5-2-0.css",
+            //         base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
+            //     ],
+            // });
+            // print.render(document.getElementById("printArea"));
         },
         saveNumOfItem(masterId) {
             axios.patch(`${this.$parent.dataUrl}/${masterId}/records`, { 'num_of_item': this.numberOfItem })
@@ -196,10 +205,12 @@ export default {
                 let d = [];
                 d['master_id'] = item.id;
                 d['ssid'] = item.ssid;
-                d['po_no'] = item.po_id; //po.po_no;
+                d['po_no'] = row.po_no; //po.po_no;
                 d['code'] = item.code;
                 d['clr_name'] = item.clr_name;
                 d['stl_no'] = row.stl_no;
+                d['cut_no'] = item.cut_no;
+                d['bundle_no'] = row.bundle_no;
                 // d['line_name'] = 1; //po.line_name;
                 d['size'] = row.size;
                 d['shade'] = row.shade;

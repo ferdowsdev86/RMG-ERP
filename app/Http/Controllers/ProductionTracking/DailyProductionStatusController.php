@@ -690,6 +690,10 @@ class DailyProductionStatusController extends Controller
             ->select('a.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.line_id', 'a.sub_section_id', 'a.designation_id', 'a.in_date')
             ->whereIn('emp.as_department_id',[65, 66])
             ->leftJoin('hr_as_basic_info as emp', 'a.as_id', 'emp.as_id')
+            ->leftJoin('hr_line as l', 'a.line_id', 'l.hr_line_id')
+            ->when(!empty($request->floor_id), function ($query) use ($request) {
+                return $query->where('l.hr_line_floor_id', $request->floor_id);
+            })
             ->where('a.in_date', $request->in_date)
             ->orderBy('a.as_id', 'asc')
             ->get();
@@ -735,5 +739,10 @@ class DailyProductionStatusController extends Controller
         $data['attData'] = $getAtt;
         // dd($data['group_emp']);
         return view('production.reports.floor-att', compact('data'));
+    }
+
+    public function shadeShrinkage($value='')
+    {
+        return view('production.ssreport');
     }
 }

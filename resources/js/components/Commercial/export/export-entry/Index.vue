@@ -2456,7 +2456,7 @@ export default {
             defaultOrder: "",
             checkPerPage: "",
             oldRowIndex: "",
-            showPerPage: [10, 20, 30, 50, 100, "All"],
+            showPerPage: [10, 15, 25, 50, 100, "All"],
             dataUrl: window.location.origin + "/commercial/export/export-entry/invoice-list",
             options: {
                 loader: false,
@@ -2598,7 +2598,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 20,
+                    per_page: 15,
                     search: "",
                     orderBy: "",
                     orderDir: "",
@@ -2628,7 +2628,10 @@ export default {
             this.getListData();
         },
         "options.request.search": function () {
-            this.getListData();
+            clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    this.getListData();
+                }, 700);
         },
         "options.filter.lc_code": function () {
             this.getListData();
@@ -3189,21 +3192,28 @@ export default {
                 });
         },
         onPOSearch(search, loading) {
-            if (search.length) {
-                loading(true);
-                axios
-                    .get(`/commercial/export/export-entry/po_list/${this.fields.lc_type}/${search}`)
-                    .then((response) => {
-                        this.pos = response.data;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    })
-                    .finally(() => {
-                        loading(false);
-                    });
-            }
+            // Clear the previous timeout to avoid rapid firing
+            clearTimeout(this.delayTimeout);
+
+            // Set a new timeout to delay the search
+            this.delayTimeout = setTimeout(() => {
+                if (search.length) {
+                    loading(true);
+                    axios
+                        .get(`/commercial/export/export-entry/po_list/${this.fields.lc_type}/${search}`)
+                        .then((response) => {
+                            this.pos = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }
+            }, 500); // Adjust the delay time (in milliseconds) as needed
+
         },
         getPOData(elc_id = '') {
 

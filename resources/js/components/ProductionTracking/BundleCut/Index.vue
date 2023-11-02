@@ -85,9 +85,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleRecord(row)"><i class="text-info fa fa-list bigger-120"></i> <span class="text-black">Bundle Record</span>
                                                                     </a>
-                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleSlip(row)"><i class="text-danger fa fa-trash bigger-120"></i> <span class="text-black">Bundle Slip</span>
-                                                                    </a> -->
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="bundleSlip(row)"><i class="text-success fa fa-th-large bigger-120"></i> <span class="text-black">Bundle Slip</span>
+                                                                    </a>
 
                                                                 </div>
                                                             </div>
@@ -276,7 +276,7 @@
                                                         </tr>
                                                     </template>
                                                     <tr v-if="fields.po_size.length > 0">
-                                                        <td style="height:45px !important;"></td>
+                                                        <td style="height:45px !important;"><b>{{ fields.parts.length }}</b></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -295,7 +295,7 @@
                                                 <tbody>
                                                     <tr v-for="(shade,i) in fields.shades" :key="i">
                                                         <td>
-                                                            <input type="text" v-model="shade.qty" class="form-control" :id="`qty_${i}`">
+                                                            <input type="text" v-model="shade.qty" @input="setDeliveryDate" class="form-control" :id="`qty_${i}`">
                                                         </td>
                                                         <td>
                                                             <input type="text" v-model="shade.shade" class="form-control" :id="`shade_${i}`">
@@ -314,14 +314,21 @@
                                                                             </button>
                                                         </td>
                                                     </tr>
-                                                    <tr><td colspan="3"></td><td class="text-center"><button type="button" data-toggle="tooltip"
-                                                                                data-placement="top" title="Remove"
-                                                                                data-original-title="Remove"
-                                                                                class="btn btn-xs btn-success mb-1" @click="
-                                                                                    addRow()
-                                                                                ">
-                                                                                <i class="ace-icon fa fa-plus-circle"></i>
-                                                                            </button></td></tr>
+                                                    <tr>
+                                                        <td><b>Total</b></td>
+                                                        <td><b>{{ fields.po_size.length > 0 && fields.shades.length > 0 ? parseInt(fields.po_size.reduce((total, item) => parseInt(total) + parseInt(item.no_of_size || 0), 0) * fields.shades.reduce((total, item) => parseInt(total) + parseInt(item.qty || 0), 0)) : 0 }}</b></td>
+                                                        <td></td>
+                                                        <td class="text-center">
+                                                            <button type="button" data-toggle="tooltip"
+                                                            data-placement="top" title="Remove"
+                                                            data-original-title="Remove"
+                                                            class="btn btn-xs btn-success mb-1" @click="
+                                                                addRow()
+                                                            ">
+                                                            <i class="ace-icon fa fa-plus-circle"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -425,6 +432,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Body",
+                        type: "text",
+                        key: "body",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Start No",
                         type: "text",
                         key: "start_no",
@@ -468,7 +483,6 @@ export default {
             },
         };
     },
-    props: ['attributes'],
     mounted() {
         this.getListData();
 
@@ -698,7 +712,10 @@ export default {
         bundleSlip(data)
         {
             axios.get(`${this.dataUrl}/${data.id}/slips`)
-                .then(res => {})
+                .then(res => {
+                    this.viewData = res.data;
+                    this.bundleSlipModal = true;
+                })
                 .catch(err => console.log(err));
         },
 
@@ -772,6 +789,21 @@ export default {
                     });
             }
         },
+        setDeliveryDate()
+        {
+            if(this.fields.shades.length > 0 && this.fields.po_id)
+            {
+                let po = this.po_list.filter((po) => {
+                                return parseInt(po.po_id) == parseInt(this.fields.po_id);
+                            })[0];
+                Object.values(this.fields.shades).forEach((item) => {
+                    if(parseInt(item.qty) > 0)
+                    {
+                        item.delivery_dt = po ? po.delivery_date : '';
+                    }
+                });
+            }
+        }
     }
 }
 </script>

@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->absentProcess();
         return "";
     }
 
@@ -4113,12 +4113,13 @@ class TestXYZController extends Controller
         $getEmp = DB::table('hr_as_basic_info')
             ->select('as_id')
             ->where('as_status', 1)
-            ->whereIn('as_unit_id', [1, 4, 5])
+            ->whereIn('as_unit_id', [2])
             ->pluck('as_id')
             ->toArray();
-        $dates = ['2021-11-19'];
-        $tableName = 'hr_attendance_mbm';
+        $dates = ['2023-11-01'];
+        $tableName = 'hr_attendance_ceil';
         $getYearMonth = [];
+        $insert = [];
         foreach ($dates as $date) {
             $year = Carbon::parse($date)->format('Y');
             $month = Carbon::parse($date)->format('m');
@@ -4171,14 +4172,18 @@ class TestXYZController extends Controller
                                     ->first();
 
                                 if ($getLeave == '' && $getAbsent == '') {
-
-                                    DB::table('hr_absent')
+                                    $insert[] = [
+                                        'associate_id' => $getEmployee->associate_id,
+                                        'hr_unit' => $getEmployee->as_unit_id,
+                                        'date' => $date,
+                                    ];
+                                    /*DB::table('hr_absent')
                                         ->insertOrIgnore([
                                             'associate_id' => $getEmployee->associate_id,
                                             'hr_unit' => $getEmployee->as_unit_id,
                                             'date' => $date,
-                                        ]);
-                                    $yearMonth = $year . '-' . $month;
+                                        ]);*/
+                                    /*$yearMonth = $year . '-' . $month;
                                     if ($month == date('m')) {
                                         $totalDay = date('d');
                                     } else {
@@ -4187,7 +4192,7 @@ class TestXYZController extends Controller
                                     $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $getEmployee->as_id, $totalDay))
                                         ->onQueue('salarygenerate')
                                         ->delay(Carbon::now()->addSeconds(2));
-                                    dispatch($queue);
+                                    dispatch($queue);*/
 
                                 }
                             }
@@ -4197,6 +4202,8 @@ class TestXYZController extends Controller
                 }
             }
         }
+
+        dd($insert);
     }
 
     public function outsidePresentIssue($value = '')

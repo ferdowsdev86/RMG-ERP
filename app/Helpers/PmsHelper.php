@@ -160,6 +160,7 @@ function getProductAttributesFaster($product){
 			}
 		}
 	}
+	//dd(isset($options[0]) ? '('.implode(', ', $options).')' : '');
 	return isset($options[0]) ? '('.implode(', ', $options).')' : '';
 }
 

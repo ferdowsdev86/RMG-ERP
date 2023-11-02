@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use Carbon\Carbon;
-use Illuminate\Http\Request;
+use App\Exceptions\UserDisplayableException;
+use App\Http\Controllers\Controller;
 use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
-use App\Exceptions\UserDisplayableException;
+use App\Models\ProductionTracking\ProductionOutputAction;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\ProductionTracking\DailyProductionListService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DailyProductionController extends Controller
 {
@@ -856,8 +858,54 @@ class DailyProductionController extends Controller
         if(!in_array($request->status, ['In', 'Out'])){
             $data['fields']['status'] = 'Out';
         }
+        // check line
+        $lineId = auth()->user()->associate_id;
+        $line = line_by_id()[$lineId]??'';
+        // $prod_date = date('Y-m-d', strtotime('-1 day'));
+        $prod_date = date('Y-m-d');
+        $getDailyProd = [];
+        if($line != ''){
+            $ptSewing = DB::table('pt_sewing_daily_line_targets as t')
+                ->select('t.id', 't.target_qty', 't.temp_target_qty')
+                ->where('t.hr_line_id', $lineId)
+                ->where('t.production_date', $prod_date)
+                ->first();
+            $getDailyProd = DB::table('daily_productions as p')
+                ->select('p.id','p.prod_qty', 'p.defect_qty', 'p.reject_qty')
+                ->where('p.pt_daily_line_target_id', $ptSewing->id)
+                ->where('p.mr_operation_type_id', $data['fields']['opr_id'])
+                ->where('p.status', $data['fields']['status'])
+                ->get();
+            $data['fields']['line_name'] = $line['hr_line_name'];
+            $data['prod_data']['prod_qty'] = collect($getDailyProd)->sum('prod_qty')??0;
+            $data['prod_data']['defect_qty'] = collect($getDailyProd)->sum('defect_qty')??0;
+            $data['prod_data']['reject_qty'] = collect($getDailyProd)->sum('reject_qty')??0;
+            $targetQty = $ptSewing->target_qty??0;
+            $tempTargetQty = $ptSewing->temp_target_qty??0;
+            $data['prod_data']['target_qty'] = $targetQty > 0?$targetQty:$tempTargetQty;
+        }
+        if($data['fields']['opr_id'] == 2 && $data['fields']['status'] == 'In'){
+            if(count($getDailyProd) > 0){
+                $prodId = array_column($getDailyProd->toArray(), 'id');
+                $getBarcodes = DB::table('production_output_actions')
+                    ->whereIn('daily_production_id', $prodId)
+                    ->pluck('group_key');
+                $data['cut_data'] =  DB::table('mbm_production.bundle_cut_slips as sp')
+                    ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+                    ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
+                    ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                    ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                    'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+                    'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
+                    ->whereIn('sp.barcode', $getBarcodes)
+                    ->orderBy('sp.id', 'desc')
+                    ->get();
+            }
+            return view('production.daily-production.scan-barcode-process', compact('data'));
+        }
+
         $data['defect_list'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get();
-        return view('production.daily-production.scan-process', compact('data'));
+        return view('production.daily-production.scan-qrcode-process', compact('data'));
     }
 
     public function poData(Request $request)
@@ -935,7 +983,11 @@ class DailyProductionController extends Controller
                 return $data;
             }*/
             // $lineId = $info['line_id'];
-            $lineId = $info['line_id']??auth()->user()->associate_id;
+            if($request->opr_id == 2){
+                $lineId = $info['line_id']??auth()->user()->associate_id;
+            }else{
+                $lineId = auth()->user()->associate_id;
+            }
             // pt sewing line
             $prod_date = date('Y-m-d');
             $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id', 'target_qty', 'temp_target_qty')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
@@ -967,6 +1019,61 @@ class DailyProductionController extends Controller
                     'prod_unit_id' => $resultData['hr_unit_id'],
                 ]
             );
+            // washing info // 2 = 628, 1 = 334
+            $resultData['wash_production_id'] = '';
+            $washStatus = '';
+            if($request->opr_id == 2 && $request->status == 'Out'){
+                $washStatus = 'In';
+            }elseif($request->opr_id == 3 && $request->status == 'In'){
+                $washStatus = 'Out';
+            }
+            if($washStatus != ''){
+                if($ptSewing->hr_unit_id == 1){
+                    $lineId = 334;
+                    $floorId = 47;
+                }elseif($ptSewing->hr_unit_id == 2){
+                    $lineId = 628;
+                    $floorId = 115;
+                }else{
+                    $lineId = 629;
+                    $floorId = 116;
+                }
+                $washOprId = 9;
+                $ptWash = DailyLineTarget::firstOrCreate(
+                    [
+                        'hr_unit_id' => $ptSewing->hr_unit_id,
+                        'hr_floor_id' => $floorId,
+                        'hr_line_id' => $lineId,
+                        'production_date' => $prod_date,
+                        'opr_id' => $washOprId,
+                    ],
+                    [
+                        'hour' => 0,
+                        'number_worker' => 0,
+                        'target_qty' => 0,
+                        'plan_target' => 0,
+                        'allocated_qty' => 0,
+                    ]
+                );
+                $washProd = DailyProduction::firstOrCreate(
+                    [
+                        'pt_daily_line_target_id' => $ptWash->id,
+                        'hr_unit_id' => $ptWash->hr_unit_id,
+                        'mr_operation_type_id' => $washOprId,
+                        'po_id' => $resultData['po_id'],
+                        'status' => $washStatus,
+                        'prod_date' => $prod_date,
+                    ],
+                    [
+                        'order_id' => $resultData['order_id'],
+                        'stl_id' => $resultData['stl_id']??'',
+                        'clr_id' => $resultData['clr_id'],
+                        'clr_qty' => $resultData['po_qty'],
+                        'prod_unit_id' => $resultData['hr_unit_id'],
+                    ]
+                );
+                $resultData['wash_production_id'] = $washProd->id;
+            }
             $resultData['daily_production_id'] = $dailyProd->id;
             $resultData['prod_count'] = $dailyProd->prod_qty;
             $resultData['defect_count'] = $dailyProd->defect_qty;
@@ -988,5 +1095,108 @@ class DailyProductionController extends Controller
         }
         return '';
     }
-   
+    
+    public function bundleData(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $cutData =  DB::table('mbm_production.bundle_cut_slips as sp')
+                ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+                ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
+                ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                //->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                //DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
+                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+                'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
+                ->where('sp.barcode',$request->barcode)
+                ->orderBy('sp.id','asc')
+                ->first();
+            if($cutData == null){
+                $data['message'] = 'No bundle data found!';
+                DB::rollback();
+                return response()->json($data);
+            }
+
+            $purchase = DB::table('mr_purchase_order as p')
+                ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->where('p.po_id', $cutData->po_id)->first();
+            // dd($purchase);
+            if($purchase == null){
+                $data['message'] = 'PO information not found!';
+                DB::rollback();
+                return $data;
+            }
+            $resultData = array_merge((array)$cutData, (array)$purchase);
+            // dd($resultData);
+            $lineId = auth()->user()->associate_id;
+            $prod_date = date('Y-m-d');
+            $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id', 'target_qty', 'temp_target_qty')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
+            if($ptSewing == null){
+                $data['message'] = 'Daily Line target information not found!';
+                DB::rollback();
+                return $data;
+            }
+            $dailyProduction = DailyProduction::firstOrCreate(
+                [
+                    'pt_daily_line_target_id' => $ptSewing->id,
+                    'hr_unit_id' => $ptSewing->hr_unit_id,
+                    'mr_operation_type_id' => $request->opr_id,
+                    'po_id' => $resultData['po_id'],
+                    'status' => $request->status??'In',
+                    'prod_date' => $prod_date,
+                ],
+                [
+                    'order_id' => $resultData['order_id'],
+                    'stl_id' => $resultData['stl_id']??'',
+                    'clr_id' => $resultData['clr_id'],
+                    'clr_qty' => $resultData['po_qty'],
+                    'prod_unit_id' => $ptSewing->hr_unit_id,
+                ]
+            );
+            $checkAction = DB::table('production_output_actions')
+                ->where('daily_production_id', $dailyProduction->id)
+                // ->where('production_date', $dailyProduction->prod_date)
+                ->where('po_id', $resultData['po_id'])
+                ->where('group_key', $resultData['barcode'])
+                ->where('action', 'increment')
+                ->exists();
+            // dd($checkAction, $request);
+            if($checkAction){
+                $data['type'] = 'error';
+                $data['message'] = "This Bundle already Out!";
+                DB::rollback();
+                return $data;
+            }
+
+            $dailyProduction->prod_qty += (int)$resultData['qty'];
+            $dailyProduction->save();
+            // save history
+            ProductionOutputAction::create([
+                'production_date' => $dailyProduction->prod_date,
+                'daily_production_id' => $dailyProduction->id,
+                'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
+                'action' => 'increment',
+                'po_id' => $resultData['po_id'],
+                'group_key' => $resultData['barcode']
+            ]);
+            $getProd = DB::table('daily_productions')
+                ->select('prod_qty', 'defect_qty', 'reject_qty')
+                ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
+                ->where('status', $dailyProduction->status)
+                ->get();
+            $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Scan and save sewing in';
+            $data['value'] = $resultData;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = "Something went wrong, Please try later.";
+        }
+        return response()->json($data);
+    }
 }

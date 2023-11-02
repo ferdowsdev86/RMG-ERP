@@ -111,9 +111,11 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
    $router->post('production-state-journal/generate-journal', 'ProductionStateJournalController@generateJournal');
 });
 
-//
+// scan qr code
 Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
 Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');
+Route::get('production/bundle-barcode-scan-data', 'ProductionTracking\DailyProductionController@bundleData');
+
 // 
 Route::get('production/shade_shrinkage_report', 'ProductionTracking\DailyProductionStatusController@shadeShrinkage');
 

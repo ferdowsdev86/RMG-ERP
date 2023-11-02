@@ -239,13 +239,14 @@ class HourlyProductionOutputService extends BaseService
     public function increment($request)
     {
         DB::beginTransaction();
+        // dd($request);
         try {
             $flag = 0;
             if(isset($request['type'])){
                 // check pass or reject
                 $checkAction = DB::table('pt_prod_defect')
                     ->where('daily_production_id', $request['daily_production_id'])
-                    ->where('production_date', $request['production_date'])
+                    // ->where('production_date', $request['production_date'])
                     ->where('po_id', $request['po_id'])
                     ->where('group_key', $request['group_key'])
                     ->where('type', 2)
@@ -254,11 +255,12 @@ class HourlyProductionOutputService extends BaseService
                 if($checkAction){
                     $data['type'] = 'error';
                     $data['message'] = "This PO already rejected!";
+                    DB::rollback();
                     return $data;
                 }
                 $checkAction = DB::table('production_output_actions')
                     ->where('daily_production_id', $request['daily_production_id'])
-                    ->where('production_date', $request['production_date'])
+                    // ->where('production_date', $request['production_date'])
                     ->where('po_id', $request['po_id'])
                     ->where('group_key', $request['group_key'])
                     ->where('action', 'increment')
@@ -266,7 +268,8 @@ class HourlyProductionOutputService extends BaseService
                 // dd($checkAction, $request);
                 if($checkAction){
                     $data['type'] = 'error';
-                    $data['message'] = "This PO already Sewing Out!";
+                    $data['message'] = "This PO already Out!";
+                    DB::rollback();
                     return $data;
                 }
 
@@ -330,6 +333,13 @@ class HourlyProductionOutputService extends BaseService
                     'po_id' => $request['po_id']??null,
                     'group_key' => $request['group_key']??null
                 ]);
+                // save wash data
+                if(isset($request['wash_prod_id']) && $request['wash_prod_id'] != ''){
+                    $washProduction = DailyProduction::find($request['wash_prod_id']);
+                    // dd($washProduction);
+                    $washProduction->prod_qty += 1;
+                    $washProduction->save();
+                }
             }
             if(isset($request['total_qty'])){
                 $totalQty = ((int)$request['total_qty'] + 1)??1;
@@ -451,7 +461,7 @@ class HourlyProductionOutputService extends BaseService
             // check reject or pass
             $checkAction = DB::table('pt_prod_defect')
                 ->where('daily_production_id', $request['daily_production_id'])
-                ->where('production_date', $request['production_date'])
+                // ->where('production_date', $request['production_date'])
                 ->where('po_id', $request['po_id'])
                 ->where('group_key', $request['group_key'])
                 ->where('type', 2)
@@ -464,7 +474,7 @@ class HourlyProductionOutputService extends BaseService
         
             $checkAction = DB::table('production_output_actions')
                 ->where('daily_production_id', $request['daily_production_id'])
-                ->where('production_date', $request['production_date'])
+                // ->where('production_date', $request['production_date'])
                 ->where('po_id', $request['po_id'])
                 ->where('group_key', $request['group_key'])
                 ->where('action', 'increment')

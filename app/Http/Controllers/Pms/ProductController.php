@@ -353,7 +353,6 @@ class ProductController extends Controller
             }
 
           // Duplicate Product Entry Check
-
           $productAttributes = getProductAttributesFaster($product);
 
           if(!empty($product->attributes->pluck('attribute_option_id')->toArray())){
@@ -390,7 +389,7 @@ class ProductController extends Controller
                 $productExist = Product::where([
                     ['id', '!=', $product->id],
                     ['name', $product->name],
-                    ['category_id', $product->name]
+                    ['category_id', $product->category_id]
                 ])->exists(); 
 
                 if($productExist){

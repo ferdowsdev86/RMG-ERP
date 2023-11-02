@@ -47,7 +47,11 @@ class ShippingController extends Controller
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
-        ->select('e.*', 'f.file_no','byr.b_shortname as b_name','c.cnt_name','ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company')
+        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail','e.forwarder_name','e.vessel_berth','e.feeder_vessel',
+        'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
+        'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
+        'f.file_no','byr.b_shortname as b_name','c.cnt_name',
+        'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company')
         ->when($request->filled('file_no'), function ($q) use ($request) {
             $q->where('f.file_no', $request->file_no);
         })
@@ -80,11 +84,11 @@ class ShippingController extends Controller
         })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('f.file_no', 'like', "%{$request->search}%")
+                $o->where('e.invoice_no', 'like', "%{$request->search}%")
+                ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('byr.b_name', 'like', "%{$request->search}%")
                 ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
                 ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
-                ->orWhere('e.invoice_no', 'like', "%{$request->search}%")
                 ->orWhere('e.ex_factory_date', 'like', "%{$request->search}%")
                 ->orWhere('e.forwarder_name', 'like', "%{$request->search}%")
                 ->orWhere('sc.ship_company_name', 'like', "%{$request->search}%")

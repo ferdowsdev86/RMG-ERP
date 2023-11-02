@@ -316,7 +316,6 @@
                         <th style=" text-align:left;width:100%;font-size:10px;">
                             <br>
                             Notify Party Address & Country Name should be as follows&nbsp;:
-
                         </th>
 
                     </tr>

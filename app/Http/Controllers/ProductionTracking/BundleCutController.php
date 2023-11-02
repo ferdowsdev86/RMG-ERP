@@ -74,8 +74,10 @@ class BundleCutController extends Controller
             }else{
                 $code = $code.'1';
             }
+            $order_id = DB::table('mr_purchase_order')->where('po_id',$request->po_id)->value('mr_order_entry_order_id');
             $master_data = BundleCutMaster::create(collect($request->all())->except(['id','parts','po_size','shades'])->merge([
                 'code' => $code,
+                'order_id' => $order_id,
                 'parts' => json_encode($request->parts),
                 'created_by' => auth()->user()->id
             ])->all());

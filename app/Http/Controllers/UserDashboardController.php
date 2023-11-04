@@ -290,7 +290,7 @@ class UserDashboardController extends Controller
             if($user != null){
                 // check line
                 $line = line_by_id()[$request->associate]??'';
-                if($line != ''){
+                if($line != '' && $line['opr_id'] != ''){
                     Auth::login($user);
                     if(auth()->user()){
                         $data['type'] = 'text-success';

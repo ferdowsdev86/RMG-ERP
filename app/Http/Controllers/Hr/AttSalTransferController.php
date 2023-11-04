@@ -38,8 +38,8 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
-            ->where('month', '09')
-            ->whereIn('unit_id', [2])
+            ->where('month', '10')
+            ->whereIn('unit_id', [8])
             ->get()
             ->toArray();
         // dd($getSalary);
@@ -53,15 +53,15 @@ class AttSalTransferController extends Controller
 
     public function attTransfer()
     {
-        $table_columns = Schema::getColumnListing('hr_attendance_ceil');
+        $table_columns = Schema::getColumnListing('hr_attendance_cew');
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-09-26'));
-        $endDate = date('Y-m-d', strtotime('2023-09-30'));
+        $startDate = date('Y-m-d', strtotime('2023-10-01'));
+        $endDate = date('Y-m-d', strtotime('2023-10-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
-        $getAttendance = AttCEIL::select($select)
+        $getAttendance = AttCEW::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->get()
             ->toArray();
@@ -76,10 +76,10 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2023-09-23'));
-        $endDate = date('Y-m-d', strtotime('2023-09-30'));
+        $startDate = date('Y-m-d', strtotime('2023-10-01'));
+        $endDate = date('Y-m-d', strtotime('2023-10-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $tableName = 'hr_attendance_ceil';
+        $tableName = 'hr_attendance_cew';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag')
             ->whereBetween('in_date', [$startDate, $endDate])
@@ -177,7 +177,7 @@ class AttSalTransferController extends Controller
                 ];
             }
         }
-        // dd($data[0]);
+        // dd($data);
         $chunked = array_chunk($data, 300);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){

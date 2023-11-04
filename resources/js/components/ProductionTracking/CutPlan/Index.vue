@@ -298,19 +298,19 @@
                                                             <td class="text-center">{{ item.country }}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="3"><b>Total Order Qty</b></td>
+                                                            <td colspan="3" class="text-right"><b>Total Order Qty</b></td>
                                                             <td v-for="(size,i) in fields.sizes" :key="i" class="text-center">{{ size.size_order_qty }}</td>
                                                             <td class="text-center">{{ fields.total_order_size_qty }}</td>
                                                             <td colspan="2"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="3"><b>Total Excess Cut Qty</b></td>
+                                                            <td colspan="3" class="text-right"><b>Total Excess Cut Qty</b></td>
                                                             <td v-for="(size,i) in fields.sizes" :key="i" class="text-center">{{ size.size_exc_cut_qty }}</td>
                                                             <td class="text-center">{{ fields.total_exc_cut_qty }}</td>
                                                             <td colspan="2"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="3"><b>Total Order Qty</b></td>
+                                                            <td colspan="3" class="text-right"><b>Total Planned Cut Qty</b></td>
                                                             <td v-for="(size,i) in fields.sizes" :key="i" class="text-center">{{ size.size_plan_cut_qty }}</td>
                                                             <td class="text-center">{{ fields.total_plan_cut_qty }}</td>
                                                             <td colspan="2"></td>
@@ -349,15 +349,14 @@
                                                         </tr>
                                                         <tr>
                                                             <td class="text-right" colspan="3"><b>Balance</b></td>
-                                                            <td class="text-center" v-for="(size,i) in Object.values(fields.sizes)" :key="i">0</td>
+                                                            <td class="text-center" v-for="(size,i) in Object.values(fields.sizes)" :key="i" :style="parseInt(size.size_balance_qty) > 0 ? 'background:#ffd68b;' : ''">{{ size.size_balance_qty }}</td>
                                                             <td class="text-center">{{ fields.total_marker_balance_qty }}</td>
                                                             <td colspan="2" rowspan="3"></td>
                                                         </tr>
                                                         <tr>
                                                             <td class="text-right" colspan="3"><b>Actual Cut Qty</b></td>
-                                                            <td class="text-center" v-for="(size,i) in Object.values(fields.sizes)" :key="i">{{ size.size_plan_cut_qty }}</td>
+                                                            <td class="text-center" v-for="(size,i) in Object.values(fields.sizes)" :key="i">{{ size.size_actual_cut_qty }}</td>
                                                             <td class="text-center">{{ fields.total_marker_actual_qty }}</td>
-                                                            <td colspan="2" rowspan="2"></td>
                                                         </tr>
                                                         <tr>
                                                             <td class="text-right" colspan="3"><b>Cutting (%)</b></td>
@@ -383,22 +382,25 @@
             </div>
         </div>
 
-
+        <ViewModal  v-if="viewModal" :item="viewData"
+        @hideModal="viewModal = false" />
     </div>
 </template>
 
 <script>
+import ViewModal from './ViewModal.vue';
 export default {
     name:'CutPlan',
     props: ['data'],
     components: {
-
+        ViewModal
     },
     data() {
         return {
             loading:false,
             btnLoader:false,
             dialog: false,
+            viewModal: false,
             modalType:'Add',
             modalTitle:'',
             fields:{},
@@ -406,7 +408,7 @@ export default {
             style_list:[],
             order_list:[],
             clr_list:[],
-            viewData:[],
+            viewData:{},
             editIndex:'',
             summedSizes:[],
             markerSize:[],
@@ -723,6 +725,17 @@ export default {
             this.modalType = 'Edit';
             this.modalTitle = `Edit Cut Plan`;
         },
+        viewItem(data){
+            this.viewData = {
+                ...data,
+                inseams:[],
+                sizes:[],
+                po_sizes:[],
+                markers:[]
+            };
+            delete this.viewData.actions;
+            this.viewModal = true;
+        },
 
         save(){
             if(this.fields.b_id)
@@ -733,25 +746,30 @@ export default {
                     {
                         if(this.fields.clr_id)
                         {
-                            if(this.fields.sizes.length > 0)
+                            if(parseFloat(this.fields.excess_cut_prctg) > 0)
                             {
-                                this.btnLoader = true;
-                                axios.post('/production/cut-plan',this.fields)
-                                .then(res => {
-                                    this.btnLoader = false;
-                                    $.notify(res.data.message,res.data.status);
-                                    if(res.data.status === 'success')
-                                    {
-                                        this.dialog=false;
-                                        this.getListData();
-                                    }
+                                if(this.fields.sizes.length > 0)
+                                {
+                                    this.btnLoader = true;
+                                    axios.post('/production/cut-plan',this.fields)
+                                    .then(res => {
+                                        this.btnLoader = false;
+                                        $.notify(res.data.message,res.data.status);
+                                        if(res.data.status === 'success')
+                                        {
+                                            this.dialog=false;
+                                            this.getListData();
+                                        }
 
-                                })
-                                .catch(err=>{
-                                    console.log(err);
-                                });
+                                    })
+                                    .catch(err=>{
+                                        console.log(err);
+                                    });
+                                }else{
+                                    $.notify('The sizes is required','error');
+                                }
                             }else{
-                                $.notify('The sizes is required','error');
+                                $.notify('The excess cut percentage is required','error');
                             }
                         }else{
                             $.notify('The color is required','error');
@@ -939,11 +957,11 @@ export default {
                             const size_exc_cut_qty    = parseInt(size.size_order_qty) > 0 ? parseInt(size.size_order_qty) * (parseFloat(this.fields.excess_cut_prctg)/100) : 0;
                             size.size_exc_cut_qty     = parseFloat(size_exc_cut_qty) > 0 && parseFloat(size_exc_cut_qty) < 0.5 ? 1 : (parseFloat(size_exc_cut_qty) >= 0.5 ? parseInt(Math.round(size_exc_cut_qty)) : 0);
                             size.size_plan_cut_qty    = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
-                            size.size_cut_prctg       = 100 + (parseInt(size.size_order_qty) > 0 && parseInt(size.size_plan_cut_qty) > 0 ? parseInt(Math.round(((parseInt(size.size_plan_cut_qty) - parseInt(size.size_order_qty))/parseInt(size.size_order_qty)) * 100)) : 0);
+                            // size.size_cut_prctg       = 100 + (parseInt(size.size_order_qty) > 0 && parseInt(size.size_plan_cut_qty) > 0 ? parseInt(Math.round(((parseInt(size.size_plan_cut_qty) - parseInt(size.size_order_qty))/parseInt(size.size_order_qty)) * 100)) : 0);
                         }else{
                             size.size_exc_cut_qty   = 0;
                             size.size_plan_cut_qty  = parseInt(size.size_order_qty);
-                            size.size_cut_prctg     = 100 + (parseInt(size.size_order_qty) > 0 && parseInt(size.size_plan_cut_qty) > 0 ? parseInt(Math.round(((parseInt(size.size_plan_cut_qty) - parseInt(size.size_order_qty))/parseInt(size.size_order_qty)) * 100)) : 0);
+                            // size.size_cut_prctg     = 100 + (parseInt(size.size_order_qty) > 0 && parseInt(size.size_plan_cut_qty) > 0 ? parseInt(Math.round(((parseInt(size.size_plan_cut_qty) - parseInt(size.size_order_qty))/parseInt(size.size_order_qty)) * 100)) : 0);
                         }
                     });
                     resolve(); // Resolve the promise once the calculation is done
@@ -994,13 +1012,29 @@ export default {
                                             ...marker.sizes[size_index],
                                             cut_qty: parseInt(cut_qty)
                                         });
-
                                         this.$set(item, 'size_qty', parseInt(item.size_qty) - (parseInt(marker.total_plies) * parseInt(cut_qty)));
                                     }
                                 }
                             }
 
                         });
+                    });
+                    Object.values(this.fields.sizes).forEach(item => {
+                        item.size_balance_qty = 0;
+                        // item.size_actual_cut_qty = '';
+                        // item.size_cut_prctg = '';
+
+                        let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
+                        const size_qty = this.markerSize[size_index].size_qty;
+
+                        item.size_balance_qty = parseInt(size_qty);
+                        item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
+                        if(parseInt(item.size_actual_cut_qty) > 0 && parseInt(item.size_plan_cut_qty) > 0)
+                        {
+                            item.size_cut_prctg = (parseInt(item.size_balance_qty) === 0 ? 100 : parseInt(Math.round(((parseInt(item.size_actual_cut_qty) - parseInt(item.size_exc_cut_qty))/parseInt(item.size_order_qty)) * 100)))
+                             + parseInt(Math.round(((parseInt(item.size_actual_cut_qty) - parseInt(item.size_plan_cut_qty))/parseInt(item.size_plan_cut_qty)) * 100));
+                        }
+
                     });
                     resolve(); // Resolve the promise once the calculation is done
                 });
@@ -1015,7 +1049,7 @@ export default {
                     // Now call setSizesData after the calculations are done
                     this.summedMarker();
                 });
-            }, 1000);
+            }, 800);
         },
         summedMarker()
         {

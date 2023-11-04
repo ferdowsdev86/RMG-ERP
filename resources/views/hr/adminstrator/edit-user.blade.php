@@ -176,6 +176,14 @@
                                     <div class="col-sm-12">
                                         <div class="form-group text-center">
                                             <button class="btn btn btn-special btn-100" type="submit">Update</button>
+                                            <a style="margin-left:20px; color:#089bab;" onclick="printMe('PrintArea')">Generate QR Code </a>
+                                            <div class="generate_qr hide" id="PrintArea" style=" float:right;">
+                                            	@php
+							                        $url = "https://chart.googleapis.com/chart?cht=qr&chl=".$user->associate_id."&chs=50x50&choe=UTF-8&chld=L|2";
+							                    @endphp
+							                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="height: 150px;">
+							                    <h2 style="font-weight:bold; margin-left:15px;">{{ $user->name }}</h2>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

@@ -306,7 +306,7 @@
                                                         <tr>
                                                             <td colspan="3" class="text-right"><b>Total Excess Cut Qty</b></td>
                                                             <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="padding:3px !important;">
-                                                                <input type="number" v-model="size.size_exc_cut_qty" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" />
+                                                                <input type="number" v-model="size.size_exc_cut_qty" @input="reCalculateSizeData" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" />
                                                             </td>
                                                             <td class="text-center">{{ fields.total_exc_cut_qty }}</td>
                                                             <td colspan="2"></td>
@@ -971,6 +971,7 @@ export default {
                 // this.setMasterData();
             }
         },
+
         callSetMasterData()
         {
             this.setSizesData().then(() => {
@@ -1082,8 +1083,29 @@ export default {
                     }
                 });
             }, 500);
-
+        },
+        reCalculateSizeData()
+        {
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.calculateMarkerCutQty().then(() => {
+                    if(parseFloat(this.fields.excess_cut_prctg) > 0)
+                    {
+                        Object.values(this.fields.sizes).map((size) => {
+                            if(parseFloat(this.fields.excess_cut_prctg) > 0)
+                            {
+                                size.size_plan_cut_qty  = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
+                            }else{
+                                size.size_plan_cut_qty  = parseInt(size.size_order_qty);
+                            }
+                        });
+                        this.setMasterData();
+                        this.callSummedMarker();
+                    }
+                });
+            }, 500);
         }
+
 
 
     }

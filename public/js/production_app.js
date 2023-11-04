@@ -12215,6 +12215,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         });
       }, 500);
+    },
+    reCalculateSizeData: function reCalculateSizeData() {
+      var _this17 = this;
+      clearTimeout(this.delayTimeout);
+      this.delayTimeout = setTimeout(function () {
+        _this17.calculateMarkerCutQty().then(function () {
+          if (parseFloat(_this17.fields.excess_cut_prctg) > 0) {
+            Object.values(_this17.fields.sizes).map(function (size) {
+              if (parseFloat(_this17.fields.excess_cut_prctg) > 0) {
+                size.size_plan_cut_qty = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
+              } else {
+                size.size_plan_cut_qty = parseInt(size.size_order_qty);
+              }
+            });
+            _this17.setMasterData();
+            _this17.callSummedMarker();
+          }
+        });
+      }, 500);
     }
   }
 });
@@ -36989,10 +37008,10 @@ var render = function render() {
         value: size.size_exc_cut_qty
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(size, "size_exc_cut_qty", $event.target.value);
-        }
+        }, _vm.reCalculateSizeData]
       }
     })]);
   }), _vm._v(" "), _c("td", {

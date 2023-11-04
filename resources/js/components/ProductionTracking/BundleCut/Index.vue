@@ -378,6 +378,7 @@ export default {
             po_list:[],
             viewData:[],
             editIndex:'',
+            delayTimeout:null,
 
             top: "0px",
             left: "0px",
@@ -415,7 +416,31 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Style",
+                        title: "Style No",
+                        type: "text",
+                        key: "stl_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Order No",
+                        type: "text",
+                        key: "order_code",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "PO No",
+                        type: "text",
+                        key: "po_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Style Remarks",
                         type: "text",
                         key: "stl_remarks",
                         isVisible: true,
@@ -492,16 +517,10 @@ export default {
             this.getListData();
         },
         "options.request.search": function () {
-            this.getListData();
-        },
-        "options.filter.lc_code": function () {
-            this.getListData();
-        },
-        "options.filter.file_id": function () {
-            this.getListData();
-        },
-        "options.filter.buyer_id": function () {
-            this.getListData();
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 1000);
         },
     },
 

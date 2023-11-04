@@ -27,21 +27,28 @@ class BundleCutController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = DB::table('mbm_production.bundle_cut_master')
+        $query = DB::table('mbm_production.bundle_cut_master as bcm')
+        ->leftJoin('mr_style as ms','bcm.stl_id','ms.stl_id')
+        ->leftJoin('mr_purchase_order as mpo','bcm.po_id','mpo.po_id')
+        ->leftJoin('mr_order_entry as moe','mpo.mr_order_entry_order_id','moe.order_id')
+        ->select('bcm.*','ms.stl_no','mpo.po_no','moe.order_code')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('code', 'like', "%{$request->search}%")
-                ->orWhere('cut_no', 'like', "%{$request->search}%")
-                ->orWhere('stl_remarks', 'like', "%{$request->search}%")
-                ->orWhere('po_remarks', 'like', "%{$request->search}%")
-                ->orWhere('body', 'like', "%{$request->search}%");
+                $o->where('bcm.code', 'like', "%{$request->search}%")
+                ->orWhere('bcm.cut_no', 'like', "%{$request->search}%")
+                ->orWhere('bcm.stl_remarks', 'like', "%{$request->search}%")
+                ->orWhere('bcm.po_remarks', 'like', "%{$request->search}%")
+                ->orWhere('bcm.body', 'like', "%{$request->search}%")
+                ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
+                ->orWhere('mpo.po_no', 'like', "%{$request->search}%")
+                ->orWhere('moe.order_code', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('id');
+            $q->orderByDesc('bcm.id');
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {

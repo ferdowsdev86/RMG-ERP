@@ -31,9 +31,7 @@ class CutPlanController extends Controller
         ->leftJoin('mr_order_entry as moe','cpm.order_id','moe.order_id')
         ->leftJoin('mr_buyer as mb','moe.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
-        ->selectRaw("cpm.id,cpm.stl_id,cpm.order_id,cpm.clr_id,cpm.clr_qty,cpm.excess_cut_prctg,
-        cpm.total_exc_cut_qty, cpm.total_plan_cut_qty,cpm.total_plan_cut_prctg,
-        cpm.total_marker_cut_qty, cpm.total_marker_plies,cpm.total_marker_item_qty,ms.stl_no,
+        ->selectRaw("cpm.*,ms.stl_no,
         moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
@@ -89,20 +87,20 @@ class CutPlanController extends Controller
             {
                 $sizes = collect($request->sizes)->map(function($item) use ($masterId,$dateTime) {
                     return array_merge($item, ['cpm_id' => $masterId,'created_at'=>$dateTime]);
-                })->all();
+                })->values()->all();
                 CutPlanSize::insert($sizes);
             }
             if(count($request->po_sizes) > 0)
             {
-                $po_sizes = collect([]);
+
                 foreach ($request->po_sizes as $po) {
                     $po_id = $po['po_id'];
                     $sizes = collect($po['sizes'])->map(function($item) use ($masterId,$dateTime,$po_id) {
                         return array_merge($item, ['cpm_id' => $masterId,'po_id'=>$po_id,'created_at'=>$dateTime]);
-                    })->all();
-                    $po_sizes = collect($po_sizes)->merge($sizes);
+                    })->values()->all();
+                    CutPlanPoSize::insert($sizes);
                 }
-                CutPlanPoSize::insert($po_sizes->all());
+
             }
             if(count($request->markers) > 0)
             {
@@ -111,7 +109,7 @@ class CutPlanController extends Controller
                     $marker_id = $marker_data->id;
                     $sizes = collect($marker['sizes'])->map(function($item) use ($masterId,$dateTime,$marker_id) {
                         return array_merge($item, ['cpm_id' => $masterId,'cp_marker_id'=>$marker_id,'created_at'=>$dateTime]);
-                    })->all();
+                    })->values()->all();
                     CutPlanMarkerSize::insert($sizes);
                 }
             }
@@ -131,6 +129,72 @@ class CutPlanController extends Controller
         return response()->json($data);
     }
 
+    public function show(int $id)
+    {
+        $master_data = CutPlanMaster::findOrFail($id);
+        $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
+            "id","cpm_id", "inseam","size_id","size_no","size_order_qty","size_exc_cut_qty",
+            "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg"
+        )->orderBy('id','asc')->get())->values()->all();
+
+        $inseam = collect($sizes)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
+            $sizes = collect($q)->pluck('size_no','size_id')->unique()->all();
+            return (Object)[
+                'group_no' => $inseam,
+                'sizes' => $sizes,
+                'colspan'  => count($sizes)
+            ];
+        })->sortBy('group_no');
+        $po_sizes = DB::table('mbm_production.cut_plan_po_size')->where('cpm_id',$id)->orderBy('id','asc')->get();
+
+        $po = collect(DB::table('mr_purchase_order as po')
+            ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
+            ->whereIn('po.po_id',collect($po_sizes)->pluck('po_id')->unique()->all())
+            ->select('po.po_id', 'po.po_no','po.po_qty as total_qty',DB::raw("DATE_FORMAT(po.po_ex_fty,'%d-%b-%y') as delivery_dt"),'c.cnt_name as country')
+            ->orderBy('po.po_id', 'asc')
+            ->orderBy('po.po_ex_fty', 'asc')
+            ->get())->map(function($q) use ($po_sizes){
+                $po_size = collect($po_sizes)->groupBy('po_id')->all();
+                $q->sizes = collect($po_size[$q->po_id])->map(function($s,$size_id){
+                    return (Object)[
+                        'size_id'=>$s->size_id,
+                        'size_no'=>$s->size_no,
+                        'size_qty'=> $s->size_qty,
+                        'inseam'=> $s->inseam,
+                    ];
+                })->values()->all();
+                return $q;
+            })->keyBy('po_id')->all();
+
+        $markers = collect(CutPlanMarker::with('sizes')->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
+            return (Object)[
+                "id" => $q->id,
+                "cpm_id" => $q->cpm_id,
+                "marker_no" => $q->marker_no,
+                "cut_no" => $q->cut_no,
+                "total_cut_qty" => $q->total_cut_qty,
+                "total_plies" => $q->total_plies,
+                "total_item_qty" => $q->total_item_qty,
+                "sizes" => collect($q->sizes)->map(function($s){
+                    return (Object)[
+                        "id" => $s->id,
+                        "cpm_id" => $s->cpm_id,
+                        "cp_marker_id" => $s->cp_marker_id,
+                        "size_id" => $s->size_id,
+                        "size_no" => $s->size_no,
+                        "cut_qty" => $s->cut_qty,
+                    ];
+                })->all()
+            ];
+        });
+
+        $data['master'] = $master_data;
+        $data['inseams'] = $inseam;
+        $data['sizes'] = $sizes;
+        $data['po_sizes'] = $po;
+        $data['markers'] = $markers;
+        return response()->json($data);
+    }
 
     public function style_list(int $b_id)
     {
@@ -279,7 +343,7 @@ class CutPlanController extends Controller
 
         $data['inseams'] = $inseam;
         $data['sizes'] = collect($allSizes)->values();
-        $data['po_sizes'] = $po_size;
+        $data['po_sizes'] = collect($po_size)->values()->all();
 
         return response()->json($data);
     }

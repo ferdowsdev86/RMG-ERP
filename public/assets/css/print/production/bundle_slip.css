@@ -1,0 +1,35 @@
+@media print{
+    *{
+        font-family: Poppins, sans-serif;color:black;
+    }
+    .print-hide,.hidden-print{display: none;}
+    .show-print{visibility:visible;}
+    table {
+        border-collapse: collapse;
+    }
+    table {
+        margin:0 !important;
+        color: black !important;
+    }
+    .table-bordered{
+        border: 0px !important;
+    }
+    .table-bordered th, .table-bordered td{
+        border: 1px solid #000;
+    }
+    .td6{
+        font-size: 6.5pt !important;
+    }
+    .td5{
+        font-size: 5.5pt !important;
+    }
+    .table-bordered tr{
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+}
+
+@page{
+    size: auto;
+    margin: 7mm 5mm;
+}

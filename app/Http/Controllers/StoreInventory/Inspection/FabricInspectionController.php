@@ -618,7 +618,7 @@ class FabricInspectionController extends Controller
         $data['type'] = 'error';
         try {
             $roll_po = DB::table('mbm_store_inventory.po_roll')->where('gate_in_id', $request->gate_in_id)->pluck('po_id', 'st_inspection_fabric_id')->toArray();
-            $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.po_id', array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
+            // $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.po_id', array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
 
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
                 ->select(
@@ -714,22 +714,23 @@ class FabricInspectionController extends Controller
             $color = material_color_by_id();
             $data['color'] = $color;
             $data['gate_id_details'] = DB::table('mbm_store_inventory.gate_in_details as gid')
-                ->join('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
-                ->join('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
-                ->join('mr_order_entry as o', 'gid.order_id', 'o.order_id')
-                ->join('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
-                ->leftJoin('mr_article as art', 'gid.art_id', 'art.id')
-                ->where('gid.gate_in_id', $request->gate_in_id)
-                ->select(
-                    'gid.id',
-                    'cpm.pi_no',
-                    'gid.order_id',
-                    DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"),
-                    'art.art_name'
-                )
-                ->get();
+            ->join('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
+            ->join('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
+            ->join('mr_order_entry as o', 'gid.order_id', 'o.order_id')
+            ->join('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+            ->leftJoin('mr_article as art', 'gid.art_id', 'art.id')
+            ->where('gid.gate_in_id', $request->gate_in_id)
+            ->select(
+                'gid.id',
+                'cpm.pi_no',
+                'gid.order_id',
+                DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"),
+                'art.art_name'
+            )
+            ->get();
 
             $data['order_list'] = collect($data['gate_id_details'])->unique('order_id');
+            $data['po_list'] = DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.mr_order_entry_order_id', collect($data['gate_id_details'])->pluck('order_id')->unique()->all())->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get();
 
             // $data['invoice_no'] = collect($data['inspection_data'])->first()->inv_no;
             // $data['clr_name'] = collect($data['inspection_data'])->first()->ref_clr_name;

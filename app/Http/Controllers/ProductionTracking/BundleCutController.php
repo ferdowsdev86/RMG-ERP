@@ -2,38 +2,55 @@
 namespace App\Http\Controllers\ProductionTracking;
 
 use App\Exceptions\UserDisplayableException;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\BundleCutShade;
 use App\Models\ProductionTracking\BundleCutSize;
 use App\Models\ProductionTracking\BundleCutSizeShade;
+use App\Models\ProductionTracking\BundleCutSlip;
+use App\Models\ProductionTracking\BundlePart;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BundleCutController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
+    }
+
     public function index(){
         return view('production.bundle-cut.index');
     }
 
     public function dataTable(Request $request)
     {
-        $query = DB::table('mbm_production.bundle_cut_master')
+        $query = DB::table('mbm_production.bundle_cut_master as bcm')
+        ->leftJoin('mr_style as ms','bcm.stl_id','ms.stl_id')
+        ->leftJoin('mr_purchase_order as mpo','bcm.po_id','mpo.po_id')
+        ->leftJoin('mr_order_entry as moe','mpo.mr_order_entry_order_id','moe.order_id')
+        ->select('bcm.*','ms.stl_no','mpo.po_no','moe.order_code')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('code', 'like', "%{$request->search}%")
-                ->orWhere('cut_no', 'like', "%{$request->search}%")
-                ->orWhere('stl_remarks', 'like', "%{$request->search}%")
-                ->orWhere('po_remarks', 'like', "%{$request->search}%")
-                ->orWhere('body', 'like', "%{$request->search}%");
+                $o->where('bcm.code', 'like', "%{$request->search}%")
+                ->orWhere('bcm.cut_no', 'like', "%{$request->search}%")
+                ->orWhere('bcm.stl_remarks', 'like', "%{$request->search}%")
+                ->orWhere('bcm.po_remarks', 'like', "%{$request->search}%")
+                ->orWhere('bcm.body', 'like', "%{$request->search}%")
+                ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
+                ->orWhere('mpo.po_no', 'like', "%{$request->search}%")
+                ->orWhere('moe.order_code', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('id');
+            $q->orderByDesc('bcm.id');
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -54,7 +71,7 @@ class BundleCutController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
-
+            // dd($request->po_id);
             $code = date('Ymd');
             $code_data = BundleCutMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
             if($code_data)
@@ -64,8 +81,10 @@ class BundleCutController extends Controller
             }else{
                 $code = $code.'1';
             }
+            $order_id = DB::table('mr_purchase_order')->where('po_id',$request->po_id)->value('mr_order_entry_order_id');
             $master_data = BundleCutMaster::create(collect($request->all())->except(['id','parts','po_size','shades'])->merge([
                 'code' => $code,
+                'order_id' => $order_id,
                 'parts' => json_encode($request->parts),
                 'created_by' => auth()->user()->id
             ])->all());
@@ -73,12 +92,12 @@ class BundleCutController extends Controller
             $shades = collect($request->shades)->whereNotNull('qty')->whereNotNull('shade');
             $bundle_qty = $shades->sum('qty');
             $total_bundle = $shades->count();
-
+            $prodQty = 0;
             $shade_data = [];
+            
             if(count($shades) > 0)
             {
                 foreach ($shades  as $key => $value) {
-
                     $shade = BundleCutShade::create([
                         'bcm_id' => $master_data->id,
                         'qty' => $value['qty'],
@@ -90,10 +109,14 @@ class BundleCutController extends Controller
             }
 
             $bundle_sizes = collect($request->po_size)->whereNotNull('no_of_size');
+            $shadeQty = array_column($shades->toArray(), 'qty');
             $size_data = [];
             if(count($bundle_sizes) > 0)
             {
                 foreach ($bundle_sizes as $key => $value) {
+                    foreach ($shadeQty as $key => $qty) {
+                        $prodQty += ($qty*$value['no_of_size']);
+                    }
                     $size = BundleCutSize::create([
                         'bcm_id' => $master_data->id,
                         'size_id' => $value['id'],
@@ -106,7 +129,7 @@ class BundleCutController extends Controller
                     $size_data[] = collect($size)->all();
                 }
             }
-
+            
             $start_no = $master_data->start_no;
             $bundle_start_no = $master_data->bundle_start_no;
             $size_shade_data = [];
@@ -132,14 +155,116 @@ class BundleCutController extends Controller
                 BundleCutSizeShade::insert($size_shade_data);
             }
 
-            if($master_data)
+            $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
+                    ->select('csz.id','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                    'csz.end_ply', 's.qty', DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as sg"))
+                    ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                    ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                    ->where('csz.bcm_id', $master_data->id)
+                    ->get()->groupBy('sg');
+            $slip_data = [];
+
+            foreach ($records as $key => $record) {
+                foreach ($record as $value) {
+                    foreach ($request->parts as $part) {
+                        $slip_data[] = [
+                            "bcm_id" => $master_data->id,
+                            "part" => $part['name'],
+                            "bcss_id" => $value->id,
+                        ];
+                    }
+                }
+            }
+
+            $numberOfZeros = 7;
+            $counter = 0;
+            foreach (collect($slip_data)->chunk(100) as $data) {
+                foreach ($data as $value) {
+                    $slip = BundleCutSlip::create([
+                        'bcm_id' => $value['bcm_id'],
+                        'bcss_id' => $value['bcss_id'],
+                        'part' => $value['part'],
+                        'created_by' => auth()->user()->id
+                    ]);
+                    if($slip)
+                    {
+                        $barcode = (int) date('ym').str_pad($slip->id, ($numberOfZeros - strlen($slip->id))  + strlen($slip->id), '0', STR_PAD_LEFT);
+                        BundleCutSlip::find($slip->id)->update(['barcode'=>$barcode]);
+                        $counter++;
+                    }
+                }
+            }
+
+            if($master_data && $counter > 0)
             {
+                // auto create cutting production 
+                $purchase = DB::table('mr_purchase_order as p')
+                    ->select('p.po_id','p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'o.unit_id as hr_unit_id')
+                    ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                    ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                    ->where('p.po_id', $request->po_id)->first();
+                if($purchase == null){
+                    DB::rollback();
+                    $data['message'] = "PO not found!";
+                    return response()->json($data);
+                }
+                // dd($purchase);
+                
+                $cutOprId = 1;
+                if($purchase->hr_unit_id == 1){
+                    $lineId = 620;
+                    $floorId = 112;
+                }elseif($purchase->hr_unit_id == 2){
+                    $lineId = 290;
+                    $floorId = 85;
+                }else{
+                    $lineId = 241;
+                    $floorId = 67;
+                }
+                $prod_date = date('Y-m-d');
+                $ptCut = DailyLineTarget::firstOrCreate(
+                    [
+                        'hr_unit_id' => $purchase->hr_unit_id,
+                        'hr_floor_id' => $floorId,
+                        'hr_line_id' => $lineId,
+                        'production_date' => $prod_date,
+                        'opr_id' => $cutOprId,
+                    ],
+                    [
+                        'hour' => 0,
+                        'number_worker' => 0,
+                        'target_qty' => 0,
+                        'plan_target' => 0,
+                        'allocated_qty' => 0,
+                    ]
+                );
+                $cutProd = DailyProduction::firstOrCreate(
+                    [
+                        'pt_daily_line_target_id' => $ptCut->id,
+                        'hr_unit_id' => $ptCut->hr_unit_id,
+                        'mr_operation_type_id' => $cutOprId,
+                        'po_id' => $purchase->po_id,
+                        'status' => 'Out',
+                        'prod_date' => $prod_date,
+                    ],
+                    [
+                        'order_id' => $purchase->order_id,
+                        'stl_id' => $purchase->stl_id??'',
+                        'clr_id' => $purchase->clr_id,
+                        'clr_qty' => $purchase->po_qty,
+                        'prod_unit_id' => $purchase->hr_unit_id,
+                    ]
+                );
+                $cutProd->prod_qty += (int)$prodQty;
+                $cutProd->save();
+                // 
+                DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Saved Successfully';
             }else{
+                DB::rollback();
                 $data['message'] = 'Failed to Save';
             }
-            DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
@@ -147,15 +272,40 @@ class BundleCutController extends Controller
         return response()->json($data);
     }
 
-    public function record(int $id)
+    public function getSlips(int $id)
     {
+        $data['status'] = 'error';
+
+        $slip_records =  DB::table('mbm_production.bundle_cut_slips as sp')
+        ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+        ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
+        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+        ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+        ->select('sp.barcode','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
+        'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+        'bcm.po_remarks','bcm.body',"sp.part")
+        ->where('sp.bcm_id',$id)
+        ->orderBy('sp.id','asc')
+        ->get();
+        $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
+            return collect($q)->groupBy('shade')->chunk(4);
+        });
+        $secondArray = [];
+        foreach ($slip_data as $i => $size) {
+            foreach ($size as $j => $group) {
+                foreach ($group as $shade => $entries) {
+                    foreach ($entries as $index => $entry) {
+                        $secondArray[$i][$j][$index][$shade] = $entry;
+                    }
+                }
+            }
+        }
+        return response()->json($secondArray);
 
     }
 
-    public function slip(int $id)
-    {
 
-    }
 
     public function updateNumberOfItem(Request $request, int $id)
     {
@@ -168,7 +318,7 @@ class BundleCutController extends Controller
         } catch (\Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
-        
+
     }
 
     public function getRecords(int $id)
@@ -210,16 +360,16 @@ class BundleCutController extends Controller
         //     return [
         //         'bundle_no' => $record->bundle_no,
         //         'size' => $record->mr_product_pallete_name,
-        //         'size_group' => $record->size_group, 
+        //         'size_group' => $record->size_group,
         //         'start_ply' => $record->start_ply,
         //         'end_ply' => $record->end_ply,
         //         'shade' => 'Shade: ' . $record->shade,
         //         'qty' => $record->qty,
         //     ];
         // });
-        
+
         $data['records'] = $records->groupby(['size', 'size_group']);
-        
+
         if (request()->has('action') && request()->action == 'print') {
             return view('production.bundle-cut.print', compact('data'));
         }
@@ -241,11 +391,7 @@ class BundleCutController extends Controller
         // dd($records);
     }
 
-    public function getSlips(int $id)
-    {
 
-    }
-    
     public function style_list(Request $request)
     {
         $styles = DB::table('mr_style as s')
@@ -262,7 +408,7 @@ class BundleCutController extends Controller
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->where('po.po_no', "LIKE", "%{$request->search_text}%")
             ->where('o.mr_style_stl_id',$request->stl_id)
-            ->select('po.po_id', 'po.po_no')
+            ->select('po.po_id', 'po.po_no','po.po_ex_fty as delivery_date')
             ->orderBy('po.po_id', 'asc')
             ->get();
         return response()->json($po);

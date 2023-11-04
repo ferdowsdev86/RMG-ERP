@@ -11230,8 +11230,14 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       loading: false,
       po_loading: false,
+      // types: [
+      //     { 'label': 'Material', 'value': 'material'},
+      //     { 'label': 'Machinary', 'value': 'machinary'},
+      //     { 'label': 'Stationary', 'value': 'stationary'},
+      // ],
       fields: {
-        product_id: null,
+        type: null,
+        unit: null,
         store_month: ""
       },
       tableData: [],
@@ -11249,8 +11255,8 @@ __webpack_require__.r(__webpack_exports__);
     filter: function filter() {
       var _this = this;
       var query = $.param(this.fields);
-      if (this.fields.product_id === null) {
-        $.notify("Please Select Product Type", "error");
+      if (this.fields.type === null) {
+        $.notify("Please Select Stock Type", "error");
       } else {
         //this.loading = true;
         //this.po_loading = false;
@@ -11272,23 +11278,42 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    downloadExcel: function downloadExcel() {
-      var action = 'excel';
+    getReport: function getReport(action) {
+      var _this2 = this;
+      this.loading = true;
+      // let action = action;
       var store_month = this.fields.store_month;
-      var product_id = this.fields.product_id;
-      axios.post(this.url + "/direct-inventory/direct_stock_excel_report", {
-        action: 'excel',
+      var type = this.fields.type;
+      var data = action != 'web' ? {
+        action: action,
         store_month: store_month,
-        product_id: product_id
-      }).then(function (response) {
-        console.log(response.data);
+        type: type,
+        unit: this.fields.unit
+      } : {
+        store_month: store_month,
+        type: type,
+        unit: this.fields.unit
+      };
+      axios.post(this.url + "/direct-inventory/direct_stock_excel_report", data).then(function (response) {
+        if (response.data.message) {
+          $.notify(response.data.message, 'error');
+        }
         if (action == 'excel' && response.data.download) {
+          $.notify("Downloading...", 'success');
           window.open(response.data.download, '_blank');
         }
+        if (response.data.columns) {
+          _this2.headerData = response.data.columns;
+        }
+        if (response.data.data) {
+          _this2.tableData = response.data.data;
+        }
+        _this2.loading = false;
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
+        _this2.loading = false;
       });
     }
   }
@@ -39942,6 +39967,32 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("div", {
+    staticClass: "form-group has-float-label has-required select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      label: "label",
+      reduce: function reduce(unit) {
+        return unit.value;
+      },
+      filterable: false,
+      options: _vm.attributes.units,
+      id: "unit",
+      placeholder: "Unit"
+    },
+    model: {
+      value: _vm.fields.unit,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "unit", $$v);
+      },
+      expression: "fields.unit"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
@@ -39975,27 +40026,27 @@ var render = function render() {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
     attrs: {
-      label: "product_type",
-      reduce: function reduce(product) {
-        return product.product_id;
+      label: "label",
+      reduce: function reduce(type) {
+        return type.value;
       },
       filterable: false,
-      options: _vm.attributes.product_types,
-      id: "product_type_id",
-      placeholder: "product type ......"
+      options: _vm.attributes.types,
+      id: "type",
+      placeholder: "Stock Type"
     },
     model: {
-      value: _vm.fields.product_id,
+      value: _vm.fields.type,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "product_id", $$v);
+        _vm.$set(_vm.fields, "type", $$v);
       },
-      expression: "fields.product_id"
+      expression: "fields.type"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "product_type_id"
+      "for": "type"
     }
-  }, [_vm._v("Product Type")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Stock Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"
@@ -40006,7 +40057,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.filter();
+        return _vm.getReport("web");
       }
     }
   }, [_c("i", {
@@ -40025,7 +40076,9 @@ var render = function render() {
       "data-original-title": "Excel Download"
     },
     on: {
-      click: _vm.downloadExcel
+      click: function click($event) {
+        return _vm.getReport("excel");
+      }
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o",
@@ -40063,7 +40116,43 @@ var render = function render() {
     attrs: {
       id: "seven"
     }
-  })]) : _c("div", {}, [_vm._m(2)])])])])])])]);
+  })]) : _c("div", {}, [_c("div", {
+    staticClass: "row",
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticClass: "col",
+    staticStyle: {
+      height: "calc(100vh - 200px)",
+      overflow: "auto",
+      "margin-top": "5px",
+      "padding-top": "0px"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
+  }, [_c("thead", [_vm.headerData.length > 0 ? _c("tr", _vm._l(_vm.headerData, function (col, k) {
+    return _c("th", {
+      key: k,
+      staticStyle: {
+        "vertical-align": "middle",
+        "text-align": "center",
+        background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+        color: "#ffffff"
+      },
+      attrs: {
+        width: "6%"
+      }
+    }, [_vm._v(_vm._s(col.name))]);
+  }), 0) : _vm._e()]), _vm._v(" "), _c("tbody", [_vm.tableData.length > 0 ? _vm._l(_vm.tableData, function (data, d) {
+    return _c("tr", {
+      key: d
+    }, _vm._l(_vm.headerData, function (col, e) {
+      return _c("td", {
+        key: e
+      }, [_vm._v(_vm._s(data[col.key]))]);
+    }), 0);
+  }) : _vm._e()], 2)])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -40093,167 +40182,6 @@ var staticRenderFns = [function () {
       id: "three"
     }
   })]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "row",
-    attrs: {
-      id: "printArea"
-    }
-  }, [_c("table", {
-    staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
-  }, [_c("thead", [_c("tr", [_c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Rcvd Date")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Supplier Name")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Buyer Name")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("PO")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Item Name")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Descriptions")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Opening Balance Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Challan Qty/Rcvd Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Issued Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Balance Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle",
-      "text-align": "center",
-      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
-      color: "#ffffff"
-    },
-    attrs: {
-      width: "6%"
-    }
-  }, [_vm._v("Remarks")])])])])]);
 }];
 render._withStripped = true;
 
@@ -212176,7 +212104,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

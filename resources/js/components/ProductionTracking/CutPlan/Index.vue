@@ -239,14 +239,14 @@
                                         </div>
                                         <div class="col-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="se_name" v-model="fields.se_name" autocomplete="off" />
+                                                <input type="text" class="form-control" id="se_name" readonly v-model="fields.se_name" autocomplete="off" />
                                                 <label for="se_name">Season</label>
                                                 <small v-if="errors.se_name" class="text-danger">{{ errors.se_name[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="sup_name" v-model="fields.sup_name" autocomplete="off" />
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
                                                 <label for="sup_name">Fabric Supplier</label>
                                                 <small v-if="errors.sup_name" class="text-danger">{{ errors.sup_name[0] }}</small>
                                             </div>
@@ -283,7 +283,7 @@
                                                         <th colspan="3" class="text-right"><b>Size</b></th>
                                                         <th v-for="(size,i) in fields.sizes" :key="i" class="text-center">{{ size.size_no }}</th>
                                                         <th class="text-center"><b>Total</b></th>
-                                                        <th style="white-space: nowrap;" class="text-center"><b>Delivery Date</b></th>
+                                                        <th style="white-space: nowrap;" class="text-center"><b>Delivery Dt</b></th>
                                                         <th class="text-center"><b>Country</b></th>
                                                     </tr>
                                                 </thead>
@@ -294,7 +294,7 @@
                                                             <td>{{ item.po_no }}</td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
                                                             <td class="text-center">{{ item.total_qty }}</td>
-                                                            <td class="text-center">{{ item.delivery_dt }}</td>
+                                                            <td class="text-center" style="white-space: nowrap;">{{ item.delivery_dt }}</td>
                                                             <td class="text-center">{{ item.country }}</td>
                                                         </tr>
                                                         <tr>
@@ -305,7 +305,9 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="3" class="text-right"><b>Total Excess Cut Qty</b></td>
-                                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center">{{ size.size_exc_cut_qty }}</td>
+                                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="padding:3px !important;">
+                                                                <input type="number" v-model="size.size_exc_cut_qty" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" />
+                                                            </td>
                                                             <td class="text-center">{{ fields.total_exc_cut_qty }}</td>
                                                             <td colspan="2"></td>
                                                         </tr>
@@ -318,7 +320,7 @@
                                                         <tr>
                                                             <td style="white-space: nowrap;" colspan="2" class="text-center"><b>Marker ID</b></td>
                                                             <td class="text-center"><b>Cut No</b></td>
-                                                            <td v-for="(size,i) in fields.sizes" :key="i"></td>
+                                                            <td  :colspan="Object.values(fields.sizes).length"></td>
                                                             <td class="text-center"><b>Pcs</b></td>
                                                             <td class="text-center"><b>No of Plies</b></td>
                                                             <td class="text-center"><b>Qty</b></td>
@@ -335,7 +337,7 @@
                                                             </td>
                                                             <td class="text-center">{{ item.total_cut_qty }}</td>
                                                             <td class="text-center">
-                                                                <input type="number" style="width:75px;" v-model="item.total_plies" @input="callSummedMarker()" min="0" :id="`marker_cut_qty_${i}`" class="text-center form-control" />
+                                                                <input type="number" style="width:60px;" v-model="item.total_plies" @input="callSummedMarker()" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                             </td>
                                                             <td class="text-center">{{ item.total_item_qty }}</td>
                                                         </tr>
@@ -1026,15 +1028,9 @@ export default {
 
                         let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
                         const size_qty = this.markerSize[size_index].size_qty;
-
-                        item.size_balance_qty = parseInt(size_qty);
+                        item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
                         item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
-                        if(parseInt(item.size_actual_cut_qty) > 0 && parseInt(item.size_plan_cut_qty) > 0)
-                        {
-                            item.size_cut_prctg = (parseInt(item.size_balance_qty) === 0 ? 100 : parseInt(Math.round(((parseInt(item.size_actual_cut_qty) - parseInt(item.size_exc_cut_qty))/parseInt(item.size_order_qty)) * 100)))
-                             + parseInt(Math.round(((parseInt(item.size_actual_cut_qty) - parseInt(item.size_plan_cut_qty))/parseInt(item.size_plan_cut_qty)) * 100));
-                        }
-
+                        item.size_cut_prctg = parseInt(Math.round((parseInt(item.size_actual_cut_qty)/parseInt(item.size_order_qty)) * 100));
                     });
                     resolve(); // Resolve the promise once the calculation is done
                 });
@@ -1095,6 +1091,11 @@ export default {
 </script>
 
 <style scoped>
+.custom-input{
+    width: 35px;
+    box-shadow: 0 0px 3px 0 rgba(0,0,0,0.5) !important;
+    border-radius: 5px !important;
+}
 .modal-header {
     position: sticky;
     top: 0;

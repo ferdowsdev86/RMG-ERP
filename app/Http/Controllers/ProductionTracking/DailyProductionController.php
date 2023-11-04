@@ -146,6 +146,17 @@ class DailyProductionController extends Controller
             }
            
             $getProduction = $prodQuery->get();
+            $poIds2ChkAlreadyLocked = $getProduction->pluck('po_id')->toArray();
+
+            $lockPo = DB::table('daily_productions as dp')
+                ->select('pt.hr_line_id','dp.po_id', 'dp.prod_date', DB::raw("CONCAT_WS('-',dp.po_id, dp.pt_daily_line_target_id) as key_prod"), DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"))
+                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                // ->where('dp.prod_date', '<',  $request->production_date)
+                ->whereIn('po_id', $poIds2ChkAlreadyLocked)
+                ->where('dp.out_status', 1)
+                ->get()
+                ->keyBy('po_line_key');
+            // dd($lockPo);
 
             $maxProductionDates = null;
             if($request->status == 'Out') {
@@ -224,7 +235,7 @@ class DailyProductionController extends Controller
             }
             $detailsProData = collect($getProduction)->groupBy(function($item, $key) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId, $poSizeQty, $poSizeQtyExists,$getDailyProductionAllData, $groupProdSum, $getPoSizeQtyExists, $lineLoading) {
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
-            })->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId, $poSizeQty, $poSizeQtyExists,$getDailyProductionAllData, $groupProdSum, $getPoSizeQtyExists, $turnOfSize, $lineLoading, $maxProductionDates) {
+            })->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId, $poSizeQty, $poSizeQtyExists,$getDailyProductionAllData, $groupProdSum, $getPoSizeQtyExists, $turnOfSize, $lineLoading, $maxProductionDates, $lockPo) {
                 $p = clone $q->first();
                 
                 if (!is_null($maxProductionDates)) {
@@ -250,7 +261,7 @@ class DailyProductionController extends Controller
                 
                
                // $p->po_size = DB::table('daily_productions')->where('status',$status)->where('id', $p->id)->exists()?$poSizeQtyExists[$p->id]??$poSizeQty[$q->po_id]:$poSizeQty[$q->po_id]??[];
-              
+                $p->lock_status = isset($lockPo[$p->po_id . '-' . $p->hr_line_id]) ? $lockPo[$p->po_id . '-' . $p->hr_line_id]->prod_date : false;
                 $p->clr_name = $color[$p->clr_id]->clr_name;
                 $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
                 

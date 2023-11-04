@@ -121,7 +121,8 @@
                                                 <th v-if="fields.status == 'Out' && fields.opr_id == 1" style="vertical-align: middle;" width="15%">Total Output Qty</th>
                                                 <th v-else style="vertical-align: middle;" width="15%">IN Qty</th>
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="2%" v-if="fields.status == 'Out'"></th>
+                                                <th style="vertical-align: middle; text-align: center;" width="2%" v-if="fields.status == 'In'">Status</th>
+                                                <th style="vertical-align: middle; text-align: center;" width="2%" v-if="fields.status == 'Out'">Status</th>
                                                 <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'In' && fields.opr_id != 1">Total In Qty</th>
                                                 <th style="vertical-align: middle;" width="8%" v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
                                                 <th v-if="fields.opr_id == 1" style="vertical-align: middle;" width="8%">Balance</th>
@@ -503,12 +504,26 @@
                                                         </td>
                                                         <td v-if="fields.status == 'Out'">
                                                             <template v-if="pro.closable">
-                                                                <button type="button" class="btn btn-success"  v-if="pro.out_status==1" @click="outStatus(0,pro)">Yes</button>
-                                                                <button type="button" class="btn btn-danger"   v-else @click="outStatus(1,pro)">No</button>
+                                                                <template v-if="pro.out_status==1">
+                                                                    <button type="button" class="btn btn-danger btn-sm" @click="outStatus(0,pro)" :title="`Closed on ${pro.lock_status}`">Closed</button>
+                                                                </template>
+                                                                
+                                                                <button type="button" class="btn btn-success btn-sm" v-else @click="outStatus(1,pro)" :title="`Last production on ${pro.last_production_date}`">Open</button>
                                                             </template>
                                                             <template v-else>
-                                                                <span :title="pro.last_production_date">-</span>
+                                                                <span :title="`Last production on ${pro.last_production_date}`" class="badge badge-md badge-info" style="font-size: 16px; padding: 4px 8px;">
+                                                                    <i class="las la-exclamation-triangle"></i>
+                                                                </span>
                                                             </template>
+                                                            <template v-if="pro.lock_status && !pro.closable">
+                                                                <span class="badge badge-md badge-warning" :title="`Closed on ${pro.lock_status}`" style="font-size: 16px; padding: 4px 8px;">
+                                                                    <i class="las la-exclamation-circle"></i>
+                                                                </span>
+                                                            </template>
+                                                        </td>
+                                                        <td v-if="fields.status == 'In'">
+                                                            <span class="badge badge-md badge-info" v-if="pro.lock_status == false">Regular</span>
+                                                            <span class="badge badge-md badge-danger" v-else>closed on {{ pro.lock_status }}</span>
                                                         </td>
                                                         <td v-if="fields.status == 'In' && fields.opr_id != 1">
                                                             {{ pro.totalQty }}</td>

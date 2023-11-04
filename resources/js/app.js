@@ -34,7 +34,8 @@ Vue.use(Vuetify)
 //import vue barcoade
 /*import VueBarcode from '@chenfengyuan/vue-barcode';
 Vue.component(VueBarcode.name, VueBarcode);*/
-
+Vue.component('login-qrcode', '')
+Vue.component('login-qrcode', require('./components/LoginQrCode.vue').default);
 // import mixin from './plugins/mixin'
 
 // require('./resources/hr');

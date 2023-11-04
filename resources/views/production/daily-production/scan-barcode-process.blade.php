@@ -1,5 +1,5 @@
 @extends('production.layout')
-@section('title', 'Daily Production Scan')
+@section('title', 'Daily Production Scan Barcode')
 
 @section('main-content')
 @push('css')
@@ -36,7 +36,7 @@
 
         <div class="page-content">
             <div class="iq-accordion career-style mat-style  ">
-                <daily-production-scan :attributes="{{ json_encode($data) }}" />
+                <daily-production-scan-barcode :attributes="{{ json_encode($data) }}" />
             </div>
         </div><!-- /.page-content -->
     </div>

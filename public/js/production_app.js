@@ -13080,6 +13080,73 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=script&lang=js&":
+/*!********************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=script&lang=js& ***!
+  \********************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "ProductionBarCodeScan",
+  components: {},
+  data: function data() {
+    return {
+      url: window.location.origin,
+      barcode: '',
+      last_code: '',
+      po_info: {},
+      result_data: []
+    };
+  },
+  props: ['attributes'],
+  mounted: function mounted() {},
+  created: function created() {
+    if (typeof this.attributes.prod_data != 'undefined') {
+      this.po_info.total_prod_count = this.attributes.prod_data.prod_qty;
+      this.po_info.total_defect_count = this.attributes.prod_data.defect_qty;
+      this.po_info.total_reject_count = this.attributes.prod_data.reject_qty;
+      this.po_info.target_qty = this.attributes.prod_data.target_qty;
+      this.result_data = JSON.parse(JSON.stringify(this.attributes.cut_data));
+    }
+  },
+  watch: {},
+  computed: {},
+  methods: {
+    onInputCode: function onInputCode() {
+      if (this.barcode.length === 11) {
+        this.insertData();
+      }
+    },
+    insertData: function insertData() {
+      var _this = this;
+      axios.get(this.url + '/production/bundle-barcode-scan-data/', {
+        params: {
+          barcode: this.barcode,
+          opr_id: this.attributes.fields.opr_id,
+          status: this.attributes.fields.status
+        }
+      }).then(function (response) {
+        console.log(response.data);
+        $.notify(response.data.message, response.data.type);
+        _this.last_code = _this.barcode;
+        _this.barcode = '';
+        if (response.data.type == 'success') {
+          _this.result_data.push(response.data.value);
+          _this.po_info.total_prod_count = response.data.total_prod_count;
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        _this.errors = true;
+      });
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/DailyProductionList.vue?vue&type=script&lang=js&":
 /*!*************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/DailyProductionList.vue?vue&type=script&lang=js& ***!
@@ -14357,6 +14424,12 @@ catch(e) {
       this.opr_id = this.attributes.fields.opr_id;
       this.status = this.attributes.fields.status;
     }
+    if (typeof this.attributes.prod_data != 'undefined') {
+      this.po_info.total_prod_count = this.attributes.prod_data.prod_qty;
+      this.po_info.total_defect_count = this.attributes.prod_data.defect_qty;
+      this.po_info.total_reject_count = this.attributes.prod_data.reject_qty;
+      this.po_info.target_qty = this.attributes.prod_data.target_qty;
+    }
   },
   watch: {},
   computed: {
@@ -14412,7 +14485,8 @@ catch(e) {
                   line_id: _this.po_info.line_id,
                   type: action_type,
                   po_id: _this.po_info.po_id,
-                  group_key: _this.po_info.sl
+                  group_key: _this.po_info.sl,
+                  wash_prod_id: _this.po_info.wash_production_id
                 }).then(function (response) {
                   $(".app-loader").hide();
                   // console.log(response.data)
@@ -37728,7 +37802,7 @@ var render = function render() {
           attrs: {
             scope: "col"
           }
-        }, [_c("span", [_vm._v("Opreration")])]) : _vm._e(), _vm._v(" "), _vm.showHideColumn("Target Qty") ? _c("th", {
+        }, [_c("span", [_vm._v("Operation")])]) : _vm._e(), _vm._v(" "), _vm.showHideColumn("Target Qty") ? _c("th", {
           staticClass: "text-center v-data-table__divider",
           attrs: {
             scope: "col"
@@ -38164,6 +38238,209 @@ var staticRenderFns = [function () {
       id: "three"
     }
   })]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "container-fluid",
+    staticStyle: {
+      "z-index": "99"
+    }
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "panel iq-card-block iq-card-stretch iq-card-height"
+  }, [_c("div", {
+    staticClass: "panel-heading d-flex justify-content-between pb-0"
+  }, [_c("h4", {
+    staticClass: "card-title text-primary mb-1"
+  }, [_vm.attributes.fields.opr_id == "2" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("Sewing")]) : _vm._e(), _vm._v(" "), _vm.attributes.fields.opr_id == "3" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("Finishing")]) : _vm._e(), _vm._v(" "), _vm.attributes.fields.status == "Out" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(" Production")]) : _vm._e(), _vm._v(" "), _vm.attributes.fields.status == "In" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(" In")]) : _vm._e(), _vm._v(" "), _c("span", {
+    staticClass: "text-success",
+    staticStyle: {
+      "font-size": "20px"
+    }
+  }, [_vm._v(" - Line " + _vm._s(_vm.attributes.fields.line_name) + " ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "barcode-scan-section"
+  }, [_c("div", {
+    staticClass: "row justify-content-center"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("span", {
+    staticClass: "text-danger",
+    staticStyle: {
+      "font-size": "25px",
+      "margin-top": "10px"
+    }
+  }, [_vm._v("Input: " + _vm._s(_vm.po_info.total_prod_count) + " / " + _vm._s(_vm.po_info.target_qty))])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.barcode,
+      expression: "barcode"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "barcode",
+      placeholder: "Scan/Type Barcode",
+      autocomplete: "off",
+      autofocus: ""
+    },
+    domProps: {
+      value: _vm.barcode
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.barcode = $event.target.value;
+      }, _vm.onInputCode]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "barcode"
+    }
+  }, [_vm._v("Barcode")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("p", [_vm._v(_vm._s(_vm.last_code))])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "list_section"
+  }, [_c("div", {
+    staticClass: "row justify-content-center"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", {}, [_vm._l(_vm.result_data, function (bundle, k) {
+    return _c("tr", [_c("td", [_vm._v(_vm._s(++k))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.shade.toUpperCase().replace("SHADE", "")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.cut_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.stl_remarks))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.po_remarks))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.body))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(bundle.qty))])]);
+  }), _vm._v(" "), _vm.result_data.length === 0 ? _c("tr", [_c("td", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "9"
+    }
+  }, [_vm._v("No data found!")])]) : _vm._e()], 2)])])])])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "5%"
+    }
+  }, [_vm._v("SL ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "5%"
+    }
+  }, [_vm._v("Shade ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "7%"
+    }
+  }, [_vm._v("Cut No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "7%"
+    }
+  }, [_vm._v("Bundle No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Body")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Start Ply")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("End Ply")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Qty")])])]);
 }];
 render._withStripped = true;
 
@@ -41168,7 +41445,15 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+  }, [_c("thead", [_c("tr", [_c("th", [_vm._v("   ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "13px"
+    }
+  }, [_vm._v("PO Info")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "13px"
+    }
+  }, [_vm._v("Line Info (" + _vm._s(_vm.attributes.fields.line_name) + ")")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
       "font-size": "15px"
     }
@@ -41311,9 +41596,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "panel"
-  }, [_vm._m(1), _vm._v(" "), _c("div", {
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_c("form", [_vm._m(2), _vm._v(" "), _c("div", {
+  }, [_c("form", [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "row justify-content-center"
   }, [_c("div", {
     staticClass: "col pb-0 pt-1"
@@ -41480,18 +41765,6 @@ var render = function render() {
   }), _vm._v(" Submit\n                                                ")])])]) : _vm._e()])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("thead", [_c("tr", [_c("th", [_vm._v("   ")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("PO Info")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("Line Info")])])]);
-}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -186020,6 +186293,75 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue":
+/*!***********************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue ***!
+  \***********************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _DailyProductionBarcodeScan_vue_vue_type_template_id_134685af_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true& */ "./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true&");
+/* harmony import */ var _DailyProductionBarcodeScan_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DailyProductionBarcodeScan.vue?vue&type=script&lang=js& */ "./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _DailyProductionBarcodeScan_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _DailyProductionBarcodeScan_vue_vue_type_template_id_134685af_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _DailyProductionBarcodeScan_vue_vue_type_template_id_134685af_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "134685af",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_DailyProductionBarcodeScan_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./DailyProductionBarcodeScan.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_DailyProductionBarcodeScan_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true&":
+/*!******************************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true& ***!
+  \******************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_DailyProductionBarcodeScan_vue_vue_type_template_id_134685af_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue?vue&type=template&id=134685af&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_DailyProductionBarcodeScan_vue_vue_type_template_id_134685af_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_DailyProductionBarcodeScan_vue_vue_type_template_id_134685af_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/ProductionTracking/DailyProductionList.vue":
 /*!****************************************************************************!*\
   !*** ./resources/js/components/ProductionTracking/DailyProductionList.vue ***!
@@ -187808,7 +188150,8 @@ Vue.component('rtp-details', __webpack_require__(/*! ../components/ProductionTra
 Vue.component('wash-production-report', __webpack_require__(/*! ../components/ProductionTracking/WashProductionReport.vue */ "./resources/js/components/ProductionTracking/WashProductionReport.vue")["default"]);
 Vue.component('wash-send-receive-report', __webpack_require__(/*! ../components/ProductionTracking/WashSendReceiveReport.vue */ "./resources/js/components/ProductionTracking/WashSendReceiveReport.vue")["default"]);
 Vue.component('finishing-production-report', __webpack_require__(/*! ../components/ProductionTracking/FinishingProductionReport.vue */ "./resources/js/components/ProductionTracking/FinishingProductionReport.vue")["default"]);
-Vue.component('daily-production-scan', __webpack_require__(/*! ../components/ProductionTracking/DailyProductionScan.vue */ "./resources/js/components/ProductionTracking/DailyProductionScan.vue")["default"]);
+Vue.component('daily-production-scan-qrcode', __webpack_require__(/*! ../components/ProductionTracking/DailyProductionScan.vue */ "./resources/js/components/ProductionTracking/DailyProductionScan.vue")["default"]);
+Vue.component('daily-production-scan-barcode', __webpack_require__(/*! ../components/ProductionTracking/DailyProductionBarcodeScan.vue */ "./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue")["default"]);
 
 // defect report
 Vue.component('defect-production-report', __webpack_require__(/*! ../components/ProductionTracking/reports/DefectProduction.vue */ "./resources/js/components/ProductionTracking/reports/DefectProduction.vue")["default"]);

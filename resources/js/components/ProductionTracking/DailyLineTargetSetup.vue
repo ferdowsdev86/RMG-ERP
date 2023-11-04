@@ -146,7 +146,7 @@
                                                             class="text-center v-data-table__divider"
                                                             scope="col"
                                                         >
-                                                            <span>Opreration</span>
+                                                            <span>Operation</span>
                                                         </th>
                                                         <th v-if="showHideColumn('Target Qty')"
                                                             class="text-center v-data-table__divider"

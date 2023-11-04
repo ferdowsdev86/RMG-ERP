@@ -346,14 +346,40 @@ class DailyLineTargetSetupService extends BaseService
                         ];
                     }
                 }
+                if($unit_id == 1){
+                    $lineId = 334;
+                    $floorId = 47;
+                }else{
+                    $lineId = 628;
+                    $floorId = 115;
+                }
+                if(!isset($dailyLineTarget[$lineId])){
+                    $insert[] = [
+                        'hr_unit_id' => $unit_id,
+                        'hr_floor_id' => $floorId,
+                        'hr_line_id' => $lineId,
+                        'production_date' => $production_date,
+                        'opr_id' => 9,
+                        'hour' => 0,
+                        'act_hour' => 0,
+                        'act_worker' => 0,
+                        'number_worker' => 0,
+                        'target_qty' => 0,
+                        'temp_target_qty' => 0,
+                        'plan_target' => 0,
+                        'allocated_qty' => 0,
+                        'line_Style_smv' => 0,
+                        'monthly_target' => 0
+                    ];
+                }
                 // dd($insert);
                 // insert
                 if(count($insert) > 0){
                     DB::table('pt_sewing_daily_line_targets')->insertOrIgnore($insert);
                 }
             }
-
-            $this->updateTargetManPower();
+            $production_date = date('Y-m-d', strtotime('-1 day'));
+            $this->updateTargetManPower($production_date);
             
             return 'success';
 
@@ -362,10 +388,10 @@ class DailyLineTargetSetupService extends BaseService
         }
     }
 
-    public function updateTargetManPower()
+    public function updateTargetManPower($production_date)
     {
         try {
-            $production_date = date('Y-m-d', strtotime('-1 day'));
+            
             $opr_id = 2;
             // dd($production_date);
             $getAtt = DB::table('hr_att_line_device as a')
@@ -462,6 +488,7 @@ class DailyLineTargetSetupService extends BaseService
                 ->whereKey('id')
                 ->bulkup($update);
             }
+            DB::table('error')->insert(['msg'=> 'auto production day eff insert '.date('Y-m-d H:i:s')]);
             return 'done';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg'=> 'auto production day eff not insert '.date('Y-m-d H:i:s').'-'.$e->getMessage()]);

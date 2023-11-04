@@ -307,6 +307,7 @@
                 billOfDraftData: [],
                 tableData: [],
                 search: "",
+                delayTimeout:null,
 
                 top: "0px",
                 left: "0px",

@@ -240,6 +240,13 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
+        @if (auth()->user()->canany(['Cut Plan']))
+        <li class="{{ $segment2 == 'cut-plan' ? 'active' : '' }}">
+            <a href="{{ url('production/cut-plan') }}" class="iq-waves-effect">
+                <i class="las la-file"></i><span>Cut Plan</span>
+            </a>
+        </li>
+        @endif
         @if (auth()->user()->canany(['Bundle Cut']))
         <li class="{{ $segment2 == 'budle-cut' ? 'active' : '' }}">
             <a href="{{ url('production/bundle-cut') }}" class="iq-waves-effect">
@@ -283,6 +290,6 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
-        
+
     </ul>
 </nav>

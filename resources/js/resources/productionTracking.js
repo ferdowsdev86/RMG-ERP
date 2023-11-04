@@ -25,4 +25,5 @@ Vue.component('daily-production-scan-barcode', require('../components/Production
 Vue.component('defect-production-report', require('../components/ProductionTracking/reports/DefectProduction.vue').default);
 Vue.component('bundle-cut', require('../components/ProductionTracking/BundleCut/Index.vue').default);
 Vue.component('bundle-cut-parts', require('../components/ProductionTracking/BundleCut/Parts.vue').default);
+Vue.component('cut-plan', require('../components/ProductionTracking/CutPlan/Index.vue').default);
 

@@ -13,4 +13,9 @@ class CutPlanMarker extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function sizes()
+    {
+        return $this->hasMany(CutPlanMarkerSize::class,'cp_marker_id','id')->orderBy('id','asc');
+    }
 }

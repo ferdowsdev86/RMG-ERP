@@ -9,6 +9,22 @@
                         </div>
 
                         <div class="col pb-0">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <v-select
+                                    v-model="fields.unit"
+                                    label="label"
+                                    :reduce="unit => unit.value"
+                                    :filterable="false"
+                                    :options="attributes.units"
+                                    id="unit"
+                                    placeholder="Unit"
+                                >
+                                </v-select>
+                                <label for="unit">Unit</label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="month" v-model="fields.store_month" class="form-control" id="incentive-date" required />
                                 <label for="incentive-date">Production Date</label>
@@ -18,24 +34,24 @@
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
-                                    v-model="fields.product_id"
-                                    label="product_type"
-                                    :reduce="product => product.product_id"
+                                    v-model="fields.type"
+                                    label="label"
+                                    :reduce="type => type.value"
                                     :filterable="false"
-                                    :options="attributes.product_types"
-                                    id="product_type_id"
-                                    placeholder="product type ......"
+                                    :options="attributes.types"
+                                    id="type"
+                                    placeholder="Stock Type"
                                 >
                                 </v-select>
-                                <label for="product_type_id">Product Type</label>
+                                <label for="type">Stock Type</label>
                             </div>
                         </div>
                      
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
+                                <button type="button" class="btn btn-success" @click="getReport('web')"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                 &nbsp;&nbsp; &nbsp;&nbsp; 
-                                <button   @click="downloadExcel" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                <button   @click="getReport('excel')" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                 </button>
                             </div>
@@ -67,29 +83,40 @@
                                 <div id="seven"></div>
                             </div>
                             <div v-else class="">
-                            <div class="row" id="printArea">
-                                <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
-                                        <thead>
-                                            <tr>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Rcvd Date</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Supplier Name</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer Name</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Invoice No</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Item Name</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Descriptions</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">UOM</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Opening Balance Qty</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Challan Qty/Rcvd Qty</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Issued Qty</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Balance Qty</th>
-                                                <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Remarks</th>
-                                            </tr>
-                                        </thead>
-                                    </table>
-                            </div>
+                                <div class="row" id="printArea">
+                                    <div class="col" style="height: calc(100vh - 200px); overflow: auto; margin-top: 5px; padding-top: 0px;">
+                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                            <thead>
+                                                <tr v-if="headerData.length > 0">
+                                                    <th v-for="(col, k) in headerData" :key="k" style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">{{ col.name }}</th>
+                                                    <!-- <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Rcvd Date</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Supplier Name</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer Name</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Invoice No</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Item Name</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Descriptions</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">UOM</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Opening Balance Qty</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Challan Qty/Rcvd Qty</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Issued Qty</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Balance Qty</th>
+                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Remarks</th> -->
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="tableData.length > 0">
+                                                    <tr v-for="(data, d) in tableData" :key="d">
+                                                        <td v-for="(col, e) in headerData" :key="e">{{ data[col.key] }}</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -108,8 +135,14 @@
                 url: window.location.origin,
                 loading: false,
                 po_loading: false,
+                // types: [
+                //     { 'label': 'Material', 'value': 'material'},
+                //     { 'label': 'Machinary', 'value': 'machinary'},
+                //     { 'label': 'Stationary', 'value': 'stationary'},
+                // ],
                 fields: {
-                    product_id: null,
+                    type: null,
+                    unit: null,
                     store_month: ""
                 },
                 tableData: [],
@@ -126,8 +159,8 @@
         methods: {
             filter() {
                 const query = $.param(this.fields);
-                if (this.fields.product_id === null) {
-                    $.notify("Please Select Product Type", "error");
+                if (this.fields.type === null) {
+                    $.notify("Please Select Stock Type", "error");
                 } 
                 else {
                      //this.loading = true;
@@ -153,24 +186,40 @@
                         });
                 }
             },
-            downloadExcel() {
-            let action = 'excel';
+            getReport(action) {
+                this.loading = true;
+            // let action = action;
             let store_month = this.fields.store_month;
-            let product_id = this.fields.product_id;
-             axios.post(this.url + "/direct-inventory/direct_stock_excel_report", {action: 'excel',store_month: store_month,product_id: product_id})
+            let type = this.fields.type;
+            let data = action != 'web' ? {action: action, store_month: store_month, type: type, unit: this.fields.unit} : {store_month: store_month, type: type, unit: this.fields.unit}
+             axios.post(this.url + "/direct-inventory/direct_stock_excel_report", data)
                 .then((response) => {
 
-                    console.log(response.data);
+                    if (response.data.message) {
+                        $.notify(response.data.message, 'error');
+                    }
 
                     if (action == 'excel' && response.data.download) {
+                        $.notify("Downloading...", 'success');
                         window.open(response.data.download, '_blank');
                     }
 
+                    if (response.data.columns) {
+                        this.headerData = response.data.columns;
+                    }
+
+                    if (response.data.data) {
+                        this.tableData = response.data.data;
+                    }
+
+                    this.loading = false;
                 })
                 .catch((error) => {
                     $(".app-loader").hide();
                     $.notify("Something wrong, please try again!", "error");
                     console.log(error);
+
+                    this.loading = false;
                 });
             }
         },

@@ -88,7 +88,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td width="50px;padding:0;vertical-align: top;">Subject:</td>
-                                                            <td style="vertical-align: top; text-decoration: underline;"><b>Submission of Documents against for collection payment against L/C NO. {{ item.elc_no }} Date {{ item.elc_date }}</b></td>
+                                                            <td style="vertical-align: top; text-decoration: underline;"><b>Submission of Documents against for collection payment against {{ parseInt(item.type) === 2 ? 'L/C' : 'S/C' }} NO. {{ item.elc_no }} Date {{ item.elc_date }}</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>

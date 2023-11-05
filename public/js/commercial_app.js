@@ -84099,7 +84099,7 @@ var render = function render() {
       "vertical-align": "top",
       "text-decoration": "underline"
     }
-  }, [_c("b", [_vm._v("Submission of Documents against for collection payment against L/C NO. " + _vm._s(_vm.item.elc_no) + " Date " + _vm._s(_vm.item.elc_date))])])])])]), _vm._v(" "), _c("p", {
+  }, [_c("b", [_vm._v("Submission of Documents against for collection payment against " + _vm._s(parseInt(_vm.item.type) === 2 ? "L/C" : "S/C") + " NO. " + _vm._s(_vm.item.elc_no) + " Date " + _vm._s(_vm.item.elc_date))])])])])]), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-bottom": "10px"
     }
@@ -332079,7 +332079,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! D:\Md. Anisur Rahaman\Laravel\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

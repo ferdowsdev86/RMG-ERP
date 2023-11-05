@@ -55,6 +55,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('hourly-production-status-real-time', 'HourlyProductionStatusController@indexForTV');
     $router->post('hourly-production-status', 'HourlyProductionStatusController@getHourlyProductionData');
 
+    //Cut Plan
+    $router->get('cut-plan-statement', 'CutPlanStatementController@index');
+    $router->get('style-wise-order-data/{stl_id}', 'CutPlanStatementController@stlOrdList');
+
     // daily production report
     $router->get('daily-production-status', 'DailyProductionStatusController@index');
     $router->post('daily-production-status', 'DailyProductionStatusController@getDailyProductionData');
@@ -98,6 +102,11 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('reports/defect-production', 'DailyProductionListController@defectIndex');
     $router->get('reports/defect-production-report', 'DailyProductionListController@defectReport');
 
+    // daily quality report
+    $router->get('reports/daily-quality', 'DailyProductionListController@dailyQuality');
+    $router->get('reports/daily-quality-report', 'DailyProductionListController@dailyQualityReport');
+    $router->get('reports/cut-plan-report', 'DailyProductionListController@cutPlanReport');
+
     // floor attendance report
     $router->get('reports/floor-attendance', 'DailyProductionStatusController@floorAtt');
     $router->get('reports/floor-attendance-data', 'DailyProductionStatusController@floorAttReport');
@@ -114,6 +123,7 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
 // scan qr code
 Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
 Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');
+Route::get('production/line-qrcode-scan-data', 'ProductionTracking\DailyProductionController@lineData');
 //
 Route::get('production/bundle-barcode-scan-data', 'ProductionTracking\DailyProductionController@bundleData');
 
@@ -134,10 +144,15 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('bundle-cut-parts-data-list','BundleCutPartsController@dataTable');
     Route::get('bundle-cut-style-parts/{stl_id}','BundleCutPartsController@style_wise_parts');
 
+
+    Route::get('style-wise-order-list/{stl_id}','CutPlanStatementController@order_list');
+    Route::get('cut-plan-data/{orderId}','CutPlanStatementController@data');
+
     Route::resource('cut-plan','CutPlanController');
     Route::get('cut-plan-data-list','CutPlanController@dataTable');
     Route::get('buyer-wise-style-list/{b_id}','CutPlanController@style_list');
     Route::get('style-wise-order-list/{stl_id}','CutPlanController@order_list');
     Route::get('order-wise-po-color-list/{order_id}','CutPlanController@po_color_list');
     Route::get('order-wise-po-size-list/{order_id}/{clr_id}','CutPlanController@po_size_list');
+    Route::get('order-fabric-supplier/{b_id}/{order_id}','CutPlanController@fabric_supplier');
 });

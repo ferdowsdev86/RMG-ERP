@@ -61,3 +61,6 @@ Vue.component('merchandising-others-order', require('./../components/Merch/Other
 Vue.component('merchandising-block-pi', require('./../components/Merch/pi/BlockPi/index.vue').default);
 Vue.component('merchandising-block-pi-edit', require('./../components/Merch/pi/BlockPi/edit.vue').default);
 Vue.component('merch-dashboard', require('./../components/Merch/dashboard/Index.vue').default);
+
+// Support BOM
+Vue.component('support_bom', require('./../components/Merch/support/Bom.vue').default);

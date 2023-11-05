@@ -182,7 +182,7 @@
 							                        $url = "https://chart.googleapis.com/chart?cht=qr&chl=".$user->associate_id."&chs=50x50&choe=UTF-8&chld=L|2";
 							                    @endphp
 							                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="height: 150px;">
-							                    <h2 style="font-weight:bold; margin-left:15px;">{{ $user->name }}</h2>
+							                    <p style="font-weight:bold; margin-left:15px; font-size:20px">{{ $user->name }}</p>
                                             </div>
                                         </div>
                                     </div>

@@ -215,7 +215,7 @@
                 </li>
                 <li class="active">Style Create</li>
                 <li class="top-nav-btn">
-                    @if(auth()->user()->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Style Sheet Upload']))
                     <a class="btn btn-sm btn-outline-success style-tech-pack" data-toggle="tooltip" data-placement="top" title="" data-original-title=" Upload Tech-pack"><i class="las la-folder-plus"></i> Upload Costing File</a>
                     @endif
                     <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title=""

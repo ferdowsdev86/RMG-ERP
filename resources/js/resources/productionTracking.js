@@ -12,7 +12,7 @@ Vue.component('hourly-production-status-for-tv', require('../components/Producti
 Vue.component('rtp-index', require('../components/ProductionTracking/rtp-index.vue').default);
 Vue.component('rtp-details', require('../components/ProductionTracking/rtp-details.vue').default);
 
-Vue.component('cut-plan-statement', require('../components/ProductionTracking/cutPlanStatement.vue').default);
+Vue.component('cut-plan-statement', require('../components/ProductionTracking/CutPlanStatement.vue').default);
 
 Vue.component('wash-production-report', require('../components/ProductionTracking/WashProductionReport.vue').default);
 
@@ -29,5 +29,5 @@ Vue.component('bundle-cut', require('../components/ProductionTracking/BundleCut/
 Vue.component('bundle-cut-parts', require('../components/ProductionTracking/BundleCut/Parts.vue').default);
 Vue.component('cut-plan', require('../components/ProductionTracking/CutPlan/Index.vue').default);
 
-Vue.component('daily-quality-report', require('../components/ProductionTracking/reports/dailyQuality.vue').default);
+Vue.component('daily-quality-report', require('../components/ProductionTracking/reports/DailyQuality.vue').default);
 

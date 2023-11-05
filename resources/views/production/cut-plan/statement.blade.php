@@ -1,3 +1,4 @@
+@extends('production.layout')
 @section('title', 'Cut Plan Statement')
 @section('main-content')
     <div class="main-content">

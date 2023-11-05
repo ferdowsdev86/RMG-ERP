@@ -340,7 +340,6 @@ export default {
                             this.poSizeList = response.data.poSizeList;
                             this.sizeList = response.data.sizeList;
                             this.dataList = response.data.dataList;
-                            this.cutPlanSize = response.data.cutPlanSize;
                             this.bundleCut = response.data.bundleCut;
                             this.loading = false;
                         } else {

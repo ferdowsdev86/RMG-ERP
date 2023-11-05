@@ -19,10 +19,9 @@ const plugin = {
   }
 }
 Vue.use(plugin);
-
 window.moment = require('moment');
 Vue.use(require('vue-moment'));
-
+Vue.component('login-qrcode', require('./components/LoginQrCode.vue').default);
 import Popper from 'vue-popperjs';
 import 'vue-popperjs/dist/vue-popper.css';
 Vue.component('popper', Popper);

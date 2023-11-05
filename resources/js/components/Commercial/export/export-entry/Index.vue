@@ -2615,7 +2615,8 @@ export default {
             po_size_list:[],
             po_loader:false,
             po_remove_index:'',
-            update_btn_required:false
+            update_btn_required:false,
+            delayTimeout:null,
         };
     },
     props: ["attributes"],

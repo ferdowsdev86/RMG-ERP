@@ -111,10 +111,13 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
    $router->post('production-state-journal/generate-journal', 'ProductionStateJournalController@generateJournal');
 });
 
-//
+// scan qr code
 Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
 Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');
-// 
+//
+Route::get('production/bundle-barcode-scan-data', 'ProductionTracking\DailyProductionController@bundleData');
+
+//
 Route::get('production/shade_shrinkage_report', 'ProductionTracking\DailyProductionStatusController@shadeShrinkage');
 
 Route::prefix('production')->namespace('ProductionTracking')->group(function (Router $router) {
@@ -130,4 +133,11 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::resource('bundle-cut-parts','BundleCutPartsController');
     Route::get('bundle-cut-parts-data-list','BundleCutPartsController@dataTable');
     Route::get('bundle-cut-style-parts/{stl_id}','BundleCutPartsController@style_wise_parts');
+
+    Route::resource('cut-plan','CutPlanController');
+    Route::get('cut-plan-data-list','CutPlanController@dataTable');
+    Route::get('buyer-wise-style-list/{b_id}','CutPlanController@style_list');
+    Route::get('style-wise-order-list/{stl_id}','CutPlanController@order_list');
+    Route::get('order-wise-po-color-list/{order_id}','CutPlanController@po_color_list');
+    Route::get('order-wise-po-size-list/{order_id}/{clr_id}','CutPlanController@po_size_list');
 });

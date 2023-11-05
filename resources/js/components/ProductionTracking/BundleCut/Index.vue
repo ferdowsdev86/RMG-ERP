@@ -249,7 +249,7 @@
                                                         </td>
                                                     </tr>
                                                     <template v-if="fields.po_size.length < fields.parts.length">
-                                                        <tr v-for="(row, index) in (fields.parts.length - fields.po_size.length)" :key="index">
+                                                        <tr v-for="(row, index) in (fields.parts.length - fields.po_size.length)" :key="index+'_pp'">
                                                             <td style="height:45px !important;"></td>
                                                             <td style="height:45px !important;"></td>
                                                         </tr>
@@ -271,7 +271,7 @@
                                                         <td style="height:45px !important;">({{ i+1 }}) {{ part.name }}</td>
                                                     </tr>
                                                     <template v-if="fields.po_size.length > fields.parts.length">
-                                                        <tr v-for="(row, index) in (fields.po_size.length - fields.parts.length)" :key="index">
+                                                        <tr v-for="(row, index) in (fields.po_size.length - fields.parts.length)" :key="index+'_pp'">
                                                             <td style="height:45px !important;"></td>
                                                         </tr>
                                                     </template>
@@ -295,7 +295,7 @@
                                                 <tbody>
                                                     <tr v-for="(shade,i) in fields.shades" :key="i">
                                                         <td>
-                                                            <input type="text" v-model="shade.qty" @input="setDeliveryDate" class="form-control" :id="`qty_${i}`">
+                                                            <input type="text" v-model="shade.qty" @input="setDeliveryDate" class="form-control text-center" :id="`qty_${i}`">
                                                         </td>
                                                         <td>
                                                             <input type="text" v-model="shade.shade" class="form-control" :id="`shade_${i}`">
@@ -315,9 +315,9 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Total</b></td>
-                                                        <td><b>{{ fields.po_size.length > 0 && fields.shades.length > 0 ? parseInt(fields.po_size.reduce((total, item) => parseInt(total) + parseInt(item.no_of_size || 0), 0) * fields.shades.reduce((total, item) => parseInt(total) + parseInt(item.qty || 0), 0)) : 0 }}</b></td>
-                                                        <td></td>
+                                                        <td><b>Total</b>: <b>{{ fields.po_size.length > 0 && fields.shades.length > 0 ? parseInt(fields.po_size.reduce((total, item) => parseInt(total) + parseInt(item.no_of_size || 0), 0) * fields.shades.reduce((total, item) => parseInt(total) + parseInt(item.qty || 0), 0)) : 0 }}</b>
+                                                        </td>
+                                                        <td colspan="2"></td>
                                                         <td class="text-center">
                                                             <button type="button" data-toggle="tooltip"
                                                             data-placement="top" title="Remove"
@@ -378,6 +378,7 @@ export default {
             po_list:[],
             viewData:[],
             editIndex:'',
+            delayTimeout:null,
 
             top: "0px",
             left: "0px",
@@ -415,7 +416,31 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Style",
+                        title: "Style No",
+                        type: "text",
+                        key: "stl_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Order No",
+                        type: "text",
+                        key: "order_code",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "PO No",
+                        type: "text",
+                        key: "po_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Style Remarks",
                         type: "text",
                         key: "stl_remarks",
                         isVisible: true,
@@ -492,16 +517,10 @@ export default {
             this.getListData();
         },
         "options.request.search": function () {
-            this.getListData();
-        },
-        "options.filter.lc_code": function () {
-            this.getListData();
-        },
-        "options.filter.file_id": function () {
-            this.getListData();
-        },
-        "options.filter.buyer_id": function () {
-            this.getListData();
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 1000);
         },
     },
 
@@ -766,9 +785,6 @@ export default {
                     .catch((error) => {
                         console.log(error);
                         this.errors = true;
-                    })
-                    .finally(() => {
-                        loading(false);
                     });
             }
         },
@@ -783,9 +799,6 @@ export default {
                     .catch((error) => {
                         console.log(error);
                         this.errors = true;
-                    })
-                    .finally(() => {
-                        loading(false);
                     });
             }
         },

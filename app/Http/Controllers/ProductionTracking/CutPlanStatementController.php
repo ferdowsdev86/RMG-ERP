@@ -24,7 +24,7 @@ class CutPlanStatementController extends Controller
             'category' => ['hourly', 'daily'],
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
         ];
-        return view('production.cut-plan.index', compact('data'));
+        return view('production.cut-plan.statement', compact('data'));
     }
 
     public function order_list($stlId)

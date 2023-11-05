@@ -104,7 +104,11 @@ class ExportDocumentController extends Controller
             ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->select(
-                'e.*',
+                'e.id','e.invoice_no','e.elc_no',
+                'e.feeder_mode','e.shipping_bill_no',
+                'e.shipping_discount','e.passbook_vol_no','e.passbook_page_no',
+                'e.feeder_amount',
+                'e.bl_no',
                 'f.file_no',
                 'f.id as file_id',
                 'byr.b_id',

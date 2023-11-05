@@ -192,13 +192,14 @@ export default {
             billOfDraftData:[],
             editIndex:"",
             search: "",
+            delayTimeout:null,
 
             top: "0px",
             left: "0px",
             defaultOrder: "",
             checkPerPage: "",
             oldRowIndex: "",
-            showPerPage: [10, 20, 30, 50, 100, "All"],
+            showPerPage: [10, 15, 25, 50, 100, "All"],
             dataUrl: window.location.origin + "/commercial/export/export-document/invoice-list",
             options: {
                 loader: false,
@@ -402,7 +403,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 20,
+                    per_page: 15,
                     search: "",
                     orderBy: "",
                     orderDir: "",
@@ -430,7 +431,10 @@ export default {
             this.getListData();
         },
         "options.request.search": function () {
-            this.getListData();
+            clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    this.getListData();
+                }, 800);
         },
         "options.filter.lc_code": function () {
             this.getListData();

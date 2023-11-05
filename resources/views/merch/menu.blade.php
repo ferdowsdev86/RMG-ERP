@@ -392,6 +392,25 @@
 
         @endif
 
+
+          @if(auth()->user()->canany(['Manage Support']) || $user->hasRole('Super Admin'))
+            <li class="@if($segment2 == 'support') active @endif">
+                <a href="#support" class="iq-waves-effect collapsed" data-toggle="collapse"
+                   aria-expanded="false"><i class="fa fa-wrench"></i><span>Support</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="support" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                  @if($user->can('Support BOM') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'support' && $segment3=='support_bom') active @endif">
+                            <a href="{{url('merch/support/support_bom')}}"><i
+                                    class="las la-file-invoice"></i>BOM</a>
+                        </li>
+                  @endif 
+               </ul>
+            </li>
+        @endif
+
+        
+      
         @if(auth()->user()->canany(['Manage Setup', 'Buyer Manage', 'Buyer List', 'Buyer Agent Manage', 'Buyer Agent List', 'Sea Port Manage', 'Sea Port List', 'Brand Manage', 'Brand List', 'Sample Type Manage', 'Sample Type List', 'Size Group Manage', 'Size Group List', 'Product Type Manage', 'Product Type List', 'Germents Type Manage', 'Germents Type List', 'Season Manage', 'Season List', 'Supplier Manage', 'Supplier List', 'Item Manage', 'Item List', 'Color Manage', 'Color List', 'Article Manage', 'Article List', 'Operation Manage', 'Operation List', 'Special Machine Manage', 'Special Machine List', 'Wash Category Manage', 'Wash Category List', 'Wash Type Manage', 'Wash Type List', 'Booking Terms Manage', 'Booking Terms List', 'TNA Libray Manage', 'TNA Libray List', 'TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'setup') active @endif">
@@ -605,7 +624,11 @@
                             <a href="{{ url('merch/setup/country-carton') }}"><i class="las la-folder-plus"></i>Carton Type</a>
                         </li>
                     @endif
-
+                   @if($user->can('Buyer Wise Supplier'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='buyer_wise_supplier') active @endif">
+                            <a href="{{ url('merch/setup/buyer_wise_supplier') }}"><i class="las la-folder-plus"></i>Buyer Wise Supplier</a>
+                        </li>
+                    @endif
                 </ul>
             </li>
         @endif

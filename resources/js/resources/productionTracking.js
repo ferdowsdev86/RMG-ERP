@@ -20,12 +20,14 @@ Vue.component('wash-send-receive-report', require('../components/ProductionTrack
 
 Vue.component('finishing-production-report', require('../components/ProductionTracking/FinishingProductionReport.vue').default);
 
-Vue.component('daily-production-scan', require('../components/ProductionTracking/DailyProductionScan.vue').default);
+Vue.component('daily-production-scan-qrcode', require('../components/ProductionTracking/DailyProductionScan.vue').default);
+Vue.component('daily-production-scan-barcode', require('../components/ProductionTracking/DailyProductionBarcodeScan.vue').default);
 
 // defect report
 Vue.component('defect-production-report', require('../components/ProductionTracking/reports/DefectProduction.vue').default);
 Vue.component('bundle-cut', require('../components/ProductionTracking/BundleCut/Index.vue').default);
 Vue.component('bundle-cut-parts', require('../components/ProductionTracking/BundleCut/Parts.vue').default);
+Vue.component('cut-plan', require('../components/ProductionTracking/CutPlan/Index.vue').default);
 
 Vue.component('daily-quality-report', require('../components/ProductionTracking/reports/dailyQuality.vue').default);
 

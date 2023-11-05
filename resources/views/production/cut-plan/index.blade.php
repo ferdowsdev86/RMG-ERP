@@ -1,17 +1,27 @@
 @extends('production.layout')
-@section('title', 'Cut Plan Statement')
+@section('title', 'Cut Plan')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">
-            <cut-plan-statement :attributes="{{ json_encode($data) }}"></cut-plan-statement>
+            <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+                <ul class="breadcrumb">
+                    <li>
+                        <i class="ace-icon fa fa-home home-icon"></i>
+                        <a href="#">Production</a>
+                    </li>
+                    <li class="active">Cut Plan</li>
+                </ul><!-- /.breadcrumb -->
+            </div>
+            @include('inc/message')
+            <cut-plan :data="{{ json_encode($data) }}" />
         </div>
-    </div>
+    </div><!--main-content-->
 @endsection
+
 @push('js')
-<script src="{{ mix('/js/socket.js') }}"></script>
 <script type="text/javascript">
-$(document).ready(function(){
-    $('body').addClass('sidebar-main');
-});
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
 </script>
 @endpush

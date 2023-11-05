@@ -75,7 +75,7 @@ class DayEfficiencyController extends Controller
         $month = date('m',strtotime($startOfTheMonth));
         $year = date('Y',strtotime($startOfTheMonth));
         $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',$fields->unit_id],['res_month',$month],['res_year',$year]])->first();
-        $unit_cm = $capacity_reservation ? $capacity_reservation->cpm : 0;
+        $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
 
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')

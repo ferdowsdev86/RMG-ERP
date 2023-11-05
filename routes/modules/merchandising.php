@@ -579,6 +579,11 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
      Route::resource('buyer_wise_supplier', 'BuyerWiseSupplierController');
 });
 
+Route::group(['prefix' => 'merch/support', 'namespace' => 'Merch\Support'], function () {
+     //Support BOM
+     Route::resource('support_bom', 'SupportBOMController');
+     Route::get('support_bom_data', 'SupportBOMController@getData');
+});
 
 Route::get('merch/dashboard', 'Merch\DashboardController@index');
 

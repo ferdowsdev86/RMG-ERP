@@ -10717,6 +10717,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "Season",
+          type: "text",
+          key: "se_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Order No",
           type: "text",
           key: "order_code",
@@ -10731,6 +10738,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "Country",
+          type: "text",
+          key: "cnt_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "PO Color",
+          type: "text",
+          key: "clr_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Style Remarks",
           type: "text",
           key: "stl_remarks",
@@ -10738,7 +10759,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Color",
+          title: "Color Remarks",
           type: "text",
           key: "po_remarks",
           isVisible: true,
@@ -10755,13 +10776,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: "Start No",
           type: "text",
           key: "start_no",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
-          title: "Bundle Start",
-          type: "text",
-          key: "bundle_start_no",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -11783,6 +11797,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         total_marker_actual_qty: "",
         total_marker_plies: "",
         total_marker_item_qty: "",
+        total_yds: "",
+        total_inches: "",
+        total_net_yds: "",
+        total_net_yds_extra: "",
+        consumption: '',
         inseams: [],
         sizes: [],
         po_sizes: [],
@@ -11899,6 +11918,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         total_cut_qty: '',
         total_plies: '',
         total_item_qty: '',
+        marker_cw: '',
+        yds: '',
+        inches: '',
+        net_yds: '',
+        net_yds_extra: '',
+        m_eff: '',
+        pattern: '',
+        sg: '',
+        cut_date: '',
+        shade: '',
+        remarks: '',
         sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(function (size) {
           return {
             size_id: size.size_id,
@@ -12079,6 +12109,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       total_cut_qty: '',
                       total_plies: '',
                       total_item_qty: '',
+                      marker_cw: '',
+                      yds: '',
+                      inches: '',
+                      net_yds: '',
+                      net_yds_extra: '',
+                      m_eff: '',
+                      pattern: '',
+                      sg: '',
+                      cut_date: '',
+                      shade: '',
+                      remarks: '',
                       sizes: JSON.parse(JSON.stringify(_this11.fields.sizes.map(function (size) {
                         return {
                           size_id: size.size_id,
@@ -12092,6 +12133,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       total_cut_qty: '',
                       total_plies: '',
                       total_item_qty: '',
+                      marker_cw: '',
+                      yds: '',
+                      inches: '',
+                      net_yds: '',
+                      net_yds_extra: '',
+                      m_eff: '',
+                      pattern: '',
+                      sg: '',
+                      shade: '',
+                      cut_date: '',
+                      remarks: '',
                       sizes: JSON.parse(JSON.stringify(_this11.fields.sizes.map(function (size) {
                         return {
                           size_id: size.size_id,
@@ -12202,7 +12254,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 var cut_no = marker.sizes[size_index].cut_qty;
                 if (cut_no && parseInt(cut_no) > 0) {
                   cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                  console.log("with cut: ".concat(cut_no, " and cut qty: ").concat(cut_qty));
+                  // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
                   if (parseInt(cut_qty) > 0) {
                     // this.$set(marker.sizes, size_index, {
                     //     ...marker.sizes[size_index],
@@ -12278,17 +12330,34 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             return parseInt(sum) + (size.cut_qty ? parseInt(size.cut_qty) : 0);
           }, 0);
           marker.total_item_qty = parseInt(marker.total_plies) * parseInt(marker.total_cut_qty);
+          marker.net_yds = parseFloat(marker.yds) > 0 && parseFloat(marker.inches) > 0 ? parseInt(Math.round((parseFloat(marker.yds) + parseFloat(marker.inches) / 36) * parseInt(marker.total_plies))) : 0;
+          marker.net_yds_extra = parseInt(marker.net_yds) > 0 ? parseInt(marker.net_yds) + parseInt(Math.round(parseInt(marker.net_yds) * 0.02)) : 0;
           total_marker_cut_qty += parseInt(marker.total_cut_qty);
           total_marker_plies += parseInt(marker.total_plies);
           total_marker_item_qty += parseInt(marker.total_item_qty);
         } else {
           marker.total_cut_qty = 0;
           marker.total_item_qty = 0;
+          marker.net_yds = 0;
+          marker.net_yds_extra = 0;
         }
       });
       this.fields.total_marker_cut_qty = total_marker_cut_qty;
       this.fields.total_marker_plies = total_marker_plies;
       this.fields.total_marker_item_qty = total_marker_item_qty;
+      this.fields.total_yds = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.yds || 0);
+      }, 0);
+      this.fields.total_inches = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.inches || 0);
+      }, 0);
+      this.fields.total_net_yds = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.net_yds || 0);
+      }, 0);
+      this.fields.total_net_yds_extra = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.net_yds_extra || 0);
+      }, 0);
+      this.fields.consumption = parseInt(this.fields.total_marker_item_qty) > 0 && parseInt(this.fields.total_net_yds) > 0 ? parseFloat(parseInt(this.fields.total_marker_item_qty) / parseInt(this.fields.total_net_yds)).toFixed(2) : 0;
     },
     calculateAllData: function calculateAllData() {
       var _this18 = this;
@@ -12482,6 +12551,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         }, _callee2);
       }))();
+    },
+    dateFormat: function dateFormat(date) {
+      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YY');
     }
   }
 });
@@ -37219,7 +37291,7 @@ var render = function render() {
     attrs: {
       colspan: Object.values(_vm.fields.sizes).length
     }
-  }), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15)]), _vm._v(" "), _vm._l(_vm.fields.markers, function (item, i) {
+  }), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15), _vm._v(" "), _vm._m(16), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26)]), _vm._v(" "), _vm._l(_vm.fields.markers, function (item, i) {
     return _c("tr", {
       key: i + "_mark"
     }, [_c("td", {
@@ -37321,8 +37393,258 @@ var render = function render() {
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.total_item_qty))])], 2);
-  }), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+    }, [_vm._v(_vm._s(item.total_item_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.marker_cw,
+        expression: "item.marker_cw"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_cw_".concat(i)
+      },
+      domProps: {
+        value: item.marker_cw
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "marker_cw", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.yds,
+        expression: "item.yds"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_yds_".concat(i)
+      },
+      domProps: {
+        value: item.yds
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "yds", $event.target.value);
+        }, _vm.summedMarker]
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.inches,
+        expression: "item.inches"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_inches_".concat(i)
+      },
+      domProps: {
+        value: item.inches
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "inches", $event.target.value);
+        }, _vm.summedMarker]
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds_extra))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.m_eff,
+        expression: "item.m_eff"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_eff_".concat(i)
+      },
+      domProps: {
+        value: item.m_eff
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "m_eff", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.pattern,
+        expression: "item.pattern"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_pattern_".concat(i)
+      },
+      domProps: {
+        value: item.pattern
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "pattern", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.sg,
+        expression: "item.sg"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_sg_".concat(i)
+      },
+      domProps: {
+        value: item.sg
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "sg", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.cut_date,
+        expression: "item.cut_date"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "120px"
+      },
+      attrs: {
+        type: "date",
+        id: "marker_cut_date_".concat(i)
+      },
+      domProps: {
+        value: item.cut_date
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "cut_date", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.shade,
+        expression: "item.shade"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_shade_".concat(i)
+      },
+      domProps: {
+        value: item.shade
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "shade", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.remarks,
+        expression: "item.remarks"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_remarks_".concat(i)
+      },
+      domProps: {
+        value: item.remarks
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "remarks", $event.target.value);
+        }
+      }
+    })])], 2);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticClass: "text-center"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-success",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.addMoreMarker
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-plus-circle"
+  })])]), _vm._v(" "), _vm._m(27), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center",
@@ -37334,7 +37656,19 @@ var render = function render() {
     staticClass: "text-center font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_marker_plies))]), _vm._v(" "), _c("td", {
     staticClass: "text-center font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.fields.total_marker_item_qty))])], 2), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+  }, [_vm._v(_vm._s(_vm.fields.total_marker_item_qty))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_inches))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_net_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_net_yds_extra))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(28), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
@@ -37342,18 +37676,28 @@ var render = function render() {
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.fields.total_marker_actual_qty))]), _vm._v(" "), _c("td", {
+    staticClass: "text-right",
     attrs: {
-      colspan: "2",
-      rowspan: "2"
+      colspan: "5"
     }
-  })], 2), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+  }, [_vm._v("Per Unit Consumption")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_vm._v(_vm._s(_vm.fields.consumption))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "7"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(29), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
     }, [_vm._v(_vm._s(size.size_cut_prctg) + "%")]);
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.fields.total_marker_cut_qty))])], 2)] : _vm._e()], 2)])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.total_marker_cut_qty))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "13"
+    }
+  })], 2)] : _vm._e()], 2)])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -37546,9 +37890,75 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v('Marker C/W(")')])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Inch")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds + 2%")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("M/ Eff")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Pattern")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("SG#")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Cut Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Shade")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Remarks")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
     staticClass: "text-right",
     attrs: {
-      colspan: "3"
+      colspan: "2"
     }
   }, [_c("b", [_vm._v("Balance")])]);
 }, function () {
@@ -37786,7 +38196,7 @@ var render = function render() {
     return _c("td", {
       key: i
     });
-  }), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25)], 2), _vm._v(" "), _vm._l(_vm.item.markers, function (item, i) {
+  }), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _vm._m(27), _vm._v(" "), _vm._m(28), _vm._v(" "), _vm._m(29), _vm._v(" "), _vm._m(30), _vm._v(" "), _vm._m(31), _vm._v(" "), _vm._m(32), _vm._v(" "), _vm._m(33), _vm._v(" "), _vm._m(34), _vm._v(" "), _vm._m(35), _vm._v(" "), _vm._m(36)], 2), _vm._v(" "), _vm._l(_vm.item.markers, function (item, i) {
     return _c("tr", {
       key: i + "_mark"
     }, [_c("td", {
@@ -37805,8 +38215,33 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.total_plies))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.total_item_qty))])], 2);
-  }), _vm._v(" "), _c("tr", [_vm._m(26), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
+    }, [_vm._v(_vm._s(item.total_item_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.marker_cw))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.yds))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.inches))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds_extra))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.m_eff))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pattern))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.sg))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(item.cut_date ? _vm.dateFormat(item.cut_date) : ""))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.shade))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.remarks))])], 2);
+  }), _vm._v(" "), _c("tr", [_vm._m(37), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center",
@@ -37818,7 +38253,19 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_plies))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_item_qty))])])], 2), _vm._v(" "), _c("tr", [_vm._m(27), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_item_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_inches))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_net_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_net_yds_extra))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(38), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
@@ -37826,18 +38273,28 @@ var render = function render() {
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.item.total_marker_actual_qty))]), _vm._v(" "), _c("td", {
+    staticClass: "text-right",
     attrs: {
-      colspan: "2",
-      rowspan: "2"
+      colspan: "5"
     }
-  })], 2), _vm._v(" "), _c("tr", [_vm._m(28), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
+  }, [_vm._v("Per Unit Consumption")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_vm._v(_vm._s(_vm.item.consumption))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "7"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(39), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
     }, [_vm._v(_vm._s(size.size_cut_prctg) + "%")]);
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_cut_qty))])])], 2)] : _vm._e()], 2)])]) : _vm._e()])])])])]);
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_cut_qty))])]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "13"
+    }
+  })], 2)] : _vm._e()], 2)])]) : _vm._e()])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -38018,6 +38475,72 @@ var staticRenderFns = [function () {
   return _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v('Marker C/W(")')])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Inch")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds + 2%")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("M/ Eff")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Pattern")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("SG#")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Cut Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Shade")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Remarks")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

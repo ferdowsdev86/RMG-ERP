@@ -67,7 +67,7 @@ class CutPlanController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
-
+   
             $dateTime = date('Y-m-d H:i:s');
             if(!empty($request->id)){
                 $master_collection =  collect($request->all())
@@ -93,11 +93,7 @@ class CutPlanController extends Controller
                     foreach ($request->markers as $marker) {
                         if(isset($marker['id']) && !empty($marker['id']))
                         {
-                            CutPlanMarker::find($marker['id'])->update([
-                                "total_cut_qty" => $marker['total_cut_qty'],
-                                "total_plies" => $marker['total_plies'],
-                                "total_item_qty" => $marker['total_item_qty']
-                            ]);
+                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "cut_no","sizes"])->all());
                             foreach ($marker['sizes'] as $value) {
                                 CutPlanMarkerSize::find($value['id'])->update(['cut_qty'=>$value['cut_qty']]);
                             }
@@ -225,6 +221,17 @@ class CutPlanController extends Controller
                 "total_cut_qty" => $q->total_cut_qty,
                 "total_plies" => $q->total_plies,
                 "total_item_qty" => $q->total_item_qty,
+                "marker_cw" => $q-> marker_cw,
+                "yds" => $q->yds,
+                "inches" => $q->inches,
+                "net_yds" => $q->net_yds,
+                "net_yds_extra" => $q->net_yds_extra,
+                "m_eff" => $q->m_eff,
+                "pattern" => $q->pattern,
+                "sg" => $q->sg,
+                "cut_date" => $q->cut_date,
+                "shade" => $q->shade,
+                "remarks" => $q->remarks,
                 "sizes" => collect($q->sizes)->map(function($s){
                     return (Object)[
                         "id" => $s->id,

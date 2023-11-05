@@ -10699,6 +10699,192 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   name: "IE_Day_Efficiency_List",
   data: function data() {
     return {
+      availableColumn: [{
+        sl: 1,
+        name: "Floor",
+        isVisible: true,
+        isDisabled: true
+      }, {
+        sl: 2,
+        name: "Sewing Line No",
+        isVisible: true,
+        isDisabled: true
+      }, {
+        sl: 3,
+        name: "Order No/Style",
+        isVisible: true,
+        isDisabled: true
+      }, {
+        sl: 4,
+        name: "MBM Order No.",
+        isVisible: true,
+        isDisabled: true
+      }, {
+        sl: 5,
+        name: "PO NO",
+        isVisible: true,
+        isDisabled: true
+      }, {
+        sl: 6,
+        name: "Color",
+        isVisible: true,
+        isDisabled: true
+      }, {
+        sl: 7,
+        name: "Buyer",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 8,
+        name: "Product Category",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 9,
+        name: "Sewing SMV",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 10,
+        name: "Costing SMV",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 11,
+        name: "Plan MP",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 12,
+        name: "Plan Target",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 13,
+        name: "Plan WH",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 14,
+        name: "Plan Man Hour",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 15,
+        name: "Plan SAH",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 16,
+        name: "Plan Target Effi %",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 17,
+        name: "Product CM ($)",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 18,
+        name: "MO",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 19,
+        name: "HP",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 20,
+        name: "IM",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 21,
+        name: "Total Manpower",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 22,
+        name: "Plan Vs Present MP",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 23,
+        name: "Day Working Hour",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 24,
+        name: "Input Qty (Pcs)",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 25,
+        name: "Total Output Qty (Pcs)",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 26,
+        name: "WIP",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 27,
+        name: "Sewing Start Date",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 28,
+        name: "Running Days",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 29,
+        name: "Day Man Hour",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 30,
+        name: "Day SAH",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 31,
+        name: "Efficiency %",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 32,
+        name: "Avg. Efficiency %",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 33,
+        name: "CPM ($)",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 34,
+        name: "Line Cost as per CPM",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 35,
+        name: "Line Earn as per CM",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 36,
+        name: "Profit/Loss",
+        isVisible: true,
+        isDisabled: false
+      }, {
+        sl: 37,
+        name: "Remarks",
+        isVisible: true,
+        isDisabled: false
+      }],
       btn_loader: false,
       remarks_btn_loader: false,
       yesterday: null,
@@ -10764,6 +10950,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     }
   },
   methods: {
+    resetColumnHide: function resetColumnHide() {
+      this.availableColumn.map(function (item) {
+        return item.isVisible = true;
+      });
+    },
+    columnName: function columnName(text) {
+      return text.name.replace(/(?:_)/g, " ");
+    },
     getListData: function getListData() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -32091,7 +32285,75 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-4"
-  }), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "btn-group column-hide-show",
+    attrs: {
+      role: "group"
+    }
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
+    staticClass: "dropdown-menu hide-show-column",
+    staticStyle: {
+      padding: "25px"
+    },
+    attrs: {
+      "aria-labelledby": "btnGroupDrop1"
+    },
+    on: {
+      click: function click($event) {
+        $event.stopPropagation();
+      }
+    }
+  }, [_vm._m(2), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "dropdown-item scroll"
+  }, [_c("div", {
+    staticClass: "row pt-2"
+  }, _vm._l(_vm.availableColumn, function (column, column_index) {
+    return _c("div", {
+      key: column_index,
+      staticClass: "col-12 d-flex justify-content-between",
+      staticStyle: {
+        "padding-bottom": "0px",
+        "padding-top": "3px"
+      }
+    }, [_c("h6", {
+      style: column.isDisabled ? "text-decoration: line-through;" : ""
+    }, [_vm._v(_vm._s(column.name))]), _vm._v(" "), _c("div", {
+      staticClass: "custom-control custom-switch custom-switch-color custom-control-inline m-0"
+    }, [_c("input", {
+      staticClass: "custom-control-input bg-primary float-right",
+      attrs: {
+        type: "checkbox",
+        id: column_index,
+        disabled: column.isDisabled
+      },
+      domProps: {
+        checked: column.isVisible
+      },
+      on: {
+        change: function change($event) {
+          column.isVisible = !column.isVisible;
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label",
+      staticStyle: {
+        "min-width": "0px"
+      },
+      attrs: {
+        "for": column_index
+      }
+    })])]);
+  }), 0)]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "dropdown-item"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-default float-right",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.resetColumnHide
+    }
+  }, [_vm._v("\n                                    Clear\n                                ")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-4"
   }, [_c("p", {
     staticStyle: {
@@ -32126,19 +32388,668 @@ var render = function render() {
       height: "calc(100vh - 250px) !important"
     }
   }, [_c("table", {
-    staticClass: "table table-hover table-bordered table-sm"
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
+    staticClass: "table table-hover table-bordered table-sm day_efficiency_table"
+  }, [_c("thead", [_c("tr", {
+    staticClass: "main_header_top"
+  }, [_c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      display: "block"
+    },
+    attrs: {
+      scope: "col",
+      colspan: "6"
+    }
+  }, [_vm._v("Order Details")]), _vm._v(" "), _vm.availableColumn.find(function (_ref) {
+    var name = _ref.name;
+    return name === "Buyer";
+  }).isVisible || _vm.availableColumn.find(function (_ref2) {
+    var name = _ref2.name;
+    return name === "Product Category";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col",
+      colspan: Number(_vm.availableColumn.find(function (_ref3) {
+        var name = _ref3.name;
+        return name === "Buyer";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref4) {
+        var name = _ref4.name;
+        return name === "Product Category";
+      }).isVisible)
+    }
+  }, [_vm._v("\n                                Order Details\n                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref5) {
+    var name = _ref5.name;
+    return name === "Sewing SMV";
+  }).isVisible || _vm.availableColumn.find(function (_ref6) {
+    var name = _ref6.name;
+    return name === "Costing SMV";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col",
+      colspan: Number(_vm.availableColumn.find(function (_ref7) {
+        var name = _ref7.name;
+        return name === "Sewing SMV";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref8) {
+        var name = _ref8.name;
+        return name === "Costing SMV";
+      }).isVisible)
+    }
+  }, [_vm._v("\n                                SMV\n                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref9) {
+    var name = _ref9.name;
+    return name === "Plan MP";
+  }).isVisible || _vm.availableColumn.find(function (_ref10) {
+    var name = _ref10.name;
+    return name === "Plan Target";
+  }).isVisible || _vm.availableColumn.find(function (_ref11) {
+    var name = _ref11.name;
+    return name === "Plan WH";
+  }).isVisible || _vm.availableColumn.find(function (_ref12) {
+    var name = _ref12.name;
+    return name === "Plan Man Hour";
+  }).isVisible || _vm.availableColumn.find(function (_ref13) {
+    var name = _ref13.name;
+    return name === "Plan SAH";
+  }).isVisible || _vm.availableColumn.find(function (_ref14) {
+    var name = _ref14.name;
+    return name === "Plan Target Effi %";
+  }).isVisible || _vm.availableColumn.find(function (_ref15) {
+    var name = _ref15.name;
+    return name === "Product CM ($)";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col",
+      colspan: Number(_vm.availableColumn.find(function (_ref16) {
+        var name = _ref16.name;
+        return name === "Plan MP";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref17) {
+        var name = _ref17.name;
+        return name === "Plan Target";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref18) {
+        var name = _ref18.name;
+        return name === "Plan WH";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref19) {
+        var name = _ref19.name;
+        return name === "Plan Man Hour";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref20) {
+        var name = _ref20.name;
+        return name === "Plan SAH";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref21) {
+        var name = _ref21.name;
+        return name === "Plan Target Effi %";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref22) {
+        var name = _ref22.name;
+        return name === "Product CM ($)";
+      }).isVisible)
+    }
+  }, [_vm._v("\n                                Plan\n                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref23) {
+    var name = _ref23.name;
+    return name === "MO";
+  }).isVisible || _vm.availableColumn.find(function (_ref24) {
+    var name = _ref24.name;
+    return name === "HP";
+  }).isVisible || _vm.availableColumn.find(function (_ref25) {
+    var name = _ref25.name;
+    return name === "IM";
+  }).isVisible || _vm.availableColumn.find(function (_ref26) {
+    var name = _ref26.name;
+    return name === "Total Manpower";
+  }).isVisible || _vm.availableColumn.find(function (_ref27) {
+    var name = _ref27.name;
+    return name === "Plan Vs Present MP";
+  }).isVisible || _vm.availableColumn.find(function (_ref28) {
+    var name = _ref28.name;
+    return name === "Day Working Hour";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col",
+      colspan: Number(_vm.availableColumn.find(function (_ref29) {
+        var name = _ref29.name;
+        return name === "MO";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref30) {
+        var name = _ref30.name;
+        return name === "HP";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref31) {
+        var name = _ref31.name;
+        return name === "IM";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref32) {
+        var name = _ref32.name;
+        return name === "Total Manpower";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref33) {
+        var name = _ref33.name;
+        return name === "Plan Vs Present MP";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref34) {
+        var name = _ref34.name;
+        return name === "Day Working Hour";
+      }).isVisible)
+    }
+  }, [_vm._v("\n                                Total Worker Present\n                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref35) {
+    var name = _ref35.name;
+    return name === "Input Qty (Pcs)";
+  }).isVisible || _vm.availableColumn.find(function (_ref36) {
+    var name = _ref36.name;
+    return name === "Total Output Qty (Pcs)";
+  }).isVisible || _vm.availableColumn.find(function (_ref37) {
+    var name = _ref37.name;
+    return name === "WIP";
+  }).isVisible || _vm.availableColumn.find(function (_ref38) {
+    var name = _ref38.name;
+    return name === "Sewing Start Date";
+  }).isVisible || _vm.availableColumn.find(function (_ref39) {
+    var name = _ref39.name;
+    return name === "Running Days";
+  }).isVisible || _vm.availableColumn.find(function (_ref40) {
+    var name = _ref40.name;
+    return name === "Day Man Hour";
+  }).isVisible || _vm.availableColumn.find(function (_ref41) {
+    var name = _ref41.name;
+    return name === "Day SAH";
+  }).isVisible || _vm.availableColumn.find(function (_ref42) {
+    var name = _ref42.name;
+    return name === "Efficiency %";
+  }).isVisible || _vm.availableColumn.find(function (_ref43) {
+    var name = _ref43.name;
+    return name === "Avg. Efficiency %";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col",
+      colspan: Number(_vm.availableColumn.find(function (_ref44) {
+        var name = _ref44.name;
+        return name === "Input Qty (Pcs)";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref45) {
+        var name = _ref45.name;
+        return name === "Total Output Qty (Pcs)";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref46) {
+        var name = _ref46.name;
+        return name === "WIP";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref47) {
+        var name = _ref47.name;
+        return name === "Sewing Start Date";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref48) {
+        var name = _ref48.name;
+        return name === "Running Days";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref49) {
+        var name = _ref49.name;
+        return name === "Day Man Hour";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref50) {
+        var name = _ref50.name;
+        return name === "Day SAH";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref51) {
+        var name = _ref51.name;
+        return name === "Efficiency %";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref52) {
+        var name = _ref52.name;
+        return name === "Avg. Efficiency %";
+      }).isVisible)
+    }
+  }, [_vm._v("\n                                Productivity & Efficiency\n                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref53) {
+    var name = _ref53.name;
+    return name === "CPM ($)";
+  }).isVisible || _vm.availableColumn.find(function (_ref54) {
+    var name = _ref54.name;
+    return name === "Line Cost as per CPM";
+  }).isVisible || _vm.availableColumn.find(function (_ref55) {
+    var name = _ref55.name;
+    return name === "Line Earn as per CM";
+  }).isVisible || _vm.availableColumn.find(function (_ref56) {
+    var name = _ref56.name;
+    return name === "Profit/Loss";
+  }).isVisible || _vm.availableColumn.find(function (_ref57) {
+    var name = _ref57.name;
+    return name === "Remarks";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col",
+      colspan: Number(_vm.availableColumn.find(function (_ref58) {
+        var name = _ref58.name;
+        return name === "CPM ($)";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref59) {
+        var name = _ref59.name;
+        return name === "Line Cost as per CPM";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref60) {
+        var name = _ref60.name;
+        return name === "Line Earn as per CM";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref61) {
+        var name = _ref61.name;
+        return name === "Profit/Loss";
+      }).isVisible) + Number(_vm.availableColumn.find(function (_ref62) {
+        var name = _ref62.name;
+        return name === "Remarks";
+      }).isVisible)
+    }
+  }, [_vm._v("Profit Margin")]) : _vm._e()]), _vm._v(" "), _c("tr", {
+    staticClass: "sticky-top sub_header"
+  }, [_c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      width: "95px !important",
+      display: "inline-block"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Floor")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      width: "105px !important",
+      display: "inline-block"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Sewing Line No")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      width: "250px !important",
+      display: "inline-block"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Order No/Style")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      width: "105px !important",
+      display: "inline-block"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("MBM Order No.")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      width: "150px !important",
+      display: "inline-block"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
+    staticClass: "t_head",
+    staticStyle: {
+      width: "150px",
+      display: "inline-block"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _vm.availableColumn.find(function (_ref63) {
+    var name = _ref63.name;
+    return name === "Buyer";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Buyer")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref64) {
+    var name = _ref64.name;
+    return name === "Product Category";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Product Category")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref65) {
+    var name = _ref65.name;
+    return name === "Sewing SMV";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Sewing SMV")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref66) {
+    var name = _ref66.name;
+    return name === "Costing SMV";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Costing SMV")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref67) {
+    var name = _ref67.name;
+    return name === "Plan MP";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Plan MP")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref68) {
+    var name = _ref68.name;
+    return name === "Plan Target";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Plan Target")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref69) {
+    var name = _ref69.name;
+    return name === "Plan WH";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Plan WH")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref70) {
+    var name = _ref70.name;
+    return name === "Plan Man Hour";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Plan Man Hour")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref71) {
+    var name = _ref71.name;
+    return name === "Plan SAH";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Plan SAH")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref72) {
+    var name = _ref72.name;
+    return name === "Plan Target Effi %";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Plan Target Effi %")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref73) {
+    var name = _ref73.name;
+    return name === "Product CM ($)";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Product CM ($)")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref74) {
+    var name = _ref74.name;
+    return name === "MO";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("MO")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref75) {
+    var name = _ref75.name;
+    return name === "HP";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("HP")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref76) {
+    var name = _ref76.name;
+    return name === "IM";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("IM")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref77) {
+    var name = _ref77.name;
+    return name === "Total Manpower";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Total Manpower")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref78) {
+    var name = _ref78.name;
+    return name === "Plan Vs Present MP";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Plan Vs Present MP")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref79) {
+    var name = _ref79.name;
+    return name === "Day Working Hour";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Day Working Hour")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref80) {
+    var name = _ref80.name;
+    return name === "Input Qty (Pcs)";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Input Qty (Pcs)")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref81) {
+    var name = _ref81.name;
+    return name === "Total Output Qty (Pcs)";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Total Output Qty (Pcs)")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref82) {
+    var name = _ref82.name;
+    return name === "WIP";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("WIP")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref83) {
+    var name = _ref83.name;
+    return name === "Sewing Start Date";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Sewing Start Date")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref84) {
+    var name = _ref84.name;
+    return name === "Running Days";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Running Days")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref85) {
+    var name = _ref85.name;
+    return name === "Day Man Hour";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Day Man Hour")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref86) {
+    var name = _ref86.name;
+    return name === "Day SAH";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Day SAH")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref87) {
+    var name = _ref87.name;
+    return name === "Efficiency %";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Efficiency %")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref88) {
+    var name = _ref88.name;
+    return name === "Avg. Efficiency %";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Avg. Efficiency %")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref89) {
+    var name = _ref89.name;
+    return name === "CPM ($)";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("CPM ($)")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref90) {
+    var name = _ref90.name;
+    return name === "Line Cost as per CPM";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Line Cost as per CPM")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref91) {
+    var name = _ref91.name;
+    return name === "Line Earn as per CM";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Line Earn as per CM")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref92) {
+    var name = _ref92.name;
+    return name === "Profit/Loss";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Profit/Loss")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref93) {
+    var name = _ref93.name;
+    return name === "Remarks";
+  }).isVisible ? _c("th", {
+    staticClass: "t_head",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Remarks")]) : _vm._e()])]), _vm._v(" "), _c("tbody", [_vm.input_field.data.length == 0 ? _c("tr", [_c("td", {
     attrs: {
       colspan: "36"
     }
   }, [_vm._v("No Data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.input_field.data, function (line_data, line_index) {
     return [_vm._l(line_data, function (order_data, order_index) {
       return [_vm._l(order_data, function (item, po_index) {
-        return [order_index == 0 && po_index == 0 ? _c("tr", [_c("th", {
+        return [order_index == 0 && po_index == 0 ? _c("tr", {
+          staticClass: "body_part"
+        }, [_c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "95px",
+            display: "inline-block"
+          },
           attrs: {
             scope: "row"
           }
-        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.hr_line_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.buyer))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.prd_type_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_smv))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.production_smv))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.number_worker))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.plan_target))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.hour))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("$" + _vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.mo))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.helper))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.iron_man))]), _vm._v(" "), _c("td", {
+        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "105px",
+            display: "inline-block"
+          }
+        }, [_vm._v("\n                                            " + _vm._s(item.hr_line_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "250px",
+            display: "inline-block"
+          }
+        }, [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "105px",
+            display: "inline-block"
+          }
+        }, [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "150px",
+            display: "inline-block",
+            "min-height": "32px"
+          }
+        }, [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "150px",
+            display: "inline-block"
+          }
+        }, [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _vm.availableColumn.find(function (_ref94) {
+          var name = _ref94.name;
+          return name === "Buyer";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.buyer))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref95) {
+          var name = _ref95.name;
+          return name === "Product Category";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.prd_type_name))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref96) {
+          var name = _ref96.name;
+          return name === "Sewing SMV";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.stl_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref97) {
+          var name = _ref97.name;
+          return name === "Costing SMV";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.production_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref98) {
+          var name = _ref98.name;
+          return name === "Plan MP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.number_worker))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref99) {
+          var name = _ref99.name;
+          return name === "Plan Target";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.plan_target))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref100) {
+          var name = _ref100.name;
+          return name === "Plan WH";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.hour))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref101) {
+          var name = _ref101.name;
+          return name === "Plan Man Hour";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref102) {
+          var name = _ref102.name;
+          return name === "Plan SAH";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref103) {
+          var name = _ref103.name;
+          return name === "Plan Target Effi %";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref104) {
+          var name = _ref104.name;
+          return name === "Product CM ($)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("$" + _vm._s(item.cm))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref105) {
+          var name = _ref105.name;
+          return name === "MO";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.mo))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref106) {
+          var name = _ref106.name;
+          return name === "HP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.helper))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref107) {
+          var name = _ref107.name;
+          return name === "IM";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.iron_man))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref108) {
+          var name = _ref108.name;
+          return name === "Total Manpower";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body",
           staticStyle: {
             color: "#0db5c8",
             cursor: "pointer"
@@ -32151,7 +33062,16 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power)) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power)) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref109) {
+          var name = _ref109.name;
+          return name === "Plan Vs Present MP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref110) {
+          var name = _ref110.name;
+          return name === "Day Working Hour";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body",
           staticStyle: {
             color: "#0db5c8",
             cursor: "pointer"
@@ -32161,11 +33081,79 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref111) {
+          var name = _ref111.name;
+          return name === "Input Qty (Pcs)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.in_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref112) {
+          var name = _ref112.name;
+          return name === "Total Output Qty (Pcs)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.out_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref113) {
+          var name = _ref113.name;
+          return name === "WIP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref114) {
+          var name = _ref114.name;
+          return name === "Sewing Start Date";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.sewing_start_date))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref115) {
+          var name = _ref115.name;
+          return name === "Running Days";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.running_days))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref116) {
+          var name = _ref116.name;
+          return name === "Day Man Hour";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.total_man_hrs))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref117) {
+          var name = _ref117.name;
+          return name === "Day SAH";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref118) {
+          var name = _ref118.name;
+          return name === "Efficiency %";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref119) {
+          var name = _ref119.name;
+          return name === "Avg. Efficiency %";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body",
           attrs: {
             rowspan: _vm.total_line_span_count(line_data)
           }
-        }, [_vm._v("\n                                            " + _vm._s(_vm.avgEffeciency(line_data)) + "%\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v("\n                                            " + _vm._s(_vm.avgEffeciency(line_data)) + "%\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref120) {
+          var name = _ref120.name;
+          return name === "CPM ($)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref121) {
+          var name = _ref121.name;
+          return name === "Line Cost as per CPM";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref122) {
+          var name = _ref122.name;
+          return name === "Line Earn as per CM";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref123) {
+          var name = _ref123.name;
+          return name === "Profit/Loss";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref124) {
+          var name = _ref124.name;
+          return name === "Remarks";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body",
           staticStyle: {
             color: "#0db5c8",
             cursor: "pointer",
@@ -32176,11 +33164,128 @@ var render = function render() {
               return _vm.remarks_modal(item);
             }
           }
-        }, [_vm._v(_vm._s(item.remarks))])]) : _c("tr", [_c("th", {
+        }, [_vm._v(_vm._s(item.remarks))]) : _vm._e()]) : _c("tr", {
+          staticClass: "body_part"
+        }, [_c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "95px",
+            display: "inline-block"
+          },
           attrs: {
             scope: "row"
           }
-        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.hr_line_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.buyer))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.prd_type_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_smv))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.production_smv))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.number_worker))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.plan_target))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.hour))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("$" + _vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.mo))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.helper))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.iron_man))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "105px",
+            display: "inline-block"
+          }
+        }, [_vm._v("\n                                            " + _vm._s(item.hr_line_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "250px",
+            display: "inline-block"
+          }
+        }, [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "105px",
+            display: "inline-block"
+          }
+        }, [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "150px",
+            display: "inline-block",
+            "min-height": "32px"
+          }
+        }, [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("th", {
+          staticClass: "t_body",
+          staticStyle: {
+            width: "150px",
+            display: "inline-block"
+          }
+        }, [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _vm.availableColumn.find(function (_ref125) {
+          var name = _ref125.name;
+          return name === "Buyer";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.buyer))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref126) {
+          var name = _ref126.name;
+          return name === "Product Category";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.prd_type_name))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref127) {
+          var name = _ref127.name;
+          return name === "Sewing SMV";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.stl_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref128) {
+          var name = _ref128.name;
+          return name === "Costing SMV";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.production_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref129) {
+          var name = _ref129.name;
+          return name === "Plan MP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.number_worker))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref130) {
+          var name = _ref130.name;
+          return name === "Plan Target";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.plan_target))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref131) {
+          var name = _ref131.name;
+          return name === "Plan WH";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.hour))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref132) {
+          var name = _ref132.name;
+          return name === "Plan Man Hour";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref133) {
+          var name = _ref133.name;
+          return name === "Plan SAH";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref134) {
+          var name = _ref134.name;
+          return name === "Plan Target Effi %";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref135) {
+          var name = _ref135.name;
+          return name === "Product CM ($)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("$" + _vm._s(item.cm))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref136) {
+          var name = _ref136.name;
+          return name === "MO";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.mo))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref137) {
+          var name = _ref137.name;
+          return name === "HP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.helper))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref138) {
+          var name = _ref138.name;
+          return name === "IM";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.iron_man))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref139) {
+          var name = _ref139.name;
+          return name === "Plan Vs Present MP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref140) {
+          var name = _ref140.name;
+          return name === "Day Working Hour";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body",
           staticStyle: {
             color: "#0db5c8",
             cursor: "pointer"
@@ -32190,7 +33295,71 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.in_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.out_d_p_prod_qty))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sewing_start_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.running_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]), _vm._v("~\n                                        "), _c("td", [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref141) {
+          var name = _ref141.name;
+          return name === "Input Qty (Pcs)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.in_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref142) {
+          var name = _ref142.name;
+          return name === "Total Output Qty (Pcs)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.out_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref143) {
+          var name = _ref143.name;
+          return name === "WIP";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref144) {
+          var name = _ref144.name;
+          return name === "Sewing Start Date";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.sewing_start_date))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref145) {
+          var name = _ref145.name;
+          return name === "Running Days";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.running_days))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref146) {
+          var name = _ref146.name;
+          return name === "Day Man Hour";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(item.total_man_hrs))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref147) {
+          var name = _ref147.name;
+          return name === "Day SAH";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref148) {
+          var name = _ref148.name;
+          return name === "Efficiency %";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref149) {
+          var name = _ref149.name;
+          return name === "CPM ($)";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref150) {
+          var name = _ref150.name;
+          return name === "Line Cost as per CPM";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref151) {
+          var name = _ref151.name;
+          return name === "Line Earn as per CM";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref152) {
+          var name = _ref152.name;
+          return name === "Profit/Loss";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body"
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref153) {
+          var name = _ref153.name;
+          return name === "Remarks";
+        }).isVisible ? _c("td", {
+          staticClass: "t_body",
           staticStyle: {
             color: "#0db5c8",
             cursor: "pointer",
@@ -32201,7 +33370,7 @@ var render = function render() {
               return _vm.remarks_modal(item);
             }
           }
-        }, [_vm._v(_vm._s(item.remarks))])])];
+        }, [_vm._v(_vm._s(item.remarks))]) : _vm._e()])];
       })];
     })];
   })], 2)])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
@@ -32565,232 +33734,26 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("thead", [_c("tr", {
-    staticClass: "sticky-top"
-  }, [_c("th", {
-    staticClass: "t_head",
+  return _c("button", {
+    staticClass: "btn btn-outline-primary btn-sm rounded-pill dropdown-toggle",
     attrs: {
-      scope: "col",
-      colspan: "8"
+      id: "per-page-dropdown",
+      type: "button",
+      "data-toggle": "dropdown",
+      "aria-haspopup": "true",
+      "aria-expanded": "false"
     }
-  }, [_vm._v("Order Details")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col",
-      colspan: "2"
-    }
-  }, [_vm._v("SMV")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col",
-      colspan: "7"
-    }
-  }, [_vm._v("Plan")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col",
-      colspan: "6"
-    }
-  }, [_vm._v("Total Worker Present")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col",
-      colspan: "9"
-    }
-  }, [_vm._v("\n                                Productivity & Efficiency\n                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col",
-      colspan: "5"
-    }
-  }, [_vm._v("Profit Margin")])]), _vm._v(" "), _c("tr", {
-    staticClass: "sticky-top"
-  }, [_c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Floor")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Sewing Line No")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Order No/Style")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Product Category")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("MBM Order No.")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Sewing SMV")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Costing SMV")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Plan MP")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Plan Target")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Plan WH")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Plan Man Hour")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Plan SAH")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Plan Target Effi %")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Product CM ($)")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("MO")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("HP")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("IM")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Total Manpower")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Plan Vs Present MP")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Day Working Hour")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Input Qty (Pcs)")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Total Output Qty (Pcs)")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("WIP")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Sewing Start Date")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Running Days")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Day Man Hour")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Day SAH")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Efficiency %")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Avg. Efficiency %")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("CPM ($)")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Line Cost as per CPM")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Line Earn as per CM")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Profit/Loss")]), _vm._v(" "), _c("th", {
-    staticClass: "t_head",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Remarks")])])]);
+  }, [_c("i", {
+    staticClass: "lar la-eye-slash"
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "dropdown-item"
+  }, [_c("h6", {
+    staticClass: "bold"
+  }, [_vm._v("\n                                    You can show or hide your specific column\n                                ")])]);
 }];
 render._withStripped = true;
 
@@ -43037,7 +44000,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\r\n.vs__search[data-v-71ec8703]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\r\n    height: 238px;\r\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\r\n\r\n", ""]);
 
 // exports
 
@@ -43056,7 +44019,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-659a737a] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n\n\n\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\n#invoice_table th[data-v-659a737a] {\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\n    font-size: 10px;\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\n    position: relative;\n    display: inline-block;\n    width: 50px;\n    height: 25px;\n    margin: 0;\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\n    display: none;\n}\n.slider[data-v-659a737a] {\n    position: absolute;\n    cursor: pointer;\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    background-color: #101010;\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\n    position: absolute;\n    content: \"\";\n    height: 20px;\n    width: 20px;\n    left: 3px;\n    bottom: 3px;\n    background-color: white;\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\n    border-radius: 50%;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-659a737a] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\r\n\r\n\r\n\r\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\r\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\r\n#invoice_table th[data-v-659a737a] {\r\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\r\n    font-size: 10px;\r\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\r\n    position: relative;\r\n    display: inline-block;\r\n    width: 50px;\r\n    height: 25px;\r\n    margin: 0;\r\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\r\n    display: none;\n}\n.slider[data-v-659a737a] {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    background-color: #101010;\r\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\r\n    position: absolute;\r\n    content: \"\";\r\n    height: 20px;\r\n    width: 20px;\r\n    left: 3px;\r\n    bottom: 3px;\r\n    background-color: white;\r\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\r\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\r\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\r\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\r\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\r\n    border-radius: 50%;\n}\r\n", ""]);
 
 // exports
 
@@ -43512,7 +44475,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\n    height: calc(100vh - 375px);\n    text-align: center;\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\n    z-index: 0 !important;\n}\n", ""]);
+exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.t_head[data-v-7f6f0421] {\r\n    background: rgb(8, 155, 171);\n}\n.table-responsive[data-v-7f6f0421] {\r\n    height: calc(100vh - 375px);\r\n    text-align: center;\r\n    white-space: nowrap;\n}\n.table-bordered th[data-v-7f6f0421], .table-bordered td[data-v-7f6f0421] {\r\n    border: 0px solid #dee2e6;\n}\nthead th[data-v-7f6f0421] {\r\n    border: 1px solid #ccc !important;\n}\n.sticky-top[data-v-7f6f0421] {\r\n    z-index: 1 !important;\n}\n.main_header_top>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(2) {\r\n    position: sticky;\r\n    left: 95px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(3) {\r\n    position: sticky;\r\n    left: 200px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(4) {\r\n    position: sticky;\r\n    left: 450px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(5) {\r\n    position: sticky;\r\n    left: 555px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(6) {\r\n    position: sticky;\r\n    left: 705px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.body_part>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(2) {\r\n    position: sticky;\r\n    left: 95px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(3) {\r\n    position: sticky;\r\n    left: 200px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(4) {\r\n    position: sticky;\r\n    left: 450px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(5) {\r\n    position: sticky;\r\n    left: 555px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(6) {\r\n    position: sticky;\r\n    left: 705px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:first-child,\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(2),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(3),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(4),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(5),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(6) {\r\n    background: #deefbc !important;\n}\n#per-page-dropdown[data-v-7f6f0421]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-7f6f0421] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-7f6f0421]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-7f6f0421]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-7f6f0421]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-7f6f0421]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-7f6f0421]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.table .t_head[data-v-7f6f0421]:last-child,.table .t_body[data-v-7f6f0421]:last-child {\r\n  width: 100%;\n}\n.table-bordered thead th[data-v-7f6f0421], .table-bordered thead td[data-v-7f6f0421] {\r\n    border-bottom-width: 0px;\n}\ntbody th[data-v-7f6f0421] {\r\n    background: #eee;\n}\nth.t_head[data-v-7f6f0421] {\r\n    min-width: 96px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(8), tbody th[data-v-7f6f0421]:nth-child(8) {\r\n    position: sticky;\r\n    left: 782px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(7), tbody th[data-v-7f6f0421]:nth-child(7) {\r\n    position: sticky;\r\n    left: 686px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(6), tbody th[data-v-7f6f0421]:nth-child(6) {\r\n    position: sticky;\r\n    left: 585px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(5), tbody th[data-v-7f6f0421]:nth-child(5) {\r\n    position: sticky;\r\n    left: 465px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(4), tbody th[data-v-7f6f0421]:nth-child(4) {\r\n    min-width: 171px;\r\n    position: sticky;\r\n    left: 294px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(3), tbody th[data-v-7f6f0421]:nth-child(3) {\r\n    position: sticky;\r\n    left: 198px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(2), tbody th[data-v-7f6f0421]:nth-child(2) {\r\n    width: 101.85px;\r\n    position: sticky;\r\n    left: 96px;\n}\nth.t_head[data-v-7f6f0421]:nth-child(1), tbody th[data-v-7f6f0421]:nth-child(1) {\r\n    width: 96px;\r\n    position: sticky;\r\n    left: 0px;\r\n    z-index: 9999;\n}\r\n", ""]);
 
 // exports
 
@@ -307011,7 +307974,7 @@ Vue.component('line-wise-efficiency-list', __webpack_require__(/*! ../components
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+module.exports = __webpack_require__(/*! D:\Md. Anisur Rahaman\Laravel\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
 
 
 /***/ })

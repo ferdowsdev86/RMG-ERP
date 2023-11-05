@@ -338,6 +338,9 @@ class BundleCutController extends Controller
         $records = collect($records)->map(function($q){
             $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
             preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
+            if(!isset($match[0]) || $match[0] == ''){
+                $match[0] = $q->body;
+            }
             $q->shrinkage = $match[0]??'';
             return $q;
         });

@@ -123,15 +123,15 @@
                                             <th scope="row">
                                                 {{ item.hr_floor_name }}
                                             </th>
-                                            <td>
+                                            <th>
                                                 {{ item.hr_line_name }}
-                                            </td>
-                                            <td>{{ item.buyer }}</td>
-                                            <td>{{ item.stl_no }}</td>
-                                            <td>{{ item.prd_type_name }}</td>
-                                            <td>{{ item.order_code }}</td>
-                                            <td>{{ item.po_no }}</td>
-                                            <td>{{ item.color_name }}</td>
+                                            </th>
+                                            <th>{{ item.buyer }}</th>
+                                            <th>{{ item.stl_no }}</th>
+                                            <th>{{ item.prd_type_name }}</th>
+                                            <th>{{ item.order_code }}</th>
+                                            <th>{{ item.po_no }}</th>
+                                            <th>{{ item.color_name }}</th>
                                             <td>{{ item.stl_smv }}</td>
                                             <td>{{ item.production_smv }}</td>
                                             <td>{{ item.number_worker }}</td>
@@ -239,15 +239,15 @@
                                             <th scope="row">
                                                 {{ item.hr_floor_name }}
                                             </th>
-                                            <td>
+                                            <th>
                                                 {{ item.hr_line_name }}
-                                            </td>
-                                            <td>{{ item.buyer }}</td>
-                                            <td>{{ item.stl_no }}</td>
-                                            <td>{{ item.prd_type_name }}</td>
-                                            <td>{{ item.order_code }}</td>
-                                            <td>{{ item.po_no }}</td>
-                                            <td>{{ item.color_name }}</td>
+                                            </th>
+                                            <th>{{ item.buyer }}</th>
+                                            <th>{{ item.stl_no }}</th>
+                                            <th>{{ item.prd_type_name }}</th>
+                                            <th>{{ item.order_code }}</th>
+                                            <th>{{ item.po_no }}</th>
+                                            <th>{{ item.color_name }}</th>
                                             <td>{{ item.stl_smv }}</td>
                                             <td>{{ item.production_smv }}</td>
                                             <td>{{ item.number_worker }}</td>
@@ -1010,14 +1010,69 @@ export default {
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
 }
-
+.t_head {
+    background: rgb(8, 155, 171);
+}
 .table-responsive {
     height: calc(100vh - 375px);
     text-align: center;
     white-space: nowrap;
 }
-
+.table-bordered th, .table-bordered td {
+    border: 0px solid #dee2e6;
+}
+thead th {
+    border: 1px solid #ccc !important;
+}
 .sticky-top {
     z-index: 0 !important;
+}
+.table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 0px;
+}
+
+tbody th {
+    background: #eee;
+}
+
+th.t_head {
+    min-width: 96px;
+}
+
+th.t_head:nth-child(8), tbody th:nth-child(8) {
+    position: sticky;
+    left: 782px;
+}
+th.t_head:nth-child(7), tbody th:nth-child(7) {
+    position: sticky;
+    left: 686px;
+}
+th.t_head:nth-child(6), tbody th:nth-child(6) {
+    position: sticky;
+    left: 585px;
+}
+th.t_head:nth-child(5), tbody th:nth-child(5) {
+    position: sticky;
+    left: 465px;
+}
+th.t_head:nth-child(4), tbody th:nth-child(4) {
+    min-width: 171px;
+    position: sticky;
+    left: 294px;
+}
+th.t_head:nth-child(3), tbody th:nth-child(3) {
+    position: sticky;
+    left: 198px;
+}
+th.t_head:nth-child(2), tbody th:nth-child(2) {
+    width: 101.85px;
+    position: sticky;
+    left: 96px;
+}
+th.t_head:nth-child(1), tbody th:nth-child(1) {
+    width: 96px;
+    position: sticky;
+    left: 0px;
+    z-index: 9999;
 }
 </style>

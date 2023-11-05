@@ -84099,7 +84099,7 @@ var render = function render() {
       "vertical-align": "top",
       "text-decoration": "underline"
     }
-  }, [_c("b", [_vm._v("Submission of Documents against for collection payment against L/C NO. " + _vm._s(_vm.item.elc_no) + " Date " + _vm._s(_vm.item.elc_date))])])])])]), _vm._v(" "), _c("p", {
+  }, [_c("b", [_vm._v("Submission of Documents against for collection payment against " + _vm._s(parseInt(_vm.item.type) === 2 ? "L/C" : "S/C") + " NO. " + _vm._s(_vm.item.elc_no) + " Date " + _vm._s(_vm.item.elc_date))])])])])]), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-bottom": "10px"
     }

@@ -41,9 +41,15 @@
                                 <div id="six"></div>
                                 <div id="seven"></div>
                             </div>
-                            <div class="row" v-else>
-                                <div class="col-md-12">
-                                    <table class="table table-bordered table-sm">
+                            <div class="row" id="printArea" v-else>
+                                <div class="col-md-12 py-0 mb-10">
+                                    <table class="table table-borderless table-sm" style="width:100%;">
+                                        <tr><td style="font-size:16px;font-weight:bold;text-align:center;">{{ item.hr_unit_name }}</td></tr>
+                                        <tr><td style="font-size:13px;font-weight:bold;text-decoration:underline;text-align:center;">CUT PLAN</td></tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-12 heading-table py-0">
+                                    <table class="table table-bordered table-sm" style="width:100%;">
                                         <tbody>
                                             <tr>
                                                 <td><b>Buyer</b></td>
@@ -66,7 +72,8 @@
                                                 <td><b>:</b> {{ item.se_name }}</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="6"></td>
+                                                <td><b>Fabric Supplier</b></td>
+                                                <td colspan="5"><b>:</b>{{ item.sup_name }}</td>
                                                 <td><b>Excess Cut %</b></td>
                                                 <td><b>:</b> {{ item.excess_cut_prctg }}%</td>
                                             </tr>
@@ -74,7 +81,7 @@
                                     </table>
                                 </div>
                                 <div class="col-md-12 table-responsive" v-if="Object.values(item.sizes).length > 0">
-                                    <table class="table table-bordered table-sm">
+                                    <table class="table table-bordered table-sm" style="width:100%;">
                                         <thead>
                                             <tr v-if="Object.values(item.inseams).length > 0">
                                                 <th colspan="2" class="text-right"><b>Inseam</b></th>
@@ -103,7 +110,7 @@
                                                     <td colspan="2" class="text-right"><b>Total Order Qty</b></td>
                                                     <td v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_order_qty }}</td>
                                                     <td class="text-center">{{ item.total_order_size_qty }}</td>
-                                                    <td colspan="2" rowspan="3"></td>
+                                                    <td colspan="2" rowspan="3" style="vertical-align:bottom;">{{ item.total_plan_cut_prctg }}%</td>
                                                 </tr>
                                                 <tr>
                                                     <td colspan="2" class="text-right"><b>Total Excess Cut Qty</b></td>
@@ -135,28 +142,31 @@
                                                     <td class="text-center">{{item.total_plies}}</td>
                                                     <td class="text-center">{{ item.total_item_qty }}</td>
                                                 </tr>
-                                                <tr>
+                                                <!-- <tr>
                                                     <td class="text-right" colspan="2"><b>Total</b></td>
                                                     <td class="text-center" :colspan="Object.values(item.sizes).length" :key="i"></td>
                                                     <td class="text-center">{{ item.total_marker_cut_qty }}</td>
                                                     <td class="text-center">{{ item.total_marker_plies }}</td>
                                                     <td class="text-center">{{ item.total_marker_item_qty }}</td>
-                                                </tr>
+                                                </tr> -->
                                                 <tr>
                                                     <td class="text-right" colspan="2"><b>Balance</b></td>
                                                     <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i" :style="parseInt(size.size_balance_qty) > 0 ? 'background:#ffd68b;' : ''">{{ size.size_balance_qty }}</td>
-                                                    <td class="text-center">{{ item.total_marker_balance_qty }}</td>
-                                                    <td colspan="2" rowspan="3"></td>
+                                                    <td class="text-center">{{ parseInt(item.total_marker_balance_qty) > 0 && parseInt(item.total_plan_cut_qty) > 0 ? parseFloat((parseInt(item.total_marker_balance_qty)/parseInt(item.total_plan_cut_qty)) * 100).toFixed(2) : 0 }}% </td>
+                                                    <td class="text-center"><b>{{ item.total_marker_plies }}</b></td>
+                                                    <td class="text-center"><b>{{ item.total_marker_item_qty }}</b></td>
+
                                                 </tr>
                                                 <tr>
                                                     <td class="text-right" colspan="2"><b>Actual Cut Qty</b></td>
                                                     <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.size_actual_cut_qty }}</td>
                                                     <td class="text-center">{{ item.total_marker_actual_qty }}</td>
+                                                    <td colspan="2" rowspan="2"></td>
                                                 </tr>
                                                 <tr>
                                                     <td class="text-right" colspan="2"><b>Cutting (%)</b></td>
                                                     <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.size_cut_prctg }}%</td>
-                                                    <td class="text-center">{{ this.item.total_plan_cut_prctg }}%</td>
+                                                    <td class="text-center"><b>{{ item.total_marker_cut_qty }}</b></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -181,13 +191,14 @@
       },
       created(){
         this.viewData();
+        this.getOrderFabricSupplier();
       },
       methods: {
             printReport(){
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
                     styles: [
-                        base_url + "/assets/css/print/production/bundle_slip.css",
+                        base_url + "/assets/css/print/production/cut-plan.css",
                     ],
                 });
                 print.render(document.getElementById("printArea"));
@@ -205,6 +216,20 @@
                     })
                     .catch(err => console.log(err));
             },
+            async getOrderFabricSupplier() {
+            if (this.item.b_id && this.item.order_id) {
+                this.item.sup_name = "";
+                await axios
+                    .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
+                    .then((response) => {
+                        this.item.sup_name = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
+        },
       },
 
 

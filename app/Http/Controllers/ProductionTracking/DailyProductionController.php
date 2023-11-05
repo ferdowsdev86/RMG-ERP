@@ -462,6 +462,7 @@ class DailyProductionController extends Controller
             $end_date = date('Y-m-d', strtotime('+8 months'));
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
+            $lineId = $request['data']['hr_line_id'];
             $poIds = collect($request['data']['value'])->pluck('po_id')->values();
             $lineLoadingPlan = [];
             // get po Id
@@ -534,10 +535,31 @@ class DailyProductionController extends Controller
 
             // get export information
             $poHasExport = DB::table('mbmcomm.export_master as em')
-                                ->select('ecpi.mr_purchase_order_id as po_id', 'em.ex_factory_date')
+                                ->select('ecpi.mr_purchase_order_id as po_id', 'po.po_no', 'po.po_qty', 'clr.clr_name', 'em.ex_factory_date')
                                 ->join('mbmcomm.export_child_po_info as ecpi', 'ecpi.export_master_id', 'em.id')
+                                ->join('mr_purchase_order as po', 'po.po_id', 'ecpi.mr_purchase_order_id')
+                                ->join('mr_material_color as clr', 'clr.clr_id', 'po.clr_id')
                                 ->whereIn('ecpi.mr_purchase_order_id', $getPurchaseIds)
                                 ->get()->keyBy('po_id');
+
+            // get po that out_status is 1
+            // DB::enableQueryLog();
+            $poHasOutStatus = DB::table('daily_productions as dp')
+                                ->select('dp.id', 'o.order_code', 's.stl_no', 'dp.po_id', 'po.po_no', 'po.po_qty', 'clr.clr_name', 'dp.prod_date', 'pt.hr_line_id', DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"))
+                                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->leftJoin('mr_purchase_order as po', 'po.po_id', 'dp.po_id')
+                                ->leftJoin('mr_material_color as clr', 'clr.clr_id', 'dp.clr_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
+                                ->leftJoin('mr_style as s', 's.stl_id', 'dp.stl_id')
+                                ->where('dp.out_status', 1)
+                                ->where('dp.mr_operation_type_id', $oprId)
+                                ->where('dp.prod_unit_id', $unitId)
+                                ->whereIn('dp.po_id', $getPurchaseIds)
+                                ->where('dp.status', 'Out')
+                                ->where('pt.hr_line_id', $lineId)
+                                ->get()->keyBy('po_id');
+            // dd(DB::getQueryLog());
+            // dd($poHasOutStatus);
         
             $groupProdSum = [];
             
@@ -586,85 +608,135 @@ class DailyProductionController extends Controller
 
             $keyByPoIdDailyProdictions = $getDailyProductionAllData->keyBy('po_id');
          
-            $getPo = collect($getPo)->filter(function($item) use ($poHasExport, $request) {
-                if (!isset($poHasExport[$item->po_id])) {
-                    return true;
-                }
+            $alreadyExported = [];
+            $alreadyClosed = [];
 
-                if (isset($poHasExport[$item->po_id])) {
-                    if (is_null($poHasExport[$item->po_id]->ex_factory_date) || $poHasExport[$item->po_id]->ex_factory_date == '') return true;
+            $getPo = collect($getPo)
+                    // ->filter(function($item) use ($poHasExport, $request, &$alreadyExported) {
+                    //     if (!isset($poHasExport[$item->po_id])) {
+                    //         return true;
+                    //     }
 
-                    $exportWithAdditional7Days = Carbon::parse($poHasExport[$item->po_id]->ex_factory_date)->addDays(7);
+                    //     if (isset($poHasExport[$item->po_id])) {
+                    //         if (is_null($poHasExport[$item->po_id]->ex_factory_date) || $poHasExport[$item->po_id]->ex_factory_date == '') return true;
 
-                    return $exportWithAdditional7Days->gt(Carbon::parse($request->input['production_date']));
-                }
+                    //         $exportWithAdditional7Days = Carbon::parse($poHasExport[$item->po_id]->ex_factory_date)->addDays(7);
 
-                return false;
-                // return !isset($poHasExport[$item->po_id]) || (isset($poHasExport[$item->po_id]) && Carbon::parse($poHasExport[$item->po_id]->ex_factory_date)->gt(Carbon::parse($request->input['production_date'])));
-            })->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $getOrder, $turnOfSize,$groupProdSum, $lineLoadingPlan, $keyByPoIdDailyProdictions) {
-                
-                $order = $getOrder[$q->order_id]??'';
-                $q->order_code = $order->order_code;
-                $q->hr_unit_id = $order->hr_unit_id;
-                $q->stl_id = $order->stl_id;
-                $style = $getStyle[$q->stl_id] ?? '';
-                $q->stl_no = $style->stl_no ?? '';
-                $q->clr_name = $color[$q->clr_id]->clr_name ?? '';
-                $b_id = $style->mr_buyer_b_id ?? '';
+                    //         return $exportWithAdditional7Days->gt(Carbon::parse($request->input['production_date']));
+                    //     }
 
-                if ($b_id == '49' && $q->created_at < '2023-05-29 00:00:00') {
-                    $color = explode('(', $q->remarks);
-                    $q->clr_name = $color[1]??$q->remarks;
-                }
+                    //     $alreadyExported[] = $poHasExport[$item->po_id];
 
-                $q->country_name = $country[$q->po_delivery_country]->cnt_name;
-                $q->id = '';
-                
-                if (!$turnOfSize) {
-                    if (isset($keyByPoIdDailyProdictions[$q->po_id]) && isset($keyByPoIdDailyProdictions[$q->po_id]->po_satau) && intval($keyByPoIdDailyProdictions[$q->po_id]->po_sataus) == 2) {
-                        $q->po_size = [];
-                    } else {
-                        $q->po_size = $poSizeQty[$q->po_id] ?? [];
-                    }
-                } else {
-                    $q->po_size = [];
-                }
-                $q->line_plan_id = $lineLoadingPlan[$q->po_id]??'';
-                $q->line_loading_plan_target = [];
-                $q->total_plan_target = 0;
-                $q->po_status = '0';
-                $q->in_qty = 0;
-                $q->out_qty = 0;
-                $q->remaining_qty = 0;
-                $q->mr_operation_type_id = $oprId;
-                $q->pt_daily_line_target_id = null;
-                $q->washing_status = null;
-                $q->out_status = 0;
-                $sum_key = $q->hr_unit_id.'-'.$q->po_id.'-'.$q->clr_id.'-'.$oprId;
-                if($status === 'Out' && $oprId == 1 ) {
-                    $q->wpInQty = $q->clr_qty;
-                    $q->totalQty = $groupProdSum['Out'][$sum_key]??0;
-                    $q->wp = (int)  $q->wpInQty - $q->out_qty;
-                    $q->in_qty=  $q->totalQty;
-                }
+                    //     return false;
+                        
+                    // })
+                    // ->filter(function($item) use ($poHasOutStatus, &$alreadyClosed) {
+                    //     if (isset($poHasOutStatus[$item->po_id])) $alreadyClosed[] = $poHasOutStatus[$item->po_id];
 
-                if($status === 'Out' && $oprId != 1 ) {
-                    $q->wpInQty = $groupProdSum['In'][$sum_key]??0;
-                    $q->in_qty = $q->wpInQty;
-                    $q->wp = (int) $q->wpInQty -  $q->out_qty;
-                    $q->totalQty = $groupProdSum['Out'][$sum_key]??0;
-                }
+                    //     return !isset($poHasOutStatus[$item->po_id]);
+                    // })
+                    // ->filter(function($item) {
+                        
+                    //     return gettype($item) == 'object';
+                    // })
+                    ->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $getOrder, $turnOfSize,$groupProdSum, $lineLoadingPlan, $keyByPoIdDailyProdictions, $poHasExport, $poHasOutStatus, $request) {
+                        
+                        $order = $getOrder[$q->order_id]??'';
+                        $q->order_code = $order->order_code;
+                        $q->hr_unit_id = $order->hr_unit_id;
+                        $q->stl_id = $order->stl_id;
+                        $style = $getStyle[$q->stl_id] ?? '';
+                        $q->stl_no = $style->stl_no ?? '';
+                        $q->clr_name = $color[$q->clr_id]->clr_name ?? '';
+                        $b_id = $style->mr_buyer_b_id ?? '';
 
-                if($status === 'In' && $oprId != 1) {
-                    $q->out_qty = 0;
-                    $q->wpInQty = $q->in_qty;  
-                    $q->wp = $q->in_qty - $q->out_qty;
-                    $q->totalQty = $groupProdSum['In'][$sum_key]??0;
-                }
+                        if ($b_id == '49' && $q->created_at < '2023-05-29 00:00:00') {
+                            $color = explode('(', $q->remarks);
+                            $q->clr_name = $color[1]??$q->remarks;
+                        }
 
-                return $q;
-            });
-            // dd($getPo);
+                        $q->country_name = $country[$q->po_delivery_country]->cnt_name;
+                        $q->id = '';
+                        
+                        if (!$turnOfSize) {
+                            if (isset($keyByPoIdDailyProdictions[$q->po_id]) && isset($keyByPoIdDailyProdictions[$q->po_id]->po_satau) && intval($keyByPoIdDailyProdictions[$q->po_id]->po_sataus) == 2) {
+                                $q->po_size = [];
+                            } else {
+                                $q->po_size = $poSizeQty[$q->po_id] ?? [];
+                            }
+                        } else {
+                            $q->po_size = [];
+                        }
+                        $q->line_plan_id = $lineLoadingPlan[$q->po_id]??'';
+                        $q->line_loading_plan_target = [];
+                        $q->total_plan_target = 0;
+                        $q->po_status = '0';
+                        $q->in_qty = 0;
+                        $q->out_qty = 0;
+                        $q->remaining_qty = 0;
+                        $q->mr_operation_type_id = $oprId;
+                        $q->pt_daily_line_target_id = null;
+                        $q->washing_status = null;
+                        $q->out_status = 0;
+                        $sum_key = $q->hr_unit_id.'-'.$q->po_id.'-'.$q->clr_id.'-'.$oprId;
+                        if($status === 'Out' && $oprId == 1 ) {
+                            $q->wpInQty = $q->clr_qty;
+                            $q->totalQty = $groupProdSum['Out'][$sum_key]??0;
+                            $q->wp = (int)  $q->wpInQty - $q->out_qty;
+                            $q->in_qty=  $q->totalQty;
+                        }
+
+                        if($status === 'Out' && $oprId != 1 ) {
+                            $q->wpInQty = $groupProdSum['In'][$sum_key]??0;
+                            $q->in_qty = $q->wpInQty;
+                            $q->wp = (int) $q->wpInQty -  $q->out_qty;
+                            $q->totalQty = $groupProdSum['Out'][$sum_key]??0;
+                        }
+
+                        if($status === 'In' && $oprId != 1) {
+                            $q->out_qty = 0;
+                            $q->wpInQty = $q->in_qty;  
+                            $q->wp = $q->in_qty - $q->out_qty;
+                            $q->totalQty = $groupProdSum['In'][$sum_key]??0;
+                        }
+
+                        $q->isExported = false;
+                        if (isset($poHasExport[$q->po_id])) {
+                            if (is_null($poHasExport[$q->po_id]->ex_factory_date) || $poHasExport[$q->po_id]->ex_factory_date == '') $q->isExported = false;
+
+                            $exportWithAdditional7Days = Carbon::parse($poHasExport[$q->po_id]->ex_factory_date)->addDays(7);
+
+                            $q->isExported = !$exportWithAdditional7Days->gt(Carbon::parse($request->input['production_date']));
+                        }
+                        
+
+                        $q->isClosedForWIP = false;
+                        $q->lock_status = false;
+                        if (isset($poHasOutStatus[$q->po_id])) {
+                            $q->wipClosedAt = $poHasOutStatus[$q->po_id]->prod_date;
+                            $q->lock_status = $poHasOutStatus[$q->po_id]->prod_date;
+                            $q->isClosedForWIP = true;
+                        }
+                        // $q->lock_status = '2023-09-08';
+                        if ($q->isClosedForWIP) {
+                            $q->selection_status = 'closed';
+                            $q->out_status = 1;
+                        } else if ($q->isExported) {
+                            $q->selection_status = 'exported';
+                        } else {
+                            $q->selection_status = 'regular';
+                        }
+
+                        // $q->selection_status = $q->isClosedForWIP ? 'closed' : $q->isExported ? 'exported' : 'regular';
+                        
+                        // if ($q->po_id == 17279) {
+                        //     dd($q->isExported, $q->isClosedForWIP, $q->lock_status, $q->selection_status);
+                        // }
+                        return $q;
+                    })->filter()->sortByDesc('selection_status');
+                    
+            $getPo = $getPo->values()->all();
+
             $data['value'] = $getPo;
            
             return response()->json($data);
@@ -814,25 +886,90 @@ class DailyProductionController extends Controller
     public function outStatusChange(Request $request)
     {
         try {
+            // dd($request->all());
            
-            DB::table('daily_productions')
-            ->where('po_id',$request->po_id)
-            ->where('clr_id',$request->clr_id)
-            ->where('clr_qty',$request->clr_qty)
-            ->where('stl_id',$request->stl_id)
-            ->where('order_id',$request->order_id)
-            ->where('hr_unit_id',$request->hr_unit_id)
-            ->where('prod_date',$request->productionDate)
-            // ->where('status',$request->statusMode)
-            ->where('mr_operation_type_id',$request->opr_id)
-            ->update(['out_status' => $request->status]);
+            $lastProductionDate = DB::table('daily_productions as d')
+                                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'd.pt_daily_line_target_id')
+                                    ->join('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
+                                    ->where('d.po_id', $request->po_id)
+                                    ->where('d.clr_id',$request->clr_id)
+                                    // ->where('d.clr_qty',$request->clr_qty)
+                                    ->where('d.stl_id',$request->stl_id)
+                                    ->where('d.order_id',$request->order_id)
+                                    ->where('d.hr_unit_id', $request->hr_unit_id)
+                                    ->where('d.prod_unit_id', $request->prod_unit_id)
+                                    ->where('d.mr_operation_type_id', $request->opr_id)
+                                    ->where('h.hr_line_id', $request->line_id)
+                                    ->where('d.status', 'Out')->max('d.prod_date');
+
+            if (is_null($lastProductionDate)) {
+                throw new \Exception('Please save the record first');
+            }
+
+            // if (!is_null($lastProductionDate)) {
+            DB::table('daily_productions as d')
+                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'd.pt_daily_line_target_id')
+                ->join('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
+                ->where('d.po_id', $request->po_id)
+                ->where('d.clr_id',$request->clr_id)
+                // ->where('d.clr_qty',$request->clr_qty)
+                ->where('d.stl_id',$request->stl_id)
+                ->where('d.order_id',$request->order_id)
+                ->where('d.hr_unit_id', $request->hr_unit_id)
+                ->where('d.prod_unit_id', $request->prod_unit_id)
+                ->where('d.mr_operation_type_id', $request->opr_id)
+                ->where('d.prod_date', $lastProductionDate)
+                ->where('d.status', 'Out')
+                ->where('h.hr_line_id', $request->line_id)
+                ->update(['d.out_status' => $request->status]);
+
+            $id = DB::table('daily_productions as d')
+                ->select('d.id')
+                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'd.pt_daily_line_target_id')
+                ->join('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
+                ->where('d.po_id', $request->po_id)
+                ->where('d.clr_id',$request->clr_id)
+                // ->where('d.clr_qty',$request->clr_qty)
+                ->where('d.stl_id',$request->stl_id)
+                ->where('d.order_id',$request->order_id)
+                ->where('d.hr_unit_id', $request->hr_unit_id)
+                ->where('d.prod_unit_id', $request->prod_unit_id)
+                ->where('d.mr_operation_type_id', $request->opr_id)
+                ->where('d.prod_date', $lastProductionDate)
+                ->where('d.status', 'Out')
+                ->where('h.hr_line_id', $request->line_id)->first()->id;
+
+                // dd($id);
+            DB::table('wpi_lock_logs')->insert([
+                'daily_production_id' => $id,
+                'created_status' => $request->status,
+                'created_by' => auth()->user()->id,
+                'created_at' => Carbon::now()
+            ]);
+
+            // }
+            // dd($lastProductionDate);
+            
+            // dd($x);
+
+            // DB::table('daily_productions')
+            // ->where('po_id',$request->po_id)
+            // ->where('clr_id',$request->clr_id)
+            // ->where('clr_qty',$request->clr_qty)
+            // ->where('stl_id',$request->stl_id)
+            // ->where('order_id',$request->order_id)
+            // ->where('hr_unit_id',$request->hr_unit_id)
+            // ->where('prod_date',$request->productionDate)
+            // // ->where('status',$request->statusMode)
+            // ->where('mr_operation_type_id',$request->opr_id)
+            // ->update(['out_status' => $request->status]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Out Status Successful Update.'
             ]);
         } catch (\Exception $exception) {
-            return response($exception->getMessage());
+            return response($exception->getMessage(), 400);
         }
     }
 

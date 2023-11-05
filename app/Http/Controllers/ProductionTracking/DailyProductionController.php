@@ -861,28 +861,32 @@ class DailyProductionController extends Controller
         // check line
         $lineId = auth()->user()->associate_id;
         $line = line_by_id()[$lineId]??'';
-        // $prod_date = date('Y-m-d', strtotime('-1 day'));
+        // $prod_date = date('Y-m-d',strtotime('-3 day'));
         $prod_date = date('Y-m-d');
         $getDailyProd = [];
+        $data['line_id'] = $line['hr_line_id']??'';
         if($line != ''){
+            $data['fields']['line_name'] = $line['hr_line_name'];
             $ptSewing = DB::table('pt_sewing_daily_line_targets as t')
                 ->select('t.id', 't.target_qty', 't.temp_target_qty')
                 ->where('t.hr_line_id', $lineId)
                 ->where('t.production_date', $prod_date)
                 ->first();
-            $getDailyProd = DB::table('daily_productions as p')
-                ->select('p.id','p.prod_qty', 'p.defect_qty', 'p.reject_qty')
-                ->where('p.pt_daily_line_target_id', $ptSewing->id)
-                ->where('p.mr_operation_type_id', $data['fields']['opr_id'])
-                ->where('p.status', $data['fields']['status'])
-                ->get();
-            $data['fields']['line_name'] = $line['hr_line_name'];
-            $data['prod_data']['prod_qty'] = collect($getDailyProd)->sum('prod_qty')??0;
-            $data['prod_data']['defect_qty'] = collect($getDailyProd)->sum('defect_qty')??0;
-            $data['prod_data']['reject_qty'] = collect($getDailyProd)->sum('reject_qty')??0;
-            $targetQty = $ptSewing->target_qty??0;
-            $tempTargetQty = $ptSewing->temp_target_qty??0;
-            $data['prod_data']['target_qty'] = $targetQty > 0?$targetQty:$tempTargetQty;
+            if($ptSewing != null){
+                $getDailyProd = DB::table('daily_productions as p')
+                    ->select('p.id','p.prod_qty', 'p.defect_qty', 'p.reject_qty')
+                    ->where('p.pt_daily_line_target_id', $ptSewing->id)
+                    ->where('p.mr_operation_type_id', $data['fields']['opr_id'])
+                    ->where('p.status', $data['fields']['status'])
+                    ->get();
+                
+                $data['prod_data']['prod_qty'] = collect($getDailyProd)->sum('prod_qty')??0;
+                $data['prod_data']['defect_qty'] = collect($getDailyProd)->sum('defect_qty')??0;
+                $data['prod_data']['reject_qty'] = collect($getDailyProd)->sum('reject_qty')??0;
+                $targetQty = $ptSewing->target_qty??0;
+                $tempTargetQty = $ptSewing->temp_target_qty??0;
+                $data['prod_data']['target_qty'] = $targetQty > 0?$targetQty:$tempTargetQty;
+            }
         }
         if($data['fields']['opr_id'] == 2 && $data['fields']['status'] == 'In'){
             if(count($getDailyProd) > 0){
@@ -1087,6 +1091,70 @@ class DailyProductionController extends Controller
         return $data;
     }
 
+    public function lineData(Request $request)
+    {
+        $input = $request->data;
+        // dd($request->all());
+        $result['type'] = 'error';
+        $data['fields']['opr_id'] = $request->opr_id;
+        $data['fields']['status'] = $request->status;
+        try {
+            $line = line_by_id()[$input]??'';
+            // $prod_date = date('Y-m-d',strtotime('-3 day'));
+            $prod_date = date('Y-m-d');
+            $getDailyProd = [];
+            if($line != '' && $line['opr_id'] != ''){
+                $data['fields']['line_id'] = $line['hr_line_id']??'';
+                $data['fields']['line_name'] = $line['hr_line_name'];
+                $ptSewing = DB::table('pt_sewing_daily_line_targets as t')
+                    ->select('t.id', 't.target_qty', 't.temp_target_qty')
+                    ->where('t.hr_line_id', $data['fields']['line_id'])
+                    ->where('t.production_date', $prod_date)
+                    ->first();
+                if($ptSewing != null){
+                    $getDailyProd = DB::table('daily_productions as p')
+                        ->select('p.id','p.prod_qty', 'p.defect_qty', 'p.reject_qty')
+                        ->where('p.pt_daily_line_target_id', $ptSewing->id)
+                        ->where('p.mr_operation_type_id', $data['fields']['opr_id'])
+                        ->where('p.status', $data['fields']['status'])
+                        ->get();
+                    $data['prod_data']['prod_qty'] = collect($getDailyProd)->sum('prod_qty')??0;
+                    $data['prod_data']['defect_qty'] = collect($getDailyProd)->sum('defect_qty')??0;
+                    $data['prod_data']['reject_qty'] = collect($getDailyProd)->sum('reject_qty')??0;
+                    $targetQty = $ptSewing->target_qty??0;
+                    $tempTargetQty = $ptSewing->temp_target_qty??0;
+                    $data['prod_data']['target_qty'] = $targetQty > 0?$targetQty:$tempTargetQty;
+                }
+            }
+            if($data['fields']['opr_id'] == 2 && $data['fields']['status'] == 'In'){
+                if(count($getDailyProd) > 0){
+                    $prodId = array_column($getDailyProd->toArray(), 'id');
+                    $getBarcodes = DB::table('production_output_actions')
+                        ->whereIn('daily_production_id', $prodId)
+                        ->pluck('group_key');
+                    $data['cut_data'] =  DB::table('mbm_production.bundle_cut_slips as sp')
+                        ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+                        ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
+                        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                        ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                        'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+                        'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
+                        ->whereIn('sp.barcode', $getBarcodes)
+                        ->orderBy('sp.id', 'desc')
+                        ->get();
+                }
+            }
+            // dd($data);
+            // dd($resultData);
+            $result['value'] = $data;
+            $result['type'] = 'success';
+            $result['message'] = 'Line - '.$data['fields']['line_name'] .' switch successfully';
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+        }
+        return $result;
+    }
+
     public function dataExplodeInfo($value, $key)
     {
         $dExplode = explode($key, $value);
@@ -1132,7 +1200,8 @@ class DailyProductionController extends Controller
             }
             $resultData = array_merge((array)$cutData, (array)$purchase);
             // dd($resultData);
-            $lineId = auth()->user()->associate_id;
+            // $lineId = auth()->user()->associate_id;
+            $lineId = $request->line_id??auth()->user()->associate_id;
             $prod_date = date('Y-m-d');
             $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id', 'target_qty', 'temp_target_qty')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
             if($ptSewing == null){

@@ -256,6 +256,8 @@ class CutPlanController extends Controller
             return $q;
         })->sortBy('size_no');
 
+
+
         // dd($po_size_qty->where('size_id',1794));
 
         $inseam = collect($po_size_qty)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
@@ -267,14 +269,32 @@ class CutPlanController extends Controller
                 'colspan'  => count($sizes)
             ];
         })->sortBy('group_no');
-        $allSizes = $inseam->flatMap(function ($group) {
-            $groupNo = $group->group_no;
-            $sizes = $group->sizes;
 
-            // Add group number to each size
-            return collect($sizes)->map(function ($size,$size_id) use ($groupNo) {
+        if(count($inseam) > 0)
+        {
+            $allSizes = $inseam->flatMap(function ($group) {
+                $groupNo = $group->group_no;
+                $sizes = $group->sizes;
+
+                // Add group number to each size
+                return collect($sizes)->map(function ($size,$size_id) use ($groupNo) {
+                    return (Object)[
+                        'inseam' => $groupNo,
+                        'size_id' => $size_id,
+                        'size_no'=>$size,
+                        'size_order_qty'=>'',
+                        'size_exc_cut_qty'=>'',
+                        'size_plan_cut_qty'=>'',
+                        'size_balance_qty'=>'',
+                        'size_actual_cut_qty'=>'',
+                        'size_cut_prctg'=>''
+                    ];
+                });
+            })->keyBy('size_id');
+        }else{
+            $allSizes = collect($po_size_qty)->pluck('size_no','size_id')->unique()->map(function($size,$size_id){
                 return (Object)[
-                    'inseam' => $groupNo,
+                    'inseam' => '',
                     'size_id' => $size_id,
                     'size_no'=>$size,
                     'size_order_qty'=>'',
@@ -284,8 +304,10 @@ class CutPlanController extends Controller
                     'size_actual_cut_qty'=>'',
                     'size_cut_prctg'=>''
                 ];
-            });
-        })->keyBy('size_id');
+            })->keyBy('size_id');
+        }
+
+
 
         // Output the merged sizes
         // dd($mergedSizes);

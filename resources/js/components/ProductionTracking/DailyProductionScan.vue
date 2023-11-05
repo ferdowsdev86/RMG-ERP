@@ -65,7 +65,7 @@
                                 <tr>
                                     <th> &nbsp; </th>
                                     <th style="font-size: 13px;">PO Info</th>
-                                    <th style="font-size: 13px;">Line Info</th>
+                                    <th style="font-size: 13px;">Line Info ({{ attributes.fields.line_name }})</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -296,6 +296,12 @@ export default {
             this.opr_id = this.attributes.fields.opr_id;
             this.status = this.attributes.fields.status;
         }
+        if(typeof this.attributes.prod_data != 'undefined'){
+            this.po_info.total_prod_count = this.attributes.prod_data.prod_qty;
+            this.po_info.total_defect_count = this.attributes.prod_data.defect_qty;
+            this.po_info.total_reject_count = this.attributes.prod_data.reject_qty;
+            this.po_info.target_qty = this.attributes.prod_data.target_qty;
+        }
     },
     watch: {
 
@@ -336,7 +342,7 @@ export default {
                 if(flag == 0){
                     this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
                     $(".app-loader").show();
-                    await axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id, type: action_type, po_id:this.po_info.po_id, group_key:this.po_info.sl })
+                    await axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id, type: action_type, po_id:this.po_info.po_id, group_key:this.po_info.sl, wash_prod_id: this.po_info.wash_production_id })
                         .then(response => {
                             $(".app-loader").hide();
                             // console.log(response.data)

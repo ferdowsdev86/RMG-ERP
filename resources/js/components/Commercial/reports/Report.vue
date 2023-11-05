@@ -761,7 +761,7 @@
                                         <tr style="height: 0.925in; vertical-align: baseline;">
                                             <td colspan="4" style="font-size: 11px; line-height: 1;">
                                                 <p style="padding-left: 1.9in; font-size: 11px;">
-                                                    EPB REG NO : 
+                                                    EPB REG NO :
                                                     <span v-if="resultData.hr_unit_id == 1" style="font-size: 11px;">BD00208</span>
                                                     <span v-if="resultData.hr_unit_id == 2" style="font-size: 11px;">BD05326</span>
                                                     <span v-if="resultData.hr_unit_id == 3" style="font-size: 11px;">BD03334</span>
@@ -1812,7 +1812,7 @@
                                             <template v-else>
 
                                                 <template v-for="(data, k) in Object.values(resultData.buyers)">
-                                                    <tr :key="k">
+                                                    <tr :key="k" v-if="parseInt(data.dm) > 0 || parseInt(data.xf) > 0 || parseInt(data.xbd) > 0 || parseInt(data.sfp) > 0">
                                                         <td style="text-align:center;border:1px solid black;">{{data.buyer}}</td>
                                                         <td @click="parseInt(data.dm) > 0 ? showExportMonitoringDetails('dm',parseInt(getData.input.export_invoice_type),data.b_id) : ''" :class="parseInt(data.dm) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.dm}}</td>
                                                         <td @click="parseInt(data.xf) > 0 ? showExportMonitoringDetails('xf',parseInt(getData.input.export_invoice_type),data.b_id) : ''" :class="parseInt(data.xf) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.xf}}</td>

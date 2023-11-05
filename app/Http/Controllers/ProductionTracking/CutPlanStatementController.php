@@ -46,33 +46,10 @@ class CutPlanStatementController extends Controller
         ->where('o.order_id', $orderId)
         ->first();
         
-        // $poList = DB::table('mr_purchase_order')
-        // ->select('po_id', 'po_no')
-        // ->where('mr_order_entry_order_id', $orderId)
-        // ->get();
-        
-        $poArray = DB::table('mr_purchase_order')
-        ->select('po_no')
-        ->where('mr_order_entry_order_id', $orderId)
-        ->pluck('po_no')->toArray();
-        
         $poIdArray = DB::table('mr_purchase_order')
         ->select('po_id', 'po_no')
         ->where('mr_order_entry_order_id', $orderId)
         ->pluck('po_id')->toArray();
-
-        $cutPlanMaster = DB::table('mbm_production.cut_plan_master')
-        ->select('id')
-        ->where('order_id', $orderId)
-        ->first();
-
-        if ($cutPlanMaster) {
-            $cutPlanSize = DB::table('mbm_production.cut_plan_size')
-                ->where('cpm_id', $cutPlanMaster->id)
-                ->get();
-        }else{
-            $cutPlanSize = [];
-        }
 
         
         $poSizeList = DB::table('mr_po_size_qty as q')
@@ -109,8 +86,8 @@ class CutPlanStatementController extends Controller
             ->leftJoin('mr_product_size as s', 'q.mr_product_size_id', 's.id')
             ->whereIn('q.po_id', $poIdArray)
             ->get();
-// dd($poSizeList);
-        $dataList = collect($poSizeList)->groupBy('po_no')->map(function($q,$poNo){
+
+            $dataList = collect($poSizeList)->groupBy('po_no')->map(function($q,$poNo){
             return (Object)[
                 'poNo' => $poNo,
                 'qty' => collect($q)->values()->all()
@@ -142,21 +119,7 @@ class CutPlanStatementController extends Controller
                 });
             })->keyBy('size_id');
         }else{
-            // $allSizes = collect($po_size_qty)->pluck('size_no','size_id')->unique()->map(function($size,$size_id){
-            //     return (Object)[
-            //         'inseam' => '',
-            //         'size_id' => $size_id,
-            //         'size_no'=>$size,
-            //         'size_order_qty'=>'',
-            //         'size_exc_cut_qty'=>'',
-            //         'size_plan_cut_qty'=>'',
-            //         'size_balance_qty'=>'',
-            //         'size_actual_cut_qty'=>'',
-            //         'size_cut_prctg'=>''
-            //     ];
-            // })->keyBy('size_id');
         }
-// dd($allSizes);
 
         $po_list = collect($poSizeList)->groupBy('po_id');
         
@@ -176,9 +139,6 @@ class CutPlanStatementController extends Controller
                 })->values()->all()
             ];
         }
-       
-        // dd($po_data);
-        // dd($inseamList,Arr::flatten(Arr::pluck($inseamList, 'extra')));
         
         $sizeList = collect($poSizeList)->groupBy('size')->map(function($q,$sizeNo){
             return (Object)[
@@ -197,7 +157,6 @@ class CutPlanStatementController extends Controller
             'poList' => $po_data,
             'dataList' => $dataList,
             'poSizeList' => $poSizeList,
-            'cutPlanSize' => $cutPlanSize,
             'inseamList' => $inseamList,
             'sizeList' => $sizeList,
             'bundleCut' => $bundleCut,

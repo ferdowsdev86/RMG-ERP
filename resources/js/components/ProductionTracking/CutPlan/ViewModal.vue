@@ -129,6 +129,17 @@
                                                     <td class="text-center"><b>Pcs</b></td>
                                                     <td class="text-center"><b>No of Plies</b></td>
                                                     <td class="text-center"><b>Qty</b></td>
+                                                    <td class="text-center"><b>Marker C/W(")</b></td>
+                                                    <td class="text-center"><b>Yds</b></td>
+                                                    <td class="text-center"><b>Inch</b></td>
+                                                    <td class="text-center"><b>Net Yds</b></td>
+                                                    <td class="text-center"><b>Net Yds + 2%</b></td>
+                                                    <td class="text-center"><b>M/ Eff</b></td>
+                                                    <td class="text-center"><b>Pattern</b></td>
+                                                    <td class="text-center"><b>SG#</b></td>
+                                                    <td class="text-center"><b>Cut Date</b></td>
+                                                    <td class="text-center"><b>Shade</b></td>
+                                                    <td class="text-center"><b>Remarks</b></td>
                                                 </tr>
                                                 <tr v-for="(item,i) in item.markers" :key="i+'_mark'">
 
@@ -141,6 +152,17 @@
                                                     <td class="text-center">{{ item.total_cut_qty }}</td>
                                                     <td class="text-center">{{item.total_plies}}</td>
                                                     <td class="text-center">{{ item.total_item_qty }}</td>
+                                                    <td class="text-center">{{item.marker_cw}}</td>
+                                                    <td class="text-center">{{item.yds}}</td>
+                                                    <td class="text-center">{{item.inches}}</td>
+                                                    <td class="text-center">{{ item.net_yds }}</td>
+                                                    <td class="text-center">{{ item.net_yds_extra }}</td>
+                                                    <td class="text-center">{{item.m_eff}}</td>
+                                                    <td class="text-center">{{item.pattern}}</td>
+                                                    <td class="text-center">{{item.sg}}</td>
+                                                    <td class="text-center" style="white-space:nowrap;">{{item.cut_date ? dateFormat(item.cut_date) : ''}}</td>
+                                                    <td class="text-center">{{item.shade}}</td>
+                                                    <td class="text-center">{{item.remarks}}</td>
                                                 </tr>
                                                 <!-- <tr>
                                                     <td class="text-right" colspan="2"><b>Total</b></td>
@@ -155,18 +177,26 @@
                                                     <td class="text-center">{{ parseInt(item.total_marker_balance_qty) > 0 && parseInt(item.total_plan_cut_qty) > 0 ? parseFloat((parseInt(item.total_marker_balance_qty)/parseInt(item.total_plan_cut_qty)) * 100).toFixed(2) : 0 }}% </td>
                                                     <td class="text-center"><b>{{ item.total_marker_plies }}</b></td>
                                                     <td class="text-center"><b>{{ item.total_marker_item_qty }}</b></td>
-
+                                                    <td></td>
+                                                    <td class="text-center font-weight-bold">{{ item.total_yds }}</td>
+                                                    <td class="text-center font-weight-bold">{{ item.total_inches }}</td>
+                                                    <td class="text-center font-weight-bold">{{ item.total_net_yds }}</td>
+                                                    <td class="text-center font-weight-bold">{{ item.total_net_yds_extra }}</td>
+                                                    <td colspan="6"></td>
                                                 </tr>
                                                 <tr>
                                                     <td class="text-right" colspan="2"><b>Actual Cut Qty</b></td>
                                                     <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.size_actual_cut_qty }}</td>
                                                     <td class="text-center">{{ item.total_marker_actual_qty }}</td>
-                                                    <td colspan="2" rowspan="2"></td>
+                                                    <td colspan="5" class="text-right">Per Unit Consumption</td>
+                                                    <td class="text-center">{{ item.consumption }}</td>
+                                                    <td colspan="7"></td>
                                                 </tr>
                                                 <tr>
                                                     <td class="text-right" colspan="2"><b>Cutting (%)</b></td>
                                                     <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.size_cut_prctg }}%</td>
                                                     <td class="text-center"><b>{{ item.total_marker_cut_qty }}</b></td>
+                                                    <td colspan="13"></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -217,19 +247,23 @@
                     .catch(err => console.log(err));
             },
             async getOrderFabricSupplier() {
-            if (this.item.b_id && this.item.order_id) {
-                this.item.sup_name = "";
-                await axios
-                    .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
-                    .then((response) => {
-                        this.item.sup_name = response.data;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    });
-            }
-        },
+                if (this.item.b_id && this.item.order_id) {
+                    this.item.sup_name = "";
+                    await axios
+                        .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
+                        .then((response) => {
+                            this.item.sup_name = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        });
+                }
+            },
+            dateFormat(date)
+            {
+                return moment(date).format('DD-MMM-YY');
+            },
       },
 
 

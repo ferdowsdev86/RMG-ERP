@@ -285,4 +285,87 @@ class DailyProductionListController extends Controller
         }
         return response()->json($data);
     }
+    public function dailyQuality()
+    {
+        $data = [
+            'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3])->sortByDesc('hr_unit_name')->values(),
+            'operation_types' => Operation::query()->whereIn('opr_name', ['Sewing'])->select('opr_id', 'opr_name')->get(),
+            'current_date' => date('Y-m-d', strtotime('-1 day')),
+            'category' => ['hourly', 'daily'],
+            'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
+        ];
+        return view('production.defect.daily-quality', compact('data'));
+    }
+    public function dailyQualityReport(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $unit = unit_by_id();
+            $line = line_by_id();
+            $floor = floor_by_id();
+            $color = material_color_by_id();
+            $buyer = buyer_by_id();
+            $unitName = collect($unit)[$request->unit_id]['hr_unit_name']??'';
+            
+            if($request->floor_id==null){
+                $floorName = 'ALL FlOORS';
+            }
+            else{
+                $floorName = collect($floor)[$request->floor_id]['hr_floor_name'];
+            }
+
+            $defectData = DB::table('pt_prod_defect as p')
+                ->select('p.production_date', 'line.hr_line_name', 's.stl_no', 's.stl_description', 'b.b_name')
+                ->leftJoin('daily_productions as po','p.daily_production_id', 'po.id')
+                ->leftJoin('pt_sewing_daily_line_targets as psd','po.pt_daily_line_target_id', 'psd.id')
+                ->leftJoin('hr_line as line','psd.hr_line_id', 'line.hr_line_id')
+                ->leftJoin('mr_order_entry as o','po.order_id', 'o.order_id')
+                ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_buyer AS b', 'o.mr_buyer_b_id', 'b.b_id')
+                ->where('p.production_date',$request->production_date)
+                ->get();
+            $data['value'] = $defectData;
+            $data['unit'] = $unitName;
+            $data['type'] = 'success';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function cutPlanReport(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $unit = unit_by_id();
+            $line = line_by_id();
+            $floor = floor_by_id();
+            $color = material_color_by_id();
+            $buyer = buyer_by_id();
+            $unitName = collect($unit)[$request->unit_id]['hr_unit_name']??'';
+            
+            if($request->floor_id==null){
+                $floorName = 'ALL FlOORS';
+            }
+            else{
+                $floorName = collect($floor)[$request->floor_id]['hr_floor_name'];
+            }
+
+            $defectData = DB::table('pt_prod_defect as p')
+                ->select('p.production_date', 'line.hr_line_name', 's.stl_no', 's.stl_description', 'b.b_name')
+                ->leftJoin('daily_productions as po','p.daily_production_id', 'po.id')
+                ->leftJoin('pt_sewing_daily_line_targets as psd','po.pt_daily_line_target_id', 'psd.id')
+                ->leftJoin('hr_line as line','psd.hr_line_id', 'line.hr_line_id')
+                ->leftJoin('mr_order_entry as o','po.order_id', 'o.order_id')
+                ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_buyer AS b', 'o.mr_buyer_b_id', 'b.b_id')
+                ->where('p.production_date',$request->production_date)
+                ->get();
+            $data['value'] = $defectData;
+            $data['unit'] = $unitName;
+            $data['type'] = 'success';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

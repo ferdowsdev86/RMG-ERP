@@ -345,8 +345,8 @@
                                                                     <input type="number" v-model="size.cut_qty" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input bg-white" />
                                                                 </template>
                                                                 <template v-else>
-                                                                    <template v-if="parseInt(size.cut_qty) > 0">
-                                                                        <input type="number" v-model="size.cut_qty" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input bg-white" />
+                                                                    <template v-if="parseInt(size.cut_qty) >= 0">
+                                                                        <input type="number" v-model="size.cut_qty" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input bg-white" :class="parseInt(size.cut_qty) === 0 ? 'bg-warning' : 'bg-white'" />
                                                                     </template>
                                                                 </template>
                                                             </td>
@@ -870,7 +870,7 @@ export default {
             const total_markers = Object.values(this.fields.markers).length + 1;
             this.fields.markers.push({
                 marker_no:'M'+total_markers,
-                cut_no:'CUT#'+total_markers,
+                cut_no:'CUT#'+(parseInt(total_markers) - 1),
                 total_cut_qty:'',
                 total_plies:'',
                 total_item_qty:'',
@@ -1148,7 +1148,25 @@ export default {
                                             cut_qty: ''
                                         });
                                     }
+                                }else if(parseInt(cut_no) === 0 && cut_no === '')
+                                {
+                                    cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                                    // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
+                                    if(parseInt(cut_qty) > 0)
+                                    {
+                                        // this.$set(marker.sizes, size_index, {
+                                        //     ...marker.sizes[size_index],
+                                        //     cut_qty: parseInt(cut_no)
+                                        // });
+                                        this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                                    }else{
+                                        this.$set(marker.sizes, size_index, {
+                                            ...marker.sizes[size_index],
+                                            cut_qty: 0
+                                        });
+                                    }
                                 }else{
+
                                     cut_no =  parseInt(Math.floor(parseInt(item.size_qty)/parseInt(marker.total_plies)));
                                     cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
                                     console.log(`without cut: ${cut_no} and cut qty: ${cut_qty}`);

@@ -11914,7 +11914,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var total_markers = Object.values(this.fields.markers).length + 1;
       this.fields.markers.push({
         marker_no: 'M' + total_markers,
-        cut_no: 'CUT#' + total_markers,
+        cut_no: 'CUT#' + (parseInt(total_markers) - 1),
         total_cut_qty: '',
         total_plies: '',
         total_item_qty: '',
@@ -12264,6 +12264,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   } else {
                     _this16.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: ''
+                    }));
+                  }
+                } else if (parseInt(cut_no) === 0 && cut_no === '') {
+                  cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                  // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
+                  if (parseInt(cut_qty) > 0) {
+                    // this.$set(marker.sizes, size_index, {
+                    //     ...marker.sizes[size_index],
+                    //     cut_qty: parseInt(cut_no)
+                    // });
+                    _this16.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                  } else {
+                    _this16.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                      cut_qty: 0
                     }));
                   }
                 } else {
@@ -35257,7 +35271,8 @@ var render = function render() {
             staticClass: "td6",
             staticStyle: {
               "text-align": "center",
-              "padding-top": "15px"
+              "padding-top": "15px",
+              "padding-right": "3px"
             },
             attrs: {
               colspan: "2"
@@ -35271,7 +35286,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("CUT #")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
@@ -35287,13 +35302,14 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "22px"
             }
           }, [_vm._v("Size:")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
               "text-align": "center",
-              "white-space": "nowrap"
+              "white-space": "nowrap",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35304,7 +35320,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("Style:")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
@@ -35314,7 +35330,8 @@ var render = function render() {
           }, [_vm._v(_vm._s(part.stl_remarks))]), _vm._v(" "), _vm._m(0, true), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35325,7 +35342,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("Color: ")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
@@ -35342,7 +35359,8 @@ var render = function render() {
           }, [_vm._v("St. Ply")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35353,7 +35371,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("Body: ")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
@@ -35370,7 +35388,8 @@ var render = function render() {
           }, [_vm._v("End Ply")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35394,7 +35413,8 @@ var render = function render() {
           }, [_vm._v("Pcs")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35420,7 +35440,8 @@ var render = function render() {
           })], 1), _vm._v(" "), _c("td", {
             staticClass: "td6",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             },
             attrs: {
               colspan: "2"
@@ -37836,7 +37857,7 @@ var render = function render() {
             _vm.$set(size, "cut_qty", $event.target.value);
           }, _vm.callSummedMarker]
         }
-      })] : [parseInt(size.cut_qty) > 0 ? [_c("input", {
+      })] : [parseInt(size.cut_qty) >= 0 ? [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
@@ -37844,6 +37865,7 @@ var render = function render() {
           expression: "size.cut_qty"
         }],
         staticClass: "text-center custom-input bg-white",
+        "class": parseInt(size.cut_qty) === 0 ? "bg-warning" : "bg-white",
         attrs: {
           type: "number",
           min: "0",

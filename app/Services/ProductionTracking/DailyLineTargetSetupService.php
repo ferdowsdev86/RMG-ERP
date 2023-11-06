@@ -444,7 +444,8 @@ class DailyLineTargetSetupService extends BaseService
                     $manpower = (object)[];
                     $manpower->hours = $l->sum('hours')??0;
                     $manpower->emp = $l->groupBy('group_name', true)->map(function($g){
-                        return $g->sum('hours')??0;
+                        // return $g->sum('hours')??0;
+                        return $g->count()??0;
                     });
                     return $manpower;
                 });

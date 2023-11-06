@@ -109,7 +109,7 @@ class DayEfficiencyController extends Controller
                 'a.hr_line_id',
                 DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key")
             )
-
+            // ->where('h.order_code', '23H1LEV590')
             // ->where('d.prod_date', '<=', $fields->production_date)
             ->where('d.mr_operation_type_id', 2)
             ->where('d.prod_qty', '>', '0')
@@ -151,7 +151,12 @@ class DayEfficiencyController extends Controller
                     $d['color_name'] = isset($r[0]->clr_id) ? $color[$r[0]->clr_id]->clr_name : null;
                     $d['man_hrs'] = isset($r[0]->man_hrs) ? unserialize($r[0]->man_hrs) : null;
                     $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
-                    $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ((collect($d['man_hrs'])->sum('calcResMin') / $d['total_man_power']) / 60) : 0;
+                    $calcResMin = collect($d['man_hrs'])->sum('calcResMin')??0;
+                    if($calcResMin == 0 && $d['total_man_hrs'] > 0){
+                        $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ($d['total_man_hrs'] / $d['total_man_power']) : 0;
+                    }else{
+                        $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ((collect($d['man_hrs'])->sum('calcResMin') / $d['total_man_power']) / 60) : 0;
+                    }
                     $hour_data = explode(".", $d['day_working_hour']) ?? 0;
                     $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
                     $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
@@ -161,7 +166,13 @@ class DayEfficiencyController extends Controller
                     $d['running_days'] = isset($countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]) ? $countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]->count() : null;
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                     $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
-                    $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                    // $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                    
+                    if($calcResMin == 0 && $d['total_man_hrs'] > 0){
+                        $d['efficiency_percentage'] = ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / $d['total_man_hrs']) * 100??0;
+                    }else{
+                        $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                    }
                     $d['cpm'] = $unit_cm;
                     $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $unit_cm,2,'.','');
                     // dd($d);

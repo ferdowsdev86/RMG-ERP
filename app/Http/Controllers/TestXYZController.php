@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->aqlBillCheck();
+        // return $this->aqlBillCheck();
         return "";
     }
 
@@ -971,7 +971,7 @@ class TestXYZController extends Controller
             }
 
         }
-        dd($data);
+        // dd($data);
         // return ($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);

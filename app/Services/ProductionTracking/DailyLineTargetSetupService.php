@@ -379,7 +379,7 @@ class DailyLineTargetSetupService extends BaseService
                 }
             }
             $production_date = date('Y-m-d', strtotime('-1 day'));
-            $this->updateTargetManPower($production_date);
+            $this->updateTargetManPower($production_date, 1);
             
             return 'success';
 
@@ -388,7 +388,7 @@ class DailyLineTargetSetupService extends BaseService
         }
     }
 
-    public function updateTargetManPower($production_date)
+    public function updateTargetManPower($production_date, $unitId)
     {
         try {
             
@@ -403,7 +403,22 @@ class DailyLineTargetSetupService extends BaseService
                 ->get();
             // dd($getAtt);
             $designation = designation_by_id();
-            $getAtt = collect($getAtt)->map(function($q)use($designation){
+            $asIds = array_column($getAtt->toArray(), 'as_id');
+            $attdata = [];
+            if(count($asIds) > 0){
+                $tableName = get_att_table($unitId);
+                $attdata = DB::table($tableName)
+                    ->select('as_id', 'in_time', 'out_time', 'break_minute')
+                    ->where('in_date', $production_date)
+                    ->whereIn('as_id', $asIds)
+                    ->get()
+                    ->keyBy('as_id');
+            }
+            $getAtt = collect($getAtt)->map(function($q)use($designation, $attdata){
+                $empAtt = $attdata[$q->as_id]??'';
+                $q->in_time = $empAtt->in_time??$q->in_time;
+                $q->out_time = $empAtt->out_time??$q->out_time;
+                $q->break_minute = $empAtt->break_minute??0;
                 $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
                 $q->defult_intime = $q->in_date.' 08:00:00';
                 $q->hours = 0;
@@ -411,7 +426,12 @@ class DailyLineTargetSetupService extends BaseService
                     if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 3 minutes', strtotime($q->in_time)))){
                         $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
                         $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
-                        $q->hours = $to->diffInHours($from);
+                        // $q->hours = $to->diffInHours($from);
+                        $toMinutes = $to->diffInSeconds($from);
+                        $minexp  = explode('.', ($toMinutes/3600));
+                        $minutes = (isset($minexp[1]) ? $minexp[1] : 0);
+                        $hour    = floatval('0.'.$minutes);
+                        $q->hours =  number_format($minexp[0]+$hour, 2,'.','');
                     }
                 }
                 if(date('Y-m-d') > $q->in_date && $q->hours == 0){
@@ -482,7 +502,7 @@ class DailyLineTargetSetupService extends BaseService
                 // 
                 
             }
-
+            // dd($update);
             if(count($update) > 0){
                 (new QueryExtra)
                 ->table('pt_sewing_daily_line_targets')

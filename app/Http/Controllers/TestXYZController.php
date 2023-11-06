@@ -942,7 +942,7 @@ class TestXYZController extends Controller
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
             ->where('b.as_subsection_id', '!=', 108)
-            ->whereIn('m.hr_shift_code', ['THREEDA']) // THREEDETHREEDE // THREEDA/U3D-2 THREEDS/U3D(S)-1
+            ->whereIn('m.hr_shift_code', ['THREEG']) // THREEDETHREEDE // THREEDA/U3D-2/THREEG THREEDS/U3D(S)-1
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -971,7 +971,7 @@ class TestXYZController extends Controller
             }
 
         }
-        // dd($data);
+        dd($data);
         // return ($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);

@@ -1109,15 +1109,17 @@ export default {
             let each_item_total_hours = parseFloat(avg_hour_per_pc) * parseInt(item['out_d_p_prod_qty'] || 0);
             let efficiency_percentage = each_item_total_hours > 0 ? parseFloat((sah / each_item_total_hours) * 100) : 0;
 
-            item.efficiency_percentage = efficiency_percentage.toFixed(2);
+            // item.efficiency_percentage = efficiency_percentage.toFixed(2);
+
+
             // console.log(`SAH: ${sah}\nman_hr: ${item.total_man_hrs}\nqty: ${item['out_d_p_prod_qty']}\ntotal_qty: ${total_qty}\navg_hour_per_pc: ${avg_hour_per_pc}\neach_item_total_hours: ${each_item_total_hours}\nperc: ${item.efficiency_percentage}\n\n`);
-            return item.efficiency_percentage;
+            return parseFloat(item.efficiency_percentage).toFixed(2);
         },
         avgEffeciency(line_data)
         {
             let total_effeciency = line_data.flat(1).reduce((total, item) => parseFloat(total) + parseFloat(item['efficiency_percentage'] || 0), 0);
-            // console.log(total_effeciency,line_data.flat(1).length);
-            return line_data.flat(1).length > 0 ? (parseFloat(total_effeciency) / line_data.flat(1).length).toFixed(2) : 0;
+            return parseFloat(total_effeciency).toFixed(2);
+            // return line_data.flat(1).length > 0 ? (parseFloat(total_effeciency) / line_data.flat(1).length).toFixed(2) : 0;
         },
         // roundUpToTwoDecimalPlaces(number) {
         //     const factor = 100; // 10^2 for two decimal places

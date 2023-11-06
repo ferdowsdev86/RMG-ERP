@@ -31,9 +31,12 @@ class BundleCutController extends Controller
     {
         $query = DB::table('mbm_production.bundle_cut_master as bcm')
         ->leftJoin('mr_style as ms','bcm.stl_id','ms.stl_id')
+        ->leftJoin('mr_season as se','ms.mr_season_se_id','se.se_id')
         ->leftJoin('mr_purchase_order as mpo','bcm.po_id','mpo.po_id')
+        ->leftJoin('mr_country as c','mpo.po_delivery_country','c.cnt_id')
+        ->leftJoin('mr_material_color as cl','mpo.clr_id','cl.clr_id')
         ->leftJoin('mr_order_entry as moe','mpo.mr_order_entry_order_id','moe.order_id')
-        ->select('bcm.*','ms.stl_no','mpo.po_no','moe.order_code')
+        ->select('bcm.*','ms.stl_no','mpo.po_no','moe.order_code','c.cnt_name','cl.clr_name','se.se_name')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('bcm.code', 'like', "%{$request->search}%")
@@ -94,7 +97,7 @@ class BundleCutController extends Controller
             $total_bundle = $shades->count();
             $prodQty = 0;
             $shade_data = [];
-            
+
             if(count($shades) > 0)
             {
                 foreach ($shades  as $key => $value) {
@@ -129,7 +132,7 @@ class BundleCutController extends Controller
                     $size_data[] = collect($size)->all();
                 }
             }
-            
+
             $start_no = $master_data->start_no;
             $bundle_start_no = $master_data->bundle_start_no;
             $size_shade_data = [];
@@ -197,7 +200,7 @@ class BundleCutController extends Controller
 
             if($master_data && $counter > 0)
             {
-                // auto create cutting production 
+                // auto create cutting production
                 $purchase = DB::table('mr_purchase_order as p')
                     ->select('p.po_id','p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'o.unit_id as hr_unit_id')
                     ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
@@ -209,7 +212,7 @@ class BundleCutController extends Controller
                     return response()->json($data);
                 }
                 // dd($purchase);
-                
+
                 $cutOprId = 1;
                 if($purchase->hr_unit_id == 1){
                     $lineId = 620;
@@ -257,7 +260,7 @@ class BundleCutController extends Controller
                 );
                 $cutProd->prod_qty += (int)$prodQty;
                 $cutProd->save();
-                // 
+                //
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Saved Successfully';
@@ -305,8 +308,6 @@ class BundleCutController extends Controller
 
     }
 
-
-
     public function updateNumberOfItem(Request $request, int $id)
     {
         if (!$request->has('num_of_item')) throw new UserDisplayableException('number of item required');
@@ -337,6 +338,9 @@ class BundleCutController extends Controller
         $records = collect($records)->map(function($q){
             $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
             preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
+            if(!isset($match[0]) || $match[0] == ''){
+                $match[0] = $q->body;
+            }
             $q->shrinkage = $match[0]??'';
             return $q;
         });
@@ -390,7 +394,6 @@ class BundleCutController extends Controller
 
         // dd($records);
     }
-
 
     public function style_list(Request $request)
     {

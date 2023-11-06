@@ -712,12 +712,12 @@ class DailyProductionStatusController extends Controller
         $getAtt = collect($getAtt)->map(function($q)use($designation, $attdata){
             $empAtt = $attdata[$q->as_id]??'';
             $q->in_time = $empAtt->in_time??$q->in_time;
-            $q->out_time = $empAtt->out_time??$q->out_time;
+            $q->out_time = $empAtt->out_time??'';
             $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
             $q->defult_intime = $q->in_date.' 08:00:00';
             $q->hours = 0;
             if($q->out_time != '' && $q->out_time != null){
-                if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 3 minutes', strtotime($q->in_time)))){
+                if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 10 minutes', strtotime($q->in_time)))){
                     $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
                     $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
                     $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);

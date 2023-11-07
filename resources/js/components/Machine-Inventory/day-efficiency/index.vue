@@ -1322,7 +1322,7 @@ th.t_head:nth-child(4), tbody th:nth-child(4) {
 }
 th.t_head:nth-child(3), tbody th:nth-child(3) {
     position: sticky;
-    left: 198px;
+    left: 250px;
 }
 th.t_head:nth-child(2), tbody th:nth-child(2) {
     width: 101.85px;
@@ -1330,7 +1330,7 @@ th.t_head:nth-child(2), tbody th:nth-child(2) {
     left: 96px;
 }
 th.t_head:nth-child(1), tbody th:nth-child(1) {
-    width: 96px;
+    width: 922px;
     position: sticky;
     left: 0px;
     z-index: 9999;

@@ -150,6 +150,9 @@
                                                 <table class="table table-bordered">
                                                     <thead>
                                                         <tr>
+                                                            <th rowspan="2">
+                                                                <input type="checkbox" v-model="selectAll" @click="(selectAllRows($event))">
+                                                            </th>
                                                             <th colspan="2">
                                                                 Inseam
                                                             </th>
@@ -171,33 +174,15 @@
                                                     </thead>
                                                     <tbody>
                                                         <tr v-for="(po, i) in poData">
+                                                            <td>
+                                                                <input type="checkbox" v-model="po.selected" @click="handleCheckboxClick($event, po.po_id)">
+                                                            </td>
                                                             <th>{{ i + 1 }}</th>
                                                             <th class="text-center">
                                                                 {{ po.po_no }}
                                                             </th>
                                                            
                                                             <td v-for="(size,j) in po.sizes" :key="i+'_'+j">{{ size.size_qty }}</td>
-                                                            <!-- <td>
-                                                                6
-                                                            </td>
-                                                            <td class="text-right">
-                                                                7
-                                                            </td>
-                                                            <td class="text-right">
-                                                                8
-                                                            </td>
-
-                                                            <td class="text-right">
-                                                                9
-                                                            </td>
-                                                            <td class="text-center">
-                                                                10
-                                                            </td>
-
-                                                            <td class="text-right">
-                                                                11
-                                                            </td> -->
-
                                                             <td class="text-right">
                                                                 {{Object.values(po.sizes).reduce((total,size) => parseInt(total) + parseInt(size.size_qty || 0),0)}}
                                                             </td>
@@ -206,6 +191,107 @@
                                                             </td>
                                                             <td class="text-right">
                                                                 {{ getBundleCutValue(po.po_id) }}
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            <br />
+                                            <table
+                                                class="table table-borderless mb-3"
+                                            >
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="text-center">
+                                                            <h4
+                                                                class="font-weight-bolder"
+                                                            >
+                                                                DETAILS
+                                                            </h4>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <br />
+                                            <!-- // Details Table -->
+                                            <div class="table-wrapper">
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th colspan="2">
+                                                                Inseam
+                                                            </th>
+                                                            <th :colspan="val.colspan" :key="i" v-for="(val,i) in inseamList">{{ val.inseamNo }}</th>
+                                                            <th>All</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="2">
+                                                                Size
+                                                            </th>
+                                                            <template v-for="(val,i) in inseamList">
+                                                                <th :key="i" v-for="(size,i) in val.sizes">{{ size }}</th>
+                                                            </template>
+                                                            
+                                                            <th>Total</th>
+                                                            <th>Date</th>
+                                                            <th>Line No.</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(po, i) in clonedPoData">
+                                                            <th>{{ i + 1 }}</th>
+                                                            <th class="text-center">
+                                                                {{ po.po_no }}
+                                                            </th>
+                                                           
+                                                            <td v-for="(size,j) in po.sizes" :key="i+'_'+j">
+                                                                <input type="number" class="form-control" @input="onChange($event, po.po_id)" style="width:50px" />
+                                                            </td>
+
+                                                            <td class="text-right">
+                                                                {{Object.values(po.sizes).reduce((total,size) => parseInt(total) + parseInt(size.size_qty || 0),0)}}
+                                                            </td>
+                                                            <td class="text-right">
+                                                                <input
+                                                                    type="date"
+                                                                    class="form-control"
+                                                                />
+                                                            </td>
+                                                            <td class="text-right">
+                                                                <select
+                                                                    name=""
+                                                                    id=""
+                                                                    class="form-control"
+                                                                    style="
+                                                                        width: 100px;
+                                                                    "
+                                                                    placehoolder="Select Style"
+                                                                >
+                                                                    <option>
+                                                                        Select One
+                                                                    </option>
+                                                                    <option
+                                                                        value=""
+                                                                    >
+                                                                        Option 1
+                                                                    </option>
+                                                                    <option
+                                                                        value=""
+                                                                    >
+                                                                        Option 2
+                                                                    </option>
+                                                                    <option
+                                                                        value=""
+                                                                    >
+                                                                        Option 3
+                                                                    </option>
+                                                                    <option
+                                                                        value=""
+                                                                    >
+                                                                        Option 4
+                                                                    </option>
+                                                                </select>
                                                             </td>
                                                         </tr>
                                                     </tbody>
@@ -239,37 +325,38 @@ export default {
             orderList: [],
             resultData: [],
             poData: [],
+            clonedPoData: [],
             inseamList: [],
             poSizeList: [],
             bundleCut: [],
             sizeList: [],
+            selectAll: false,
         };
     },
     computed: {
         getBundleCutValue() {
             return (poId) => {
-                const bundle = this.bundleCut.find((value) => value.po_id === poId);
+                const bundle = this.bundleCut.find((value) => value.po_id == poId);
                 if (bundle && bundle.body) {
-                    const regex = /\(([^)]+)\)/;
-                    const match = regex.exec(bundle.body);
-                    if(match && match[1]){
-                        return match && match[1] ? match[1] : '';
-                    }else{
-                        return bundle.body;
+                    const parts = bundle.body.split('(');
+                    if (parts.length >= 2) {
+                        const secondPart = parts[1].trim();
+                        return secondPart.slice(0, -1);
+                    } else {
+                        return 0;
                     }
-                    
                 } else {
-                    return '';
+                    return 0;
                 }
             };
         },
         getShadeValue() {
             return (poId) => {
-                const bundle = this.bundleCut.find((value) => value.po_id === poId);
+                const bundle = this.bundleCut.find((value) => value.po_id == poId);
                 if (bundle && bundle.shade) {
                     return bundle.shade;
                 }else{
-                    return '';
+                    return 0;
                 }
             };
         },
@@ -342,6 +429,7 @@ export default {
                             this.dataList = response.data.dataList;
                             this.bundleCut = response.data.bundleCut;
                             this.loading = false;
+                            console.log("poData", this.poData);
                         } else {
                             $.notify(response.data.message, response.data.type);
                         }
@@ -352,6 +440,30 @@ export default {
                     });
             }
         },
+        selectAllRows(event) {
+            if (event.target.checked === false) {
+                this.clonedPoData = [];
+                this.poData.forEach((po) => (po.selected = false));
+            } else {
+                this.clonedPoData = [...this.poData];
+                this.poData.forEach((po) => (po.selected = true));
+            }
+        },
+        handleCheckboxClick(event, poId) {
+            const po = this.poData.find((po) => po.po_id === poId);
+            if (po) {
+                po.selected = !po.selected;
+                this.clonedPoData = this.poData.filter((po) => po.selected);
+            }
+            if (event.target.checked === false) {
+                this.selectAll = false;
+            }
+        },
+        onChange(event, poId) {
+        const inputValue = event.target.value;
+            console.log(`poId: ${poId}`);
+            console.log(`Input Value: ${inputValue}`);
+        }
     },
 };
 </script>

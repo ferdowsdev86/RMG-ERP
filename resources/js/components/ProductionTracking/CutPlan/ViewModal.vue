@@ -146,7 +146,7 @@
                                                     <td class="text-center">{{ item.marker_no }}</td>
                                                     <td class="text-center">{{ item.cut_no }}</td>
                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center" :style="parseInt(size.cut_qty) > 0 ? 'background:#cde4cd;' : ''">
-                                                        {{ size.cut_qty }}
+                                                        {{ parseInt(size.cut_qty) > 0 ? size.cut_qty : '' }}
                                                         <!-- <input type="number" style="width:40px;" v-model="size.cut_qty" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center form-control" /> -->
                                                     </td>
                                                     <td class="text-center">{{ item.total_cut_qty }}</td>

@@ -38,7 +38,6 @@ class HRController extends Controller
     }
 
     public function lineChangeUpdate(Request $request) {
-        // $result = DB::table('hr_attendance_mbm')
         $data = DB::table('cuttingedgedb.hr_att_line_device')->find($request->update_id);
     
         if ($data && $data->out_time !== null) {

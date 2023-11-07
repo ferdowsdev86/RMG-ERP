@@ -13,10 +13,9 @@ class HRController extends Controller
         // return response()->json($request->all());
         $page = $request->input('page', 1);
         $limit = $request->input('limit', 10);
-        $date = $request->input('date');
 
         $query = DB::table('cuttingedgedb.hr_att_line_device as m')
-            ->select('m.id', 'b.as_pic as image', 'b.as_name as name', 'l.hr_line_name as line', 'm.out_time', 'm.updated_by', 'm.in_date')
+            ->select('m.id', 'b.as_pic as image', 'b.as_name as name', 'b.as_gender as gender', 'l.hr_line_name as line', 'm.out_time', 'm.updated_by', 'm.in_date')
             ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
             ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'b.as_line_id')
             ->where('m.in_date', $request->date)

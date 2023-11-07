@@ -56,7 +56,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 3px;">Color: </td>
-                                                                <td class="td5" style="font-size: 6pt;">{{ part.po_remarks }}</td>
+                                                                <td class="td4" style="font-size: 6pt;">{{ part.po_remarks }}</td>
                                                                 <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">St. Ply</td>
                                                                 <td class="td5" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.start_ply }}</b></td>
                                                             </tr>

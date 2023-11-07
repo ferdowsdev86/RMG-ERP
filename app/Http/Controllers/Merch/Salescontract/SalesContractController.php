@@ -2781,39 +2781,53 @@ class SalesContractController extends Controller
           
             $po_info = [];
             foreach ($po_list as $key => $po) {
+
                 $p = (array) json_decode($po);
-                if(!isset(array_values($p)[0])){
+
+                if(!isset(array_values($p)[0]))
+                {
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
                 }
-                if (count($po_info) > 0) {
-                    $po_info = array_merge($po_info, array_values($p)[0]);
-                } else {
-                    
-                    $po_info = array_values($p)[0]; 
-                }
                 
+                if (count($po_info) > 0 ) 
+                {
+                   $po_info[] =  collect($po_info)->merge(array_values($p)[0]);
+                } 
+                else
+                {
+                    $po_info[] =  collect($po_info)->merge(array_values($p)[0]); 
+                }                
             }
+
+         
             
             $sales_order_info = collect($sales_order_info)->map(function ($q) {
                 $p = (array) json_decode($q->po_info);
+               
                 $r = array_values($p);
-                $s = $r[0];
-                $q->po_ids = collect($s)
-                    ->pluck("po_id")
-                    ->toArray();   
-                return $q;
+
+                if(isset($r)){
+                    $s = $r;
+                    $q->po_ids = collect($s)
+                        ->pluck("po_id")
+                        ->toArray();   
+                    return $q;
+                }
+
+               
             });
-            // dd($sales_order_info);
             $sales_order = collect($po_info)
                 ->map(function ($q) use ($sales_order_info) {
                     $p = (object) [];
+                    if(isset($q['po_id']))
+                    {
                     foreach ($sales_order_info as $ord) {
-                        if (in_array($q->po_id, $ord->po_ids)) {
-                            $p = collect($q)->merge($ord);
-                        
+                        if (in_array($q['po_id'], $ord->po_ids)) {
+                            $p = collect($q)->merge($ord);  
                             return $p;
                         }
+                    }
                     }
                 })
                 ->filter()

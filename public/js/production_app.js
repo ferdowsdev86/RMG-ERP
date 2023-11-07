@@ -10717,6 +10717,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "Season",
+          type: "text",
+          key: "se_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Order No",
           type: "text",
           key: "order_code",
@@ -10731,6 +10738,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "Country",
+          type: "text",
+          key: "cnt_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "PO Color",
+          type: "text",
+          key: "clr_name",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Style Remarks",
           type: "text",
           key: "stl_remarks",
@@ -10738,7 +10759,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Color",
+          title: "Color Remarks",
           type: "text",
           key: "po_remarks",
           isVisible: true,
@@ -10755,13 +10776,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: "Start No",
           type: "text",
           key: "start_no",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
-          title: "Bundle Start",
-          type: "text",
-          key: "bundle_start_no",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -11783,6 +11797,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         total_marker_actual_qty: "",
         total_marker_plies: "",
         total_marker_item_qty: "",
+        total_yds: "",
+        total_inches: "",
+        total_net_yds: "",
+        total_net_yds_extra: "",
+        consumption: '',
         inseams: [],
         sizes: [],
         po_sizes: [],
@@ -11796,7 +11815,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     editItem: function editItem(data) {
       var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var order;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
             switch (_context3.prev = _context3.next) {
@@ -11811,8 +11829,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 delete _this4.fields.actions;
                 _this4.dialog = true;
                 _this4.loading = true;
+                _this4.order_list = [{
+                  order_id: data.order_id,
+                  order_code: data.order_code,
+                  order_qty: data.order_qty,
+                  stl: data.stl_id
+                }];
                 _this4.getStyleList();
-                _this4.getOrderList();
+                // this.getOrderList();
                 _this4.getColorList();
                 _this4.getOrderFabricSupplier();
                 _context3.next = 10;
@@ -11826,15 +11850,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   return console.log(err);
                 });
               case 10:
-                if (_this4.order_list.length > 0 && _this4.fields.order_id) {
-                  order = _this4.order_list.filter(function (order) {
-                    return parseInt(order.order_id) == parseInt(_this4.fields.order_id);
-                  })[0];
-                  _this4.fields.order_qty = order.order_qty;
-                }
                 _this4.modalType = 'Edit';
                 _this4.modalTitle = "".concat(_this4.fields.code, " - Edit Cut Plan");
-              case 13:
+              case 12:
               case "end":
                 return _context3.stop();
             }
@@ -11895,13 +11913,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var total_markers = Object.values(this.fields.markers).length + 1;
       this.fields.markers.push({
         marker_no: 'M' + total_markers,
-        cut_no: 'CUT#' + total_markers,
+        cut_no: 'CUT#' + (parseInt(total_markers) - 1),
         total_cut_qty: '',
         total_plies: '',
         total_item_qty: '',
+        marker_cw: '',
+        yds: '',
+        inches: '',
+        net_yds: '',
+        net_yds_extra: '',
+        m_eff: '',
+        pattern: '',
+        sg: '',
+        cut_date: '',
+        shade: '',
+        remarks: '',
         sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(function (size) {
           return {
-            size_id: size.size_id,
+            size_index: size.size_index,
             size_no: size.size_no,
             cut_qty: ''
           };
@@ -11914,24 +11943,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     setData: function setData() {
       var _this6 = this;
-      if (this.style_list.length > 0 && this.fields.stl_id) {
-        var stl = this.style_list.filter(function (stl) {
-          return parseInt(stl.stl_id) == parseInt(_this6.fields.stl_id);
-        })[0];
-        this.fields.stl_description = stl.stl_description;
-        this.fields.se_name = stl.se_name;
-      }
-      if (this.order_list.length > 0 && this.fields.order_id) {
-        var order = this.order_list.filter(function (order) {
-          return parseInt(order.order_id) == parseInt(_this6.fields.order_id);
-        })[0];
-        this.fields.order_qty = order.order_qty;
-      }
-      if (this.clr_list.length > 0 && this.fields.clr_id) {
-        var clr = this.clr_list.filter(function (clr) {
-          return parseInt(clr.clr_id) == parseInt(_this6.fields.clr_id);
-        })[0];
-        this.fields.clr_qty = clr.clr_qty;
+      if (!this.fields.id) {
+        if (this.order_list.length > 0 && this.fields.order_id) {
+          var order = this.order_list.filter(function (order) {
+            return parseInt(order.order_id) == parseInt(_this6.fields.order_id);
+          })[0];
+          this.fields.stl_id = order.stl_id;
+          this.fields.order_qty = order.order_qty;
+        }
+        if (this.style_list.length > 0 && this.fields.stl_id) {
+          var stl = this.style_list.filter(function (stl) {
+            return parseInt(stl.stl_id) == parseInt(_this6.fields.stl_id);
+          })[0];
+          this.fields.stl_description = stl.stl_description;
+          this.fields.se_name = stl.se_name;
+        }
+        if (this.clr_list.length > 0 && this.fields.clr_id) {
+          var clr = this.clr_list.filter(function (clr) {
+            return parseInt(clr.clr_id) == parseInt(_this6.fields.clr_id);
+          })[0];
+          this.fields.clr_qty = clr.clr_qty;
+        }
       }
     },
     getStyleList: function getStyleList() {
@@ -11961,48 +11993,52 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, _callee4);
       }))();
     },
-    getOrderList: function getOrderList() {
+    onOrderSearch: function onOrderSearch(search, loading) {
       var _this8 = this;
+      if (search.length) {
+        clearTimeout(this.delayTimeout);
+        this.delayTimeout = setTimeout(function () {
+          loading(true);
+          _this8.order_list = [];
+          axios.get("/production/buyer-order-list?search_text=".concat(search, "&b_id=").concat(_this8.fields.b_id)).then(function (response) {
+            _this8.order_list = response.data;
+          })["catch"](function (error) {
+            console.log(error);
+            _this8.errors = true;
+          })["finally"](function () {
+            loading(false);
+          });
+        }, 1000);
+      }
+    },
+    // async getOrderList() {
+    //     if (this.fields.stl_id) {
+    //         this.order_list = [];
+    //         await axios
+    //             .get(`/production/style-wise-order-list/${this.fields.stl_id}`)
+    //             .then((response) => {
+    //                 this.order_list = response.data;
+    //             })
+    //             .catch((error) => {
+    //                 console.log(error);
+    //                 this.errors = true;
+    //             });
+    //         this.setData();
+    //     }
+    // },
+    getColorList: function getColorList() {
+      var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) {
             switch (_context5.prev = _context5.next) {
               case 0:
-                if (!_this8.fields.stl_id) {
+                if (!_this9.fields.order_id) {
                   _context5.next = 5;
                   break;
                 }
-                _this8.order_list = [];
-                _context5.next = 4;
-                return axios.get("/production/style-wise-order-list/".concat(_this8.fields.stl_id)).then(function (response) {
-                  _this8.order_list = response.data;
-                })["catch"](function (error) {
-                  console.log(error);
-                  _this8.errors = true;
-                });
-              case 4:
-                _this8.setData();
-              case 5:
-              case "end":
-                return _context5.stop();
-            }
-          }
-        }, _callee5);
-      }))();
-    },
-    getColorList: function getColorList() {
-      var _this9 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
-        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
-          while (1) {
-            switch (_context6.prev = _context6.next) {
-              case 0:
-                if (!_this9.fields.order_id) {
-                  _context6.next = 5;
-                  break;
-                }
                 _this9.clr_list = [];
-                _context6.next = 4;
+                _context5.next = 4;
                 return axios.get("/production/order-wise-po-color-list/".concat(_this9.fields.order_id)).then(function (response) {
                   _this9.clr_list = response.data;
                 })["catch"](function (error) {
@@ -12013,25 +12049,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this9.setData();
               case 5:
               case "end":
-                return _context6.stop();
+                return _context5.stop();
             }
           }
-        }, _callee6);
+        }, _callee5);
       }))();
     },
     getOrderFabricSupplier: function getOrderFabricSupplier() {
       var _this10 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) {
-            switch (_context7.prev = _context7.next) {
+            switch (_context6.prev = _context6.next) {
               case 0:
                 if (!(_this10.fields.b_id && _this10.fields.order_id)) {
-                  _context7.next = 4;
+                  _context6.next = 4;
                   break;
                 }
                 _this10.fields.sup_name = "";
-                _context7.next = 4;
+                _context6.next = 4;
                 return axios.get("/production/order-fabric-supplier/".concat(_this10.fields.b_id, "/").concat(_this10.fields.order_id)).then(function (response) {
                   _this10.fields.sup_name = response.data;
                 })["catch"](function (error) {
@@ -12040,21 +12076,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 });
               case 4:
               case "end":
-                return _context7.stop();
+                return _context6.stop();
             }
           }
-        }, _callee7);
+        }, _callee6);
       }))();
     },
     getPOSizeData: function getPOSizeData() {
       var _this11 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
-        return _regeneratorRuntime().wrap(function _callee8$(_context8) {
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) {
-            switch (_context8.prev = _context8.next) {
+            switch (_context7.prev = _context7.next) {
               case 0:
                 if (!_this11.fields.clr_id) {
-                  _context8.next = 9;
+                  _context7.next = 9;
                   break;
                 }
                 _this11.setData();
@@ -12063,7 +12099,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this11.fields.po_sizes = [];
                 _this11.fields.markers = [];
                 _this11.loading = true;
-                _context8.next = 9;
+                _context7.next = 9;
                 return axios.get("/production/order-wise-po-size-list/".concat(_this11.fields.order_id, "/").concat(_this11.fields.clr_id)).then(function (response) {
                   _this11.fields.inseams = response.data.inseams;
                   _this11.fields.sizes = response.data.sizes;
@@ -12079,9 +12115,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       total_cut_qty: '',
                       total_plies: '',
                       total_item_qty: '',
+                      marker_cw: '',
+                      yds: '',
+                      inches: '',
+                      net_yds: '',
+                      net_yds_extra: '',
+                      m_eff: '',
+                      pattern: '',
+                      sg: '',
+                      cut_date: '',
+                      shade: '',
+                      remarks: '',
                       sizes: JSON.parse(JSON.stringify(_this11.fields.sizes.map(function (size) {
                         return {
-                          size_id: size.size_id,
+                          size_index: size.size_index,
                           size_no: size.size_no,
                           cut_qty: ''
                         };
@@ -12092,9 +12139,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       total_cut_qty: '',
                       total_plies: '',
                       total_item_qty: '',
+                      marker_cw: '',
+                      yds: '',
+                      inches: '',
+                      net_yds: '',
+                      net_yds_extra: '',
+                      m_eff: '',
+                      pattern: '',
+                      sg: '',
+                      shade: '',
+                      cut_date: '',
+                      remarks: '',
                       sizes: JSON.parse(JSON.stringify(_this11.fields.sizes.map(function (size) {
                         return {
-                          size_id: size.size_id,
+                          size_index: size.size_index,
                           size_no: size.size_no,
                           cut_qty: ''
                         };
@@ -12108,10 +12166,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 });
               case 9:
               case "end":
-                return _context8.stop();
+                return _context7.stop();
             }
           }
-        }, _callee8);
+        }, _callee7);
       }))();
     },
     calculateSummedSizes: function calculateSummedSizes() {
@@ -12120,9 +12178,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         _this12.summedSizes = Object.values(_this12.fields.po_sizes).flatMap(function (po) {
           return po.sizes;
         }).reduce(function (result, size) {
-          var sizeId = size.size_id;
-          var currentSum = result[sizeId] || 0;
-          result[sizeId] = currentSum + parseInt(size.size_qty, 10);
+          var sizeIndex = size.size_index;
+          var currentSum = result[sizeIndex] || 0;
+          result[sizeIndex] = currentSum + parseInt(size.size_qty, 10);
           return result;
         }, {});
         resolve(); // Resolve the promise once the calculation is done
@@ -12141,19 +12199,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       if (Object.values(this.summedSizes).length > 0) {
         return new Promise(function (resolve) {
           Object.values(_this14.fields.sizes).map(function (size) {
-            size.size_order_qty = _this14.summedSizes.hasOwnProperty(size.size_id) ? _this14.summedSizes[size.size_id] : 0;
+            size.size_order_qty = _this14.summedSizes.hasOwnProperty(size.size_index) ? _this14.summedSizes[size.size_index] : 0;
             if (parseFloat(_this14.fields.excess_cut_prctg) > 0) {
               var size_exc_cut_qty = parseInt(size.size_order_qty) > 0 ? parseInt(size.size_order_qty) * (parseFloat(_this14.fields.excess_cut_prctg) / 100) : 0;
               size.size_exc_cut_qty = parseFloat(size_exc_cut_qty) > 0 && parseFloat(size_exc_cut_qty) < 0.5 ? 1 : parseFloat(size_exc_cut_qty) >= 0.5 ? parseInt(Math.round(size_exc_cut_qty)) : 0;
               size.size_plan_cut_qty = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
-              // size.size_cut_prctg       = 100 + (parseInt(size.size_order_qty) > 0 && parseInt(size.size_plan_cut_qty) > 0 ? parseInt(Math.round(((parseInt(size.size_plan_cut_qty) - parseInt(size.size_order_qty))/parseInt(size.size_order_qty)) * 100)) : 0);
             } else {
               size.size_exc_cut_qty = 0;
               size.size_plan_cut_qty = parseInt(size.size_order_qty);
-              // size.size_cut_prctg     = 100 + (parseInt(size.size_order_qty) > 0 && parseInt(size.size_plan_cut_qty) > 0 ? parseInt(Math.round(((parseInt(size.size_plan_cut_qty) - parseInt(size.size_order_qty))/parseInt(size.size_order_qty)) * 100)) : 0);
             }
           });
-
           resolve(); // Resolve the promise once the calculation is done
         });
         // this.setMasterData();
@@ -12187,7 +12242,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         return new Promise(function (resolve) {
           _this16.markerSize = JSON.parse(JSON.stringify(_this16.fields.sizes.map(function (size) {
             return {
-              size_id: size.size_id,
+              size_index: size.size_index,
               size_no: size.size_no,
               size_qty: size.size_plan_cut_qty
             };
@@ -12195,14 +12250,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           Object.values(_this16.markerSize).forEach(function (item) {
             Object.values(_this16.fields.markers).forEach(function (marker) {
               var size_index = Object.values(marker.sizes).findIndex(function (size) {
-                return parseInt(size.size_id) === parseInt(item.size_id);
+                return parseInt(size.size_index) === parseInt(item.size_index);
               });
               var cut_qty = '';
               if (parseInt(marker.total_plies) > 0) {
                 var cut_no = marker.sizes[size_index].cut_qty;
                 if (cut_no && parseInt(cut_no) > 0) {
                   cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                  console.log("with cut: ".concat(cut_no, " and cut qty: ").concat(cut_qty));
+                  // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
                   if (parseInt(cut_qty) > 0) {
                     // this.$set(marker.sizes, size_index, {
                     //     ...marker.sizes[size_index],
@@ -12212,6 +12267,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   } else {
                     _this16.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: ''
+                    }));
+                  }
+                } else if (parseInt(cut_no) === 0) {
+                  cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                  // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
+                  if (parseInt(cut_qty) > 0) {
+                    // this.$set(marker.sizes, size_index, {
+                    //     ...marker.sizes[size_index],
+                    //     cut_qty: parseInt(cut_no)
+                    // });
+                    _this16.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                  } else {
+                    _this16.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                      cut_qty: 0
                     }));
                   }
                 } else {
@@ -12241,7 +12310,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           Object.values(_this16.fields.sizes).forEach(function (item) {
             item.size_balance_qty = 0;
             var size_index = Object.values(_this16.markerSize).findIndex(function (size) {
-              return parseInt(size.size_id) === parseInt(item.size_id);
+              return parseInt(size.size_index) === parseInt(item.size_index);
             });
             var size_qty = _this16.markerSize[size_index].size_qty;
             item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
@@ -12278,17 +12347,34 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             return parseInt(sum) + (size.cut_qty ? parseInt(size.cut_qty) : 0);
           }, 0);
           marker.total_item_qty = parseInt(marker.total_plies) * parseInt(marker.total_cut_qty);
+          marker.net_yds = parseFloat(marker.yds) > 0 && parseFloat(marker.inches) > 0 ? parseInt(Math.round((parseFloat(marker.yds) + parseFloat(marker.inches) / 36) * parseInt(marker.total_plies))) : 0;
+          marker.net_yds_extra = parseInt(marker.net_yds) > 0 ? parseInt(marker.net_yds) + parseInt(Math.round(parseInt(marker.net_yds) * 0.02)) : 0;
           total_marker_cut_qty += parseInt(marker.total_cut_qty);
           total_marker_plies += parseInt(marker.total_plies);
           total_marker_item_qty += parseInt(marker.total_item_qty);
         } else {
           marker.total_cut_qty = 0;
           marker.total_item_qty = 0;
+          marker.net_yds = 0;
+          marker.net_yds_extra = 0;
         }
       });
       this.fields.total_marker_cut_qty = total_marker_cut_qty;
       this.fields.total_marker_plies = total_marker_plies;
       this.fields.total_marker_item_qty = total_marker_item_qty;
+      this.fields.total_yds = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.yds || 0);
+      }, 0);
+      this.fields.total_inches = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.inches || 0);
+      }, 0);
+      this.fields.total_net_yds = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.net_yds || 0);
+      }, 0);
+      this.fields.total_net_yds_extra = Object.values(this.fields.markers).reduce(function (total, marker) {
+        return parseFloat(total) + parseFloat(marker.net_yds_extra || 0);
+      }, 0);
+      this.fields.consumption = parseInt(this.fields.total_marker_item_qty) > 0 && parseInt(this.fields.total_net_yds) > 0 ? parseFloat(parseInt(this.fields.total_marker_item_qty) / parseInt(this.fields.total_net_yds)).toFixed(2) : 0;
     },
     calculateAllData: function calculateAllData() {
       var _this18 = this;
@@ -12482,6 +12568,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         }, _callee2);
       }))();
+    },
+    dateFormat: function dateFormat(date) {
+      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YY');
     }
   }
 });
@@ -35226,7 +35315,8 @@ var render = function render() {
             staticClass: "td6",
             staticStyle: {
               "text-align": "center",
-              "padding-top": "15px"
+              "padding-top": "15px",
+              "padding-right": "3px"
             },
             attrs: {
               colspan: "2"
@@ -35240,7 +35330,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("CUT #")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
@@ -35256,13 +35346,14 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "22px"
             }
           }, [_vm._v("Size:")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
               "text-align": "center",
-              "white-space": "nowrap"
+              "white-space": "nowrap",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35273,7 +35364,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("Style:")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
@@ -35283,7 +35374,8 @@ var render = function render() {
           }, [_vm._v(_vm._s(part.stl_remarks))]), _vm._v(" "), _vm._m(0, true), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35294,10 +35386,10 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("Color: ")]), _vm._v(" "), _c("td", {
-            staticClass: "td5",
+            staticClass: "td4",
             staticStyle: {
               "font-size": "6pt"
             }
@@ -35311,7 +35403,8 @@ var render = function render() {
           }, [_vm._v("St. Ply")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35322,7 +35415,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt",
               "white-space": "nowrap",
-              "padding-left": "2px"
+              "padding-left": "3px"
             }
           }, [_vm._v("Body: ")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
@@ -35339,7 +35432,8 @@ var render = function render() {
           }, [_vm._v("End Ply")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35363,7 +35457,8 @@ var render = function render() {
           }, [_vm._v("Pcs")]), _vm._v(" "), _c("td", {
             staticClass: "td5",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             }
           }, [_c("b", {
             staticStyle: {
@@ -35389,7 +35484,8 @@ var render = function render() {
           })], 1), _vm._v(" "), _c("td", {
             staticClass: "td6",
             staticStyle: {
-              "text-align": "center"
+              "text-align": "center",
+              "padding-right": "3px"
             },
             attrs: {
               colspan: "2"
@@ -37324,6 +37420,43 @@ var render = function render() {
   }, [_vm._v("Buyer")]), _vm._v(" "), _vm.errors.b_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.b_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      filterable: false,
+      options: _vm.order_list,
+      label: "order_code",
+      reduce: function reduce(order) {
+        return order.order_id;
+      },
+      id: "order_id",
+      placeholder: "Search order No. ..."
+    },
+    on: {
+      input: function input($event) {
+        _vm.getColorList();
+        _vm.getOrderFabricSupplier();
+      },
+      search: _vm.onOrderSearch
+    },
+    model: {
+      value: _vm.fields.order_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "order_id", $$v);
+      },
+      expression: "fields.order_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                                    Type to search Order No. ...\n                                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order_id"
+    }
+  }, [_vm._v("Order No.")]), _vm._v(" "), _vm.errors.order_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.order_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -37336,9 +37469,6 @@ var render = function render() {
       },
       id: "stl_id",
       placeholder: "Search Style No. ..."
-    },
-    on: {
-      input: _vm.getOrderList
     },
     model: {
       value: _vm.fields.stl_id,
@@ -37391,41 +37521,6 @@ var render = function render() {
   }, [_vm._v("Description")]), _vm._v(" "), _vm.errors.stl_description ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.stl_description[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.order_list,
-      label: "order_code",
-      reduce: function reduce(order) {
-        return order.order_id;
-      },
-      id: "order_id",
-      placeholder: "Search Order No. ..."
-    },
-    on: {
-      input: function input($event) {
-        _vm.getColorList();
-        _vm.getOrderFabricSupplier();
-      }
-    },
-    model: {
-      value: _vm.fields.order_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "order_id", $$v);
-      },
-      expression: "fields.order_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                                    Type to search order ...\n                                                ")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "order_id"
-    }
-  }, [_vm._v("Order")]), _vm._v(" "), _vm.errors.order_id ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.order_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -37757,7 +37852,7 @@ var render = function render() {
     attrs: {
       colspan: Object.values(_vm.fields.sizes).length
     }
-  }), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15)]), _vm._v(" "), _vm._l(_vm.fields.markers, function (item, i) {
+  }), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15), _vm._v(" "), _vm._m(16), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26)]), _vm._v(" "), _vm._l(_vm.fields.markers, function (item, i) {
     return _c("tr", {
       key: i + "_mark"
     }, [_c("td", {
@@ -37776,9 +37871,57 @@ var render = function render() {
       staticClass: "fa fa-minus-circle"
     })]) : _vm._e()]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.marker_no))]), _vm._v(" "), _c("td", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.marker_no,
+        expression: "item.marker_no"
+      }],
+      staticClass: "text-center custom-input bg-white",
+      staticStyle: {
+        width: "50px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_no_".concat(i)
+      },
+      domProps: {
+        value: item.marker_no
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "marker_no", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.cut_no))]), _vm._v(" "), _vm._l(item.sizes, function (size, j) {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.cut_no,
+        expression: "item.cut_no"
+      }],
+      staticClass: "text-center custom-input bg-white",
+      staticStyle: {
+        width: "70px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_cut_no_".concat(i)
+      },
+      domProps: {
+        value: item.cut_no
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "cut_no", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _vm._l(item.sizes, function (size, j) {
       return _c("td", {
         key: i + "mark_" + j,
         staticClass: "text-center",
@@ -37805,7 +37948,7 @@ var render = function render() {
             _vm.$set(size, "cut_qty", $event.target.value);
           }, _vm.callSummedMarker]
         }
-      })] : [parseInt(size.cut_qty) > 0 ? [_c("input", {
+      })] : [parseInt(size.cut_qty) >= 0 ? [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
@@ -37813,6 +37956,7 @@ var render = function render() {
           expression: "size.cut_qty"
         }],
         staticClass: "text-center custom-input bg-white",
+        "class": parseInt(size.cut_qty) === 0 ? "bg-warning" : "bg-white",
         attrs: {
           type: "number",
           min: "0",
@@ -37859,8 +38003,258 @@ var render = function render() {
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.total_item_qty))])], 2);
-  }), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+    }, [_vm._v(_vm._s(item.total_item_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.marker_cw,
+        expression: "item.marker_cw"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_cw_".concat(i)
+      },
+      domProps: {
+        value: item.marker_cw
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "marker_cw", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.yds,
+        expression: "item.yds"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_yds_".concat(i)
+      },
+      domProps: {
+        value: item.yds
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "yds", $event.target.value);
+        }, _vm.summedMarker]
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.inches,
+        expression: "item.inches"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_inches_".concat(i)
+      },
+      domProps: {
+        value: item.inches
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "inches", $event.target.value);
+        }, _vm.summedMarker]
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds_extra))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.m_eff,
+        expression: "item.m_eff"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_eff_".concat(i)
+      },
+      domProps: {
+        value: item.m_eff
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "m_eff", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.pattern,
+        expression: "item.pattern"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_pattern_".concat(i)
+      },
+      domProps: {
+        value: item.pattern
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "pattern", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.sg,
+        expression: "item.sg"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_sg_".concat(i)
+      },
+      domProps: {
+        value: item.sg
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "sg", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.cut_date,
+        expression: "item.cut_date"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "120px"
+      },
+      attrs: {
+        type: "date",
+        id: "marker_cut_date_".concat(i)
+      },
+      domProps: {
+        value: item.cut_date
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "cut_date", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.shade,
+        expression: "item.shade"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_shade_".concat(i)
+      },
+      domProps: {
+        value: item.shade
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "shade", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.remarks,
+        expression: "item.remarks"
+      }],
+      staticClass: "text-center custom-input",
+      staticStyle: {
+        width: "60px"
+      },
+      attrs: {
+        type: "text",
+        id: "marker_remarks_".concat(i)
+      },
+      domProps: {
+        value: item.remarks
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "remarks", $event.target.value);
+        }
+      }
+    })])], 2);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticClass: "text-center"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-success",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.addMoreMarker
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-plus-circle"
+  })])]), _vm._v(" "), _vm._m(27), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center",
@@ -37872,7 +38266,19 @@ var render = function render() {
     staticClass: "text-center font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_marker_plies))]), _vm._v(" "), _c("td", {
     staticClass: "text-center font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.fields.total_marker_item_qty))])], 2), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+  }, [_vm._v(_vm._s(_vm.fields.total_marker_item_qty))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_inches))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_net_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_net_yds_extra))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(28), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
@@ -37880,18 +38286,28 @@ var render = function render() {
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.fields.total_marker_actual_qty))]), _vm._v(" "), _c("td", {
+    staticClass: "text-right",
     attrs: {
-      colspan: "2",
-      rowspan: "2"
+      colspan: "5"
     }
-  })], 2), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+  }, [_vm._v("Per Unit Consumption")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_vm._v(_vm._s(_vm.fields.consumption))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "7"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(29), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
     }, [_vm._v(_vm._s(size.size_cut_prctg) + "%")]);
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.fields.total_marker_cut_qty))])], 2)] : _vm._e()], 2)])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.total_marker_cut_qty))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "13"
+    }
+  })], 2)] : _vm._e()], 2)])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -38084,9 +38500,75 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v('Marker C/W(")')])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Inch")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds + 2%")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("M/ Eff")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Pattern")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("SG#")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Cut Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Shade")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Remarks")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
     staticClass: "text-right",
     attrs: {
-      colspan: "3"
+      colspan: "2"
     }
   }, [_c("b", [_vm._v("Balance")])]);
 }, function () {
@@ -38324,7 +38806,7 @@ var render = function render() {
     return _c("td", {
       key: i
     });
-  }), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25)], 2), _vm._v(" "), _vm._l(_vm.item.markers, function (item, i) {
+  }), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _vm._m(27), _vm._v(" "), _vm._m(28), _vm._v(" "), _vm._m(29), _vm._v(" "), _vm._m(30), _vm._v(" "), _vm._m(31), _vm._v(" "), _vm._m(32), _vm._v(" "), _vm._m(33), _vm._v(" "), _vm._m(34), _vm._v(" "), _vm._m(35), _vm._v(" "), _vm._m(36)], 2), _vm._v(" "), _vm._l(_vm.item.markers, function (item, i) {
     return _c("tr", {
       key: i + "_mark"
     }, [_c("td", {
@@ -38336,15 +38818,40 @@ var render = function render() {
         key: i + "mark_" + j,
         staticClass: "text-center",
         style: parseInt(size.cut_qty) > 0 ? "background:#cde4cd;" : ""
-      }, [_vm._v("\n                                                    " + _vm._s(size.cut_qty) + "\n                                                    ")]);
+      }, [_vm._v("\n                                                    " + _vm._s(parseInt(size.cut_qty) > 0 ? size.cut_qty : "") + "\n                                                    ")]);
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.total_cut_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.total_plies))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.total_item_qty))])], 2);
-  }), _vm._v(" "), _c("tr", [_vm._m(26), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
+    }, [_vm._v(_vm._s(item.total_item_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.marker_cw))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.yds))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.inches))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.net_yds_extra))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.m_eff))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pattern))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.sg))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        "white-space": "nowrap"
+      }
+    }, [_vm._v(_vm._s(item.cut_date ? _vm.dateFormat(item.cut_date) : ""))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.shade))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.remarks))])], 2);
+  }), _vm._v(" "), _c("tr", [_vm._m(37), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center",
@@ -38356,7 +38863,19 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_plies))])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_item_qty))])])], 2), _vm._v(" "), _c("tr", [_vm._m(27), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_item_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_inches))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_net_yds))]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.item.total_net_yds_extra))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(38), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
@@ -38364,18 +38883,28 @@ var render = function render() {
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.item.total_marker_actual_qty))]), _vm._v(" "), _c("td", {
+    staticClass: "text-right",
     attrs: {
-      colspan: "2",
-      rowspan: "2"
+      colspan: "5"
     }
-  })], 2), _vm._v(" "), _c("tr", [_vm._m(28), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
+  }, [_vm._v("Per Unit Consumption")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_vm._v(_vm._s(_vm.item.consumption))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "7"
+    }
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(39), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
     }, [_vm._v(_vm._s(size.size_cut_prctg) + "%")]);
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_cut_qty))])])], 2)] : _vm._e()], 2)])]) : _vm._e()])])])])]);
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_cut_qty))])]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "13"
+    }
+  })], 2)] : _vm._e()], 2)])]) : _vm._e()])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -38556,6 +39085,72 @@ var staticRenderFns = [function () {
   return _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v('Marker C/W(")')])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Inch")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Net Yds + 2%")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("M/ Eff")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Pattern")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("SG#")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Cut Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Shade")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Remarks")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

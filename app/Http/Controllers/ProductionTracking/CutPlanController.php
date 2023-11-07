@@ -67,7 +67,7 @@ class CutPlanController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
-
+            // dd($request->all());
             $dateTime = date('Y-m-d H:i:s');
             if(!empty($request->id)){
                 $master_collection =  collect($request->all())
@@ -93,11 +93,7 @@ class CutPlanController extends Controller
                     foreach ($request->markers as $marker) {
                         if(isset($marker['id']) && !empty($marker['id']))
                         {
-                            CutPlanMarker::find($marker['id'])->update([
-                                "total_cut_qty" => $marker['total_cut_qty'],
-                                "total_plies" => $marker['total_plies'],
-                                "total_item_qty" => $marker['total_item_qty']
-                            ]);
+                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "sizes"])->all());
                             foreach ($marker['sizes'] as $value) {
                                 CutPlanMarkerSize::find($value['id'])->update(['cut_qty'=>$value['cut_qty']]);
                             }
@@ -183,12 +179,12 @@ class CutPlanController extends Controller
     {
         $master_data = CutPlanMaster::findOrFail($id);
         $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
-            "id","cpm_id", "inseam","size_id","size_no","size_order_qty","size_exc_cut_qty",
+            "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
             "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg"
         )->orderBy('id','asc')->get())->values()->all();
 
         $inseam = collect($sizes)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
-            $sizes = collect($q)->pluck('size_no','size_id')->unique()->all();
+            $sizes = collect($q)->pluck('size_no')->unique()->all();
             return (Object)[
                 'group_no' => $inseam,
                 'sizes' => $sizes,
@@ -207,6 +203,7 @@ class CutPlanController extends Controller
                 $po_size = collect($po_sizes)->groupBy('po_id')->all();
                 $q->sizes = collect($po_size[$q->po_id])->map(function($s,$size_id){
                     return (Object)[
+                        'size_index'=>$s->size_index,
                         'size_id'=>$s->size_id,
                         'size_no'=>$s->size_no,
                         'size_qty'=> $s->size_qty,
@@ -225,6 +222,17 @@ class CutPlanController extends Controller
                 "total_cut_qty" => $q->total_cut_qty,
                 "total_plies" => $q->total_plies,
                 "total_item_qty" => $q->total_item_qty,
+                "marker_cw" => $q-> marker_cw,
+                "yds" => $q->yds,
+                "inches" => $q->inches,
+                "net_yds" => $q->net_yds,
+                "net_yds_extra" => $q->net_yds_extra,
+                "m_eff" => $q->m_eff,
+                "pattern" => $q->pattern,
+                "sg" => $q->sg,
+                "cut_date" => $q->cut_date,
+                "shade" => $q->shade,
+                "remarks" => $q->remarks,
                 "sizes" => collect($q->sizes)->map(function($s){
                     return (Object)[
                         "id" => $s->id,
@@ -256,11 +264,12 @@ class CutPlanController extends Controller
         return response()->json($styles);
     }
 
-    public function order_list(int $stl_id)
+    public function order_list(Request $request)
     {
         $po = DB::table('mr_order_entry')
-            ->where('mr_style_stl_id',$stl_id)
-            ->select('order_id', 'order_code','order_qty')
+            ->where('mr_buyer_b_id',$request->b_id)
+            ->where('order_code','LIKE',"%{$request->search_text}%")
+            ->select('order_id', 'order_code','order_qty','mr_style_stl_id as stl_id')
             ->orderBy('order_id', 'asc')
             ->get();
         return response()->json($po);
@@ -296,22 +305,30 @@ class CutPlanController extends Controller
         ->get())->map(function($q){
             $q->actual_size = $q->size_no;
             $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
-            $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no);
+            // $size_no = preg_match('/^\d+\s\d+$/', $q->size_no);
+
+            if(preg_match('/^\d+\s\d+$/', $q->size_no))
+            {
+                $check_size = explode(" ",$q->size_no);
+                $size = $check_size[0];
+            }else{
+                $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no);
+            }
             $check_size_integer = end($check_size);
             // dd($q->size_no,$size,$check_size,$check_size_integer);
-            if (is_numeric($check_size_integer)) {
+            if (count($check_size) > 1 && is_numeric($check_size_integer)) {
                 $q->size_no = $size;
                 $q->inseam =  $check_size_integer;
             }
             return $q;
         })->sortBy('size_no');
 
-
+// dd($po_size_qty);
 
         // dd($po_size_qty->where('size_id',1794));
 
         $inseam = collect($po_size_qty)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
-            $sizes = collect($q)->pluck('size_no','size_id')->unique()->all();
+            $sizes = collect($q)->pluck('size_no')->unique()->all();
             // dd($sizes);
             return (Object)[
                 'group_no' => $inseam,
@@ -320,18 +337,21 @@ class CutPlanController extends Controller
             ];
         })->sortBy('group_no');
 
+        $po_size = [];
+
         if(count($inseam) > 0)
         {
             $allSizes = $inseam->flatMap(function ($group) {
+                static $sizeIdCounter = 0;
                 $groupNo = $group->group_no;
                 $sizes = $group->sizes;
-
                 // Add group number to each size
-                return collect($sizes)->map(function ($size,$size_id) use ($groupNo) {
+                return collect($sizes)->map(function ($size,$size_index) use ($groupNo,&$sizeIdCounter) {
+                    $sizeIdCounter++;
                     return (Object)[
                         'inseam' => $groupNo,
-                        'size_id' => $size_id,
-                        'size_no'=>$size,
+                        'size_index' => $sizeIdCounter,
+                        'size_no'=> $size,
                         'size_order_qty'=>'',
                         'size_exc_cut_qty'=>'',
                         'size_plan_cut_qty'=>'',
@@ -340,12 +360,35 @@ class CutPlanController extends Controller
                         'size_cut_prctg'=>''
                     ];
                 });
-            })->keyBy('size_id');
+            })->values()->all();
+
+            foreach ($po as $key => $value) {
+                $po_size[$value->po_id] = (Object)[
+                    'po_id'=> $value->po_id,
+                    'po_no'=> $value->po_no,
+                    'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
+                    'country'=> $value->cnt_name,
+                    'total_qty'=> (int) $value->po_qty,
+                    'sizes' => collect($allSizes)->map(function($q) use ($po_size_qty,$value){
+                        $po_size = collect($po_size_qty)->where('po_id',$value->po_id)->where('size_no',$q->size_no)->where('inseam',$q->inseam);
+                        return (Object)[
+                            'size_index'=>$q->size_index,
+                            'size_id'=>$po_size->count() > 0 ? $po_size->first()->size_id : '',
+                            'size_no'=>$q->size_no,
+                            'size_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
+                            'inseam'=> $q->inseam,
+                        ];
+                    })->values()->all()
+                ];
+                // dd($po_size[$value->po_id]);
+            }
         }else{
-            $allSizes = collect($po_size_qty)->pluck('size_no','size_id')->unique()->map(function($size,$size_id){
+            static $sizeIdCounter = 0;
+            $allSizes = collect($po_size_qty)->pluck('size_no')->unique()->map(function($size) use(&$sizeIdCounter){
+                $sizeIdCounter++;
                 return (Object)[
                     'inseam' => '',
-                    'size_id' => $size_id,
+                    'size_index' => $sizeIdCounter,
                     'size_no'=>$size,
                     'size_order_qty'=>'',
                     'size_exc_cut_qty'=>'',
@@ -354,7 +397,29 @@ class CutPlanController extends Controller
                     'size_actual_cut_qty'=>'',
                     'size_cut_prctg'=>''
                 ];
-            })->keyBy('size_id');
+            })->values()->all();
+
+
+            foreach ($po as $key => $value) {
+                $po_size[$value->po_id] = (Object)[
+                    'po_id'=> $value->po_id,
+                    'po_no'=> $value->po_no,
+                    'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
+                    'country'=> $value->cnt_name,
+                    'total_qty'=> (int) $value->po_qty,
+                    'sizes' => collect($allSizes)->map(function($q) use ($po_size_qty,$value){
+                        $po_size = collect($po_size_qty)->where('po_id',$value->po_id)->where('size_no',$q->size_no);
+                        return (Object)[
+                            'size_index'=>$q->size_index,
+                            'size_id'=>  $po_size->count() > 0 ? $po_size->first()->size_id : '',
+                            'size_no'=>  $q->size_no,
+                            'size_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
+                            'inseam'=> $q->inseam,
+                        ];
+                    })->values()->all()
+                ];
+
+            }
         }
 
 
@@ -381,25 +446,7 @@ class CutPlanController extends Controller
         // }
         // dd($allSizes);
 
-        $po_size = [];
-        foreach ($po as $key => $value) {
-            $po_size[$value->po_id] = (Object)[
-                'po_id'=> $value->po_id,
-                'po_no'=> $value->po_no,
-                'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
-                'country'=> $value->cnt_name,
-                'total_qty'=> (int) $value->po_qty,
-                'sizes' => collect($allSizes)->map(function($q,$size_id) use ($po_size_qty,$value){
-                    $po_size_qty = collect($po_size_qty)->where('po_id',$value->po_id)->where('size_id',$size_id);
-                    return (Object)[
-                        'size_id'=>$size_id,
-                        'size_no'=>$q->size_no,
-                        'size_qty'=> $po_size_qty->count() > 0 ? $po_size_qty->first()->qty : 0,
-                        'inseam'=> $q->inseam,
-                    ];
-                })->values()->all()
-            ];
-        }
+
 
         // Flatten the sizes arrays and group by size_id, then sum the size_qty
         // $summedSizes = collect($po_size)

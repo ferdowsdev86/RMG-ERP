@@ -28,7 +28,7 @@ class CutPlanStatementController extends Controller
     }
 
     public function order_list($stlId)
-    {   
+    {
         $data = DB::table('mr_order_entry')
                             ->where('mr_style_stl_id',  $stlId)
                             ->select('order_id', 'order_code')
@@ -38,28 +38,28 @@ class CutPlanStatementController extends Controller
     }
 
     public function data($orderId)
-    {   
+    {
         $result = DB::table('mr_order_entry as o')
         ->select('o.order_code','b.b_name', 's.stl_id','s.stl_no')
         ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
         ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->where('o.order_id', $orderId)
         ->first();
-        
+
         $poIdArray = DB::table('mr_purchase_order')
         ->select('po_id', 'po_no')
         ->where('mr_order_entry_order_id', $orderId)
         ->pluck('po_id')->toArray();
 
-        
+
         $poSizeList = DB::table('mr_po_size_qty as q')
             ->select(
-                'o.po_id', 
-                'o.po_no', 
-                'o.po_qty', 
-                'q.qty', 
+                'o.po_id',
+                'o.po_no',
+                'o.po_qty',
+                'q.qty',
                 's.id as size_id',
-                's.mr_product_pallete_name', 
+                's.mr_product_pallete_name',
                 DB::raw("CASE
                     WHEN s.mr_product_pallete_name LIKE '%LARGE%' THEN s.mr_product_pallete_name
                     WHEN s.mr_product_pallete_name LIKE '%SMALL%' THEN s.mr_product_pallete_name
@@ -93,7 +93,7 @@ class CutPlanStatementController extends Controller
                 'qty' => collect($q)->values()->all()
             ];
         })->values();
-        
+
         $inseamList = collect($poSizeList)->groupBy('inseam')->map(function($q,$inseamNo){
             return (Object)[
                 'inseamNo' => $inseamNo,
@@ -122,7 +122,7 @@ class CutPlanStatementController extends Controller
         }
 
         $po_list = collect($poSizeList)->groupBy('po_id');
-        
+
         $po_data = [];
         foreach ($po_list as $po_id => $po) {
             $sizes = collect($po)->keyBy('size_id');
@@ -139,7 +139,7 @@ class CutPlanStatementController extends Controller
                 })->values()->all()
             ];
         }
-        
+
         $sizeList = collect($poSizeList)->groupBy('size')->map(function($q,$sizeNo){
             return (Object)[
                 'sizeNo' => $sizeNo,

@@ -20,6 +20,7 @@ use DB,DataTables,Hash,Validator,Auth,Excel;
 use Spatie\Permission\Models\Permission;
 use App\Imports\HR\addPermissionImport;
 use App\Services\Common\CommonService;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class UserController extends Controller
 {
@@ -776,76 +777,76 @@ class UserController extends Controller
         })->toArray();
     }
 
-    public function addPermissionList(Request $request)
-    {
-      // $data['permissions'] = Permission::orderBy('module','asc')->get();
-       $data['permissions'] = [];
-       $data['module'] = Permission::groupBy('module')->get();
+        public function addPermissionList(Request $request)
+        {
+            //$data['permissions'] = Permission::orderBy('module','asc')->get();
+            $data['permissions'] = [];
+            $data['module'] = Permission::groupBy('module')->get();
 
-       return view('hr.adminstrator.add-permission', compact('data'));
-    }
-    public function excelDataUpload(Request $request)
-    {
+            return view('hr.adminstrator.add-permission', compact('data'));
+        }
+        public function excelDataUpload(Request $request)
+        {
 
-        $data['status'] = false;
-        DB::beginTransaction();
-        try {
-            $getId = array();
-		    if ($request->hasFile('excelDataFile')) {
-                $extension =pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
-                if($extension!='xlsx' && $extension!='xls')
-                {
-                    $data["message"] = "Only .xls or .xlsx file supported!";
-                    return $data;
+            $data['status'] = false;
+            DB::beginTransaction();
+            try {
+                $getId = array();
+                if ($request->hasFile('excelDataFile')) {
+                    $extension =pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
+                    if($extension!='xlsx' && $extension!='xls')
+                    {
+                        $data["message"] = "Only .xls or .xlsx file supported!";
+                        return $data;
+                    }
+
                 }
 
-               }
 
+                if ($extension=='xlsx' || $extension=='xls')
+                {
 
-               if ($extension=='xlsx' || $extension=='xls')
-               {
+                    $TC = Excel::toArray(new addPermissionImport, request()->file('excelDataFile'));
 
-                $TC = Excel::toArray(new addPermissionImport, request()->file('excelDataFile'));
-
-                    foreach ($TC[0] as $x =>$getData) {
-                        if(DB::table('permissions')->where('name',$getData[0])->where('module',$getData[1])->where('groups',$getData[2])->exists())
-                        {
-                            $data["message"] = "This record already used!";
+                        foreach ($TC[0] as $x =>$getData) {
+                            if(DB::table('permissions')->where('name',$getData[0])->where('module',$getData[1])->where('groups',$getData[2])->exists())
+                            {
+                                $data["message"] = "This record already used!";
+                                continue;
+                            }
+                            elseif($x==0)
+                            {
                             continue;
-                        }
-                        elseif($x==0)
-                        {
-                         continue;
-                        }
-                        else{
-                            $permission= new Permission();
-                            $permission->name = trim($getData[0]);
-                            $permission->module = trim($getData[1]);
-                            $permission->groups = trim($getData[2]);
-                            $permission->created_at = date('Y-m-d H:i:s');
-                            $permission->save();
-                            $getId[] = $permission->id;
+                            }
+                            else{
+                                $permission= new Permission();
+                                $permission->name = trim($getData[0]);
+                                $permission->module = trim($getData[1]);
+                                $permission->groups = trim($getData[2]);
+                                $permission->created_at = date('Y-m-d H:i:s');
+                                $permission->save();
+                                $getId[] = $permission->id;
 
-                        }
-                        }
-			            }
-                else
-                {
-                    $data["message"] = "File not Found!";
-                    return $data;
+                            }
+                            }
+                            }
+                    else
+                    {
+                        $data["message"] = "File not Found!";
+                        return $data;
+                    }
+                    $data["id"]= $getId;
+                    $data["value"] = Permission::whereIn('id',$getId)
+                    ->get();
+                    $data['status'] = true;
+                    $data["message"] = "Excel upload successfully.";
+                    DB::commit();
+                } catch (\Exception $e) {
+                    DB::rollback();
+                    $data["message"] = $e->getMessage();
+                    return response($data);
                 }
-                $data["id"]= $getId;
-                $data["value"] = Permission::whereIn('id',$getId)
-                ->get();
-                $data['status'] = true;
-                $data["message"] = "Excel upload successfully.";
-                DB::commit();
-            } catch (\Exception $e) {
-                DB::rollback();
-                $data["message"] = $e->getMessage();
-                return response($data);
-            }
-            return response()->json($data);
+                return response()->json($data);
 
         }
 
@@ -951,20 +952,46 @@ class UserController extends Controller
                   $data['status'] = true;
                   $data['message'] = 'Data Update Successfully';
 
-                  $data["value"] = Permission::findOrFail($id);
+                  $data["value"] = Permission::select('id','name','guard_name','module','groups')->where('id',$id)->first();
                   DB::commit();
               } catch (\Throwable $th) {
                   DB::rollback();
                   $data['message'] = $th->getMessage();
               }
+
+            
               return response()->json($data);
         }
 
         public function list(Request $request)
         {
 
-            $query = Permission::select('id','name','guard_name','module','groups','created_at','updated_at');
+            $query = Permission::select('id','name','guard_name','module','groups')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('guard_name', 'like', "%{$request->search}%")
+                    ->orWhere('module', 'like', "%{$request->search}%")
+                    ->orWhere('groups', 'like', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('id');
+            });
 
-            return $this->commService->sortPaginate($query, $request);
+            if ($request->per_page == 'All' && $query->count() > 0) {
+                $per_page = $query->count();
+            } else if ($request->per_page == 'All' && $query->count() == 0) {
+                $per_page = 1;
+            } else {
+                $per_page = $request->per_page;
+            }
+    
+            $query = $query->paginate($per_page);
+    
+            return new QueryBuilderBaseDataTableCollection($query);
         }
 }

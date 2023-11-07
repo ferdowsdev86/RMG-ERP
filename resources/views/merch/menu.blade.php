@@ -393,7 +393,7 @@
         @endif
 
 
-          @if(auth()->user()->canany(['Manage Support']) || $user->hasRole('Super Admin'))
+     @if(auth()->user()->canany(['Manage Support']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'support') active @endif">
                 <a href="#support" class="iq-waves-effect collapsed" data-toggle="collapse"
                    aria-expanded="false"><i class="fa fa-wrench"></i><span>Support</span><i

@@ -424,6 +424,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Season",
+                        type: "text",
+                        key: "se_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Order No",
                         type: "text",
                         key: "order_code",
@@ -440,6 +448,22 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Country",
+                        type: "text",
+                        key: "cnt_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "PO Color",
+                        type: "text",
+                        key: "clr_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Style Remarks",
                         type: "text",
                         key: "stl_remarks",
@@ -449,7 +473,7 @@ export default {
                     },
 
                     {
-                        title: "Color",
+                        title: "Color Remarks",
                         type: "text",
                         key: "po_remarks",
                         isVisible: true,
@@ -468,14 +492,6 @@ export default {
                         title: "Start No",
                         type: "text",
                         key: "start_no",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'center'
-                    },
-                    {
-                        title: "Bundle Start",
-                        type: "text",
-                        key: "bundle_start_no",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'

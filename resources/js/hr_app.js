@@ -28,6 +28,9 @@ Vue.component('popper', Popper);
 
 require('./resources/hr');
 
+// Datatable Core Component
+require('./resources/datatable');
+
 const app = new Vue({
     el: '#app',
     http: {

@@ -8,6 +8,7 @@ use App\Models\MyProject\SubDeliverableUser;
 use App\Models\PmsModels\ApprovalRangeSetup;
 use App\Models\PmsModels\Warehouses;
 use DB;
+use Illuminate\Support\Str;
 use App\Models\UserLog;
 use App\Models\Employee;
 use App\Models\Merch\MrTeam;
@@ -218,5 +219,13 @@ class User extends Authenticatable
     public function priorities()
     {
         return $this->hasMany(UserPriority::class, 'user_id', 'id');
+    }
+
+    public function createApiToken()
+    {
+        $token = Str::random(64);
+        $this->api_token = $token;
+        $this->save();
+        return $token;
     }
 }

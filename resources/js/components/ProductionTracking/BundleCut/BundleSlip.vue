@@ -40,36 +40,36 @@
                                                         <table class="table table-borderd" style="margin:0;padding: 0;width: 100%;">
                                                             <tr>
                                                                 <td colspan="2" class="td6" style="text-align: center;padding-top: 15px;"><b style="font-size: 7pt;">{{ part.shade }}</b></td>
-                                                                <td colspan="2" class="td6" style="text-align: center;padding-top: 15px;"><b style="font-size: 7pt;">{{ part.delivery_dt }}</b></td>
+                                                                <td colspan="2" class="td6" style="text-align: center;padding-top: 15px;padding-right: 3px;"><b style="font-size: 7pt;">{{ part.delivery_dt }}</b></td>
                                                             </tr>
                                                             <tr>
-                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">CUT #</td>
+                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 3px;">CUT #</td>
                                                                 <td class="td5" style="text-align: right;"><b style="font-size: 6pt;">{{ part.cut_no }}</b></td>
-                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">Size:</td>
-                                                                <td class="td5" style="text-align: center;white-space: nowrap;"><b style="font-size: 6pt;">{{ part.size }} ({{ part.size_group }})</b></td>
+                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left:22px;">Size:</td>
+                                                                <td class="td5" style="text-align: center;white-space: nowrap;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.size }} ({{ part.size_group }})</b></td>
                                                             </tr>
                                                             <tr>
-                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">Style:</td>
+                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 3px;">Style:</td>
                                                                 <td class="td5" style="font-size: 6pt;">{{ part.stl_remarks }}</td>
                                                                 <td class="td5"><b style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">Bdl No</b></td>
-                                                                <td class="td5" style="text-align: center;"><b style="font-size: 6pt;">{{ part.bundle_no }}</b></td>
+                                                                <td class="td5" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.bundle_no }}</b></td>
                                                             </tr>
                                                             <tr>
-                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">Color: </td>
-                                                                <td class="td5" style="font-size: 6pt;">{{ part.po_remarks }}</td>
+                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 3px;">Color: </td>
+                                                                <td class="td4" style="font-size: 6pt;">{{ part.po_remarks }}</td>
                                                                 <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">St. Ply</td>
-                                                                <td class="td5" style="text-align: center;"><b style="font-size: 6pt;">{{ part.start_ply }}</b></td>
+                                                                <td class="td5" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.start_ply }}</b></td>
                                                             </tr>
                                                             <tr>
-                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">Body: </td>
+                                                                <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 3px;">Body: </td>
                                                                 <td class="td5" style="font-size: 6pt;">{{ part.body }}</td>
                                                                 <td class="td5" style="font-size: 6pt;white-space: nowrap;padding-left: 2px;">End Ply</td>
-                                                                <td class="td5" style="text-align: center;"><b style="font-size: 6pt;">{{ part.end_ply }}</b></td>
+                                                                <td class="td5" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.end_ply }}</b></td>
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5" colspan="2" style="text-align: center;font-size: 6pt;">({{k+1}}) {{ part.part }}</td>
                                                                 <td class="td5" style="font-size: 6pt;padding-left: 2px;">Pcs</td>
-                                                                <td class="td5" style="text-align: center;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td>
+                                                                <td class="td5" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td>
                                                             </tr>
                                                             <tr>
                                                                 <td colspan="2" style="text-align: center;">
@@ -77,7 +77,7 @@
                                                                         :options="{ height: 20, width: 0.8, displayValue: false, }">
                                                                     </barcode>
                                                                 </td>
-                                                                <td colspan="2" class="td6" style="text-align: center;">{{ part.barcode }}</td>
+                                                                <td colspan="2" class="td6" style="text-align: center;padding-right: 3px;">{{ part.barcode }}</td>
                                                             </tr>
                                                         </table>
                                                     </td>

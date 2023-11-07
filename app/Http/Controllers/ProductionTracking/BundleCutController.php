@@ -285,28 +285,41 @@ class BundleCutController extends Controller
         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
         ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
         ->select('sp.barcode','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
-        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
-        'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
+        'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
         'bcm.po_remarks','bcm.body',"sp.part")
         ->where('sp.bcm_id',$id)
-        ->orderBy('sp.id','asc')
+        ->orderBy('sp.bcss_id','asc')
+        // ->orderBy('csz.bundle_no','asc')
         ->get();
-        $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
-            return collect($q)->groupBy('shade')->chunk(4);
-        });
+        $slip_data = collect($slip_records)->groupBy('bcss_id')->values()->chunk(4);
+        // $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
+        //     return collect($q)->groupBy('shade')->chunk(4);
+        // });
         $secondArray = [];
         foreach ($slip_data as $i => $size) {
-            foreach ($size as $j => $group) {
-                foreach ($group as $shade => $entries) {
-                    foreach ($entries as $index => $entry) {
-                        $secondArray[$i][$j][$index][$shade] = $entry;
-                    }
-                }
+
+            $mergedArray = array_merge(...$size->toArray());
+
+            $organizedArray = [];
+            foreach ($mergedArray as $item) {
+                $part = $item->part;
+                $organizedArray[$part][] = $item;
             }
+            $secondArray[$i] = collect($organizedArray)->values();
+
+            // foreach ($size as $j => $group) {
+            //     foreach ($group as $index => $entries) {
+            //             $secondArray[$i][$j][$index] = $entries;
+
+            //     }
+            // }
         }
+
         return response()->json($secondArray);
 
     }
+
 
     public function updateNumberOfItem(Request $request, int $id)
     {

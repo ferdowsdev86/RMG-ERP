@@ -1489,6 +1489,7 @@ export default {
                 ? parseFloat(this.inputField.pkg_value)
                 : 0;
             let total_imp_value = parseFloat(this.total_inputed_value) + parseFloat(this.inputField.pre_imp_con_value);
+            total_imp_value = parseFloat(total_imp_value).toFixed(2);
             if (total_imp_value > total_amend_value) {
                 this.totalValueCheck = true;
             } else {

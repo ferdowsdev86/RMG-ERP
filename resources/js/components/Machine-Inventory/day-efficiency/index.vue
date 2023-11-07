@@ -1109,15 +1109,17 @@ export default {
             let each_item_total_hours = parseFloat(avg_hour_per_pc) * parseInt(item['out_d_p_prod_qty'] || 0);
             let efficiency_percentage = each_item_total_hours > 0 ? parseFloat((sah / each_item_total_hours) * 100) : 0;
 
-            item.efficiency_percentage = efficiency_percentage.toFixed(2);
+            // item.efficiency_percentage = efficiency_percentage.toFixed(2);
+
+
             // console.log(`SAH: ${sah}\nman_hr: ${item.total_man_hrs}\nqty: ${item['out_d_p_prod_qty']}\ntotal_qty: ${total_qty}\navg_hour_per_pc: ${avg_hour_per_pc}\neach_item_total_hours: ${each_item_total_hours}\nperc: ${item.efficiency_percentage}\n\n`);
-            return item.efficiency_percentage;
+            return parseFloat(item.efficiency_percentage).toFixed(2);
         },
         avgEffeciency(line_data)
         {
             let total_effeciency = line_data.flat(1).reduce((total, item) => parseFloat(total) + parseFloat(item['efficiency_percentage'] || 0), 0);
-            // console.log(total_effeciency,line_data.flat(1).length);
-            return line_data.flat(1).length > 0 ? (parseFloat(total_effeciency) / line_data.flat(1).length).toFixed(2) : 0;
+            return parseFloat(total_effeciency).toFixed(2);
+            // return line_data.flat(1).length > 0 ? (parseFloat(total_effeciency) / line_data.flat(1).length).toFixed(2) : 0;
         },
         // roundUpToTwoDecimalPlaces(number) {
         //     const factor = 100; // 10^2 for two decimal places
@@ -1131,20 +1133,13 @@ export default {
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
 }
-.t_head {
-    background: rgb(8, 155, 171);
-}
+
 .table-responsive {
     height: calc(100vh - 375px);
     text-align: center;
     white-space: nowrap;
 }
-.table-bordered th, .table-bordered td {
-    border: 0px solid #dee2e6;
-}
-thead th {
-    border: 1px solid #ccc !important;
-}
+
 .sticky-top {
     z-index: 1 !important;
 }
@@ -1286,53 +1281,5 @@ thead th {
 }
 .table .t_head:last-child,.table .t_body:last-child {
   width: 100%;
-}
-.table-bordered thead th, .table-bordered thead td {
-    border-bottom-width: 0px;
-}
-
-tbody th {
-    background: #eee;
-}
-
-th.t_head {
-    min-width: 96px;
-}
-
-th.t_head:nth-child(8), tbody th:nth-child(8) {
-    position: sticky;
-    left: 782px;
-}
-th.t_head:nth-child(7), tbody th:nth-child(7) {
-    position: sticky;
-    left: 686px;
-}
-th.t_head:nth-child(6), tbody th:nth-child(6) {
-    position: sticky;
-    left: 585px;
-}
-th.t_head:nth-child(5), tbody th:nth-child(5) {
-    position: sticky;
-    left: 465px;
-}
-th.t_head:nth-child(4), tbody th:nth-child(4) {
-    min-width: 171px;
-    position: sticky;
-    left: 294px;
-}
-th.t_head:nth-child(3), tbody th:nth-child(3) {
-    position: sticky;
-    left: 198px;
-}
-th.t_head:nth-child(2), tbody th:nth-child(2) {
-    width: 101.85px;
-    position: sticky;
-    left: 96px;
-}
-th.t_head:nth-child(1), tbody th:nth-child(1) {
-    width: 96px;
-    position: sticky;
-    left: 0px;
-    z-index: 9999;
 }
 </style>

@@ -23,6 +23,9 @@
     .td5{
         font-size: 5.5pt !important;
     }
+    .td4{
+        font-size: 5pt !important;
+    }
     .table-bordered tr{
         page-break-inside: avoid;
         page-break-after: auto;
@@ -31,5 +34,5 @@
 
 @page{
     size: auto;
-    margin: 7mm 5mm;
+    margin: 7mm 4.8mm;
 }

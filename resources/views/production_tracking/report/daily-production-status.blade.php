@@ -184,9 +184,9 @@
                                     <td style="border: 1px solid black; text-align: center;">{{ $poData->countDay == 0 ? 1 : $poData->countDay ?? '' }}</td>
                                     <td style="border: 1px solid black; text-align: center;"></td>
                                     @if ($key7 == 0 && $key6 == 0 && $key5 == 0 && $key4 == 0)
-                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->totalInQty ?? '' }}</td>
-                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->totalOutQty ?? '' }}</td>
-                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->variation ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->linePlan ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->lineProduction ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->lineVariation ?? '' }}</td>
                                     @endif
                                 </tr>
                             @endforeach

@@ -78,7 +78,9 @@
                                     </template>
                                     
                                     <tr>
-                                        <td style="height: 28.56px;" colspan="6"></td>
+                                        <td style="height: 28.56px;" colspan="4"></td>
+                                        <td style="height: 28.56px;"><strong>{{ row.reduce((a, b) =>  parseInt(a) + parseInt(b.qty), 0) }}</strong></td>
+                                        <td style="height: 28.56px;"></td>
                                         <td><button class="btn btn-sm btn-success pull-right" @click="printGrpPo(item, row)">QR Generate Group Wise</button></td>
                                     </tr>
                                 </template>
@@ -108,7 +110,7 @@
                         
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
-                                <template v-if="!isGrpPoProcess && !isBlukPoProcess">
+                                <template v-if="!isGrpPoProcess">
                                     <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
                                         <div class="text-center" style="width:120px;">
                                             <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
@@ -171,9 +173,9 @@
                                     <template v-for="(_po_info, pik) in po_info">
                                         <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
                                             <template v-if="p._cut_no != undefined">
-                                                <p style="text-align:center; font-size:24px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
-                                                <p style="text-align:center; font-size:20px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
-                                                <p style="text-align:center; font-size:30px; font-weight:bold;"><strong>{{ p._bundle_no }}</strong></p>
+                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
+                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
+                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._bundle_no }}</strong></p>
                                                 <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._cut_no }}</strong></p>
                                                 <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>--- END HERE ---</strong></p>
                                             </template>

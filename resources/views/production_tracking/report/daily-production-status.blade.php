@@ -112,9 +112,9 @@
                  $totalInSummary += $in_qty; 
                  $totalOutSummary += $out_qty;
                  $totalShortQtySummary += $short_qty;
-                 $totalTillTodayInSummary +=$total_in_qty; 
-                 $totalTillTodayOutSummary += $total_out_qty;
-                 $totalVariationSummary += $variation; 
+                //  $totalTillTodayInSummary +=$total_in_qty; 
+                //  $totalTillTodayOutSummary += $total_out_qty;
+                //  $totalVariationSummary += $variation; 
                  @endphp
                  @foreach($floorData as $key2 => $lineData) 
                  @php 
@@ -132,9 +132,12 @@
                             @foreach($orderData['value'] as $key7 => $poData)
                                 @php
                                 if ($key4 == 0 && $key5 == 0 && $key6 == 0 && $key7 == 0) {
-                                    $total_in_qty += $poData->totalInQty;
-                                    $total_out_qty += $poData->totalOutQty;
-                                    $variation += $poData->variation;
+                                    $total_in_qty += $poData->linePlan;
+                                    $total_out_qty += $poData->lineProduction;
+                                    $variation += $poData->lineVariation;
+                                    $totalTillTodayInSummary += $poData->linePlan;
+                                    $totalTillTodayOutSummary += $poData->lineProduction;
+                                    $totalVariationSummary += $poData->lineVariation;
                                 }
                                 @endphp
                                 <tr>

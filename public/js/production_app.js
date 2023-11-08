@@ -10511,7 +10511,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       numberOfItem: '--',
       print_po: {},
       panelFlag: 1,
-      po_info: []
+      po_info: [],
+      // isBlukPoProcess: false,
+      isGrpPoProcess: false
     };
   },
   created: function created() {
@@ -10548,25 +10550,141 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       // this.$parent.saveNumOfItem(masterId, this.numberOfItem);
       this.isEdit = false;
     },
-    printPo: function printPo(item, row) {
+    // async printAllPo(item) {
+    //     this.isBlukPoProcess = true;
+    //     this.isGrpPoProcess = false;
+    //     const records = Object.values(item.records);
+    //     records.map(size => {
+    //         let _size = Object.values(size);
+    //         this.po_info = [];
+    //         _size.map(row => {
+    //             let _r = Object.values(row);
+    //             _r.map(row => {
+    //                 let po_info = [];
+    //                 let noRange = _.range(parseInt(row.qty));
+    //                 let today = new Date();
+    //                 let timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+    //                 let data = '';
+    //                 // console.log(noRange)
+    //                 noRange.forEach(i => {
+    //                     let d = [];
+    //                     d['master_id'] = item.id;
+    //                     d['ssid'] = item.ssid;
+    //                     d['po_no'] = row.po_no; //po.po_no;
+    //                     d['code'] = item.code;
+    //                     d['clr_name'] = item.clr_name;
+    //                     d['stl_no'] = row.stl_no;
+    //                     d['cut_no'] = item.cut_no;
+    //                     d['bundle_no'] = row.bundle_no;
+    //                 //     // d['line_name'] = 1; //po.line_name;
+    //                     d['size'] = row.size;
+    //                     d['shade'] = row.shade;
+    //                     d['shrinkage'] = row.shrinkage;
+    //                     data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+    //                     d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+    //                     po_info.push(d)
+    //                 });
+    //                 let d = [];
+    //                 d['_bundle_no'] = row.bundle_no;
+    //                 d['_shade'] = row.shade;
+    //                 d['_size'] = row.size;
+    //                 d['_cut_no'] = item.cut_no;
+    //                 // console.log(d)
+    //                 po_info.push(d)
+    //                 this.po_info.push(po_info)
+    //                 // console.log(this.po_info)
+    //             });
+    //             if(this.po_info.length > 0){
+    //             $("#poPrintModal").modal('show'); 
+    //             } else {
+    //                 $.notify('No Record Found!', 'error');
+    //             }
+    //         });
+    //     });
+    // },
+    printGrpPo: function printGrpPo(item, _row) {
       var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var noRange, today, timekey, data;
+        var _r;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
+                // this.isBlukPoProcess = false;
+                _this2.isGrpPoProcess = true;
+                _r = Object.values(_row); // console.log(_r);
+                _r.map(function (row) {
+                  var po_info = [];
+                  var noRange = _.range(parseInt(row.qty));
+                  var today = new Date();
+                  var timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                  var data = '';
+
+                  // console.log(noRange)
+                  noRange.forEach(function (i) {
+                    var d = [];
+                    d['master_id'] = item.id;
+                    d['ssid'] = item.ssid;
+                    d['po_no'] = row.po_no; //po.po_no;
+                    d['code'] = item.code;
+                    d['clr_name'] = item.clr_name;
+                    d['stl_no'] = row.stl_no;
+                    d['cut_no'] = item.cut_no;
+                    d['bundle_no'] = row.bundle_no;
+                    //     // d['line_name'] = 1; //po.line_name;
+                    d['size'] = row.size;
+                    d['shade'] = row.shade;
+                    d['shrinkage'] = row.shrinkage;
+                    data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
+                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                    po_info.push(d);
+                  });
+                  var d = [];
+                  d['_bundle_no'] = row.bundle_no;
+                  d['_shade'] = row.shade;
+                  d['_size'] = row.size;
+                  d['_cut_no'] = item.cut_no;
+                  // console.log(d)
+                  po_info.push(d);
+                  _this2.po_info.push(po_info);
+                  // console.log(this.po_info)
+                });
+
+                if (_this2.po_info.length > 0) {
+                  $("#poPrintModal").modal('show');
+                } else {
+                  $.notify('No Record Found!', 'error');
+                }
+              case 4:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
+    },
+    printPo: function printPo(item, row) {
+      var _this3 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var noRange, today, timekey, data;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) {
+            switch (_context2.prev = _context2.next) {
+              case 0:
+                // this.isBlukPoProcess = false;
+                _this3.isGrpPoProcess = false;
+                // console.log(row)
                 // console.log(key, item);
-                _this2.print_po = {};
+                _this3.print_po = {};
                 // this.shade_info = [];
-                _this2.panelFlag = 1;
+                _this3.panelFlag = 1;
                 // if(parseInt(po.in_qty) == 0){
                 //     $.notify('In Quantity less than 1!', 'error');
                 //     return ;
                 // }
 
-                _this2.print_po = item;
-                _this2.po_info = [];
+                _this3.print_po = item;
+                _this3.po_info = [];
                 noRange = _.range(parseInt(row.qty)); // console.log(noRange);
                 today = new Date();
                 timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
@@ -10587,20 +10705,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['shrinkage'] = row.shrinkage;
                   data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
                   d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
-                  _this2.po_info.push(d);
+                  _this3.po_info.push(d);
                 });
-                console.log(_this2.po_info);
-                if (_this2.po_info.length > 0) {
+                // console.log(this.po_info)
+                if (_this3.po_info.length > 0) {
                   $("#poPrintModal").modal('show');
                 } else {
                   $.notify('No Record Found!', 'error');
                 }
               case 11:
               case "end":
-                return _context.stop();
+                return _context2.stop();
             }
           }
-        }, _callee);
+        }, _callee2);
       }))();
     }
   }
@@ -15755,7 +15873,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0,
             // console.log(this.tableData);
             _this.loading = false;
-            _this.urldata = _this.url + "/production-tracking/daily-production-status/report-data-excel?&" + query;
+            _this.urldata = _this.url + "/production-tracking/daily-production-status-new?&" + query;
             //   setTimeout(function(){
             //   		$('html, body').animate({
             //             scrollTop: $("#report").offset().top
@@ -35169,9 +35287,26 @@ var render = function render() {
           height: "28.56px"
         },
         attrs: {
-          colspan: "7"
+          colspan: "4"
         }
-      })])];
+      }), _vm._v(" "), _c("td", {
+        staticStyle: {
+          height: "28.56px"
+        }
+      }, [_c("strong", [_vm._v(_vm._s(row.reduce(function (a, b) {
+        return parseInt(a) + parseInt(b.qty);
+      }, 0)))])]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          height: "28.56px"
+        }
+      }), _vm._v(" "), _c("td", [_c("button", {
+        staticClass: "btn btn-sm btn-success pull-right",
+        on: {
+          click: function click($event) {
+            return _vm.printGrpPo(_vm.item, row);
+          }
+        }
+      }, [_vm._v("QR Generate Group Wise")])])])];
     })];
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
@@ -35218,7 +35353,7 @@ var render = function render() {
     attrs: {
       id: "print-po-scan"
     }
-  }, _vm._l(_vm.po_info, function (p) {
+  }, [!_vm.isGrpPoProcess ? _vm._l(_vm.po_info, function (p, k) {
     return _c("div", {
       staticClass: "col-2 p-0 border-1",
       staticStyle: {
@@ -35253,7 +35388,7 @@ var render = function render() {
         "margin-top": "0",
         "text-align": "center"
       }
-    }, [_vm._v("\n                                        " + _vm._s(p.clr_name.length >= 13 ? p.clr_name.substring(0, 13) + ".." : p.clr_name) + "\n                                    ")]), _vm._v(" "), _c("p", {
+    }, [_vm._v("\n                                            " + _vm._s(p.clr_name.length >= 13 ? p.clr_name.substring(0, 13) + ".." : p.clr_name) + "\n                                        ")]), _vm._v(" "), _c("p", {
       staticStyle: {
         "font-size": "12px",
         "font-weight": "bold",
@@ -35265,7 +35400,7 @@ var render = function render() {
         "text-align": "center",
         "line-height": "1"
       }
-    }, [_vm._v("\n                                        " + _vm._s(p.stl_no.length >= 13 ? p.stl_no.substring(0, 13) + ".." : p.stl_no) + "\n                                    ")]), _vm._v(" "), _c("p", {
+    }, [_vm._v("\n                                            " + _vm._s(p.stl_no.length >= 13 ? p.stl_no.substring(0, 13) + ".." : p.stl_no) + "\n                                        ")]), _vm._v(" "), _c("p", {
       staticStyle: {
         "font-size": "12px",
         "letter-spacing": "2px",
@@ -35277,7 +35412,7 @@ var render = function render() {
         "text-align": "center",
         "line-height": "1"
       }
-    }, [_vm._v("Size: " + _vm._s(p.size))]), _vm._v(" "), _c("p", {
+    }, [_vm._v(_vm._s(p.size) + "(" + _vm._s(k + 1) + ")")]), _vm._v(" "), _c("p", {
       staticStyle: {
         "font-size": "15px",
         "font-weight": "bold",
@@ -35290,7 +35425,7 @@ var render = function render() {
         "text-transform": "uppercase",
         "line-height": "1"
       }
-    }, [_vm._v("\n                                        C#" + _vm._s(p.cut_no) + "-B#" + _vm._s(p.bundle_no) + "\n                                    ")]), _vm._v(" "), _c("img", {
+    }, [_vm._v("\n                                            C#" + _vm._s(p.cut_no) + "-B#" + _vm._s(p.bundle_no) + "\n                                        ")]), _vm._v(" "), _c("img", {
       staticStyle: {
         height: "105px",
         "text-align": "center"
@@ -35312,8 +35447,120 @@ var render = function render() {
         "text-align": "center",
         "text-transform": "uppercase"
       }
-    }, [_vm._v("\n                                        " + _vm._s(p.shade) + "-" + _vm._s(p.shrinkage) + "\n                                    ")])])]);
-  }), 0)])])])])])]);
+    }, [_vm._v("\n                                            " + _vm._s(p.shade) + "-" + _vm._s(p.shrinkage) + "\n                                        ")])])]);
+  }) : [_vm._l(_vm.po_info, function (_po_info, pik) {
+    return _vm._l(_po_info, function (p, k) {
+      return _c("div", {
+        staticClass: "col-2 p-0 border-1",
+        staticStyle: {
+          "margin-top": "0px",
+          "page-break-after": "always",
+          "border-bottom": "1px dashed #000",
+          "padding-bottom": "13px"
+        }
+      }, [p._cut_no != undefined ? [_c("p", {
+        staticStyle: {
+          "font-size": "18px",
+          "font-weight": "bold"
+        }
+      }, [_c("strong", [_vm._v(_vm._s(p._size))])]), _vm._v(" "), _c("p", {
+        staticStyle: {
+          "font-size": "18px",
+          "font-weight": "bold"
+        }
+      }, [_c("strong", [_vm._v(_vm._s(p._shade))])]), _vm._v(" "), _c("p", {
+        staticStyle: {
+          "font-size": "18px",
+          "font-weight": "bold"
+        }
+      }, [_c("strong", [_vm._v(_vm._s(p._bundle_no) + " | " + _vm._s(p._cut_no))])]), _vm._v(" "), _vm._m(2, true)] : [_c("div", {
+        staticClass: "text-center",
+        staticStyle: {
+          width: "120px"
+        }
+      }, [_c("p", {
+        staticStyle: {
+          "font-size": "13px",
+          "font-weight": "bold",
+          "letter-spacing": "2px",
+          "letter-space padding-bottom": "0",
+          "padding-top": "0",
+          "margin-bottom": "0",
+          "margin-top": "0",
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _c("p", {
+        staticStyle: {
+          "font-size": "12px",
+          "font-weight": "bold",
+          "padding-bottom": "0",
+          "padding-top": "0",
+          "margin-bottom": "0",
+          "margin-top": "0",
+          "text-align": "center"
+        }
+      }, [_vm._v("\n                                                    \n                                                    " + _vm._s(p.clr_name.length >= 13 ? p.clr_name.substring(0, 13) + ".." : p.clr_name) + "\n                                                ")]), _vm._v(" "), _c("p", {
+        staticStyle: {
+          "font-size": "12px",
+          "font-weight": "bold",
+          "padding-bottom": "0",
+          "padding-top": "0",
+          "margin-bottom": "0",
+          "margin-top": "0",
+          "margin-left": "0px",
+          "text-align": "center",
+          "line-height": "1"
+        }
+      }, [_vm._v("\n                                                    " + _vm._s(p.stl_no.length >= 13 ? p.stl_no.substring(0, 13) + ".." : p.stl_no) + "\n                                                ")]), _vm._v(" "), _c("p", {
+        staticStyle: {
+          "font-size": "12px",
+          "letter-spacing": "2px",
+          "font-weight": "bold",
+          "padding-bottom": "0",
+          "padding-top": "0",
+          "margin-bottom": "0",
+          "margin-top": "0",
+          "text-align": "center",
+          "line-height": "1"
+        }
+      }, [_vm._v(_vm._s(p.size) + "(" + _vm._s(k + 1) + ")")]), _vm._v(" "), _c("p", {
+        staticStyle: {
+          "font-size": "15px",
+          "font-weight": "bold",
+          "padding-bottom": "0",
+          "padding-top": "0",
+          "margin-bottom": "0",
+          "margin-top": "0",
+          "margin-left": "0px",
+          "text-align": "center",
+          "text-transform": "uppercase",
+          "line-height": "1"
+        }
+      }, [_vm._v("\n                                                    C#" + _vm._s(p.cut_no) + "-B#" + _vm._s(p.bundle_no) + "\n                                                ")]), _vm._v(" "), _c("img", {
+        staticStyle: {
+          height: "105px",
+          "text-align": "center"
+        },
+        attrs: {
+          src: p.url,
+          rel: "nofollow",
+          alt: "qr code"
+        }
+      }), _vm._v(" "), _c("p", {
+        staticStyle: {
+          "font-size": "18px",
+          "font-weight": "bold",
+          "padding-bottom": "0",
+          "padding-top": "0",
+          "margin-bottom": "0",
+          "margin-top": "0",
+          "margin-left": "0px",
+          "text-align": "center",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v("\n                                                    " + _vm._s(p.shade) + "-" + _vm._s(p.shrinkage) + "\n                                                ")])])]], 2);
+    });
+  })]], 2)])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -35344,6 +35591,15 @@ var staticRenderFns = [function () {
   }, [_c("i", {
     staticClass: "fa fa-times"
   })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("p", {
+    staticStyle: {
+      "font-size": "14px",
+      "font-weight": "bold"
+    }
+  }, [_c("strong", [_vm._v("END HERE")])]);
 }];
 render._withStripped = true;
 
@@ -192742,7 +192998,7 @@ Vue.component('daily-quality-report', __webpack_require__(/*! ../components/Prod
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

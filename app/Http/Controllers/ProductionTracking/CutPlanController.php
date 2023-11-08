@@ -290,7 +290,7 @@ class CutPlanController extends Controller
     {
         $styles = DB::table('mr_style as s')
         ->leftJoin('mr_season as se','s.mr_season_se_id','se.se_id')
-        ->selectRaw("s.stl_id,s.stl_no, se.se_name,s.stl_description")
+        ->selectRaw("s.stl_id,s.stl_no, se.se_name,COALESCE(s.stl_garment_description,s.stl_description) as stl_description")
         ->where('s.mr_buyer_b_id',$b_id)
         ->get();
         return response()->json($styles);

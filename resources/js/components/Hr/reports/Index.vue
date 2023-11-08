@@ -323,7 +323,7 @@
                     </div>
                     <div class="col-sm-3">
                         <div v-if="attributes.lastSegment === 'builder'" class="form-group has-float-label select-search-group capitalize">
-                            <v-select v-model="fields.report_type" :options="getType" placeholder="Choose report type..." @input="reportChange">
+                            <v-select v-model="fields.report_type" :options="getType" label="value" :reduce="(report_type) => report_type.key" placeholder="Choose report type..." @input="reportChange">
                               </v-select>
                             <label for="to_designation">Report Type </label>
                         </div>
@@ -358,19 +358,48 @@
                                             <label for="to_date">To Date</label>
                                         </div>
                                     </div>
-                                </div>  
+                                </div>
+                                <div class="form-group mb-2" v-if="fields.report_type === 'management_late'">
+                                    <div class="form-group has-float-label has-required">
+                                        <input type="time" v-model="fields.default_late" class="report_date late form-control" id="default_late" placeholder="H:i:s" autocomplete="off" />
+                                        <label for="default_late">Late Time</label>
+                                    </div>
+                                </div> 
                             </div>
                             <div class="column_section" v-if="columnSection">
-                                <div class="form-group mb-2">
+                                <div class="accordion form-group mb-2" id="accordionExample">
+                                  
+                                  <div class="card border-1">
+                                    <div class="card-header p-0 bg-white" id="avilCard">
+                                      <h5 class="mb-0">
+                                        <button class="btn btn-link " :class="attributes.lastSegment === 'builder'?'':'collapsed'" type="button" data-toggle="collapse" data-target="#collapseAvil" aria-expanded="true" aria-controls="collapseTwo">
+                                          Available Column
+                                        </button>
+                                      </h5>
+                                    </div>
+                                    <div id="collapseAvil" class="collapse" :class="attributes.lastSegment === 'builder'?'':'show'" aria-labelledby="avilCard" data-parent="#accordionExample">
+                                      <div class="card-body">
+                                        <div :class="fields.report_type === 'attendance' || fields.report_type === 'absenteeism' || fields.report_type === 'management_late'?'scolumn_section_content':'column_section_content'" id="column-section">
+                                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in columnSlSequence">
+                                                <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                                <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                            </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                </div>
+                                <!-- <div class="form-group mb-2">
                                     <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
                                     <hr class="mt-2"> 
-                                    <div :class="fields.report_type === 'attendance'?'scolumn_section_content':'column_section_content'" id="column-section">
+                                    <div :class="fields.report_type === 'attendance' || fields.report_type === 'absenteeism' || fields.report_type === 'management_late'?'scolumn_section_content':'column_section_content'" id="column-section">
                                         <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in columnSlSequence">
                                             <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
                                             <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                         
@@ -425,9 +454,9 @@
                 showAttributes:{
                     unit:{'show':false},
                     location:{'show':false},
-                    empType:{'show':false},
-                    empSta:{'show':false},
-                    ot:{'show':false},
+                    empType:{'show':true},
+                    empSta:{'show':true},
+                    ot:{'show':true},
                     depart:{'show':false},
                     designation:{'show':false},
                     section:{'show':false},
@@ -462,6 +491,7 @@
                     min_len: 0,
                     max_len: null,
                     designation_condition: '=',
+                    default_late: '10:00'
                 },
                 getSection:[],
                 getDesignation:[],
@@ -480,7 +510,7 @@
             if(this.attributes['salary_show_flag']){
                 this.availableColumn.push({'sl':16,'name':'salary'});
             }
-
+            this.getType = this.attributes.getType;
 
         },
         computed: {
@@ -593,6 +623,10 @@
                 }else if(type === 'attendance' || type === 'absenteeism'){
                     this.monthSection = true;
                     this.fields.columns =[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'}];
+                }else if(type === 'late' || type === 'management_late'){
+                    this.monthSection = true;
+                    this.fields.columns =[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'}];
+                    this.fields.emp_type = ['1'];
                 }
                 
             },
@@ -615,6 +649,9 @@
             if(this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== ''){
                 this.fields.report_type = this.attributes.input.report_type;
                 this.reportChange();
+                if(this.fields.report_type === 'management_late'){
+                    // this.filter();
+                }
                 // this.filter();
                 // console.log(this.fields);
 
@@ -657,12 +694,12 @@
         z-index:3
     }
     .column_section_content{
-        height: 355px;
+        height: 340px;
         overflow: auto;
         width: auto;
     }
     .scolumn_section_content{
-        height: 278px;
+        height: 265px;
         overflow: auto;
         width: auto;
     }

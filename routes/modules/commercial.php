@@ -481,11 +481,13 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
 
     Route::group(['namespace' => 'VesselBooking'], function () {
         Route::resource('vessel_booking', VesselBookingController::class);
+        Route::get('vessel_booking_list','VesselBookingController@dataTable');
         Route::get('get_po_data', 'VesselBookingController@getPoData');
         Route::get('po_data_filter', 'VesselBookingController@getPoDataFilter');
         Route::get('po_wise_booking', 'VesselBookingController@poWiseBooking');
         Route::patch('po_wise_booking/{id}', 'VesselBookingController@poWiseBookingUpdate');
         Route::get('/{type}', 'VesselBookingController@downloadFile');
+       
     });
 });
 

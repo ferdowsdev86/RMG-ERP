@@ -460,6 +460,7 @@
 
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
+        
     </div>
 </template>
 
@@ -972,21 +973,7 @@ export default {
                 }, 1000);
             }
         },
-        // async getOrderList() {
-        //     if (this.fields.stl_id) {
-        //         this.order_list = [];
-        //         await axios
-        //             .get(`/production/style-wise-order-list/${this.fields.stl_id}`)
-        //             .then((response) => {
-        //                 this.order_list = response.data;
-        //             })
-        //             .catch((error) => {
-        //                 console.log(error);
-        //                 this.errors = true;
-        //             });
-        //         this.setData();
-        //     }
-        // },
+
         async getColorList() {
             if (this.fields.order_id) {
                 this.clr_list = [];

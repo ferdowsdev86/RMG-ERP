@@ -62,6 +62,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     // daily production report
     $router->get('daily-production-status', 'DailyProductionStatusController@index');
     $router->post('daily-production-status', 'DailyProductionStatusController@getDailyProductionData');
+    $router->get('daily-production-status-new', 'DailyProductionStatusController@getDailyProductionDataNew');
+    $router->post('daily-production-status-new', 'DailyProductionStatusController@getDailyProductionDataNew');
     $router->get('daily-production-status/report-data-excel', 'DailyProductionStatusController@dailyProductionStatusExcel');
 
     // sewing wip report
@@ -137,6 +139,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::patch('bundle-cut-data-list/{id}/records','BundleCutController@updateNumberOfItem');
     Route::get('bundle-cut-data-list/{id}/slips','BundleCutController@getSlips');
     Route::get('bundle-cut-style-list','BundleCutController@style_list');
+    Route::get('bundle-cut-order-list','BundleCutController@order_list');
     Route::get('bundle-cut-po-list','BundleCutController@po_list');
     Route::get('bundle-cut-po-size-list','BundleCutController@po_size_list');
     Route::get('bundle-cut-style-parts-list','BundleCutController@style_parts_list');
@@ -151,7 +154,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::resource('cut-plan','CutPlanController');
     Route::get('cut-plan-data-list','CutPlanController@dataTable');
     Route::get('buyer-wise-style-list/{b_id}','CutPlanController@style_list');
-    Route::get('style-wise-order-list/{stl_id}','CutPlanController@order_list');
+    Route::get('buyer-order-list','CutPlanController@order_list');
     Route::get('order-wise-po-color-list/{order_id}','CutPlanController@po_color_list');
     Route::get('order-wise-po-size-list/{order_id}/{clr_id}','CutPlanController@po_size_list');
     Route::get('order-fabric-supplier/{b_id}/{order_id}','CutPlanController@fabric_supplier');

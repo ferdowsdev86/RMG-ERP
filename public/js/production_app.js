@@ -12055,21 +12055,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, 1000);
       }
     },
-    // async getOrderList() {
-    //     if (this.fields.stl_id) {
-    //         this.order_list = [];
-    //         await axios
-    //             .get(`/production/style-wise-order-list/${this.fields.stl_id}`)
-    //             .then((response) => {
-    //                 this.order_list = response.data;
-    //             })
-    //             .catch((error) => {
-    //                 console.log(error);
-    //                 this.errors = true;
-    //             });
-    //         this.setData();
-    //     }
-    // },
     getColorList: function getColorList() {
       var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
@@ -35476,13 +35461,22 @@ var render = function render() {
         padding: "0"
       },
       style: i !== 0 ? "page-break-before: always;" : ""
-    }, [_c("table", {
-      staticClass: "table table-bordered table-sm",
-      staticStyle: {
-        width: "100%"
-      }
-    }, [_c("tbody", [_vm._l(group, function (size, j) {
-      return _vm._l(size, function (shade, k) {
+    }, _vm._l(group, function (size, j) {
+      return _c("div", {
+        key: j,
+        staticStyle: {
+          width: "100%",
+          margin: "0",
+          padding: "0"
+        },
+        style: j !== 0 ? "page-break-before: always;" : ""
+      }, [_c("table", {
+        key: i + "_" + j,
+        staticClass: "table table-bordered table-sm",
+        staticStyle: {
+          width: "100%"
+        }
+      }, [_c("tbody", _vm._l(size, function (shade, k) {
         return _c("tr", {
           key: i + "_" + j + "_" + k
         }, [_vm._l(shade, function (part, l) {
@@ -35697,8 +35691,8 @@ var render = function render() {
             style: "width:".concat(4 - Object.values(shade).length * 25, "%")
           });
         }) : _vm._e()], 2);
-      });
-    })], 2)])]);
+      }), 0)])]);
+    }), 0);
   }), 0)])])])]);
 };
 var staticRenderFns = [function () {

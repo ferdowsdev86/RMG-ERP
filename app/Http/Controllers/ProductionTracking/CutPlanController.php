@@ -337,8 +337,6 @@ class CutPlanController extends Controller
         ->get())->map(function($q){
             $q->actual_size = $q->size_no;
             $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
-            // $size_no = preg_match('/^\d+\s\d+$/', $q->size_no);
-
             if(preg_match('/^\d+\s\d+$/', $q->size_no))
             {
                 $check_size = explode(" ",$q->size_no);
@@ -347,7 +345,6 @@ class CutPlanController extends Controller
                 $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no);
             }
             $check_size_integer = end($check_size);
-            // dd($q->size_no,$size,$check_size,$check_size_integer);
             if (count($check_size) > 1 && is_numeric($check_size_integer)) {
                 $q->size_no = $size;
                 $q->inseam =  $check_size_integer;
@@ -355,13 +352,8 @@ class CutPlanController extends Controller
             return $q;
         })->sortBy('size_no');
 
-// dd($po_size_qty);
-
-        // dd($po_size_qty->where('size_id',1794));
-
         $inseam = collect($po_size_qty)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
             $sizes = collect($q)->pluck('size_no')->unique()->all();
-            // dd($sizes);
             return (Object)[
                 'group_no' => $inseam,
                 'sizes' => $sizes,
@@ -412,7 +404,6 @@ class CutPlanController extends Controller
                         ];
                     })->values()->all()
                 ];
-                // dd($po_size[$value->po_id]);
             }
         }else{
             static $sizeIdCounter = 0;
@@ -430,7 +421,6 @@ class CutPlanController extends Controller
                     'size_cut_prctg'=>''
                 ];
             })->values()->all();
-
 
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[

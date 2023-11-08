@@ -32,9 +32,10 @@
                       <div class="modal-body">
                             <div class="com-md-12" id="printArea" style="width: 100%;display: flex;flex-wrap: wrap;margin:0;padding:0;'">
                                 <div v-for="(group,i) in item" :key="i" style="width:100%;margin:0;padding:0;" :style="i !== 0 ? 'page-break-before: always;' : ''">
-                                    <table class="table table-bordered table-sm" style="width: 100%;">
-                                        <tbody>
-                                            <template v-for="(size,j) in group">
+                                    <div v-for="(size,j) in group" :key="j" style="width:100%;margin:0;padding:0;" :style="j !== 0 ? 'page-break-before: always;' : ''">
+                                        <table class="table table-bordered table-sm" style="width: 100%;" :key="i+'_'+j">
+                                            <tbody>
+
                                                 <tr v-for="(shade,k) in size" :key="i+'_'+j+'_'+k">
                                                     <td v-for="(part,l) in shade" :key="i+'_'+j+'_'+k+'_'+l" style="width: 25%;padding: 0 !important;margin: 0 !important;" class="h35mm">
                                                         <table class="table table-bordered" style="margin:0 !important;padding: 0 !important;width: 100%;">
@@ -85,9 +86,10 @@
                                                         <td v-for="(row,f) in (4-Object.values(shade).length)" :style="`width:${4-Object.values(shade).length * 25}%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
                                                     </template>
                                                 </tr>
-                                            </template>
-                                        </tbody>
-                                    </table>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                       </div>

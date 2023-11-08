@@ -176,7 +176,7 @@
                                                 <p style="font-size:18px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
                                                 <p style="font-size:18px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
                                                 <p style="font-size:18px; font-weight:bold;"><strong>{{ p._bundle_no }} | {{ p._cut_no }}</strong></p>
-                                                <p style="font-size:18px; font-weight:bold;"><strong>--- END HERE ---</strong></p>
+                                                <p style="font-size:14px; font-weight:bold;"><strong>END HERE</strong></p>
                                             </template>
                                             <template v-else>
                                                 <div class="text-center" style="width:120px;">

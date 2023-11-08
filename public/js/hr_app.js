@@ -3992,13 +3992,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           'show': false
         },
         empType: {
-          'show': false
+          'show': true
         },
         empSta: {
-          'show': false
+          'show': true
         },
         ot: {
-          'show': false
+          'show': true
         },
         depart: {
           'show': false
@@ -4067,7 +4067,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         max_sal: 0,
         min_len: 0,
         max_len: null,
-        designation_condition: '='
+        designation_condition: '=',
+        default_late: '10:00'
       },
       getSection: [],
       getDesignation: [],
@@ -4199,6 +4200,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         'name': 'salary'
       });
     }
+    this.getType = this.attributes.getType;
   },
   computed: {
     columnSequence: function columnSequence() {
@@ -4346,6 +4348,28 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           'sl': 8,
           'name': 'designation'
         }];
+      } else if (type === 'late' || type === 'management_late') {
+        this.monthSection = true;
+        this.fields.columns = [{
+          'sl': 1,
+          'name': 'unit'
+        }, {
+          'sl': 2,
+          'name': 'location'
+        }, {
+          'sl': 3,
+          'name': 'id'
+        }, {
+          'sl': 4,
+          'name': 'name'
+        }, {
+          'sl': 8,
+          'name': 'designation'
+        }, {
+          'sl': 9,
+          'name': 'department'
+        }];
+        this.fields.emp_type = ['1'];
       }
     },
     employeeType: function employeeType() {
@@ -4367,6 +4391,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== '') {
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange();
+      if (this.fields.report_type === 'management_late') {
+        // this.filter();
+      }
       // this.filter();
       // console.log(this.fields);
     }
@@ -4392,14 +4419,18 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       base_url: window.location.origin,
+      availColu: false,
+      detailsReport: false,
       loader: true,
       resultData: [],
       getData: [],
+      searchValue: '',
       sort: {
         field: '',
         format: 'text',
         desc: false
       },
+      totalRec: 0,
       dataCount: 0,
       dataLimit: 100,
       clientHeight: 0,
@@ -4413,6 +4444,7 @@ __webpack_require__.r(__webpack_exports__);
       return _.orderBy(this.fields.columns, 'sl', 'asc');
     },
     sortedData: function sortedData() {
+      var _this = this;
       var self = this;
       var field = self.sort.field;
       if (field === 'designation') {
@@ -4431,6 +4463,13 @@ __webpack_require__.r(__webpack_exports__);
           return [value];
         });
         $('.app-loader').hide();
+        if (this.searchValue !== '') {
+          resultArray = resultArray.filter(function (item) {
+            var _item$location;
+            return (_item$location = item.location) === null || _item$location === void 0 ? void 0 : _item$location.toLowerCase().includes(_this.searchValue.toLowerCase().trim());
+          });
+        }
+        self.totalRec = resultArray.length;
         return resultArray.sort(function (a, b) {
           var modifier = 1;
           if (self.sort.desc) modifier = -1;
@@ -4471,6 +4510,7 @@ __webpack_require__.r(__webpack_exports__);
             self.getData = response.data;
             // self.resultData = response.data.data.slice(0, self.dataLimit);
             self.resultData = response.data.data;
+            self.totalRec = response.data.totalEmployees;
             self.loader = false;
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
@@ -4486,7 +4526,7 @@ __webpack_require__.r(__webpack_exports__);
       $('.app-loader').show();
       var self = this;
       var query = $.param(self.fields);
-      self.urldata = '/hr/reports/employees-report?' + query + '&export=excel';
+      self.urldata = self.base_url + '/hr/reports/employees-report?' + query + '&export=excel';
     },
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, ' ');
@@ -4531,6 +4571,19 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         console.log('No data found!');
       }
+    },
+    onClickFilter: function onClickFilter(value) {
+      if (value === 'All') {
+        this.searchValue = '';
+        self.urldata = self.base_url + '/hr/reports/employees-report?' + query + '&export=excel';
+      } else {
+        var _self = this;
+        var query = $.param(_self.fields);
+        _self.searchValue = value;
+        _self.urldata = _self.base_url + "/hr/reports/employees-report?" + query + "&global_search=" + encodeURIComponent(_self.searchValue) + "&export=excel";
+        console.log(_self.urldata);
+      }
+      // console.log(value)
     }
   },
   mounted: function mounted() {
@@ -10240,6 +10293,10 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.getType,
+      label: "value",
+      reduce: function reduce(report_type) {
+        return report_type.key;
+      },
       placeholder: "Choose report type..."
     },
     on: {
@@ -10419,14 +10476,75 @@ var render = function render() {
     attrs: {
       "for": "to_date"
     }
-  }, [_vm._v("To Date")])])])])]) : _vm._e(), _vm._v(" "), _vm.columnSection ? _c("div", {
+  }, [_vm._v("To Date")])])])]), _vm._v(" "), _vm.fields.report_type === "management_late" ? _c("div", {
+    staticClass: "form-group mb-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.default_late,
+      expression: "fields.default_late"
+    }],
+    staticClass: "report_date late form-control",
+    attrs: {
+      type: "time",
+      id: "default_late",
+      placeholder: "H:i:s",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.default_late
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "default_late", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "default_late"
+    }
+  }, [_vm._v("Late Time")])])]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.columnSection ? _c("div", {
     staticClass: "column_section"
   }, [_c("div", {
-    staticClass: "form-group mb-2"
-  }, [_vm._m(4), _vm._v(" "), _c("hr", {
-    staticClass: "mt-2"
-  }), _vm._v(" "), _c("div", {
-    "class": _vm.fields.report_type === "attendance" ? "scolumn_section_content" : "column_section_content",
+    staticClass: "accordion form-group mb-2",
+    attrs: {
+      id: "accordionExample"
+    }
+  }, [_c("div", {
+    staticClass: "card border-1"
+  }, [_c("div", {
+    staticClass: "card-header p-0 bg-white",
+    attrs: {
+      id: "avilCard"
+    }
+  }, [_c("h5", {
+    staticClass: "mb-0"
+  }, [_c("button", {
+    staticClass: "btn btn-link",
+    "class": _vm.attributes.lastSegment === "builder" ? "" : "collapsed",
+    attrs: {
+      type: "button",
+      "data-toggle": "collapse",
+      "data-target": "#collapseAvil",
+      "aria-expanded": "true",
+      "aria-controls": "collapseTwo"
+    }
+  }, [_vm._v("\n                                      Available Column\n                                    ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "collapse",
+    "class": _vm.attributes.lastSegment === "builder" ? "" : "show",
+    attrs: {
+      id: "collapseAvil",
+      "aria-labelledby": "avilCard",
+      "data-parent": "#accordionExample"
+    }
+  }, [_c("div", {
+    staticClass: "card-body"
+  }, [_c("div", {
+    "class": _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" || _vm.fields.report_type === "management_late" ? "scolumn_section_content" : "column_section_content",
     attrs: {
       id: "column-section"
     }
@@ -10477,7 +10595,7 @@ var render = function render() {
         innerHTML: _vm._s(_vm.columnName(column))
       }
     })]);
-  }), 0)])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }), 0)])])])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -10553,15 +10671,6 @@ var staticRenderFns = [function () {
   }, [_c("div", {
     staticClass: "c1DHiF text-center"
   }, [_vm._v("-")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    staticClass: "m-0 fwb",
-    attrs: {
-      "for": ""
-    }
-  }, [_c("h5", [_vm._v("Available Column ")])]);
 }];
 render._withStripped = true;
 
@@ -10586,7 +10695,7 @@ var render = function render() {
     staticClass: "row"
   }, [_vm._m(0)]) : _c("div", {
     staticClass: "row"
-  }, [_c("div", {
+  }, [_vm.availColu ? _c("div", {
     staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "panel",
@@ -10646,8 +10755,8 @@ var render = function render() {
         innerHTML: _vm._s(_vm.columnName(column))
       }
     })]);
-  })], 2)])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-10"
+  })], 2)])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    "class": _vm.availColu ? "col-sm-10" : "col-sm-12"
   }, [_c("div", {
     staticClass: "panel"
   }, [_c("div", {
@@ -10660,26 +10769,109 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-sm-3",
+    staticClass: "col-sm-4",
     staticStyle: {
       width: "25%",
       "float": "left"
     }
-  }, [_vm._m(2), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-info hidden-print",
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-success hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
     attrs: {
-      href: _vm.urldata,
-      target: "_blank",
-      id: "excel",
+      type: "button",
       "data-toggle": "tooltip",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Excel Download"
+      "data-original-title": "Available Column"
+    },
+    on: {
+      click: function click($event) {
+        _vm.availColu = !_vm.availColu;
+      }
     }
   }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-6",
+    staticClass: "las la-bars"
+  })]), _vm._v(" "), _vm.fields.report_type === "management_late" ? _c("aside", {
+    staticClass: "d-inline hidden-print"
+  }, [_c("a", {
+    staticClass: "btn btn-sm m-1 hidden-print",
+    "class": _vm.searchValue == "" ? "btn-primary text-white" : "btn-outline-primary",
+    on: {
+      click: function click($event) {
+        return _vm.onClickFilter("All");
+      }
+    }
+  }, [_c("span", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_vm._v("ALL: (" + _vm._s(_vm.getData.totalEmployees) + ")     ")])]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm m-1 hidden-print",
+    "class": _vm.searchValue == "HO" ? "btn-primary text-white" : "btn-outline-primary",
+    on: {
+      click: function click($event) {
+        return _vm.onClickFilter("HO");
+      }
+    }
+  }, [_c("span", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_vm._v("HO: (" + _vm._s(_vm.getData.location_wise_data.HO ? _vm.getData.location_wise_data.HO : 0) + ")       ")])]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm m-1 hidden-print",
+    "class": _vm.searchValue == "MBM" ? "btn-primary text-white" : "btn-outline-primary",
+    on: {
+      click: function click($event) {
+        return _vm.onClickFilter("MBM");
+      }
+    }
+  }, [_c("span", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_vm._v("MBM: (" + _vm._s(_vm.getData.location_wise_data.MBM ? _vm.getData.location_wise_data.MBM : 0) + ") ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm m-1 hidden-print",
+    "class": _vm.searchValue == "CEIL" ? "btn-primary text-white" : "btn-outline-primary",
+    staticStyle: {
+      "margin-left": "38px !important"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.onClickFilter("CEIL");
+      }
+    }
+  }, [_c("span", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_vm._v("CEIL: (" + _vm._s(_vm.getData.location_wise_data.CEIL ? _vm.getData.location_wise_data.CEIL : 0) + ")     ")])]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm m-1 hidden-print",
+    "class": _vm.searchValue == "CEW" ? "btn-primary text-white" : "btn-outline-primary",
+    on: {
+      click: function click($event) {
+        return _vm.onClickFilter("CEW");
+      }
+    }
+  }, [_c("span", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_vm._v("CEW: (" + _vm._s(_vm.getData.location_wise_data.CEW ? _vm.getData.location_wise_data.CEW : 0) + ")    ")])]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm m-1 hidden-print",
+    "class": _vm.searchValue == "AQL" ? "btn-primary text-white" : "btn-outline-primary",
+    on: {
+      click: function click($event) {
+        return _vm.onClickFilter("AQL");
+      }
+    }
+  }, [_c("span", {
+    staticStyle: {
+      cursor: "pointer"
+    }
+  }, [_vm._v("AQL: (" + _vm._s(_vm.getData.location_wise_data.AQL ? _vm.getData.location_wise_data.AQL : 0) + ")      ")])])]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4",
     staticStyle: {
       width: "50%",
       "float": "left"
@@ -10695,21 +10887,55 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v("Total Employee "), _c("b", [_vm._v(": " + _vm._s(_vm.getData.totalEmployees))])]), _vm._v(" "), _vm.fields.report_type === "attendance" ? _c("h5", {
+  }, [_vm._v("Total Employee "), _c("b", [_vm._v(": " + _vm._s(_vm.totalRec))])]), _vm._v(" "), _vm.fields.report_type === "attendance" || _vm.fields.report_type === "management_late" ? _c("div", [_vm.fields.date_type === "month" ? _c("h4", {
     staticStyle: {
-      "text-align": "center"
+      "text-align": "center",
+      "text-transform": "capitalize"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.getData.start_date) + " To " + _vm._s(_vm.getData.end_date) + "\n                                ")]) : _vm._e(), _vm._v(" "), _vm.fields.columns.includes("salary") ? _c("h5", {
+  }, [_vm._v("\n                                        Month Of " + _vm._s(_vm.fields.year_month) + "\n                                    ")]) : _c("h4", {
+    staticStyle: {
+      "text-align": "center",
+      "text-transform": "capitalize"
+    }
+  }, [_vm._v("\n                                        For " + _vm._s(_vm.fields.from_date) + " To " + _vm._s(_vm.fields.to_date) + "\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.columns.includes("salary") ? _c("h5", {
     staticStyle: {
       "text-align": "center"
     }
   }, [_vm._v("Total Salary "), _c("b", [_vm._v(": " + _vm._s(_vm.getData.totalSalary))])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-3",
+    staticClass: "col-sm-4",
     staticStyle: {
       width: "25%",
       "float": "left"
     }
-  })])]), _vm._v(" "), _c("div", {
+  }, [_vm.fields.report_type === "management_late" ? _c("a", {
+    staticClass: "btn view list_view hidden-print pull-right p-0",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Details Report View"
+    },
+    on: {
+      click: function click($event) {
+        _vm.detailsReport = !_vm.detailsReport;
+      }
+    }
+  }, [_c("i", {
+    "class": _vm.detailsReport ? "las la-list-ul" : "las la-th-large"
+  })]) : _vm._e(), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-outline-success hidden-print pull-right",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "report-section-fixed",
     on: {
       scroll: _vm.onScroll
@@ -10744,14 +10970,14 @@ var render = function render() {
     }, [_c("i", {
       "class": _vm.sort.field === col.name && _vm.sort.desc ? "las la-sort-amount-down" : "las la-sort-amount-up"
     })])]);
-  }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol) {
-    return _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" ? _c("th", {
-      staticClass: "capitalize cursor-pointer text-center"
-    }, [_c("span", [_vm._v(_vm._s(addcol))])]) : _vm._e();
   }), _vm._v(" "), _vm._l(_vm.getData.addColumnSummary, function (addcolsum) {
-    return _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" ? _c("th", {
+    return _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" || _vm.fields.report_type === "management_late" ? _c("th", {
       staticClass: "capitalize cursor-pointer text-center"
     }, [_c("span", [_vm._v(_vm._s(addcolsum))])]) : _vm._e();
+  }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol) {
+    return _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" || _vm.detailsReport ? _c("th", {
+      staticClass: "capitalize cursor-pointer text-center"
+    }, [_c("span", [_vm._v(_vm._s(addcol))])]) : _vm._e();
   })], 2)]), _vm._v(" "), _c("tbody", [_vm._l(_vm.sortedData, function (d) {
     return _c("tr", [_vm._l(_vm.columnSequence, function (col) {
       return _c("td", [col.name === "name" || col.name === "designation" || col.name === "department" || col.name === "service_length" ? _c("p", {
@@ -10766,19 +10992,27 @@ var render = function render() {
           title: "",
           "data-original-title": "Employee Details"
         }
+      }, [_vm._v("\n                                                " + _vm._s(d[col.name]) + "\n                                            ")]) : col.name === "id" ? _c("a", {
+        staticClass: "text-black job_card",
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "",
+          "data-original-title": "Job Card"
+        }
       }, [_vm._v("\n                                                " + _vm._s(d[col.name]) + "\n                                            ")]) : _c("a", [_vm._v("\n                                                " + _vm._s(d[col.name]) + "\n                                            ")])]) : _c("p", [_vm._v("\n                                            " + _vm._s(d[col.name]) + "\n                                        ")])]);
-    }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol) {
-      return _vm.fields.report_type === "attendance" && _vm.fields.report_type === "attendance" ? _c("td", {
+    }), _vm._v(" "), _vm._l(_vm.getData.addColumnSummary, function (adcolsum) {
+      return _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" || _vm.fields.report_type === "management_late" ? _c("td", [_vm._v("\n                                        " + _vm._s(d.attendance[adcolsum].status) + "\n                                    ")]) : _vm._e();
+    }), _vm._v(" "), _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" || _vm.detailsReport ? _vm._l(_vm.getData.addColumnInfo, function (addcol) {
+      return _vm.fields.report_type === "attendance" || _vm.fields.report_type === "management_late" ? _c("td", {
         staticClass: "capitalize",
         "class": d.attendance[addcol].status === "absent" ? "table-danger" : d.attendance[addcol].status === "present" ? d.attendance[addcol].info.late_status === "1" ? "table-warning" : "table-success" : ""
       }, [d.attendance[addcol].status === "present" ? _c("span", [_c("p", {
         staticClass: "text-block"
-      }, [d.attendance[addcol].info.intime !== null && d.attendance[addcol].info.remarks !== "DSI" ? _c("span", [_vm._v("\n                                                    " + _vm._s(d.attendance[addcol].info.intime) + "\n                                                ")]) : _c("span", [_vm._v("\n                                                             \n                                                ")]), _vm._v("\n                                                 - \n                                                "), _c("span", [_vm._v("\n                                                    " + _vm._s(d.attendance[addcol].info.outtime) + "\n                                                ")])])]) : _c("span", [_vm._v("\n                                            " + _vm._s(d.attendance[addcol].status) + "\n                                        ")])]) : _c("td", {
+      }, [d.attendance[addcol].info.intime !== null && d.attendance[addcol].info.remarks !== "DSI" ? _c("span", [_vm._v("\n                                                        " + _vm._s(d.attendance[addcol].info.intime) + "\n                                                    ")]) : _c("span", [_vm._v("\n                                                                 \n                                                    ")]), _vm._v("\n                                                     - \n                                                    "), _c("span", [_vm._v("\n                                                        " + _vm._s(d.attendance[addcol].info.outtime) + "\n                                                    ")])])]) : _c("span", [_vm._v("\n                                                " + _vm._s(d.attendance[addcol].status) + "\n                                            ")])]) : _c("td", {
         staticClass: "capitalize"
-      }, [d.attendance[addcol].status === "absent" ? _c("span", [_vm._v("\n                                            A\n                                        ")]) : _vm._e()]);
-    }), _vm._v(" "), _vm._l(_vm.getData.addColumnSummary, function (adcolsum) {
-      return _vm.fields.report_type === "attendance" || _vm.fields.report_type === "absenteeism" ? _c("td", [_vm._v("\n                                        " + _vm._s(d.attendance[adcolsum].status) + "\n                                    ")]) : _vm._e();
-    })], 2);
+      }, [d.attendance[addcol].status === "absent" ? _c("span", [_vm._v("\n                                                A\n                                            ")]) : _vm._e()]);
+    }) : _vm._e()], 2);
   }), _vm._v(" "), _vm.resultData.length === 0 ? _c("tr", [_c("td", {
     attrs: {
       colspan: _vm.fields.columns.length
@@ -10842,9 +11076,10 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("button", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticClass: "btn btn-sm btn-outline-primary hidden-print pull-right",
     staticStyle: {
-      "font-size": "14px"
+      "font-size": "14px",
+      "margin-left": "5px"
     },
     attrs: {
       type: "button",
@@ -10855,7 +11090,10 @@ var staticRenderFns = [function () {
       "data-original-title": "Print Report"
     }
   }, [_c("i", {
-    staticClass: "las la-print"
+    staticClass: "las la-print",
+    staticStyle: {
+      "font-size": "18px"
+    }
   })]);
 }];
 render._withStripped = true;
@@ -31767,7 +32005,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-31930ff0]{\n    min-width: 45px;\n}\n.sidepanel[data-v-31930ff0]  {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-31930ff0] {\n    height: 28px;\n}\n.custom-control[data-v-31930ff0] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-31930ff0]{\n    border-right:1px solid #ccc;\n}\n.input-col[data-v-31930ff0] {\n    z-index:0;\n}\n.z-index-1[data-v-31930ff0]{\n    z-index:1\n}\n.z-index-2[data-v-31930ff0]{\n    z-index:2\n}\n.z-index-3[data-v-31930ff0]{\n    z-index:3\n}\n.column_section_content[data-v-31930ff0]{\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-31930ff0]{\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-31930ff0]{\n    min-width: 45px;\n}\n.sidepanel[data-v-31930ff0]  {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-31930ff0] {\n    height: 28px;\n}\n.custom-control[data-v-31930ff0] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-31930ff0]{\n    border-right:1px solid #ccc;\n}\n.input-col[data-v-31930ff0] {\n    z-index:0;\n}\n.z-index-1[data-v-31930ff0]{\n    z-index:1\n}\n.z-index-2[data-v-31930ff0]{\n    z-index:2\n}\n.z-index-3[data-v-31930ff0]{\n    z-index:3\n}\n.column_section_content[data-v-31930ff0]{\n    height: 340px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-31930ff0]{\n    height: 265px;\n    overflow: auto;\n    width: auto;\n}\n", ""]);
 
 // exports
 
@@ -120198,7 +120436,7 @@ Vue.component('bill-initial', __webpack_require__(/*! ./../components/Hr/bill/In
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
 
 
 /***/ })

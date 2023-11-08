@@ -550,7 +550,7 @@ class DailyProductionStatusController extends Controller
                                 ->where('dp.status','Out')
                                 ->sum('prod_qty');
                                 
-                $p->lineProduction = $lineProduction;
+                $p->lineProduction = intval($lineProduction);
 
                 // orders total in
                 $linePlanTarget = DB::table('pt_sewing_daily_line_targets as pt')
@@ -565,7 +565,7 @@ class DailyProductionStatusController extends Controller
                                 ->where('dp.status','Out')
                                 ->sum('plan_target');      
 
-                $p->linePlan = $linePlanTarget;
+                $p->linePlan = intval($linePlanTarget);
 
                 $p->lineVariation = $p->linePlan - $p->lineProduction;
                

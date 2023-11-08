@@ -366,7 +366,7 @@
                                     (this.totalShortQtySummary = 0),
                                     // console.log(this.tableData);
                                 this.loading = false;
-                                this.urldata = this.url + "/production-tracking/daily-production-status/report-data-excel?&" + query;
+                                this.urldata = this.url + "/production-tracking/daily-production-status-new?&" + query;
                                 //   setTimeout(function(){
                                 //   		$('html, body').animate({
                                 //             scrollTop: $("#report").offset().top

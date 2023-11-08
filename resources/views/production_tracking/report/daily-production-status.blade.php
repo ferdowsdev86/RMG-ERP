@@ -71,6 +71,7 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Variation</th>
                 </tr>
             </thead>
+            
             @php
              $totalInSummary = 0;
              $totalOutSummary = 0;
@@ -98,10 +99,10 @@
                     $avgEff += $value->avg;
                     $in_qty += $value->in_qty;
                     $out_qty += $value->out_qty;
-                    $variation += $value->variation; 
+                    // $variation += $value->variation; 
                     $short_qty += $value->short_qty; 
-                    $total_in_qty += $value->total_in_qty; 
-                    $total_out_qty += $value->total_out_qty; 
+                    // $total_in_qty += $value->total_in_qty; 
+                    // $total_out_qty += $value->total_out_qty; 
                  }
                  if($avgEff > 0){
                     $avgEff = number_format($avgEff/count($floorData), 2, '.', '');
@@ -125,67 +126,74 @@
                    $total_plan_target_sum += $value->total_plan_target;
                  }
                  @endphp
-              
-                @foreach($lineData->value as $key3 => $styleData)
-               
-                <tr>
-                    @if($firstLoopForFloor && $key3==0)
-                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" rowspan="{{$floor_row_count}}">{{$lineData->floor_name}}</td>
-                    @endif 
-                    @if($key3==0)
-                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{$lineData->row_count+1}}">{{$lineData->line_name}}</td>
-                    @endif @if($key3==0)
-                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{$lineData->row_count}}">Running</td>
-                    @endif
-
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->b_shortname??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->stl_no??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->order_code??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->po_no??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_name??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_qty??''}}</td>
-                    @if($key3==0)
-                    <td rowspan="{{$lineData->row_count+1}}" style="border: 1px solid black; text-align: center; vertical-align: middle;">
-                        <!-- @if (isset($styleData->line_loading_plan))
-                        {{ $styleData->line_loading_plan->allocated_qty }}
-                        @endif -->
-                        {{ $lineData->allocated_qty }}
-                    </td>
-                    @endif 
-                    @if($key3==0)
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">
-                            {{ $lineData->plan_target }}
-                    </td>
-                    @endif
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->in_qty??'' }}</td>
-                    @if($key3==0)
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->target_qty}}</td>
-                    @endif
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->hour??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
-
-                    <!-- <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td> -->
-                    @if($key3==0)
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle; font-weight:bold; @if($lineData->short_qty > 0) color: red; @else color: #25874e; @endif" rowspan="{{$lineData->row_count+1}}">
-                            {{ abs($lineData->short_qty) }}
-                    </td>
-                    @endif
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->stl_smv??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">
-                        @if (isset($styleData->line_loading_plan))
-                        {{ $styleData->line_loading_plan->plan_eff }} %
-                        @endif
-                    </td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->countDay == 0 ? 1 : $styleData->countDay??''}}</td>
-                    @if($key3==0)
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}"></td>
-                    @endif
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->totalInQty??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->totalOutQty??''}}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->variation??''}}</td>
-                </tr>
+                @foreach($lineData->newValue['value'] as $key4 => $buyerData)
+                     @foreach($buyerData['value'] as $key5 => $styleData)
+                        @foreach($styleData['value'] as $key6 => $orderData)
+                            @foreach($orderData['value'] as $key7 => $poData)
+                                @php
+                                if ($key4 == 0 && $key5 == 0 && $key6 == 0 && $key7 == 0) {
+                                    $total_in_qty += $poData->totalInQty;
+                                    $total_out_qty += $poData->totalOutQty;
+                                    $variation += $poData->variation;
+                                }
+                                @endphp
+                                <tr>
+                                    @if ($key7 == 0 && $key6 == 0 && $key5 == 0 && $key4 == 0)
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" rowspan="{{ intval($lineData->newValue['row_count']) + 1 }}">{{ $lineData->floor_name }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ intval($lineData->newValue['row_count']) + 1 }}">{{ $lineData->line_name }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ intval($lineData->newValue['row_count']) }}">Running</td>
+                                    @endif
+                                    @if ($key7 == 0 && $key6 == 0 && $key5 == 0)
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($buyerData['row_count']) }}">{{ $poData->b_shortname ?? '' }}</td>
+                                    @endif
+                                    @if ($key7 == 0 && $key6 == 0)
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($styleData['row_count']) }}">{{ $poData->stl_no ?? '' }}</td>
+                                    @endif
+                                    @if ($key7 == 0)
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($orderData['row_count']) }}">{{ $poData->order_code ?? '' }}</td>
+                                    @endif
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->po_no ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->clr_name ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->clr_qty ?? ''}}</td>
+                                    @if ($key7 == 0 && $key6 == 0 && $key5 == 0 && $key4 == 0)
+                                    <td rowspan="{{ intval($lineData->newValue['row_count']) + 1 }}" style="border: 1px solid black; text-align: center; vertical-align: middle;">
+                                        {{ $lineData->allocated_qty }}
+                                    </td>
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) + 1 }}">
+                                        {{ $lineData->plan_target }}
+                                    </td>
+                                    @endif
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->in_qty ?? '' }}</td>
+                                    @if ($key7 == 0 && $key6 == 0 && $key5 == 0 && $key4 == 0)
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) + 1 }}">{{ $lineData->target_qty }}</td>
+                                    @endif
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->hour ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->out_qty ?? '' }}</td>
+                                    @if ($key7 == 0 && $key6 == 0 && $key5 == 0 && $key4 == 0)
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle; font-weight:bold; @if( $lineData->short_qty > 0 ) color: red; @else color: #25874e; @endif" rowspan="{{ intval($lineData->newValue['row_count']) + 1 }}">
+                                        {{ abs($lineData->short_qty) }}
+                                    </td>
+                                    @endif
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->stl_smv ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center;">
+                                        @if (isset($poData->line_loading_plan))
+                                        {{ $poData->line_loading_plan->plan_eff }} %
+                                        @endif
+                                    </td>
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->average ?? '' }}%</td>
+                                    <td style="border: 1px solid black; text-align: center;">{{ $poData->countDay == 0 ? 1 : $poData->countDay ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center;"></td>
+                                    @if ($key7 == 0 && $key6 == 0 && $key5 == 0 && $key4 == 0)
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->totalInQty ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->totalOutQty ?? '' }}</td>
+                                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{ intval($lineData->newValue['row_count']) }}">{{ $poData->variation ?? '' }}</td>
+                                    @endif
+                                </tr>
+                            @endforeach
+                        @endforeach
+                    @endforeach
                 @endforeach
+                
                 <tr>
                     <td style="border: 1px solid black; text-align: center;">New</td>
                     <td style="border: 1px solid black;"></td>

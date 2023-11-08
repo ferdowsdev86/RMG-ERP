@@ -312,6 +312,7 @@ class BundleCutController extends Controller
                 $secondArray[$i][$j] = collect($organizedArray)->values();
             }
         }
+        // dd($secondArray);
         return response()->json($secondArray);
 
     }

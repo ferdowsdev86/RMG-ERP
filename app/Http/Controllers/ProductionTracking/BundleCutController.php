@@ -285,41 +285,36 @@ class BundleCutController extends Controller
         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
         ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
         ->select('sp.barcode','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
-        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
+        DB::raw("CONCAT(csz.bc_size_id,'_',csz.size_group) as group_code"),'sp.bcss_id',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
         'bcm.po_remarks','bcm.body',"sp.part")
         ->where('sp.bcm_id',$id)
         ->orderBy('sp.bcss_id','asc')
         // ->orderBy('csz.bundle_no','asc')
         ->get();
-        $slip_data = collect($slip_records)->groupBy('bcss_id')->values()->chunk(4);
-        // $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
-        //     return collect($q)->groupBy('shade')->chunk(4);
-        // });
+        // dd(collect($slip_records)->groupBy('group_code')->map(function($q){
+        //     return collect($q)->groupBy('bcss_id')->values()->chunk(4);
+        // }));
+        // $slip_data = collect($slip_records)->groupBy('bcss_id')->values()->chunk(4);
+        $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
+            return collect($q)->groupBy('bcss_id')->values()->chunk(4);
+        })->values();
         $secondArray = [];
-        foreach ($slip_data as $i => $size) {
+        foreach ($slip_data as $i => $group) {
+            foreach ($group as $j => $size) {
+                $mergedArray = array_merge(...$size->toArray());
 
-            $mergedArray = array_merge(...$size->toArray());
-
-            $organizedArray = [];
-            foreach ($mergedArray as $item) {
-                $part = $item->part;
-                $organizedArray[$part][] = $item;
+                $organizedArray = [];
+                foreach ($mergedArray as $item) {
+                    $part = $item->part;
+                    $organizedArray[$part][] = $item;
+                }
+                $secondArray[$i][$j] = $organizedArray;
             }
-            $secondArray[$i] = collect($organizedArray)->values();
-
-            // foreach ($size as $j => $group) {
-            //     foreach ($group as $index => $entries) {
-            //             $secondArray[$i][$j][$index] = $entries;
-
-            //     }
-            // }
         }
-
         return response()->json($secondArray);
 
     }
-
 
     public function updateNumberOfItem(Request $request, int $id)
     {
@@ -357,7 +352,7 @@ class BundleCutController extends Controller
             $q->shrinkage = $match[0]??'';
             return $q;
         });
-        // dd($records);
+
         $data['id'] = $records->first()->id;
         $data['ssid'] = $records->first()->ssid;
         $data['num_of_item'] = $records->first()->num_of_item;
@@ -372,60 +367,49 @@ class BundleCutController extends Controller
         preg_match('/(?<=\()(.+)(?=\))/is', $sg, $match);
         $data['sg'] = $match[0]??'';
         $data['total_qty'] = $records->sum('qty');
-        // dd($data);
-        // $records = $records->map(function($record) {
-        //     return [
-        //         'bundle_no' => $record->bundle_no,
-        //         'size' => $record->mr_product_pallete_name,
-        //         'size_group' => $record->size_group,
-        //         'start_ply' => $record->start_ply,
-        //         'end_ply' => $record->end_ply,
-        //         'shade' => 'Shade: ' . $record->shade,
-        //         'qty' => $record->qty,
-        //     ];
-        // });
+
 
         $data['records'] = $records->groupby(['size', 'size_group']);
 
         if (request()->has('action') && request()->action == 'print') {
             return view('production.bundle-cut.print', compact('data'));
         }
-        // dd($data['records']);
         return response()->json($data);
-
-        // dd($recordByShadeGrp);
-
-        // $records = DB::table('mbm_production.bundle_cut_master as m')
-        //     ->leftJoin('mbm_production.bundle_cut_shade as s', 's.bcm_id', 'm.id')
-        //     ->leftJoin('mbm_production.bundle_cut_size as sz', 'sz.bcm_id', 'm.id')
-        //     ->leftJoin('mbm_production.bundle_cut_size_shade as csz', 'csz.bcm_id', 'm.id')
-        //     ->leftJoin('mr_product_size as ps', 'ps.id', 'sz.size_id')
-        //     ->where('csz.bc_size_id', 'sz.id')
-        //     ->where('csz.bc_shade_id', 's.id')
-        //     ->where('m.id', $id)
-        //     ->get();
-
-        // dd($records);
     }
 
     public function style_list(Request $request)
     {
+        $search_text = $request->search_text;
+        $stl_id = $request->stl_id;
         $styles = DB::table('mr_style as s')
         ->leftJoin('mr_season as se','s.mr_season_se_id','se.se_id')
         ->selectRaw("s.stl_id,CONCAT(s.stl_no,' ',se.se_name) as stl_no")
-        ->where('s.stl_no','LIKE',"%{$request->search_text}%")
+        ->when($search_text,function($q) use ($search_text){
+            $q->where('s.stl_no','LIKE',"%{$search_text}%");
+        })
+        ->when($stl_id,function($q) use ($stl_id){
+            $q->where('s.stl_id',$stl_id);
+        })
         ->get();
         return response()->json($styles);
     }
 
+    public function order_list(Request $request)
+    {
+        $orders = DB::table('mr_order_entry')
+            ->where('order_code','LIKE',"%{$request->search_text}%")
+            ->select('order_id', 'order_code','mr_style_stl_id as stl_id')
+            ->orderBy('order_id', 'asc')
+            ->get();
+        return response()->json($orders);
+    }
+
     public function po_list(Request $request)
     {
-        $po = DB::table('mr_purchase_order as po')
-            ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
-            ->where('po.po_no', "LIKE", "%{$request->search_text}%")
-            ->where('o.mr_style_stl_id',$request->stl_id)
-            ->select('po.po_id', 'po.po_no','po.po_ex_fty as delivery_date')
-            ->orderBy('po.po_id', 'asc')
+        $po = DB::table('mr_purchase_order')
+            ->where('mr_order_entry_order_id',$request->order_id)
+            ->select('po_id', 'po_no','po_ex_fty as delivery_date')
+            ->orderBy('po_id', 'asc')
             ->get();
         return response()->json($po);
     }

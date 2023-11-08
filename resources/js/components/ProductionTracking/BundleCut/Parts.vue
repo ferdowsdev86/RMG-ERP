@@ -86,7 +86,10 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
+                                                                        @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120 text-primary"></i> <span class="text-black">Edit</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="copyItem(row)"><i class="ace-icon fa fa-clone bigger-120 text-success"></i> <span class="text-black">Copy</span>
                                                                     </a>
 
                                                                 </div>
@@ -325,7 +328,10 @@ export default {
             this.getListData();
         },
         "options.request.search": function () {
-            this.getListData();
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 1000);
         },
     },
 
@@ -460,6 +466,25 @@ export default {
                     this.dialog = true;
                     this.modalType = 'Edit';
                     this.modalTitle = `Parts Edit`;
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+
+        },
+        copyItem(data){
+            this.style_list = [{stl_id:data.stl_id,stl_no:data.stl_no+' '+data?.season.se_name}];
+            this.fields = {
+                id:"",
+                stl_id:data.stl_id,
+                parts:[],
+            };
+            axios.get(`/production/bundle-cut-style-parts/${this.fields.stl_id}`)
+                .then(response => {
+                    this.fields.parts = response.data.map(item => ({name:item.name}));
+                    this.dialog = true;
+                    this.modalType = 'Add';
+                    this.modalTitle = `Parts Add`;
                 })
                 .catch(err=>{
                     console.log(err);

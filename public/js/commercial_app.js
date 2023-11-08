@@ -28457,6 +28457,7 @@ __webpack_require__.r(__webpack_exports__);
       var total_amend_value = this.inputField.total_amend_value ? parseFloat(this.inputField.total_amend_value) : 0;
       this.total_inputed_value = this.inputField.pkg_value ? parseFloat(this.inputField.pkg_value) : 0;
       var total_imp_value = parseFloat(this.total_inputed_value) + parseFloat(this.inputField.pre_imp_con_value);
+      total_imp_value = parseFloat(total_imp_value).toFixed(2);
       if (total_imp_value > total_amend_value) {
         this.totalValueCheck = true;
       } else {
@@ -29222,6 +29223,7 @@ __webpack_require__.r(__webpack_exports__);
       var total_amend_value = this.inputField.total_amend_value ? parseFloat(this.inputField.total_amend_value) : 0;
       this.total_inputed_value = this.inputField.pkg_value ? parseFloat(this.inputField.pkg_value) : 0;
       var total_imp_value = parseFloat(this.total_inputed_value) + parseFloat(this.inputField.pre_imp_con_value);
+      total_imp_value = parseFloat(total_imp_value).toFixed(2);
       if (total_imp_value > total_amend_value) {
         this.totalValueCheck = true;
       } else {
@@ -40960,10 +40962,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }, {
           sl: 14,
           name: "doc_type"
-        }, {
-          sl: 15,
-          name: "doc_recv_date"
-        }, {
+        },
+        // { sl: 15, name: "doc_recv_date" },
+        {
           sl: 16,
           name: "doc_entry_date"
         }, {
@@ -40992,6 +40993,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }, {
           sl: 24,
           name: "delivery_date"
+        }, {
+          sl: 29,
+          name: "doc_date"
         }],
         export_search_dates: [],
         monitoring_type: "",
@@ -332079,7 +332083,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

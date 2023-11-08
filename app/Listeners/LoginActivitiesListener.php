@@ -103,6 +103,11 @@ class LoginActivitiesListener
             $bname = 'Netscape'; 
             $ub = "Netscape"; 
         } 
+        else
+        {
+            $bname = 'Unknown'; 
+            $ub = "Unknown";
+        }
         
         // finally get the correct version number
         $known = array('Version', $ub, 'other');
@@ -121,7 +126,7 @@ class LoginActivitiesListener
                 $version= $matches['version'][0];
             }
             else {
-                $version= $matches['version'][1];
+                $version= $matches['version'][1] ?? 0;
             }
         }
         else {

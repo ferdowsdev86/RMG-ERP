@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hr\LeaveApproval;
 use App\Models\Merch\MrCommonApproval;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
@@ -11,8 +12,8 @@ use Illuminate\Http\Request;
 
 class ApprovalSectionController extends Controller
 {
-    public function index()
-    {
+    public function index($user_agent = null, $approval_name = null)
+    {  
         $query = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             ->where('status', 0)
             ->get();
@@ -22,6 +23,7 @@ class ApprovalSectionController extends Controller
                 return $q;
             }
         })->filter();
+
         $getData = collect($getData)->groupBy('approval_name', true)
             ->map(function($q, $k){
                 $url = url("merch/approval-section/$k");
@@ -39,6 +41,87 @@ class ApprovalSectionController extends Controller
                 $p->count = $q->count();
                 return $p;
             });
+
+        if($user_agent == 'app' && $approval_name == null){
+            $queryData = LeaveApproval::where('hr_leave_approval.status', 0)
+            ->where('hr_leave_approval.user_from', auth()->user()->employee->as_id)
+            ->leftJoin(DB::raw("(SELECT * FROM hr_as_basic_info) AS emp"), function ($join) {
+                $join->on('emp.as_id', 'hr_leave_approval.as_id');
+            })
+            ->where('emp.as_status', 1);
+
+            if($queryData->count() > 0) {
+                $getData['employee_leave'] = [
+                    'url' => '',
+                    'count' => $queryData->count(),
+                ];
+            }
+            
+            return response()->json($getData);      
+
+        } else if($user_agent == 'app' && $approval_name != null){
+            if($approval_name == 'order_costing'){
+                $queryApi = DB::table('mr_common_approval as a')
+                ->select('a.id', 'a.notified_id', 'a.approval_name', 'a.subject_id', 'a.permission', 'o.order_code', 'order_qty', 'b.b_shortname', 's.stl_no')
+                ->join('mr_order_entry as o', 'o.order_id', 'a.subject_id')
+                ->join('mr_buyer as b', 'b.b_id', 'o.mr_buyer_b_id')
+                ->join('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                ->where('a.status', 0)
+                ->where('a.approval_name', $approval_name)
+                ->get();
+            }elseif ($approval_name == 'pi_tt_payment'){
+                $queryApi = DB::table('mr_common_approval as mca')
+                ->select('mca.id', 'mca.notified_id', 'mca.approval_name', 'mca.permission','pi.pi_no', 'pi.tt_foc_type', 'pi.total_pi_qty', 'pi.total_pi_value', 'b.b_shortname')
+                ->leftJoin('cm_pi_master as pi','mca.subject_id','=','pi.id')
+                ->leftJoin("approval_process_details AS pd", "mca.process_id", "=", "pd.id")
+                ->leftJoin('mr_buyer as b', 'b.b_id', 'pi.mr_buyer_b_id')
+                ->where([['mca.status',0],['mca.approval_name','pi_tt_payment']])
+                ->orderBy('mca.id','desc')
+                ->get();
+            }elseif($approval_name == 'employee_leave'){
+                $queryData = DB::table('hr_leave_approval')
+                ->select([
+                    'hr_leave_approval.id',
+                    'hr_leave_approval.start_date',
+                    'hr_leave_approval.end_date',
+                    'hr_leave_approval.type',
+                    'emp.as_name',
+                    'd.hr_designation_name as designation',
+                    'dept.hr_department_name as department',
+                ])
+                ->join(DB::raw('(SELECT * FROM hr_as_basic_info) AS emp'), function ($join) {
+                    $join->on('emp.as_id', '=', 'hr_leave_approval.as_id');
+                })
+                ->leftJoin("hr_designation AS d", "d.hr_designation_id", "emp.as_designation_id")
+                ->leftJoin("hr_department AS dept", "dept.hr_department_id", "emp.as_department_id")
+                ->where('hr_leave_approval.status', 0)
+                ->where('hr_leave_approval.user_from', auth()->user()->employee->as_id)
+                ->where('emp.as_status', 1)
+                ->get();
+                foreach ($queryData as $result) {
+                    $result->approval_name = "employee_leave";
+                }
+                return response()->json($queryData);
+            }else{
+                return response()->json('Not Found');
+            }
+            
+            $getDataApi = collect($queryApi)->map(function($q){
+                $notiEx = explode(',', $q->notified_id);
+                if((auth()->user()->canany([$q->permission]) && in_array(auth()->user()->id, $notiEx)) || auth()->user()->hasRole('Super Admin')){
+                    return $q;
+                }
+            })->filter();
+            $d = collect($getDataApi)->groupBy('approval_name', true);
+            
+            if (isset($d[$approval_name])) {
+                return response()->json($d[$approval_name]);
+            } else {
+                return response()->json(['msg' => 'Not Found!']);
+            }
+            
+        }
+        
         return view('merch/approval_section.index', compact('getData'));
     }
 

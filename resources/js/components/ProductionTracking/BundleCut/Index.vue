@@ -171,10 +171,23 @@
                                                 <small v-if="errors.cut_no" class="text-danger">{{ errors.cut_no[0] }}</small>
                                             </div>
                                         </div>
+
                                         <div class="col-3">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.stl_id" :filterable="false" @input="getStylePartsData" :options="style_list" label="stl_no"
-                                                    :reduce="(stl) =>stl.stl_id" @search="onStyleSearch" id="stl_no" placeholder="Search Style No. ...">
+                                                <v-select v-model="fields.order_id" :filterable="false" :options="order_list" @input="getStyleList();getPOList();" label="order_code"
+                                                    :reduce="(order) =>order.order_id"  @search="onOrderSearch" id="order_id" placeholder="Search Order No. ...">
+                                                    <template slot="no-options">
+                                                        Type to search order ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="order_id">Order</label>
+                                                <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.stl_id" @input="getStylePartsData" :options="style_list" label="stl_no"
+                                                    :reduce="(stl) =>stl.stl_id" id="stl_no" placeholder="Search Style No. ...">
                                                     <template slot="no-options">
                                                         Type to search Style No. ...
                                                     </template>
@@ -192,8 +205,8 @@
                                         </div>
                                         <div class="col-3">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.po_id" :filterable="false" @input="getPOSizeData" :options="po_list" label="po_no"
-                                                    :reduce="(po) =>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">
+                                                <v-select v-model="fields.po_id" @input="getPOSizeData" :options="po_list" label="po_no"
+                                                    :reduce="(po) =>po.po_id"  id="po_no" placeholder="Search PO No. ...">
                                                     <template slot="no-options">
                                                         Type to search PO No. ...
                                                     </template>
@@ -374,6 +387,7 @@ export default {
             modalTitle:'',
             fields:{},
             errors:{},
+            order_list:[],
             style_list:[],
             po_list:[],
             viewData:[],
@@ -640,6 +654,7 @@ export default {
             this.fields = {
                 id:"",
                 cut_no:"",
+                order_id:"",
                 stl_id:"",
                 po_id:"",
                 stl_remarks:"",
@@ -754,14 +769,14 @@ export default {
                 .catch(err => console.log(err));
         },
 
-        onStyleSearch(search, loading) {
+        onOrderSearch(search, loading) {
             if (search.length) {
                 loading(true);
-                this.style_list = [];
+                this.order_list = [];
                 axios
-                    .get(`/production/bundle-cut-style-list?search_text=${search}`)
+                    .get(`/production/bundle-cut-order-list?search_text=${search}`)
                     .then((response) => {
-                        this.style_list = response.data;
+                        this.order_list = response.data;
                     })
                     .catch((error) => {
                         console.log(error);
@@ -772,21 +787,36 @@ export default {
                     });
             }
         },
-        onPOSearch(search, loading) {
-            if (search.length && this.fields.stl_id) {
-                loading(true);
+        getStyleList() {
+            if (this.fields.order_id) {
+                this.style_list = [];
+                let order = this.order_list.filter((order) => {
+                                return parseInt(order.order_id) == parseInt(this.fields.order_id);
+                            })[0];
+                axios
+                    .get(`/production/bundle-cut-style-list?stl_id=${order.stl_id}`)
+                    .then((response) => {
+                        this.style_list = response.data;
+                        this.fields.stl_id = order.stl_id;
+                        this.getStylePartsData();
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
+        },
+        getPOList() {
+            if (this.fields.order_id) {
                 this.po_list = [];
                 axios
-                    .get(`/production/bundle-cut-po-list?stl_id=${this.fields.stl_id}&search_text=${search}`)
+                    .get(`/production/bundle-cut-po-list?order_id=${this.fields.order_id}`)
                     .then((response) => {
                         this.po_list = response.data;
                     })
                     .catch((error) => {
                         console.log(error);
                         this.errors = true;
-                    })
-                    .finally(() => {
-                        loading(false);
                     });
             }
         },

@@ -39,3 +39,24 @@ Route::get('/LaravelApiTest', 'Merch\Merch_api\laravelapitest@buyerinfo');
 Route::get('get-employees', [TestXYZController::class, 'getEmployee']);
 Route::get('get-in-attendance', [TestXYZController::class, 'getAttendance']);
 
+
+// Api Route for Mobile App
+Route::post('login', 'Api\AuthController@login');
+Route::middleware(['auth:api'])->group(function () {
+    Route::get('users', 'Api\AuthController@index');
+    Route::get('approvals/{user_agent}', 'Merch\ApprovalSectionController@index');
+    Route::get('approvals/{user_agent}/{approval_name}', 'Merch\ApprovalSectionController@index');
+    Route::get('order_costing_approval/{approval_id}', 'Api\ApprovalController@orderCosting');
+    Route::get('pi_tt_payment_approval/{approval_id}', 'Api\ApprovalController@pittPayment');
+    Route::get('leave_approval/{approval_id}', 'Api\ApprovalController@leave');
+    Route::post('update_approval_status', 'Api\ApprovalController@updateStatus');
+    Route::get('internal-job-order', 'Api\PMSController@internalJobOrder');
+    Route::get('internal-job-order/{id}', 'Api\PMSController@IJOEdit');
+    Route::post('internal-job-order-update', 'Api\PMSController@IJOUpdate');
+    Route::get('line-change', 'Api\HRController@lineChange');
+    Route::post('line-change-update', 'Api\HRController@lineChangeUpdate');
+    Route::get('floor-attendance', 'Api\HRController@floorAttendance');
+    Route::get('floor-attendance-data', 'ProductionTracking\DailyProductionStatusController@floorAttReport');
+    Route::get('floorByUnit/{id}', 'Api\HRController@floorByUnit');
+});
+

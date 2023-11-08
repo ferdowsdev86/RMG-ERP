@@ -173,11 +173,10 @@
                                     <template v-for="(_po_info, pik) in po_info">
                                         <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
                                             <template v-if="p._cut_no != undefined">
-                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
-                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
-                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._bundle_no }}</strong></p>
-                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._cut_no }}</strong></p>
-                                                <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>--- END HERE ---</strong></p>
+                                                <p style="font-size:18px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
+                                                <p style="font-size:18px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
+                                                <p style="font-size:18px; font-weight:bold;"><strong>{{ p._bundle_no }} | {{ p._cut_no }}</strong></p>
+                                                <p style="font-size:18px; font-weight:bold;"><strong>--- END HERE ---</strong></p>
                                             </template>
                                             <template v-else>
                                                 <div class="text-center" style="width:120px;">

@@ -31,25 +31,25 @@
             <div class="content_list_section">
                 <table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
                     <thead style="font-weight: bold; font-size:14px; text-align: center;">
-                        @if($input['report_type'] == 'attendance' || $input['report_type'] == 'absenteeism')
+                        @if($input['report_type'] == 'attendance' || $input['report_type'] == 'absenteeism' || $input['report_type'] == 'management_late')
                             <tr>
                                 <th rowspan="2">SL</th>
                                 @foreach($input['columns'] as $col)
                                     <th rowspan="2" style="text-transform:capitalize">{{ $col['name'] }}</th>
                                 @endforeach
-                                
+                                @foreach($addColumnSummary as $addSum)
+                                    <th rowspan="2">{{ $addSum }}</th>
+                                @endforeach
                                 @foreach($addColumnInfo as $addInfo)
-                                    @if($input['report_type'] == 'attendance')
+                                    @if($input['report_type'] == 'attendance' || $input['report_type'] == 'management_late')
                                     <th colspan="2" style="border: 1px solid #000; text-align:center">{{ $addInfo }}</th>
                                     @else
                                     <th rowspan="2" style="border: 1px solid #000; text-align:center">{{ $addInfo }}</th>
                                     @endif
                                 @endforeach
-                                @foreach($addColumnSummary as $addSum)
-                                    <th rowspan="2">{{ $addSum }}</th>
-                                @endforeach
+                                
                             </tr>
-                            @if($input['report_type'] == 'attendance')
+                            @if($input['report_type'] == 'attendance' || $input['report_type'] == 'management_late')
                             <tr>
                                 @foreach($addColumnInfo as $addInfo)
                                     <th style="border: 1px solid #000;">In</th>
@@ -70,7 +70,7 @@
                     <tbody>
                     @php $i = 0; @endphp
                     @if(count($data) > 0)
-                        @if($input['report_type'] == 'attendance' || $input['report_type'] == 'absenteeism')
+                        @if($input['report_type'] == 'attendance' || $input['report_type'] == 'absenteeism' || $input['report_type'] == 'management_late')
                         @foreach($data as $d)
                             <tr>
                                 <td> {{ ++$i }} </td>
@@ -82,8 +82,13 @@
                                     {{ $d->$cols }}
                                 </td>
                                 @endforeach
+                                @foreach($addColumnSummary as $addSum)
+                                    <td>
+                                        {{ $d->attendance[$addSum]['status'] }}
+                                    </td>
+                                @endforeach
                                 @foreach($addColumnInfo as $addInfo)
-                                    @if($input['report_type'] == 'attendance')
+                                    @if($input['report_type'] == 'attendance' || $input['report_type'] == 'management_late')
                                         @if($d->attendance[$addInfo]['status'] == 'present')
                                         <td style="border: 1px solid #000; background: @if($d->attendance[$addInfo]['info']->late_status == 1) #fff271 @else #4ac223; @endif">
                                             @if($d->attendance[$addInfo]['info']->intime != null && $d->attendance[$addInfo]['info']->remarks != 'DSI')
@@ -107,11 +112,7 @@
                                         
                                     @endif
                                 @endforeach
-                                @foreach($addColumnSummary as $addSum)
-                                    <td>
-                                        {{ $d->attendance[$addSum]['status'] }}
-                                    </td>
-                                @endforeach
+                                
                             </tr>
                         @endforeach
                         @else

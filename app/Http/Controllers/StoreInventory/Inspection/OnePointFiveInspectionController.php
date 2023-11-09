@@ -17,6 +17,7 @@ class OnePointFiveInspectionController extends Controller
     }
 
     function list(Request $request) {
+        // dd($request->all());
         $data['type'] = 'error';
         try {
             $limit = 15;
@@ -35,13 +36,17 @@ class OnePointFiveInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
+            DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
-            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
+            ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
+            ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
+            ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
             ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
             ->leftJoin('mr_tape_color AS t', 'a.tape_id', 't.id')
             ->leftJoin('mr_supplier_shades AS sh', 'a.shade_id', 'sh.id')
@@ -62,18 +67,58 @@ class OnePointFiveInspectionController extends Controller
             })
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
-            })
-            ->select('a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status','o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
+            });
+
+            if ($request->has('unit') && strlen($request->unit) > 0) {
+                $query = $query->where('h.hr_unit_short_name','LIKE','%'.$request->unit.'%');
+            }
+
+            if ($request->has('buyer') && strlen($request->buyer) > 0) {
+                $query = $query->where('b.b_shortname','LIKE','%'.$request->buyer.'%');
+            }
+
+            if ($request->has('supplier') && strlen($request->supplier) > 0) {
+                $query = $query->where('sp.sup_name','LIKE','%'.$request->supplier.'%');
+            }
+
+            if ($request->has('item') && strlen($request->item) > 0) {
+                $query = $query->where('i.item_name','LIKE','%'.$request->item.'%');
+            }
+
+            if ($request->has('order') && strlen($request->order) > 0) {
+                $query = $query->where('o.order_code','LIKE','%'.$request->order.'%');
+            }
+
+            if ($request->has('style') && strlen($request->style) > 0) {
+                $query = $query->where('s.stl_no','LIKE','%'.$request->style.'%');
+            }
+
+            if ($request->has('po') && strlen($request->po) > 0) {
+                $query = $query->where('bomb.po_no','LIKE','%'.$request->po.'%');
+            }
+
+            if ($request->has('tap_color') && strlen($request->tap_color) > 0) {
+                $query = $query->where('t.tape_color','LIKE','%'.$request->tap_color.'%');
+            }
+
+            if ($request->has('shade') && strlen($request->shade) > 0) {
+                $query = $query->where('sh.shade_name','LIKE','%'.$request->shade.'%');
+            }
+
+            $query = $query->select('a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status','o.order_code','b.b_shortname','sp.sup_name','s.stl_no', 'bomb.po_no','t.tape_color','sh.shade_name',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
-            'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','u.name')
+            'a.one_pt_five_status','i.item_name', 'i.item_code','a.received_qty as receive_qty','u.name', 'o.order_code')
             ->orderByDesc('a.id');
 
             if($limit == -1)
             {
                 $limit = $query->count();
             }
+            $x = $query->get();
+            // dd(DB::getQueryLog());
+            // dd($x->toArray());
             $query = $query->paginate($limit);
             return AccessoriesListResource::collection($query);
         }catch (\Throwable $th) {
@@ -134,11 +179,14 @@ class OnePointFiveInspectionController extends Controller
             $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
-            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
+            ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-            ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
+            ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
+            ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
             ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
             ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
@@ -155,7 +203,7 @@ class OnePointFiveInspectionController extends Controller
             ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
-            'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no',
+            'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no', 'bomb.po_no',
             'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt',
             'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')
             ->first();

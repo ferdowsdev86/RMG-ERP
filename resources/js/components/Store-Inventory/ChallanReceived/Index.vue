@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                <div class="panel-body">
-                   <app-datatable :options="options" />
+                   <app-datatable-2 :options="options" />
                </div>
             </div>
         </div>
@@ -26,6 +26,9 @@ export default {
             selectedItem: null,
             errors: {},
             slip_data: {},
+            uomOptions: [],
+            shipModeOptions: [],
+            statusOptions: [],
             options: {
                 loader: false,
                 responseData: [],
@@ -34,14 +37,20 @@ export default {
                         title: 'SL',
                         type: 'sl',
                         isVisible: false,
-                        orderable:false
+                        orderable:false,
+                        searchable: null,
                     },
                     {
                         title: 'ILC No',
                         type: 'text',
                         key: 'lc_number',
                         isVisible: true,
-                        orderable:true
+                        orderable:true,
+                        searchable: {
+                            type: 'text',
+                            key: 'lc_number',
+                            value: null
+                        }
                     },
                     {
                         title: 'Invoice No',
@@ -49,7 +58,13 @@ export default {
                         key: 'inv_no',
                         /*key: 'imp_code',*/
                         isVisible: true,
-                        orderable:true
+                        orderable:true,
+                        searchable: {
+                            title: 'Invoice No',
+                            type: 'text',
+                            key: 'inv_no',
+                            value: null
+                        }
                     },
                     {
                         title: 'Gate In No',
@@ -57,6 +72,12 @@ export default {
                         key: 'gate_in_code',
                         isVisible: true,
                         orderable:false,
+                        searchable: {
+                            title: 'Gate In No',
+                            type: 'text',
+                            key: 'gate_in_code',
+                            value: null
+                        }
                     },
                     {
                         title: 'Challan No',
@@ -64,6 +85,12 @@ export default {
                         key: 'challan_no',
                         isVisible: true,
                         orderable:true,
+                        searchable: {
+                            title: 'Challan No',
+                            type: 'text',
+                            key: 'challan_no',
+                            value: null
+                        }
                     },
                     {
                         title: 'PKG Qty',
@@ -71,6 +98,7 @@ export default {
                         key: 'package',
                         isVisible: true,
                         orderable:false,
+                        searchable: null
                     },
                     {
                         title: 'PKG Uom',
@@ -78,6 +106,21 @@ export default {
                         key: 'pkg_uom',
                         isVisible: true,
                         orderable:false,
+                        searchable: {
+                            title: 'PKG Uom',
+                            // type: 'option',
+                            type: 'text',
+                            key: 'pkg_uom',
+                            // options: [
+                            //     { label: 'Roll', value: 'roll' },
+                            //     { label: 'Ctn', value: 'ctn' },
+                            //     { label: 'KG', value: 'kg' },
+                            //     { label: 'Pkg', value: 'pkg' },
+                            //     { label: 'Doz', value: 'doz' },
+                            //     { label: 'Yard', value: 'yd.' }
+                            // ],
+                            value: null
+                        }
                     },
                     {
                         title: 'Value',
@@ -85,6 +128,7 @@ export default {
                         key: 'pkg_value',
                         isVisible: true,
                         orderable:true,
+                        searchable: null,
                     },
                     {
                         title: 'Ship Mode',
@@ -92,20 +136,45 @@ export default {
                         key: 'shipping_mode_name',
                         isVisible: true,
                         orderable:true,
+                        searchable: {
+                            title: 'Ship Mode',
+                            // type: 'option',
+                            type: 'text',
+                            key: 'shipping_mode_name',
+                            // options: [
+                            //     { label: 'Sea/Ship', value: 'Sea/Ship' },
+                            //     { label: 'Air', value: 'Air' },
+                            //     { label: 'EPZ', value: 'EPZ' },
+                            //     { label: 'Land/Road', value: 'Land/Road' }
+                            // ],
+                            value: null
+                        }
                     },
                     {
                         title: 'BL No',
                         type: 'text',
                         key: 'transp_doc_no1',
                         isVisible: true,
-                        orderable:true
+                        orderable:true,
+                        searchable: {
+                            title: 'BL No',
+                            type: 'text',
+                            key: 'transp_doc_no1',
+                            value: null
+                        },
                     },
                     {
                         title: 'BL Date',
                         type: 'text',
                         key: 'transp_doc_date',
                         isVisible: true,
-                        orderable:true
+                        orderable:true,
+                        searchable: {
+                            title: 'BL Date',
+                            type: 'datepicker',
+                            key: 'transp_doc_date',
+                            value: null
+                        }
                     },
                     {
                         title: 'Supplier',
@@ -113,6 +182,12 @@ export default {
                         key: 'sup_name',
                         isVisible: true,
                         orderable:true,
+                        searchable: {
+                            title: 'Supplier',
+                            type: 'text',
+                            key: 'sup_name',
+                            value: null
+                        }
                     },
                     {
                         title: 'Status',
@@ -120,7 +195,18 @@ export default {
                         key: 'inspection_result',
                         isVisible: true,
                         orderable:true,
-                        componentName: 'challan-receive-status'
+                        componentName: 'challan-receive-status',
+                        searchable: null,
+                        // searchable: {
+                        //     title: 'Status',
+                        //     // type: 'option',
+                        //     type: 'text',
+                        //     key: 'inspection_result',
+                        //     // options: [
+                        //     //     { label: 'Pass', value: '1' }
+                        //     // ],
+                        //     value: null
+                        // }
                     },
                     {
                         title: 'Receipt',
@@ -128,7 +214,8 @@ export default {
                         key: 'receipt',
                         isVisible: true,
                         rowValues: true,
-                        componentName: 'challan-receive-print-slip'
+                        componentName: 'challan-receive-print-slip',
+                        searchable: null
                     },
                 ],
                 meta: {},
@@ -155,10 +242,50 @@ export default {
     watch: {
 
     },
-    mounted() {
-            this.getListData()
+    created() {
+        this.uomOptions = ['roll', 'ctn', 'kg', 'Pkg', 'doz', 'yd.'];
+        this.shipModeOptions = ['Sea/Ship', 'Air', 'EPZ', 'Land/Road'];
+        this.statusOptions  = ['pass'];
+        this.getListData()
     },
     methods: {
+        reset() {
+            this.options.columns = this.options.columns.map(col => {
+                if (col.searchable && col.searchable.value && col.searchable.value.length > 0) {
+                    col.searchable.value = null;
+                }
+
+                return col;
+            });
+
+            this.getListData();
+        },
+        refresh() {
+            this.getListData();
+        },
+        async exportAction(type, url) {
+            let searchables = new Object();
+            this.options.columns.filter(col => {
+                return col.searchable
+            }).map(col => {
+                searchables[col.searchable.key] = col.searchable.value
+            });
+
+            // console.log(this.options.columns);
+            let columns = this.options.columns.filter(col => col.key && col.key != 'receipt' ? true : false).map(col => {
+                return { 'key': col.key, 'isVisible': col.isVisible, 'title': col.title, 'type': col.type };
+            });
+            let _columns = { 'columns' : columns };
+            
+            window.open(`${this.url}/store_inventory/challan_received/list?${$.param(this.options.request)}&${$.param(this.options.filter)}&${$.param(searchables)}&${$.param({ action: type })}&${$.param(_columns)}`, '_blank');
+            // await axios.get(url ?? this.url + "/store_inventory/challan_received/list", {params: Object.assign(this.options.request, this.options.filter, searchables, { action: type }, _columns)})
+            //     .then(res => {
+            //         window.open(res.request.responseURL, 'blank');
+            //     })
+            //     .catch(err => {
+            //         console.log(err)
+            //     })
+        },
         printSlip(item){
             this.printDialog=false;
             setTimeout(() => {
@@ -172,7 +299,19 @@ export default {
             this.options.responseData = [];
             this.options.meta = {};
             this.options.links = {};
-            await axios.get(url ?? this.url + "/store_inventory/challan_received/list", {params: Object.assign(this.options.request, this.options.filter)})
+            
+            let searchables = new Object();
+            this.options.columns.filter(col => {
+                return col.searchable
+            }).map(col => {
+                searchables[col.searchable.key] = col.searchable.value
+            });
+
+            // console.log(searchables)
+            // console.log(searchables);
+            // searchables = JSON.stringify(searchables);
+            
+            await axios.get(url ?? this.url + "/store_inventory/challan_received/list", {params: Object.assign(this.options.request, this.options.filter, searchables)})
                 .then(res => {
                     this.options.responseData = res.data.data
                     this.options.links = res.data.links

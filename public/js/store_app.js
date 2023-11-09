@@ -9661,6 +9661,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   action: 'csv'
                 }).then(function (response) {
                   if (action == 'csv' && response.data.download) {
+                    // console.log(response.data.download);
                     window.open(response.data.download, '_blank');
                   }
                 })["catch"](function (error) {
@@ -11230,18 +11231,64 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       loading: false,
       po_loading: false,
-      // types: [
-      //     { 'label': 'Material', 'value': 'material'},
-      //     { 'label': 'Machinary', 'value': 'machinary'},
-      //     { 'label': 'Stationary', 'value': 'stationary'},
-      // ],
+      search: '',
       fields: {
         type: null,
         unit: null,
         store_month: ""
       },
+      summery: [],
       tableData: [],
-      headerData: [],
+      _tableData: [],
+      headerData: [{
+        'name': 'Serial',
+        'key': 'serial'
+      }, {
+        'name': 'Category',
+        'key': 'category'
+      }, {
+        'name': 'Item Name',
+        'key': 'item'
+      }, {
+        'name': 'Buyer',
+        'key': 'buyer'
+      }, {
+        'name': 'Style',
+        'key': 'style'
+      }, {
+        'name': 'Color',
+        'key': 'color'
+      }, {
+        'name': 'Article',
+        'key': 'article'
+      }, {
+        'name': 'Order',
+        'key': 'order'
+      }, {
+        'name': 'PO',
+        'key': 'po'
+      }, {
+        'name': 'Size',
+        'key': 'size'
+      }, {
+        'name': 'Shade',
+        'key': 'shade'
+      }, {
+        'name': 'Unit Price',
+        'key': 'unit_price'
+      }, {
+        'name': 'Openning Balance',
+        'key': 'opening'
+      }, {
+        'name': 'Receive',
+        'key': 'receive'
+      }, {
+        'name': 'Issue',
+        'key': 'issue'
+      }, {
+        'name': 'Closing Balance',
+        'key': 'closing'
+      }],
       floors: [],
       urldata: "",
       renderHtml: ""
@@ -11254,34 +11301,18 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     filter: function filter() {
       var _this = this;
-      var query = $.param(this.fields);
-      if (this.fields.type === null) {
-        $.notify("Please Select Stock Type", "error");
-      } else {
-        //this.loading = true;
-        //this.po_loading = false;
-        this.fields.action = '';
-        axios.post(this.url + "/direct-inventory/direct_stock_excel_report", this.fields).then(function (response) {
-          if (response.data.type === "success") {
-            //this.renderHtml = response.data.value;
-            // var query = $.param(this.fields);
-            //console.log(query,this.fields);
-            // this.urldata = this.url+"/direct-inventory/stock_report?product_id=" + this.fields.product_id + "&store_month=" + this.fields.store_month+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
-
-            // this.loading = false;
-          } else {
-            $.notify(response.data.message, response.data.type);
-          }
-        })["catch"](function (error) {
-          console.log(error);
-          _this.errors = true;
+      if (this.search.length == 0) {
+        this.tableData = this._tableData;
+      }
+      if (this.search.length > 0) {
+        this.tableData = this._tableData.filter(function (data) {
+          return data.search_string.search(_this.search) > -1;
         });
       }
     },
     getReport: function getReport(action) {
       var _this2 = this;
       this.loading = true;
-      // let action = action;
       var store_month = this.fields.store_month;
       var type = this.fields.type;
       var data = action != 'web' ? {
@@ -11294,7 +11325,7 @@ __webpack_require__.r(__webpack_exports__);
         type: type,
         unit: this.fields.unit
       };
-      axios.post(this.url + "/direct-inventory/direct_stock_excel_report", data).then(function (response) {
+      axios.post(this.url + "/direct-inventory/stock_report", data).then(function (response) {
         if (response.data.message) {
           $.notify(response.data.message, 'error');
         }
@@ -11306,7 +11337,17 @@ __webpack_require__.r(__webpack_exports__);
           _this2.headerData = response.data.columns;
         }
         if (response.data.data) {
-          _this2.tableData = response.data.data;
+          var tableData = response.data.data;
+          tableData = tableData.map(function (data) {
+            data.search_string = "".concat(data.category, "-").concat(data.item, "-").concat(data.buyer, "-").concat(data.style, "-").concat(data.color, "-").concat(data.article, "-").concat(data.order, "-").concat(data.po, "-").concat(data.size, "-").concat(data.shade);
+            data.search_string = data.search_string.toLowerCase();
+            return data;
+          });
+          _this2.tableData = tableData;
+          _this2._tableData = tableData;
+        }
+        if (response.data.summery) {
+          _this2.summery = response.data.summery;
         }
         _this2.loading = false;
       })["catch"](function (error) {
@@ -14436,7 +14477,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-            } else if (column == '4') {
+           } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -40117,6 +40158,38 @@ var render = function render() {
       id: "seven"
     }
   })]) : _c("div", {}, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8"
+  }, [_c("h1", {
+    staticClass: "display-5"
+  }, [_vm._v(_vm._s(_vm.summery.title))])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.search,
+      expression: "search"
+    }],
+    staticClass: "form-control pull-right",
+    attrs: {
+      type: "search",
+      placeholder: "Type here to search"
+    },
+    domProps: {
+      value: _vm.search
+    },
+    on: {
+      keyup: function keyup($event) {
+        return _vm.filter();
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.search = $event.target.value;
+      }
+    }
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     attrs: {
       id: "printArea"
@@ -40152,7 +40225,12 @@ var render = function render() {
         key: e
       }, [_vm._v(_vm._s(data[col.key]))]);
     }), 0);
-  }) : _vm._e()], 2)])])])])])])])])])]);
+  }) : [_c("tr", [_c("td", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: _vm.headerData.length
+    }
+  }, [_vm._v("No Record Found!")])])]], 2)])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -79055,7 +79133,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\r\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\r\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\r\n    border:1px solid #dee2e6;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-0d29340b]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-0d29340b] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-0d29340b] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0d29340b] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-0d29340b] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-0d29340b]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-0d29340b]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-0d29340b]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-0d29340b] {\n    position: relative;\n}\n.icon-input i[data-v-0d29340b] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-0d29340b]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-0d29340b]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-0d29340b]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-0d29340b]{width:40px;}\n.border-bootom-grey[data-v-0d29340b]{\n    border-bottom:1px solid #dee2e6;\n}\n.border-grey[data-v-0d29340b]{\n    border:1px solid #dee2e6;\n}\n", ""]);
 
 // exports
 
@@ -79074,7 +79152,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\r\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\r\n  display: block;\r\n  position: relative;\r\n  padding-left: 35px;\r\n  margin-bottom: 12px;\r\n  cursor: pointer;\r\n  font-size: 22px;\r\n  -webkit-user-select: none;\r\n  -moz-user-select: none;\r\n  user-select: none;\n}\r\n\r\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\r\n  position: absolute;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n  height: 0;\r\n  width: 0;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\n  display: block;\n  position: relative;\n  padding-left: 35px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  font-size: 22px;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n", ""]);
 
 // exports
 
@@ -79378,7 +79456,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.add-new-line[data-v-45d89235] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-45d89235] {\n    position: relative;\n}\n.prod-relative button[data-v-45d89235] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-45d89235] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-45d89235] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-45d89235] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-45d89235] {\n    white-space: nowrap !important;\n}\ntd[data-v-45d89235] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.add-new-line[data-v-45d89235] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-45d89235] {\n    position: relative;\n}\n.prod-relative button[data-v-45d89235] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-45d89235] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-45d89235] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-45d89235] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-45d89235] {\n    /* white-space: nowrap !important; */\n    word-wrap: break-word;\n}\ntd[data-v-45d89235] {\n    /* white-space: nowrap !important; */\n    word-wrap: break-word;\n}\n", ""]);
 
 // exports
 
@@ -79454,7 +79532,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\r\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\n    position: sticky;\n    top: 0;\n    background: #0796a5;\n    color: white;\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\n    list-style:none;\n    margin:0;\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\n    border-bottom:1px solid #dee2e6;\n    color:white;\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\n    color:white;\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\n    width:83% !important;\n}\n@media screen\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\n    display:flex;\n    justify-content: center;\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\n", ""]);
 
 // exports
 
@@ -79511,7 +79589,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\n        white-space: pre;\n}\n}\n", ""]);
 
 // exports
 
@@ -79549,7 +79627,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\r\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\r\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n", ""]);
 
 // exports
 
@@ -79568,7 +79646,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\r\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\r\n    vertical-align: middle;\n}\r\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\n    vertical-align: middle;\n}\n", ""]);
 
 // exports
 
@@ -79587,7 +79665,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 
@@ -79606,7 +79684,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\n        white-space: pre;\n}\n}\n", ""]);
 
 // exports
 
@@ -80005,7 +80083,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\r\n    border: none;\r\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\r\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\r\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\r\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\n    border: none;\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\n", ""]);
 
 // exports
 

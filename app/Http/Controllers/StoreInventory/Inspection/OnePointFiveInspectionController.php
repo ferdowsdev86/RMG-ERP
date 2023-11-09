@@ -36,7 +36,7 @@ class OnePointFiveInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            DB::enableQueryLog();
+            // DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')

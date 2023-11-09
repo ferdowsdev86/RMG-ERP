@@ -5,7 +5,7 @@
                 <div class="page-header">
                     <table style="width: 100%; border: 1px solid #ccc; margin-bottom: 0; font-size: 14px; text-align: left;" border="1">
                         <tr>
-                            <td colspan="11" style="font-size: 20px; font-weight: bold; text-align: center;"><h2 style="text-transform: capitalize;">Vessel Booking Report</h2></td>
+                            <td colspan="13" style="font-size: 20px; font-weight: bold; text-align: center;"><h2 style="text-transform: capitalize;">VESSEL BOOKING REPORT</h2></td>
                         </tr>
                     </table>
                 </div>
@@ -19,6 +19,7 @@
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">Buyer</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">Country</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">PO No</th>
+                            <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">Ship Mode</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">PO Ex-factory Date</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">Good Handover Date</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">Shipping Name</th>
@@ -36,6 +37,7 @@
                             <td style="border: 1px solid #ccc !important; text-align: center;">{{ $item->buyer}}</td>
                             <td style="border: 1px solid #ccc !important; text-align: center;">{{ $item->country}}</td>
                             <td style="border: 1px solid #ccc !important; text-align: center;">{{ $item->po->po_no}}</td>
+                            <td style="border: 1px solid #ccc !important; text-align: center;">{{ $item->ship_mode}}</td>
                             <td style="border: 1px solid #ccc !important; text-align: center;">{{ $item->po_ex_fty}}</td>
                             <td style="border: 1px solid #ccc !important; text-align: center;">{{ $item->vessel_booking->good_handover_date}}</td>
                             <td style="border: 1px solid #ccc !important; text-align: center;">{{ $item->vessel_booking->shipping_name}}</td>

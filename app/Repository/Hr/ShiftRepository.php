@@ -266,7 +266,6 @@ class ShiftRepository
 
 			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date);
 		}
-
 		return collect($employees)->map(function($q) use ($roaster){
 				if(isset($roaster[$q->associate_id])){
 					$q->as_shift_id = $roaster[$q->associate_id]?? $q->as_shift_id;

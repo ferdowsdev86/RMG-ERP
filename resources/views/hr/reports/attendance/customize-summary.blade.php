@@ -206,14 +206,16 @@
 				$ab = $attSummary->sum('a');
 				$otu = $tt - $tu;
 				$tperot = round(($ab/($otu == 0?1:$otu))*100,2);
-				$mmr = round($tp/($presentOp == 0?1:$presentOp),2);
-
+				$mmrOld = round($tp/($empOp == 0?1:$presentOp),2);
+				$mmr = round($tt/($empOp == 0?1:$empOp),2);
 			@endphp
     		@if($date == date('Y-m-d'))
     		<p class="flex"><b class="subhead-left-text">Performing Shift : </b> <span class="subhead-right-text">{{ count($runningShift)}}/{{count($allShift) }} </span> </p>
     		{{-- <p class="flex"><b class="subhead-left-text">Enrolled Shift : </b> <span class="subhead-right-text">{{ implode(", ",$runningShift) }} </span> </p> --}}
     		@endif
-    		<p class="flex"><b class="subhead-left-text">MMR : </b> <span class="subhead-right-text text-primary"> {{ $mmr }} </span> </p>
+    		<p class="flex"><b class="subhead-left-text">Total Operator : </b> <span class="subhead-right-text text-primary"> {{ $empOp }} </span> </p>
+    		<p class="flex"><b class="subhead-left-text">MMR Enroll : </b> <span class="subhead-right-text text-primary"> {{ $mmr }} </span> </p>
+    		<p class="flex"><b class="subhead-left-text">MMR Present : </b> <span class="subhead-right-text text-primary"> {{ $mmrOld }} </span> </p>
 	</div>
 	<div style="width:60%">
 		<table class="table table-bordered" style="border:none;">

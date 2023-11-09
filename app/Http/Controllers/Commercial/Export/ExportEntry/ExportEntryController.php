@@ -1314,7 +1314,7 @@ class ExportEntryController extends Controller
         $declaration_hscode = collect($dec_hs_code)->unique()
         ->filter()->map(function ($q) {
             return substr($q, 0, 4);
-        })->all();
+        })->unique()->all();
 
         $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
         if (count($order_code) > 0) {

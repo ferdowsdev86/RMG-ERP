@@ -24,7 +24,7 @@
                                   >
                                       <i class="las la-print"></i>
                                   </button>
-                                   <!-- <a
+                                   <a
                                       :href="`/production/cut-plan/${item.id}?excel=download`"
                                       class="btn btn-sm btn-success hidden-print"
                                       target="_blank"
@@ -35,7 +35,7 @@
                                       style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
                                   >
                                   <i class="las la-file-excel"></i>
-                                  </a> -->
+                                  </a>
 
                               </div>
                           </div>

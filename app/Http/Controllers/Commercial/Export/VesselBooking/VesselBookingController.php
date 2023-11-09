@@ -11,6 +11,7 @@ use DB;
 use Carbon\Carbon;
 use Validator, Excel;
 use App\Exports\Commercial\VesselBookingExport;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class VesselBookingController extends Controller
 {
@@ -207,31 +208,31 @@ class VesselBookingController extends Controller
      */
     public function destroy($id)
     { 
-      
+    
         $vesselBooking["type"] = "error";
         DB::beginTransaction();
         try {
-            $vesselBooking = VesselBooking::findOrFail($id);
-            $vesselBooking->delete();
-            $vesselBookingDetails = VesselBookingDetails::where('vessel_id',$vesselBooking->id)->get();
-         
+
+            $vesselBookingDetails = DB::table('mbmcomm.cm_vessel_booking_details')->where('vessel_id',$id)->get();
+
             foreach($vesselBookingDetails as $x => $val) 
             {
                 $purchesOrder = PurchaseOrder::findOrFail($val->po_id);
                 $purchesOrder->vessel_book = 0;
                 $purchesOrder->save();
             }
-           $vesselBookingDetails = VesselBookingDetails::where('vessel_id',$vesselBooking->id)->delete();
+
+            $vesselBookingDetailsDelete = VesselBookingDetails::where('vessel_id',$id)->delete();
+            $vesselBookingDelete = DB::table('mbmcomm.cm_vessel_bookings')->where('id', $id)->delete();
 
             $vesselBooking["type"] = "success";
             $vesselBooking["message"] = "Successfully Deleted";
-            return response($vesselBooking);
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
             $vesselBooking["message"] = $e->getMessage();
-            return response($vesselBooking);
         }
+        return response($vesselBooking);
     }
     public function getPoData(Request $request)
     {
@@ -292,16 +293,26 @@ class VesselBookingController extends Controller
         $data['buyer'] = buyer_by_id();
         $data['getCountry'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
 
-        $buyer = $data['buyer'];
-        $getCountry = $data['getCountry'] ;
+        // $vesselBooking = VesselBookingDetails::orderBy('id', 'desc')->get();
 
-        $vesselBooking = VesselBookingDetails::orderBy('id', 'desc')->get();
+        $vesselBooking =  DB::table('mbmcomm.cm_vessel_booking_details as vbd')
+        ->select('vbd.*','po.po_no','po.po_ex_fty','vb.good_handover_date',
+        'vb.shipping_name','vb.shipping_line','po.po_qty',
+        'u.hr_unit_short_name as unit','byr.b_shortname as buyer',
+        'cnt.cnt_name as country',
+        'po.po_delivery_country',
+        'po.clr_id',
+        'po.po_qty'
+        )
+        ->leftJoin('mbmcomm.cm_vessel_bookings as vb','vbd.vessel_id','vb.id')
+        ->leftJoin('mr_purchase_order as po','vbd.po_id','po.po_id')
+        ->leftJoin('mr_order_entry as oe','po.mr_order_entry_order_id','oe.order_id')
+        ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
+        ->leftJoin('mr_buyer as byr','vb.buyer_id','byr.b_id' )
+        ->leftJoin('mr_country as cnt','po.po_delivery_country','cnt.cnt_id' )
+        ->orderBy('vbd.id', 'desc')
+        ->get();
 
-      
-
-        $unit = DB::table('mr_order_entry as oe')
-                ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
-                ->pluck('u.hr_unit_short_name','oe.order_id');
 
         $deleteCondition =  DB::table('mbmcomm.cm_vessel_booking_details as vbd')
                 ->leftJoin('mbmcomm.export_child_po_info as ecp','vbd.po_id','ecp.mr_purchase_order_id')
@@ -309,11 +320,9 @@ class VesselBookingController extends Controller
                 ->where('ecp.export_master_id',0)
                 ->pluck('vbd.po_id','ecp.mr_purchase_order_id');
 
-        $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($unit,$deleteCondition,$buyer,$getCountry) { 
+        $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($deleteCondition) { 
 
             $key_value = [];
-
-            $item->unit = isset($item->po->mr_order_entry_order_id)?$unit[$item->po->mr_order_entry_order_id]:'';
             $item->deleteButton = isset($deleteCondition[$item->po_id])?true:false;  
             $item->line_booking_no = json_decode($item->line_booking_no);
 
@@ -323,18 +332,15 @@ class VesselBookingController extends Controller
                     $key_value[] = $value->key.'-'.$value->value;
                 }
             }
-            $item->po_ex_fty = isset($item->po->po_ex_fty)?$item->po->po_ex_fty:'';
+       
             $item->key_value = implode(',',$key_value);
-            $item->buyer = isset($item->vessel_booking->buyer_id)?$buyer[$item->vessel_booking->buyer_id]->b_shortname:'';
-            $item->country = isset($item->po->po_delivery_country)?$getCountry[$item->po->po_delivery_country]:'';
+        
             return $item;
         });
         
 
-        //dd(collect($data['vesselBooking'])->where('deleteButton',true)->all());
-
         $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-       // $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
+     
         $data['po_list'] = DB::table('mr_purchase_order as po')
                             ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
                             ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
@@ -405,13 +411,11 @@ class VesselBookingController extends Controller
 
     public function downloadFile($type, Request $request)
     {
-     
         $buyer = buyer_by_id();
         $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
         $fromDate = Carbon::create($request->excel_from_date)->toDateTimeString();
         $toDate = Carbon::create($request->excel_to_date)->toDateTimeString();
        
-
         if ($type == "excel") {
 
            $vesselBooking = VesselBookingDetails::when($fromDate && $toDate, function($q) use ($fromDate,$toDate){
@@ -429,6 +433,7 @@ class VesselBookingController extends Controller
             $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($getCountry,$buyer,$unit)
             { 
                 $item->unit = $unit[$item->po->mr_order_entry_order_id];
+                $item->ship_mode = $item->po?$item->po->ship_mode:'';
                 $item->country =   $item->po->po_delivery_country !=null? $getCountry[$item->po->po_delivery_country]:'';
                 $item->buyer = $item->vessel_booking->buyer_id !=null? $buyer[$item->vessel_booking->buyer_id]->b_name:'';
                 $item->po_ex_fty = isset($item->po->po_ex_fty)?$item->po->po_ex_fty:'';
@@ -454,6 +459,88 @@ class VesselBookingController extends Controller
         ->get();
         return $data;
      
+    }
+
+    public function dataTable(Request $request)
+    {
+        $query = DB::table('mbmcomm.cm_vessel_booking_details as vbd')
+                ->select('vbd.*','po.po_no','po.po_ex_fty','vb.good_handover_date',
+                        'vb.shipping_name','vb.shipping_line','po.po_qty',
+                        'u.hr_unit_short_name as unit','byr.b_shortname as buyer',
+                        'cnt.cnt_name as country',
+                        'po.po_delivery_country',
+                        'po.clr_id',
+                        'po.po_qty',
+                        'po.ship_mode',
+                        'vb.id as vb_id'
+                    )
+                ->leftJoin('mbmcomm.cm_vessel_bookings as vb','vbd.vessel_id','vb.id')
+                ->leftJoin('mr_purchase_order as po','vbd.po_id','po.po_id')
+                ->leftJoin('mr_order_entry as oe','po.mr_order_entry_order_id','oe.order_id')
+                ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
+                ->leftJoin('mr_buyer as byr','vb.buyer_id','byr.b_id' )
+                ->leftJoin('mr_country as cnt','po.po_delivery_country','cnt.cnt_id' )
+                ->when($request->filled('excel_from_date') && $request->filled('excel_to_date'), function ($q) use ($request) {
+                    $q->whereBetween('vb.good_handover_date', [$request->excel_from_date, $request->excel_to_date]);
+                })
+                ->when($request->filled('b_name'), function ($q) use ($request) {
+                            $q->where('byr.b_shortname', $request->b_name);
+                          })
+                ->when($request->filled('search'), function ($q) use ($request) {
+                        $q->where(function ($o) use ($request) {
+                            $o->where('u.hr_unit_short_name', 'like', "%{$request->search}%")
+                            ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
+                            ->orWhere('cnt.cnt_name', 'like', "%{$request->search}%")
+                            ->orWhere('po.po_no', 'like', "%{$request->search}%")
+                            ->orWhere('po.po_ex_fty', 'like', "%{$request->search}%")
+                            ->orWhere('vb.good_handover_date', 'like', "%{$request->search}%")
+                            ->orWhere('vb.shipping_line', 'like', "%{$request->search}%")
+                            ->orWhere('vb.shipping_name', 'like', "%{$request->search}%")
+                            ->orWhere('po.po_qty', 'like', "%{$request->search}%")
+                            ->orWhere('vbd.booking_no', 'like', "%{$request->search}%")
+                            ->orWhere('vbd.booking_date', 'like', "%{$request->search}%");
+                        });
+                    })
+                    ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+                      })
+                    ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                        $q->orderByDesc('vbd.id');
+                     })->get();
+
+
+                     $deleteCondition =  DB::table('mbmcomm.cm_vessel_booking_details as vbd')
+                     ->leftJoin('mbmcomm.export_child_po_info as ecp','vbd.po_id','ecp.mr_purchase_order_id')
+                     ->select('ecp.mr_purchase_order_id','vbd.po_id')
+                     ->where('ecp.export_master_id',0)
+                     ->pluck('vbd.po_id','ecp.mr_purchase_order_id');
+
+                     $query  = collect($query)->map(function ($item, $key) use ($deleteCondition) { 
+                        $key_value = [];
+                        $item->deleteButton = isset($deleteCondition[$item->po_id])?true:false;  
+                        $item->line_booking_no = json_decode($item->line_booking_no);
+                        if(isset($item->line_booking_no))
+                        {
+                            foreach($item->line_booking_no as $value){
+                                $key_value[] = $value->key.'-'.$value->value;
+                            }
+                        }
+                        $item->key_value = implode(',',$key_value);
+                        return $item;
+                    });
+                             
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 
 }

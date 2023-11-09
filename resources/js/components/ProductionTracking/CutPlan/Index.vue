@@ -351,12 +351,14 @@
                                                             <td class="text-center">
                                                                 <button v-if="i !== 0 && i !== 1" @click="removeMarker(i)" type="button" class="btn btn-sm btn-danger"><i class="fa fa-minus-circle"></i></button>
                                                             </td>
-                                                            <!-- <td class="text-center">{{ item.marker_no }}</td> -->
                                                             <td class="text-center">
                                                                 <input type="text" :id="`marker_no_${i}`" v-model="item.marker_no" class="text-center custom-input bg-white" style="width:50px;">
                                                             </td>
                                                             <td class="text-center">
                                                                 <input type="text" :id="`marker_cut_no_${i}`" v-model="item.cut_no" class="text-center custom-input bg-white" style="width:70px;">
+                                                                <button v-if="fields.id" @click="addNewStatement(item)" title="Create New Statement" type="button" class="btn btn-sm btn-primary ml-3">
+                                                                    <i class="fa fa-plus-square"></i>
+                                                                </button>
                                                             </td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center" :style="parseInt(size.cut_qty) > 0 ? 'background:#cde4cd;' : ''">
                                                                 <template v-if="i === 0">
@@ -460,6 +462,8 @@
 
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
+        <CutStatementEntryModal  v-if="viewModal" :item="viewData"
+        @hideModal="viewModal = false" />
     </div>
 </template>
 
@@ -485,6 +489,7 @@ export default {
             order_list:[],
             clr_list:[],
             viewData:{},
+            statementData:{},
             editIndex:'',
             summedSizes:[],
             markerSize:[],
@@ -972,21 +977,7 @@ export default {
                 }, 1000);
             }
         },
-        // async getOrderList() {
-        //     if (this.fields.stl_id) {
-        //         this.order_list = [];
-        //         await axios
-        //             .get(`/production/style-wise-order-list/${this.fields.stl_id}`)
-        //             .then((response) => {
-        //                 this.order_list = response.data;
-        //             })
-        //             .catch((error) => {
-        //                 console.log(error);
-        //                 this.errors = true;
-        //             });
-        //         this.setData();
-        //     }
-        // },
+
         async getColorList() {
             if (this.fields.order_id) {
                 this.clr_list = [];
@@ -1323,6 +1314,11 @@ export default {
                 });
             }, 500);
         },
+        addNewStatement(item)
+        {
+            this.statementData = {};
+            
+        }
 
         // calculateMarkerCustomInputCutQty(marker,marker_size)
         // {

@@ -9661,6 +9661,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   action: 'csv'
                 }).then(function (response) {
                   if (action == 'csv' && response.data.download) {
+                    // console.log(response.data.download);
                     window.open(response.data.download, '_blank');
                   }
                 })["catch"](function (error) {
@@ -11230,18 +11231,64 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       loading: false,
       po_loading: false,
-      // types: [
-      //     { 'label': 'Material', 'value': 'material'},
-      //     { 'label': 'Machinary', 'value': 'machinary'},
-      //     { 'label': 'Stationary', 'value': 'stationary'},
-      // ],
+      search: '',
       fields: {
         type: null,
         unit: null,
         store_month: ""
       },
+      summery: [],
       tableData: [],
-      headerData: [],
+      _tableData: [],
+      headerData: [{
+        'name': 'Serial',
+        'key': 'serial'
+      }, {
+        'name': 'Category',
+        'key': 'category'
+      }, {
+        'name': 'Item Name',
+        'key': 'item'
+      }, {
+        'name': 'Buyer',
+        'key': 'buyer'
+      }, {
+        'name': 'Style',
+        'key': 'style'
+      }, {
+        'name': 'Color',
+        'key': 'color'
+      }, {
+        'name': 'Article',
+        'key': 'article'
+      }, {
+        'name': 'Order',
+        'key': 'order'
+      }, {
+        'name': 'PO',
+        'key': 'po'
+      }, {
+        'name': 'Size',
+        'key': 'size'
+      }, {
+        'name': 'Shade',
+        'key': 'shade'
+      }, {
+        'name': 'Unit Price',
+        'key': 'unit_price'
+      }, {
+        'name': 'Openning Balance',
+        'key': 'opening'
+      }, {
+        'name': 'Receive',
+        'key': 'receive'
+      }, {
+        'name': 'Issue',
+        'key': 'issue'
+      }, {
+        'name': 'Closing Balance',
+        'key': 'closing'
+      }],
       floors: [],
       urldata: "",
       renderHtml: ""
@@ -11254,34 +11301,18 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     filter: function filter() {
       var _this = this;
-      var query = $.param(this.fields);
-      if (this.fields.type === null) {
-        $.notify("Please Select Stock Type", "error");
-      } else {
-        //this.loading = true;
-        //this.po_loading = false;
-        this.fields.action = '';
-        axios.post(this.url + "/direct-inventory/direct_stock_excel_report", this.fields).then(function (response) {
-          if (response.data.type === "success") {
-            //this.renderHtml = response.data.value;
-            // var query = $.param(this.fields);
-            //console.log(query,this.fields);
-            // this.urldata = this.url+"/direct-inventory/stock_report?product_id=" + this.fields.product_id + "&store_month=" + this.fields.store_month+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
-
-            // this.loading = false;
-          } else {
-            $.notify(response.data.message, response.data.type);
-          }
-        })["catch"](function (error) {
-          console.log(error);
-          _this.errors = true;
+      if (this.search.length == 0) {
+        this.tableData = this._tableData;
+      }
+      if (this.search.length > 0) {
+        this.tableData = this._tableData.filter(function (data) {
+          return data.search_string.search(_this.search) > -1;
         });
       }
     },
     getReport: function getReport(action) {
       var _this2 = this;
       this.loading = true;
-      // let action = action;
       var store_month = this.fields.store_month;
       var type = this.fields.type;
       var data = action != 'web' ? {
@@ -11294,7 +11325,7 @@ __webpack_require__.r(__webpack_exports__);
         type: type,
         unit: this.fields.unit
       };
-      axios.post(this.url + "/direct-inventory/direct_stock_excel_report", data).then(function (response) {
+      axios.post(this.url + "/direct-inventory/stock_report", data).then(function (response) {
         if (response.data.message) {
           $.notify(response.data.message, 'error');
         }
@@ -11306,7 +11337,17 @@ __webpack_require__.r(__webpack_exports__);
           _this2.headerData = response.data.columns;
         }
         if (response.data.data) {
-          _this2.tableData = response.data.data;
+          var tableData = response.data.data;
+          tableData = tableData.map(function (data) {
+            data.search_string = "".concat(data.category, "-").concat(data.item, "-").concat(data.buyer, "-").concat(data.style, "-").concat(data.color, "-").concat(data.article, "-").concat(data.order, "-").concat(data.po, "-").concat(data.size, "-").concat(data.shade);
+            data.search_string = data.search_string.toLowerCase();
+            return data;
+          });
+          _this2.tableData = tableData;
+          _this2._tableData = tableData;
+        }
+        if (response.data.summery) {
+          _this2.summery = response.data.summery;
         }
         _this2.loading = false;
       })["catch"](function (error) {
@@ -40117,6 +40158,38 @@ var render = function render() {
       id: "seven"
     }
   })]) : _c("div", {}, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8"
+  }, [_c("h1", {
+    staticClass: "display-5"
+  }, [_vm._v(_vm._s(_vm.summery.title))])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.search,
+      expression: "search"
+    }],
+    staticClass: "form-control pull-right",
+    attrs: {
+      type: "search",
+      placeholder: "Type here to search"
+    },
+    domProps: {
+      value: _vm.search
+    },
+    on: {
+      keyup: function keyup($event) {
+        return _vm.filter();
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.search = $event.target.value;
+      }
+    }
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     attrs: {
       id: "printArea"
@@ -40152,7 +40225,12 @@ var render = function render() {
         key: e
       }, [_vm._v(_vm._s(data[col.key]))]);
     }), 0);
-  }) : _vm._e()], 2)])])])])])])])])])]);
+  }) : [_c("tr", [_c("td", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: _vm.headerData.length
+    }
+  }, [_vm._v("No Record Found!")])])]], 2)])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -79378,7 +79456,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.add-new-line[data-v-45d89235] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-45d89235] {\n    position: relative;\n}\n.prod-relative button[data-v-45d89235] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-45d89235] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-45d89235] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-45d89235] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-45d89235] {\n    white-space: nowrap !important;\n}\ntd[data-v-45d89235] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.add-new-line[data-v-45d89235] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-45d89235] {\n    position: relative;\n}\n.prod-relative button[data-v-45d89235] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-45d89235] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-45d89235] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-45d89235] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-45d89235] {\n    /* white-space: nowrap !important; */\n    word-wrap: break-word;\n}\ntd[data-v-45d89235] {\n    /* white-space: nowrap !important; */\n    word-wrap: break-word;\n}\n", ""]);
 
 // exports
 
@@ -212104,7 +212182,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

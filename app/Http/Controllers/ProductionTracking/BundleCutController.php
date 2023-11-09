@@ -127,6 +127,8 @@ class BundleCutController extends Controller
                         'no_of_size' => $value['no_of_size'],
                         'bundle_qty' => $bundle_qty,
                         'total_bundle' => $total_bundle,
+                        'inseam' => $value['inseam'],
+                        'size_index' => $value['size_index'],
                         'created_by' => auth()->user()->id
                     ]);
                     $size_data[] = collect($size)->all();
@@ -420,10 +422,91 @@ class BundleCutController extends Controller
         $po_size = DB::table('mr_po_size_qty as ps')
             ->join('mr_product_size as o', 'ps.mr_product_size_id', '=', 'o.id')
             ->where('ps.po_id',$request->po_id)
-            ->select('o.id', 'o.mr_product_pallete_name as size',DB::raw("null as no_of_size"))
+            ->select('o.id', 'o.mr_product_pallete_name as size',DB::raw("null as no_of_size"),DB::raw("null as inseam"),
+            DB::raw("(CASE WHEN o.mr_product_pallete_name = 'XS' THEN '0'
+            WHEN o.mr_product_pallete_name = 'S' THEN '1'
+            WHEN o.mr_product_pallete_name = 'M' THEN '2'
+            WHEN o.mr_product_pallete_name = 'L' THEN '3'
+            WHEN o.mr_product_pallete_name = 'XL' THEN '4'
+            WHEN o.mr_product_pallete_name = 'XXL' THEN '5'
+            WHEN o.mr_product_pallete_name = 'XXXL' THEN '6'
+            ELSE '7' END) AS size_sorting
+            "))
+            ->where('ps.qty', '>', 0)
             ->orderBy('ps.id', 'asc')
             ->get();
-        return response()->json($po_size);
+        $size_sorting = collect($po_size)->where('size_sorting',7)->count();
+        if($size_sorting > 0)
+        {
+            $sizes = collect($po_size)->map(function($q){
+                $q->actual_size = $q->size;
+                $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size)[0];
+                if(preg_match('/^\d+\s\d+$/', $q->size))
+                {
+                    $check_size = explode(" ",$q->size);
+                    $size = $check_size[0];
+                }else{
+                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size);
+                }
+                $check_size_integer = end($check_size);
+                if (count($check_size) > 1 && is_numeric($check_size_integer)) {
+                    $q->size = $size;
+                    $q->inseam =  $check_size_integer;
+                }
+                return $q;
+            })->sortBy('size');
+        }else{
+            $sizes = collect($po_size)->map(function($q){
+                $q->actual_size = $q->size;
+                $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size)[0];
+                if(preg_match('/^\d+\s\d+$/', $q->size))
+                {
+                    $check_size = explode(" ",$q->size);
+                    $size = $check_size[0];
+                }else{
+                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size);
+                }
+                $check_size_integer = end($check_size);
+                if (count($check_size) > 1 && is_numeric($check_size_integer)) {
+                    $q->size = $size;
+                    $q->inseam =  $check_size_integer;
+                }
+                return $q;
+            })->sortBy('size_sorting');
+        }
+
+        $inseam = collect($sizes)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
+            $sizes = collect($q)->pluck('actual_size','id')->unique()->all();
+            return (Object)[
+                'group_no' => $inseam,
+                'sizes' => $sizes,
+                'colspan'  => count($sizes)
+            ];
+        })->sortBy('group_no');
+
+        if(count($inseam) > 0)
+        {
+            $allSizes = $inseam->flatMap(function ($group) {
+                static $sizeIdCounter = 0;
+                $groupNo = $group->group_no;
+                $sizes = $group->sizes;
+                // Add group number to each size
+                return collect($sizes)->map(function ($size,$size_id) use ($groupNo,&$sizeIdCounter) {
+                    $sizeIdCounter++;
+                    return (Object)[
+                        'inseam' => $groupNo,
+                        'size_index' => $sizeIdCounter,
+                        'id'=> $size_id,
+                        'size'=> $size,
+                        'no_of_size'=>'',
+                    ];
+                });
+            })->values()->all();
+        }else{
+            static $sizeIdCounter = 0;
+            $allSizes = $sizes->values()->all();
+        }
+        return response()->json($allSizes);
     }
 
     public function style_parts_list(Request $request)

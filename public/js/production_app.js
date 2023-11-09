@@ -11662,6 +11662,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       order_list: [],
       clr_list: [],
       viewData: {},
+      statementData: {},
       editIndex: '',
       summedSizes: [],
       markerSize: [],
@@ -12553,6 +12554,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         });
       }, 500);
+    },
+    addNewStatement: function addNewStatement(item) {
+      this.statementData = {};
     } // calculateMarkerCustomInputCutQty(marker,marker_size)
     // {
     //     this.markerSize = [];
@@ -38419,7 +38423,20 @@ var render = function render() {
           _vm.$set(item, "cut_no", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _vm._l(item.sizes, function (size, j) {
+    }), _vm._v(" "), _vm.fields.id ? _c("button", {
+      staticClass: "btn btn-sm btn-primary ml-3",
+      attrs: {
+        title: "Create New Statement",
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.addNewStatement(item);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-plus-square"
+    })]) : _vm._e()]), _vm._v(" "), _vm._l(item.sizes, function (size, j) {
       return _c("td", {
         key: i + "mark_" + j,
         staticClass: "text-center",
@@ -38846,6 +38863,15 @@ var render = function render() {
         _vm.viewModal = false;
       }
     }
+  }) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("CutStatementEntryModal", {
+    attrs: {
+      item: _vm.viewData
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.viewModal = false;
+      }
+    }
   }) : _vm._e()], 1);
 };
 var staticRenderFns = [function () {
@@ -39184,6 +39210,23 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-success hidden-print",
+    staticStyle: {
+      "font-size": "14px",
+      "margin-left": "10px",
+      "margin-right": "10px"
+    },
+    attrs: {
+      href: "/production/cut-plan/".concat(_vm.item.id, "?excel=download"),
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Report"
+    }
+  }, [_c("i", {
+    staticClass: "las la-file-excel"
   })])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_vm.loading ? _c("div", {
@@ -192998,7 +193041,7 @@ Vue.component('daily-quality-report', __webpack_require__(/*! ../components/Prod
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

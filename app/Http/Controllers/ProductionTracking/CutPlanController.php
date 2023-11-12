@@ -88,6 +88,15 @@ class CutPlanController extends Controller
                         "size_cut_prctg"])->all());
                     }
                 }
+                //Update Cut Plan PO Size Data
+                if(count($request->po_sizes) > 0)
+                {
+                    foreach ($request->po_sizes as $po) {
+                        foreach ($po['sizes'] as $size) {
+                            CutPlanPoSize::find($size['id'])->update(['size_extra_qty' => $size['size_extra_qty']]);
+                        }
+                    }
+                }
                 //Update Or Insert Cut Plan Marker and Marker Size Data
                 if(count($request->markers) > 0)
                 {
@@ -203,26 +212,28 @@ class CutPlanController extends Controller
             ];
         })->sortBy('group_no');
         $po_sizes = DB::table('mbm_production.cut_plan_po_size')->where('cpm_id',$id)->orderBy('id','asc')->get();
-
         $po = collect(DB::table('mr_purchase_order as po')
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
             ->whereIn('po.po_id',collect($po_sizes)->pluck('po_id')->unique()->all())
-            ->select('po.po_id', 'po.po_no','po.po_qty as total_qty',DB::raw("DATE_FORMAT(po.po_ex_fty,'%d-%b-%y') as delivery_dt"),'c.cnt_name as country')
-            ->orderBy('po.po_id', 'asc')
-            ->orderBy('po.po_ex_fty', 'asc')
+            ->select('po.po_id', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+            'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
+            // ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
             ->get())->map(function($q) use ($po_sizes){
                 $po_size = collect($po_sizes)->groupBy('po_id')->all();
+                $q->total_extra_qty = collect($po_size)->sum('size_extra_qty');
                 $q->sizes = collect($po_size[$q->po_id])->map(function($s,$size_id){
                     return (Object)[
+                        'id' => $s->id,
                         'size_index'=>$s->size_index,
                         'size_id'=>$s->size_id,
                         'size_no'=>$s->size_no,
                         'size_qty'=> $s->size_qty,
+                        'size_extra_qty'=> $s->size_extra_qty,
                         'inseam'=> $s->inseam,
                     ];
                 })->values()->all();
                 return $q;
-            })->keyBy('po_id')->all();
+            })->values()->all();
 
         $markers = collect(CutPlanMarker::with('sizes')->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             return (Object)[
@@ -324,15 +335,25 @@ class CutPlanController extends Controller
         $po = DB::table('mr_purchase_order as po')
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
             ->where([['po.mr_order_entry_order_id',$order_id],['po.clr_id',$clr_id]])
-            ->select('po.po_id', 'po.po_no','po.po_qty','po.po_ex_fty as delivery_dt','c.cnt_name')
-            ->orderBy('po.po_id', 'asc')
-            ->orderBy('po.po_ex_fty', 'asc')
+            ->select('po.po_id',
+            DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+            'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type')
+            ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
             ->get();
 
         $po_size_qty = collect(DB::table('mr_po_size_qty as psq')
         ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
         ->whereIn('psq.po_id',collect($po)->pluck('po_id')->all())
-        ->select('psq.po_id',DB::raw("SUM(psq.qty) as qty"),'ps.id as size_id','ps.mr_product_pallete_name as size_no',DB::raw("null as inseam"))
+        ->select('psq.po_id',DB::raw("SUM(psq.qty) as qty"),'ps.id as size_id','ps.mr_product_pallete_name as size_no',DB::raw("null as inseam"),
+        DB::raw("(CASE WHEN ps.mr_product_pallete_name = 'XS' THEN '0'
+            WHEN ps.mr_product_pallete_name = 'S' THEN '1'
+            WHEN ps.mr_product_pallete_name = 'M' THEN '2'
+            WHEN ps.mr_product_pallete_name = 'L' THEN '3'
+            WHEN ps.mr_product_pallete_name = 'XL' THEN '4'
+            WHEN ps.mr_product_pallete_name = 'XXL' THEN '5'
+            WHEN ps.mr_product_pallete_name = 'XXXL' THEN '6'
+            ELSE '7' END) AS size_sorting
+            "))
         ->groupBy('psq.po_id','ps.mr_product_pallete_name')
         ->get())->map(function($q){
             $q->actual_size = $q->size_no;
@@ -350,7 +371,16 @@ class CutPlanController extends Controller
                 $q->inseam =  $check_size_integer;
             }
             return $q;
-        })->sortBy('size_no');
+        });
+        // dd($po_size_qty);
+        $size_sorting = collect($po_size_qty)->where('size_sorting',7)->count();
+        if($size_sorting > 0)
+        {
+            $po_size_qty = $po_size_qty->sortBy('size_no');
+        }else{
+            $po_size_qty = $po_size_qty->sortBy('size_sorting');
+        }
+
 
         $inseam = collect($po_size_qty)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
             $sizes = collect($q)->pluck('size_no')->unique()->all();
@@ -393,6 +423,7 @@ class CutPlanController extends Controller
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
                     'total_qty'=> (int) $value->po_qty,
+                    'total_extra_qty'=> (int) $value->po_qty,
                     'sizes' => collect($allSizes)->map(function($q) use ($po_size_qty,$value){
                         $po_size = collect($po_size_qty)->where('po_id',$value->po_id)->where('size_no',$q->size_no)->where('inseam',$q->inseam);
                         return (Object)[
@@ -400,6 +431,7 @@ class CutPlanController extends Controller
                             'size_id'=>$po_size->count() > 0 ? $po_size->first()->size_id : '',
                             'size_no'=>$q->size_no,
                             'size_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
+                            'size_extra_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
                             'inseam'=> $q->inseam,
                         ];
                     })->values()->all()
@@ -429,6 +461,7 @@ class CutPlanController extends Controller
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
                     'total_qty'=> (int) $value->po_qty,
+                    'total_extra_qty'=> (int) $value->po_qty,
                     'sizes' => collect($allSizes)->map(function($q) use ($po_size_qty,$value){
                         $po_size = collect($po_size_qty)->where('po_id',$value->po_id)->where('size_no',$q->size_no);
                         return (Object)[
@@ -436,6 +469,7 @@ class CutPlanController extends Controller
                             'size_id'=>  $po_size->count() > 0 ? $po_size->first()->size_id : '',
                             'size_no'=>  $q->size_no,
                             'size_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
+                            'size_extra_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
                             'inseam'=> $q->inseam,
                         ];
                     })->values()->all()

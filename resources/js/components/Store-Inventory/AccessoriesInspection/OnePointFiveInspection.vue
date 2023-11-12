@@ -153,15 +153,39 @@
                             <thead>
                                 <tr>
                                     <th class="sticky_head text-center">SL</th>
-                                    <td class="sticky_head text-center">Challan No.</td>
-                                    <td class="sticky_head text-center">Unit</td>
-                                    <td class="sticky_head text-center">Acc Code</td>
-                                    <td class="sticky_head text-center">Buyer</td>
-                                    <td class="sticky_head text-center">Supplier</td>
-                                    <td class="sticky_head text-center">Item</td>
-                                    <td class="sticky_head text-center">Style</td>
-                                    <td class="sticky_head text-center">Tape Color</td>
-                                    <td class="sticky_head text-center">Shade</td>
+                                    <td class="sticky_head text-center">
+                                        Challan No.
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'unit')].value" @keyup.enter="searchByFilter" placeholder="Unit" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        Acc Code
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'buyer')].value" @keyup.enter="searchByFilter" placeholder="Buyer" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'supplier')].value" @keyup.enter="searchByFilter" placeholder="Supplier" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'item')].value" @keyup.enter="searchByFilter" placeholder="Item" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'style')].value" @keyup.enter="searchByFilter" placeholder="Style" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'tap_color')].value" @keyup.enter="searchByFilter" placeholder="Tap Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'shade')].value" @keyup.enter="searchByFilter" placeholder="Shade" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
                                     <td class="sticky_head text-center">Received Qty</td>
                                     <td class="sticky_head text-center">Checked Qty</td>
                                     <td class="sticky_head text-center">Status</td>
@@ -186,6 +210,8 @@
                                         <td class="text-center">{{ item.supplier }}</td>
                                         <td class="text-center">{{ item.item_name }}</td>
                                         <td class="text-center">{{ item.stl_no }}</td>
+                                        <td class="text-center">{{ item.order_code }}</td>
+                                        <td class="text-center">{{ item.po_no }}</td>
                                         <td class="text-center">{{ item.tape_color }}</td>
                                         <td class="text-center">{{ item.shade_name }}</td>
                                         <td class="text-center">{{ item.receive_qty }}</td>
@@ -270,7 +296,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td><b>File No.</b></td>
-                                                        <td>{{ fields.file_no }}</td>
+                                                        <td>{{ fields.file_no??'-' }}</td>
                                                         <td><b>Supplier</b></td>
                                                         <td>{{ fields.supplier }}</td>
                                                     </tr>
@@ -284,7 +310,7 @@
                                                         <td><b>Challan No.</b></td>
                                                         <td>{{ fields.challan_no }}</td>
                                                         <td><b>Invoice No.</b></td>
-                                                        <td>{{ fields.inv_no }}</td>
+                                                        <td>{{ fields.inv_no??'-' }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Invoice Qty</b></td>
@@ -300,8 +326,10 @@
 
                                                     </tr>
                                                     <tr>
+                                                        <td><b>PO</b></td>
+                                                        <td>{{ fields.po_no??'-' }}</td>
                                                         <td><b>Description</b></td>
-                                                        <td colspan="3">{{ fields.stl_description }}</td>
+                                                        <td>{{ fields.stl_description??'-' }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -749,6 +777,19 @@ export default {
             sample_plan_list:[],
             printDialog: false,
             slip_data: {},
+            columns: [
+                // { 'key': 'challan_no', 'title': 'Challan No.', 'value': null },
+                { 'key': 'unit', 'title': 'Unit', 'value': null },
+                // { 'key': 'acc_code', 'title': 'Acc Code', 'value': null },
+                { 'key': 'buyer', 'title': 'Buyer', 'value': null },
+                { 'key': 'supplier', 'title': 'Supplier', 'value': null },
+                { 'key': 'item', 'title': 'Item', 'value': null },
+                { 'key': 'style', 'title': 'Style', 'value': null },
+                { 'key': 'order', 'title': 'Order', 'value': null },
+                { 'key': 'po', 'title': 'PO', 'value': null },
+                { 'key': 'tap_color', 'title': 'Tap Color', 'value': null },
+                { 'key': 'shade', 'title': 'Shade', 'value': null },
+            ]
         };
     },
     created() {
@@ -756,6 +797,36 @@ export default {
     },
 
     methods: {
+        searchByFilter () {
+            this.loader = true;
+            const query = $.param(this.query);
+            let filterNotNull = this.columns.filter(item => item.value != null);
+            let filter = {};
+            filterNotNull.map(item => {
+                filter[item.key] = item.value;
+            });
+            filter = $.param(filter);
+            const limit = this.limit ? this.limit : "All"
+            axios
+                .get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query+"&"+filter)
+                .then(res => {
+                    this.tableData = res.data.data;
+                    if(res.data.meta)
+                    {
+                        this.pagination = res.data.meta;
+                        this.urldata = "/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query+'&excel=download';
+                    }else{
+                        this.urldata = "/store_inventory/inspection/aql-one-point-five-inspection-table-data?limit="+limit+"&"+ query+'&excel=download';
+                        this.pagination = {};
+                    }
+
+                    this.loader = false;
+
+                })
+                .catch(e => {
+                    console.log(e);
+                });
+        },
         getData() {
             this.loader = true;
             const query = $.param(this.query);
@@ -763,7 +834,6 @@ export default {
             axios
                 .get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
-                    console.log(res.data);
                     this.tableData = res.data.data;
                     if(res.data.meta)
                     {

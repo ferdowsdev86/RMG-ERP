@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Services\Common\CommonService;
 use App\Exports\StoreInventory\CommonExport;
 use App\Exports\StoreInventory\FebricInspectionExport;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
-use App\Services\Common\CommonService;
-use DB;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ChallanReceivedController extends Controller
 {
@@ -32,6 +33,7 @@ class ChallanReceivedController extends Controller
     }
 
     function list(Request $request) {
+        
         $query = DB::table('mbm_store_inventory.gate_in AS gi')
         ->leftJoin('mbmcomm.import_master AS a', 'gi.import_master_id', 'a.id')
         ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'gi.id', 'im.gi_id')
@@ -62,40 +64,126 @@ class ChallanReceivedController extends Controller
             'gi.d_gate_in_master_id',
             'gi.direct_status',
             'im.inspection_result'
-        )
-        ->when($request->filled('search'), function ($q) use ($request){
-            $q->where(function ($q) use ($request){
-                $q->where('b.lc_number', 'like', "%{$request->search}%")
-                    ->orWhere('d.port_name', 'like', "%{$request->search}%")
-                    ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
-                    ->orWhere('f.short_name', 'like', "%{$request->search}%")
-                    ->orWhere('cf.file_no', 'like', "%{$request->search}%")
-                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
-                    ->orWhere('s.sup_name', 'like', "%{$request->search}%")
-                    ->orWhere('a.package', 'like', "%{$request->search}%")
-                    ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
-                    ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
-                    ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
-                    ->orWhere('gi.gate_in_code', 'like', "%{$request->search}%")
-                    ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
-                    ->orWhere('a.inv_no', 'like', "%{$request->search}%")
-                    ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+        );
+        // ->when($request->filled('search'), function ($q) use ($request){
+        //     $q->where(function ($q) use ($request){
+        //         $q->where('b.lc_number', 'like', "%{$request->search}%")
+        //             ->orWhere('d.port_name', 'like', "%{$request->search}%")
+        //             ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+        //             ->orWhere('f.short_name', 'like', "%{$request->search}%")
+        //             ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+        //             ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+        //             ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+        //             ->orWhere('a.package', 'like', "%{$request->search}%")
+        //             ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
+        //             ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
+        //             ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+        //             ->orWhere('gi.gate_in_code', 'like', "%{$request->search}%")
+        //             ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
+        //             ->orWhere('a.inv_no', 'like', "%{$request->search}%")
+        //             ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+        //     });
+        // })
+        if ($request->has('lc_number') && strlen($request->lc_number) > 0) {
+            $query = $query->where('b.lc_number', 'LIKE', '%' . $request->lc_number . '%');
+        }
+
+        if ($request->has('inv_no') && strlen($request->inv_no) > 0) {
+            $query = $query->where('a.inv_no', 'LIKE', '%' . $request->inv_no . '%');
+        }
+
+        if ($request->has('gate_in_code') && strlen($request->gate_in_code) > 0) {
+            $query = $query->where('gi.gate_in_code','LIKE','%'. $request->gate_in_code .'%');
+        }
+            
+        if ($request->has('challan_no') && strlen($request->challan_no) > 0) {
+            $query = $query->where('gi.challan_no','LIKE','%'. $request->challan_no .'%');
+        }
+        
+        if ($request->has('pkg_uom') && $request->pkg_uom) {
+            $query = $query->where('uom.measurement_short_name','LIKE','%'. $request->pkg_uom .'%');
+        }
+
+        if ($request->has('shipping_mode_name') && strlen($request->shipping_mode_name) > 0) {
+            $query = $query->where('e.shipping_mode_name','LIKE','%'. $request->shipping_mode_name .'%');
+        }
+
+        if ($request->has('transp_doc_no1') && strlen($request->transp_doc_no1) > 0) {
+            $query = $query->where('a.transp_doc_no1','LIKE','%'. $request->transp_doc_no1 .'%');
+        }
+
+        if ($request->has('transp_doc_date') && strlen($request->transp_doc_date) > 0) {
+            $query = $query->where('a.transp_doc_date','LIKE','%'. $request->transp_doc_date .'%');
+        }
+
+        if ($request->has('sup_name') && strlen($request->sup_name) > 0) {
+            $query = $query->where('s.sup_name','LIKE','%'. $request->sup_name .'%');
+        }
+
+        if ($request->has('inspection_result') && strlen($request->inspection_result) > 0) {
+            $query = $query->where('im.inspection_result','LIKE','%'. $request->inspection_result .'%');
+        }
+
+        $query = $query->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                        $q->orderBy($request->orderBy, $request->orderDir);
+                    })->get();
+        // dd($query);
+
+        if ($request->has('action')) {
+            $columns = collect($request->columns)->map(function($col) {
+                return (object) $col;
             });
-        })
-        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
-            $q->orderBy($request->orderBy, $request->orderDir);
-        })
-        ->get();
+            // dd($columns);
+
+            if ($request->has('action') && $request->action == 'csv') {
+                return Excel::download(new CommonExport($query, $columns), 'Challan-receive.csv');
+            }
+            
+            if ($request->has('action') && $request->action == 'excel') {
+                // $exportedFilePath = (new FastExcel($query))->export('challan-receive-'.rand(1000, 9999).'.xlsx', function($challan) use ($columns) {
+                //     $returnable = [];
+
+                //     collect($columns)->map(function ($col) use (&$returnable, $challan) {
+                //         if (isset($challan->{$col->key})) {
+                //             $returnable[$col->title] = $challan->{$col->key};
+                //         }
+                //     });
+
+                //     return $returnable;
+                // });
+                // $explodedPath = explode('/', $exportedFilePath);
+                // $fileName = $explodedPath[count($explodedPath) - 1];
+
+                // return response()->json(['download' => config('app.url').'/'.$fileName]);
+                return Excel::download(new CommonExport($query, $columns), 'Challan-receive.xlsx');
+            }
+            
+            if ($request->has('action') && $request->action == 'pdf') {
+                $pdf = Pdf::loadView('store_inventory.common-pdf', compact('query', 'columns'))
+                ->setPaper('a4', 'landscape');
+    
+                return $pdf->download('Challan-receive.pdf');
+            }
+            
+            if ($request->has('action') && $request->action == 'print') {
+                return view('store_inventory.common-print', compact('query', 'columns'));
+            }
+        }
+        // $exportRequestInfo = json_decode(request()->get('q'));
+        // $columns = $exportRequestInfo->columns;
+
         $supplier = supplier_by_id();
         $direct_gate_in_master = DB::table('mbm_store_inventory.direct_gate_in_master')->whereIn('id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get()->keyBy('id');
         $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child')->whereIn('d_gate_in_master_id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get();
         $d_setup_shipping_mode = DB::table('mbmcomm.setup_shipping_mode')->where('id', $direct_gate_in_child->pluck('ship_mode_id')->unique()->first())->first() ?? null;
+        
         collect($query)->map(function ($q) use ($direct_gate_in_master, $supplier, $d_setup_shipping_mode) {
             $q->sup_name = $q->direct_status == '1' ? ($supplier[$direct_gate_in_master[$q->d_gate_in_master_id]->mr_supplier_id]->sup_name ?? null) : $q->sup_name;
             $q->shipping_mode_name =  $q->direct_status == '1' ? ($d_setup_shipping_mode->shipping_mode_name ?? null) : $q->shipping_mode_name;
             $q->ship_mode_id =  $q->direct_status == '1' ? ($d_setup_shipping_mode->id ?? null) : $q->id;
             return $q;
         });
+        
         $query = $query->paginate($request->get('per_page') == '' ? 50 : $request->get('per_page'));
         
         // $query = DB::table('mbmcomm.import_master AS a')
@@ -164,29 +252,29 @@ class ChallanReceivedController extends Controller
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
                 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom',
                 'gi.id as challan_id','gi.challan_no', 'gi.gate_in_code','im.inspection_result')
-                ->when($request->filled('search'), function ($q) use ($request){
-                    $q->where(function ($q) use ($request){
-                        $q->where('b.lc_number', 'like', "%{$request->search}%")
-                            ->orWhere('d.port_name', 'like', "%{$request->search}%")
-                            ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
-                            ->orWhere('f.short_name', 'like', "%{$request->search}%")
-                            ->orWhere('cf.file_no', 'like', "%{$request->search}%")
-                            ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
-                            ->orWhere('s.sup_name', 'like', "%{$request->search}%")
-                            ->orWhere('a.package', 'like', "%{$request->search}%")
-                            ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
-                            ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
-                            ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
-                            ->orWhere('gi.gate_in_code', 'like', "%{$request->search}%")
-                            ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
-                            ->orWhere('a.inv_no', 'like', "%{$request->search}%")
-                            ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
-                    });
-                })
-                ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
-                    $q->orderBy($request->orderBy, $request->orderDir);
-                })
-                ->get();
+            ->when($request->filled('search'), function ($q) use ($request){
+                $q->where(function ($q) use ($request){
+                    $q->where('b.lc_number', 'like', "%{$request->search}%")
+                        ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                        ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                        ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                        ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                        ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                        ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.package', 'like', "%{$request->search}%")
+                        ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
+                        ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+                        ->orWhere('gi.gate_in_code', 'like', "%{$request->search}%")
+                        ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
+                        ->orWhere('a.inv_no', 'like', "%{$request->search}%")
+                        ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                $q->orderBy($request->orderBy, $request->orderDir);
+            })
+            ->get();
 
         return Excel::download(new CommonExport($query, $columns), 'Challan-receive.csv');
     }

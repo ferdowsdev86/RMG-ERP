@@ -75,7 +75,7 @@ class DashboardController extends Controller
             $params['unit'] = [1,2,3];
             $params['excludes']['as_department_id'] = [67];
             $params['excludes']['as_location'] = [12,13];
-            $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+            $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
             $getEmp = collect($getEmp)->keyBy('as_id');
             $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
             
@@ -500,6 +500,12 @@ class DashboardController extends Controller
         });
         //$opr = [138,214,216,219,229,231,306,343,349,351,353,356,378,373];
         $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[216]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0);
+        /*$groupDeg = collect($proData)->groupBy('as_designation_id', true)->map(function($q){
+            return $q->count();
+        });
+        // dd($proData);
+        // 398, 298, 414, 374
+        $opr = ($groupDeg[398]??0)+($groupDeg[298]??0)+($groupDeg[414]??0)+($groupDeg[374]??0);*/
         
         $present = $proData->count();
         $ot = collect($proData)->sum('ot_hour');
@@ -566,6 +572,7 @@ class DashboardController extends Controller
                 $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id??'';
                 $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id??'';
                 $q->as_department_id = $employee[$q->as_id]->as_department_id??'';
+                $q->as_designation_id = $employee[$q->as_id]->as_designation_id??'';
                 if($q->in_time != null && $q->out_time != null){
                     $starttimestamp = strtotime($q->in_time);
                     $endtimestamp = strtotime($q->out_time);

@@ -86,7 +86,7 @@ class EmployeeRepository
         $input['otnonot'] = isset($input['otnonot'])?$input['otnonot']:null;
 
         $date = $date??date('Y-m-d');
-   
+        // dd($input, $date);
         return DB::table('hr_as_basic_info')
             ->select($select)
             ->whereIn('as_unit_id', auth()->user()->unit_permissions())
@@ -133,11 +133,12 @@ class EmployeeRepository
                 $q->where(function($qa){
                     $qa->where('as_status',1);
                 });
-                $q->orWhere(function($qa) use ($date){
-                    $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
-                    $qa->where('as_status_date' , '>', $date);
-                });
-
+                if($date != date('Y-m-d')){
+                    $q->orWhere(function($qa) use ($date){
+                        $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                        $qa->where('as_status_date' , '>', $date);
+                    });
+                }
             })
             ->get();
     }

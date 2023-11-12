@@ -81,6 +81,11 @@ class AttendanceRepository
 		return [138,214,216,219,229,231,306,343,349,351,353,356,378,373];
 	}
 
+	protected function getDesOperator()
+	{
+		return [398, 298, 414, 374];
+	}
+
 
 	public function getCurrentShiftForSelect($request = [])
 	{
@@ -141,8 +146,10 @@ class AttendanceRepository
 		// get operator
 
 		$operator = $this->getOperator();
-
+		$degOper = $this->getDesOperator();
 		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
+		// $presentOp = collect($att)->whereIn('as_designation_id', $degOper)->where('status', 'P')->count();
+		$empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
 		
 		if(isset($request['report_format'])){
 
@@ -163,8 +170,6 @@ class AttendanceRepository
 
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
 
-
-
 		$attSummary = $this->makeAttSummary($att);
 
 		$attDetails = $this->makeGroupedAttendanceBySubsection($att);
@@ -175,7 +180,7 @@ class AttendanceRepository
 		}
 
 
-		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp'))->render();
+		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'empOp'))->render();
 		
 		return $response;
 
@@ -191,7 +196,7 @@ class AttendanceRepository
 		$this->getEmployees($request);
 
 		$untraced = [];
-
+		// dd(count($this->employees));
 		$allShift = collect($this->employees)
 				->pluck('as_shift_id')
 				->unique()
@@ -211,7 +216,7 @@ class AttendanceRepository
 				->toArray();
 
 		}else{
-			 $runningShift = $allShift;
+			$runningShift = $allShift;
 		}		
 
 		$att = $this->getEmployeeCustomizeAttendanceStatus($untraced);
@@ -219,9 +224,11 @@ class AttendanceRepository
 		// get operator
 
 		$operator = $this->getOperator();
-
+		$degOper = $this->getDesOperator();
 		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
-
+		// $presentOp = collect($att)->whereIn('as_designation_id', $degOper)->where('status', 'P')->count();
+		$empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
+		// dd($empOp);
 		if(isset($request['report_format'])){
 
 			// if status exist filter
@@ -256,7 +263,7 @@ class AttendanceRepository
 		}
 
 
-		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails', 'secGroupKey'))->render();
+		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails', 'secGroupKey', 'empOp'))->render();
 		
 		return $response;
 

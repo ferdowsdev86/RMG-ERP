@@ -50,6 +50,15 @@
        color: red !important;
        font-size: 18px !important;
    }
+   .form-group.rfid label {
+		top: -5px;
+		left: 10px;
+		background: white;
+	}
+	.rfid span.select2-container {
+		top: 0;
+		left: 0;
+	}
 </style>
 @endpush
 <div class="main-content">
@@ -260,9 +269,13 @@
                                 </div>
                             </div>
                             <div class="col pr-0">
-                                <div class="form-group has-float-label mb-0">
-                                    <input type="text" name="rfid_requirement" id="rfid_requirement" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->rfid_requirement }}" placeholder="Enter RFID Requirement">
-                                    <label for="rfid_requirement"> RFID Requirement </label>
+                                <div class="form-group has-float-label mb-0 rfid">
+                                    <select type="text" name="rfid_requirement" id="rfid_requirement" class="form-control" placeholder="Enter RFID Requirement">
+										<option disabled>Select</option>
+										<option value="Yes" @if($po->rfid_requirement == 'Yes') selected @endif>Yes</option>
+										<option value="No" @if($po->rfid_requirement == 'No') selected @endif>No</option>
+									</select>									
+									<label for="rfid_requirement"> RFID Requirement </label>
                                 </div>
                             </div>
                             <div class="col pr-0">
@@ -271,7 +284,7 @@
                                     <label for="buyer_contract"> Buyer Contract </label>
                                 </div>
                             </div>
-                        </div>
+						</div>
 
                         <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                             <div class="modal-dialog" role="document">
@@ -323,12 +336,24 @@
                         <div class="row">
                         	<div class="col-sm-12">
                         		<div class="row">
-                        			<div class="col-sm-4"> 
+                        			<div class="col-sm-3">
                         				@if($po->sent_commercial != 1)
                         				<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
 											Click To Show Respective Size
 										</button>
 										@endif
+									</div>
+									<div class="col-md-3 pr-0">
+										<div class="form-group has-float-label mb-0">
+											<input type="text" name="country_address" id="country_address" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->country_address }}" placeholder="Enter Buyer Contract">
+											<label for="country_address"> Country Address </label>
+										</div>
+									</div>
+									<div class="col-md-1 pr-0">
+										<div class="form-group has-float-label mb-0">
+											<input type="text" name="others" id="others" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->others }}" placeholder="Enter Others">
+											<label for="others"> Others </label>
+										</div>
 									</div>
                         			<div class="col-sm-2">
                         				<div class="form-group has-float-label mb-0">
@@ -336,7 +361,7 @@
 		                                    <label for="attached-file">File Upload </label>
 		                                </div>
                         			</div>
-                                    <div class="col-sm-2">
+                                    <div class="col-sm-1">
                                         @if(isset($po->files))
                                         @foreach($po->files as $file)
                                             @php
@@ -349,12 +374,10 @@
                                                 }
                                             @endphp
                                             <a href='{{ url($file->file) }}' target="_blank"data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $file->name }} File"  class="btn btn-outline-primary btn-sm capitalize"><i class="fa {{ $fileIcon }}"></i></a> &nbsp; 
-
                                         @endforeach
                                         @endif
-                                    </div>  
-                        			<div class="col-sm-4">
-                        				
+                                    </div>
+                        			<div class="col-sm-2">
                         				@if($po->sent_commercial != 1)
                         				<button type="button" class="btn btn-outline-success btn-lg text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Update</button>
                         				&nbsp;

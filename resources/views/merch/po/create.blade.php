@@ -48,7 +48,15 @@
             padding: 10px 20px;
             min-height: auto;
         }
-        
+        .form-group.rfid label {
+            top: -5px;
+            left: 10px;
+            background: white;
+        }
+        .rfid span.select2-container {
+            top: 0;
+            left: 0;
+        }
     </style>
 @endpush
 <div class="main-content">
@@ -302,8 +310,12 @@
                                             </div>
                                         </div>
                                         <div class="col pr-0">
-                                            <div class="form-group has-float-label mb-0">
-                                                <input type="text" name="rfid_requirement" id="rfid_requirement" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter RFID Requirement">
+                                            <div class="form-group has-float-label mb-0 rfid">
+                                                <select type="text" name="rfid_requirement" id="rfid_requirement" placeholder="Enter RFID Requirement">
+                                                    <option disabled>Select</option>
+                                                    <option value="No">No</option>
+                                                    <option value="Yes">Yes</option>
+                                                </select>	
                                                 <label for="rfid_requirement"> RFID Requirement </label>
                                             </div>
                                         </div>
@@ -356,17 +368,28 @@
                                                <i class="fa fa-edit"></i> Click To Show Respective Size
                                             </button>
                                         </div>
-                                        <div class="col-sm-5">
+                                        {{-- country address --}}
+                                        <div class="col-sm-3">
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="text" name="country_address" id="country_address" class="form-control" placeholder="Enter Country Address">
+                                                <label for="country_address"> Country Address </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-1">
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="text" name="others" id="others" class="form-control" placeholder="Enter Others">
+                                                <label for="others"> Others </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-2">
                                             <div class="form-group file-zone">
                                                 <label for="attached-file">Po Attached File</label> 
                                                 <input type="file" name="attached_file" id="attached-file" class="">
                                                 
                                             </div>
                                         </div>
-                                        <div class="col-sm-4">
-
+                                        <div class="col-sm-3">
                                             <button type="button" class="btn btn-outline-success btn-lg text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Save</button>
-                                            &nbsp;
                                             <button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" onClick="previewPO()"><i class="fa fa-eye"></i> Preview</button>
                                         </div>
                                     </div>

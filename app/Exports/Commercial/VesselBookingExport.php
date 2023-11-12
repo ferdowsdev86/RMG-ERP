@@ -19,12 +19,8 @@ class VesselBookingExport implements FromView, WithHeadingRow
     public function view(): View
     {
         $fields = $this->data;
-        // dd($fields);
         return view('commercial.reports.vessel-booking-export-excel',$fields);
 
     }
-    public function headingRow(): int
-    {
-        return 3;
-    }
+  
 }

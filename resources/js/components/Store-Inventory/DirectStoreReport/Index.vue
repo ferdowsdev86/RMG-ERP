@@ -83,33 +83,31 @@
                                 <div id="seven"></div>
                             </div>
                             <div v-else class="">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h1 class="display-5">{{ summery.title }}</h1>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="search" class="form-control pull-right" placeholder="Type here to search" v-model="search" @keyup="filter()" />
+                                    </div>
+                                </div>
                                 <div class="row" id="printArea">
                                     <div class="col" style="height: calc(100vh - 200px); overflow: auto; margin-top: 5px; padding-top: 0px;">
                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                             <thead>
                                                 <tr v-if="headerData.length > 0">
                                                     <th v-for="(col, k) in headerData" :key="k" style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">{{ col.name }}</th>
-                                                    <!-- <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Rcvd Date</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Supplier Name</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer Name</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Invoice No</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Item Name</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Descriptions</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">UOM</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Opening Balance Qty</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Challan Qty/Rcvd Qty</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Issued Qty</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Balance Qty</th>
-                                                    <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Remarks</th> -->
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <template v-if="tableData.length > 0">
                                                     <tr v-for="(data, d) in tableData" :key="d">
                                                         <td v-for="(col, e) in headerData" :key="e">{{ data[col.key] }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr>
+                                                        <td :colspan="headerData.length" class="text-center">No Record Found!</td>
                                                     </tr>
                                                 </template>
                                             </tbody>
@@ -135,18 +133,33 @@
                 url: window.location.origin,
                 loading: false,
                 po_loading: false,
-                // types: [
-                //     { 'label': 'Material', 'value': 'material'},
-                //     { 'label': 'Machinary', 'value': 'machinary'},
-                //     { 'label': 'Stationary', 'value': 'stationary'},
-                // ],
+                search: '',
                 fields: {
                     type: null,
                     unit: null,
                     store_month: ""
                 },
+                summery: [],
                 tableData: [],
-                headerData: [],
+                _tableData: [],
+                headerData: [
+                    {'name': 'Serial', 'key': 'serial', },
+                    {'name': 'Category', 'key': 'category', },
+                    {'name': 'Item Name', 'key': 'item', },
+                    {'name': 'Buyer', 'key': 'buyer', },
+                    {'name': 'Style', 'key': 'style', },
+                    {'name': 'Color', 'key': 'color', },
+                    {'name': 'Article', 'key': 'article', },
+                    {'name': 'Order', 'key': 'order', },
+                    {'name': 'PO', 'key': 'po', },
+                    {'name': 'Size', 'key': 'size', },
+                    {'name': 'Shade', 'key': 'shade', },
+                    {'name': 'Unit Price', 'key': 'unit_price', },
+                    {'name': 'Openning Balance', 'key': 'opening', },
+                    {'name': 'Receive', 'key': 'receive', },
+                    {'name': 'Issue', 'key': 'issue', },
+                    {'name': 'Closing Balance', 'key': 'closing',},
+                ],
                 floors: [],
                 urldata: "",
                 renderHtml: "",
@@ -158,41 +171,23 @@
         },
         methods: {
             filter() {
-                const query = $.param(this.fields);
-                if (this.fields.type === null) {
-                    $.notify("Please Select Stock Type", "error");
-                } 
-                else {
-                     //this.loading = true;
-                     //this.po_loading = false;
-                     this.fields.action = '';
-                    axios
-                        .post(this.url + "/direct-inventory/direct_stock_excel_report", this.fields)
-                        .then((response) => {
-                            if (response.data.type === "success") {
-                                //this.renderHtml = response.data.value;
-                                 // var query = $.param(this.fields);
-                                //console.log(query,this.fields);
-                                // this.urldata = this.url+"/direct-inventory/stock_report?product_id=" + this.fields.product_id + "&store_month=" + this.fields.store_month+"&stl_ids="+this.fields.stl_ids+"&po_ids="+this.fields.po_ids; 
-                            
-                               // this.loading = false;
-                            } else {
-                                $.notify(response.data.message, response.data.type);
-                            }
-                        })
-                        .catch((error) => {
-                            console.log(error);
-                            this.errors = true;
-                        });
+                if (this.search.length == 0) {
+                    this.tableData = this._tableData;
+                }
+
+                if (this.search.length > 0) {
+                    this.tableData = this._tableData.filter(data => {
+                        return data.search_string.search(this.search) > -1;
+                    })
                 }
             },
             getReport(action) {
                 this.loading = true;
-            // let action = action;
+                
             let store_month = this.fields.store_month;
             let type = this.fields.type;
             let data = action != 'web' ? {action: action, store_month: store_month, type: type, unit: this.fields.unit} : {store_month: store_month, type: type, unit: this.fields.unit}
-             axios.post(this.url + "/direct-inventory/direct_stock_excel_report", data)
+             axios.post(this.url + "/direct-inventory/stock_report", data)
                 .then((response) => {
 
                     if (response.data.message) {
@@ -209,7 +204,20 @@
                     }
 
                     if (response.data.data) {
-                        this.tableData = response.data.data;
+                        let tableData = response.data.data;
+                        tableData = tableData.map(data => {
+                            data.search_string = `${data.category}-${data.item}-${data.buyer}-${data.style}-${data.color}-${data.article}-${data.order}-${data.po}-${data.size}-${data.shade}`;
+                            data.search_string = data.search_string.toLowerCase();
+
+                            return data;
+                        });
+                        this.tableData = tableData;
+                        this._tableData = tableData;
+
+                    }
+
+                    if (response.data.summery) {
+                        this.summery = response.data.summery;
                     }
 
                     this.loading = false;
@@ -260,9 +268,11 @@
         overflow: auto;
     }
     th {
-        white-space: nowrap !important;
+        /* white-space: nowrap !important; */
+        word-wrap: break-word;
     }
     td {
-        white-space: nowrap !important;
+        /* white-space: nowrap !important; */
+        word-wrap: break-word;
     }
 </style>

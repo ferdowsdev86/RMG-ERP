@@ -44,6 +44,9 @@
     #example th:nth-child(2) input{
       width: 60px !important;
     }
+    #example th:nth-child(16) input{
+      width: 60px !important;
+    }
     #example th:nth-child(5) select{
       width: 150px !important;
     }
@@ -95,6 +98,7 @@
                                 <th width="10%">Cons.</th>
                                 <th width="10%">Status</th>
                                 <th width="10%">PI Type</th>
+                                <th width="10%">Creator</th>
                                 <th width="10%">Action</th>
                         </thead>
 
@@ -218,7 +222,7 @@
 <script type="text/javascript">
     var dt;
     $(document).ready(function() {
-        var searchable = [1,2,3,4,5];
+        var searchable = [1,2,3,4,5,16];
         var selectable = [15];
         var dropdownList = {
 			'15':['Block PI','Regular PI', 'RTGS PI', 'TT PI', 'TT FOC PI', 'Chemical PI', 'Machinery PI', 'Direct PI']
@@ -337,6 +341,7 @@
                 { data: 'consignment_status', name: 'consignment_status',orderable: false, searchable: false },
                 { data: 'status', name: 'status' ,orderable: false, searchable: false},
                 { data: 'block_status', name: 'block_status' ,orderable: true, searchable: true},
+                { data: 'creator', name: 'creator' },
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
             initComplete: function () {   

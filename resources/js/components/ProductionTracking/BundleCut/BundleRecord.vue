@@ -33,6 +33,7 @@
                             </tr>
                             <tr>
                                 <th colspan="7">Cut No. {{ item.cut_no }}</th>
+                                <!-- <th><button class="btn btn-sm btn-primary" @click="printAllPo(item)">Generate All QR Code</button></th> -->
                             </tr>
                             <tr>
                                 <th colspan="6">
@@ -77,7 +78,10 @@
                                     </template>
                                     
                                     <tr>
-                                        <td style="height: 28.56px;" colspan="7"></td>
+                                        <td style="height: 28.56px;" colspan="4"></td>
+                                        <td style="height: 28.56px;"><strong>{{ row.reduce((a, b) =>  parseInt(a) + parseInt(b.qty), 0) }}</strong></td>
+                                        <td style="height: 28.56px;"></td>
+                                        <td><button class="btn btn-sm btn-success pull-right" @click="printGrpPo(item, row)">QR Generate Group Wise</button></td>
                                     </tr>
                                 </template>
                             </template>
@@ -106,28 +110,98 @@
                         
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
-
-                                <div v-for="p in po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
-                                    <div class="text-center" style="width:120px;">
-                                        <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
-                                            <!-- {{ p.clr_name }} -->
-                                            {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
-                                        </p>
-                                        
-                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
-                                            {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
-                                        </p>
-                                        <p style="font-size:12px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">Size: {{ p.size }}</p>
-                                        <p style="font-size:15px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
-                                            C#{{ p.cut_no }}-B#{{ p.bundle_no }}
-                                        </p>
-                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 105px;text-align:center">
-                                        <p style="font-size:18px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
-                                            {{ p.shade }}-{{ p.shrinkage }}
-                                        </p>
+                                <template v-if="!isGrpPoProcess">
+                                    <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
+                                        <div class="text-center" style="width:120px;">
+                                            <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
+                                            <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
+                                                <!-- {{ p.clr_name }} -->
+                                                {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
+                                            </p>
+                                            
+                                            <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
+                                                {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
+                                            </p>
+                                            <p style="font-size:12px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
+                                            <p style="font-size:15px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                C#{{ p.cut_no }}-B#{{ p.bundle_no }}
+                                            </p>
+                                            <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 105px;text-align:center">
+                                            <p style="font-size:18px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                {{ p.shade }}-{{ p.shrinkage }}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
+                                </template>
+                                <!-- <template v-else-if="isBlukPoProcess">
+                                    <template v-for="(_p_i, pk) in po_info">
+                                        <template v-for="(_po_info, pik) in _p_i">
+                                            <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
+                                                <template v-if="p._cut_no != undefined">
+                                                    <p style="text-align:center; font-size:24px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
+                                                    <p style="text-align:center; font-size:20px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
+                                                    <p style="text-align:center; font-size:30px; font-weight:bold;"><strong>{{ p._bundle_no }}</strong></p>
+                                                    <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._cut_no }}</strong></p>
+                                                    <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>--- END HERE ---</strong></p>
+                                                </template>
+                                                <template v-else>
+                                                    <div class="text-center" style="width:120px;">
+                                                        <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
+                                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
+                                                            
+                                                            {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
+                                                        </p>
+                                                        
+                                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
+                                                            {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
+                                                        </p>
+                                                        <p style="font-size:12px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
+                                                        <p style="font-size:15px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                            C#{{ p.cut_no }}-B#{{ p.bundle_no }}
+                                                        </p>
+                                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 105px;text-align:center">
+                                                        <p style="font-size:18px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                            {{ p.shade }}-{{ p.shrinkage }}
+                                                        </p>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </template> -->
+                                <template v-else>
+                                    <template v-for="(_po_info, pik) in po_info">
+                                        <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
+                                            <template v-if="p._cut_no != undefined">
+                                                <p style="font-size:18px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
+                                                <p style="font-size:18px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
+                                                <p style="font-size:18px; font-weight:bold;"><strong>{{ p._bundle_no }} | {{ p._cut_no }}</strong></p>
+                                                <p style="font-size:14px; font-weight:bold;"><strong>END HERE</strong></p>
+                                            </template>
+                                            <template v-else>
+                                                <div class="text-center" style="width:120px;">
+                                                    <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
+                                                    <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
+                                                        
+                                                        {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
+                                                    </p>
+                                                    
+                                                    <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
+                                                        {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
+                                                    </p>
+                                                    <p style="font-size:12px; letter-spacing: 2px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
+                                                    <p style="font-size:15px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                        C#{{ p.cut_no }}-B#{{ p.bundle_no }}
+                                                    </p>
+                                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 105px;text-align:center">
+                                                    <p style="font-size:18px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                        {{ p.shade }}-{{ p.shrinkage }}
+                                                    </p>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -150,7 +224,9 @@ export default {
             numberOfItem: '--',
             print_po: {},
             panelFlag: 1,
-            po_info: []
+            po_info: [],
+            // isBlukPoProcess: false,
+            isGrpPoProcess: false,
         }
     },
     created() {
@@ -183,7 +259,110 @@ export default {
             // this.$parent.saveNumOfItem(masterId, this.numberOfItem);
             this.isEdit = false;
         },
+        // async printAllPo(item) {
+        //     this.isBlukPoProcess = true;
+        //     this.isGrpPoProcess = false;
+        //     const records = Object.values(item.records);
+        //     records.map(size => {
+        //         let _size = Object.values(size);
+        //         this.po_info = [];
+        //         _size.map(row => {
+        //             let _r = Object.values(row);
+        //             _r.map(row => {
+        //                 let po_info = [];
+        //                 let noRange = _.range(parseInt(row.qty));
+        //                 let today = new Date();
+        //                 let timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+        //                 let data = '';
+
+        //                 // console.log(noRange)
+        //                 noRange.forEach(i => {
+        //                     let d = [];
+        //                     d['master_id'] = item.id;
+        //                     d['ssid'] = item.ssid;
+        //                     d['po_no'] = row.po_no; //po.po_no;
+        //                     d['code'] = item.code;
+        //                     d['clr_name'] = item.clr_name;
+        //                     d['stl_no'] = row.stl_no;
+        //                     d['cut_no'] = item.cut_no;
+        //                     d['bundle_no'] = row.bundle_no;
+        //                 //     // d['line_name'] = 1; //po.line_name;
+        //                     d['size'] = row.size;
+        //                     d['shade'] = row.shade;
+        //                     d['shrinkage'] = row.shrinkage;
+        //                     data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+        //                     d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+        //                     po_info.push(d)
+        //                 });
+        //                 let d = [];
+        //                 d['_bundle_no'] = row.bundle_no;
+        //                 d['_shade'] = row.shade;
+        //                 d['_size'] = row.size;
+        //                 d['_cut_no'] = item.cut_no;
+        //                 // console.log(d)
+        //                 po_info.push(d)
+        //                 this.po_info.push(po_info)
+        //                 // console.log(this.po_info)
+        //             });
+        //             if(this.po_info.length > 0){
+        //             $("#poPrintModal").modal('show'); 
+        //             } else {
+        //                 $.notify('No Record Found!', 'error');
+        //             }
+        //         });
+        //     });
+        // },
+        async printGrpPo (item, _row) {
+            // this.isBlukPoProcess = false;
+            this.isGrpPoProcess = true;
+            let _r = Object.values(_row);
+            // console.log(_r);
+            _r.map(row => {
+                let po_info = [];
+                let noRange = _.range(parseInt(row.qty));
+                let today = new Date();
+                let timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                let data = '';
+
+                // console.log(noRange)
+                noRange.forEach(i => {
+                    let d = [];
+                    d['master_id'] = item.id;
+                    d['ssid'] = item.ssid;
+                    d['po_no'] = row.po_no; //po.po_no;
+                    d['code'] = item.code;
+                    d['clr_name'] = item.clr_name;
+                    d['stl_no'] = row.stl_no;
+                    d['cut_no'] = item.cut_no;
+                    d['bundle_no'] = row.bundle_no;
+                //     // d['line_name'] = 1; //po.line_name;
+                    d['size'] = row.size;
+                    d['shade'] = row.shade;
+                    d['shrinkage'] = row.shrinkage;
+                    data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+                    po_info.push(d)
+                });
+                let d = [];
+                d['_bundle_no'] = row.bundle_no;
+                d['_shade'] = row.shade;
+                d['_size'] = row.size;
+                d['_cut_no'] = item.cut_no;
+                // console.log(d)
+                po_info.push(d)
+                this.po_info.push(po_info)
+                // console.log(this.po_info)
+            });
+            if(this.po_info.length > 0){
+               $("#poPrintModal").modal('show'); 
+            } else {
+                $.notify('No Record Found!', 'error');
+            }
+        },
         async printPo(item, row){
+            // this.isBlukPoProcess = false;
+            this.isGrpPoProcess = false;
+            // console.log(row)
             // console.log(key, item);
             this.print_po = {};
             // this.shade_info = [];
@@ -219,7 +398,7 @@ export default {
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
             });
-            console.log(this.po_info)
+            // console.log(this.po_info)
             if(this.po_info.length > 0){
                $("#poPrintModal").modal('show'); 
             }else{

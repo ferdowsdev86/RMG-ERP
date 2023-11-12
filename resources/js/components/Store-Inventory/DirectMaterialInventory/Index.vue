@@ -658,6 +658,7 @@ export default {
             await axios.post("/direct-inventory/material-receives/get-all-with-pagination", {'search': this.search, filter: filter, action: 'csv'})
                 .then((response) => {
                     if (action == 'csv' && response.data.download) {
+                        // console.log(response.data.download);
                         window.open(response.data.download, '_blank');
                     }
 

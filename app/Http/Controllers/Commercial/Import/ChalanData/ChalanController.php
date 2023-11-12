@@ -1553,7 +1553,7 @@ class ChalanController extends Controller
             $btb = DB::table('mbmcomm.btb_master')->where('id', $inputField['ilc_nbr'])->first();
             $consignment_date = DB::table('mbmcomm.import_master')->where('id', '<>', $inputField['import_master_id'])->where('btb_master_id', $inputField['ilc_nbr'])->get();
 
-            if ($inputField['pkg_value'] + $consignment_date->sum('pkg_value') >  $btb->total_amend_amount) {
+            if (number_format(($inputField['pkg_value'] + $consignment_date->sum('pkg_value')),2,".","") >  $btb->total_amend_amount) {
                 $data['message'] = "Value must be less than or equal total Consignment Value and Pre. Imp Con Value!";
                 $data['type'] = 'error';
                 return $data;

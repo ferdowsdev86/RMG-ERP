@@ -44,10 +44,21 @@ class ReportBuilderController extends Controller
         $data['section']  = collect(section_by_id())->values();
         $data['empStatus']  = ['1'=>'Active', '6'=>'Maternity', '2'=>'Resign', '5'=>'Left'];
         $data['reportType'] = ['employee'=>'Employees'];
-        $data['getType'] = ['employee', 'increment', 'attendance', 'absenteeism'];
+        /*$data['getType'] = ['employee', 'increment', 'attendance', 'absenteeism'];
         if(!auth()->user()->can('Salary Report')){
             unset($data['getType']['increment']);
+        }*/
+        // $data['getType'] = [];
+        // $data['getType'] = ['employee', 'attendance', 'absenteeism'];
+        // $data['getType'] = ['employee'=>'Employee', 'attendance'=>'Attendance', 'absenteeism'=>'Absenteeism'];
+        $data['getType'] = [['key'=>'employee','value'=>'Employee'], ['key'=>'attendance','value'=>'Attendance'], ['key'=>'absenteeism','value'=>'Absenteeism']];
+
+        if(auth()->user()->can('Management Late Report')){
+            // array_push($data['getType'], 'management_late'=>'Management Late');
+            // $data['getType']['management_late'] = 'Management Late';
+            $data['getType'][] = ['key'=>'management_late','value'=>'Management Late'];
         }
+        // dd($data['getType']);
         $data['salary_show_flag'] = auth()->user()->can('Salary Report');
         return view('hr.reports.employee.index', compact('data'));
     }
@@ -145,6 +156,18 @@ class ReportBuilderController extends Controller
                 $query->whereIn('as_section_id', $request->section);
             }
 
+            if(isset($request->emp_type) && count($request->emp_type) > 0){
+                $query->whereIn('as_emp_type_id', $request->emp_type);
+            }
+
+            if(isset($request->otnonot) && count($request->otnonot) > 0){
+                $query->whereIn('as_ot', $request->otnonot);
+            }
+
+            if(isset($request->emp_status) && count($request->emp_status) > 0){
+                $query->whereIn('as_status', $request->emp_status);
+            }
+
             $getEmployees = $query->get();
             // dd($getEmployees);
 
@@ -152,37 +175,45 @@ class ReportBuilderController extends Controller
                 ->select('ben_as_id', 'ben_current_salary', 'bank_no', 'bank_name', 'ben_cash_amount', 'ben_bank_amount', 'ben_tds_amount')
                 ->get()
                 ->keyBy('ben_as_id');
-
-            $advData = DB::table('hr_as_adv_info')
+            if($input['report_type'] == 'employee'){
+                $advData = DB::table('hr_as_adv_info')
                 ->select('emp_adv_info_as_id', 'emp_adv_info_per_vill', 'emp_adv_info_per_po', 'emp_adv_info_pres_house_no', 'emp_adv_info_pres_road', 'emp_adv_info_pres_po', 'emp_adv_info_per_dist', 'emp_adv_info_per_upz', 'emp_adv_info_spouse', 'emp_adv_info_nid', 'emp_adv_info_fathers_name', 'emp_adv_info_mothers_name', 'emp_adv_info_religion')
                 ->get()
                 ->keyBy('emp_adv_info_as_id');
 
-            $medicalData = DB::table('hr_med_info')
-            ->select('med_blood_group', 'med_as_id')
-            ->pluck('med_blood_group', 'med_as_id');
-            // education
-            $educationDegree = DB::table('hr_education_degree_title')
-            ->select('education_degree_title', 'id')
-            ->pluck('education_degree_title', 'id');
-            $educations = DB::table('hr_education AS e')
-                ->select('education_degree_id_1', 'education_as_id')
-                ->orderBy('education_passing_year', 'desc')
-                ->get()
-                ->groupBy('education_as_id', true);
-            $educations = collect($educations)
-                ->map(function($q){
-                    $dataFirst = $q->first();
-                    return $dataFirst->education_degree_id_1;
-                });
-            // dis
-            $getDist = DB::table('hr_dist')
-                ->select('dis_name', 'dis_id')
-                ->pluck('dis_name', 'dis_id');
-            // upa
-            $getUpa = DB::table('hr_upazilla')
-                ->select('upa_name', 'upa_id')
-                ->pluck('upa_name', 'upa_id');
+                $medicalData = DB::table('hr_med_info')
+                ->select('med_blood_group', 'med_as_id')
+                ->pluck('med_blood_group', 'med_as_id');
+                // education
+                $educationDegree = DB::table('hr_education_degree_title')
+                ->select('education_degree_title', 'id')
+                ->pluck('education_degree_title', 'id');
+                $educations = DB::table('hr_education AS e')
+                    ->select('education_degree_id_1', 'education_as_id')
+                    ->orderBy('education_passing_year', 'desc')
+                    ->get()
+                    ->groupBy('education_as_id', true);
+                $educations = collect($educations)
+                    ->map(function($q){
+                        $dataFirst = $q->first();
+                        return $dataFirst->education_degree_id_1;
+                    });
+                // dis
+                $getDist = DB::table('hr_dist')
+                    ->select('dis_name', 'dis_id')
+                    ->pluck('dis_name', 'dis_id');
+                // upa
+                $getUpa = DB::table('hr_upazilla')
+                    ->select('upa_name', 'upa_id')
+                    ->pluck('upa_name', 'upa_id');
+            }else{
+                $advData = [];
+                $getUpa = [];
+                $getDist = [];
+                $educations = [];
+                $educationDegree = [];
+                $medicalData = [];
+            }
 
             $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa) {
                 $benefit = $getBenefit[$q->id]??'';
@@ -296,7 +327,7 @@ class ReportBuilderController extends Controller
             $result['area']        = $getArea;
             
             // $result['columns'] = json_decode($input['columns']);
-            if(in_array($input['report_type'], ['attendance', 'absenteeism'])){
+            if(in_array($input['report_type'], ['attendance', 'absenteeism','management_late'])){
                 return $this->getAttendanceReport($result);
             }
 
@@ -335,7 +366,7 @@ class ReportBuilderController extends Controller
             $params['end_date'] = $endDate;
             
             // attendance
-            $getAtt = $this->getAttendanceData($input['unit'], $startDate, $endDate);
+            $getAtt = $this->getAttendanceData($input['unit'], $startDate, $endDate, $params['input']);
             // leave
             $getLeave = $this->getLeaveData($startDate, $endDate);
 
@@ -350,10 +381,35 @@ class ReportBuilderController extends Controller
             $endDate->modify("+1 day");
             $interval = DateInterval::createFromDateString('1 day');
             $dates = new DatePeriod($startDate, $interval, $endDate);
-
-            
+            // dd($params['data'], $getAtt);
+            $input = $params['input'];
+            // dd($input);
             // data
-            $params['data'] = collect($params['data'])->map(function($q) use ($getAtt, $getLeave, $getHoliday, $rosterHoliday, $dates){
+            $params['data'] = collect($params['data'])->map(function($q) use ($getAtt, $getLeave, $getHoliday, $rosterHoliday, $dates, $input){
+                if($input['report_type'] == 'management_late'){
+                    if(!isset($getAtt[$q->as_id])){
+                        return ;
+                    }
+                    if($q->location == 'CEW-2'){
+                        $q->location = 'CEW';
+                    }
+                    if($q->location == 'MFW'){
+                        $q->location = 'MBM';
+                    }
+                    if($q->location == 'HO'){
+                        $q->loc_sl = 100;
+                    }elseif($q->location == 'MBM'){
+                        $q->loc_sl = 99;
+                    }elseif($q->location == 'CEIL'){
+                        $q->loc_sl = 98;
+                    }elseif($q->location == 'CEW'){
+                        $q->loc_sl = 97;
+                    }elseif($q->location == 'AQL'){
+                        $q->loc_sl = 96;
+                    }else{
+                        $q->loc_sl = 0;
+                    }
+                }
                 $asId = $q->as_id;
                 $associate = $q->id;
                 $q->attendance = [];
@@ -367,6 +423,9 @@ class ReportBuilderController extends Controller
                     if(isset($getLeave[$associate]) && in_array($date, $getLeave[$associate])){
                         $attData['status'] = 'leave';
                     }else if(isset($getAtt[$asId]) && in_array($date, array_keys($getAtt[$asId]))){
+                        if($input['report_type'] == 'management_late'){
+                            $getAtt[$asId][$date]->late_status = '1';
+                        }
                         $attData['status'] = 'present';
                         $attData['info'] = $getAtt[$asId][$date];
                     }else if(isset($rosterHoliday[$associate]) && in_array($date, $rosterHoliday[$associate])){
@@ -390,8 +449,11 @@ class ReportBuilderController extends Controller
                 $q->attendance['total absent']['status'] = $totalAbsent;
                 $q->attendance['total late']['status'] = $totalLate;
                 return $q;
-            });
-
+            })->filter()->sortByDesc('loc_sl');
+            if(isset($input['global_search']) && $input['global_search'] != ''){
+                $params['data'] = collect($params['data'])->where('location', $input['global_search']);
+            }
+            // dd($params['data']);
             // dd($params['data'][0]);
             foreach($dates as $key => $dt){
                 $additionColumn[] = $dt->format('d');
@@ -399,17 +461,23 @@ class ReportBuilderController extends Controller
             // $additionColumn['summary'] = ['total present', 'total absent', 'total late'];
             
             $params['addColumnInfo'] = $additionColumn;
-            if($input['report_type'] == 'attendance'){
+            if(in_array($input['report_type'], ['attendance', 'management_late'])){
                 $params['addColumnSummary'] = ['total present', 'total absent', 'total late'];
             }else{
                 $params['addColumnSummary'] = ['total absent'];
             }
+            $params['addColumnSummary'] = ['total present', 'total absent', 'total late'];
+            $params['totalEmployees'] = collect($params['data'])->count();
             if(isset($input['export']) && $input['export'] == 'excel'){
                 
                 $filename = $input['report_type'].' Report - ';
                 $filename .= '.xlsx';
                 return Excel::download(new SalarySheetExport($params, 'report_builder'), $filename);
             }
+            
+            $params['location_wise_data'] = collect($params['data'])->groupby('location', true)->map(function($q){
+                return $q->count()??0;
+            });
             return response()->json($params);
         } catch (\Exception $e) {
             $result['type'] = 'error';
@@ -531,8 +599,9 @@ class ReportBuilderController extends Controller
         return $sym;
     }
 
-    public function getAttendanceData($unit, $startDate, $endDate)
+    public function getAttendanceData($unit, $startDate, $endDate, $input)
     {
+        // dd($input);
         $getUnitTable = [];
         foreach ($unit as $value) {
             $getUnitTable[] = get_att_table($value);
@@ -540,13 +609,37 @@ class ReportBuilderController extends Controller
         $getUnitTable = array_unique($getUnitTable);
         $getAtt = [];
         foreach ($getUnitTable as $table) {
-            $att = DB::table($table)
-                ->select('as_id', 'in_date', 'late_status', 'remarks', DB::raw('DATE_FORMAT(in_time, "%H:%i") as intime'), DB::raw('DATE_FORMAT(out_time, "%H:%i") as outtime'))
-                ->whereBetween('in_date', [$startDate, $endDate])
-                ->orderBy('in_date')
+            $attQuery = DB::table($table)
+                ->select('as_id', 'in_date', 'remarks', DB::raw('DATE_FORMAT(in_time, "%H:%i") as intime'), DB::raw('DATE_FORMAT(out_time, "%H:%i") as outtime'))
+                ->whereBetween('in_date', [$startDate, $endDate]);
+            if($input['report_type'] == 'management_late'){
+                $attQuery->addSelect(DB::raw("
+                    CASE
+                        WHEN in_time = null THEN 1
+                        WHEN remarks = 'DSI' THEN 1
+                        ELSE late_status
+                    END AS late_status
+                "));
+                if($input['default_late'] != ''){
+                    $attQuery->where(function ($query) use ($input) {
+                       $query->whereTime('in_time', '>', $input['default_late'])
+                            ->orWhereNull('in_time')
+                             ->orWhere('remarks', 'DSI');
+                    });
+                }else{
+                    $attQuery->where(function ($query) use ($input) {
+                       $query->where('late_status', 1)
+                            ->orWhereNull('in_time')
+                             ->orWhere('remarks', 'DSI');
+                    });
+                }
+            }else{
+                $attQuery->addSelect('late_status');
+            }
+            $att = $attQuery->orderBy('in_date')
                 ->get()
                 ->groupBy('as_id', true);
-
+            // dd($att[18240]);
             $attKey = collect($att)->map(function($q){
                 return collect($q)->keyBy('in_date');
             })->toArray();

@@ -14,7 +14,7 @@
 
                                    <button
                                       type="button"
-                                      class="btn btn-sm btn-primary hidden-print"
+                                      class="btn btn-sm btn-warning hidden-print"
                                       @click="printReport()"
                                       data-toggle="tooltip"
                                       data-placement="top"
@@ -24,6 +24,18 @@
                                   >
                                       <i class="las la-print"></i>
                                   </button>
+                                   <a
+                                      :href="`/production/cut-plan/${item.id}?excel=download`"
+                                      class="btn btn-sm btn-success hidden-print"
+                                      target="_blank"
+                                      data-toggle="tooltip"
+                                      data-placement="top"
+                                      title=""
+                                      data-original-title="Excel Report"
+                                      style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
+                                  >
+                                  <i class="las la-file-excel"></i>
+                                  </a>
 
                               </div>
                           </div>

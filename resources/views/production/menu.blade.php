@@ -165,7 +165,7 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
          @endif -->
-         @if (auth()->user()->canany(['Cutting Production Report', 'Daily Production List', 'Sewing WIP Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report', 'Defect Production Report', 'Floor Attendance Report']))
+         @if (auth()->user()->canany(['Cutting Production Report', 'Daily Production List', 'Sewing WIP Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report', 'Defect Production Report', 'Floor Attendance Report', 'PO Production Report']))
         <li class="@if($segment2 == 'reports') active @endif">
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -238,6 +238,13 @@ $segment5 = request()->segment(5);
                 <li class="{{ $segment3 == 'floor-attendance' ? 'active' : '' }}">
                     <a href="{{ url('/production-tracking/reports/floor-attendance')}}" class="iq-waves-effect">
                         <i class="las la-calendar-day"></i><span>Floor Attendance</span>
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['PO Production Report']))
+                <li class="{{ $segment3 == 'po-production-tracking' ? 'active' : '' }}">
+                    <a href="{{ url('/production/po-production-tracking')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>PO Wise Production</span>
                     </a>
                 </li>
                 @endif

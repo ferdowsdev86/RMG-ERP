@@ -31,4 +31,5 @@ Vue.component('bundle-cut-parts', require('../components/ProductionTracking/Bund
 Vue.component('cut-plan', require('../components/ProductionTracking/CutPlan/Index.vue').default);
 
 Vue.component('daily-quality-report', require('../components/ProductionTracking/reports/DailyQuality.vue').default);
+Vue.component('po-wise-production-tracking', require('../components/ProductionTracking/PoWiseProductionTracking.vue').default);
 

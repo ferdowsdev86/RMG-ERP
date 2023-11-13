@@ -417,15 +417,21 @@ class DailyLineTargetSetupService extends BaseService
             $getAtt = collect($getAtt)->map(function($q)use($designation, $attdata){
                 $empAtt = $attdata[$q->as_id]??'';
                 $q->in_time = $empAtt->in_time??$q->in_time;
-                $q->out_time = $empAtt->out_time??$q->out_time;
+                if($q->out_time != '' && $q->out_time != null){
+                    $addOutTime = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->addMinutes(20);
+                    if($addOutTime >= $q->out_time){
+                        $q->out_time = $empAtt->out_time;
+                    }
+                }
+                // $q->out_time = $empAtt->out_time??$q->out_time;
                 $q->break_minute = $empAtt->break_minute??0;
                 $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
                 $q->defult_intime = $q->in_date.' 08:00:00';
                 $q->hours = 0;
-                if($q->out_time != ''&& $q->out_time != null){
-                    if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 3 minutes', strtotime($q->in_time)))){
+                if($q->out_time != '' && $q->out_time != null){
+                    if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 10 minutes', strtotime($q->in_time)))){
                         $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
-                        $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
+                        $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->subMinutes($q->break_minute);
                         // $q->hours = $to->diffInHours($from);
                         $toMinutes = $to->diffInSeconds($from);
                         $minexp  = explode('.', ($toMinutes/3600));

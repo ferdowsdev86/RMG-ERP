@@ -44,6 +44,7 @@
             <th width="8%">Att Line</th>
             <th width="8%">In Time</th>
             <th width="8%">Out Time</th>
+            <th width="8%">Hours</th>
         </tr>
     </thead>
     <tbody>
@@ -80,11 +81,12 @@
         		@endphp
         		@endif
         	</td>
+        	<td>{{ numberToTimeClockFormat($employee->hours) }}</td>
     	</tr>
 		@endforeach
 		@if(count($data['attData']) == 0)
 		<tr>
-			<td colspan="12" class="text-center"> No data found! </td>
+			<td colspan="13" class="text-center"> No data found! </td>
 		</tr>
 		@endif
     </tbody>

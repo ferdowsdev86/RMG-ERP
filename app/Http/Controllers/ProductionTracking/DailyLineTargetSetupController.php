@@ -52,7 +52,7 @@ class DailyLineTargetSetupController extends Controller
     public function index()
     {
         try {
-            // return $this->services->updateTargetManPower('2023-11-05', 1);
+            // return $this->services->updateTargetManPower('2023-11-11', 1);
             // $allowedOperation = DB::table('mr_operation')->select('opr_id as value', 'opr_name as label')->whereIn('opr_name', ['Cutting', 'Sewing', 'Wash', 'Finishing'])->get();
             // $allowedOpr = [];
             // foreach($allowedOperation as $opr) {
@@ -430,6 +430,7 @@ class DailyLineTargetSetupController extends Controller
     public function generateAvailableLinesForTarget(Request $request)
     {
         DB::beginTransaction();
+        // dd($request->all());
         try {
             if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
                 throw new \Exception("Unit information required.");
@@ -518,10 +519,31 @@ class DailyLineTargetSetupController extends Controller
                 
                 $minPart = intval(round($onlyDecimal * 60));
                 $totalManHrs = floatval($explodedHr[0] . '.' . $minPart);
-                  
+                
+                $dataValue = [
+                    'hr_unit_id' => $request->unit_id,
+                    'hr_floor_id' => $line['hr_floor_id'],
+                    'hr_line_id' => $line['hr_line_id'],
+                    'opr_id' => $request->opr_id,
+                    'hour' => $line['target_hour']??0,
+                    'act_hour' => $line['actual_hour'],
+                    'act_worker' => $line['actual_worker'],
+                    'line_Style_smv' => $line['line_Style_smv']??0,
+                    'production_date' => $request->prod_date,
+                    'target_qty' => $line['floor_quantity'],
+                    'number_worker' => $manpower,
+                    'plan_target' => $plan_target,
+                    'allocated_qty' => $allocated_qty,
+                    'monthly_target' => $line['monthly_target']??0,
+                    'updated_by' => auth()->id(),
+                ];
+                if($request->opr_id != 2){
+                    $dataValue['man_hrs'] = serialize($line['man_hrs']);
+                    $dataValue['total_man_hrs'] = $totalManHrs;
+                }
                 if ($dailyLineTarget->exists()) {
-
-                    $dailyLineTarget->update([
+                    $dailyLineTarget->update($dataValue);
+                    /*$dailyLineTarget->update([
                         'hr_unit_id' => $request->unit_id,
                         'hr_floor_id' => $line['hr_floor_id'],
                         'hr_line_id' => $line['hr_line_id'],
@@ -539,11 +561,13 @@ class DailyLineTargetSetupController extends Controller
                         'total_man_hrs' => $totalManHrs,
                         'man_hrs' => serialize($line['man_hrs']),
                         'updated_by' => auth()->id(),
-                    ]);
+                    ]);*/
                     
                     $pt_ids[] = $dailyLineTarget->first()->id;
                 } else {
-                    $lineTarget = DailyLineTarget::create([
+                    $dataValue['created_by'] = auth()->id();
+                    $lineTarget = DailyLineTarget::create($dataValue);
+                    /*$lineTarget = DailyLineTarget::create([
                         'hr_unit_id' => $request->unit_id,
                         'hr_floor_id' => $line['hr_floor_id'],
                         'hr_line_id' => $line['hr_line_id'],
@@ -562,7 +586,7 @@ class DailyLineTargetSetupController extends Controller
                         'total_man_hrs' => $totalManHrs,
                         'created_by' => auth()->id(),
                         'updated_by' => auth()->id(),
-                    ]);
+                    ]);*/
 
                     $pt_ids[] = $lineTarget->id;
                 }

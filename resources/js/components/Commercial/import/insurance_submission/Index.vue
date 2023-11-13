@@ -5,6 +5,10 @@
                     <div class="panel-body">
                         <div class="row">
 
+                            <div class="col-12 text-right">
+                                <button class="btn btn-primary btn-sm" @click="add"><i class="las la-plus-circle"></i> Add New</button>
+                            </div>
+
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -688,11 +692,12 @@
                                 this.dialog = false;
                                 this.save_btn_loading = false;
                                 var k = this.fields.index;
-                                this.filteredData[k].code = response.data.value.code;
-                                this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
-                                this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
-                                this.filteredData[k].invoice_no = response.data.value.invoice_no;
-                                this.filteredData[k].date = response.data.value.date;
+                                // this.filteredData[k].code = response.data.value.code;
+                                // this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
+                                // this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
+                                // this.filteredData[k].invoice_no = response.data.value.invoice_no;
+                                // this.filteredData[k].date = response.data.value.date;
+                                this.getListData();
                             }
 
                             $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -716,7 +721,7 @@
                         if (response.data.status === true) {
                             this.dialog = false;
                             this.save_btn_loading = false;
-                            this.filteredData.unshift(response.data.value);
+                            this.getListData();
                         }
 
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");

@@ -543,7 +543,7 @@ li{
 }
 table th input{
     height: 30px !important;
-    border: 1px solid #c4e5e8 !important;
+    border: 1px solid #c4e5e8;
     border-radius: 5px !important;
     text-align: center !important;
 }

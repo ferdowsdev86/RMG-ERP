@@ -133,6 +133,18 @@ $(document).on('click','.po-priority-raw', function(){
     $("#po-priority-id").val(poId);
 });
 
+$(document).on('click','.po-rfid', function(){
+    $('#po-rfid-modal').modal('show');
+    var poId = $(this).data('po-id');
+    var poNo = $(this).data('po-no');
+    var poQty = $(this).data('po-qty');
+    var rfidRequirement = $(this).data('rfid-requirement');
+    $("#rfid-po-no").html(poNo);
+    $("#rfid-po-total-qty").html(poQty);
+    $("#rfid-requirement").val(rfidRequirement).change();
+    $("#rfid-po-id").val(poId);
+});
+
 function previewPO(){
     $(".right-modal-width").addClass('preview-small');
     $(".preview-small").removeClass('right-modal-width');

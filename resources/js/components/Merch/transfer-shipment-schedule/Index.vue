@@ -69,7 +69,7 @@
                                     </div>
                                 </div> -->
                                 <div class="col-md-12 pt-4">
-                                    <div class="form-group has-required has-float-label select-search-group">
+                                    <div class="form-group has-required has-float-label select-search-group high-index">
                                         <v-select
                                             v-model="search_params.buyer"
                                             multiple
@@ -219,7 +219,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <!-- Start :: Brand Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
+                                    <div class="form-group has-float-label select-search-group high-index-3">
                                         <v-select
                                             v-model="search_params.brand"
                                             multiple
@@ -234,7 +234,7 @@
                                 </div>
                                 <div class="col-md-12">
                                     <!-- Start :: Style Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
+                                    <div class="form-group has-float-label select-search-group high-index-2">
                                         <v-select
                                             v-model="search_params.style"
                                             multiple
@@ -249,13 +249,14 @@
                                 </div>
                                 <div class="col-md-12">
                                     <!-- Start :: Order Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
+                                    <div class="form-group has-float-label select-search-group high-index-1">
                                         <v-select
                                             v-model="search_params.order" multiple
                                             :options="ordersList"
                                             label="order_code"
                                             :reduce="(order) => order.order_id"
                                             placeholder="Choose Order..."
+                                            @input="populateDate()"
                                         ></v-select>
                                         <label for="order">Order</label>
                                     </div>
@@ -263,13 +264,14 @@
                                 </div>
                                 <div class="col-md-12">
                                     <!-- Start :: PO Number Input Box -->
-                                    <div class="form-group has-float-label select-search-group">
+                                    <div class="form-group has-float-label select-search-group high-index">
                                         <v-select
                                             v-model="search_params.po_no" multiple
                                             :options="poList"
                                             label="po_no"
                                             :reduce="(po) => po.po_id"
                                             placeholder="Choose PO..."
+                                            @input="populateDate()"
                                         ></v-select>
                                         <label for="po_no">PO No.</label>
                                     </div>
@@ -383,7 +385,7 @@
                                 <thead>
                                     <tr class="bg-primary sticky-top">
                                         <th class="capitalize cursor-pointer text-center">
-                                            <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()'>
+                                            <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
                                         </th>
                                         <th class="capitalize cursor-pointer text-center">unit</th>
                                         <th class="capitalize cursor-pointer text-center">order no</th>
@@ -403,7 +405,7 @@
                                         <th class="capitalize cursor-pointer text-center">Delay code</th>
                                         <!-- <th class="capitalize cursor-pointer text-center">Remarks</th> -->
                                         <th class="capitalize cursor-pointer text-center">
-                                            <v-select v-model="common_remarks" @input="change_remarks" :options="comments" class="form-control" label="value" :reduce="comment=>comment.value" id="comment_remarks" placeholder="Remarks" style="width:220px; padding: 0; height: 46px;"> </v-select>
+                                            <v-select v-model="common_remarks" @input="change_remarks" :options="comments" class="form-control" label="value" :reduce="comment=>comment.value" id="comment_remarks" placeholder="Remarks" style="width:220px; padding: 0; height: 51px;"> </v-select>
                                         </th>
                                         <th class="capitalize cursor-pointer text-center">
                                             <input v-model="common_carton_size" @input="change_carton_size" type="text" name="carton_size" id="carton_size" class="form-control" autocomplete="off"  placeholder="Carton Size" :readonly="tableData.length == 0" style="width: 100px;"/>
@@ -439,7 +441,7 @@
                                     <template v-if="tableData.length">
                                         <tr v-for="(item,i) in tableDataList" :key="i" :class="item.request_status === '1'?'table-warning':''">
                                             <td class="text-center">
-                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0' || item.sent_commercial === '2'">
+                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall($event, item.po_id)' v-if="item.request_status === '0' || item.sent_commercial === '2'">
                                             </td>
                                             <td class="text-center">{{ item.unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
@@ -622,6 +624,7 @@ export default {
             stylesList:[],
             ordersList:[],
             poList:[],
+            selectedData:[],
         };
     },
     props: ['attributes'],
@@ -679,6 +682,24 @@ export default {
     },
 
     methods: {
+        populateDate() {
+            this.loader = true;
+            if(this.search_params.order.length > 0 || this.search_params.po_no.length > 0) {
+                axios.post('/merch/transfer-shipment-schedule/populate-date',this.search_params)
+                .then(response => {
+                    if(response.data?.minDate){
+                        this.search_params.from_date = response.data?.minDate;
+                        this.search_params.to_date = response.data?.maxDate;
+                        this.search_params.date_type = 'range';
+                    }
+                    this.loader = false;
+                })
+                .catch(error => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+        },
         change_carton_qty() {
             this.tableData.forEach(val => {
                 val.carton_qty = this.common_carton_qty;
@@ -694,44 +715,99 @@ export default {
                 val.comments = this.common_remarks;
             });
         },
-        checkAll(){
-            this.isCheckAll = !this.isCheckAll;
-            this.po_id = [];
-            this.total_qty = 0;
-            if(this.isCheckAll && this.tableDataList.length > 0){ // Check all
-                Object.values(this.tableDataList).forEach((item) => {
-                    if(item.request_status === '0' || item.sent_commercial === '2'){
-                        this.po_id.push(item.po_id);
-                        this.total_qty += parseInt(item.po_qty);
-                        item.checked = "1";
-                    }
-                });
-            }else{
-                Object.values(this.tableDataList).forEach((item) => {
-                    item.checked = "0";
-                });
-                this.total_qty = 0;
+        checkAll(event){
+            if (event.target.checked) {
+                this.isCheckAll = true;
+                if(this.tableDataList.length > 0){
+                    Object.values(this.tableDataList).forEach((item) => {
+                        if(item.request_status === '0' || item.sent_commercial === '2'){
+                            this.po_id.push(item.po_id);
+                            this.total_qty += parseInt(item.po_qty);
+                            item.checked = "1";
+                            this.selectedData.push(item.po_id);
+                        }
+                    });
+                }
+            }else {
+                if(this.searchOrder){
+                    let listA = this.tableDataList.map((t) => t.po_id);
+                    const listASet = new Set(listA);
+                    let result = this.selectedData.filter(item => !listA.includes(item));
+                    this.selectedData = result;
+                    this.po_id = result;
+                    this.total_qty = 0;
+                }else{
+                    this.isCheckAll = false;
+                    this.po_id = [];
+                    Object.values(this.tableDataList).forEach((item) => {
+                        item.checked = "0";
+                    });
+                    this.total_qty = 0;
+                    this.selectedData = [];
+                }
             }
         },
-        updateCheckall(){
+        updateCheckall(event, sPoId){
             this.total_qty = 0;
-            if(this.po_id.length === this.tableDataList.length){
-                this.isCheckAll = true;
-            }else{
-                this.isCheckAll = false;
+            if (event.target.checked) {
+                if(this.po_id.length > 0)
+                {
+                    Object.values(this.tableDataList).forEach((val1) => {
+                        if(this.po_id.includes(val1.po_id))
+                        {
+                            val1.checked = "1";
+                            this.total_qty += parseInt(val1.po_qty);
+                        }
+                        else{
+                            val1.checked = "0";
+                        }
+                    });
+                }
+                let listA = this.tableDataList.map((t) => t.po_id);
+                this.selectedData.push(sPoId);
+                let allIncluded = listA.every((listA) => this.selectedData.includes(listA));
+                if(allIncluded){
+                    this.isCheckAll = true;
+                }else{
+                    this.isCheckAll = false;
+                }
+            } else {
+                if (this.tableDataList.length != this.po_id.length){
+                    this.isCheckAll = false;
+                }else{
+                    this.isCheckAll = true;
+                }
+                this.selectedData = this.selectedData.filter((v) => v !== sPoId);
+                if(this.searchOrder > 0) {
+                    let selectedFilter = this.tableDataList.filter((val3) => val3.order_id === this.searchOrder);
+                    if(selectedFilter.length === this.tableDataList.length){
+                        this.isCheckAll = true;
+                    }else{
+                        this.isCheckAll = false;
+                    }
+                }
+                if(this.po_id.length > 0)
+                {   
+                    this.total_qty = 0;
+                    Object.values(this.tableDataList).forEach((val5) => {
+                        if(this.po_id.includes(val5.po_id))
+                        {
+                            this.total_qty += parseInt(val5.po_qty);
+                        }
+                    });
+                }
             }
-            if(this.po_id.length > 0)
-            {
-                Object.values(this.tableDataList).forEach((item) => {
-                    if(this.po_id.includes(item.po_id))
-                    {
-                        item.checked = "1";
-                        this.total_qty += parseInt(item.po_qty);
-                    }
-                    else{
-                        item.checked = "0";
-                    }
-                });
+            let listA = this.tableDataList.map((t) => t.po_id);
+            if(this.searchOrder || this.searchBrand || this.searchStyle || this.searchPO || this.searchSalesContract) {
+                let allIncluded = listA.every((listA) => this.selectedData.includes(listA));
+                if(allIncluded){
+                    this.isCheckAll = true;
+                }else{
+                    this.isCheckAll = false;
+                }
+            }
+            if(this.tableDataList.length === 0) {
+                this.isCheckAll = false;
             }
         },
         openNav(type, category) {
@@ -899,7 +975,6 @@ export default {
                         this.dialogConfirm = false;
                     }
                     $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-
                 })
                 .catch(error => {
                     console.log(error);
@@ -935,5 +1010,32 @@ tr>td:first-child {
 
 tr>th:first-child {
     background: #089eaf;
+}
+div#comment_remarks input.vs__search {
+    display: none !important;
+}
+.high-index {
+    z-index: 9999;
+}
+.high-index-1 {
+    z-index: 99999;
+}
+.high-index-2 {
+    z-index: 999999;
+}
+.high-index-3 {
+    z-index: 9999999;
+}
+.custom-table th input {
+    border: none !important;
+}
+input#carton_size::placeholder, input#carton_qty::placeholder {
+    color: white;
+}
+div#comment_remarks {
+    border: none;
+}
+div#splTrack-modal, div#requestModal {
+    z-index: 999999999999;
 }
 </style>

@@ -27,15 +27,17 @@
 
 
     <style>
-        /* .content-page{
-            background: #e0ebeb !important;
-        } */
+        .notifyjs-cornerm, #toast-container, .modal {
+            z-index: 999999999999 !important;
+         }
+         .select2-dropdown {
+            z-index: 999999999999999 !important;
+         }
         @media only screen and (max-width: 990px) {
 
             div#breadcrumbs {
                 margin-top: -102px;
             }
-
         }
 
     </style>
@@ -77,7 +79,7 @@
             <!-- Page Content  -->
             <div id="content-page" class="content-page">
                 <!-- TOP Nav Bar -->
-                <div class="iq-top-navbar">
+                <div class="iq-top-navbar" style="z-index: 9999999999">
                    <div class="iq-navbar-custom">
                       <div class="iq-sidebar-logo">
                          <div class="top-logo">

@@ -1042,7 +1042,7 @@ class DailyProductionController extends Controller
                 $getBarcodes = DB::table('production_output_actions')
                     ->whereIn('daily_production_id', $prodId)
                     ->pluck('group_key');
-                $data['cut_data'] =  DB::table('mbm_production.bundle_cut_slips as sp')
+                /*$data['cut_data'] =  DB::table('mbm_production.bundle_cut_slips as sp')
                     ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
                     ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
                     ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
@@ -1051,7 +1051,44 @@ class DailyProductionController extends Controller
                     'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
                     ->whereIn('sp.barcode', $getBarcodes)
                     ->orderBy('sp.id', 'desc')
+                    ->get();*/
+                $cutData =  DB::table('mbm_production.bundle_cut_slips as sp')
+                    ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+                    ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
+                    ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                    ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
+                    ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                    'csz.end_ply', 'csz.id as ssid', 'bcs.size_no', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+                    'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
+                    ->whereIn('sp.barcode', $getBarcodes)
+                    ->orderBy('sp.id', 'desc')
                     ->get();
+                if(count($cutData) > 0){
+                    $poIds = array_unique(array_column($cutData->toArray(), 'po_id'));
+                    $purchase = DB::table('mr_purchase_order as p')
+                        ->select('p.po_no', 'p.po_id', 'p.clr_id', 'o.order_code', 's.stl_no')
+                        ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                        ->whereIn('p.po_id', $poIds)
+                        ->get()
+                        ->keyBy('po_id');
+                    $getColor = material_color_by_id();
+                    $cutData = collect($cutData)->map(function($q)use($purchase, $getColor){
+                        $po = $purchase[$q->po_id]??'';
+                        $q->clr_name = $getColor[$po->clr_id]->clr_name??'';
+                        $q->po_no = $po->po_no??'';
+                        $q->order_code = $po->order_code??'';
+                        $q->stl_no = $po->stl_no??'';
+                        $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
+                        preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
+                        if(!isset($match[0]) || $match[0] == ''){
+                            $match[0] = $q->body;
+                        }
+                        $q->shrinkage = $match[0]??'';
+                        return $q;
+                    });
+                }
+                $data['cut_data'] = $cutData;
             }
             return view('production.daily-production.scan-barcode-process', compact('data'));
         }
@@ -1280,16 +1317,43 @@ class DailyProductionController extends Controller
                     $getBarcodes = DB::table('production_output_actions')
                         ->whereIn('daily_production_id', $prodId)
                         ->pluck('group_key');
-                    $data['cut_data'] =  DB::table('mbm_production.bundle_cut_slips as sp')
+                    $cutData =  DB::table('mbm_production.bundle_cut_slips as sp')
                         ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
                         ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
                         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                        ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
                         ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
-                        'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+                        'csz.end_ply', 'csz.id as ssid', 'bcs.size_no', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
                         'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
                         ->whereIn('sp.barcode', $getBarcodes)
                         ->orderBy('sp.id', 'desc')
                         ->get();
+                    if(count($cutData) > 0){
+                        $poIds = array_unique(array_column($cutData->toArray(), 'po_id'));
+                        $purchase = DB::table('mr_purchase_order as p')
+                            ->select('p.po_no', 'p.po_id', 'p.clr_id', 'o.order_code', 's.stl_no')
+                            ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                            ->whereIn('p.po_id', $poIds)
+                            ->get()
+                            ->keyBy('po_id');
+                        $getColor = material_color_by_id();
+                        $cutData = collect($cutData)->map(function($q)use($purchase, $getColor){
+                            $po = $purchase[$q->po_id]??'';
+                            $q->clr_name = $getColor[$po->clr_id]->clr_name??'';
+                            $q->po_no = $po->po_no??'';
+                            $q->order_code = $po->order_code??'';
+                            $q->stl_no = $po->stl_no??'';
+                            $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
+                            preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
+                            if(!isset($match[0]) || $match[0] == ''){
+                                $match[0] = $q->body;
+                            }
+                            $q->shrinkage = $match[0]??'';
+                            return $q;
+                        });
+                    }
+                    $data['cut_data'] = $cutData;
                 }
             }
             // dd($data);
@@ -1322,10 +1386,10 @@ class DailyProductionController extends Controller
                 ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
                 ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
                 //->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
                 ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
                 //DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
-                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
-                'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
+                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id', 'csz.id as ssid', 'bcs.size_no')
                 ->where('sp.barcode',$request->barcode)
                 ->orderBy('sp.id','asc')
                 ->first();
@@ -1346,6 +1410,14 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return $data;
             }
+            $getColor = material_color_by_id();
+            $purchase->clr_name = $getColor[$purchase->clr_id]->clr_name??'';
+            $cutData->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($cutData->shade)));
+            preg_match('/(?<=\()(.+)(?=\))/is', $cutData->body, $match);
+            if(!isset($match[0]) || $match[0] == ''){
+                $match[0] = $cutData->body;
+            }
+            $cutData->shrinkage = $match[0]??'';
             $resultData = array_merge((array)$cutData, (array)$purchase);
             // dd($resultData);
             // $lineId = auth()->user()->associate_id;

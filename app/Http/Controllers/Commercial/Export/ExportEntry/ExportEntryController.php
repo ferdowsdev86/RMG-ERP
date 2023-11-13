@@ -91,6 +91,22 @@ class ExportEntryController extends Controller
         return view('commercial.export.export_data.index', compact('data'));
     }
 
+    public function sales_contract_balance_check(int $sc_id)
+    {
+        $sales_contract = DB::table('cm_sales_contract as s')
+        ->select("s.lc_contract_no as sc_no","s.mr_buyer_b_id",
+        DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
+         sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"))
+        ->where('s.id',$sc_id)
+        ->first();
+
+        $data['sc_export_value'] = ExportMaster::where('cm_sales_contract_id',$sc_id)->where('lc_type','<>',2)->sum('total_invoice_value') ?? 0;
+        $sc_value = $sales_contract ? $sales_contract->sc_value : 0;
+        $data['sc_value'] = $sales_contract->mr_buyer_b_id == 44 ? ($sc_value -  $sc_value*0.06) + ($sc_value*0.05) : ($sc_value + ($sc_value*0.05));
+        // $sc_value_used_prcntg = $sc_value > 0 ? number_format((($sc_export_value ?? 0)/$sc_value) * 100,2,'.','') : 0;
+        return response()->json($data);
+    }
+
 
     public function dataTable(Request $request)
     {
@@ -405,7 +421,7 @@ class ExportEntryController extends Controller
             epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
             epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
             epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status")
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,epo.ncm_code")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -918,7 +934,7 @@ class ExportEntryController extends Controller
                 'd.buyer_contract',
                 'a.sl_no',
                 'a.lot_no','a.tc_status',
-                DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
+                DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),'a.ncm_code',
                 'a.mr_order_entry_order_id','a.delivery_id','a.material_group',
                 'a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
                 'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
@@ -1892,7 +1908,7 @@ class ExportEntryController extends Controller
                     'd.buyer_contract',
                     'a.sl_no',
                     'a.lot_no',
-                    'a.tc_status',
+                    'a.tc_status','a.ncm_code',
                     DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                     'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
                     'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
@@ -2203,16 +2219,17 @@ class ExportEntryController extends Controller
                     $export->hs_code = '';
                 }
             }
-            $declaration_hscode = collect($export_po)->map(function ($q) {
-                $hs_code = (object) [];
-                $hs_code->hs_code = substr($q->hs_code, 0, 4);
-                return $hs_code;
-            })
-                ->pluck('hs_code')
-                ->unique()
-                ->filter()
-                ->all();
-                $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
+            $dec_hs_code = collect([]);
+
+            foreach ($export_po as $key => $value) {
+                $dec_hs_code = collect($dec_hs_code)->merge(explode(', ',$value->hs_code));
+            }
+
+            $declaration_hscode = collect($dec_hs_code)->unique()
+            ->filter()->map(function ($q) {
+                return substr($q, 0, 4);
+            })->unique()->all();
+            $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
             if (count($order_code) > 0) {
                 $export->order_code = str_replace('-', '/', rtrim(implode(", ", $order_code), ','));
             } else {
@@ -2619,6 +2636,7 @@ class ExportEntryController extends Controller
                 $po->price_status = false;
                 $po->old_price = 0;
                 $po->inr = 0;
+                $po->ncm_code = '';
                 $po->material_group = $export_po_details ? $export_po_details->material_group : $p->material_group;
                 $po->size_group[] = [
                     'group_name' => "",

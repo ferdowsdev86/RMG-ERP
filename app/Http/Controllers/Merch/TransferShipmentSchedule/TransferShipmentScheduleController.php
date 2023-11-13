@@ -258,6 +258,24 @@ class TransferShipmentScheduleController extends Controller
         return response()->json($data);
     }
 
+    public function populate_date(Request $request)
+    {
+        $orderIds = $request->input("order");
+        $poNo = $request->input("po_no");
+        
+        $ftyDates = DB::table("mr_purchase_order")
+            ->select(DB::raw('MIN(po_ex_fty) as minDate, MAX(po_ex_fty) as maxDate'))
+            ->whereIn("mr_order_entry_order_id", $orderIds)
+            ->orWhereIn("po_id", $poNo)
+            ->first();
+
+        if ($ftyDates->minDate && $ftyDates->maxDate) {
+            return response()->json(["minDate" => $ftyDates->minDate, "maxDate" => $ftyDates->maxDate]);
+        } else {
+            return response()->json([]);
+        }
+    }
+
     public function update_status(ExportShipmentScheduleRequest $request)
     {
 

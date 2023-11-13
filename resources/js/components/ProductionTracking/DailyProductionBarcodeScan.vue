@@ -30,7 +30,7 @@
                                         </div>
                                         <div class="col-4">
                                             <div class="form-group has-float-label">
-                                                <p>{{ last_code }}</p>
+                                                <p><a @click="onClickShowQR()">{{ last_code }}</a></p>
                                             </div>
                                         </div>
                                     </div>
@@ -38,39 +38,43 @@
                                 <div class="list_section">
                                     <div class="row justify-content-center">
                                         <div class="col">
-                                            <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
-                                                <thead>
-                                                    <tr>
-                                                        <th style="vertical-align: middle;" width="5%">SL </th>
-                                                        <th style="vertical-align: middle;" width="5%">Shade </th>
-                                                        <th style="vertical-align: middle;" width="7%">Cut No</th>
-                                                        <th style="vertical-align: middle;" width="7%">Bundle No</th>
-                                                        <th style="vertical-align: middle;" width="15%">Style</th>
-                                                        <th style="vertical-align: middle;" width="15%">Color</th>
-                                                        <th style="vertical-align: middle;" width="10%">Body</th>
-                                                        <th style="vertical-align: middle;" width="10%">Start Ply</th>
-                                                        <th style="vertical-align: middle;" width="10%">End Ply</th>
-                                                        <th style="vertical-align: middle;" width="10%">Qty</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody class="">
-                                                    <tr v-for="(bundle,k) in result_data">
-                                                        <td>{{ ++k }}</td>
-                                                        <td>{{ bundle.shade.toUpperCase().replace("SHADE", "") }}</td>
-                                                        <td>{{ bundle.cut_no }}</td>
-                                                        <td>{{ bundle.bundle_no }}</td>
-                                                        <td>{{ bundle.stl_remarks }}</td>
-                                                        <td>{{ bundle.po_remarks }}</td>
-                                                        <td>{{ bundle.body }}</td>
-                                                        <td>{{ bundle.start_ply }}</td>
-                                                        <td>{{ bundle.end_ply }}</td>
-                                                        <td>{{ bundle.qty }}</td>
-                                                    </tr>
-                                                    <tr v-if="result_data.length === 0">
-                                                        <td colspan="9" class="text-center">No data found!</td>
-                                                    </tr>
-                                                </tbody>     
-                                            </table>   
+                                            <div class="list_table" style="min-height: calc(100vh - 250px); overflow:auto;">
+                                                <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="vertical-align: middle;" width="5%">SL </th>
+                                                            <th style="vertical-align: middle;" width="5%">Shade </th>
+                                                            <th style="vertical-align: middle;" width="7%">Cut No</th>
+                                                            <th style="vertical-align: middle;" width="7%">Bundle No</th>
+                                                            <th style="vertical-align: middle;" width="12%">PO</th>
+                                                            <th style="vertical-align: middle;" width="12%">Style</th>
+                                                            <th style="vertical-align: middle;" width="12%">Color</th>
+                                                            <th style="vertical-align: middle;" width="10%">Body</th>
+                                                            <th style="vertical-align: middle;" width="7%">Start Ply</th>
+                                                            <th style="vertical-align: middle;" width="7%">End Ply</th>
+                                                            <th style="vertical-align: middle;" width="10%">Qty</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="">
+                                                        <tr v-for="(bundle,k) in result_data">
+                                                            <td>{{ ++k }}</td>
+                                                            <td>{{ bundle.shade.toUpperCase().replace("SHADE", "") }}</td>
+                                                            <td>{{ bundle.cut_no }}</td>
+                                                            <td>{{ bundle.bundle_no }}</td>
+                                                            <td>{{ bundle.po_no }}</td>
+                                                            <td>{{ bundle.stl_remarks }}</td>
+                                                            <td>{{ bundle.po_remarks }}</td>
+                                                            <td>{{ bundle.body }}</td>
+                                                            <td>{{ bundle.start_ply }}</td>
+                                                            <td>{{ bundle.end_ply }}</td>
+                                                            <td><a class="font-weight-bold" @click="onClickShowQR(bundle)">{{ bundle.qty }}</a></td>
+                                                        </tr>
+                                                        <tr v-if="result_data.length === 0">
+                                                            <td colspan="11" class="text-center">No data found!</td>
+                                                        </tr>
+                                                    </tbody>     
+                                                </table>
+                                            </div>   
                                         </div>
                                     </div>
                                 </div>
@@ -107,7 +111,64 @@
                 </div> 
             </div>
         </div>
-        
+        <div class="modal fade apps-modal" id="poPrintModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
+            aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                    <div class="modal-header">
+                        <button class="btn btn-md btn-success" id="printMe" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="onClickClose"><i class="fa fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="content-area pl-2 pr-2 pt-0">
+                            <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
+                                <template>
+                                    <div v-if="typeof bundle_head !== 'undefined' && bundle_head !== ''" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000;width:70px;">
+                                        <div class="text-center" style="width:70px;">
+                                            <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ bundle_head.po_no }}</p>
+                                            
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ bundle_head.size }}({{ qr_info.length }})</p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                {{ bundle_head.cut_no }}-{{ bundle_head.bundle_no }}
+                                            </p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                                Line: {{ bundle_head.line_name }}
+                                            </p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 5px; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                {{ bundle_head.shrinkage }}-{{ bundle_head.shade }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div v-for="(p, k) in qr_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;width:70px;">
+                                        <div class="text-center" style="width:70px;">
+                                            <p style="font-size:10px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
+                                                {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
+                                            </p>
+                                            
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                                {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
+                                            </p>
+                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
+                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                {{ p.cut_no }}-B#{{ p.bundle_no }}
+                                            </p>
+                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                                Line: {{ p.line_name }}
+                                            </p>
+                                            <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
+                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 5px; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                {{ p.shrinkage }}-{{ p.shade }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div><!-- /.page-content -->
 </template>
 <script>
@@ -121,6 +182,7 @@ export default {
             barcode: '',
             last_code: '',
             po_info:{},
+            qr_info: [],
             result_data:[],
             line_id:'',
             camera: 'front',
@@ -133,7 +195,8 @@ export default {
             showScanConfirmation: false,
             noRearCamera: false,
             noFrontCamera: false,
-            line_info: {}
+            line_info: {},
+            bundle_head:{}
         };
     },
     props:['attributes'],
@@ -164,6 +227,51 @@ export default {
         }
     },
     methods: {
+        onClickShowQR(line=null){
+            if(line === null){
+                line = this.line_info;
+            }
+            this.qr_info = [];
+            this.bundle_head = {};
+            this.bundle_head.po_no = line.po_no; 
+            this.bundle_head.size = line.size_no; 
+            this.bundle_head.bundle_no = line.bundle_no; 
+            this.bundle_head.cut_no = line.cut_no; 
+            this.bundle_head.shade = line.shade; 
+            this.bundle_head.shrinkage = line.shrinkage;
+            this.bundle_head.line_name = this.attributes.fields.line_name; 
+            let noRange = _.range(parseInt(line.qty));
+            // console.log(noRange);
+            const today = new Date();
+            let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            var data = '';
+            noRange.forEach(i=>{
+                let d = [];
+                d['ssid'] = line.ssid;
+                d['po_no'] = line.po_no;
+                d['clr_name'] = line.clr_name;
+                d['stl_no'] = line.stl_no;
+                d['cut_no'] = line.cut_no;
+                d['bundle_no'] = line.bundle_no;
+                d['line_name'] = this.attributes.fields.line_name;
+                d['size'] = line.size_no;
+                d['shade'] = line.shade;
+                d['shrinkage'] = line.shrinkage;
+                data = 'ID%3A'+line.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+line.ssid;
+                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+                this.qr_info.push(d)
+            });
+            // console.log(this.qr_info)
+            if(this.qr_info.length > 0){
+                $("#poPrintModal").modal('show');
+                setTimeout(() => {
+                   $("#printMe").click();
+                }, 1000);
+                
+            }else{
+                $.notify('No Record Found!', 'error');
+            }
+        },
         onInputCode(){
             if(this.barcode.length === 11){
                 this.insertData();
@@ -179,8 +287,10 @@ export default {
                 this.last_code = this.barcode;
                 this.barcode = '';
                 if(response.data.type == 'success'){
-                    this.result_data.push(response.data.value);
+                    this.line_info = response.data.value;
+                    this.result_data.unshift(response.data.value);
                     this.po_info.total_prod_count = response.data.total_prod_count;
+                    this.onClickShowQR();
                 }
                 this.$refs.barcode.focus();
             })
@@ -188,6 +298,11 @@ export default {
                 console.log(error)
                 this.errors = true
             });
+        },
+        onClickClose(){
+            setTimeout(() => {
+                this.$refs.barcode.focus();
+            }, 500);
         },
         async onInit( promise ) {
             this.loading = true;

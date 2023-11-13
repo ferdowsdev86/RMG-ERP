@@ -1063,7 +1063,7 @@ class DailyProductionStatusController extends Controller
         if(count($asIds) > 0){
             $tableName = get_att_table($request->unit);
             $attdata = DB::table($tableName)
-                ->select('as_id', 'in_time', 'out_time')
+                ->select('as_id', 'in_time', 'out_time', 'break_minute')
                 ->where('in_date', $request->in_date)
                 ->whereIn('as_id', $asIds)
                 ->get()
@@ -1073,21 +1073,31 @@ class DailyProductionStatusController extends Controller
         $getAtt = collect($getAtt)->map(function($q)use($designation, $attdata){
             $empAtt = $attdata[$q->as_id]??'';
             $q->in_time = $empAtt->in_time??$q->in_time;
-            $q->out_time = $empAtt->out_time??'';
+            if($q->out_time != '' && $q->out_time != null){
+                $addOutTime = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->addMinutes(20);
+                if($addOutTime >= $q->out_time){
+                    $q->out_time = $empAtt->out_time??'';
+                }
+            }
+            // $q->out_time = $empAtt->out_time??$q->out_time;
+            $q->break_minute = $empAtt->break_minute??0;
             $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
             $q->defult_intime = $q->in_date.' 08:00:00';
             $q->hours = 0;
             if($q->out_time != '' && $q->out_time != null){
                 if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 10 minutes', strtotime($q->in_time)))){
                     $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
-                    $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
-                    $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
+                    // $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
+                    $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->subMinutes($q->break_minute);
                     // $q->hours = $to->diffInHours($from);
                     $toMinutes = $to->diffInSeconds($from);
                     $minexp  = explode('.', ($toMinutes/3600));
                     $minutes = (isset($minexp[1]) ? $minexp[1] : 0);
                     $hour    = floatval('0.'.$minutes);
                     $q->hours =  number_format($minexp[0]+$hour, 2,'.','');
+                    $q->hour_clock = numberToTimeClockFormat($q->hours);
+                }else{
+                    $q->out_time = null;
                 }
             }
             if(date('Y-m-d') > $q->in_date && $q->hours == 0){

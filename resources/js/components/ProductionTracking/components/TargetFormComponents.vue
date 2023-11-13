@@ -121,9 +121,10 @@
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].actual_worker" @input="updateManHrs(line, k)" :disabled="$parent.fields.lines_for_target[k].id != null">
                                 </td>
                                 <td style="width: 200px;" v-if="$parent.fields.opr_id == 2">
-                                    <a @click="showHourVsWorkerModal(line, k)" href="javascript:void(0)" title="Hourly Worker" class="btn btn-sm btn-primary">
+                                    <!-- <a @click="showHourVsWorkerModal(line, k)" href="javascript:void(0)" title="Hourly Worker" class="btn btn-sm btn-primary">
                                         {{ line.total_man_hrs??0 }}
-                                    </a>
+                                    </a> -->
+                                    {{ line.total_man_hrs??0 }}
                                 </td>
                                 <td v-else style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].actual_hour">

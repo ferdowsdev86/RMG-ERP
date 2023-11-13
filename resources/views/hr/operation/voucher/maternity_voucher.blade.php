@@ -29,12 +29,12 @@
     			<td style="text-align: right;"><strong>{{$voucher->amount}}</strong></td>
     		</tr>
     		<tr>
-    			<td colspan="2">Recieved payment in full</td>
+    			<td colspan="2">Received payment in full</td>
     		</tr>
     	</table>
     	<br><br><br>
     	<table border="0" style="width:100%;">
-    		<tr style="text-align: center;"">
+    		<tr style="text-align: center;">
     			<td>Prepared By</td>
     			<td>Accountant By</td>
     			<td>Received By</td>

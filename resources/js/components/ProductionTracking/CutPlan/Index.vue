@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
+                <div class="col-md-12 text-right top-breadcrumbs">
                     <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <div class="panel panel-info">
@@ -91,7 +91,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleSlip(row)"><i class="text-success fa fa-th-large bigger-120"></i> <span class="text-black">Bundle Slip</span>
                                                                     </a> -->
-
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="statementGenerate(row)"><i class="text-success fa fa-code-fork bigger-120"></i> <span class="text-black">Statement Generate</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -481,18 +483,21 @@
         @hideModal="viewModal = false" />
         <!-- <CutStatementEntryModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" /> -->
+        <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false"/>
     </div>
 </template>
 
 <script>
 import ViewModal from './ViewModal.vue';
 // import CutStatementEntryModal from './CutStatementEntryModal.vue';
+import StatementGenerateModal from './StatementGenerateModal.vue';
 export default {
     name:'CutPlan',
     props: ['data'],
     components: {
         ViewModal,
-        // CutStatementEntryModal
+        // CutStatementEntryModal,
+        StatementGenerateModal
     },
     data() {
         return {
@@ -500,6 +505,7 @@ export default {
             btnLoader:false,
             dialog: false,
             viewModal: false,
+            statementGenerateModal: false,
             modalType:'Add',
             modalTitle:'',
             fields:{},
@@ -515,7 +521,7 @@ export default {
             markerSize:[],
             delayTimeout:null,
             po_expand:false,
-
+            statement_params:{},
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -858,7 +864,18 @@ export default {
             delete this.viewData.actions;
             this.viewModal = true;
         },
-
+        statementGenerate(data){
+            this.viewData = {
+                ...data,
+                sup_name:'',
+                inseams:[],
+                sizes:[],
+                po_sizes:[],
+                markers:[]
+            };
+            delete this.viewData.actions;
+            this.statementGenerateModal = true;
+        },
         save(){
             if(this.fields.b_id)
             {
@@ -1589,7 +1606,6 @@ export default {
     border-radius: 50%;
 }
 
-/* This bridges the gap so you can mouse into the tooltip without it disappearing */
 .tooltip-wrapper {
     position: relative;
 }
@@ -1626,7 +1642,6 @@ export default {
     width: 100%;
 }
 
-/* CSS Triangles - see Trevor's post */
 .tooltip-wrapper .toolTip:after {
     border-left: solid transparent 10px;
     border-right: solid transparent 10px;
@@ -1786,7 +1801,6 @@ table#app-table tr th:last-child {
     width: 10px !important;
     right: 0;
     z-index: 11;
-    /* background: #089bab; */
 }
 
 table#app-table td:last-child {
@@ -1821,4 +1835,10 @@ table.c-table thead th span{
     position: absolute;
     right: 0;
 }
+.top-breadcrumbs{
+    position: absolute;
+    top: -55px;
+    left: -20px;
+}
+
 </style>

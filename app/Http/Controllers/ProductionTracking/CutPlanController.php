@@ -556,4 +556,123 @@ class CutPlanController extends Controller
         ->get();
         return response()->json($po_shades);
     }
+
+    public function markerStatement(int $id)
+    {
+        $master_data = DB::table('mbm_production.cut_plan_master as cpm')
+            ->leftJoin('mr_style as ms','cpm.stl_id','ms.stl_id')
+            ->leftJoin('mr_season as mse','ms.mr_season_se_id','mse.se_id')
+            ->leftJoin('mr_order_entry as moe','cpm.order_id','moe.order_id')
+            ->leftJoin('hr_unit as u','moe.unit_id','u.hr_unit_id')
+            ->leftJoin('mr_buyer as mb','moe.mr_buyer_b_id','mb.b_id')
+            ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
+            ->selectRaw("cpm.*,ms.stl_no,
+            moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name")
+            ->where('id',$id)
+            ->first();
+        $makerStatement = DB::table('mbm_production.cut_plan_marker_statement')
+            // ->exclude(['created_by', 'updated_by', 'created_at', 'updated_at'])
+            ->where('cpm_id', $id)
+            ->get();
+        $makerCut = collect($makerStatement)->groupBy('cp_marker_id', true);
+        dd($makerCut);
+        dd($master_data);
+        $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
+            "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
+            "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg"
+        )->orderBy('id','asc')->get())->values()->all();
+
+        $inseam = collect($sizes)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
+            $sizes = collect($q)->pluck('size_no')->unique()->all();
+            return (Object)[
+                'group_no' => $inseam,
+                'sizes' => $sizes,
+                'colspan'  => count($sizes)
+            ];
+        })->sortBy('group_no');
+        $po_sizes = DB::table('mbm_production.cut_plan_po_size')->where('cpm_id',$id)->orderBy('id','asc')->get();
+        $po = collect(DB::table('mr_purchase_order as po')
+            ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
+            ->whereIn('po.po_id',collect($po_sizes)->pluck('po_id')->unique()->all())
+            ->select('po.po_id', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+            'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
+            // ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
+            ->get())->map(function($q) use ($po_sizes){
+                $po_size = collect($po_sizes)->groupBy('po_id')->all();
+                $q->total_extra_qty = collect($po_size)->sum('size_extra_qty');
+                $q->sizes = collect($po_size[$q->po_id])->map(function($s,$size_id){
+                    return (Object)[
+                        'id' => $s->id,
+                        'size_index'=>$s->size_index,
+                        'size_id'=>$s->size_id,
+                        'size_no'=>$s->size_no,
+                        'size_qty'=> $s->size_qty,
+                        'size_extra_qty'=> $s->size_extra_qty,
+                        'inseam'=> $s->inseam,
+                    ];
+                })->values()->all();
+                return $q;
+            })->values()->all();
+
+        $markers = collect(CutPlanMarker::with('sizes')->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
+            return (Object)[
+                "id" => $q->id,
+                "cpm_id" => $q->cpm_id,
+                "marker_no" => $q->marker_no,
+                "cut_no" => $q->cut_no,
+                "total_cut_qty" => $q->total_cut_qty,
+                "total_plies" => $q->total_plies,
+                "total_item_qty" => $q->total_item_qty,
+                "marker_cw" => $q-> marker_cw,
+                "yds" => $q->yds,
+                "inches" => $q->inches,
+                "net_yds" => $q->net_yds,
+                "net_yds_extra" => $q->net_yds_extra,
+                "m_eff" => $q->m_eff,
+                "pattern" => $q->pattern,
+                "sg" => $q->sg,
+                "cut_date" => $q->cut_date,
+                "shade" => $q->shade,
+                "remarks" => $q->remarks,
+                "sizes" => collect($q->sizes)->map(function($s){
+                    return (Object)[
+                        "id" => $s->id,
+                        "cpm_id" => $s->cpm_id,
+                        "cp_marker_id" => $s->cp_marker_id,
+                        "size_id" => $s->size_id,
+                        "size_no" => $s->size_no,
+                        "cut_qty" => $s->cut_qty,
+                    ];
+                })->all()
+            ];
+        });
+
+        $data['master'] = $master_data;
+        $data['inseams'] = $inseam;
+        $data['sizes'] = $sizes;
+        $data['po_sizes'] = $po;
+        $data['markers'] = $markers;
+        if($request->has('excel') && $request->excel == 'download')
+        {
+            if($master_data->b_id == 49)
+            {
+                $bom_costing = DB::table('mr_order_bom_costing_booking as bom')
+                ->join('mr_supplier as s','bom.mr_supplier_sup_id','s.sup_id')
+                ->select('s.sup_name')
+                ->where([['mr_material_category_mcat_id',1],['order_id',$master_data->order_id]])
+                ->orderBy('id','asc')
+                ->first();
+            }else{
+                $bom_costing = DB::table('mr_order_bom_costing_booking as bom')
+                ->join('mr_supplier as s','bom.mr_supplier_sup_id','s.sup_id')
+                ->select('s.sup_name')
+                ->where([['mr_material_category_mcat_id',1],['mr_cat_item_id',23],['order_id',$master_data->order_id]])
+                ->first();
+            }
+            $data['master']->sup_name = $bom_costing ? $bom_costing->sup_name : '';
+            $file_name = str_replace('','_',$master_data->order_code).'_'.str_replace('','_',$master_data->clr_name).'_Cut_Plan.xlsx';
+            return Excel::download(new CutPlanReportExcel($data),$file_name);
+        }
+        return response()->json($data);
+    }
 }

@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
+                <div class="col-md-12 text-right top-breadcrumbs">
                     <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <div class="panel panel-info">
@@ -88,7 +88,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Statement Entry</span>
                                                                     </a>
-
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="statementGenerate(row)"><i class="text-success fa fa-code-fork bigger-120"></i> <span class="text-black">Statement Generate</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -476,6 +478,7 @@
 
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
+        <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false"/>
         <CutStatementEntryModal  v-if="statementModal" :item="viewData"
         @hideModal="statementModal = false" />
     </div>
@@ -483,12 +486,15 @@
 
 <script>
 import ViewModal from './ViewModal.vue';
+import StatementGenerateModal from './StatementGenerateModal.vue';
 import draggable from 'vuedraggable';
 import CutStatementEntryModal from './CutStatementEntryModal.vue';
 export default {
     name:'CutPlan',
     props: ['data'],
     components: {
+        ViewModal,
+        StatementGenerateModal,
         ViewModal,draggable,
         CutStatementEntryModal
     },
@@ -498,6 +504,7 @@ export default {
             btnLoader:false,
             dialog: false,
             viewModal: false,
+            statementGenerateModal: false,
             statementModal: false,
             modalType:'Add',
             modalTitle:'',
@@ -514,7 +521,7 @@ export default {
             markerSize:[],
             delayTimeout:null,
             po_expand:false,
-
+            statement_params:{},
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -860,7 +867,18 @@ export default {
             delete this.viewData.actions;
             this.viewModal = true;
         },
-
+        statementGenerate(data){
+            this.viewData = {
+                ...data,
+                sup_name:'',
+                inseams:[],
+                sizes:[],
+                po_sizes:[],
+                markers:[]
+            };
+            delete this.viewData.actions;
+            this.statementGenerateModal = true;
+        },
         save(){
             if(this.fields.b_id)
             {
@@ -1606,7 +1624,6 @@ export default {
     border-radius: 50%;
 }
 
-/* This bridges the gap so you can mouse into the tooltip without it disappearing */
 .tooltip-wrapper {
     position: relative;
 }
@@ -1643,7 +1660,6 @@ export default {
     width: 100%;
 }
 
-/* CSS Triangles - see Trevor's post */
 .tooltip-wrapper .toolTip:after {
     border-left: solid transparent 10px;
     border-right: solid transparent 10px;
@@ -1803,7 +1819,6 @@ table#app-table tr th:last-child {
     width: 10px !important;
     right: 0;
     z-index: 11;
-    /* background: #089bab; */
 }
 
 table#app-table td:last-child {
@@ -1837,5 +1852,19 @@ table.c-table thead th{
 table.c-table thead th span{
     position: absolute;
     right: 0;
+}
+.top-breadcrumbs{
+    position: absolute;
+    top: -55px;
+    left: -20px;
+}
+.dropdown-item{
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-item:hover{
+    color: #f3f3f3;
+}
+.dropdown-item:last-child{
+    border-bottom: 0px solid #ccc;
 }
 </style>

@@ -158,4 +158,5 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('order-wise-po-color-list/{order_id}','CutPlanController@po_color_list');
     Route::get('order-wise-po-size-list/{order_id}/{clr_id}','CutPlanController@po_size_list');
     Route::get('order-fabric-supplier/{b_id}/{order_id}','CutPlanController@fabric_supplier');
+    Route::get('cut-plan-shades','CutPlanController@shades');
 });

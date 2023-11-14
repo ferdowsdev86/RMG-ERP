@@ -21,6 +21,7 @@ class CutPlanController extends Controller
 
     public function index(){
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->get();
+        $data['percentages'] = collect(DB::table('mbm_production.cut_plan_percentage')->get())->groupBy('percentage')->all();
         return view('production.cut-plan.index',compact('data'));
     }
 
@@ -542,5 +543,17 @@ class CutPlanController extends Controller
         }
         $sup_name = $bom_costing ? $bom_costing->sup_name : '';
         return response()->json($sup_name);
+    }
+
+    public function shades(Request $request)
+    {
+        $po_ids = DB::table('mr_purchase_order')->where([['mr_order_entry_order_id',$request->order_id],['clr_id',$request->clr_id]])->pluck('po_id')->toArray();
+        $po_shades = DB::table('mbm_production.pr_shade_shrinkage')
+        ->selectRaw("shade,SUM(total_yds) as total_yds,SUM(total_roll) as total_roll")
+        ->whereIn('po_id',$po_ids)
+        ->where('clr_id',$request->clr_id)
+        ->groupBy('shade')
+        ->get();
+        return response()->json($po_shades);
     }
 }

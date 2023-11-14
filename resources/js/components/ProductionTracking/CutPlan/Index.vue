@@ -1858,5 +1858,13 @@ table.c-table thead th span{
     top: -55px;
     left: -20px;
 }
-
+.dropdown-item{
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-item:hover{
+    color: #f3f3f3;
+}
+.dropdown-item:last-child{
+    border-bottom: 0px solid #ccc;
+}
 </style>

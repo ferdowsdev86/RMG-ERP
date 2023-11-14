@@ -270,7 +270,7 @@
             async viewData()
             {
                 this.loading = true;
-                await axios.get(`/production/cut-plan/${this.item.id}`)
+                await axios.get(`/production/cut-plan-marker-statement/${this.item.id}`)
                     .then(res => {
                         this.item.inseams = res.data.inseams;
                         this.item.sizes = res.data.sizes;

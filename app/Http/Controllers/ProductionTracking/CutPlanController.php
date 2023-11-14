@@ -557,7 +557,7 @@ class CutPlanController extends Controller
         return response()->json($po_shades);
     }
 
-    public function markerStatement(int $id)
+    public function markerStatement(int $id,Request $request)
     {
         $master_data = DB::table('mbm_production.cut_plan_master as cpm')
             ->leftJoin('mr_style as ms','cpm.stl_id','ms.stl_id')
@@ -575,8 +575,8 @@ class CutPlanController extends Controller
             ->where('cpm_id', $id)
             ->get();
         $makerCut = collect($makerStatement)->groupBy('cp_marker_id', true);
-        dd($makerCut);
-        dd($master_data);
+        // dd($makerCut);
+        // dd($master_data);
         $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
             "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
             "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg"

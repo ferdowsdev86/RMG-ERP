@@ -11820,13 +11820,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ['item'],
   data: function data() {
     return {
+      btnLoader: false,
       loading: false,
       po_expand: false,
       shades: [],
-      fields: {
-        id: this.item.id,
-        marker_statements: []
-      }
+      marker_statements: {},
+      marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']
     };
   },
   created: function created() {
@@ -11835,17 +11834,46 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.getOrderFabricSupplier();
   },
   methods: {
-    getShades: function getShades() {
+    save: function save() {
       var _this = this;
+      var counter = 0;
+      Object.values(JSON.parse(JSON.stringify(this.marker_statements.cuts))).forEach(function (cut) {
+        Object.values(cut.markers).forEach(function (marker) {
+          marker.st_total_plies = marker.shades.reduce(function (total, shade) {
+            return parseInt(total) + parseInt(shade.shade_qty || 0);
+          }, 0);
+          console.log(marker.st_total_plies);
+          if (parseInt(marker.st_total_plies) === 0) {
+            counter++;
+          }
+        });
+      });
+      if (counter > 0) {
+        $.notify('Please fillup marker shade information', 'error');
+      } else {
+        this.btnLoader = true;
+        axios.post('/production/cut-plan-marker-statement-store', this.marker_statements).then(function (res) {
+          _this.btnLoader = false;
+          $.notify(res.data.message, res.data.status);
+          if (res.data.status === 'success') {
+            _this.$emit('hideModal');
+          }
+        })["catch"](function (err) {
+          console.log(err);
+        });
+      }
+    },
+    getShades: function getShades() {
+      var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this.shades = [];
+                _this2.shades = [];
                 _context.next = 3;
-                return axios.get("/production/cut-plan-shades?order_id=".concat(_this.item.order_id, "&clr_id=").concat(_this.item.clr_id)).then(function (res) {
-                  _this.shades = res.data.length > 0 ? res.data.map(function (s) {
+                return axios.get("/production/cut-plan-shades?order_id=".concat(_this2.item.order_id, "&clr_id=").concat(_this2.item.clr_id)).then(function (res) {
+                  _this2.shades = res.data.length > 0 ? res.data.map(function (s) {
                     return s.shade;
                   }) : [];
                 })["catch"](function (err) {
@@ -11860,33 +11888,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     viewData: function viewData() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
               case 0:
-                _this2.loading = true;
+                _this3.loading = true;
                 _context2.next = 3;
-                return axios.get("/production/cut-plan/".concat(_this2.item.id)).then(function (res) {
-                  _this2.item.inseams = res.data.inseams;
-                  _this2.item.sizes = res.data.sizes;
-                  _this2.item.po_sizes = res.data.po_sizes;
-                  _this2.item.markers = res.data.markers;
-                  _this2.loading = false;
-                  _this2.po_expand = false;
-                  _this2.marker_statements.push({
-                    cuts: [{
-                      id: '',
-                      markers: [{
-                        marker_no: 'M' + (total_marker > 0 ? parseInt(cut[total_marker - 1].split('M')[0]) + 1 : 1),
-                        shades: [{
-                          shade_no: '',
-                          shade_qty: ''
-                        }]
-                      }]
-                    }]
-                  });
+                return axios.get("/production/cut-plan/".concat(_this3.item.id)).then(function (res) {
+                  _this3.item.inseams = res.data.inseams;
+                  _this3.item.sizes = res.data.sizes;
+                  _this3.item.po_sizes = res.data.po_sizes;
+                  _this3.item.markers = res.data.markers;
+                  _this3.po_expand = false;
+                  _this3.getMarkerStatement();
                 })["catch"](function (err) {
                   return console.log(err);
                 });
@@ -11898,48 +11914,128 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, _callee2);
       }))();
     },
-    add_marker: function add_marker(cut) {
-      var total_marker = cut.markers.length;
-      cut.markers.push({
-        id: '',
-        marker_no: 'M' + (total_marker > 0 ? parseInt(cut[total_marker - 1].split('M')[0]) + 1 : 1),
-        shades: [{
-          shade_no: '',
-          shade_qty: ''
-        }]
-      });
-    },
-    add_marker_shades: function add_marker_shades(marker) {
-      marker.shades.push({
-        shade_no: '',
-        shade_qty: ''
-      });
-    },
-    getOrderFabricSupplier: function getOrderFabricSupplier() {
-      var _this3 = this;
+    getMarkerStatement: function getMarkerStatement() {
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
             switch (_context3.prev = _context3.next) {
               case 0:
-                if (!(_this3.item.b_id && _this3.item.order_id)) {
-                  _context3.next = 4;
-                  break;
-                }
-                _this3.item.sup_name = "";
-                _context3.next = 4;
-                return axios.get("/production/order-fabric-supplier/".concat(_this3.item.b_id, "/").concat(_this3.item.order_id)).then(function (response) {
-                  _this3.item.sup_name = response.data;
-                })["catch"](function (error) {
-                  console.log(error);
-                  _this3.errors = true;
+                _context3.next = 2;
+                return axios.get("/production/cut-plan-marker-statement/".concat(_this4.item.id)).then(function (res) {
+                  var _res$data;
+                  if (((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.cuts.length) > 0) {
+                    _this4.marker_statements = res.data;
+                  } else {
+                    _this4.marker_statements = {
+                      cpm_id: _this4.item.id,
+                      cuts: []
+                    };
+                    _this4.add_cut();
+                  }
+                  _this4.loading = false;
+                })["catch"](function (err) {
+                  return console.log(err);
                 });
-              case 4:
+              case 2:
               case "end":
                 return _context3.stop();
             }
           }
         }, _callee3);
+      }))();
+    },
+    add_cut: function add_cut() {
+      this.marker_statements.cuts.push({
+        cp_marker_id: '',
+        total_plies: '',
+        used_plies: '',
+        lock_status: 0,
+        markers: [{
+          st_marker_no: 1 + this.marker_no[0],
+          st_total_plies: '',
+          shades: [{
+            shade_no: '',
+            shade_qty: ''
+          }],
+          lock_status: 0
+        }]
+      });
+    },
+    remove_cut: function remove_cut(index) {
+      this.marker_statements.cuts.splice(index, 1);
+      this.summedMarkerPlies();
+    },
+    add_marker: function add_marker(cut) {
+      var total_marker = cut.markers.length;
+      cut.markers.push({
+        st_marker_no: 1 + this.marker_no[total_marker],
+        st_total_plies: '',
+        shades: [{
+          shade_no: '',
+          shade_qty: ''
+        }],
+        lock_status: 0
+      });
+    },
+    remove_marker: function remove_marker(cut, index) {
+      cut.markers.splice(index, 1);
+      this.summedMarkerPlies();
+    },
+    add_shades: function add_shades(marker) {
+      marker.shades.push({
+        shade_no: '',
+        shade_qty: ''
+      });
+    },
+    remove_shades: function remove_shades(marker, index) {
+      marker.shades.splice(index, 1);
+      this.summedMarkerPlies();
+    },
+    summedMarkerPlies: function summedMarkerPlies() {
+      Object.values(this.marker_statements.cuts).forEach(function (cut) {
+        Object.values(cut.markers).forEach(function (marker) {
+          marker.st_total_plies = marker.shades.reduce(function (total, shade) {
+            return parseInt(total) + parseInt(shade.shade_qty || 0);
+          }, 0);
+        });
+        cut.used_plies = parseInt(cut.markers.reduce(function (total, marker) {
+          return parseInt(total) + parseInt(marker.st_total_plies || 0);
+        }, 0));
+      });
+    },
+    setCutData: function setCutData(index) {
+      var _this$item$markers$fi,
+        _this5 = this;
+      this.marker_statements.cuts[index].total_plies = (_this$item$markers$fi = this.item.markers.find(function (marker) {
+        return parseInt(marker.id) === parseInt(_this5.marker_statements.cuts[index].cp_marker_id);
+      })) === null || _this$item$markers$fi === void 0 ? void 0 : _this$item$markers$fi.total_plies;
+    },
+    getOrderFabricSupplier: function getOrderFabricSupplier() {
+      var _this6 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+          while (1) {
+            switch (_context4.prev = _context4.next) {
+              case 0:
+                if (!(_this6.item.b_id && _this6.item.order_id)) {
+                  _context4.next = 4;
+                  break;
+                }
+                _this6.item.sup_name = "";
+                _context4.next = 4;
+                return axios.get("/production/order-fabric-supplier/".concat(_this6.item.b_id, "/").concat(_this6.item.order_id)).then(function (response) {
+                  _this6.item.sup_name = response.data;
+                })["catch"](function (error) {
+                  console.log(error);
+                  _this6.errors = true;
+                });
+              case 4:
+              case "end":
+                return _context4.stop();
+            }
+          }
+        }, _callee4);
       }))();
     },
     dateFormat: function dateFormat(date) {
@@ -38554,7 +38650,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(_vm._s(_vm.item.code) + " - Cut Plan")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.item.code) + " - Cut Plan Marker Statement Entry")])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 text-right",
     staticStyle: {
       display: "flex",
@@ -38637,6 +38733,9 @@ var render = function render() {
     }, [_vm._v(_vm._s(pitem.country))])], 2);
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-right",
+    staticStyle: {
+      background: "#ececec"
+    },
     attrs: {
       colspan: "2"
     }
@@ -38645,8 +38744,7 @@ var render = function render() {
     "class": _vm.po_expand ? "fa-minus-square text-danger" : "fa-plus-square text-success",
     staticStyle: {
       "font-size": "18px",
-      "margin-right": "20px",
-      background: "#ececec"
+      "margin-right": "20px"
     },
     on: {
       click: function click($event) {
@@ -38740,156 +38838,287 @@ var render = function render() {
     staticClass: "col-md-12 table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered"
-  }, [_vm._m(19), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.marker_statements, function (marker, i) {
-    return _vm._l(marker.shades, function (shade, j) {
-      return _c("tr", {
-        key: i + "_" + j
-      }, [j === 0 ? _c("td", {
-        attrs: {
-          rowspan: marker.shades.length
-        }
-      }, [_c("v-select", {
-        attrs: {
-          options: _vm.item.markers.map(function (m) {
-            return {
-              id: m.id,
-              cut_no: m.cut_no
-            };
-          }),
-          label: "cut_no",
-          reduce: function reduce(m) {
-            return m.id;
+  }, [_vm._m(19), _vm._v(" "), _c("tbody", [_vm._l(_vm.marker_statements.cuts, function (cut, i) {
+    return [_vm._l(cut.markers, function (marker, j) {
+      return _vm._l(marker.shades, function (shade, k) {
+        return _c("tr", {
+          key: i + "_" + j + "_" + k
+        }, [j === 0 && k === 0 ? _c("td", {
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [i !== 0 ? _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-danger ml-3",
+          attrs: {
+            disabled: cut.lock_status === 1,
+            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Remove Marker Shade",
+            type: "button"
           },
-          id: "cut_no_".concat(i, "_").concat(j),
-          placeholder: "Search Cut No. ..."
-        },
-        model: {
-          value: marker.id,
-          callback: function callback($$v) {
-            _vm.$set(marker, "id", $$v);
+          on: {
+            click: function click($event) {
+              return _vm.remove_cut(i);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-minus-square"
+        })]) : _vm._e()]) : _vm._e(), _vm._v(" "), j === 0 && k === 0 ? _c("td", {
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_c("v-select", {
+          attrs: {
+            disabled: cut.lock_status === 1,
+            options: _vm.item.markers.map(function (m) {
+              return {
+                id: m.id,
+                cut_no: m.cut_no
+              };
+            }),
+            label: "cut_no",
+            reduce: function reduce(m) {
+              return m.id;
+            },
+            id: "cut_no_".concat(i, "_").concat(j),
+            placeholder: "Search Cut No. ..."
           },
-          expression: "marker.id"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("\n                                                            Type to search cut no ...\n                                                        ")])], 2)], 1) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
-        attrs: {
-          rowspan: marker.shades.length
-        }
-      }, [_c("input", {
-        directives: [{
-          name: "model",
-          rawName: "v-model",
-          value: marker.marker_no,
-          expression: "marker.marker_no"
-        }],
-        staticClass: "text-center form-control bg-white",
-        staticStyle: {
-          width: "100%"
-        },
-        attrs: {
-          type: "text",
-          id: "marker_no_".concat(i, "_").concat(j)
-        },
-        domProps: {
-          value: marker.marker_no
-        },
-        on: {
-          input: function input($event) {
-            if ($event.target.composing) return;
-            _vm.$set(marker, "marker_no", $event.target.value);
-          }
-        }
-      })]) : _vm._e(), _vm._v(" "), _c("td", [_c("div", {
-        staticClass: "d-flex"
-      }, [j === 0 ? _c("button", {
-        staticClass: "mr-3 btn btn-sm btn-success ml-3",
-        attrs: {
-          title: "Add More Marker Shade",
-          type: "button"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.add_marker_shades(marker);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "fa fa-plus-square"
-      })]) : _c("button", {
-        staticClass: "mr-3 btn btn-sm btn-danger ml-3",
-        attrs: {
-          title: "Remove Marker Shade",
-          type: "button"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.remove_marker_shades(marker, j);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "fa fa-minus-square"
-      })]), _vm._v(" "), _c("v-select", {
-        staticStyle: {
-          width: "100%"
-        },
-        attrs: {
-          id: "shade_no_".concat(i, "_").concat(j),
-          options: _vm.shades,
-          placeholder: "Search Shade. ..."
-        },
-        model: {
-          value: shade.shade_no,
-          callback: function callback($$v) {
-            _vm.$set(shade, "shade_no", $$v);
+          on: {
+            input: function input($event) {
+              return _vm.setCutData(i);
+            }
           },
-          expression: "shade.shade_no"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("\n                                                                Type to search shade ...\n                                                            ")])], 2)], 1)]), _vm._v(" "), _c("td", [_c("input", {
-        directives: [{
-          name: "model",
-          rawName: "v-model",
-          value: marker.shade_qty,
-          expression: "marker.shade_qty"
-        }],
-        staticClass: "text-center form-control bg-white",
-        staticStyle: {
-          width: "100%"
-        },
-        attrs: {
-          type: "text",
-          id: "shade_qty_".concat(i, "_").concat(j)
-        },
-        domProps: {
-          value: marker.shade_qty
-        },
-        on: {
-          input: function input($event) {
-            if ($event.target.composing) return;
-            _vm.$set(marker, "shade_qty", $event.target.value);
+          model: {
+            value: cut.cp_marker_id,
+            callback: function callback($$v) {
+              _vm.$set(cut, "cp_marker_id", $$v);
+            },
+            expression: "cut.cp_marker_id"
           }
-        }
-      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(marker.plies))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(marker.remaining_plies))])]);
-    });
+        }, [_c("template", {
+          slot: "no-options"
+        }, [_vm._v("\n                                                                Type to search cut no ...\n                                                            ")])], 2)], 1) : _vm._e(), _vm._v(" "), k === 0 ? _c("td", {
+          attrs: {
+            rowspan: marker.shades.length
+          }
+        }, [_c("div", {
+          staticClass: "d-flex"
+        }, [j === 0 ? _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-success ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            title: "Add More Marker",
+            id: "marker_no_btn_".concat(i, "_").concat(j),
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.add_marker(cut);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-plus-square"
+        })]) : _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-danger ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Remove Marker Shade",
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.remove_marker(cut, j);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-minus-square"
+        })]), _vm._v(" "), _c("input", {
+          directives: [{
+            name: "model",
+            rawName: "v-model",
+            value: marker.st_marker_no,
+            expression: "marker.st_marker_no"
+          }],
+          staticClass: "text-center form-control bg-white",
+          staticStyle: {
+            width: "100%"
+          },
+          attrs: {
+            type: "text",
+            id: "marker_no_".concat(i, "_").concat(j),
+            disabled: marker.lock_status === 1
+          },
+          domProps: {
+            value: marker.st_marker_no
+          },
+          on: {
+            input: function input($event) {
+              if ($event.target.composing) return;
+              _vm.$set(marker, "st_marker_no", $event.target.value);
+            }
+          }
+        })])]) : _vm._e(), _vm._v(" "), _c("td", [_c("div", {
+          staticClass: "d-flex"
+        }, [k === 0 ? _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-success ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_add_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Add More Marker Shade",
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.add_shades(marker);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-plus-square"
+        })]) : _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-danger ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Remove Marker Shade",
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.remove_shades(marker, k);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-minus-square"
+        })]), _vm._v(" "), _c("v-select", {
+          staticStyle: {
+            width: "100%"
+          },
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_no_".concat(i, "_").concat(j, "_").concat(k),
+            options: _vm.shades,
+            placeholder: "Search Shade. ..."
+          },
+          model: {
+            value: shade.shade_no,
+            callback: function callback($$v) {
+              _vm.$set(shade, "shade_no", $$v);
+            },
+            expression: "shade.shade_no"
+          }
+        }, [_c("template", {
+          slot: "no-options"
+        }, [_vm._v("\n                                                                    Type to search shade ...\n                                                                ")])], 2)], 1)]), _vm._v(" "), _c("td", [_c("input", {
+          directives: [{
+            name: "model",
+            rawName: "v-model",
+            value: shade.shade_qty,
+            expression: "shade.shade_qty"
+          }],
+          staticClass: "text-center form-control bg-white",
+          staticStyle: {
+            width: "100%"
+          },
+          attrs: {
+            type: "qty",
+            min: "0",
+            id: "shade_qty_".concat(i, "_").concat(j, "_").concat(k),
+            disabled: marker.lock_status === 1
+          },
+          domProps: {
+            value: shade.shade_qty
+          },
+          on: {
+            input: [function ($event) {
+              if ($event.target.composing) return;
+              _vm.$set(shade, "shade_qty", $event.target.value);
+            }, _vm.summedMarkerPlies]
+          }
+        })]), _vm._v(" "), k === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: marker.shades.length
+          }
+        }, [_vm._v(_vm._s(marker.st_total_plies))]) : _vm._e(), _vm._v(" "), k === 0 && j === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_vm._v(_vm._s(parseInt(cut.used_plies || 0)))]) : _vm._e(), _vm._v(" "), k === 0 && j === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_vm._v(_vm._s(parseInt(cut.total_plies || 0)))]) : _vm._e(), _vm._v(" "), k === 0 && j === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_vm._v(_vm._s(parseInt(cut.total_plies || 0) - parseInt(cut.used_plies || 0)))]) : _vm._e()]);
+      });
+    })];
   })], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_c("td", {
-    attrs: {
-      colspan: "6"
-    }
+    staticClass: "text-center"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-primary ml-3",
     attrs: {
-      title: "Add More Marker",
+      title: "Add More Cut",
       type: "button"
     },
     on: {
       click: function click($event) {
-        return _vm.add_marker();
+        return _vm.add_cut();
       }
     }
   }, [_c("i", {
     staticClass: "fa fa-plus-square"
-  })])])])])])])])])])])]);
+  })])]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "8"
+    }
+  })])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("div", {
+    staticClass: "col-md-12 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.save();
+      }
+    }
+  }, [_vm.btnLoader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "las la-check"
+  }), _vm._v(" Save")])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -39029,19 +39258,50 @@ var staticRenderFns = [function () {
   return _c("thead", {
     staticClass: "bg-primary"
   }, [_c("tr", [_c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Action")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
   }, [_vm._v("Cut No")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
   }, [_vm._v("Marker No")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       colspan: "2"
     }
+  }, [_vm._v("Shade Information")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Marker Plies")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Marker Total Plies")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Total Plies")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Remaining Plies")])]), _vm._v(" "), _c("tr", [_c("th", {
+    staticClass: "text-center"
   }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
-  }, [_vm._v("No Of Plies")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("Remaining Plies")])])]);
+  }, [_vm._v("Qty")])])]);
 }];
 render._withStripped = true;
 
@@ -59433,7 +59693,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-55d67bd0] {\nposition: sticky;\ntop: 0;\nbackground-color: inherit;\nz-index: 1055;\n}\n\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-55d67bd0] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-footer[data-v-55d67bd0] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-55d67bd0] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n", ""]);
 
 // exports
 

@@ -11,6 +11,7 @@ use App\Models\ProductionTracking\CutPlanPoSize;
 use App\Exports\DailyProduction\CutPlanReportExcel;
 use App\Models\ProductionTracking\CutPlanMarkerSize;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use Excel;
 class CutPlanController extends Controller
 {
@@ -212,30 +213,61 @@ class CutPlanController extends Controller
                 'colspan'  => count($sizes)
             ];
         })->sortBy('group_no');
-        $po_sizes = DB::table('mbm_production.cut_plan_po_size')->where('cpm_id',$id)->orderBy('id','asc')->get();
-        $po = collect(DB::table('mr_purchase_order as po')
-            ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-            ->whereIn('po.po_id',collect($po_sizes)->pluck('po_id')->unique()->all())
-            ->select('po.po_id', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
-            'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
-            // ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
-            ->get())->map(function($q) use ($po_sizes){
-                $po_size = collect($po_sizes)->groupBy('po_id')->all();
-                $q->total_extra_qty = collect($po_size)->sum('size_extra_qty');
-                $q->sizes = collect($po_size[$q->po_id])->map(function($s,$size_id){
-                    return (Object)[
-                        'id' => $s->id,
-                        'size_index'=>$s->size_index,
-                        'size_id'=>$s->size_id,
-                        'size_no'=>$s->size_no,
-                        'size_qty'=> $s->size_qty,
-                        'size_extra_qty'=> $s->size_extra_qty,
-                        'inseam'=> $s->inseam,
-                    ];
-                })->values()->all();
-                return $q;
-            })->values()->all();
+        $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
+        ->join('mr_purchase_order as po','cps.po_id','po.po_id')
+        ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
+        ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+        'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
+        ->where('cps.cpm_id',$id)
+        ->orderBy('cps.id','asc')
+        ->get();
 
+        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes){
+                    $po_data = collect($q)->first();
+                    $po = (Object)[];
+                    $po->po_id = $po_data->po_id;
+                    $po->po_no = $po_data->po_no;
+                    $po->total_qty = $po_data->total_qty;
+                    $po->delivery_dt = $po_data->delivery_dt;
+                    $po->country = $po_data->country;
+                    $po->total_extra_qty = collect($q)->sum('size_extra_qty');
+                    $po->sizes = collect($q)->map(function($s){
+                        return (Object)[
+                            'id' => $s->id,
+                            'size_index'=>$s->size_index,
+                            'size_id'=>$s->size_id,
+                            'size_no'=>$s->size_no,
+                            'size_qty'=> $s->size_qty,
+                            'size_extra_qty'=> $s->size_extra_qty,
+                            'inseam'=> $s->inseam,
+                        ];
+                    })->values()->all();
+                    return $po;
+                })->values()->all();
+
+        // $po = collect(DB::table('mr_purchase_order as po')
+        //     ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
+        //     ->whereIn('po.po_id',collect($po_sizes)->pluck('po_id')->unique()->values()->all())
+        //     ->select('po.po_id', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+        //     'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
+        //     // ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
+        //     ->get())->map(function($q) use ($po_sizes){
+        //         $po_size = collect($po_sizes)->groupBy('po_id')->all();
+        //         $q->total_extra_qty = collect($po_size)->sum('size_extra_qty');
+        //         $q->sizes = collect($po_size[$q->po_id])->map(function($s,$size_id){
+        //             return (Object)[
+        //                 'id' => $s->id,
+        //                 'size_index'=>$s->size_index,
+        //                 'size_id'=>$s->size_id,
+        //                 'size_no'=>$s->size_no,
+        //                 'size_qty'=> $s->size_qty,
+        //                 'size_extra_qty'=> $s->size_extra_qty,
+        //                 'inseam'=> $s->inseam,
+        //             ];
+        //         })->values()->all();
+        //         return $q;
+        //     })->values()->all();
+// dd($po);
         $markers = collect(CutPlanMarker::with('sizes')->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             return (Object)[
                 "id" => $q->id,
@@ -555,5 +587,105 @@ class CutPlanController extends Controller
         ->groupBy('shade')
         ->get();
         return response()->json($po_shades);
+    }
+
+    public function marker_statement(int $id)
+    {
+        $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
+        ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
+        ->selectRaw("ms.*,m.total_plies")
+        ->where('ms.cpm_id',$id)
+        ->orderBy('ms.id')
+        ->get()->groupBy('cp_marker_id');
+        $data = collect([]);
+        if(count($marker_statements) > 0){
+            $data = [
+                'cpm_id' => $id,
+                'cuts'  => collect($marker_statements)->map(function($q){
+                    return [
+                        'cp_marker_id'=> (int) $q[0]->cp_marker_id,
+                        'total_plies' => (int) $q[0]->total_plies,
+                        'used_plies'  => collect($q)->sum('st_total_plies'),
+                        'lock_status' => collect($q)->where('lock_status',1)->count() > 0 ? 1 : 0,
+                        'markers'=> collect($q)->map(function($m){
+                            return [
+                                'id'=>$m->id,
+                                'st_marker_no' => $m->st_marker_no,
+                                'st_total_plies' => (int) $m->st_total_plies,
+                                'lock_status' => (int) $m->lock_status,
+                                'shades' => json_decode($m->shades)
+                            ];
+                        })->values()->all()
+                    ];
+                })->values()->all()
+            ];
+        }else{
+            $data = [
+                'cpm_id' => $id,
+                'cuts'  => []
+            ];
+        }
+
+        return response()->json($data);
+    }
+
+    public function marker_statement_store(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $new_ids = [];
+            $counter = 0;
+            foreach ($request->cuts as $cut) {
+                foreach ($cut['markers'] as $marker) {
+                    if($marker['lock_status'] != 1)
+                    {
+                        $marker = [
+                            'cpm_id' => $request->cpm_id,
+                            'cp_marker_id' => $cut['cp_marker_id'],
+                            'st_marker_no' => $marker['st_marker_no'],
+                            'shades' => json_encode($marker['shades']),
+                            'st_total_plies' => $marker['st_total_plies'],
+                            'st_date' => date('Y-m-d'),
+                        ];
+                        if(isset($marker['id']))
+                        {
+                            $result = CutPlanMarkerStatement::findOrFail($marker['id'])->update(collect($marker)->merge(['updated_by' => auth()->user()->id])->all());
+                            if($result){
+                                $counter++;
+                            }
+
+                        }else{
+                            $result = CutPlanMarkerStatement::create(collect($marker)->merge(['created_by' => auth()->user()->id])->all());
+                            if($result){
+                                $counter++;
+                            }
+                        }
+                    }
+                    if(isset($marker['id']))
+                    {
+                        $new_ids[] = $marker['id'];
+                    }
+                }
+            }
+
+
+            if(count($new_ids) > 0)
+            {
+                CutPlanMarkerStatement::whereNotIn('id',$new_ids)->where('lock_status','<>',1)->delete();
+            }
+            if($counter > 0)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Saved successfully';
+            }else{
+                $data['message'] = 'Failed to save';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

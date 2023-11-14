@@ -535,7 +535,7 @@ class DailyProductionController extends Controller
 
             // get export information
             $poHasExport = DB::table('mbmcomm.export_master as em')
-                                ->select('ecpi.mr_purchase_order_id as po_id', 'po.po_no', 'po.po_qty', 'clr.clr_name', 'em.ex_factory_date')
+                                ->select('ecpi.mr_purchase_order_id as po_id', 'po.po_no', 'po.po_qty', 'clr.clr_name', 'em.ex_factory_date', 'po.export_status')
                                 ->join('mbmcomm.export_child_po_info as ecpi', 'ecpi.export_master_id', 'em.id')
                                 ->join('mr_purchase_order as po', 'po.po_id', 'ecpi.mr_purchase_order_id')
                                 ->join('mr_material_color as clr', 'clr.clr_id', 'po.clr_id')
@@ -543,7 +543,6 @@ class DailyProductionController extends Controller
                                 ->get()->keyBy('po_id');
 
             // get po that out_status is 1
-            // DB::enableQueryLog();
             $poHasOutStatus = DB::table('daily_productions as dp')
                                 ->select('dp.id', 'o.order_code', 's.stl_no', 'dp.po_id', 'po.po_no', 'po.po_qty', 'clr.clr_name', 'dp.prod_date', 'pt.hr_line_id', DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"))
                                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
@@ -558,8 +557,6 @@ class DailyProductionController extends Controller
                                 ->where('dp.status', 'Out')
                                 ->where('pt.hr_line_id', $lineId)
                                 ->get()->keyBy('po_id');
-            // dd(DB::getQueryLog());
-            // dd($poHasOutStatus);
         
             $groupProdSum = [];
             
@@ -592,7 +589,6 @@ class DailyProductionController extends Controller
                     ->get();
                 $poSizeQty = collect($poSizeQty)->groupBy('po_id', true);
             }
-            // dd($poSizeQty);
 
             $getOrder = DB::table('mr_order_entry as o')
                 ->select('o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id')
@@ -612,33 +608,6 @@ class DailyProductionController extends Controller
             $alreadyClosed = [];
 
             $getPo = collect($getPo)
-                    // ->filter(function($item) use ($poHasExport, $request, &$alreadyExported) {
-                    //     if (!isset($poHasExport[$item->po_id])) {
-                    //         return true;
-                    //     }
-
-                    //     if (isset($poHasExport[$item->po_id])) {
-                    //         if (is_null($poHasExport[$item->po_id]->ex_factory_date) || $poHasExport[$item->po_id]->ex_factory_date == '') return true;
-
-                    //         $exportWithAdditional7Days = Carbon::parse($poHasExport[$item->po_id]->ex_factory_date)->addDays(7);
-
-                    //         return $exportWithAdditional7Days->gt(Carbon::parse($request->input['production_date']));
-                    //     }
-
-                    //     $alreadyExported[] = $poHasExport[$item->po_id];
-
-                    //     return false;
-                        
-                    // })
-                    // ->filter(function($item) use ($poHasOutStatus, &$alreadyClosed) {
-                    //     if (isset($poHasOutStatus[$item->po_id])) $alreadyClosed[] = $poHasOutStatus[$item->po_id];
-
-                    //     return !isset($poHasOutStatus[$item->po_id]);
-                    // })
-                    // ->filter(function($item) {
-                        
-                    //     return gettype($item) == 'object';
-                    // })
                     ->map(function($q) use ($color, $country, $oprId, $status, $poSizeQty, $getStyle, $getOrder, $turnOfSize,$groupProdSum, $lineLoadingPlan, $keyByPoIdDailyProdictions, $poHasExport, $poHasOutStatus, $request) {
                         
                         $order = $getOrder[$q->order_id]??'';
@@ -701,7 +670,10 @@ class DailyProductionController extends Controller
                         }
 
                         $q->isExported = false;
+                        $q->isPartial = false;
                         if (isset($poHasExport[$q->po_id])) {
+                            if (intval($poHasExport[$q->po_id]->export_status) == 2) $q->isPartial = true; 
+
                             if (is_null($poHasExport[$q->po_id]->ex_factory_date) || $poHasExport[$q->po_id]->ex_factory_date == '') $q->isExported = false;
 
                             $exportWithAdditional7Days = Carbon::parse($poHasExport[$q->po_id]->ex_factory_date)->addDays(7);
@@ -727,11 +699,10 @@ class DailyProductionController extends Controller
                             $q->selection_status = 'regular';
                         }
 
-                        // $q->selection_status = $q->isClosedForWIP ? 'closed' : $q->isExported ? 'exported' : 'regular';
-                        
-                        // if ($q->po_id == 17279) {
-                        //     dd($q->isExported, $q->isClosedForWIP, $q->lock_status, $q->selection_status);
-                        // }
+                        if ($q->isPartial) {
+                            $q->selection_status = 'partial';
+                        }
+
                         return $q;
                     })->filter()->sortByDesc('selection_status');
                     

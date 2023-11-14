@@ -18309,10 +18309,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     "options.filter.buyer_id": function optionsFilterBuyer_id() {
       this.getListData();
-    },
-    checkedLC: function checkedLC() {
-      this.sc_balance_check();
     }
+    // checkedLC: function(){
+    //     this.sc_balance_check();
+    // }
   },
   created: function created() {
     // this.tableData = this.attributes.export;
@@ -18617,6 +18617,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         axios.get("/commercial/export/export-entry/sc-balance-check/".concat(this.checkedLC)).then(function (response) {
           _this16.sc_value = response.data.sc_value;
           _this16.sc_export_value = response.data.sc_export_value;
+          console.log(_this16.sc_value);
         })["catch"](function (error) {
           console.log(error);
           _this16.errors = true;
@@ -18853,10 +18854,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           return parseInt(po.po_id) == parseInt(_this20.po_id);
         })[0];
         this.checkedLC = po_data.contract_id;
+        this.sc_balance_check();
         this.invoice_info(po_data.contract_id);
         this.getPoList();
       } else {
         this.checkedLC = elc_id ? elc_id : '';
+        this.sc_balance_check();
         this.invoice_info(this.checkedLC);
         this.getPoList();
       }
@@ -19339,11 +19342,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     calculateSalesContractbalance: function calculateSalesContractbalance() {
       this.sc_msg = '';
-      var sc_value = this.sc_value || 0;
-      var sc_export_value = this.sc_export_value || 0;
+      var sc_value = this.sc_value;
+      var sc_export_value = this.sc_export_value;
       var sc_tolerance_value = parseFloat(sc_value) + parseFloat(sc_value * 0.05);
       var total_sc_export_value = parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value);
-      console.log(parseFloat(total_sc_export_value), parseFloat(sc_tolerance_value));
+      console.log(sc_value, parseFloat(total_sc_export_value), parseFloat(sc_tolerance_value));
       if (parseFloat(total_sc_export_value) > parseFloat(sc_tolerance_value)) {
         this.sc_msg = "Your total export value $".concat(parseFloat(total_sc_export_value).toFixed(2), " crossing the sales contract exportable value. Your sales contract current exportable value with 5% tolerance is $").concat(parseFloat(sc_tolerance_value).toFixed(2), ".");
       }
@@ -35099,11 +35102,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               _this8.dialog = false;
               _this8.save_btn_loading = false;
               var k = _this8.fields.index;
-              _this8.filteredData[k].code = response.data.value.code;
-              _this8.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
-              _this8.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
-              _this8.filteredData[k].invoice_no = response.data.value.invoice_no;
-              _this8.filteredData[k].date = response.data.value.date;
+              // this.filteredData[k].code = response.data.value.code;
+              // this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
+              // this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
+              // this.filteredData[k].invoice_no = response.data.value.invoice_no;
+              // this.filteredData[k].date = response.data.value.date;
+              _this8.getListData();
             }
             $.notify(response.data.message, response.data.status === true ? "success" : "error");
           });
@@ -35125,7 +35129,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           if (response.data.status === true) {
             _this9.dialog = false;
             _this9.save_btn_loading = false;
-            _this9.filteredData.unshift(response.data.value);
+            _this9.getListData();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -148094,6 +148098,15 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col-12 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-primary btn-sm",
+    on: {
+      click: _vm.add
+    }
+  }, [_c("i", {
+    staticClass: "las la-plus-circle"
+  }), _vm._v(" Add New")])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-10"
   }, [_c("div", {
     staticClass: "btn-group",

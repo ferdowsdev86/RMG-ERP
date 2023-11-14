@@ -2660,9 +2660,9 @@ export default {
         "options.filter.buyer_id": function () {
             this.getListData();
         },
-        checkedLC: function(){
-            this.sc_balance_check();
-        }
+        // checkedLC: function(){
+        //     this.sc_balance_check();
+        // }
     },
     created() {
         // this.tableData = this.attributes.export;
@@ -2998,6 +2998,7 @@ export default {
                 .then((response) => {
                     this.sc_value = response.data.sc_value;
                     this.sc_export_value = response.data.sc_export_value;
+                    console.log(this.sc_value);
                 })
                 .catch((error) => {
                     console.log(error);
@@ -3262,12 +3263,13 @@ export default {
                         return parseInt(po.po_id) == parseInt(this.po_id);
                     })[0];
                 this.checkedLC = po_data.contract_id;
-
+                this.sc_balance_check();
                 this.invoice_info(po_data.contract_id);
                 this.getPoList();
 
             }else{
                 this.checkedLC = elc_id ? elc_id : '';
+                this.sc_balance_check();
                 this.invoice_info(this.checkedLC);
                 this.getPoList();
             }
@@ -3354,7 +3356,6 @@ export default {
 
         },
         editItem(data, k) {
-
             this.btnloader = false;
             this.invoiceModal=false;
             this.ex_fty = '';
@@ -3841,11 +3842,11 @@ export default {
         calculateSalesContractbalance()
         {
             this.sc_msg = '';
-            let sc_value = this.sc_value || 0;
-            let sc_export_value = this.sc_export_value || 0;
+            let sc_value = this.sc_value;
+            let sc_export_value = this.sc_export_value;
             let sc_tolerance_value = parseFloat(sc_value) + parseFloat(sc_value * 0.05);
             let total_sc_export_value = parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value);
-            console.log(parseFloat(total_sc_export_value), parseFloat(sc_tolerance_value));
+            console.log(sc_value,parseFloat(total_sc_export_value), parseFloat(sc_tolerance_value));
             if(parseFloat(total_sc_export_value) > parseFloat(sc_tolerance_value))
             {
                 this.sc_msg = `Your total export value $${parseFloat(total_sc_export_value).toFixed(2)} crossing the sales contract exportable value. Your sales contract current exportable value with 5% tolerance is $${parseFloat(sc_tolerance_value).toFixed(2)}.`;

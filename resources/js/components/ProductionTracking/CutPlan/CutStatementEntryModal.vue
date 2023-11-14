@@ -12,31 +12,6 @@
                               </div>
                               <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
 
-                                   <button
-                                      type="button"
-                                      class="btn btn-sm btn-warning hidden-print"
-                                      @click="printReport()"
-                                      data-toggle="tooltip"
-                                      data-placement="top"
-                                      title=""
-                                      data-original-title="Print Report"
-                                      style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
-                                  >
-                                      <i class="las la-print"></i>
-                                  </button>
-                                   <a
-                                      :href="`/production/cut-plan/${item.id}?excel=download`"
-                                      class="btn btn-sm btn-success hidden-print"
-                                      target="_blank"
-                                      data-toggle="tooltip"
-                                      data-placement="top"
-                                      title=""
-                                      data-original-title="Excel Report"
-                                      style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
-                                  >
-                                  <i class="las la-file-excel"></i>
-                                  </a>
-
                               </div>
                           </div>
 
@@ -54,12 +29,6 @@
                                 <div id="seven"></div>
                             </div>
                             <div class="row" id="printArea" v-else>
-                                <div class="col-md-12 py-0 mb-10">
-                                    <table class="table table-borderless table-sm" style="width:100%;">
-                                        <tr><td style="font-size:16px;font-weight:bold;text-align:center;">{{ item.hr_unit_name }}</td></tr>
-                                        <tr><td style="font-size:13px;font-weight:bold;text-decoration:underline;text-align:center;">CUT PLAN</td></tr>
-                                    </table>
-                                </div>
                                 <div class="col-md-12 heading-table py-0">
                                     <table class="table table-bordered table-sm" style="width:100%;">
                                         <tbody>
@@ -110,108 +79,103 @@
                                         </thead>
                                         <tbody>
                                             <template v-if="Object.values(item.po_sizes).length > 0">
-                                                <tr v-for="(item,i) in Object.values(item.po_sizes)" :key="i">
+                                                <tr v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i">
                                                     <td class="text-center">{{ i+1 }}</td>
-                                                    <td>{{ item.po_no }}</td>
-                                                    <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
-                                                    <td class="text-center">{{ item.total_qty }}</td>
-                                                    <td class="text-center">{{ item.delivery_dt }}</td>
-                                                    <td class="text-center">{{ item.country }}</td>
+                                                    <td>{{ pitem.po_no }}</td>
+                                                    <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
+                                                    <td class="text-center">{{ pitem.total_qty }}</td>
+                                                    <td class="text-center">{{ pitem.delivery_dt }}</td>
+                                                    <td class="text-center">{{ pitem.country }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="2" class="text-right"><b>Total Order Qty</b></td>
-                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_order_qty }}</td>
-                                                    <td class="text-center">{{ item.total_order_size_qty }}</td>
-                                                    <td colspan="2" rowspan="3" style="vertical-align:bottom;">{{ item.total_plan_cut_prctg }}%</td>
+                                                    <td colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Order Qty</b></td>
+                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ececec;font-weight:bold;">{{ size.size_order_qty }}</td>
+                                                    <td class="text-center" style="background:#ececec;font-weight:bold;">{{ item.total_order_size_qty }}</td>
+                                                    <td colspan="2" :rowspan="po_expand ? (3+Object.values(item.po_sizes).length) : 3" style="vertical-align:bottom;font-weight:bold;">{{ item.total_plan_cut_prctg }}%</td>
+                                                </tr>
+                                                <template v-if="po_expand">
+                                                    <tr  v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i+'_extra'">
+                                                        <td class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
+                                                        <td  style="background:#ffd68b;">{{ pitem.po_no }}</td>
+                                                        <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" style="background:#ffebc7;">
+                                                        {{size.size_extra_qty}}
+                                                        </td>
+                                                        <td class="text-center" style="background:#ffd68b;font-weight:bold;">{{ pitem.total_extra_qty }}</td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td colspan="2" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
+                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ size.size_exc_cut_qty }}</td>
+                                                    <td class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ item.total_exc_cut_qty }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="2" class="text-right"><b>Total Excess Cut Qty</b></td>
-                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_exc_cut_qty }}</td>
-                                                    <td class="text-center">{{ item.total_exc_cut_qty }}</td>
+                                                    <td colspan="2" class="text-right" style="background:#ffd68b;"><b>Total Planned Cut Qty</b></td>
+                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ffd68b;color:darkred;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
+                                                    <td class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ item.total_plan_cut_qty }}</td>
                                                 </tr>
-                                                <tr>
-                                                    <td colspan="2" class="text-right"><b>Total Planned Cut Qty</b></td>
-                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_plan_cut_qty }}</td>
-                                                    <td class="text-center">{{ item.total_plan_cut_qty }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="white-space: nowrap;" class="text-center"><b>Marker ID</b></td>
-                                                    <td class="text-center"><b>Cut No</b></td>
-                                                    <td v-for="(size,i) in item.sizes" :key="i"></td>
-                                                    <td class="text-center"><b>Pcs</b></td>
-                                                    <td class="text-center"><b>No of Plies</b></td>
-                                                    <td class="text-center"><b>Qty</b></td>
-                                                    <td class="text-center"><b>Marker C/W(")</b></td>
-                                                    <td class="text-center"><b>Yds</b></td>
-                                                    <td class="text-center"><b>Inch</b></td>
-                                                    <td class="text-center"><b>Net Yds</b></td>
-                                                    <td class="text-center"><b>Net Yds + 2%</b></td>
-                                                    <td class="text-center"><b>M/ Eff</b></td>
-                                                    <td class="text-center"><b>Pattern</b></td>
-                                                    <td class="text-center"><b>SG#</b></td>
-                                                    <td class="text-center"><b>Cut Date</b></td>
-                                                    <td class="text-center"><b>Shade</b></td>
-                                                    <td class="text-center"><b>Remarks</b></td>
-                                                </tr>
-                                                <tr v-for="(item,i) in item.markers" :key="i+'_mark'">
 
-                                                    <td class="text-center">{{ item.marker_no }}</td>
-                                                    <td class="text-center">{{ item.cut_no }}</td>
-                                                    <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center" :style="parseInt(size.cut_qty) > 0 ? 'background:#cde4cd;' : ''">
-                                                        {{ parseInt(size.cut_qty) > 0 ? size.cut_qty : '' }}
-                                                        <!-- <input type="number" style="width:40px;" v-model="size.cut_qty" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center form-control" /> -->
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="col-md-12 table-responsive">
+                                    <table class="table table-sm table-bordered">
+                                        <thead class="bg-primary">
+                                            <tr>
+                                                <th class="text-center">Cut No</th>
+                                                <th class="text-center">Marker No</th>
+                                                <th class="text-center" colspan="2">Shade</th>
+                                                <th class="text-center">No Of Plies</th>
+                                                <th class="text-center">Remaining Plies</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(marker,i) in fields.marker_statements">
+                                                <tr v-for="(shade,j) in marker.shades"  :key="i+'_'+j">
+                                                    <td v-if="j===0" :rowspan="marker.shades.length">
+                                                        <v-select v-model="marker.id" :options="item.markers.map(m => ({id:m.id,cut_no:m.cut_no}))" label="cut_no"
+                                                            :reduce="(m) =>m.id" :id="`cut_no_${i}_${j}`" placeholder="Search Cut No. ...">
+                                                            <template slot="no-options">
+                                                                Type to search cut no ...
+                                                            </template>
+                                                        </v-select>
                                                     </td>
-                                                    <td class="text-center">{{ item.total_cut_qty }}</td>
-                                                    <td class="text-center">{{item.total_plies}}</td>
-                                                    <td class="text-center">{{ item.total_item_qty }}</td>
-                                                    <td class="text-center">{{item.marker_cw}}</td>
-                                                    <td class="text-center">{{item.yds}}</td>
-                                                    <td class="text-center">{{item.inches}}</td>
-                                                    <td class="text-center">{{ item.net_yds }}</td>
-                                                    <td class="text-center">{{ item.net_yds_extra }}</td>
-                                                    <td class="text-center">{{item.m_eff}}</td>
-                                                    <td class="text-center">{{item.pattern}}</td>
-                                                    <td class="text-center">{{item.sg}}</td>
-                                                    <td class="text-center" style="white-space:nowrap;">{{item.cut_date ? dateFormat(item.cut_date) : ''}}</td>
-                                                    <td class="text-center">{{item.shade}}</td>
-                                                    <td class="text-center">{{item.remarks}}</td>
-                                                </tr>
-                                                <!-- <tr>
-                                                    <td class="text-right" colspan="2"><b>Total</b></td>
-                                                    <td class="text-center" :colspan="Object.values(item.sizes).length" :key="i"></td>
-                                                    <td class="text-center">{{ item.total_marker_cut_qty }}</td>
-                                                    <td class="text-center">{{ item.total_marker_plies }}</td>
-                                                    <td class="text-center">{{ item.total_marker_item_qty }}</td>
-                                                </tr> -->
-                                                <tr>
-                                                    <td class="text-right" colspan="2"><b>Balance</b></td>
-                                                    <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i" :style="parseInt(size.size_balance_qty) > 0 ? 'background:#ffd68b;' : ''">{{ size.size_balance_qty }}</td>
-                                                    <td class="text-center">{{ parseInt(item.total_marker_balance_qty) > 0 && parseInt(item.total_plan_cut_qty) > 0 ? parseFloat((parseInt(item.total_marker_balance_qty)/parseInt(item.total_plan_cut_qty)) * 100).toFixed(2) : 0 }}% </td>
-                                                    <td class="text-center"><b>{{ item.total_marker_plies }}</b></td>
-                                                    <td class="text-center"><b>{{ item.total_marker_item_qty }}</b></td>
-                                                    <td></td>
-                                                    <td class="text-center font-weight-bold">{{ item.total_yds }}</td>
-                                                    <td class="text-center font-weight-bold">{{ item.total_inches }}</td>
-                                                    <td class="text-center font-weight-bold">{{ item.total_net_yds }}</td>
-                                                    <td class="text-center font-weight-bold">{{ item.total_net_yds_extra }}</td>
-                                                    <td colspan="6"></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="text-right" colspan="2"><b>Actual Cut Qty</b></td>
-                                                    <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.size_actual_cut_qty }}</td>
-                                                    <td class="text-center">{{ item.total_marker_actual_qty }}</td>
-                                                    <td colspan="5" class="text-right">Per Unit Consumption</td>
-                                                    <td class="text-center">{{ item.consumption }}</td>
-                                                    <td colspan="7"></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="text-right" colspan="2"><b>Cutting (%)</b></td>
-                                                    <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.size_cut_prctg }}%</td>
-                                                    <td class="text-center"><b>{{ item.total_marker_cut_qty }}</b></td>
-                                                    <td colspan="13"></td>
+                                                    <td v-if="j===0" :rowspan="marker.shades.length">
+                                                        <input type="text" :id="`marker_no_${i}_${j}`" v-model="marker.marker_no" class="text-center form-control bg-white" style="width:100%;">
+                                                    </td>
+                                                    <td>
+                                                       <div class="d-flex">
+                                                            <button v-if="j===0"  @click="add_marker_shades(marker)" title="Add More Marker Shade" type="button" class="mr-3 btn btn-sm btn-success ml-3">
+                                                                <i class="fa fa-plus-square"></i>
+                                                            </button>
+                                                            <button v-else  @click="remove_marker_shades(marker,j)" title="Remove Marker Shade" type="button" class="mr-3 btn btn-sm btn-danger ml-3">
+                                                                <i class="fa fa-minus-square"></i>
+                                                            </button>
+                                                            <v-select v-model="shade.shade_no" :id="`shade_no_${i}_${j}`" style="width:100%;" :options="shades" placeholder="Search Shade. ...">
+                                                                <template slot="no-options">
+                                                                    Type to search shade ...
+                                                                </template>
+                                                            </v-select>
+                                                       </div>
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" :id="`shade_qty_${i}_${j}`" v-model="marker.shade_qty" class="text-center form-control bg-white" style="width:100%;">
+                                                    </td>
+                                                    <td>{{ marker.plies }}</td>
+                                                    <td>{{ marker.remaining_plies }}</td>
                                                 </tr>
                                             </template>
                                         </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="6">
+                                                    <button  @click="add_marker()" title="Add More Marker" type="button" class="btn btn-sm btn-primary ml-3">
+                                                        <i class="fa fa-plus-square"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
                                     </table>
                                 </div>
                             </div>
@@ -224,44 +188,88 @@
   <script>
   import moment from 'moment';
   export default {
-      name:"CutStatementEntryModal",
+      name:"CutStatementEntry",
       props:['item'],
       data(){
             return {
                 loading:false,
+                po_expand:false,
+                shades:[],
+                fields:{
+                    id:this.item.id,
+                    marker_statements:[]
+                }
             }
       },
       created(){
-
+        this.getShades();
+        this.viewData();
+        this.getOrderFabricSupplier();
       },
       methods: {
-            printReport(){
-                var base_url = window.location.origin;
-                var print = new SimplePrint({
-                    styles: [
-                        base_url + "/assets/css/print/production/cut-plan.css",
-                    ],
-                });
-                print.render(document.getElementById("printArea"));
-            },
-            async viewData()
-            {
-                this.loading = true;
-                await axios.get(`/production/cut-plan/${this.item.id}`)
-                    .then(res => {
-                        this.item.inseams = res.data.inseams;
-                        this.item.sizes = res.data.sizes;
-                        this.item.po_sizes = res.data.po_sizes;
-                        this.item.markers = res.data.markers;
-                        this.loading = false;
-                    })
-                    .catch(err => console.log(err));
-            },
+        async getShades(){
+            this.shades = [];
+            await axios.get(`/production/cut-plan-shades?order_id=${this.item.order_id}&clr_id=${this.item.clr_id}`)
+                .then(res => {
+                    this.shades = res.data.length > 0 ? res.data.map(s => s.shade) : [];
+                })
+                .catch(err => console.log(err));
+        },
+        async viewData()
+        {
+            this.loading = true;
+            await axios.get(`/production/cut-plan/${this.item.id}`)
+            .then(res => {
+                this.item.inseams = res.data.inseams;
+                this.item.sizes = res.data.sizes;
+                this.item.po_sizes = res.data.po_sizes;
+                this.item.markers = res.data.markers;
+                this.loading = false;
+                this.po_expand = false;
 
-            dateFormat(date)
-            {
-                return moment(date).format('DD-MMM-YY');
-            },
+                this.marker_statements.push({
+                    cuts:[{
+                        id:'',
+                        markers:[{
+                            marker_no: 'M'+ (total_marker > 0 ? (parseInt(cut[(total_marker - 1)].split('M')[0]) + 1) : 1),
+                            shades:[{shade_no:'',shade_qty:''}]
+                        }]
+                    }]
+                });
+            })
+            .catch(err => console.log(err));
+        },
+        add_marker(cut)
+        {
+            const total_marker = cut.markers.length;
+            cut.markers.push({
+                id:'',
+                marker_no: 'M'+ (total_marker > 0 ? (parseInt(cut[(total_marker - 1)].split('M')[0]) + 1) : 1),
+                shades:[{shade_no:'',shade_qty:''}]
+            });
+        },
+        add_marker_shades(marker)
+        {
+            marker.shades.push({shade_no:'',shade_qty:''});
+        },
+        async getOrderFabricSupplier() {
+            if (this.item.b_id && this.item.order_id) {
+                this.item.sup_name = "";
+                await axios
+                    .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
+                    .then((response) => {
+                        this.item.sup_name = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
+        },
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YY');
+        },
       },
 
 

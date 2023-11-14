@@ -80,17 +80,14 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
+                                                                        @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120 text-primary"></i> <span class="text-black">Edit</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewItem(row)"><i class="ace-icon fa fa-eye bigger-120"></i> <span class="text-black">View</span>
-                                                                    </a>
-                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleRecord(row)"><i class="text-info fa fa-list bigger-120"></i> <span class="text-black">Bundle Record</span>
+                                                                        @click="viewItem(row)"><i class="ace-icon fa fa-eye bigger-120 text-warning"></i> <span class="text-black">View</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="bundleSlip(row)"><i class="text-success fa fa-th-large bigger-120"></i> <span class="text-black">Bundle Slip</span>
-                                                                    </a> -->
+                                                                        @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Statement Entry</span>
+                                                                    </a>
 
                                                                 </div>
                                                             </div>
@@ -300,18 +297,18 @@
                                                         <th class="text-center"><b>Country</b></th>
                                                     </tr>
                                                 </thead>
-                                                <tbody>
+                                                <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved">
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
-                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i">
+                                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" style="cursor:grabbing;">
                                                             <td colspan="2" class="text-center">{{ i+1 }}</td>
                                                             <td>{{ item.po_no }}</td>
                                                             <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
-                                                            <td class="text-center">{{ item.total_qty }}</td>
+                                                            <td class="text-center" style="font-weight:bold;">{{ item.total_qty }}</td>
                                                             <td class="text-center" style="white-space: nowrap;">{{ item.delivery_dt }}</td>
                                                             <td class="text-center">{{ item.country }}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="3" class="text-right"><b><i style="font-size: 18px;margin-right: 44px;background:#ececec;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Order Qty</b></td>
+                                                            <td colspan="3" class="text-right" style="background:#ececec;"><b><i style="font-size: 18px;margin-right: 44px;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Order Qty</b></td>
                                                             <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="font-weight:bold;background:#ececec;">{{ size.size_order_qty }}</td>
                                                             <td class="text-center" style="font-weight:bold;background:#ececec;">{{ fields.total_order_size_qty }}</td>
                                                             <td colspan="2" :rowspan="po_expand ? (3+Object.values(fields.po_sizes).length) : 3" style="vertical-align:bottom;font-weight:bold;">{{ fields.excess_cut_prctg ? fields.total_plan_cut_prctg : 0 }}%</td>
@@ -342,8 +339,8 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="3" class="text-right" style="background:#ffd68b;"><b>Total Planned Cut Qty</b></td>
-                                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="background:#ffd68b;color:red;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
-                                                            <td class="text-center" style="background:#ffd68b;font-weight:bold;color:red;">{{ fields.total_plan_cut_qty }}</td>
+                                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="background:#ffd68b;color:darkred;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
+                                                            <td class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ fields.total_plan_cut_qty }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td style="white-space: nowrap;" colspan="2" class="text-center"><b>Marker ID</b></td>
@@ -479,20 +476,21 @@
 
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
-        <!-- <CutStatementEntryModal  v-if="viewModal" :item="viewData"
-        @hideModal="viewModal = false" /> -->
+        <CutStatementEntryModal  v-if="statementModal" :item="viewData"
+        @hideModal="statementModal = false" />
     </div>
 </template>
 
 <script>
 import ViewModal from './ViewModal.vue';
-// import CutStatementEntryModal from './CutStatementEntryModal.vue';
+import draggable from 'vuedraggable';
+import CutStatementEntryModal from './CutStatementEntryModal.vue';
 export default {
     name:'CutPlan',
     props: ['data'],
     components: {
-        ViewModal,
-        // CutStatementEntryModal
+        ViewModal,draggable,
+        CutStatementEntryModal
     },
     data() {
         return {
@@ -500,6 +498,7 @@ export default {
             btnLoader:false,
             dialog: false,
             viewModal: false,
+            statementModal: false,
             modalType:'Add',
             modalTitle:'',
             fields:{},
@@ -659,6 +658,9 @@ export default {
                 filter: {},
             },
         };
+    },
+    created(){
+
     },
     mounted() {
         this.getListData();
@@ -999,7 +1001,6 @@ export default {
                 }, 1000);
             }
         },
-
         async getColorList() {
             if (this.fields.order_id) {
                 this.clr_list = [];
@@ -1125,7 +1126,9 @@ export default {
                 Object.values(this.fields.po_sizes).forEach(po => {
                     let total_extra_qty = 0;
                     Object.values(po.sizes).forEach(size => {
-                        size.size_extra_qty = (parseInt(size.size_qty,10) + parseInt(Math.round(parseInt(size.size_qty) * ((parseFloat(this.fields.excess_cut_prctg) > 0 ? parseFloat(this.fields.excess_cut_prctg) : 0)/100))));
+                        const size_extra_qty = parseInt(size.size_qty) * ((parseFloat(this.fields.excess_cut_prctg) > 0 ? parseFloat(this.fields.excess_cut_prctg) : 0)/100);
+                        console.log(size.size_qty+' = '+size_extra_qty);
+                        size.size_extra_qty = parseInt(size.size_qty,10) + (parseFloat(size_extra_qty) > 0 && parseInt(this.fields.excess_cut_prctg) > 0 ? this.getQtyBasedOnRange(this.fields.excess_cut_prctg,size_extra_qty) : 0);
                         total_extra_qty += parseInt(size.size_extra_qty);
                     });
                     po.total_extra_qty = total_extra_qty;
@@ -1163,7 +1166,7 @@ export default {
                 return new Promise(resolve => {
                     Object.values(this.fields.sizes).map((size) => {
                         size.size_order_qty = this.summedSizes.hasOwnProperty(size.size_index) ? this.summedSizes[size.size_index] : 0;
-                        size.size_exc_cut_qty = this.summedSizesExtraQty.hasOwnProperty(size.size_index) ? parseInt(this.summedSizesExtraQty[size.size_index]) - parseInt(size.size_order_qty) : 0;
+                        size.size_exc_cut_qty = this.summedSizesExtraQty.hasOwnProperty(size.size_index) ? (parseInt(this.summedSizesExtraQty[size.size_index]) > 0 ? parseInt(this.summedSizesExtraQty[size.size_index]) - parseInt(size.size_order_qty) : 0) : 0;
                         size.size_plan_cut_qty    = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
                         // if(parseFloat(this.fields.excess_cut_prctg) > 0)
                         // {
@@ -1368,12 +1371,26 @@ export default {
                 });
             }, 500);
         },
-        addNewStatement(item)
+        rowMoved(change){
+            console.log(change);
+        },
+        StatementEntry(data)
         {
-            this.statementData = {};
-
+            this.viewData = {
+                ...data,
+                sup_name:'',
+                inseams:[],
+                sizes:[],
+                po_sizes:[],
+                markers:[]
+            };
+            delete this.viewData.actions;
+            this.statementModal = true;
+        },
+        getQtyBasedOnRange(percentage, value) {
+            const matchingItem = this.data.percentages[percentage].find(item => parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val));
+            return matchingItem ? parseInt(matchingItem.qty) : parseInt(value);
         }
-
         // calculateMarkerCustomInputCutQty(marker,marker_size)
         // {
         //     this.markerSize = [];

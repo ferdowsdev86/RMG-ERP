@@ -35102,11 +35102,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               _this8.dialog = false;
               _this8.save_btn_loading = false;
               var k = _this8.fields.index;
-              _this8.filteredData[k].code = response.data.value.code;
-              _this8.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
-              _this8.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
-              _this8.filteredData[k].invoice_no = response.data.value.invoice_no;
-              _this8.filteredData[k].date = response.data.value.date;
+              // this.filteredData[k].code = response.data.value.code;
+              // this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
+              // this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
+              // this.filteredData[k].invoice_no = response.data.value.invoice_no;
+              // this.filteredData[k].date = response.data.value.date;
+              _this8.getListData();
             }
             $.notify(response.data.message, response.data.status === true ? "success" : "error");
           });
@@ -35128,7 +35129,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           if (response.data.status === true) {
             _this9.dialog = false;
             _this9.save_btn_loading = false;
-            _this9.filteredData.unshift(response.data.value);
+            _this9.getListData();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -148097,6 +148098,15 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col-12 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-primary btn-sm",
+    on: {
+      click: _vm.add
+    }
+  }, [_c("i", {
+    staticClass: "las la-plus-circle"
+  }), _vm._v(" Add New")])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-10"
   }, [_c("div", {
     staticClass: "btn-group",

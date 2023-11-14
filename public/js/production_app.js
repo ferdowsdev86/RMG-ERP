@@ -11820,13 +11820,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ['item'],
   data: function data() {
     return {
+      btnLoader: false,
       loading: false,
       po_expand: false,
       shades: [],
-      fields: {
-        id: this.item.id,
-        marker_statements: []
-      }
+      marker_statements: {},
+      marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']
     };
   },
   created: function created() {
@@ -11835,17 +11834,46 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.getOrderFabricSupplier();
   },
   methods: {
-    getShades: function getShades() {
+    save: function save() {
       var _this = this;
+      var counter = 0;
+      Object.values(JSON.parse(JSON.stringify(this.marker_statements.cuts))).forEach(function (cut) {
+        Object.values(cut.markers).forEach(function (marker) {
+          marker.st_total_plies = marker.shades.reduce(function (total, shade) {
+            return parseInt(total) + parseInt(shade.shade_qty || 0);
+          }, 0);
+          console.log(marker.st_total_plies);
+          if (parseInt(marker.st_total_plies) === 0) {
+            counter++;
+          }
+        });
+      });
+      if (counter > 0) {
+        $.notify('Please fillup marker shade information', 'error');
+      } else {
+        this.btnLoader = true;
+        axios.post('/production/cut-plan-marker-statement-store', this.marker_statements).then(function (res) {
+          _this.btnLoader = false;
+          $.notify(res.data.message, res.data.status);
+          if (res.data.status === 'success') {
+            _this.$emit('hideModal');
+          }
+        })["catch"](function (err) {
+          console.log(err);
+        });
+      }
+    },
+    getShades: function getShades() {
+      var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this.shades = [];
+                _this2.shades = [];
                 _context.next = 3;
-                return axios.get("/production/cut-plan-shades?order_id=".concat(_this.item.order_id, "&clr_id=").concat(_this.item.clr_id)).then(function (res) {
-                  _this.shades = res.data.length > 0 ? res.data.map(function (s) {
+                return axios.get("/production/cut-plan-shades?order_id=".concat(_this2.item.order_id, "&clr_id=").concat(_this2.item.clr_id)).then(function (res) {
+                  _this2.shades = res.data.length > 0 ? res.data.map(function (s) {
                     return s.shade;
                   }) : [];
                 })["catch"](function (err) {
@@ -11860,33 +11888,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     viewData: function viewData() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
               case 0:
-                _this2.loading = true;
+                _this3.loading = true;
                 _context2.next = 3;
-                return axios.get("/production/cut-plan/".concat(_this2.item.id)).then(function (res) {
-                  _this2.item.inseams = res.data.inseams;
-                  _this2.item.sizes = res.data.sizes;
-                  _this2.item.po_sizes = res.data.po_sizes;
-                  _this2.item.markers = res.data.markers;
-                  _this2.loading = false;
-                  _this2.po_expand = false;
-                  _this2.marker_statements.push({
-                    cuts: [{
-                      id: '',
-                      markers: [{
-                        marker_no: 'M' + (total_marker > 0 ? parseInt(cut[total_marker - 1].split('M')[0]) + 1 : 1),
-                        shades: [{
-                          shade_no: '',
-                          shade_qty: ''
-                        }]
-                      }]
-                    }]
-                  });
+                return axios.get("/production/cut-plan/".concat(_this3.item.id)).then(function (res) {
+                  _this3.item.inseams = res.data.inseams;
+                  _this3.item.sizes = res.data.sizes;
+                  _this3.item.po_sizes = res.data.po_sizes;
+                  _this3.item.markers = res.data.markers;
+                  _this3.po_expand = false;
+                  _this3.getMarkerStatement();
                 })["catch"](function (err) {
                   return console.log(err);
                 });
@@ -11898,48 +11914,128 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, _callee2);
       }))();
     },
-    add_marker: function add_marker(cut) {
-      var total_marker = cut.markers.length;
-      cut.markers.push({
-        id: '',
-        marker_no: 'M' + (total_marker > 0 ? parseInt(cut[total_marker - 1].split('M')[0]) + 1 : 1),
-        shades: [{
-          shade_no: '',
-          shade_qty: ''
-        }]
-      });
-    },
-    add_marker_shades: function add_marker_shades(marker) {
-      marker.shades.push({
-        shade_no: '',
-        shade_qty: ''
-      });
-    },
-    getOrderFabricSupplier: function getOrderFabricSupplier() {
-      var _this3 = this;
+    getMarkerStatement: function getMarkerStatement() {
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
             switch (_context3.prev = _context3.next) {
               case 0:
-                if (!(_this3.item.b_id && _this3.item.order_id)) {
-                  _context3.next = 4;
-                  break;
-                }
-                _this3.item.sup_name = "";
-                _context3.next = 4;
-                return axios.get("/production/order-fabric-supplier/".concat(_this3.item.b_id, "/").concat(_this3.item.order_id)).then(function (response) {
-                  _this3.item.sup_name = response.data;
-                })["catch"](function (error) {
-                  console.log(error);
-                  _this3.errors = true;
+                _context3.next = 2;
+                return axios.get("/production/cut-plan-marker-statement/".concat(_this4.item.id)).then(function (res) {
+                  var _res$data;
+                  if (((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.cuts.length) > 0) {
+                    _this4.marker_statements = res.data;
+                  } else {
+                    _this4.marker_statements = {
+                      cpm_id: _this4.item.id,
+                      cuts: []
+                    };
+                    _this4.add_cut();
+                  }
+                  _this4.loading = false;
+                })["catch"](function (err) {
+                  return console.log(err);
                 });
-              case 4:
+              case 2:
               case "end":
                 return _context3.stop();
             }
           }
         }, _callee3);
+      }))();
+    },
+    add_cut: function add_cut() {
+      this.marker_statements.cuts.push({
+        cp_marker_id: '',
+        total_plies: '',
+        used_plies: '',
+        lock_status: 0,
+        markers: [{
+          st_marker_no: 1 + this.marker_no[0],
+          st_total_plies: '',
+          shades: [{
+            shade_no: '',
+            shade_qty: ''
+          }],
+          lock_status: 0
+        }]
+      });
+    },
+    remove_cut: function remove_cut(index) {
+      this.marker_statements.cuts.splice(index, 1);
+      this.summedMarkerPlies();
+    },
+    add_marker: function add_marker(cut) {
+      var total_marker = cut.markers.length;
+      cut.markers.push({
+        st_marker_no: 1 + this.marker_no[total_marker],
+        st_total_plies: '',
+        shades: [{
+          shade_no: '',
+          shade_qty: ''
+        }],
+        lock_status: 0
+      });
+    },
+    remove_marker: function remove_marker(cut, index) {
+      cut.markers.splice(index, 1);
+      this.summedMarkerPlies();
+    },
+    add_shades: function add_shades(marker) {
+      marker.shades.push({
+        shade_no: '',
+        shade_qty: ''
+      });
+    },
+    remove_shades: function remove_shades(marker, index) {
+      marker.shades.splice(index, 1);
+      this.summedMarkerPlies();
+    },
+    summedMarkerPlies: function summedMarkerPlies() {
+      Object.values(this.marker_statements.cuts).forEach(function (cut) {
+        Object.values(cut.markers).forEach(function (marker) {
+          marker.st_total_plies = marker.shades.reduce(function (total, shade) {
+            return parseInt(total) + parseInt(shade.shade_qty || 0);
+          }, 0);
+        });
+        cut.used_plies = parseInt(cut.markers.reduce(function (total, marker) {
+          return parseInt(total) + parseInt(marker.st_total_plies || 0);
+        }, 0));
+      });
+    },
+    setCutData: function setCutData(index) {
+      var _this$item$markers$fi,
+        _this5 = this;
+      this.marker_statements.cuts[index].total_plies = (_this$item$markers$fi = this.item.markers.find(function (marker) {
+        return parseInt(marker.id) === parseInt(_this5.marker_statements.cuts[index].cp_marker_id);
+      })) === null || _this$item$markers$fi === void 0 ? void 0 : _this$item$markers$fi.total_plies;
+    },
+    getOrderFabricSupplier: function getOrderFabricSupplier() {
+      var _this6 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+          while (1) {
+            switch (_context4.prev = _context4.next) {
+              case 0:
+                if (!(_this6.item.b_id && _this6.item.order_id)) {
+                  _context4.next = 4;
+                  break;
+                }
+                _this6.item.sup_name = "";
+                _context4.next = 4;
+                return axios.get("/production/order-fabric-supplier/".concat(_this6.item.b_id, "/").concat(_this6.item.order_id)).then(function (response) {
+                  _this6.item.sup_name = response.data;
+                })["catch"](function (error) {
+                  console.log(error);
+                  _this6.errors = true;
+                });
+              case 4:
+              case "end":
+                return _context4.stop();
+            }
+          }
+        }, _callee4);
       }))();
     },
     dateFormat: function dateFormat(date) {
@@ -38675,7 +38771,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(_vm._s(_vm.item.code) + " - Cut Plan")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.item.code) + " - Cut Plan Marker Statement Entry")])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 text-right",
     staticStyle: {
       display: "flex",
@@ -38758,6 +38854,9 @@ var render = function render() {
     }, [_vm._v(_vm._s(pitem.country))])], 2);
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-right",
+    staticStyle: {
+      background: "#ececec"
+    },
     attrs: {
       colspan: "2"
     }
@@ -38766,8 +38865,7 @@ var render = function render() {
     "class": _vm.po_expand ? "fa-minus-square text-danger" : "fa-plus-square text-success",
     staticStyle: {
       "font-size": "18px",
-      "margin-right": "20px",
-      background: "#ececec"
+      "margin-right": "20px"
     },
     on: {
       click: function click($event) {
@@ -38861,156 +38959,287 @@ var render = function render() {
     staticClass: "col-md-12 table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered"
-  }, [_vm._m(19), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.marker_statements, function (marker, i) {
-    return _vm._l(marker.shades, function (shade, j) {
-      return _c("tr", {
-        key: i + "_" + j
-      }, [j === 0 ? _c("td", {
-        attrs: {
-          rowspan: marker.shades.length
-        }
-      }, [_c("v-select", {
-        attrs: {
-          options: _vm.item.markers.map(function (m) {
-            return {
-              id: m.id,
-              cut_no: m.cut_no
-            };
-          }),
-          label: "cut_no",
-          reduce: function reduce(m) {
-            return m.id;
+  }, [_vm._m(19), _vm._v(" "), _c("tbody", [_vm._l(_vm.marker_statements.cuts, function (cut, i) {
+    return [_vm._l(cut.markers, function (marker, j) {
+      return _vm._l(marker.shades, function (shade, k) {
+        return _c("tr", {
+          key: i + "_" + j + "_" + k
+        }, [j === 0 && k === 0 ? _c("td", {
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [i !== 0 ? _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-danger ml-3",
+          attrs: {
+            disabled: cut.lock_status === 1,
+            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Remove Marker Shade",
+            type: "button"
           },
-          id: "cut_no_".concat(i, "_").concat(j),
-          placeholder: "Search Cut No. ..."
-        },
-        model: {
-          value: marker.id,
-          callback: function callback($$v) {
-            _vm.$set(marker, "id", $$v);
+          on: {
+            click: function click($event) {
+              return _vm.remove_cut(i);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-minus-square"
+        })]) : _vm._e()]) : _vm._e(), _vm._v(" "), j === 0 && k === 0 ? _c("td", {
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_c("v-select", {
+          attrs: {
+            disabled: cut.lock_status === 1,
+            options: _vm.item.markers.map(function (m) {
+              return {
+                id: m.id,
+                cut_no: m.cut_no
+              };
+            }),
+            label: "cut_no",
+            reduce: function reduce(m) {
+              return m.id;
+            },
+            id: "cut_no_".concat(i, "_").concat(j),
+            placeholder: "Search Cut No. ..."
           },
-          expression: "marker.id"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("\n                                                            Type to search cut no ...\n                                                        ")])], 2)], 1) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
-        attrs: {
-          rowspan: marker.shades.length
-        }
-      }, [_c("input", {
-        directives: [{
-          name: "model",
-          rawName: "v-model",
-          value: marker.marker_no,
-          expression: "marker.marker_no"
-        }],
-        staticClass: "text-center form-control bg-white",
-        staticStyle: {
-          width: "100%"
-        },
-        attrs: {
-          type: "text",
-          id: "marker_no_".concat(i, "_").concat(j)
-        },
-        domProps: {
-          value: marker.marker_no
-        },
-        on: {
-          input: function input($event) {
-            if ($event.target.composing) return;
-            _vm.$set(marker, "marker_no", $event.target.value);
-          }
-        }
-      })]) : _vm._e(), _vm._v(" "), _c("td", [_c("div", {
-        staticClass: "d-flex"
-      }, [j === 0 ? _c("button", {
-        staticClass: "mr-3 btn btn-sm btn-success ml-3",
-        attrs: {
-          title: "Add More Marker Shade",
-          type: "button"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.add_marker_shades(marker);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "fa fa-plus-square"
-      })]) : _c("button", {
-        staticClass: "mr-3 btn btn-sm btn-danger ml-3",
-        attrs: {
-          title: "Remove Marker Shade",
-          type: "button"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.remove_marker_shades(marker, j);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "fa fa-minus-square"
-      })]), _vm._v(" "), _c("v-select", {
-        staticStyle: {
-          width: "100%"
-        },
-        attrs: {
-          id: "shade_no_".concat(i, "_").concat(j),
-          options: _vm.shades,
-          placeholder: "Search Shade. ..."
-        },
-        model: {
-          value: shade.shade_no,
-          callback: function callback($$v) {
-            _vm.$set(shade, "shade_no", $$v);
+          on: {
+            input: function input($event) {
+              return _vm.setCutData(i);
+            }
           },
-          expression: "shade.shade_no"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("\n                                                                Type to search shade ...\n                                                            ")])], 2)], 1)]), _vm._v(" "), _c("td", [_c("input", {
-        directives: [{
-          name: "model",
-          rawName: "v-model",
-          value: marker.shade_qty,
-          expression: "marker.shade_qty"
-        }],
-        staticClass: "text-center form-control bg-white",
-        staticStyle: {
-          width: "100%"
-        },
-        attrs: {
-          type: "text",
-          id: "shade_qty_".concat(i, "_").concat(j)
-        },
-        domProps: {
-          value: marker.shade_qty
-        },
-        on: {
-          input: function input($event) {
-            if ($event.target.composing) return;
-            _vm.$set(marker, "shade_qty", $event.target.value);
+          model: {
+            value: cut.cp_marker_id,
+            callback: function callback($$v) {
+              _vm.$set(cut, "cp_marker_id", $$v);
+            },
+            expression: "cut.cp_marker_id"
           }
-        }
-      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(marker.plies))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(marker.remaining_plies))])]);
-    });
+        }, [_c("template", {
+          slot: "no-options"
+        }, [_vm._v("\n                                                                Type to search cut no ...\n                                                            ")])], 2)], 1) : _vm._e(), _vm._v(" "), k === 0 ? _c("td", {
+          attrs: {
+            rowspan: marker.shades.length
+          }
+        }, [_c("div", {
+          staticClass: "d-flex"
+        }, [j === 0 ? _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-success ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            title: "Add More Marker",
+            id: "marker_no_btn_".concat(i, "_").concat(j),
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.add_marker(cut);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-plus-square"
+        })]) : _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-danger ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Remove Marker Shade",
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.remove_marker(cut, j);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-minus-square"
+        })]), _vm._v(" "), _c("input", {
+          directives: [{
+            name: "model",
+            rawName: "v-model",
+            value: marker.st_marker_no,
+            expression: "marker.st_marker_no"
+          }],
+          staticClass: "text-center form-control bg-white",
+          staticStyle: {
+            width: "100%"
+          },
+          attrs: {
+            type: "text",
+            id: "marker_no_".concat(i, "_").concat(j),
+            disabled: marker.lock_status === 1
+          },
+          domProps: {
+            value: marker.st_marker_no
+          },
+          on: {
+            input: function input($event) {
+              if ($event.target.composing) return;
+              _vm.$set(marker, "st_marker_no", $event.target.value);
+            }
+          }
+        })])]) : _vm._e(), _vm._v(" "), _c("td", [_c("div", {
+          staticClass: "d-flex"
+        }, [k === 0 ? _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-success ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_add_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Add More Marker Shade",
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.add_shades(marker);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-plus-square"
+        })]) : _c("button", {
+          staticClass: "mr-3 btn btn-sm btn-danger ml-3",
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
+            title: "Remove Marker Shade",
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.remove_shades(marker, k);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-minus-square"
+        })]), _vm._v(" "), _c("v-select", {
+          staticStyle: {
+            width: "100%"
+          },
+          attrs: {
+            disabled: marker.lock_status === 1,
+            id: "shade_no_".concat(i, "_").concat(j, "_").concat(k),
+            options: _vm.shades,
+            placeholder: "Search Shade. ..."
+          },
+          model: {
+            value: shade.shade_no,
+            callback: function callback($$v) {
+              _vm.$set(shade, "shade_no", $$v);
+            },
+            expression: "shade.shade_no"
+          }
+        }, [_c("template", {
+          slot: "no-options"
+        }, [_vm._v("\n                                                                    Type to search shade ...\n                                                                ")])], 2)], 1)]), _vm._v(" "), _c("td", [_c("input", {
+          directives: [{
+            name: "model",
+            rawName: "v-model",
+            value: shade.shade_qty,
+            expression: "shade.shade_qty"
+          }],
+          staticClass: "text-center form-control bg-white",
+          staticStyle: {
+            width: "100%"
+          },
+          attrs: {
+            type: "qty",
+            min: "0",
+            id: "shade_qty_".concat(i, "_").concat(j, "_").concat(k),
+            disabled: marker.lock_status === 1
+          },
+          domProps: {
+            value: shade.shade_qty
+          },
+          on: {
+            input: [function ($event) {
+              if ($event.target.composing) return;
+              _vm.$set(shade, "shade_qty", $event.target.value);
+            }, _vm.summedMarkerPlies]
+          }
+        })]), _vm._v(" "), k === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: marker.shades.length
+          }
+        }, [_vm._v(_vm._s(marker.st_total_plies))]) : _vm._e(), _vm._v(" "), k === 0 && j === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_vm._v(_vm._s(parseInt(cut.used_plies || 0)))]) : _vm._e(), _vm._v(" "), k === 0 && j === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_vm._v(_vm._s(parseInt(cut.total_plies || 0)))]) : _vm._e(), _vm._v(" "), k === 0 && j === 0 ? _c("td", {
+          staticClass: "text-center",
+          attrs: {
+            rowspan: cut.markers.reduce(function (acc, item) {
+              return acc + item.shades.length;
+            }, 0)
+          }
+        }, [_vm._v(_vm._s(parseInt(cut.total_plies || 0) - parseInt(cut.used_plies || 0)))]) : _vm._e()]);
+      });
+    })];
   })], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_c("td", {
-    attrs: {
-      colspan: "6"
-    }
+    staticClass: "text-center"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-primary ml-3",
     attrs: {
-      title: "Add More Marker",
+      title: "Add More Cut",
       type: "button"
     },
     on: {
       click: function click($event) {
-        return _vm.add_marker();
+        return _vm.add_cut();
       }
     }
   }, [_c("i", {
     staticClass: "fa fa-plus-square"
-  })])])])])])])])])])])]);
+  })])]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "8"
+    }
+  })])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("div", {
+    staticClass: "col-md-12 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.save();
+      }
+    }
+  }, [_vm.btnLoader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "las la-check"
+  }), _vm._v(" Save")])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -39150,19 +39379,50 @@ var staticRenderFns = [function () {
   return _c("thead", {
     staticClass: "bg-primary"
   }, [_c("tr", [_c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Action")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
   }, [_vm._v("Cut No")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
   }, [_vm._v("Marker No")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       colspan: "2"
     }
+  }, [_vm._v("Shade Information")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Marker Plies")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Marker Total Plies")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Total Plies")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v("Remaining Plies")])]), _vm._v(" "), _c("tr", [_c("th", {
+    staticClass: "text-center"
   }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
-  }, [_vm._v("No Of Plies")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("Remaining Plies")])])]);
+  }, [_vm._v("Qty")])])]);
 }];
 render._withStripped = true;
 
@@ -60094,7 +60354,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\r\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\r\ntable#app-table td[data-v-c45bcf62] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\ntable#app-table td[data-v-c45bcf62] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
 
 // exports
 
@@ -60113,7 +60373,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\r\n    display: none !important;\n}\n.card[data-v-632b535d] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\r\ntable#app-table td[data-v-632b535d] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\n    display: none !important;\n}\n.card[data-v-632b535d] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\ntable#app-table td[data-v-632b535d] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
 
 // exports
 
@@ -60132,7 +60392,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-55d67bd0] {\nposition: sticky;\ntop: 0;\nbackground-color: inherit;\nz-index: 1055;\n}\n\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-55d67bd0] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-footer[data-v-55d67bd0] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-55d67bd0] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n", ""]);
 
 // exports
 
@@ -202586,7 +202846,7 @@ Vue.component('po-wise-production-tracking', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

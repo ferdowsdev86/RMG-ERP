@@ -160,6 +160,8 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('order-wise-po-size-list/{order_id}/{clr_id}','CutPlanController@po_size_list');
     Route::get('order-fabric-supplier/{b_id}/{order_id}','CutPlanController@fabric_supplier');
     Route::get('cut-plan-shades','CutPlanController@shades');
+    Route::get('cut-plan-marker-statement/{id}','CutPlanController@marker_statement');
+    Route::post('cut-plan-marker-statement-store','CutPlanController@marker_statement_store');
 
     Route::get('po-production-tracking', 'TrackingController@poProductionGet');
     Route::post('po-production-tracking', 'TrackingController@poProductionPost');

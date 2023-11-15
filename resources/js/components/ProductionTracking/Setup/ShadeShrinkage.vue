@@ -65,13 +65,14 @@
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="row">
-
-                                            <div class="col-4">
-                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                    <v-select v-model="fields.order_id" :options="orderList" label="order_code" :reduce="order=>order.order_id" id="order_id" @input="filter()"> </v-select>
-                                                    <label for="order_id">Order</label>
+                                            <template v-if="modalType === 'Add'">
+                                                <div class="col-4">
+                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                        <v-select v-model="fields.order_id" :options="orderList" label="order_code" :reduce="order=>order.order_id" id="order_id" @input="filter()"> </v-select>
+                                                        <label for="order_id">Order</label>
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            </template>
                                             <div class="col-4">
                                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                     <v-select v-model="fields.po_id" :options="filterList" label="po_no" :reduce="item=>item.po_id" id="po_id" @input="filter()"> </v-select>
@@ -85,6 +86,10 @@
                                                 </div>
                                             </div>
 
+                                            <template v-if="modalType !== 'Add'">
+                                                <div class="col-4"></div>
+                                            </template>
+
                                             <div class="col-4">
                                                 <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                     <input type="text" class="form-control" :id="'shade_id'" v-model="fields.shade" placeholder="Shade" autocomplete="off" />
@@ -94,18 +99,17 @@
 
                                             <div class="col-4">
                                                 <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                    <input type="text" class="form-control" :id="'total_roll_id'" v-model="fields.total_roll" placeholder="Total Roll" autocomplete="off" />
+                                                    <input type="number" class="form-control" :id="'total_roll_id'" v-model="fields.total_roll" placeholder="Total Roll" autocomplete="off" />
                                                     <label :for="'total_roll_id'">Total Roll</label>
                                                 </div>
                                             </div>
 
                                             <div class="col-4">
                                                 <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                    <input type="text" class="form-control" :id="'total_yds_id'" v-model="fields.total_yds" placeholder="Total Yard" autocomplete="off" />
+                                                    <input type="number" class="form-control" :id="'total_yds_id'" v-model="fields.total_yds" placeholder="Total Yard" autocomplete="off" />
                                                     <label :for="'total_yds_id'">Total Yard</label>
                                                 </div>
                                             </div>
-
 
                                             <div class="col-6">
                                                 <div class="form-group has-float-label" style="margin-bottom: 0px;">
@@ -120,8 +124,6 @@
                                                     <label :for="'cutable_width_id'">Cutable Width</label>
                                                 </div>
                                             </div>
-
-
                                         </div>
                                     </div>
                                 </div>
@@ -156,7 +158,7 @@
                     total_roll: "",
                     total_yds: "",
                     shrinkage: "",
-                    cutable_width: ""
+                    cutable_width: "",
                 },
                 fieldsEdit: {
                     order_id: "",
@@ -166,7 +168,7 @@
                     total_roll: "",
                     total_yds: "",
                     shrinkage: "",
-                    cutable_width: ""
+                    cutable_width: "",
                 },
                 search: "",
                 headers: [
@@ -255,6 +257,7 @@
                 orderList: [],
                 supplierList: [],
                 filterList: [],
+                totalPoList: [],
                 errors: {},
             };
         },
@@ -262,7 +265,6 @@
         created() {
             this.tableData = this.attributes.shadeShrinkage;
             this.orderList = Object.values(this.attributes.order_entry);
-          
         },
         computed: {},
         methods: {
@@ -275,7 +277,7 @@
                     total_roll: "",
                     total_yds: "",
                     shrinkage: "",
-                    cutable_width: ""
+                    cutable_width: "",
                 };
                 this.dialog = true;
                 this.modalType = "Add";
@@ -290,7 +292,7 @@
                     total_roll: "",
                     total_yds: "",
                     shrinkage: "",
-                    cutable_width: ""
+                    cutable_width: "",
                 };
                 this.dialogDelete = true;
                 this.fields.id = data.id;
@@ -314,8 +316,7 @@
                 }
             },
             editShadeShrinkage(data, k) {
-               
-                this.fields.po_id = data.po_id;
+                this.fields.po_id = parseInt(data.po_id);
                 this.fields.clr_id = data.clr_id;
                 this.fields.shade = data.shade;
                 this.fields.total_roll = data.total_roll;
@@ -324,6 +325,7 @@
                 this.fields.cutable_width = data.cutable_width;
                 this.fields.id = data.id;
                 this.fields.index = k;
+                this.filter();
                 this.dialog = true;
                 this.modalType = "Update";
                 this.modalTitle = `Edit`;
@@ -337,14 +339,14 @@
                         if (response.data.status === true) {
                             this.tableData = response.data.value;
                             this.fields = {
-                                order_id:"",
+                                order_id: "",
                                 po_id: "",
                                 clr_id: "",
                                 shade: "",
                                 total_roll: "",
                                 total_yds: "",
                                 shrinkage: "",
-                                cutable_width: ""
+                                cutable_width: "",
                             };
                         }
                         this.dialog = false;
@@ -362,16 +364,15 @@
                         this.dialog = false;
                     }
                     this.fields = {
-                        order_id:"",
+                        order_id: "",
                         po_id: "",
                         clr_id: "",
                         shade: "",
                         total_roll: "",
                         total_yds: "",
                         shrinkage: "",
-                        cutable_width: ""
+                        cutable_width: "",
                     };
-
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
                 });
             },

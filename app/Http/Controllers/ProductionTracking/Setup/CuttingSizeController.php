@@ -103,7 +103,7 @@ class CuttingSizeController extends Controller
             $cuttingSize->country_id = $request->country_id;
             $cuttingSize->ref_size = $request->ref_size;
             $cuttingSize->digit_size = $request->digit_size;
-            $cuttingSize->tex_size = $request->tex_size;
+            $cuttingSize->text_size = $request->text_size;
             $cuttingSize->created_by = auth()->user()->id;
             $cuttingSize->created_at = date("Y-m-d H:i:s");
             $cuttingSize->save();
@@ -204,7 +204,7 @@ class CuttingSizeController extends Controller
                         "country_id" => $request->country_id,
                         "ref_size" => $request->ref_size,
                         "digit_size" => $request->digit_size,
-                        "tex_size" => $request->tex_size,
+                        "text_size" => $request->text_size,
                         "updated_at" => date("Y-m-d H:i:s"),
                     ])
                     ->all()

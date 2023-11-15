@@ -20,7 +20,7 @@ class ShadeShrinkageController extends Controller
     public function index()
     {
 
-         $data["order_entry"] = PurchaseOrder::select('oe.order_id','oe.order_code')
+     $data["order_entry"] = PurchaseOrder::select('oe.order_id','oe.order_code')
          ->leftJoin(
             "mr_order_entry as oe",
             "mr_purchase_order.mr_order_entry_order_id",
@@ -37,7 +37,7 @@ class ShadeShrinkageController extends Controller
         ->orderBy('oe.order_id', 'desc')
         ->get();
 
-        $data["shadeShrinkage"] = ShadeShrinkage::select("mbm_production.pr_shade_shrinkage.*", "po.po_no as po_no", "color.clr_name as color_name")
+     $data["shadeShrinkage"] = ShadeShrinkage::select("mbm_production.pr_shade_shrinkage.*", "po.po_no as po_no", "color.clr_name as color_name")
         ->leftJoin(
             "mr_purchase_order as po",
             "mbm_production.pr_shade_shrinkage.po_id",
@@ -307,17 +307,17 @@ class ShadeShrinkageController extends Controller
             )
             ->when($request->order_id, function($query) use($request) {
                 return $query->where('mr_purchase_order.mr_order_entry_order_id', $request->order_id);
-                })
-                ->when($request->po_id,  function($query) use($request) {
+             })
+            ->when($request->po_id,  function($query) use($request) {
                 return $query->where('mr_purchase_order.po_id', $request->po_id);
-                })
-                ->get();
+            })
+            ->get();
 
               
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
-            dd($th->getMessage());
+            $message = $th->getMessage();
         }
         return response()->json($data);
 

@@ -18945,14 +18945,14 @@ __webpack_require__.r(__webpack_exports__);
         country_id: "",
         ref_size: "",
         digit_size: "",
-        tex_size: ""
+        text_size: ""
       },
       fieldsEdit: {
         buyer_id: "",
         country_id: "",
         ref_size: "",
         digit_size: "",
-        tex_size: ""
+        text_size: ""
       },
       search: "",
       headers: [{
@@ -18992,8 +18992,8 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Tex Size",
-        value: "tex_size",
+        text: "Text Size",
+        value: "text_size",
         align: "center",
         width: "15%",
         filterable: true,
@@ -19026,7 +19026,7 @@ __webpack_require__.r(__webpack_exports__);
         country_id: "",
         ref_size: "",
         digit_size: "",
-        tex_size: ""
+        text_size: ""
       };
       this.dialog = true;
       this.modalType = "Add";
@@ -19038,7 +19038,7 @@ __webpack_require__.r(__webpack_exports__);
         country_id: "",
         ref_size: "",
         digit_size: "",
-        tex_size: ""
+        text_size: ""
       };
       this.dialogDelete = true;
       this.fields.id = data.id;
@@ -19064,7 +19064,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.country_id = data.country_id;
       this.fields.ref_size = data.ref_size;
       this.fields.digit_size = data.digit_size;
-      this.fields.tex_size = data.tex_size;
+      this.fields.text_size = data.text_size;
       this.fields.id = data.id;
       this.fields.index = k;
       this.dialog = true;
@@ -19084,7 +19084,7 @@ __webpack_require__.r(__webpack_exports__);
               country_id: "",
               ref_size: "",
               digit_size: "",
-              tex_size: ""
+              text_size: ""
             };
           }
           _this2.dialog = false;
@@ -19106,7 +19106,7 @@ __webpack_require__.r(__webpack_exports__);
           country_id: "",
           ref_size: "",
           digit_size: "",
-          tex_size: ""
+          text_size: ""
         };
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
@@ -19225,6 +19225,7 @@ __webpack_require__.r(__webpack_exports__);
       orderList: [],
       supplierList: [],
       filterList: [],
+      totalPoList: [],
       errors: {}
     };
   },
@@ -19281,7 +19282,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editShadeShrinkage: function editShadeShrinkage(data, k) {
-      this.fields.po_id = data.po_id;
+      this.fields.po_id = parseInt(data.po_id);
       this.fields.clr_id = data.clr_id;
       this.fields.shade = data.shade;
       this.fields.total_roll = data.total_roll;
@@ -19290,6 +19291,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.cutable_width = data.cutable_width;
       this.fields.id = data.id;
       this.fields.index = k;
+      this.filter();
       this.dialog = true;
       this.modalType = "Update";
       this.modalTitle = "Edit";
@@ -51841,30 +51843,30 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.tex_size,
-      expression: "fields.tex_size"
+      value: _vm.fields.text_size,
+      expression: "fields.text_size"
     }],
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "tex_size_id",
-      placeholder: "Tex Size",
+      id: "text_size_id",
+      placeholder: "Text Size",
       autocomplete: "off"
     },
     domProps: {
-      value: _vm.fields.tex_size
+      value: _vm.fields.text_size
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "tex_size", $event.target.value);
+        _vm.$set(_vm.fields, "text_size", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "tex_size_id"
+      "for": "text_size_id"
     }
-  }, [_vm._v("Tex Size")])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Text Size")])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -52063,7 +52065,7 @@ var render = function render() {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "row"
-  }, [_c("div", {
+  }, [_vm.modalType === "Add" ? [_c("div", {
     staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -52095,7 +52097,7 @@ var render = function render() {
     attrs: {
       "for": "order_id"
     }
-  }, [_vm._v("Order")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Order")])], 1)])] : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -52154,7 +52156,9 @@ var render = function render() {
     attrs: {
       "for": "color_id"
     }
-  }, [_vm._v("Color")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Color")])], 1)]), _vm._v(" "), _vm.modalType !== "Add" ? [_c("div", {
+    staticClass: "col-4"
+  })] : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -52204,7 +52208,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
+      type: "number",
       id: "total_roll_id",
       placeholder: "Total Roll",
       autocomplete: "off"
@@ -52238,7 +52242,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
+      type: "number",
       id: "total_yds_id",
       placeholder: "Total Yard",
       autocomplete: "off"
@@ -52324,7 +52328,7 @@ var render = function render() {
     attrs: {
       "for": "cutable_width_id"
     }
-  }, [_vm._v("Cutable Width")])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Cutable Width")])])])], 2)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",

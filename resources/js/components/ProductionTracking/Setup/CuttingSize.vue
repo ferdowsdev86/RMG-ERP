@@ -92,8 +92,8 @@
                                             </div>
                                             <div class="col-4">
                                                 <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                    <input type="text" class="form-control" :id="'tex_size_id'" v-model="fields.tex_size" placeholder="Tex Size" autocomplete="off" />
-                                                    <label :for="'tex_size_id'">Tex Size</label>
+                                                    <input type="text" class="form-control" :id="'text_size_id'" v-model="fields.text_size" placeholder="Text Size" autocomplete="off" />
+                                                    <label :for="'text_size_id'">Text Size</label>
                                                 </div>
                                             </div>
                                         </div>
@@ -127,14 +127,14 @@
                     country_id: "",
                     ref_size: "",
                     digit_size: "",
-                    tex_size: "",
+                    text_size: "",
                 },
                 fieldsEdit: {
                     buyer_id: "",
                     country_id: "",
                     ref_size: "",
                     digit_size: "",
-                    tex_size: "",
+                    text_size: "",
                 },
                 search: "",
                 headers: [
@@ -182,8 +182,8 @@
                         divider: true,
                     },
                     {
-                        text: "Tex Size",
-                        value: "tex_size",
+                        text: "Text Size",
+                        value: "text_size",
                         align: "center",
                         width: "15%",
                         filterable: true,
@@ -219,7 +219,7 @@
                     country_id: "",
                     ref_size: "",
                     digit_size: "",
-                    tex_size: "",
+                    text_size: "",
                 };
                 this.dialog = true;
                 this.modalType = "Add";
@@ -231,7 +231,7 @@
                     country_id: "",
                     ref_size: "",
                     digit_size: "",
-                    tex_size: "",
+                    text_size: "",
                 };
                 this.dialogDelete = true;
                 this.fields.id = data.id;
@@ -259,7 +259,7 @@
                 this.fields.country_id = data.country_id;
                 this.fields.ref_size = data.ref_size;
                 this.fields.digit_size = data.digit_size;
-                this.fields.tex_size = data.tex_size;
+                this.fields.text_size = data.text_size;
                 this.fields.id = data.id;
                 this.fields.index = k;
                 this.dialog = true;
@@ -279,7 +279,7 @@
                                 country_id: "",
                                 ref_size: "",
                                 digit_size: "",
-                                tex_size: "",
+                                text_size: "",
                             };
                         }
                         this.dialog = false;
@@ -300,7 +300,7 @@
                         country_id: "",
                         ref_size: "",
                         digit_size: "",
-                        tex_size: "",
+                        text_size: "",
                     };
 
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");

@@ -6710,20 +6710,68 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       viewData: {},
       sample_plan_list: [],
       printDialog: false,
-      slip_data: {}
+      slip_data: {},
+      columns: [
+      // { 'key': 'challan_no', 'title': 'Challan No.', 'value': null },
+      {
+        'key': 'unit',
+        'title': 'Unit',
+        'value': null
+      },
+      // { 'key': 'acc_code', 'title': 'Acc Code', 'value': null },
+      {
+        'key': 'buyer',
+        'title': 'Buyer',
+        'value': null
+      }, {
+        'key': 'supplier',
+        'title': 'Supplier',
+        'value': null
+      }, {
+        'key': 'item',
+        'title': 'Item',
+        'value': null
+      }, {
+        'key': 'style',
+        'title': 'Style',
+        'value': null
+      }, {
+        'key': 'order',
+        'title': 'Order',
+        'value': null
+      }, {
+        'key': 'po',
+        'title': 'PO',
+        'value': null
+      }, {
+        'key': 'tap_color',
+        'title': 'Tap Color',
+        'value': null
+      }, {
+        'key': 'shade',
+        'title': 'Shade',
+        'value': null
+      }]
     };
   },
   created: function created() {
     this.getData();
   },
   methods: {
-    getData: function getData() {
+    searchByFilter: function searchByFilter() {
       var _this = this;
       this.loader = true;
       var query = $.param(this.query);
+      var filterNotNull = this.columns.filter(function (item) {
+        return item.value != null;
+      });
+      var filter = {};
+      filterNotNull.map(function (item) {
+        filter[item.key] = item.value;
+      });
+      filter = $.param(filter);
       var limit = this.limit ? this.limit : "All";
-      axios.get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit=" + limit + "&" + query).then(function (res) {
-        console.log(res.data);
+      axios.get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit=" + limit + "&" + query + "&" + filter).then(function (res) {
         _this.tableData = res.data.data;
         if (res.data.meta) {
           _this.pagination = res.data.meta;
@@ -6733,6 +6781,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this.pagination = {};
         }
         _this.loader = false;
+      })["catch"](function (e) {
+        console.log(e);
+      });
+    },
+    getData: function getData() {
+      var _this2 = this;
+      this.loader = true;
+      var query = $.param(this.query);
+      var limit = this.limit ? this.limit : "All";
+      axios.get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit=" + limit + "&" + query).then(function (res) {
+        _this2.tableData = res.data.data;
+        if (res.data.meta) {
+          _this2.pagination = res.data.meta;
+          _this2.urldata = "/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + _this2.pagination.current_page + "&limit=" + limit + "&" + query + '&excel=download';
+        } else {
+          _this2.urldata = "/store_inventory/inspection/aql-one-point-five-inspection-table-data?limit=" + limit + "&" + query + '&excel=download';
+          _this2.pagination = {};
+        }
+        _this2.loader = false;
       })["catch"](function (e) {
         console.log(e);
       });
@@ -6774,16 +6841,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       print.render(document.getElementById("printArea"));
     },
     getInspectionData: function getInspectionData() {
-      var _this2 = this;
+      var _this3 = this;
       this.formLoading = true;
       this.fields = {};
       if (this.barcode.length >= 9) {
         axios.get("/store_inventory/inspection/aql-one-point-five-inspection/".concat(this.barcode)).then(function (res) {
           if (res.data.type == 'success') {
-            _this2.fields = res.data.inspection_data;
-            _this2.sample_plan_list = res.data.sample_plan_list;
-            _this2.inspectionEditModal = true;
-            _this2.formLoading = false;
+            _this3.fields = res.data.inspection_data;
+            _this3.sample_plan_list = res.data.sample_plan_list;
+            _this3.inspectionEditModal = true;
+            _this3.formLoading = false;
           } else {
             $.notify(res.data.message, res.data.type);
           }
@@ -6822,16 +6889,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     showInspectionDetails: function showInspectionDetails(data) {
-      var _this3 = this;
+      var _this4 = this;
       this.viewData = {};
       this.sample_plan_list = [];
       axios.get("/store_inventory/inspection/aql-one-point-five-inspection/".concat(data.acc_code)).then(function (response) {
-        _this3.viewData = response.data.inspection_data;
-        _this3.sample_plan_list = response.data.sample_plan_list;
-        _this3.viewModal = true;
+        _this4.viewData = response.data.inspection_data;
+        _this4.sample_plan_list = response.data.sample_plan_list;
+        _this4.viewModal = true;
       })["catch"](function (error) {
         console.log(error);
-        _this3.errors = true;
+        _this4.errors = true;
       });
     },
     setPointDefaultValue: function setPointDefaultValue(check_point) {
@@ -6923,13 +6990,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     onSearchInvoice: function onSearchInvoice(search, loading) {
-      var _this4 = this;
+      var _this5 = this;
       loading(true);
       axios.get("/store_inventory/reports/invoices?search_text=".concat(search)).then(function (response) {
-        _this4.challans = response.data;
+        _this5.challans = response.data;
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this5.errors = true;
       })["finally"](function () {
         loading(false);
       });
@@ -6945,13 +7012,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       print.render(document.getElementById("printarea"));
     },
     printSlip: function printSlip(item, acc_code) {
-      var _this5 = this;
+      var _this6 = this;
       this.printDialog = false;
       item.barcode_status = 1;
       this.updateBarcodeStatus(item);
       setTimeout(function () {
-        _this5.slip_data = acc_code;
-        _this5.printDialog = true;
+        _this6.slip_data = acc_code;
+        _this6.printDialog = true;
       }, 10);
     },
     updateBarcodeStatus: function updateBarcodeStatus(item) {
@@ -7052,6 +7119,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       selectedItem: null,
       errors: {},
       slip_data: {},
+      uomOptions: [],
+      shipModeOptions: [],
+      statusOptions: [],
       options: {
         loader: false,
         responseData: [],
@@ -7059,88 +7129,172 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: 'SL',
           type: 'sl',
           isVisible: false,
-          orderable: false
+          orderable: false,
+          searchable: null
         }, {
           title: 'ILC No',
           type: 'text',
           key: 'lc_number',
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: {
+            type: 'text',
+            key: 'lc_number',
+            value: null
+          }
         }, {
           title: 'Invoice No',
           type: 'text',
           key: 'inv_no',
           /*key: 'imp_code',*/
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: {
+            title: 'Invoice No',
+            type: 'text',
+            key: 'inv_no',
+            value: null
+          }
         }, {
           title: 'Gate In No',
           type: 'text',
           key: 'gate_in_code',
           isVisible: true,
-          orderable: false
+          orderable: false,
+          searchable: {
+            title: 'Gate In No',
+            type: 'text',
+            key: 'gate_in_code',
+            value: null
+          }
         }, {
           title: 'Challan No',
           type: 'text',
           key: 'challan_no',
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: {
+            title: 'Challan No',
+            type: 'text',
+            key: 'challan_no',
+            value: null
+          }
         }, {
           title: 'PKG Qty',
           type: 'text',
           key: 'package',
           isVisible: true,
-          orderable: false
+          orderable: false,
+          searchable: null
         }, {
           title: 'PKG Uom',
           type: 'text',
           key: 'pkg_uom',
           isVisible: true,
-          orderable: false
+          orderable: false,
+          searchable: {
+            title: 'PKG Uom',
+            // type: 'option',
+            type: 'text',
+            key: 'pkg_uom',
+            // options: [
+            //     { label: 'Roll', value: 'roll' },
+            //     { label: 'Ctn', value: 'ctn' },
+            //     { label: 'KG', value: 'kg' },
+            //     { label: 'Pkg', value: 'pkg' },
+            //     { label: 'Doz', value: 'doz' },
+            //     { label: 'Yard', value: 'yd.' }
+            // ],
+            value: null
+          }
         }, {
           title: 'Value',
           type: 'text',
           key: 'pkg_value',
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: null
         }, {
           title: 'Ship Mode',
           type: 'text',
           key: 'shipping_mode_name',
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: {
+            title: 'Ship Mode',
+            // type: 'option',
+            type: 'text',
+            key: 'shipping_mode_name',
+            // options: [
+            //     { label: 'Sea/Ship', value: 'Sea/Ship' },
+            //     { label: 'Air', value: 'Air' },
+            //     { label: 'EPZ', value: 'EPZ' },
+            //     { label: 'Land/Road', value: 'Land/Road' }
+            // ],
+            value: null
+          }
         }, {
           title: 'BL No',
           type: 'text',
           key: 'transp_doc_no1',
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: {
+            title: 'BL No',
+            type: 'text',
+            key: 'transp_doc_no1',
+            value: null
+          }
         }, {
           title: 'BL Date',
           type: 'text',
           key: 'transp_doc_date',
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: {
+            title: 'BL Date',
+            type: 'datepicker',
+            key: 'transp_doc_date',
+            value: null
+          }
         }, {
           title: 'Supplier',
           type: 'text',
           key: 'sup_name',
           isVisible: true,
-          orderable: true
+          orderable: true,
+          searchable: {
+            title: 'Supplier',
+            type: 'text',
+            key: 'sup_name',
+            value: null
+          }
         }, {
           title: 'Status',
           type: 'component',
           key: 'inspection_result',
           isVisible: true,
           orderable: true,
-          componentName: 'challan-receive-status'
+          componentName: 'challan-receive-status',
+          searchable: null
+          // searchable: {
+          //     title: 'Status',
+          //     // type: 'option',
+          //     type: 'text',
+          //     key: 'inspection_result',
+          //     // options: [
+          //     //     { label: 'Pass', value: '1' }
+          //     // ],
+          //     value: null
+          // }
         }, {
           title: 'Receipt',
           type: 'component',
           key: 'receipt',
           isVisible: true,
           rowValues: true,
-          componentName: 'challan-receive-print-slip'
+          componentName: 'challan-receive-print-slip',
+          searchable: null
         }],
         meta: {},
         links: {},
@@ -7164,47 +7318,120 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   props: [],
   watch: {},
-  mounted: function mounted() {
+  created: function created() {
+    this.uomOptions = ['roll', 'ctn', 'kg', 'Pkg', 'doz', 'yd.'];
+    this.shipModeOptions = ['Sea/Ship', 'Air', 'EPZ', 'Land/Road'];
+    this.statusOptions = ['pass'];
     this.getListData();
   },
   methods: {
-    printSlip: function printSlip(item) {
-      var _this = this;
-      this.printDialog = false;
-      setTimeout(function () {
-        _this.slip_data.challan_no = item.challan_no;
-        _this.slip_data.gate_in_code = item.gate_in_code;
-        _this.printDialog = true;
-      }, 10);
+    reset: function reset() {
+      this.options.columns = this.options.columns.map(function (col) {
+        if (col.searchable && col.searchable.value && col.searchable.value.length > 0) {
+          col.searchable.value = null;
+        }
+        return col;
+      });
+      this.getListData();
     },
-    getListData: function getListData(url) {
-      var _this2 = this;
+    refresh: function refresh() {
+      this.getListData();
+    },
+    exportAction: function exportAction(type, url) {
+      var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        var searchables, columns, _columns;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this2.options.loader = true;
-                _this2.options.responseData = [];
-                _this2.options.meta = {};
-                _this2.options.links = {};
-                _context.next = 6;
-                return axios.get(url !== null && url !== void 0 ? url : _this2.url + "/store_inventory/challan_received/list", {
-                  params: Object.assign(_this2.options.request, _this2.options.filter)
-                }).then(function (res) {
-                  _this2.options.responseData = res.data.data;
-                  _this2.options.links = res.data.links;
-                  _this2.options.meta = res.data.meta;
-                  _this2.options.loader = false;
-                })["catch"](function (err) {
-                  console.log(err);
+                searchables = new Object();
+                _this.options.columns.filter(function (col) {
+                  return col.searchable;
+                }).map(function (col) {
+                  searchables[col.searchable.key] = col.searchable.value;
                 });
-              case 6:
+
+                // console.log(this.options.columns);
+                columns = _this.options.columns.filter(function (col) {
+                  return col.key && col.key != 'receipt' ? true : false;
+                }).map(function (col) {
+                  return {
+                    'key': col.key,
+                    'isVisible': col.isVisible,
+                    'title': col.title,
+                    'type': col.type
+                  };
+                });
+                _columns = {
+                  'columns': columns
+                };
+                window.open("".concat(_this.url, "/store_inventory/challan_received/list?").concat($.param(_this.options.request), "&").concat($.param(_this.options.filter), "&").concat($.param(searchables), "&").concat($.param({
+                  action: type
+                }), "&").concat($.param(_columns)), '_blank');
+                // await axios.get(url ?? this.url + "/store_inventory/challan_received/list", {params: Object.assign(this.options.request, this.options.filter, searchables, { action: type }, _columns)})
+                //     .then(res => {
+                //         window.open(res.request.responseURL, 'blank');
+                //     })
+                //     .catch(err => {
+                //         console.log(err)
+                //     })
+              case 5:
               case "end":
                 return _context.stop();
             }
           }
         }, _callee);
+      }))();
+    },
+    printSlip: function printSlip(item) {
+      var _this2 = this;
+      this.printDialog = false;
+      setTimeout(function () {
+        _this2.slip_data.challan_no = item.challan_no;
+        _this2.slip_data.gate_in_code = item.gate_in_code;
+        _this2.printDialog = true;
+      }, 10);
+    },
+    getListData: function getListData(url) {
+      var _this3 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var searchables;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) {
+            switch (_context2.prev = _context2.next) {
+              case 0:
+                _this3.options.loader = true;
+                _this3.options.responseData = [];
+                _this3.options.meta = {};
+                _this3.options.links = {};
+                searchables = new Object();
+                _this3.options.columns.filter(function (col) {
+                  return col.searchable;
+                }).map(function (col) {
+                  searchables[col.searchable.key] = col.searchable.value;
+                });
+
+                // console.log(searchables)
+                // console.log(searchables);
+                // searchables = JSON.stringify(searchables);
+                _context2.next = 8;
+                return axios.get(url !== null && url !== void 0 ? url : _this3.url + "/store_inventory/challan_received/list", {
+                  params: Object.assign(_this3.options.request, _this3.options.filter, searchables)
+                }).then(function (res) {
+                  _this3.options.responseData = res.data.data;
+                  _this3.options.links = res.data.links;
+                  _this3.options.meta = res.data.meta;
+                  _this3.options.loader = false;
+                })["catch"](function (err) {
+                  console.log(err);
+                });
+              case 8:
+              case "end":
+                return _context2.stop();
+            }
+          }
+        }, _callee2);
       }))();
     },
     setOrderable: function setOrderable(orderBy, orderDir) {
@@ -28798,6 +29025,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
+  var _vm$fields$file_no, _vm$fields$inv_no, _vm$fields$po_no, _vm$fields$stl_descri;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -29037,7 +29265,353 @@ var render = function render() {
     staticClass: "col-md-12 px-0"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [!_vm.tableData.length ? [_vm._m(2)] : _vm._e(), _vm._v(" "), _vm.tableData.length ? _vm._l(_vm.tableData, function (item, i) {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("SL")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("\n                                    Challan No.\n                                ")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "unit";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'unit')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Unit"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "unit";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "unit";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("\n                                    Acc Code\n                                ")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "buyer";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'buyer')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Buyer"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "buyer";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "buyer";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "supplier";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'supplier')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Supplier"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "supplier";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "supplier";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "item";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'item')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Item"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "item";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "item";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "style";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'style')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Style"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "style";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "style";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "order";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'order')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Order"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "order";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "order";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "po";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'po')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "PO"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "po";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "po";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "tap_color";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'tap_color')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Tap Color"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "tap_color";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "tap_color";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "shade";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'shade')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Shade"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "shade";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "shade";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Received Qty")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Checked Qty")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Status")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Total Point")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Result")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Inspection Date")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Inspected By")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Barcode")])])]), _vm._v(" "), _c("tbody", [!_vm.tableData.length ? [_vm._m(1)] : _vm._e(), _vm._v(" "), _vm.tableData.length ? _vm._l(_vm.tableData, function (item, i) {
     return _c("tr", {
       key: i,
       "class": item.barcode_status == "1" ? "bg-primary" : ""
@@ -29065,6 +29639,10 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.tape_color))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -29159,7 +29737,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("Accessories AQL 1.5 Normal Inspection Form")]), _vm._v(" "), _vm._m(3)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Accessories AQL 1.5 Normal Inspection Form")]), _vm._v(" "), _vm._m(2)]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "0"
@@ -29177,7 +29755,7 @@ var render = function render() {
     staticClass: "container-fluid pt-3"
   }, [_vm.formLoading ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(4)]) : _c("div", {
+  }, [_vm._m(3)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12"
@@ -29199,11 +29777,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "16px"
     }
-  }, [_vm._v(_vm._s(_vm.fields.hr_unit_short_name))])])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.inspection_date))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.file_no))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.buyer))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.challan_no))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.inv_no))])]), _vm._v(" "), _c("tr", [_vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.import_child_pi_qty))]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.stl_no))]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _c("td", {
-    attrs: {
-      colspan: "3"
-    }
-  }, [_vm._v(_vm._s(_vm.fields.stl_description))])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v(_vm._s(_vm.fields.hr_unit_short_name))])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.inspection_date))]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$file_no = _vm.fields.file_no) !== null && _vm$fields$file_no !== void 0 ? _vm$fields$file_no : "-"))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.buyer))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.challan_no))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$inv_no = _vm.fields.inv_no) !== null && _vm$fields$inv_no !== void 0 ? _vm$fields$inv_no : "-"))])]), _vm._v(" "), _c("tr", [_vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.import_child_pi_qty))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.stl_no))]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$po_no = _vm.fields.po_no) !== null && _vm$fields$po_no !== void 0 ? _vm$fields$po_no : "-"))]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$stl_descri = _vm.fields.stl_description) !== null && _vm$fields$stl_descri !== void 0 ? _vm$fields$stl_descri : "-"))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered"
   }, [_c("tbody", [_c("tr", [_vm._m(18), _vm._v(" "), _c("td", {
     staticClass: "text-right"
@@ -29921,46 +30495,6 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("thead", [_c("tr", [_c("th", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("SL")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Challan No.")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Unit")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Acc Code")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Buyer")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Supplier")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Item")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Style")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Tape Color")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Shade")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Received Qty")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Checked Qty")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Status")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Total Point")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Result")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Inspection Date")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Inspected By")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center"
-  }, [_vm._v("Barcode")])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticClass: "text-center",
     attrs: {
@@ -30072,6 +30606,10 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("Checked Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("PO")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -30491,7 +31029,7 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
-  }, [_c("app-datatable", {
+  }, [_c("app-datatable-2", {
     attrs: {
       options: _vm.options
     }
@@ -212182,7 +212720,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

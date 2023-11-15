@@ -4,11 +4,12 @@ namespace App\Models\Commercial;
 
 use App\User;
 use App\Models\Hr\Unit;
+use App\Models\Merch\MrFile;
+use App\Models\GlobalSetting\Bank;
 use App\Models\Merch\BuyerContact;
+use App\Models\GlobalSetting\Branch;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\SalesContractAmend;
-use App\Models\GlobalSetting\Bank;
-use App\Models\GlobalSetting\Branch;
 
 class SalesContract extends Model
 {
@@ -46,6 +47,10 @@ class SalesContract extends Model
     	return $this->belongsTo(CmFile::class, 'file_no_id', 'id');
     }
 
+    public function sc_files()
+    {
+        return $this->hasMany(MrFile::class, 'subject_id', 'id')->where('subject_type', 'sales_contract');
+    }
 
     public function cm_bank()
     {

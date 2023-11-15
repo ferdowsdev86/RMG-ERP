@@ -270,6 +270,7 @@ Route::post('commercial/export/shipment_schedule_data/po_download/', 'Commercial
 Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 Route::get('commercial/export/sales_contract/excel/{search?}', 'Commercial\Export\Salescontract\SalesContractController@excel_download')->where('search', '(.*)');;
 Route::get('commercial/export/sales_contract/scbg-letter/{id}', 'Commercial\Export\Salescontract\SalesContractController@scbg_letter');
+Route::get('commercial/export/sales_contract/datatable', 'Commercial\Export\Salescontract\SalesContractController@dataTable');
 
 Route::get('commercial/export/sales_contract/sales_contract_entry', 'Commercial\Export\Salescontract\SalesContractController@entryForm');
 Route::get('commercial/export/sales_contract/getcontractlist', 'Commercial\Export\Salescontract\SalesContractController@getContractList');

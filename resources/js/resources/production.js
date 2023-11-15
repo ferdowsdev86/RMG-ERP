@@ -27,3 +27,7 @@ Vue.component('packing-list', require('./../components/Commercial/export/packing
 Vue.component('packing-entry', require('./../components/Commercial/export/packing/index.vue').default);
 
 Vue.component('production-state-journal', require('../components/Production/Finance/ProductionStateJournal.vue').default);
+
+//Setup
+Vue.component('production-cutting-size', require('../components/ProductionTracking/Setup/CuttingSize.vue').default);
+Vue.component('production-shade-shrinkage', require('../components/ProductionTracking/Setup/ShadeShrinkage.vue').default);

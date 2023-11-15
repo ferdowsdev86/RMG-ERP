@@ -155,12 +155,7 @@
                                                                         <i class="fa fa-arrow-circle-left" :class="row.last_locked_amend.amend_no !=0 ? 'text-muted': ''"></i>
                                                                         <span class="text-black">Return</span>
                                                                     </a>
-
-                                                                    
                                                                 </template>
-
-                              
-
                                                                     <a
                                                                         type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"

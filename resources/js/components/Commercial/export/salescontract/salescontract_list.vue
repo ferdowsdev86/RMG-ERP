@@ -5,6 +5,11 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
+                            <div class="col-12 text-right">
+                                <a type="button" class="btn btn-success btn-sm" :href="'/commercial/export/sales_contract/excel/' + search.trim()" tabindex="0" style="color: white;">
+                                        <i class="fa fa-file-excel-o"></i> EXCEL
+                                </a>
+                            </div>
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

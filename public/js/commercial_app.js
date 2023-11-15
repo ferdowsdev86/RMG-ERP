@@ -103773,6 +103773,20 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col-12 text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      type: "button",
+      href: "/commercial/export/sales_contract/excel/" + _vm.search.trim(),
+      tabindex: "0"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  }), _vm._v(" EXCEL\n                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-10"
   }, [_c("div", {
     staticClass: "btn-group",

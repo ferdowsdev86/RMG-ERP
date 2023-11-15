@@ -260,6 +260,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('po-profile/{id}', 'POController@getPoProfile');
     // po delay code upload
     Route::get('po-priority-update', 'POController@delayCodeUpdate');
+    Route::get('po-rfid-update', 'POController@poRfidUpdate');
 
     // BOM
     Route::get('po-bom/{id}', 'PO\BOMController@show');
@@ -1106,6 +1107,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedule'], function () {
     Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
     Route::post('/transfer-shipment-schedule/report-data', 'TransferShipmentScheduleController@report_data');
+    Route::post('/transfer-shipment-schedule/populate-date', 'TransferShipmentScheduleController@populate_date');
     Route::post('/transfer-shipment-schedule/update-status', 'TransferShipmentScheduleController@update_status');
     Route::get('/transfer-shipment-schedule/sent-commercial', 'TransferShipmentScheduleController@sent_commercial');
     Route::post('/transfer-shipment-schedule/sent-commercial-report', 'TransferShipmentScheduleController@sent_commercial_report');

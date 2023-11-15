@@ -648,7 +648,8 @@
 
                         "
                     >
-                        HS CODE
+                    {{ in_array($export->country_id,[30,283]) ? 'NCM CODE' :  'HS CODE'}}
+
                     </th>
                     <th
                         style="
@@ -797,7 +798,7 @@
 
                         "
                     >
-                        {{$value->hs_code}}
+                        {{in_array($export->country_id,[30,283]) ? $value->ncm_code : $value->hs_code}}
                     </td>
                     <td
                         style="

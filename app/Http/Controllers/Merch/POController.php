@@ -390,7 +390,8 @@ class POController extends Controller
                     "lock_status",
                     'selling_fob',
                     'priority_flag',
-                    're_cycle_flag'
+                    're_cycle_flag',
+                    'rfid_requirement',
                 ],
                 "desc"
             );
@@ -969,6 +970,29 @@ class POController extends Controller
                 ->map(function ($q) {
                     return collect($q)->sum("qty");
                 });
+
+            // Color wise size qty
+            $colorWiseSizeQty = DB::table('mr_purchase_order as o')
+            ->select('c.clr_name','o.po_id', 'o.clr_id', 's.qty', 's.mr_product_size_id', 'ps.mr_product_pallete_name as size')
+            ->leftJoin('mr_material_color as c','o.clr_id','c.clr_id')
+            ->leftJoin('mr_po_size_qty as s','o.po_id','s.po_id')
+            ->leftJoin('mr_product_size as ps','s.mr_product_size_id','ps.id')
+            ->whereIn('o.po_id', $getPoId)
+            ->where('s.qty', '!=', 0)
+            ->get()
+            ->groupBy('clr_name')->map(function($q){
+                return (Object)[
+                    'total_po' => collect($q)->pluck('po_id')->unique()->count(),
+                    'total_qty' => collect($q)->sum('qty'),
+                    'sizes' => collect($q)->groupBy('size')->map(function($s,$size){  
+                        return (Object)[
+                            'size' => $size,
+                            'size_qty' => collect($s)->sum('qty')
+                        ];
+                    })->values(),
+                ];
+            });
+            // dd($colorWiseSizeQty);
             return view(
                 "merch.po.order_wise_list",
                 compact(
@@ -976,13 +1000,14 @@ class POController extends Controller
                     "order",
                     "pagesize",
                     "getPOSize",
-                    "uniqueSizeQty"
+                    "uniqueSizeQty",
+                    "colorWiseSizeQty"
                 )
             );
         } catch (\Exception $e) {
             $data["type"] = "error";
             $data["message"] = $e->getMessage();
-            return "error";
+            return $data;
         }
     }
 
@@ -1609,6 +1634,24 @@ class POController extends Controller
             $po = PurchaseOrder::findOrFail($request->po_id);
             $po->update(['priority_flag'=>$request->priority_flag]);
             toastr()->success("Successfully update delay code");
+            return back();
+        } catch (\Exception $e) {
+            toastr()->error($e->getMessage());
+            return back();
+        }
+    }
+    
+    public function poRfidUpdate(Request $request)
+    {   
+        // return $request->all();
+        try {
+            if($request->rfid_requirement == ''){
+                toastr()->error('Something Wrong, Please try again!');
+                return back();
+            }
+            $po = PurchaseOrder::findOrFail($request->po_id);
+            $po->update(['rfid_requirement'=>$request->rfid_requirement]);
+            toastr()->success("Successfully update rfid requirement");
             return back();
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());

@@ -110,29 +110,39 @@
                                         </thead>
                                         <tbody>
                                             <template v-if="Object.values(item.po_sizes).length > 0">
-                                                <tr v-for="(item,i) in Object.values(item.po_sizes)" :key="i">
+                                                <tr v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i">
                                                     <td class="text-center">{{ i+1 }}</td>
-                                                    <td>{{ item.po_no }}</td>
-                                                    <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
-                                                    <td class="text-center">{{ item.total_qty }}</td>
-                                                    <td class="text-center">{{ item.delivery_dt }}</td>
-                                                    <td class="text-center">{{ item.country }}</td>
+                                                    <td>{{ pitem.po_no }}</td>
+                                                    <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
+                                                    <td class="text-center">{{ pitem.total_qty }}</td>
+                                                    <td class="text-center">{{ pitem.delivery_dt }}</td>
+                                                    <td class="text-center">{{ pitem.country }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="2" class="text-right"><b>Total Order Qty</b></td>
-                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_order_qty }}</td>
-                                                    <td class="text-center">{{ item.total_order_size_qty }}</td>
-                                                    <td colspan="2" rowspan="3" style="vertical-align:bottom;">{{ item.total_plan_cut_prctg }}%</td>
+                                                    <td colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Order Qty</b></td>
+                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ececec;font-weight:bold;">{{ size.size_order_qty }}</td>
+                                                    <td class="text-center" style="background:#ececec;font-weight:bold;">{{ item.total_order_size_qty }}</td>
+                                                    <td colspan="2" :rowspan="po_expand ? (3+Object.values(item.po_sizes).length) : 3" style="vertical-align:bottom;font-weight:bold;">{{ item.total_plan_cut_prctg }}%</td>
+                                                </tr>
+                                                <template v-if="po_expand">
+                                                    <tr  v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i+'_extra'">
+                                                        <td class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
+                                                        <td  style="background:#ffd68b;">{{ pitem.po_no }}</td>
+                                                        <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" style="background:#ffebc7;">
+                                                        {{size.size_extra_qty}}
+                                                        </td>
+                                                        <td class="text-center" style="background:#ffd68b;font-weight:bold;">{{ pitem.total_extra_qty }}</td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td colspan="2" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
+                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ size.size_exc_cut_qty }}</td>
+                                                    <td class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ item.total_exc_cut_qty }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="2" class="text-right"><b>Total Excess Cut Qty</b></td>
-                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_exc_cut_qty }}</td>
-                                                    <td class="text-center">{{ item.total_exc_cut_qty }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="2" class="text-right"><b>Total Planned Cut Qty</b></td>
-                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_plan_cut_qty }}</td>
-                                                    <td class="text-center">{{ item.total_plan_cut_qty }}</td>
+                                                    <td colspan="2" class="text-right" style="background:#ffd68b;"><b>Total Planned Cut Qty</b></td>
+                                                    <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ffd68b;color:darkred;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
+                                                    <td class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ item.total_plan_cut_qty }}</td>
                                                 </tr>
                                                 <tr>
                                                     <td style="white-space: nowrap;" class="text-center"><b>Marker ID</b></td>
@@ -229,6 +239,7 @@
       data(){
             return {
                 loading:false,
+                po_expand:false,
             }
       },
       created(){
@@ -255,6 +266,7 @@
                         this.item.po_sizes = res.data.po_sizes;
                         this.item.markers = res.data.markers;
                         this.loading = false;
+                        this.po_expand = false;
                     })
                     .catch(err => console.log(err));
             },

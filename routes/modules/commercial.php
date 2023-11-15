@@ -310,6 +310,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('elc-amend-po-list', 'ElcController@elc_amend_po_list');
     Route::get('elc-forwarding-report', 'ElcController@elc_forwarding_report');
     Route::get('elc-amend-list/{id}', 'ElcController@amend_list');
+
 });
 
 //--EXPORT-Data Entry
@@ -371,7 +372,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('insurance_submission/edit/{id}', 'InsuranceSubmissionController@edit');
 });
 
-//Import Insurance Submission 
+//Import Insurance Submission
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\InsuranceSubmission'], function () {
     Route::get('insurance_submission', 'InsuranceSubmissionController@index');
     Route::get('insurance_submission/invoice_list', 'InsuranceSubmissionController@invoice_list');
@@ -454,6 +455,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         //export-entry datatable
         Route::get('list-data-get', 'ExportEntry\ExportEntryController@listDataGet');
         Route::get('list-data-report', 'ExportEntry\ExportEntryController@entryExportList');
+
+        Route::get('sc-balance-check/{id}', 'ExportEntry\ExportEntryController@sales_contract_balance_check');
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
@@ -488,7 +491,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('po_wise_booking', 'VesselBookingController@poWiseBooking');
         Route::patch('po_wise_booking/{id}', 'VesselBookingController@poWiseBookingUpdate');
         Route::get('/{type}', 'VesselBookingController@downloadFile');
-       
+
     });
 });
 

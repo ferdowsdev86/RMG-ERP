@@ -273,16 +273,23 @@
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
-                            data-placement="top" title="" data-original-title="Back to BTB List">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                            {{ modalTitle }}
-                        </h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                        <div class="row">
+                            <div class="col-md-4 d-flex pb-0">
+                                <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                                    data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    {{ modalTitle }}
+                                </h5>
+                            </div>
+                            <div class='col-md-8 pb-0' v-if="sc_msg">
+                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <strong>{{sc_msg}}</strong>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                     <div class="modal-body" style="padding-top: 0">
                         <form id="sampleModal">
@@ -1626,6 +1633,13 @@
                                             <label for="material_group">Material Group</label>
                                         </div>
                                     </div>
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="['30','283'].includes(fields.country_id)">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="material_group" class="form-control"
+                                                v-model="editRowData.ncm_code" autocomplete="off" />
+                                            <label for="material_group">NCM Code</label>
+                                        </div>
+                                    </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="parseInt(fields.country_id) === 99">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="material_group" class="form-control"
@@ -2617,6 +2631,9 @@ export default {
             po_remove_index:'',
             update_btn_required:false,
             delayTimeout:null,
+            sc_value:0,
+            sc_export_value:0,
+            sc_msg:'',
         };
     },
     props: ["attributes"],
@@ -2643,6 +2660,9 @@ export default {
         "options.filter.buyer_id": function () {
             this.getListData();
         },
+        // checkedLC: function(){
+        //     this.sc_balance_check();
+        // }
     },
     created() {
         // this.tableData = this.attributes.export;
@@ -2967,6 +2987,25 @@ export default {
         {
             this.ovsAllReport(id);
         },
+        sc_balance_check()
+        {
+            if(this.checkedLC && parseInt(this.fields.lc_type) !== 2)
+            {
+                axios
+                .get(
+                    `/commercial/export/export-entry/sc-balance-check/${this.checkedLC}`
+                )
+                .then((response) => {
+                    this.sc_value = response.data.sc_value;
+                    this.sc_export_value = response.data.sc_export_value;
+                    console.log(this.sc_value);
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+        },
         addItem() {
             this.btnloader = false;
             this.invoiceModal=false;
@@ -3224,12 +3263,13 @@ export default {
                         return parseInt(po.po_id) == parseInt(this.po_id);
                     })[0];
                 this.checkedLC = po_data.contract_id;
-
+                this.sc_balance_check();
                 this.invoice_info(po_data.contract_id);
                 this.getPoList();
 
             }else{
                 this.checkedLC = elc_id ? elc_id : '';
+                this.sc_balance_check();
                 this.invoice_info(this.checkedLC);
                 this.getPoList();
             }
@@ -3316,7 +3356,6 @@ export default {
 
         },
         editItem(data, k) {
-
             this.btnloader = false;
             this.invoiceModal=false;
             this.ex_fty = '';
@@ -3388,6 +3427,7 @@ export default {
             this.ex_fty = data.ex_factory_date;
             this.invoice_stage = data.invoice_stage;
             this.setLoadingPorts();
+            this.sc_balance_check();
             this.fields.port_of_loading = data.port_of_loading;
             axios
                 .get(
@@ -3677,6 +3717,7 @@ export default {
                 this.fields.po_list[index].sl_no = this.editRowData.sl_no;
                 this.fields.po_list[index].delivery_id = this.editRowData.delivery_id;
                 this.fields.po_list[index].material_group = this.editRowData.material_group;
+                this.fields.po_list[index].ncm_code = this.editRowData.ncm_code;
                 this.calculateTotalValue();
                 this.editRowDataModal = false;
             }else{
@@ -3796,6 +3837,20 @@ export default {
             let invoice_value = this.fields.invoice_value ? parseFloat(this.fields.invoice_value).toFixed(2) : 0;
             this.fields.total_discount_amount = invoice_value > 0 && inspection_charge > 0 ? parseFloat(invoice_value * (inspection_charge/100)).toFixed(2) : 0;
             this.fields.total_invoice_value = parseFloat(invoice_value - this.fields.total_discount_amount).toFixed(2);
+            this.calculateSalesContractbalance();
+        },
+        calculateSalesContractbalance()
+        {
+            this.sc_msg = '';
+            let sc_value = this.sc_value;
+            let sc_export_value = this.sc_export_value;
+            let sc_tolerance_value = parseFloat(sc_value) + parseFloat(sc_value * 0.05);
+            let total_sc_export_value = parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value);
+            console.log(sc_value,parseFloat(total_sc_export_value), parseFloat(sc_tolerance_value));
+            if(parseFloat(total_sc_export_value) > parseFloat(sc_tolerance_value))
+            {
+                this.sc_msg = `Your total export value $${parseFloat(total_sc_export_value).toFixed(2)} crossing the sales contract exportable value. Your sales contract current exportable value with 5% tolerance is $${parseFloat(sc_tolerance_value).toFixed(2)}.`;
+            }
         },
 
         calculateValue(index, type) {
@@ -3888,12 +3943,13 @@ export default {
             this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
             this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount)).toFixed(2);
 
-            console.log(this.fields.invoice_value,this.fields.pli_discount_amount,this.fields.spl_discount_amount,this.fields.total_discount_amount,this.fields.total_invoice_value);
-
             if(parseInt(this.fields.buyer_id) === 51)
             {
                 this.calculateInspectionCharge();
+            }else{
+                this.calculateSalesContractbalance();
             }
+
         },
         getBuyerNotifyParty() {
             if (this.fields.buyer) {

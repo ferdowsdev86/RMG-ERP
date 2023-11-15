@@ -310,5 +310,23 @@ $segment5 = request()->segment(5);
         </li>
         @endif
 
+        @if (auth()->user()->canany(['Production Setup']) || $user->hasRole('Super Admin'))
+        <li class="menu-level @if ($segment2 == 'setup') active @endif">
+            <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Cutting Size']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'cutting_size') active @endif">
+                    <a href="{{ url('production/setup/cutting_size') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Cutting Size</a>
+                </li>
+                @endif @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Shade Shrinkage']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'shade_shrinkage') active @endif">
+                    <a href="{{ url('production/setup/shade_shrinkage') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Shade Shrinkage</a>
+                </li>
+                @endif
+               
+            </ul>
+        </li>
+        @endif
+
     </ul>
 </nav>

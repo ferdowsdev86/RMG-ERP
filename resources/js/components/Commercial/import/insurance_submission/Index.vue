@@ -242,6 +242,7 @@
                                                                                 <tr class="sticky-top bg-primary">
                                                                                     <th scope="col" class="bg-primary text-center">SL</th>
                                                                                     <th scope="col" class="bg-primary text-center">MC -ADN.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">BTB No.</th>
                                                                                     <th scope="col" class="bg-primary text-center">Invoice Value</th>
                                                                                     <th scope="col" class="bg-primary text-center">Premium(BDT)</th>
                                                                                     <th scope="col" class="bg-primary text-center">COVER NO DT.</th>
@@ -254,6 +255,7 @@
                                                                                     <tr v-for="(invoice,i) in fields.invoices" :key="i">
                                                                                         <td>{{i+1}}</td>
                                                                                         <td class="text-center">{{invoice.marine_cover_no}}</td>
+                                                                                        <td class="text-center">{{invoice.lc_number}}</td>
                                                                                         <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(invoice.total_amend_amount)}}</td>
                                                                                         <td class="text-right">
                                                                                             <input
@@ -274,17 +276,15 @@
                                                                                     </tr>
                                                                                     <tr>
                                                                                         <td></td>
-                                                                                        <td class="text-center"></td>
+                                                                                        <td class="text-center" colspan="2"></td>
                                                                                         <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(total_invoice_value)}}</td>
                                                                                         <td class="text-right">TK&nbsp;{{new Intl.NumberFormat('en-IN').format(total_premium_amount)}}</td>
-                                                                                        <td class="text-center"></td>
-                                                                                        <td class="text-center"></td>
-                                                                                        <td class="text-center"></td>
+                                                                                        <td class="text-center" colspan="3"></td>
                                                                                     </tr>
                                                                                 </template>
                                                                                 <template v-else>
                                                                                     <tr>
-                                                                                        <td colspan="7" class="text-center text-danger">No Record Inserted</td>
+                                                                                        <td colspan="8" class="text-center text-danger">No Record Inserted</td>
                                                                                     </tr>
                                                                                 </template>
                                                                             </tbody>

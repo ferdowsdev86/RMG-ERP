@@ -1,18 +1,19 @@
 <?php
 namespace App\Http\Controllers\ProductionTracking;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\Exports\DailyProduction\CutPlanReportExcel;
 use App\Http\Controllers\Controller;
-use App\Models\ProductionTracking\CutPlanSize;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\CutPlanMarker;
+use App\Models\ProductionTracking\CutPlanMarkerSize;
+use App\Models\ProductionTracking\CutPlanMarkerStatement;
 use App\Models\ProductionTracking\CutPlanMaster;
 use App\Models\ProductionTracking\CutPlanPoSize;
-use App\Exports\DailyProduction\CutPlanReportExcel;
-use App\Models\ProductionTracking\CutPlanMarkerSize;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\ProductionTracking\CutPlanMarkerStatement;
+use App\Models\ProductionTracking\CutPlanSize;
 use Excel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 class CutPlanController extends Controller
 {
     public function __construct()
@@ -239,35 +240,13 @@ class CutPlanController extends Controller
                             'size_no'=>$s->size_no,
                             'size_qty'=> $s->size_qty,
                             'size_extra_qty'=> $s->size_extra_qty,
+                            'actual_size'=> $s->actual_size,
                             'inseam'=> $s->inseam,
                         ];
                     })->values()->all();
                     return $po;
                 })->values()->all();
 
-        // $po = collect(DB::table('mr_purchase_order as po')
-        //     ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-        //     ->whereIn('po.po_id',collect($po_sizes)->pluck('po_id')->unique()->values()->all())
-        //     ->select('po.po_id', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
-        //     'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
-        //     // ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
-        //     ->get())->map(function($q) use ($po_sizes){
-        //         $po_size = collect($po_sizes)->groupBy('po_id')->all();
-        //         $q->total_extra_qty = collect($po_size)->sum('size_extra_qty');
-        //         $q->sizes = collect($po_size[$q->po_id])->map(function($s,$size_id){
-        //             return (Object)[
-        //                 'id' => $s->id,
-        //                 'size_index'=>$s->size_index,
-        //                 'size_id'=>$s->size_id,
-        //                 'size_no'=>$s->size_no,
-        //                 'size_qty'=> $s->size_qty,
-        //                 'size_extra_qty'=> $s->size_extra_qty,
-        //                 'inseam'=> $s->inseam,
-        //             ];
-        //         })->values()->all();
-        //         return $q;
-        //     })->values()->all();
-        // dd($po);
         $markers = collect(CutPlanMarker::with('sizes')->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             return (Object)[
                 "id" => $q->id,
@@ -292,6 +271,7 @@ class CutPlanController extends Controller
                     return (Object)[
                         "id" => $s->id,
                         "cpm_id" => $s->cpm_id,
+                        "size_index" => $s->size_index,
                         "cp_marker_id" => $s->cp_marker_id,
                         "size_id" => $s->size_id,
                         "size_no" => $s->size_no,
@@ -365,6 +345,8 @@ class CutPlanController extends Controller
 
     public function po_size_list(int $order_id,int $clr_id)
     {
+        $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
+        'XXL' => '7','XXXL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
         $po = DB::table('mr_purchase_order as po')
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
             ->where([['po.mr_order_entry_order_id',$order_id],['po.clr_id',$clr_id]])
@@ -373,49 +355,103 @@ class CutPlanController extends Controller
             'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type')
             ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
             ->get();
+        $pr_cutting_size =  DB::table('mbm_production.pr_cutting_size as pcs')
+        ->join('mr_country as c','pcs.country_id','c.cnt_id')
+        ->selectRaw("c.cnt_name,pcs.ref_size,pcs.digit_size,pcs.text_size")
+        ->whereIn('c.cnt_name',collect($po)->pluck('cnt_name')->unique()->all())
+        ->get();
 
-        $po_size_qty = collect(DB::table('mr_po_size_qty as psq')
+        $po_size_list = DB::table('mr_po_size_qty as psq')
         ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
         ->whereIn('psq.po_id',collect($po)->pluck('po_id')->all())
-        ->select('psq.po_id',DB::raw("SUM(psq.qty) as qty"),'ps.id as size_id','ps.mr_product_pallete_name as size_no',DB::raw("null as inseam"),
-        DB::raw("(CASE WHEN ps.mr_product_pallete_name = 'XS' THEN '0'
-            WHEN ps.mr_product_pallete_name = 'S' THEN '1'
-            WHEN ps.mr_product_pallete_name = 'M' THEN '2'
-            WHEN ps.mr_product_pallete_name = 'L' THEN '3'
-            WHEN ps.mr_product_pallete_name = 'XL' THEN '4'
-            WHEN ps.mr_product_pallete_name = 'XXL' THEN '5'
-            WHEN ps.mr_product_pallete_name = 'XXXL' THEN '6'
-            ELSE '7' END) AS size_sorting
-            "))
+        ->selectRaw("psq.po_id,SUM(psq.qty) as qty,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no,null as inseam")
         ->groupBy('psq.po_id','ps.mr_product_pallete_name')
-        ->get())->map(function($q){
-            $q->actual_size = $q->size_no;
-            $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
-            if(preg_match('/^\d+\s\d+$/', $q->size_no))
-            {
-                $check_size = explode(" ",$q->size_no);
-                $size = $check_size[0];
-            }else{
-                $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no);
-            }
-            $check_size_integer = end($check_size);
-            if (count($check_size) > 1 && is_numeric($check_size_integer)) {
-                $q->size_no = $size;
-                $q->inseam =  $check_size_integer;
-            }
-            return $q;
-        });
-        // dd($po_size_qty);
-        $size_sorting = collect($po_size_qty)->where('size_sorting',7)->count();
-        if($size_sorting > 0)
+        ->get();
+
+        $size_alphabet_count = collect($po_size_list)->whereIn('size_no',array_keys($size_sorting))->count();
+        $size_numeric_count = collect($po_size_list)->whereNotIn('size_sorting',array_keys($size_sorting))->count();
+        $po_id_wise = collect($po)->keyBy('po_id');
+        $pr_cutting_size = !$pr_cutting_size->isEmpty() ? collect($pr_cutting_size)->groupBy(['cnt_name','ref_size']) : [];
+
+        if($size_alphabet_count >= $size_numeric_count)
         {
-            $po_size_qty = $po_size_qty->sortBy('size_no');
+            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting){
+                $country = $po_id_wise[$q->po_id]->cnt_name;
+                $q->actual_size = $q->size_no;
+                $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->text_size : $q->size_no;
+                $q->sorting_no = isset($size_sorting[$q->size_no]) ? $size_sorting[$q->size_no] : 9;
+                return $q;
+            })->sortBy('sorting_no');
         }else{
-            $po_size_qty = $po_size_qty->sortBy('size_sorting');
+            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting){
+                $country = $po_id_wise[$q->po_id]->cnt_name;
+                $q->actual_size = $q->size_no;
+                $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
+                $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
+                if(preg_match('/^\d+\s\d+$/', $q->size_no))
+                {
+                    $check_size = explode(" ",$q->size_no);
+                    $size = $check_size[0];
+                }else{
+                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no);
+                }
+                $check_size_integer = end($check_size);
+                if (count($check_size) > 1 && is_numeric($check_size_integer)) {
+                    $q->size_no = $size;
+                    $q->inseam =  $check_size_integer;
+                }
+                return $q;
+            })->sortBy('size_no');
         }
 
 
-        $inseam = collect($po_size_qty)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
+        // $po_size_qty = collect(DB::table('mr_po_size_qty as psq')
+        // ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
+        // ->whereIn('psq.po_id',collect($po)->pluck('po_id')->all())
+        // ->select('psq.po_id',DB::raw("SUM(psq.qty) as qty"),'ps.id as size_id','ps.mr_product_pallete_name as size_no',DB::raw("null as inseam"),
+        // DB::raw("(CASE WHEN ps.mr_product_pallete_name = 'XS' THEN '0'
+        //     WHEN ps.mr_product_pallete_name = 'S' THEN '1'
+        //     WHEN ps.mr_product_pallete_name = 'M' THEN '2'
+        //     WHEN ps.mr_product_pallete_name = 'L' THEN '3'
+        //     WHEN ps.mr_product_pallete_name = 'XL' THEN '4'
+        //     WHEN ps.mr_product_pallete_name = 'XXL' THEN '5'
+        //     WHEN ps.mr_product_pallete_name = 'XXXL' THEN '6'
+        //     WHEN ps.mr_product_pallete_name = 'CH' THEN '1'
+        //     WHEN ps.mr_product_pallete_name = 'M' THEN '2'
+        //     WHEN ps.mr_product_pallete_name = 'G' THEN '3'
+        //     WHEN ps.mr_product_pallete_name = 'EG' THEN '4'
+        //     WHEN ps.mr_product_pallete_name = 'ECH' THEN '5'
+        //     ELSE '7' END) AS size_sorting
+        //     "))
+        // ->groupBy('psq.po_id','ps.mr_product_pallete_name')
+        // ->get())->map(function($q){
+        //     $q->actual_size = $q->size_no;
+        //     $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
+        //     if(preg_match('/^\d+\s\d+$/', $q->size_no))
+        //     {
+        //         $check_size = explode(" ",$q->size_no);
+        //         $size = $check_size[0];
+        //     }else{
+        //         $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no);
+        //     }
+        //     $check_size_integer = end($check_size);
+        //     if (count($check_size) > 1 && is_numeric($check_size_integer)) {
+        //         $q->size_no = $size;
+        //         $q->inseam =  $check_size_integer;
+        //     }
+        //     return $q;
+        // });
+        // dd($po_size_qty);
+        // $size_sorting = collect($po_size_qty)->where('size_sorting',7)->count();
+        // if($size_sorting > 0)
+        // {
+        //     $po_size_qty = $po_size_qty->sortBy('size_no');
+        // }else{
+        //     $po_size_qty = $po_size_qty->sortBy('size_sorting');
+        // }
+
+
+        $inseam = collect($po_size_list)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
             $sizes = collect($q)->pluck('size_no')->unique()->all();
             return (Object)[
                 'group_no' => $inseam,
@@ -457,8 +493,8 @@ class CutPlanController extends Controller
                     'country'=> $value->cnt_name,
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
-                    'sizes' => collect($allSizes)->map(function($q) use ($po_size_qty,$value){
-                        $po_size = collect($po_size_qty)->where('po_id',$value->po_id)->where('size_no',$q->size_no)->where('inseam',$q->inseam);
+                    'sizes' => collect($allSizes)->map(function($q) use ($po_size_list,$value){
+                        $po_size = collect($po_size_list)->where('po_id',$value->po_id)->where('size_no',$q->size_no)->where('inseam',$q->inseam);
                         return (Object)[
                             'size_index'=>$q->size_index,
                             'size_id'=>$po_size->count() > 0 ? $po_size->first()->size_id : '',
@@ -466,13 +502,14 @@ class CutPlanController extends Controller
                             'size_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
                             'size_extra_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
                             'inseam'=> $q->inseam,
+                            'actual_size'=> $po_size->count() > 0 ? $po_size->first()->actual_size : 0,
                         ];
                     })->values()->all()
                 ];
             }
         }else{
             static $sizeIdCounter = 0;
-            $allSizes = collect($po_size_qty)->pluck('size_no')->unique()->map(function($size) use(&$sizeIdCounter){
+            $allSizes = collect($po_size_list)->pluck('size_no')->unique()->map(function($size) use(&$sizeIdCounter){
                 $sizeIdCounter++;
                 return (Object)[
                     'inseam' => '',
@@ -495,8 +532,8 @@ class CutPlanController extends Controller
                     'country'=> $value->cnt_name,
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
-                    'sizes' => collect($allSizes)->map(function($q) use ($po_size_qty,$value){
-                        $po_size = collect($po_size_qty)->where('po_id',$value->po_id)->where('size_no',$q->size_no);
+                    'sizes' => collect($allSizes)->map(function($q) use ($po_size_list,$value){
+                        $po_size = collect($po_size_list)->where('po_id',$value->po_id)->where('size_no',$q->size_no);
                         return (Object)[
                             'size_index'=>$q->size_index,
                             'size_id'=>  $po_size->count() > 0 ? $po_size->first()->size_id : '',
@@ -504,37 +541,13 @@ class CutPlanController extends Controller
                             'size_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
                             'size_extra_qty'=> $po_size->count() > 0 ? $po_size->first()->qty : 0,
                             'inseam'=> $q->inseam,
+                            'actual_size'=> $po_size->count() > 0 ? $po_size->first()->actual_size : '',
                         ];
                     })->values()->all()
                 ];
 
             }
         }
-
-
-
-        // Output the merged sizes
-        // dd($mergedSizes);
-        // $allSizes = [];
-        // foreach ($inseam as $group) {
-        //     $allSizes += $group->sizes;
-        // }
-        // $sizes = collect($inseam)->flatten(1);
-
-        // $sizes = [];
-        // foreach ($allSizes as $size_id => $size) {
-        //     $sizes[$size_id]=(Object)[
-        //         'size_id'=>$size_id,
-        //         'size_no'=>$size->size_no,
-        //         'size_order_qty'=>'',
-        //         'size_exc_cut_qty'=>'',
-        //         'size_plan_cut_qty'=>'',
-        //         'size_cut_prctg'=>'',
-        //         'inseam' => $size->group_no
-        //     ];
-        // }
-        // dd($allSizes);
-
 
 
         // Flatten the sizes arrays and group by size_id, then sum the size_qty
@@ -547,7 +560,7 @@ class CutPlanController extends Controller
         //     return $sizes->sum('size_qty');
         // });
 
-        // dd($summedSizes);
+        // dd($allSizes,$inseam,$po_size);
 
         $data['inseams'] = $inseam;
         $data['sizes'] = collect($allSizes)->values();
@@ -588,6 +601,17 @@ class CutPlanController extends Controller
         ->get();
         return response()->json($po_shades);
     }
+    public function shrinkages(Request $request)
+    {
+        $po_ids = DB::table('mr_purchase_order')->where([['mr_order_entry_order_id',$request->order_id],['clr_id',$request->clr_id]])->pluck('po_id')->toArray();
+        $po_shrinkage = DB::table('mbm_production.pr_shade_shrinkage')
+        ->selectRaw("shrinkage,SUM(total_yds) as total_yds,SUM(total_roll) as total_roll")
+        ->whereIn('po_id',$po_ids)
+        ->where('clr_id',$request->clr_id)
+        ->groupBy('shrinkage')
+        ->get();
+        return response()->json($po_shrinkage);
+    }
 
     public function marker_statement(int $id)
     {
@@ -613,6 +637,7 @@ class CutPlanController extends Controller
                                 'st_marker_no' => $m->st_marker_no,
                                 'st_total_plies' => (int) $m->st_total_plies,
                                 'lock_status' => (int) $m->lock_status,
+                                'shrinkage' => $m->shrinkage,
                                 'shades' => json_decode($m->shades)
                             ];
                         })->values()->all()
@@ -636,39 +661,38 @@ class CutPlanController extends Controller
         try {
             $new_ids = [];
             $counter = 0;
+            // dd($request->all());
             foreach ($request->cuts as $cut) {
                 foreach ($cut['markers'] as $marker) {
                     if($marker['lock_status'] != 1)
                     {
-                        $marker = [
+                        $markerData = [
                             'cpm_id' => $request->cpm_id,
                             'cp_marker_id' => $cut['cp_marker_id'],
                             'st_marker_no' => $marker['st_marker_no'],
+                            'shrinkage' => $marker['shrinkage'],
                             'shades' => json_encode($marker['shades']),
                             'st_total_plies' => $marker['st_total_plies'],
                             'st_date' => date('Y-m-d'),
                         ];
+
                         if(isset($marker['id']))
                         {
-                            $result = CutPlanMarkerStatement::findOrFail($marker['id'])->update(collect($marker)->merge(['updated_by' => auth()->user()->id])->all());
+                            $result = CutPlanMarkerStatement::findOrFail($marker['id'])->update(collect($markerData)->merge(['updated_by' => auth()->user()->id])->all());
                             if($result){
                                 $counter++;
                             }
-
+                            $new_ids[] = $marker['id'];
                         }else{
-                            $result = CutPlanMarkerStatement::create(collect($marker)->merge(['created_by' => auth()->user()->id])->all());
+                            $result = CutPlanMarkerStatement::create(collect($markerData)->merge(['created_by' => auth()->user()->id])->all());
                             if($result){
+                                $new_ids[] = $result->id;
                                 $counter++;
                             }
                         }
                     }
-                    if(isset($marker['id']))
-                    {
-                        $new_ids[] = $marker['id'];
-                    }
                 }
             }
-
 
             if(count($new_ids) > 0)
             {
@@ -702,6 +726,7 @@ class CutPlanController extends Controller
             moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name")
             ->where('id',$id)
             ->first();
+        // dd($master_data);
         $makerStatement = DB::table('mbm_production.cut_plan_marker_statement as m')
             ->select('m.id', 'c.cut_no', 'm.cpm_id', 'm.cp_marker_id', 'm.st_marker_no', 'm.shades', 'm.st_total_plies', 'm.lock_status', 'm.shrinkage')
             ->leftJoin('mbm_production.cut_plan_marker as c', 'm.cp_marker_id', 'c.id')
@@ -752,6 +777,7 @@ class CutPlanController extends Controller
                     'size_qty'=> $s->size_qty,
                     'size_extra_qty'=> $s->size_extra_qty,
                     'inseam'=> $s->inseam,
+                    'actual_size'=> $s->actual_size,
                 ];
             })->values()->keyBy('size_index')->all();
             return $p;
@@ -772,21 +798,24 @@ class CutPlanController extends Controller
             $po_data = collect($q)->first();
             $p = (Object)[];
             $p->id = $po_data->id;
-            // $p->po_id = $po_data->po_id;
+            $p->po_id = $po_data->po_id;
+            // $p->po_no = $po_data->po_no;
             $p->sizes = collect($q)->map(function($s){
                 return (Object)[
                     'id' => $s->id,
                     'size_index'=>$s->size_index,
-                    'size_no'=>$s->size_no,
+                    // 'size_no'=>$s->size_no,
                     'size_extra_qty'=> $s->size_extra_qty,
-                    'inseam'=> $s->inseam,
+                    // 'inseam'=> $s->inseam,
+                    'actual_size'=> $s->actual_size,
                 ];
             })->values()->keyBy('size_index')->all();
             return $p;
         })->values()->sortBy('id')->all();
-        // dd($poData, $po);
+        $maxSize = (int)$master_data->max_bundle_size > 0?$master_data->max_bundle_size:30;
+        // dd($maxSize);
         $markerRecode = collect($makerStatement)
-            ->map(function($q)use($poData, $markerSize){
+            ->map(function($q)use($poData, $markerSize, $maxSize){
                 $q->cut_marker = $q->cut_no.$q->st_marker_no;
                 $q->shades = array_values(json_decode($q->shades, true));
                 $cutShades =  $q->shades;
@@ -796,9 +825,9 @@ class CutPlanController extends Controller
                     $cvalue = 0;
                     if((int)$cut > 0){
                         $cvalue = ($cut * $q->st_total_plies);
-                        $cutMarkSet[$key] = ['qty'=>$cvalue, 'shades'=> $cutShades];
+                        $cutMarkSet[$key] = ['qty'=>$cvalue, 'ratio'=>$cut, 'shades'=> $cutShades];
                     }else{
-                        $cutMarkSet[$key] = ['qty'=>$cvalue];
+                        $cutMarkSet[$key] = ['qty'=>$cvalue, 'ratio'=>$cut];
                     }
                 }
                 foreach ($poData as $pd) {
@@ -809,6 +838,7 @@ class CutPlanController extends Controller
                     foreach ($cutMark as $key => $value) {
                         $stQty = 0;
                         $shades = [];
+                        $bundles = [];
                         if((int)$value > 0){
                             if(isset($pd->sizes[$key]->size_extra_qty) && $pd->sizes[$key]->size_extra_qty > 0){
                                 // dd($pd->sizes[$key]->size_extra_qty);
@@ -826,34 +856,57 @@ class CutPlanController extends Controller
                                     $stQty = $st_total_plies - $sizeQty;
                                     $st_total_plies = $stQty;
                                     $cutMarkSet[$key]['qty'] = $st_total_plies;
-                                    // dd($stQty, $st_total_plies, $cutMarkSet[$key]['qty'], $cutMarkSet[$key]['shades']);
                                 }
                                 
                                 $checkStQty = $stQty;
                                 if(isset($cutMarkSet[$key]['shades'])){
                                     foreach ($cutMarkSet[$key]['shades'] as $skey => $sh) {
-                                        if($sh['shade_qty'] == 0){
+                                        if($sh['shade_qty'] == 0 || $checkStQty == 0){
                                             continue;
                                         }
                                         if($sh['shade_qty'] >= $checkStQty){
-                                            $shades[] = [
+                                            $shaData = [
                                                 'shade_no' => $sh['shade_no'],
                                                 'shade_qty' => $checkStQty
                                             ];
                                             $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = $sh['shade_qty']-$checkStQty;
                                             $checkStQty = 0;
-                                            break;
+                                            // break;
                                         }else{
-                                            $shades[] = [
+                                            $shaData = [
                                                 'shade_no' => $sh['shade_no'],
                                                 'shade_qty' => $sh['shade_qty']
                                             ];
                                             $checkStQty = $checkStQty - $sh['shade_qty'];
                                             $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = 0;
                                         }
+                                        $divSize = $shaData['shade_qty'] > 0 && $maxSize > 0 && ($shaData['shade_qty'] > $maxSize)?(int)ceil($shaData['shade_qty']/$maxSize):1;
+                                        // dd($divSize);
+                                        if($divSize > 1){
+                                            $bundleTQty = $shaData['shade_qty'];
+                                            for ($i=0; $i < $divSize; $i++) {
+                                                if($bundleTQty >= $maxSize){
+                                                    $bundleQty = $maxSize;
+                                                    $bundleTQty -= $maxSize;
+                                                }else{
+                                                    $bundleQty = $bundleTQty;
+                                                    $bundleTQty = 0;
+                                                }
+                                                $bundles[] = [
+                                                    'shade_no' => $sh['shade_no'],
+                                                    'shade_qty' => $bundleQty
+                                                ];
+                                            }
+                                        }else{
+                                            $bundles[] = [
+                                                'shade_no' => $shaData['shade_no'],
+                                                'shade_qty' => $shaData['shade_qty']
+                                            ];
+                                        }
+                                        $shades[] = $shaData;
                                     }
                                 }
-                                $pd->sizes[$key]->size_extra_qty = $pd->sizes[$key]->size_extra_qty - $stQty;
+                                $pd->sizes[$key]->size_extra_qty -= $stQty;
                             }
                         }
                         $shade_wise_qty = '';
@@ -868,9 +921,12 @@ class CutPlanController extends Controller
                         $pozsize = [
                             'size_index' => $key,
                             'qty' => $stQty,
-                            'size_no' => $pd->sizes[$key]->size_no??'',
-                            'inseam' => $pd->sizes[$key]->inseam??'',
+                            // 'size_no' => $pd->sizes[$key]->size_no??'',
+                            // 'inseam' => $pd->sizes[$key]->inseam??'',
+                            'actual_size' => $pd->sizes[$key]->actual_size??'',
                             'shades' => $shades,
+                            'bundles' => $bundles,
+                            'ratio' => $cutMarkSet[$key]['ratio']??null,
                             'shade_wise_qty' => $shade_wise_qty
                         ];
                         $po_sizes[] = $pozsize;
@@ -886,7 +942,7 @@ class CutPlanController extends Controller
                 // $q->total_po = 1;
                 return $q;
             });
-        dd($markerRecode);
+        // dd($markerRecode);
         $data['master'] = $master_data;
         $data['inseams'] = $inseam;
         $data['sizes'] = $sizes;
@@ -914,5 +970,202 @@ class CutPlanController extends Controller
             return Excel::download(new CutPlanReportExcel($data),$file_name);
         }*/
         return response()->json($data);
+    }
+
+    public function cutBundle(Request $request)
+    {
+        // dd($request->all());
+        $style = $request->style;
+        $makerStatement = $request->cut['markers'];
+        $poData = $request->po;
+        $cut_no = $request->cut_no;
+        $cp_marker_id= $request->cut['cp_marker_id'];
+        $cutMark= collect($request->sizes)->pluck('cut_qty', 'size_index');
+        $maxSize = $request->max_bundle_size;
+        $parts = DB::table('mbm_production.bundle_parts')
+            ->where([['stl_id',$style['stl_id']],['status',1]])
+            ->select('id', 'name')
+            ->orderBy('id', 'asc')
+            ->get();
+        // dd($makerStatement);
+        $style = $request->style;
+        $markerRecode = collect($makerStatement)
+            ->map(function($q)use($poData, $cutMark, $maxSize, $cut_no){
+                $q = (object) $q;
+                // dd($q);
+                $q->cut_marker = $cut_no.$q->st_marker_no;
+                // $q->shades = array_values(json_decode($q->shades, true));
+                $cutShades = $q->shades;
+                $cutMarkSet = [];
+                foreach ($cutMark as $key => $cut) {
+                    $cvalue = 0;
+                    if((int)$cut > 0){
+                        $cvalue = ($cut * $q->st_total_plies);
+                        $cutMarkSet[$key] = ['qty'=>$cvalue, 'ratio'=>$cut, 'shades'=> $cutShades];
+                    }else{
+                        $cutMarkSet[$key] = ['qty'=>$cvalue, 'ratio'=>$cut];
+                    }
+                }
+                foreach ($poData as $pd) {
+                    $poz = [];
+                    $pd = (object) $pd;
+                    $poz = clone $pd;
+                    unset($poz->sizes);
+                    $po_sizes = [];
+                    foreach ($cutMark as $key => $value) {
+                        $stQty = 0;
+                        $shades = [];
+                        $bundles = [];
+                        if((int)$value > 0){
+                            if(isset($pd->sizes[$key]['size_extra_qty']) && $pd->sizes[$key]['size_extra_qty'] > 0){
+                                // dd($pd->sizes[$key]['size_extra_qty']);
+                                $st_total_plies = $cutMarkSet[$key]['qty']??0;
+                                $sizeQty = $pd->sizes[$key]['size_extra_qty'];
+                                if($sizeQty >= $st_total_plies){
+                                    $stQty = $st_total_plies;
+                                    $st_total_plies = 0;
+                                    $cutMarkSet[$key]['qty'] = 0;
+                                }elseif($sizeQty < $st_total_plies){
+                                    $stQty = $sizeQty;
+                                    $st_total_plies = $st_total_plies - $sizeQty;
+                                    $cutMarkSet[$key]['qty'] = $st_total_plies;
+                                }else{
+                                    $stQty = $st_total_plies - $sizeQty;
+                                    $st_total_plies = $stQty;
+                                    $cutMarkSet[$key]['qty'] = $st_total_plies;
+                                }
+                                
+                                $checkStQty = $stQty;
+                                if(isset($cutMarkSet[$key]['shades'])){
+                                    foreach ($cutMarkSet[$key]['shades'] as $skey => $sh) {
+                                        if($sh['shade_qty'] == 0 || $checkStQty == 0){
+                                            continue;
+                                        }
+                                        if($sh['shade_qty'] >= $checkStQty){
+                                            $shaData = [
+                                                'shade_no' => $sh['shade_no'],
+                                                'shade_qty' => $checkStQty
+                                            ];
+                                            $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = $sh['shade_qty']-$checkStQty;
+                                            $checkStQty = 0;
+                                            // break;
+                                        }else{
+                                            $shaData = [
+                                                'shade_no' => $sh['shade_no'],
+                                                'shade_qty' => $sh['shade_qty']
+                                            ];
+                                            $checkStQty = $checkStQty - $sh['shade_qty'];
+                                            $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = 0;
+                                        }
+                                        $divSize = $shaData['shade_qty'] > 0 && $maxSize > 0 && ($shaData['shade_qty'] > $maxSize)?(int)ceil($shaData['shade_qty']/$maxSize):1;
+                                        // dd($divSize);
+                                        if($divSize > 1){
+                                            $bundleTQty = $shaData['shade_qty'];
+                                            for ($i=0; $i < $divSize; $i++) {
+                                                if($bundleTQty >= $maxSize){
+                                                    $bundleQty = $maxSize;
+                                                    $bundleTQty -= $maxSize;
+                                                }else{
+                                                    $bundleQty = $bundleTQty;
+                                                    $bundleTQty = 0;
+                                                }
+                                                $bundles[] = [
+                                                    'shade_no' => $sh['shade_no'],
+                                                    'shade_qty' => $bundleQty
+                                                ];
+                                            }
+                                        }else{
+                                            $bundles[] = [
+                                                'shade_no' => $shaData['shade_no'],
+                                                'shade_qty' => $shaData['shade_qty']
+                                            ];
+                                        }
+                                        $shades[] = $shaData;
+                                    }
+                                }
+                                $pd->sizes[$key]['size_extra_qty'] -= $stQty;
+                            }
+                        }
+                        $shade_wise_qty = '';
+                        foreach ($shades as $sk => $value) {
+                            // $shade_wise_qty .= 'Shade - '.$value['shade_no'].'; qty - '.$value['shade_qty'].',';
+                            if($sk == 0){
+                                $shade_wise_qty .= $value['shade_no'].' - '.$value['shade_qty'];
+                            }else{
+                                $shade_wise_qty .= ','.$value['shade_no'].' - '.$value['shade_qty'];
+                            }
+                        }
+                        $pozsize = [
+                            'size_index' => $key,
+                            'qty' => $stQty,
+                            // 'size_no' => $pd->sizes[$key]->size_no??'',
+                            // 'inseam' => $pd->sizes[$key]->inseam??'',
+                            'actual_size' => $pd->sizes[$key]['actual_size']??'',
+                            'shades' => $shades,
+                            'bundles' => $bundles,
+                            'ratio' => $cutMarkSet[$key]['ratio']??null,
+                            'shade_wise_qty' => $shade_wise_qty
+                        ];
+                        $po_sizes[] = $pozsize;
+                    }
+                    // dd($po_sizes);
+                    if(collect($po_sizes)->sum('qty') > 0){
+                        $poz->sizes = $po_sizes;
+                        $poz->po_qty = collect($po_sizes)->sum('qty');
+                        $q->po[] = $poz;
+                    }
+                }
+                $q->total_po = count($q->po);
+                // $q->total_po = 1;
+                return $q;
+            });
+        // dd($markerRecode);
+        $startNo = 1;
+        $bundleNo = 1;
+        // dd($style);
+        $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
+        // dd($stl_remarks);
+        foreach ($markerRecode as $key => $marker) {
+            $body = "(SG#$marker->shrinkage)";
+            foreach ($marker->po as $poKey => $po) {
+                dd($po);
+                $color = $style['clr_name'].'(PO:'.substr($po->po_no, strlen($po->po_no)-3).')'.substr($po->country,0, 3);
+                $code = date('Ymd');
+                $code_data = BundleCutMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
+                if($code_data)
+                {
+                    $code_no = explode($code,$code_data->code);
+                    $code = $code.($code_no[1]+1);
+                }else{
+                    $code = $code.'1';
+                }
+                dd($marker, $po);
+                $master_data = BundleCutMaster::create([
+                    'code' => $code,
+                    'stl_id' => $style['stl_id'],
+                    'order_id' => $style['order_id'],
+                    'po_id' => $po->po_id,
+                    'stl_remarks' => $stl_remarks,
+                    'po_remarks' => $color,
+                    'body' => $body,
+                    'start_no' => $startNo,
+                    'bundle_start_no' => $bundleNo,
+                    'parts' => json_encode($parts),
+                    'created_by' => auth()->user()->id
+                ]);
+                foreach ($shades  as $key => $value) {
+                    $shade = BundleCutShade::create([
+                        'bcm_id' => $master_data->id,
+                        'qty' => $value['qty'],
+                        'shade' => $value['shade'],
+                        'delivery_dt' => $value['delivery_dt'],
+                    ]);
+                    $shade_data[] = collect($shade)->all();
+                }
+                $startNo+1;
+            }
+            
+            dd($parts, $style['stl_id']);
+        }
     }
 }

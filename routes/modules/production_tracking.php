@@ -153,6 +153,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
 
     Route::resource('cut-plan','CutPlanController');
     Route::get('cut-plan-statement/{id}','CutPlanController@markerStatement');
+    Route::post('cut-plan-bundle','CutPlanController@cutBundle');
     Route::get('cut-plan-data-list','CutPlanController@dataTable');
     Route::get('buyer-wise-style-list/{b_id}','CutPlanController@style_list');
     Route::get('buyer-order-list','CutPlanController@order_list');
@@ -160,6 +161,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('order-wise-po-size-list/{order_id}/{clr_id}','CutPlanController@po_size_list');
     Route::get('order-fabric-supplier/{b_id}/{order_id}','CutPlanController@fabric_supplier');
     Route::get('cut-plan-shades','CutPlanController@shades');
+    Route::get('cut-plan-shrinkages','CutPlanController@shrinkages');
     Route::get('cut-plan-marker-statement/{id}','CutPlanController@marker_statement');
     Route::post('cut-plan-marker-statement-store','CutPlanController@marker_statement_store');
 

@@ -61,7 +61,7 @@
                                     </table>
                                 </div>
                                 <div class="col-md-12 table-responsive" v-if="Object.values(item.sizes).length > 0">
-                                    <table class="table table-bordered table-sm" style="width:100%;">
+                                    <table class="table table-bordered table-sm"  style="width:auto;">
                                         <thead>
                                             <tr v-if="Object.values(item.inseams).length > 0">
                                                 <th colspan="2" class="text-right"><b>Inseam</b></th>
@@ -118,74 +118,87 @@
                                     </table>
                                 </div>
 
-                                <div class="col-md-12 table-responsive">
-                                    <table class="table table-sm table-bordered">
-                                        <thead class="bg-primary">
+                                <div class="col-md-12 table-responsive mt-0">
+                                    <table class="table table-sm table-bordered" style="width:auto;">
+                                        <thead>
                                             <tr>
-                                                <th class="text-center" rowspan="2">Action</th>
-                                                <th class="text-center" rowspan="2">Cut No</th>
-                                                <th class="text-center" rowspan="2">Marker No</th>
-                                                <th class="text-center" colspan="2">Shade Information</th>
-                                                <th class="text-center" rowspan="2">Marker Plies</th>
-                                                <th class="text-center" rowspan="2">Marker Total Plies</th>
-                                                <th class="text-center" rowspan="2">Total Plies</th>
-                                                <th class="text-center" rowspan="2">Remaining Plies</th>
-                                            </tr>
-                                            <tr>
+                                                <th class="text-center" style="width: 55px;">Action</th>
+                                                <th class="text-center">Cut No</th>
+                                                <th class="text-center">Marker No</th>
+                                                <th class="text-center" style="width:100px;">Shrinkage</th>
                                                 <th class="text-center">Shade</th>
                                                 <th class="text-center">Qty</th>
+                                                <th class="text-center">Marker Plies</th>
+                                                <th class="text-center">Bundle</th>
+                                            </tr>
+                                            <tr>
+
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template v-for="(cut,i) in marker_statements.cuts">
                                                 <template v-for="(marker,j) in cut.markers">
                                                     <tr v-for="(shade,k) in marker.shades"  :key="i+'_'+j+'_'+k">
-                                                        <td v-if="j===0 && k===0" :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">
-                                                            <button v-if="i !== 0" :disabled="cut.lock_status === 1" @click="remove_cut(i)" :id="`shade_remove_btn_${i}_${j}_${k}`" title="Remove Marker Shade" type="button" class="mr-3 btn btn-sm btn-danger ml-3">
+                                                        <td v-if="j===0 && k===0" :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)" class="text-center va-top">
+                                                            <button v-if="i !== 0" :disabled="cut.lock_status === 1" @click="remove_cut(i)" :id="`shade_remove_btn_${i}_${j}_${k}`" title="Remove Marker Shade" type="button" class="btn btn-sm c-btn btn-danger">
                                                                     <i class="fa fa-minus-square"></i>
                                                             </button>
                                                         </td>
-                                                        <td v-if="j===0 && k===0"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">
+                                                        <td v-if="j===0 && k===0"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)" class="text-center va-top" style="width:200px;">
                                                             <v-select v-model="cut.cp_marker_id" :disabled="cut.lock_status === 1" @input="setCutData(i)" :options="item.markers.map(m => ({id:m.id,cut_no:m.cut_no}))" label="cut_no"
                                                                 :reduce="(m) =>m.id" :id="`cut_no_${i}_${j}`" placeholder="Search Cut No. ...">
                                                                 <template slot="no-options">
                                                                     Type to search cut no ...
                                                                 </template>
                                                             </v-select>
+                                                            <p style="font-size:15px;font-weight: bold;">
+                                                                <span title="Total Plies">{{ parseInt(cut.total_plies || 0) }}</span>
+                                                                - <span title="Used Plies">{{parseInt(cut.used_plies || 0)}}</span>
+                                                                = <span title="Remaining Plies">{{(parseInt(cut.total_plies || 0) - parseInt(cut.used_plies || 0))}}</span>
+                                                            </p>
                                                         </td>
-                                                        <td v-if="k===0" :rowspan="marker.shades.length">
+                                                        <td v-if="k===0" :rowspan="marker.shades.length" class="va-top" style="width:120px;">
                                                             <div class="d-flex">
-                                                                <button v-if="j=== 0"  @click="add_marker(cut)" :disabled="marker.lock_status === 1" title="Add More Marker" :id="`marker_no_btn_${i}_${j}`" type="button" class="mr-3 btn btn-sm btn-success ml-3">
+                                                                <button v-if="j=== 0"  @click="add_marker(cut)" :disabled="marker.lock_status === 1" title="Add More Marker" :id="`marker_no_btn_${i}_${j}`" type="button" class="mr-3 btn btn-sm c-btn btn-success">
                                                                     <i class="fa fa-plus-square"></i>
                                                                 </button>
-                                                                <button v-else  @click="remove_marker(cut,j)" :disabled="marker.lock_status === 1" :id="`shade_remove_btn_${i}_${j}_${k}`" title="Remove Marker Shade" type="button" class="mr-3 btn btn-sm btn-danger ml-3">
+                                                                <button v-else  @click="remove_marker(cut,j)" :disabled="marker.lock_status === 1" :id="`shade_remove_btn_${i}_${j}_${k}`" title="Remove Marker Shade" type="button" class="mr-3 btn btn-sm c-btn btn-danger">
                                                                     <i class="fa fa-minus-square"></i>
                                                                 </button>
-                                                                <input type="text" :id="`marker_no_${i}_${j}`" :disabled="marker.lock_status === 1" v-model="marker.st_marker_no" class="text-center form-control bg-white" style="width:100%;">
+                                                                <input type="text" :id="`marker_no_${i}_${j}`" :disabled="marker.lock_status === 1" v-model="marker.st_marker_no" class="text-center form-control bg-white" style="width:100px;">
                                                             </div>
                                                         </td>
-                                                        <td>
-                                                        <div class="d-flex">
-                                                                <button v-if="k===0"  @click="add_shades(marker)" :disabled="marker.lock_status === 1" :id="`shade_add_btn_${i}_${j}_${k}`" title="Add More Marker Shade" type="button" class="mr-3 btn btn-sm btn-success ml-3">
-                                                                    <i class="fa fa-plus-square"></i>
-                                                                </button>
-                                                                <button v-else  @click="remove_shades(marker,k)" :disabled="marker.lock_status === 1" :id="`shade_remove_btn_${i}_${j}_${k}`" title="Remove Marker Shade" type="button" class="mr-3 btn btn-sm btn-danger ml-3">
-                                                                    <i class="fa fa-minus-square"></i>
-                                                                </button>
-                                                                <v-select v-model="shade.shade_no" :disabled="marker.lock_status === 1" :id="`shade_no_${i}_${j}_${k}`" style="width:100%;" :options="shades" placeholder="Search Shade. ...">
-                                                                    <template slot="no-options">
-                                                                        Type to search shade ...
-                                                                    </template>
-                                                                </v-select>
-                                                        </div>
+                                                        <td v-if="k===0" :rowspan="marker.shades.length" class="va-top" style="width:100px;">
+                                                            <div class="d-flex">
+                                                                <input type="text" :id="`marker_shrinkage_${i}_${j}`"  readonly v-model="marker.shrinkage" class="text-center form-control bg-white" style="width:100px;">
+                                                            </div>
                                                         </td>
-                                                        <td>
+                                                        <td style="width:200px;" class="va-top">
+                                                            <div class="d-flex" >
+                                                                    <button v-if="k===0"  @click="add_shades(marker)" :disabled="marker.lock_status === 1" :id="`shade_add_btn_${i}_${j}_${k}`" title="Add More Marker Shade" type="button" class="mr-3 btn btn-sm c-btn btn-success">
+                                                                        <i class="fa fa-plus-square"></i>
+                                                                    </button>
+                                                                    <button v-else  @click="remove_shades(marker,k)" :disabled="marker.lock_status === 1" :id="`shade_remove_btn_${i}_${j}_${k}`" title="Remove Marker Shade" type="button" class="mr-3 btn btn-sm c-btn btn-danger">
+                                                                        <i class="fa fa-minus-square"></i>
+                                                                    </button>
+                                                                    <v-select v-model="shade.shade_no" :disabled="marker.lock_status === 1" :id="`shade_no_${i}_${j}_${k}`" style="width:100%;" :options="shades" placeholder="Search Shade. ...">
+                                                                        <template slot="no-options">
+                                                                            Type to search shade ...
+                                                                        </template>
+                                                                    </v-select>
+                                                            </div>
+                                                        </td>
+                                                        <td style="width:100px;" class="va-top">
                                                             <input type="qty" min="0" @input="summedMarkerPlies" :id="`shade_qty_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_qty" class="text-center form-control bg-white" style="width:100%;">
                                                         </td>
-                                                        <td v-if="k===0" :rowspan="marker.shades.length" class="text-center">{{ marker.st_total_plies }}</td>
-                                                        <td v-if="k=== 0 && j===0" class="text-center"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.used_plies || 0) }}</td>
-                                                        <td v-if="k=== 0 && j===0" class="text-center"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.total_plies || 0) }}</td>
-                                                        <td v-if="k=== 0 && j===0" class="text-center"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.total_plies || 0) - parseInt(cut.used_plies || 0) }}</td>
+                                                        <td v-if="k===0" :rowspan="marker.shades.length" class="text-center va-top" style="width:100px;">{{ marker.st_total_plies }}</td>
+                                                        <td v-if="j===0 && k===0" :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)" class="text-center va-top">
+                                                            <button  @click="bundleGenerate(cut)" title="Remove Marker Shade" type="button" class="btn btn-sm c-btn btn-danger"> <i class="fa fa-save"></i>
+                                                            </button>
+                                                        </td>
+                                                        <!-- <td v-if="k=== 0 && j===0" class="text-center va-top"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.used_plies || 0) }}</td>
+                                                        <td v-if="k=== 0 && j===0" class="text-center va-top"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.total_plies || 0) }}</td>
+                                                        <td v-if="k=== 0 && j===0" class="text-center va-top"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.total_plies || 0) - parseInt(cut.used_plies || 0) }}</td> -->
                                                     </tr>
                                                 </template>
                                             </template>
@@ -193,7 +206,7 @@
                                         <tfoot>
                                             <tr>
                                                 <td class="text-center">
-                                                    <button  @click="add_cut()" title="Add More Cut" type="button" class="btn btn-sm btn-primary ml-3">
+                                                    <button  @click="add_cut()" title="Add More Cut" type="button" class="btn btn-sm c-btn btn-primary">
                                                         <i class="fa fa-plus-square"></i>
                                                     </button>
                                                 </td>
@@ -318,7 +331,8 @@
                 used_plies:'',
                 lock_status:0,
                 markers:[{
-                    st_marker_no: 1+this.marker_no[0],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0
+                    st_marker_no: this.marker_no[0],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
+                    // st_marker_no: (this.marker_statements.cuts.length+1)+this.marker_no[0],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
                 }]
             });
         },
@@ -331,7 +345,8 @@
         {
             const total_marker = cut.markers.length;
             cut.markers.push({
-                st_marker_no: 1+this.marker_no[total_marker],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0
+                st_marker_no: this.marker_no[total_marker],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
+                // st_marker_no: (this.marker_statements.cuts.length)+this.marker_no[total_marker],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
             });
         },
         remove_marker(cut,index)
@@ -379,6 +394,33 @@
         {
             return moment(date).format('DD-MMM-YY');
         },
+        bundleGenerate(cut){
+            $('.app-loader').show();
+            let value = {};
+            value.cmp_id = this.marker_statements.cpm_id;
+            value.cut = cut;
+            let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
+            value.cut_no = marker.cut_no;
+            value.sizes = marker.sizes;
+            value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
+            // console.log(this.item.markers, value.cut_no)
+            value.po = this.item.po_sizes;
+            value.max_bundle_size = this.item.max_bundle_size;
+            axios.post('/production/cut-plan-bundle',value)
+                .then(res => {
+                    console.log(res.data)
+                    // this.btnLoader = false;
+                    // $.notify(res.data.message,res.data.status);
+                    // if(res.data.status === 'success')
+                    // {
+                    //     this.$emit('hideModal');
+                    // }
+
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+        }
       },
 
 
@@ -412,5 +454,13 @@
     border-bottom-right-radius: calc(0.3rem - 1px);
     border-bottom-left-radius: calc(0.3rem - 1px);
 }
-
+.c-btn{
+    width:30px !important;
+    height:30px !important;
+    padding: 0.25rem !important;
+    margin-top: 2px !important;
+}
+.va-top{
+    vertical-align: top;
+}
 </style>

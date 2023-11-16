@@ -148983,6 +148983,8 @@ var render = function render() {
     }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(invoice.marine_cover_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(invoice.lc_number))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_vm._v("$ " + _vm._s(new Intl.NumberFormat("en-IN").format(invoice.total_amend_amount)))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -149055,17 +149057,19 @@ var render = function render() {
       staticClass: "ace-icon fa fa-trash text-white fa-sm"
     })])])]);
   }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
+    staticClass: "text-center",
+    attrs: {
+      colspan: "2"
+    }
   }), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v("$ " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_invoice_value)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v("TK " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_premium_amount)))]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
+    staticClass: "text-center",
+    attrs: {
+      colspan: "3"
+    }
   })])] : [_vm._m(3)]], 2)])])])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -149137,6 +149141,11 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("BTB No.")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Invoice Value")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-center",
     attrs: {
@@ -149164,7 +149173,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "7"
+      colspan: "8"
     }
   }, [_vm._v("No Record Inserted")])]);
 }];

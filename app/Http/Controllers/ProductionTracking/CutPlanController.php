@@ -948,6 +948,7 @@ class CutPlanController extends Controller
         $data['sizes'] = $sizes;
         $data['po_sizes'] = $po;
         $data['markers'] = $markerRecode;
+        
         /*if($request->has('excel') && $request->excel == 'download')
         {
             if($master_data->b_id == 49)

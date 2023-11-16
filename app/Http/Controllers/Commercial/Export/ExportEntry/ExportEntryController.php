@@ -421,7 +421,7 @@ class ExportEntryController extends Controller
             epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
             epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
             epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,epo.ncm_code")
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -934,7 +934,7 @@ class ExportEntryController extends Controller
                 'd.buyer_contract',
                 'a.sl_no',
                 'a.lot_no','a.tc_status',
-                DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),'a.ncm_code',
+                DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                 'a.mr_order_entry_order_id','a.delivery_id','a.material_group',
                 'a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
                 'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
@@ -1908,7 +1908,7 @@ class ExportEntryController extends Controller
                     'd.buyer_contract',
                     'a.sl_no',
                     'a.lot_no',
-                    'a.tc_status','a.ncm_code',
+                    'a.tc_status',
                     DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                     'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
                     'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
@@ -2636,7 +2636,6 @@ class ExportEntryController extends Controller
                 $po->price_status = false;
                 $po->old_price = 0;
                 $po->inr = 0;
-                $po->ncm_code = '';
                 $po->material_group = $export_po_details ? $export_po_details->material_group : $p->material_group;
                 $po->size_group[] = [
                     'group_name' => "",

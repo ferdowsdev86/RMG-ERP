@@ -232,7 +232,7 @@
                                         </div>
                                         <div class="col-md-2">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.clr_id" @input="getPOSizeData" :options="clr_list" label="clr_name"
+                                                <v-select v-model="fields.clr_id" @input="getPOSizeData();getShrinkage();" :options="clr_list" label="clr_name"
                                                     :reduce="(clr) =>clr.clr_id" id="clr_id" placeholder="Search Color ...">
                                                     <template slot="no-options">
                                                         Type to search color ...
@@ -249,7 +249,7 @@
                                                 <small v-if="errors.clr_qty" class="text-danger">{{ errors.clr_qty[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-2">
+                                        <div class="col-1">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="se_name" readonly v-model="fields.se_name" autocomplete="off" />
                                                 <label for="se_name">Season</label>
@@ -265,11 +265,19 @@
                                         </div>
                                         <div class="col-md-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="max_bundle_size" v-model="fields.max_bundle_size" autocomplete="off" />
+                                                <label for="max_bundle_size">Max. Bundle Size</label>
+                                                <small v-if="errors.max_bundle_size" class="text-danger">{{ errors.max_bundle_size[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="excess_cut_prctg" v-model="fields.excess_cut_prctg" @input="calculateAllData" autocomplete="off" />
                                                 <label for="excess_cut_prctg">Excess Cut %</label>
                                                 <small v-if="errors.excess_cut_prctg" class="text-danger">{{ errors.excess_cut_prctg[0] }}</small>
                                             </div>
                                         </div>
+
                                     </div>
                                     <div v-if="loading" class="animationLoading row">
                                         <div id="container-loader">
@@ -282,7 +290,42 @@
                                         <div id="six"></div>
                                         <div id="seven"></div>
                                     </div>
-                                    <div class="row" v-else>
+                                    <div class="row" style="position:relative;" v-else>
+                                        <template v-if="shrinkages.length > 0">
+                                            <div class="col-md-3 shrinkage-section" :style="toggleShrinkage ? 'right: -15px;' : 'right: -417px;'">
+                                                <i class="las la-chevron-left" :class="toggleShrinkage ? 'la-chevron-right' : 'la-chevron-left'" @click="toggleShrinkage = !toggleShrinkage"></i>
+                                                <table class="table table-bordered table-sm m-0">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td :rowspan="shrinkages.length > 6 ? (shrinkages.length+2) : (8-shrinkages.length)+shrinkages.length" style="font-weight:bold;transform: rotate(270deg);padding: 0px;width: 175px;">
+                                                                The following data has taken<br> from the shrinkage report
+                                                            </td>
+                                                            <td class="text-center font-weight-bold">S.Group</td>
+                                                            <td class="text-center font-weight-bold">Roll No</td>
+                                                            <td class="text-center font-weight-bold">YDS</td>
+                                                        </tr>
+
+                                                        <tr v-for="(shrinkage,i) in shrinkages" :key="i">
+                                                            <td class="text-center font-weight-bold">{{ shrinkage.shrinkage }}</td>
+                                                            <td class="text-center font-weight-bold">{{ shrinkage.total_roll }}</td>
+                                                            <td class="text-center font-weight-bold">{{ shrinkage.total_yds }}</td>
+                                                        </tr>
+                                                        <template v-if="shrinkages.length < 6">
+                                                            <tr v-for="(index,i) in (6-shrinkages.length)" :key="i+'_2'">
+                                                                <td style="height:25px;font-weight:bold;"></td>
+                                                                <td style="height:25px;font-weight:bold;"></td>
+                                                                <td style="height:25px;font-weight:bold;"></td>
+                                                            </tr>
+                                                        </template>
+                                                        <tr>
+                                                            <td class="text-center font-weight-bold"><b>Total</b></td>
+                                                            <td class="text-center font-weight-bold"><b>{{ shrinkages.reduce((total,item) =>  parseInt(total) + parseInt(item.total_roll || 0),0) }}</b></td>
+                                                            <td class="text-center font-weight-bold"><b>{{ shrinkages.reduce((total,item) =>  parseFloat(total) + parseFloat(item.total_yds || 0),0) }}</b></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </template>
                                         <div class="col-md-12 table-responsive" v-if="Object.values(fields.sizes).length > 0">
                                             <table class="table table-bordered table-sm" id="cut-table">
                                                 <thead>
@@ -325,7 +368,6 @@
                                                                         <input type="number" v-model="size.size_extra_qty" @input="poExtraQtyUpdate(item,i)" min="0" :id="`size_extra_qty_${i}_${j}`" class="text-center custom-input bg-white" />
                                                                     </template>
                                                                     <template v-else>{{size.size_extra_qty}}</template>
-
                                                                 </td>
                                                                 <td class="text-center" style="background:#ffd68b;font-weight:bold;">{{ item.total_extra_qty }}</td>
                                                             </tr>
@@ -664,6 +706,8 @@ export default {
                 },
                 filter: {},
             },
+            shrinkages:[],
+            toggleShrinkage:false
         };
     },
     created(){
@@ -775,13 +819,13 @@ export default {
             }
         },
         //End::DataTable
-        removeRow(i)
-        {
-            this.fields.shades.splice(i, 1);
-        },
-        addRow(){
-            this.fields.shades.push({qty:'',shade:'',delivery_dt:''});
-        },
+        // removeRow(i)
+        // {
+        //     this.fields.shades.splice(i, 1);
+        // },
+        // addRow(){
+        //     this.fields.shades.push({qty:'',shade:'',delivery_dt:''});
+        // },
         addItem(){
             this.loading = false;
             this.po_expand = false;
@@ -810,6 +854,7 @@ export default {
                 total_inches:"",
                 total_net_yds:"",
                 total_net_yds_extra:"",
+                max_bundle_size:"",
                 consumption:'',
                 inseams:[],
                 sizes:[],
@@ -890,23 +935,28 @@ export default {
                         {
                             if(parseFloat(this.fields.excess_cut_prctg) > 0)
                             {
-                                if(this.fields.sizes.length > 0)
+                                if(parseFloat(this.fields.excess_cut_prctg) > 0)
                                 {
-                                    this.btnLoader = true;
-                                    axios.post('/production/cut-plan',this.fields)
-                                    .then(res => {
-                                        this.btnLoader = false;
-                                        $.notify(res.data.message,res.data.status);
-                                        if(res.data.status === 'success')
-                                        {
-                                            this.dialog=false;
-                                            this.getListData();
-                                        }
+                                    if(this.fields.max_bundle_size)
+                                    {
+                                        this.btnLoader = true;
+                                        axios.post('/production/cut-plan',this.fields)
+                                        .then(res => {
+                                            this.btnLoader = false;
+                                            $.notify(res.data.message,res.data.status);
+                                            if(res.data.status === 'success')
+                                            {
+                                                this.dialog=false;
+                                                this.getListData();
+                                            }
 
-                                    })
-                                    .catch(err=>{
-                                        console.log(err);
-                                    });
+                                        })
+                                        .catch(err=>{
+                                            console.log(err);
+                                        });
+                                    }else{
+                                        $.notify('The max bundle size is required','error');
+                                    }
                                 }else{
                                     $.notify('The sizes is required','error');
                                 }
@@ -1033,6 +1083,14 @@ export default {
                     });
                 this.setData();
             }
+        },
+        async getShrinkage(){
+            this.shrinkages = [];
+            await axios.get(`/production/cut-plan-shrinkages?order_id=${this.fields.order_id}&clr_id=${this.fields.clr_id}`)
+                .then(res => {
+                    this.shrinkages = res.data.length > 0 ? res.data : [];
+                })
+                .catch(err => console.log(err));
         },
         async getOrderFabricSupplier() {
             if (this.fields.b_id && this.fields.order_id) {
@@ -1866,5 +1924,28 @@ table.c-table thead th span{
 }
 .dropdown-item:last-child{
     border-bottom: 0px solid #ccc;
+}
+.shrinkage-section{
+    position: absolute;
+    z-index: 999;
+    right: -15px;
+    top: -132px;
+    padding-left: 50px;
+    width: 430px;
+    padding: 0 0 0 30px;
+}
+.shrinkage-section table{
+    box-shadow: 0 1px 2px 0 rgba(0,0,0,0.5);
+    background: white;
+}
+.shrinkage-section i {
+    position: absolute;
+    left: 4px;
+    top: 0px;
+    font-size: 20px;
+    margin: 0;
+    padding: 2px;
+    background: white;
+    border: 1px solid #dedede;
 }
 </style>

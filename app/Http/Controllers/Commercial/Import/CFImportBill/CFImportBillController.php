@@ -53,7 +53,7 @@ class CFImportBillController extends Controller
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('f.file_no', 'like', "%{$request->search}%")
-                ->orWhere('im.bill_no', 'like', "%{$request->search}%")
+                ->orWhere('a.bill_no', 'like', "%{$request->search}%")
                 ->orWhere('im.transp_doc_no1', 'like', "%{$request->search}%")
                 ->orWhere('foc.bl_no', 'like', "%{$request->search}%");
             });

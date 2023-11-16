@@ -71,6 +71,14 @@
                             <h4 class="text-center text-red">No Data Found</h4>
                         </div> -->
                         <div v-else>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h1 class="display-5">{{ summery.title }}</h1>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="search" class="form-control pull-right" placeholder="Type here to search" v-model="search" @keyup.enter="page = 1; getReport()" />
+                                </div>
+                            </div>
                             <div v-if="loading" class="animationLoading" id="report">
                                 <div id="container-loader">
                                     <div id="one"></div>
@@ -83,14 +91,7 @@
                                 <div id="seven"></div>
                             </div>
                             <div v-else class="">
-                                <div class="row">
-                                    <div class="col-md-8">
-                                        <h1 class="display-5">{{ summery.title }}</h1>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <input type="search" class="form-control pull-right" placeholder="Type here to search" v-model="search" @keyup="filter()" />
-                                    </div>
-                                </div>
+                                
                                 <div class="row" id="printArea">
                                     <div class="col" style="height: calc(100vh - 200px); overflow: auto; margin-top: 5px; padding-top: 0px;">
                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
@@ -112,6 +113,8 @@
                                                 </template>
                                             </tbody>
                                         </table>
+
+                                        <pagination v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="getPaginate"/>
                                     </div>
                                     
                                 </div>
@@ -125,8 +128,11 @@
 </template>
 
 <script>
+    import Pagination from 'vue-pagination-2';
+
     export default {
         name: "DirectStoreReport",
+        components: { Pagination },
         props: ["attributes"],
         data() {
             return {
@@ -160,6 +166,12 @@
                     {'name': 'Issue', 'key': 'issue', },
                     {'name': 'Closing Balance', 'key': 'closing',},
                 ],
+                links: {},
+                meta: {
+                    per_page: 10,
+                    total: 0
+                },
+                page: 1,
                 floors: [],
                 urldata: "",
                 renderHtml: "",
@@ -170,16 +182,20 @@
              this.fields.store_month = this.attributes.current_date;
         },
         methods: {
-            filter() {
-                if (this.search.length == 0) {
-                    this.tableData = this._tableData;
-                }
+            // filter() {
+            //     if (this.search.length == 0) {
+            //         this.tableData = this._tableData;
+            //     }
 
-                if (this.search.length > 0) {
-                    this.tableData = this._tableData.filter(data => {
-                        return data.search_string.search(this.search) > -1;
-                    })
-                }
+            //     if (this.search.length > 0) {
+            //         this.tableData = this._tableData.filter(data => {
+            //             console.log(this.search, data.search_string.search(this.search.toLowerCase()) > -1);
+            //             return data.search_string.search(this.search.toLowerCase()) > -1;
+            //         })
+            //     }
+            // },
+            getPaginate(page) {
+                this.getReport('web');
             },
             getReport(action) {
                 this.loading = true;
@@ -187,7 +203,10 @@
             let store_month = this.fields.store_month;
             let type = this.fields.type;
             let data = action != 'web' ? {action: action, store_month: store_month, type: type, unit: this.fields.unit} : {store_month: store_month, type: type, unit: this.fields.unit}
-             axios.post(this.url + "/direct-inventory/stock_report", data)
+            data.page = this.page;
+            data.search = this.search;
+
+            axios.post(this.url + "/direct-inventory/stock_report", data)
                 .then((response) => {
 
                     if (response.data.message) {
@@ -204,7 +223,7 @@
                     }
 
                     if (response.data.data) {
-                        let tableData = response.data.data;
+                        let tableData = response.data.data.data;
                         tableData = tableData.map(data => {
                             data.search_string = `${data.category}-${data.item}-${data.buyer}-${data.style}-${data.color}-${data.article}-${data.order}-${data.po}-${data.size}-${data.shade}`;
                             data.search_string = data.search_string.toLowerCase();
@@ -213,7 +232,8 @@
                         });
                         this.tableData = tableData;
                         this._tableData = tableData;
-
+                        this.links = response.data.data.links;
+                        this.meta = response.data.data.meta;
                     }
 
                     if (response.data.summery) {

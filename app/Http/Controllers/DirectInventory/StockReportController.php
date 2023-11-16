@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class StockReportController extends Controller
 {
@@ -38,6 +41,7 @@ class StockReportController extends Controller
     {
         $unit = $request->unit;
         $type = $request->type;
+        $search = $request->has('search') ? $request->search : '';
         $thisMonthStartDate = Carbon::now()->startOfMonth();
         $thisMonthEndDate = Carbon::now()->endOfMonth();
         $lastMonthStartDate = $thisMonthStartDate->subDay()->startOfMonth();
@@ -58,7 +62,7 @@ class StockReportController extends Controller
                                 ->where('cb.type', $type);
 
         if ($type == 'material') {
-            $openingStocksQuery = $openingStocksQuery->select('cb.stock_id', 's.item_name', 'c.mcat_name as category', 'b.b_name', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price', 's.stock_qty');
+            $openingStocksQuery = $openingStocksQuery->select('cb.stock_id', 's.item_name', 'c.mcat_name as category', 'b.b_shortname', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price', 's.stock_qty', DB::raw("CONCAT_WS('-', s.item_name, c.mcat_name, b.b_shortname, s.mr_style_no, s.clr_name, s.art_name, s.mr_order_no, s.mr_po_no, s.size, s.shade) as search_string"));
             $openingStocksQuery = $openingStocksQuery->leftJoin('st_dir_material_stocks as s', 's.id', 'cb.stock_id')->where('s.hr_unit_id', $unit)
                                                     ->leftJoin('mr_buyer as b', 'b.b_id', 's.mr_buyer_id');
 
@@ -89,7 +93,7 @@ class StockReportController extends Controller
         }
 
         if ($type == 'machinary') {
-            $openingStocksQuery = $openingStocksQuery->select('cb.stock_id', 's.item_name', 's.category', 's.model', 's.type', 's.uom', 's.stock_qty');
+            $openingStocksQuery = $openingStocksQuery->select('cb.stock_id', 's.item_name', 's.category', 's.model', 's.type', 's.uom', 's.stock_qty', DB::raw("CONCAT_WS('-', s.item_name, s.category, s.model, s.type, s.uom) AS search_string"));
             $openingStocksQuery = $openingStocksQuery->leftJoin('st_dir_machinary_stock as s', 's.id', 'cb.stock_id')->where('s.hr_unit_id', $unit);
 
             $stockType = 'App\\Models\\StoreInventory\\StoreDirectMachinaryStock';
@@ -111,7 +115,7 @@ class StockReportController extends Controller
         }
 
         if ($type == 'stationary') {
-            $openingStocksQuery = $openingStocksQuery->select('cb.stock_id', 's.item_name', 's.category', 's.uom', 's.stock_qty');
+            $openingStocksQuery = $openingStocksQuery->select('cb.stock_id', 's.item_name', 's.category', 's.uom', 's.stock_qty', DB::raw("CONCAT_WS('-', s.item_name, s.category, s.uom) AS search_string"));
             $openingStocksQuery = $openingStocksQuery->leftJoin('st_dir_stationary_stock as s', 's.id', 'cb.stock_id')->where('s.hr_unit_id', $unit);
 
             $stockType = 'App\\Models\\StoreInventory\\StoreDirectStationaryStock';
@@ -138,7 +142,7 @@ class StockReportController extends Controller
 
         if ($type == 'material') {
             $issueDetails = DB::table('st_dir_issue_details as d')
-                                ->select('d.stock_id', 'd.item_name', 'd.issue_qty', 'c.mcat_name as category', 'b.b_name', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price')
+                                ->select('d.stock_id', 'd.item_name', 'd.issue_qty', 'c.mcat_name as category', 'b.b_shortname', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price', DB::raw("CONCAT_WS('-', d.item_name, c.mcat_name, b.b_shortname, s.mr_style_no, s.clr_name, s.art_name, s.mr_order_no, s.mr_po_no, s.size, s.shade) as search_string"))
                                 ->leftJoin('st_dir_material_stocks as s', 's.id', 'd.stock_id')
                                 ->leftJoin('st_dir_issue as m', 'm.id', 'd.issue_id')
                                 ->leftJoin('mr_material_category as c', 'c.mcat_id', 's.category')
@@ -152,7 +156,7 @@ class StockReportController extends Controller
     
         if ($type == 'machinary') {
             $issueDetails = DB::table('st_dir_issue_details as d')
-                                ->select('d.stock_id', 'd.item_name', 'd.issue_qty', 's.model', 's.type', 's.uom')
+                                ->select('d.stock_id', 'd.item_name', 'd.issue_qty', 's.model', 's.type', 's.uom', DB::raw("CONCAT_WS('-', d.item_name, s.model, s.type, s.uom) AS search_string"))
                                 ->leftJoin('st_dir_machinary_stock as s', 's.id', 'd.stock_id')
                                 ->leftJoin('st_dir_issue as m', 'm.id', 'd.issue_id')
                                 ->whereIn('d.stock_id', $openingStockIds)
@@ -164,7 +168,7 @@ class StockReportController extends Controller
 
         if ($type == 'stationary') {
             $issueDetails = DB::table('st_dir_issue_details as d')
-                                ->select('d.stock_id', 'd.item_name', 'd.issue_qty', 's.uom')
+                                ->select('d.stock_id', 'd.item_name', 'd.issue_qty', 's.uom', DB::raw("CONCAT_WS('-', d.item_name, s.uom) AS search_string"))
                                 ->leftJoin('st_dir_stationary_stock as s', 's.id', 'd.stock_id')
                                 ->leftJoin('st_dir_issue as m', 'm.id', 'd.issue_id')
                                 ->whereIn('d.stock_id', $openingStockIds)
@@ -176,7 +180,7 @@ class StockReportController extends Controller
 
         if ($type == 'material') {
             $receives = DB::table("st_dir_material_rcv as r")
-                            ->select('r.item_name', 's.id as stock_id', 'r.quantity as rcv_qty', 'c.mcat_name as category', 'b.b_name', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price')
+                            ->select('r.item_name', 's.id as stock_id', 'r.quantity as rcv_qty', 'c.mcat_name as category', 'b.b_shortname', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price', DB::raw("CONCAT_WS('-', r.item_name, c.mcat_name, b.b_shortname, s.mr_style_no, s.clr_name, s.art_name, s.mr_order_no, s.mr_po_no, s.size, s.shade) AS search_string"))
                             ->leftJoin("st_dir_material_stocks as s", "s.item_name", "r.item_name")
                             ->leftJoin('mr_material_category as c', 'c.mcat_id', 's.category')
                             ->leftJoin('mr_buyer as b', 'b.b_id', 's.mr_buyer_id')
@@ -197,7 +201,7 @@ class StockReportController extends Controller
 
         if ($type == 'machinary') {
             $receives = DB::table("st_dir_machinary_rcv as r")
-                            ->select('r.item_name', 's.id as stock_id', 'r.quantity as rcv_qty', 's.model', 's.type', 's.uom')
+                            ->select('r.item_name', 's.id as stock_id', 'r.quantity as rcv_qty', 's.model', 's.type', 's.uom', DB::raw("CONCAT_WS('-', r.item_name, s.model, s.type, s.uom) AS search_string"))
                             ->join("st_dir_machinary_stock as s", "s.item_name", "r.item_name")
                             ->whereColumn('s.category', 'r.category')
                             ->whereColumn('s.hr_unit_id', 'r.hr_unit_id')
@@ -210,7 +214,7 @@ class StockReportController extends Controller
 
         if ($type == 'stationary') {
             $receives = DB::table("st_dir_stationary_rcv as r")
-                            ->select('r.item_name', 's.id as stock_id', 'r.quantity as rcv_qty', 's.uom')
+                            ->select('r.item_name', 's.category', 's.id as stock_id', 'r.quantity as rcv_qty', 's.uom', DB::raw("CONCAT_WS('-', r.item_name, s.category, s.uom) AS search_string"))
                             ->join("st_dir_stationary_stock as s", "s.item_name", "r.item_name")
                             ->whereColumn('s.category', 'r.category')
                             ->whereColumn('s.hr_unit_id', 'r.hr_unit_id')
@@ -240,13 +244,12 @@ class StockReportController extends Controller
 
         collect($stockIds)->map(function($stockId, $k) use (&$rows, $openingStocks, $receives, $issueDetails, $type) {
             $row = [];
-            $row['serial'] = $k+1;
             if (isset($openingStocks[$stockId])) {
                 $row['item'] = $openingStocks[$stockId]->item_name;
                 $row['category'] = $openingStocks[$stockId]->category;
 
                 if ($type == 'material') {
-                    $row['buyer'] = $openingStocks[$stockId]->b_name;
+                    $row['buyer'] = $openingStocks[$stockId]->b_shortname;
                     $row['style'] = $openingStocks[$stockId]->mr_style_no;
                     $row['color'] = $openingStocks[$stockId]->clr_name;
                     $row['article'] = $openingStocks[$stockId]->art_name;
@@ -265,13 +268,15 @@ class StockReportController extends Controller
 
                 if ($type == 'stationary') {
                     $row['uom'] = $openingStocks[$stockId]->uom;
-                } 
+                }
+
+                $row['search_string'] = $openingStocks[$stockId]->search_string;
             } else if (isset($receives[$stockId])) {
                 $row['item'] = $receives[$stockId]->item_name;
                 $row['category'] = '';//$receives[$stockId]->category;
                 
                 if ($type == 'material') {
-                    $row['buyer'] = $receives[$stockId]->b_name;
+                    $row['buyer'] = $receives[$stockId]->b_shortname;
                     $row['style'] = $receives[$stockId]->mr_style_no;
                     $row['color'] = $receives[$stockId]->clr_name;
                     $row['article'] = $receives[$stockId]->art_name;
@@ -291,12 +296,14 @@ class StockReportController extends Controller
                 if ($type == 'stationary') {
                     $row['uom'] = $receives[$stockId]->uom;
                 }
+                
+                $row['search_string'] = $receives[$stockId]->search_string;
             } else if (isset($issueDetails[$stockId])) {
                 $row['item'] = $issueDetails[$stockId]->item_name;
                 $row['category'] = '';//$issueDetails[$stockId]->category;
                 
                 if ($type == 'material') {
-                    $row['buyer'] = $issueDetails[$stockId]->b_name;
+                    $row['buyer'] = $issueDetails[$stockId]->b_shortname;
                     $row['style'] = $issueDetails[$stockId]->mr_style_no;
                     $row['color'] = $issueDetails[$stockId]->clr_name;
                     $row['article'] = $issueDetails[$stockId]->art_name;
@@ -316,6 +323,8 @@ class StockReportController extends Controller
                 if ($type == 'stationary') {
                     $row['uom'] = $issueDetails[$stockId]->uom;
                 }
+                
+                $row['search_string'] = $issueDetails[$stockId]->search_string;
             } else {
                 $row['item'] = '-';
 
@@ -343,14 +352,23 @@ class StockReportController extends Controller
             }
 
             $row['opening'] = intval($openingStocks[$stockId]->stock_qty ?? 0);
-            $row['receive'] = intval($receives[$stockId]->stock_qty ?? 0);
-            $row['issue'] = intval($issueDetails[$stockId]->stock_qty ?? 0);
+            $row['receive'] = intval($receives[$stockId]->rcv_qty ?? 0);
+            $row['issue'] = intval($issueDetails[$stockId]->issue_qty ?? 0);
             $row['closing'] = $row['opening'] + $row['receive'] - $row['issue'];
-            
+
             array_push($rows, $row);
         });
 
-        $rows = collect($rows);
+        $rows = collect($rows)->filter(function($row) use ($search) {
+            return strlen($search) > 0 ? strstr($row['search_string'], $search) : true;
+        });
+        $r = 0;
+        $rows = $rows->map(function($row) use (&$r) {
+            $r++;
+            $row['serial'] = $r;
+
+            return $row;
+        });
 
         if ($rows->count() == 0) {
             return response()->json(['message' => 'No Data Found.']);
@@ -363,21 +381,20 @@ class StockReportController extends Controller
                         'Serial' => $row['serial'],
                         'Category' => $row['category'],
                         'Item Name' => $row['item'],
+                        'Buyer' => $row['buyer'],
+                        'Style' => $row['style'],
+                        'Color' => $row['color'],
+                        'Article' => $row['article'],
+                        'Order' => $row['order'],
+                        'PO' => $row['po'],
+                        'Size' => $row['size'],
+                        'Shade' => $row['shade'],
+                        'Unit Price' => $row['unit_price'],
                         'Opening Balance' => $row['opening'],
                         'Receive' => $row['receive'],
                         'Issue' => $row['issue'],
                         'Closing Balance' => $row['closing']
-                    ];;
-    
-                    $returnable['Buyer'] = $row['buyer'];
-                    $returnable['Style'] = $row['style'];
-                    $returnable['Color'] = $row['color'];
-                    $returnable['Article'] = $row['article'];
-                    $returnable['Order'] = $row['order'];
-                    $returnable['PO'] = $row['po'];
-                    $returnable['Size'] = $row['size'];
-                    $returnable['Shade'] = $row['shade'];
-                    $returnable['Unit Price'] = $row['unit_price'];
+                    ];
             
                     return $returnable;
                 });
@@ -389,15 +406,14 @@ class StockReportController extends Controller
                         'Serial' => $row['serial'],
                         'Category' => $row['category'],
                         'Item Name' => $row['item'],
+                        'Type' => $row['type'],
+                        'Model' => $row['model'],
+                        'Uom' => $row['uom'],
                         'Opening Balance' => $row['opening'],
                         'Receive' => $row['receive'],
                         'Issue' => $row['issue'],
                         'Closing Balance' => $row['closing']
                     ];
-
-                    $returnable['Type'] = $row['type'];
-                    $returnable['Model'] = $row['model'];
-                    $returnable['Uom'] = $row['uom'];
 
                     return $returnable;
                 });
@@ -409,13 +425,12 @@ class StockReportController extends Controller
                         'Serial' => $row['serial'],
                         'Category' => $row['category'],
                         'Item Name' => $row['item'],
+                        'Uom' => $row['uom'],
                         'Opening Balance' => $row['opening'],
                         'Receive' => $row['receive'],
                         'Issue' => $row['issue'],
                         'Closing Balance' => $row['closing']
                     ];
-
-                    $returnable['Uom'] = $row['uom'];
 
                     return $returnable;
                 });
@@ -427,7 +442,23 @@ class StockReportController extends Controller
             return response()->json(['download' => config('app.url') . '/' . $fileName]);
         }
 
-        $data = ['data' => $rows, 'columns' => $columns, 'summery' => ['title' => $title]];
+        $page = $request->has('page') ? $request->page : 1;
+        $rows = $rows->toArray();
+        $perPage = 10;
+
+        if ($request->has('per_page')) $perPage = $request->per_page;
+        
+        $offset = max(0, ($page - 1) * $perPage);
+        $resultArray = array_slice($rows, $offset, $perPage);
+        $paginator = new LengthAwarePaginator($resultArray, count($rows), $perPage, $page);
+        $paginator->setPath(url()->current());
+        $paginator->appends(['per_page' => $perPage]);
+
+        $data = [
+            'data' => extract_paginated_response($paginator->toArray()),
+            'columns' => $columns, 
+            'summery' => ['title' => $title]
+        ];
 
         return response()->json($data);
     }

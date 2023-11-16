@@ -236,7 +236,8 @@ class InsuranceSubmissionController extends Controller
                 DB::raw("CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(btc.mc_code, '/', 4), '/', -1),'-',btc.marine_cover_no) AS marine_cover_no"),
                 'btc.marine_cover_date',
                 'btm.insurance_company_id',
-                'btm.total_amend_amount',
+                'btm.lc_number',
+                'btc.amend_value as total_amend_amount',
                 'btc.receipt_no'
             )
             ->leftJoin('mbmcomm.btb_master as btm', 'btc.btb_master_id', 'btm.id')
@@ -259,7 +260,8 @@ class InsuranceSubmissionController extends Controller
                 DB::raw("CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(btc.mc_code, '/', 4), '/', -1),'-',btc.marine_cover_no) AS marine_cover_no"),
                 'btc.marine_cover_date',
                 'btm.insurance_company_id',
-                'btm.total_amend_amount',
+                'btm.lc_number',
+                'btc.amend_value as total_amend_amount',
                 'btc.receipt_no',
                 'iis.total_invoice_value',
                 'iis.total_premium_amount',
@@ -288,7 +290,8 @@ class InsuranceSubmissionController extends Controller
                 DB::raw("CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(btc.mc_code, '/', 4), '/', -1),'-',btc.marine_cover_no) AS marine_cover_no"),
                 'btc.marine_cover_date',
                 'btm.insurance_company_id',
-                'btm.total_amend_amount',
+                'btm.lc_number',
+                'btc.amend_value as total_amend_amount',
                 DB::raw("'' as receipt_no"),
             )
             ->leftJoin('mbmcomm.btb_master as btm', 'btc.btb_master_id', 'btm.id')

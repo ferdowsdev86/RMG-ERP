@@ -48,4 +48,18 @@ Route::group(['prefix' => 'production'], function () {
             Route::get('get_challan_data', 'ChallanController@get_challan_data');
         });
     });
+
+    /*
+*--------------------------------------------------------------
+* Setup
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'setup', 'namespace' => 'ProductionTracking\Setup'], function () {
+     //Cutting Size
+     Route::resource('cutting_size','CuttingSizeController');
+     //Shade Shrinkage
+     Route::resource('shade_shrinkage','ShadeShrinkageController');
+     Route::post('shade_shrinkage_filter', 'ShadeShrinkageController@filter');
+});
+
 });

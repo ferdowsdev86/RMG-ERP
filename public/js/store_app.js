@@ -11625,8 +11625,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var vue_pagination_2__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue-pagination-2 */ "./node_modules/vue-pagination-2/compiled/main.js");
+/* harmony import */ var vue_pagination_2__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(vue_pagination_2__WEBPACK_IMPORTED_MODULE_0__);
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DirectStoreReport",
+  components: {
+    Pagination: vue_pagination_2__WEBPACK_IMPORTED_MODULE_0___default.a
+  },
   props: ["attributes"],
   data: function data() {
     return {
@@ -11691,6 +11697,12 @@ __webpack_require__.r(__webpack_exports__);
         'name': 'Closing Balance',
         'key': 'closing'
       }],
+      links: {},
+      meta: {
+        per_page: 10,
+        total: 0
+      },
+      page: 1,
       floors: [],
       urldata: "",
       renderHtml: ""
@@ -11701,19 +11713,22 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.store_month = this.attributes.current_date;
   },
   methods: {
-    filter: function filter() {
-      var _this = this;
-      if (this.search.length == 0) {
-        this.tableData = this._tableData;
-      }
-      if (this.search.length > 0) {
-        this.tableData = this._tableData.filter(function (data) {
-          return data.search_string.search(_this.search) > -1;
-        });
-      }
+    // filter() {
+    //     if (this.search.length == 0) {
+    //         this.tableData = this._tableData;
+    //     }
+    //     if (this.search.length > 0) {
+    //         this.tableData = this._tableData.filter(data => {
+    //             console.log(this.search, data.search_string.search(this.search.toLowerCase()) > -1);
+    //             return data.search_string.search(this.search.toLowerCase()) > -1;
+    //         })
+    //     }
+    // },
+    getPaginate: function getPaginate(page) {
+      this.getReport('web');
     },
     getReport: function getReport(action) {
-      var _this2 = this;
+      var _this = this;
       this.loading = true;
       var store_month = this.fields.store_month;
       var type = this.fields.type;
@@ -11727,6 +11742,8 @@ __webpack_require__.r(__webpack_exports__);
         type: type,
         unit: this.fields.unit
       };
+      data.page = this.page;
+      data.search = this.search;
       axios.post(this.url + "/direct-inventory/stock_report", data).then(function (response) {
         if (response.data.message) {
           $.notify(response.data.message, 'error');
@@ -11736,27 +11753,29 @@ __webpack_require__.r(__webpack_exports__);
           window.open(response.data.download, '_blank');
         }
         if (response.data.columns) {
-          _this2.headerData = response.data.columns;
+          _this.headerData = response.data.columns;
         }
         if (response.data.data) {
-          var tableData = response.data.data;
+          var tableData = response.data.data.data;
           tableData = tableData.map(function (data) {
             data.search_string = "".concat(data.category, "-").concat(data.item, "-").concat(data.buyer, "-").concat(data.style, "-").concat(data.color, "-").concat(data.article, "-").concat(data.order, "-").concat(data.po, "-").concat(data.size, "-").concat(data.shade);
             data.search_string = data.search_string.toLowerCase();
             return data;
           });
-          _this2.tableData = tableData;
-          _this2._tableData = tableData;
+          _this.tableData = tableData;
+          _this._tableData = tableData;
+          _this.links = response.data.data.links;
+          _this.meta = response.data.data.meta;
         }
         if (response.data.summery) {
-          _this2.summery = response.data.summery;
+          _this.summery = response.data.summery;
         }
-        _this2.loading = false;
+        _this.loading = false;
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
-        _this2.loading = false;
+        _this.loading = false;
       });
     }
   }
@@ -41327,28 +41346,7 @@ var render = function render() {
     staticClass: "text-center text-red"
   }, [_vm._v("Please Select Month")]) : _vm._e(), _vm._v(" "), _vm.fields.product_id === null ? _c("h4", {
     staticClass: "text-center text-red"
-  }, [_vm._v("Please Select Type")]) : _vm._e()]) : _c("div", [_vm.loading ? _c("div", {
-    staticClass: "animationLoading",
-    attrs: {
-      id: "report"
-    }
-  }, [_vm._m(1), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "four"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "five"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "six"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "seven"
-    }
-  })]) : _c("div", {}, [_c("div", {
+  }, [_vm._v("Please Select Type")]) : _vm._e()]) : _c("div", [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-8"
@@ -41373,14 +41371,37 @@ var render = function render() {
     },
     on: {
       keyup: function keyup($event) {
-        return _vm.filter();
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        _vm.page = 1;
+        _vm.getReport();
       },
       input: function input($event) {
         if ($event.target.composing) return;
         _vm.search = $event.target.value;
       }
     }
-  })])]), _vm._v(" "), _c("div", {
+  })])]), _vm._v(" "), _vm.loading ? _c("div", {
+    staticClass: "animationLoading",
+    attrs: {
+      id: "report"
+    }
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]) : _c("div", {}, [_c("div", {
     staticClass: "row",
     attrs: {
       id: "printArea"
@@ -41421,7 +41442,22 @@ var render = function render() {
     attrs: {
       colspan: _vm.headerData.length
     }
-  }, [_vm._v("No Record Found!")])])]], 2)])])])])])])])])])]);
+  }, [_vm._v("No Record Found!")])])]], 2)]), _vm._v(" "), _c("pagination", {
+    attrs: {
+      records: _vm.meta.total,
+      "per-page": _vm.meta.per_page
+    },
+    on: {
+      paginate: _vm.getPaginate
+    },
+    model: {
+      value: _vm.page,
+      callback: function callback($$v) {
+        _vm.page = $$v;
+      },
+      expression: "page"
+    }
+  })], 1)])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

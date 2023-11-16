@@ -2992,7 +2992,7 @@ export default {
                 .then((response) => {
                     this.sc_value = response.data.sc_value;
                     this.sc_export_value = response.data.sc_export_value;
-                    console.log(this.sc_value);
+                    console.log(this.sc_value,this.sc_export_value);
                 })
                 .catch((error) => {
                     console.log(error);
@@ -3838,8 +3838,8 @@ export default {
             let sc_value = this.sc_value;
             let sc_export_value = this.sc_export_value;
             let sc_tolerance_value = parseFloat(sc_value) + parseFloat(sc_value * 0.05);
-            let total_sc_export_value = parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value);
-            console.log(sc_value,parseFloat(total_sc_export_value), parseFloat(sc_tolerance_value));
+            let total_sc_export_value = this.fields.id ? parseFloat(sc_export_value) : (parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value));
+            console.log('sc_value'+sc_value,'sc_export_value'+sc_export_value,'total_sc_export_value'+total_sc_export_value, 'sc_tolerance_value'+sc_tolerance_value);
             if(parseFloat(total_sc_export_value) > parseFloat(sc_tolerance_value))
             {
                 this.sc_msg = `Your total export value $${parseFloat(total_sc_export_value).toFixed(2)} crossing the sales contract exportable value. Your sales contract current exportable value with 5% tolerance is $${parseFloat(sc_tolerance_value).toFixed(2)}.`;

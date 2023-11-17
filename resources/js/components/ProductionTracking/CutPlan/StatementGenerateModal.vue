@@ -158,8 +158,8 @@
                                         <template v-for="(item,i) in item.markers">
                                             <tr v-for="(p,pk) in (item.po)">
                                                 <td v-if="pk == 0" :rowspan="item.total_po">
-                                                    <div class="form-check form-check-inline">
-                                                        <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" value="Out"> 
+                                                    <div class="form-check form-check-inline" v-if="item.statement_status === '0'">
+                                                        <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" v-model="cut_marker" :value="item"> 
                                                         <label :for="i+'mark_'+pk" class="form-check-label"> 
                                                             <strong>{{ item.cut_marker }}</strong>
                                                         </label>
@@ -196,7 +196,7 @@
                     </div>
                     <div class="modal-footer">
                         <div class="col-md-12 text-right">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
+                            <!-- <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button> -->
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i class="las la-check"></i> Generate</button>
                         </div>
                     </div>
@@ -211,13 +211,14 @@
 <script>
   import moment from 'moment';
   export default {
-      name:"CutPlanReport",
+      name:"StatementGenerate",
       props:['item'],
       data(){
             return {
                 loading:false,
                 po_expand:false,
                 ord_po_expand:false,
+                cut_marker:[]
             }
       },
       created(){
@@ -266,6 +267,9 @@
             {
                 return moment(date).format('DD-MMM-YY');
             },
+            save(){
+                console.log(this.cut_marker)
+            }
       },
       mounted() {
         $('[data-toggle="tooltip"]').tooltip();

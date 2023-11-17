@@ -13216,13 +13216,14 @@ function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "CutPlanReport",
+  name: "StatementGenerate",
   props: ['item'],
   data: function data() {
     return {
       loading: false,
       po_expand: false,
-      ord_po_expand: false
+      ord_po_expand: false,
+      cut_marker: []
     };
   },
   created: function created() {
@@ -13293,6 +13294,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     dateFormat: function dateFormat(date) {
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YY');
+    },
+    save: function save() {
+      console.log(this.cut_marker);
     }
   },
   mounted: function mounted() {
@@ -42123,21 +42127,48 @@ var render = function render() {
         attrs: {
           rowspan: item.total_po
         }
-      }, [_c("div", {
+      }, [item.statement_status === "0" ? _c("div", {
         staticClass: "form-check form-check-inline"
       }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.cut_marker,
+          expression: "cut_marker"
+        }],
         staticClass: "form-check-input",
         attrs: {
           type: "checkbox",
-          id: i + "mark_" + pk,
-          value: "Out"
+          id: i + "mark_" + pk
+        },
+        domProps: {
+          value: item,
+          checked: Array.isArray(_vm.cut_marker) ? _vm._i(_vm.cut_marker, item) > -1 : _vm.cut_marker
+        },
+        on: {
+          change: function change($event) {
+            var $$a = _vm.cut_marker,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+            if (Array.isArray($$a)) {
+              var $$v = item,
+                $$i = _vm._i($$a, $$v);
+              if ($$el.checked) {
+                $$i < 0 && (_vm.cut_marker = $$a.concat([$$v]));
+              } else {
+                $$i > -1 && (_vm.cut_marker = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+              }
+            } else {
+              _vm.cut_marker = $$c;
+            }
+          }
         }
       }), _vm._v(" "), _c("label", {
         staticClass: "form-check-label",
         attrs: {
           "for": i + "mark_" + pk
         }
-      }, [_c("strong", [_vm._v(_vm._s(item.cut_marker))])])])]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _vm._l(p.sizes, function (size, j) {
+      }, [_c("strong", [_vm._v(_vm._s(item.cut_marker))])])]) : _vm._e()]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _vm._l(p.sizes, function (size, j) {
         return _c("td", {
           key: i + "mark_" + j,
           staticClass: "text-center",
@@ -42172,19 +42203,6 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
   }, [_c("button", {
-    staticClass: "btn btn-danger btn-sm text-white mr-2",
-    attrs: {
-      type: "button",
-      "data-dismiss": "modal"
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialog = false;
-      }
-    }
-  }, [_c("i", {
-    staticClass: "las la-times"
-  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",

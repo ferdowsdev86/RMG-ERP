@@ -728,7 +728,7 @@ class CutPlanController extends Controller
             ->first();
         // dd($master_data);
         $makerStatement = DB::table('mbm_production.cut_plan_marker_statement as m')
-            ->select('m.id', 'c.cut_no', 'm.cpm_id', 'm.cp_marker_id', 'm.st_marker_no', 'm.shades', 'm.st_total_plies', 'm.lock_status', 'm.shrinkage')
+            ->select('m.id', 'c.cut_no', 'm.cpm_id', 'm.cp_marker_id', 'm.st_marker_no', 'm.shades', 'm.st_total_plies', 'm.lock_status', 'm.statement_status', 'm.shrinkage')
             ->leftJoin('mbm_production.cut_plan_marker as c', 'm.cp_marker_id', 'c.id')
             ->where('m.cpm_id', $id)
             ->orderBy('cp_marker_id', 'asc')
@@ -799,7 +799,7 @@ class CutPlanController extends Controller
             $p = (Object)[];
             $p->id = $po_data->id;
             $p->po_id = $po_data->po_id;
-            // $p->po_no = $po_data->po_no;
+            $p->po_no = $po_data->po_no;
             $p->sizes = collect($q)->map(function($s){
                 return (Object)[
                     'id' => $s->id,
@@ -948,7 +948,7 @@ class CutPlanController extends Controller
         $data['sizes'] = $sizes;
         $data['po_sizes'] = $po;
         $data['markers'] = $markerRecode;
-        
+
         /*if($request->has('excel') && $request->excel == 'download')
         {
             if($master_data->b_id == 49)

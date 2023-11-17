@@ -988,7 +988,13 @@ class CutPlanController extends Controller
             // dd($request->all());
             $style = $request->style;
             $makerStatement = $request->cut['markers'];
-            $poData = $request->po;
+            // $poData = $request->po;
+            $poData = collect($request->po)->map(function($q){
+                $q['sizes'] = collect($q['sizes'])->map(function($p){
+                    return (object) $p;
+                })->keyBy('size_index');
+                return $q;
+            });
             $cut_no = $request->cut_no;
             $cp_marker_id= $request->cut['cp_marker_id'];
             $cutMark= collect($request->sizes)->pluck('cut_qty', 'size_index');
@@ -1004,7 +1010,6 @@ class CutPlanController extends Controller
                 $markerRecode = collect($makerStatement)
                     ->map(function($q)use($poData, $cutMark, $maxSize, $cut_no){
                         $q = (object) $q;
-                        // dd($q);
                         $q->cut_marker = $cut_no.$q->st_marker_no;
                         // $q->shades = array_values(json_decode($q->shades, true));
                         $cutShades = $q->shades;
@@ -1020,11 +1025,11 @@ class CutPlanController extends Controller
                         }
                         // dd($cutMarkSet);
                         foreach ($poData as $pd) {
-                            $pd['sizes'] = collect($pd['sizes'])->keyBy('size_index')->all();
-                            // dd($pd['sizes'][1]);
+                            // $pd['sizes'] = collect($pd['sizes'])->keyBy('size_index')->all();
+                            // dd($pd->sizes);
+                            $pd = (object) $pd;
                             $poz = [];
-                            $pd = $pd;
-                            $poz = clone (object) $pd;
+                            $poz = clone $pd;
                             unset($poz->sizes);
                             $po_sizes = [];
                             foreach ($cutMark as $key => $value) {
@@ -1033,10 +1038,10 @@ class CutPlanController extends Controller
                                 $bundles = [];
                                 if((int)$value > 0){
                                     // dd($key, $value, $pd->sizes[$key]);
-                                    if(isset($pd['sizes'][$key]['size_extra_qty']) && $pd['sizes'][$key]['size_extra_qty'] > 0){
+                                    if(isset($pd->sizes[$key]->size_extra_qty) && $pd->sizes[$key]->size_extra_qty > 0){
                                         // dd($pd->sizes[$key]['size_extra_qty']);
                                         $st_total_plies = $cutMarkSet[$key]['qty']??0;
-                                        $sizeQty = $pd['sizes'][$key]['size_extra_qty'];
+                                        $sizeQty = $pd->sizes[$key]->size_extra_qty;
                                         if($sizeQty >= $st_total_plies){
                                             $stQty = $st_total_plies;
                                             $st_total_plies = 0;
@@ -1099,9 +1104,8 @@ class CutPlanController extends Controller
                                                 $shades[] = $shaData;
                                             }
                                         }
-                                        // dd($pd->sizes[$key]['size_extra_qty'], $stQty);
-                                        $pd['sizes'][$key]['size_extra_qty'] -= $stQty;
-                                        // $pd->sizes[$key]['size_extra_qty'] = 100;
+                                        // dd($pd->sizes[$key]->size_extra_qty, $stQty);
+                                        $pd->sizes[$key]->size_extra_qty -= $stQty;
                                     }
                                 }
                                 $shade_wise_qty = '';
@@ -1118,7 +1122,7 @@ class CutPlanController extends Controller
                                     'qty' => $stQty,
                                     // 'size_no' => $pd->sizes[$key]->size_no??'',
                                     // 'inseam' => $pd->sizes[$key]->inseam??'',
-                                    'actual_size' => $pd['sizes'][$key]['actual_size']??'',
+                                    'actual_size' => $pd->sizes[$key]->actual_size??'',
                                     'shades' => $shades,
                                     'bundles' => $bundles,
                                     'ratio' => $cutMarkSet[$key]['ratio']??null,
@@ -1137,7 +1141,7 @@ class CutPlanController extends Controller
                         // $q->total_po = 1;
                         return $q;
                     });
-
+                
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
                 'order_id' => $style['order_id']])->first();
                 $startNo = $bundle_cut ? $bundle_cut->start_no + 1 : 1;

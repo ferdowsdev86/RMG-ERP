@@ -153,6 +153,9 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
 
     Route::resource('cut-plan','CutPlanController');
     Route::get('cut-plan-statement/{id}','CutPlanController@markerStatement');
+    Route::get('cut-plan-statement-list/{id}','CutPlanController@statementList');
+    Route::get('cut-plan-statement-show/{id}','CutPlanController@statementShow');
+    Route::post('cut-plan-statement-generate','CutPlanController@statementGenerate');
     Route::post('cut-plan-bundle','CutPlanController@cutBundle');
     Route::get('cut-plan-data-list','CutPlanController@dataTable');
     Route::get('buyer-wise-style-list/{b_id}','CutPlanController@style_list');

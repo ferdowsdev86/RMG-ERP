@@ -570,7 +570,7 @@ import ViewModal from './ViewModal.vue';
 import StatementGenerateModal from './StatementGenerateModal.vue';
 import StatementViewModal from './StatementViewModal.vue';
 import draggable from 'vuedraggable';
-import CutStatementEntryModal from './StatementViewModal.vue';
+import CutStatementEntryModal from './CutStatementEntryModal.vue';
 export default {
     name:'CutPlan',
     props: ['data'],

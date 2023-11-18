@@ -36,7 +36,6 @@ class OnePointFiveInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            // DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
@@ -105,6 +104,7 @@ class OnePointFiveInspectionController extends Controller
                 $query = $query->where('sh.shade_name','LIKE','%'.$request->shade.'%');
             }
 
+            $query = $query->distinct();
             $query = $query->select('a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status','o.order_code','b.b_shortname','sp.sup_name','s.stl_no', 'bomb.po_no','t.tape_color','sh.shade_name',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
@@ -117,7 +117,6 @@ class OnePointFiveInspectionController extends Controller
                 $limit = $query->count();
             }
             $x = $query->get();
-            // dd(DB::getQueryLog());
             // dd($x->toArray());
             $query = $query->paginate($limit);
             return AccessoriesListResource::collection($query);

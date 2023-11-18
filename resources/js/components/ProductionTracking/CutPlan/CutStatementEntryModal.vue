@@ -167,7 +167,7 @@
                                                         </td>
                                                         <td v-if="k===0" :rowspan="marker.shades.length" class="va-top" style="width:100px;">
                                                             <div class="d-flex">
-                                                                <input type="text" :id="`marker_shrinkage_${i}_${j}`"  readonly v-model="marker.shrinkage" class="text-center form-control bg-white" style="width:100px;">
+                                                                <input type="text" :id="`marker_shrinkage_${i}_${j}`"  v-model="marker.shrinkage" class="text-center form-control bg-white" style="width:100px;">
                                                             </div>
                                                         </td>
                                                         <td style="width:200px;" class="va-top">
@@ -412,7 +412,7 @@
                         if(res.data.status === 'success')
                         {
                             // this.$emit('hideModal');
-                            window.location.href('production/bundle-cut');
+                            window.location.replace('bundle-cut');
                         }
 
                     })

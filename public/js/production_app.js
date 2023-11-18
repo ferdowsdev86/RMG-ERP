@@ -11799,257 +11799,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=script&lang=js&":
-/*!************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=script&lang=js& ***!
-  \************************************************************************************************************************************************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
-function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
-function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
-function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
-function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
-
-/* harmony default export */ __webpack_exports__["default"] = ({
-  name: "CutStatementEntry",
-  props: ['item'],
-  data: function data() {
-    return {
-      btnLoader: false,
-      loading: false,
-      po_expand: false,
-      shades: [],
-      marker_statements: {},
-      marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']
-    };
-  },
-  created: function created() {
-    this.getShades();
-    this.viewData();
-    this.getOrderFabricSupplier();
-  },
-  methods: {
-    save: function save() {
-      var _this = this;
-      var counter = 0;
-      Object.values(JSON.parse(JSON.stringify(this.marker_statements.cuts))).forEach(function (cut) {
-        Object.values(cut.markers).forEach(function (marker) {
-          marker.st_total_plies = marker.shades.reduce(function (total, shade) {
-            return parseInt(total) + parseInt(shade.shade_qty || 0);
-          }, 0);
-          console.log(marker.st_total_plies);
-          if (parseInt(marker.st_total_plies) === 0) {
-            counter++;
-          }
-        });
-      });
-      if (counter > 0) {
-        $.notify('Please fillup marker shade information', 'error');
-      } else {
-        this.btnLoader = true;
-        axios.post('/production/cut-plan-marker-statement-store', this.marker_statements).then(function (res) {
-          _this.btnLoader = false;
-          $.notify(res.data.message, res.data.status);
-          if (res.data.status === 'success') {
-            _this.$emit('hideModal');
-          }
-        })["catch"](function (err) {
-          console.log(err);
-        });
-      }
-    },
-    getShades: function getShades() {
-      var _this2 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        return _regeneratorRuntime().wrap(function _callee$(_context) {
-          while (1) {
-            switch (_context.prev = _context.next) {
-              case 0:
-                _this2.shades = [];
-                _context.next = 3;
-                return axios.get("/production/cut-plan-shades?order_id=".concat(_this2.item.order_id, "&clr_id=").concat(_this2.item.clr_id)).then(function (res) {
-                  _this2.shades = res.data.length > 0 ? res.data.map(function (s) {
-                    return s.shade;
-                  }) : [];
-                })["catch"](function (err) {
-                  return console.log(err);
-                });
-              case 3:
-              case "end":
-                return _context.stop();
-            }
-          }
-        }, _callee);
-      }))();
-    },
-    viewData: function viewData() {
-      var _this3 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-          while (1) {
-            switch (_context2.prev = _context2.next) {
-              case 0:
-                _this3.loading = true;
-                _context2.next = 3;
-                return axios.get("/production/cut-plan/".concat(_this3.item.id)).then(function (res) {
-                  _this3.item.inseams = res.data.inseams;
-                  _this3.item.sizes = res.data.sizes;
-                  _this3.item.po_sizes = res.data.po_sizes;
-                  _this3.item.markers = res.data.markers;
-                  _this3.po_expand = false;
-                  _this3.getMarkerStatement();
-                })["catch"](function (err) {
-                  return console.log(err);
-                });
-              case 3:
-              case "end":
-                return _context2.stop();
-            }
-          }
-        }, _callee2);
-      }))();
-    },
-    getMarkerStatement: function getMarkerStatement() {
-      var _this4 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
-          while (1) {
-            switch (_context3.prev = _context3.next) {
-              case 0:
-                _context3.next = 2;
-                return axios.get("/production/cut-plan-marker-statement/".concat(_this4.item.id)).then(function (res) {
-                  var _res$data;
-                  if (((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.cuts.length) > 0) {
-                    _this4.marker_statements = res.data;
-                  } else {
-                    _this4.marker_statements = {
-                      cpm_id: _this4.item.id,
-                      cuts: []
-                    };
-                    _this4.add_cut();
-                  }
-                  _this4.loading = false;
-                })["catch"](function (err) {
-                  return console.log(err);
-                });
-              case 2:
-              case "end":
-                return _context3.stop();
-            }
-          }
-        }, _callee3);
-      }))();
-    },
-    add_cut: function add_cut() {
-      this.marker_statements.cuts.push({
-        cp_marker_id: '',
-        total_plies: '',
-        used_plies: '',
-        lock_status: 0,
-        markers: [{
-          st_marker_no: this.marker_no[0],
-          st_total_plies: '',
-          shades: [{
-            shade_no: '',
-            shade_qty: ''
-          }],
-          lock_status: 0,
-          shrinkage: ''
-          // st_marker_no: (this.marker_statements.cuts.length+1)+this.marker_no[0],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
-        }]
-      });
-    },
-    remove_cut: function remove_cut(index) {
-      this.marker_statements.cuts.splice(index, 1);
-      this.summedMarkerPlies();
-    },
-    add_marker: function add_marker(cut) {
-      var total_marker = cut.markers.length;
-      cut.markers.push({
-        st_marker_no: this.marker_no[total_marker],
-        st_total_plies: '',
-        shades: [{
-          shade_no: '',
-          shade_qty: ''
-        }],
-        lock_status: 0,
-        shrinkage: ''
-        // st_marker_no: (this.marker_statements.cuts.length)+this.marker_no[total_marker],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
-      });
-    },
-    remove_marker: function remove_marker(cut, index) {
-      cut.markers.splice(index, 1);
-      this.summedMarkerPlies();
-    },
-    add_shades: function add_shades(marker) {
-      marker.shades.push({
-        shade_no: '',
-        shade_qty: ''
-      });
-    },
-    remove_shades: function remove_shades(marker, index) {
-      marker.shades.splice(index, 1);
-      this.summedMarkerPlies();
-    },
-    summedMarkerPlies: function summedMarkerPlies() {
-      Object.values(this.marker_statements.cuts).forEach(function (cut) {
-        Object.values(cut.markers).forEach(function (marker) {
-          marker.st_total_plies = marker.shades.reduce(function (total, shade) {
-            return parseInt(total) + parseInt(shade.shade_qty || 0);
-          }, 0);
-        });
-        cut.used_plies = parseInt(cut.markers.reduce(function (total, marker) {
-          return parseInt(total) + parseInt(marker.st_total_plies || 0);
-        }, 0));
-      });
-    },
-    setCutData: function setCutData(index) {
-      var _this$item$markers$fi,
-        _this5 = this;
-      this.marker_statements.cuts[index].total_plies = (_this$item$markers$fi = this.item.markers.find(function (marker) {
-        return parseInt(marker.id) === parseInt(_this5.marker_statements.cuts[index].cp_marker_id);
-      })) === null || _this$item$markers$fi === void 0 ? void 0 : _this$item$markers$fi.total_plies;
-    },
-    getOrderFabricSupplier: function getOrderFabricSupplier() {
-      var _this6 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
-          while (1) {
-            switch (_context4.prev = _context4.next) {
-              case 0:
-                if (!(_this6.item.b_id && _this6.item.order_id)) {
-                  _context4.next = 4;
-                  break;
-                }
-                _this6.item.sup_name = "";
-                _context4.next = 4;
-                return axios.get("/production/order-fabric-supplier/".concat(_this6.item.b_id, "/").concat(_this6.item.order_id)).then(function (response) {
-                  _this6.item.sup_name = response.data;
-                })["catch"](function (error) {
-                  console.log(error);
-                  _this6.errors = true;
-                });
-              case 4:
-              case "end":
-                return _context4.stop();
-            }
-          }
-        }, _callee4);
-      }))();
-    },
-    dateFormat: function dateFormat(date) {
-      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YY');
-    }
-  }
-});
-
-/***/ }),
-
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/Index.vue?vue&type=script&lang=js&":
 /*!*******************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/Index.vue?vue&type=script&lang=js& ***!
@@ -12061,9 +11810,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _ViewModal_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ViewModal.vue */ "./resources/js/components/ProductionTracking/CutPlan/ViewModal.vue");
 /* harmony import */ var _StatementGenerateModal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./StatementGenerateModal.vue */ "./resources/js/components/ProductionTracking/CutPlan/StatementGenerateModal.vue");
-/* harmony import */ var vuedraggable__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! vuedraggable */ "./node_modules/vuedraggable/dist/vuedraggable.umd.js");
-/* harmony import */ var vuedraggable__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(vuedraggable__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _CutStatementEntryModal_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./CutStatementEntryModal.vue */ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue");
+/* harmony import */ var _StatementViewModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./StatementViewModal.vue */ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue");
+/* harmony import */ var vuedraggable__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! vuedraggable */ "./node_modules/vuedraggable/dist/vuedraggable.umd.js");
+/* harmony import */ var vuedraggable__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(vuedraggable__WEBPACK_IMPORTED_MODULE_3__);
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 var _components;
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
@@ -12076,13 +11825,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'CutPlan',
   props: ['data'],
   components: (_components = {
     ViewModal: _ViewModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
     StatementGenerateModal: _StatementGenerateModal_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
-  }, _defineProperty(_components, "ViewModal", _ViewModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"]), _defineProperty(_components, "draggable", vuedraggable__WEBPACK_IMPORTED_MODULE_2___default.a), _defineProperty(_components, "CutStatementEntryModal", _CutStatementEntryModal_vue__WEBPACK_IMPORTED_MODULE_3__["default"]), _components),
+  }, _defineProperty(_components, "ViewModal", _ViewModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"]), _defineProperty(_components, "draggable", vuedraggable__WEBPACK_IMPORTED_MODULE_3___default.a), _defineProperty(_components, "CutStatementEntryModal", _StatementViewModal_vue__WEBPACK_IMPORTED_MODULE_2__["default"]), _defineProperty(_components, "StatementViewModal", _StatementViewModal_vue__WEBPACK_IMPORTED_MODULE_2__["default"]), _components),
   data: function data() {
     return {
       loading: false,
@@ -12090,7 +11840,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       dialog: false,
       viewModal: false,
       statementGenerateModal: false,
+      statementViewModal: false,
       statementModal: false,
+      statement_view: {},
       modalType: 'Add',
       modalTitle: '',
       fields: {},
@@ -12234,7 +11986,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         filter: {}
       },
       shrinkages: [],
-      toggleShrinkage: false
+      toggleShrinkage: false,
+      statement_list: []
     };
   },
   created: function created() {},
@@ -12488,8 +12241,41 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       delete this.viewData.actions;
       this.statementGenerateModal = true;
     },
-    save: function save() {
+    statementList: function statementList(data) {
       var _this5 = this;
+      // console.log(data)
+      axios.get("/production/cut-plan-statement-list/".concat(data.id)).then(function (response) {
+        // console.log(response.data)
+        if (response.data.type === 'success') {
+          if (response.data.totalStatement == 1) {
+            _this5.statementShow(response.data.value);
+          } else {
+            _this5.statement_list = response.data.statements;
+            $("#statementModal").modal('show');
+          }
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        _this5.errors = true;
+      });
+    },
+    statementShow: function statementShow(data) {
+      $("#statementModal").modal('hide');
+      this.statementGenerateModal = false;
+      this.viewData = _objectSpread(_objectSpread({}, data), {}, {
+        sup_name: '',
+        inseams: [],
+        sizes: [],
+        po_sizes: [],
+        markers: []
+      });
+      delete this.viewData.actions;
+      this.statementViewModal = true;
+    },
+    save: function save() {
+      var _this6 = this;
       if (this.fields.b_id) {
         if (this.fields.stl_id) {
           if (this.fields.order_id) {
@@ -12499,11 +12285,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   if (this.fields.max_bundle_size) {
                     this.btnLoader = true;
                     axios.post('/production/cut-plan', this.fields).then(function (res) {
-                      _this5.btnLoader = false;
+                      _this6.btnLoader = false;
                       $.notify(res.data.message, res.data.status);
                       if (res.data.status === 'success') {
-                        _this5.dialog = false;
-                        _this5.getListData();
+                        _this6.dialog = false;
+                        _this6.getListData();
                       }
                     })["catch"](function (err) {
                       console.log(err);
@@ -12563,48 +12349,48 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.callSummedMarker();
     },
     setData: function setData() {
-      var _this6 = this;
+      var _this7 = this;
       if (!this.fields.id) {
         if (this.order_list.length > 0 && this.fields.order_id) {
           var order = this.order_list.filter(function (order) {
-            return parseInt(order.order_id) == parseInt(_this6.fields.order_id);
+            return parseInt(order.order_id) == parseInt(_this7.fields.order_id);
           })[0];
           this.fields.stl_id = order.stl_id;
           this.fields.order_qty = order.order_qty;
         }
         if (this.style_list.length > 0 && this.fields.stl_id) {
           var stl = this.style_list.filter(function (stl) {
-            return parseInt(stl.stl_id) == parseInt(_this6.fields.stl_id);
+            return parseInt(stl.stl_id) == parseInt(_this7.fields.stl_id);
           })[0];
           this.fields.stl_description = stl.stl_description;
           this.fields.se_name = stl.se_name;
         }
         if (this.clr_list.length > 0 && this.fields.clr_id) {
           var clr = this.clr_list.filter(function (clr) {
-            return parseInt(clr.clr_id) == parseInt(_this6.fields.clr_id);
+            return parseInt(clr.clr_id) == parseInt(_this7.fields.clr_id);
           })[0];
           this.fields.clr_qty = clr.clr_qty;
         }
       }
     },
     getStyleList: function getStyleList() {
-      var _this7 = this;
+      var _this8 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) {
             switch (_context4.prev = _context4.next) {
               case 0:
-                if (!_this7.fields.b_id) {
+                if (!_this8.fields.b_id) {
                   _context4.next = 4;
                   break;
                 }
-                _this7.style_list = [];
+                _this8.style_list = [];
                 _context4.next = 4;
-                return axios.get("/production/buyer-wise-style-list/".concat(_this7.fields.b_id)).then(function (response) {
-                  _this7.style_list = response.data;
+                return axios.get("/production/buyer-wise-style-list/".concat(_this8.fields.b_id)).then(function (response) {
+                  _this8.style_list = response.data;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this7.errors = true;
+                  _this8.errors = true;
                 });
               case 4:
               case "end":
@@ -12615,17 +12401,17 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     onOrderSearch: function onOrderSearch(search, loading) {
-      var _this8 = this;
+      var _this9 = this;
       if (search.length) {
         clearTimeout(this.delayTimeout);
         this.delayTimeout = setTimeout(function () {
           loading(true);
-          _this8.order_list = [];
-          axios.get("/production/buyer-order-list?search_text=".concat(search, "&b_id=").concat(_this8.fields.b_id)).then(function (response) {
-            _this8.order_list = response.data;
+          _this9.order_list = [];
+          axios.get("/production/buyer-order-list?search_text=".concat(search, "&b_id=").concat(_this9.fields.b_id)).then(function (response) {
+            _this9.order_list = response.data;
           })["catch"](function (error) {
             console.log(error);
-            _this8.errors = true;
+            _this9.errors = true;
           })["finally"](function () {
             loading(false);
           });
@@ -12633,26 +12419,26 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     getColorList: function getColorList() {
-      var _this9 = this;
+      var _this10 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) {
             switch (_context5.prev = _context5.next) {
               case 0:
-                if (!_this9.fields.order_id) {
+                if (!_this10.fields.order_id) {
                   _context5.next = 5;
                   break;
                 }
-                _this9.clr_list = [];
+                _this10.clr_list = [];
                 _context5.next = 4;
-                return axios.get("/production/order-wise-po-color-list/".concat(_this9.fields.order_id)).then(function (response) {
-                  _this9.clr_list = response.data;
+                return axios.get("/production/order-wise-po-color-list/".concat(_this10.fields.order_id)).then(function (response) {
+                  _this10.clr_list = response.data;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this9.errors = true;
+                  _this10.errors = true;
                 });
               case 4:
-                _this9.setData();
+                _this10.setData();
               case 5:
               case "end":
                 return _context5.stop();
@@ -12662,16 +12448,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     getShrinkage: function getShrinkage() {
-      var _this10 = this;
+      var _this11 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) {
             switch (_context6.prev = _context6.next) {
               case 0:
-                _this10.shrinkages = [];
+                _this11.shrinkages = [];
                 _context6.next = 3;
-                return axios.get("/production/cut-plan-shrinkages?order_id=".concat(_this10.fields.order_id, "&clr_id=").concat(_this10.fields.clr_id)).then(function (res) {
-                  _this10.shrinkages = res.data.length > 0 ? res.data : [];
+                return axios.get("/production/cut-plan-shrinkages?order_id=".concat(_this11.fields.order_id, "&clr_id=").concat(_this11.fields.clr_id)).then(function (res) {
+                  _this11.shrinkages = res.data.length > 0 ? res.data : [];
                 })["catch"](function (err) {
                   return console.log(err);
                 });
@@ -12684,23 +12470,23 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     getOrderFabricSupplier: function getOrderFabricSupplier() {
-      var _this11 = this;
+      var _this12 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) {
             switch (_context7.prev = _context7.next) {
               case 0:
-                if (!(_this11.fields.b_id && _this11.fields.order_id)) {
+                if (!(_this12.fields.b_id && _this12.fields.order_id)) {
                   _context7.next = 4;
                   break;
                 }
-                _this11.fields.sup_name = "";
+                _this12.fields.sup_name = "";
                 _context7.next = 4;
-                return axios.get("/production/order-fabric-supplier/".concat(_this11.fields.b_id, "/").concat(_this11.fields.order_id)).then(function (response) {
-                  _this11.fields.sup_name = response.data;
+                return axios.get("/production/order-fabric-supplier/".concat(_this12.fields.b_id, "/").concat(_this12.fields.order_id)).then(function (response) {
+                  _this12.fields.sup_name = response.data;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this11.errors = true;
+                  _this12.errors = true;
                 });
               case 4:
               case "end":
@@ -12711,33 +12497,33 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     getPOSizeData: function getPOSizeData() {
-      var _this12 = this;
+      var _this13 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) {
             switch (_context8.prev = _context8.next) {
               case 0:
-                if (!_this12.fields.clr_id) {
+                if (!_this13.fields.clr_id) {
                   _context8.next = 9;
                   break;
                 }
-                _this12.setData();
-                _this12.fields.inseams = [];
-                _this12.fields.sizes = [];
-                _this12.fields.po_sizes = [];
-                _this12.fields.markers = [];
-                _this12.loading = true;
+                _this13.setData();
+                _this13.fields.inseams = [];
+                _this13.fields.sizes = [];
+                _this13.fields.po_sizes = [];
+                _this13.fields.markers = [];
+                _this13.loading = true;
                 _context8.next = 9;
-                return axios.get("/production/order-wise-po-size-list/".concat(_this12.fields.order_id, "/").concat(_this12.fields.clr_id)).then(function (response) {
-                  _this12.fields.inseams = response.data.inseams;
-                  _this12.fields.sizes = response.data.sizes;
-                  _this12.fields.po_sizes = response.data.po_sizes;
-                  _this12.fields.markers = [];
-                  if (Object.values(_this12.fields.po_sizes).length > 0) {
-                    _this12.callSetSizeData();
+                return axios.get("/production/order-wise-po-size-list/".concat(_this13.fields.order_id, "/").concat(_this13.fields.clr_id)).then(function (response) {
+                  _this13.fields.inseams = response.data.inseams;
+                  _this13.fields.sizes = response.data.sizes;
+                  _this13.fields.po_sizes = response.data.po_sizes;
+                  _this13.fields.markers = [];
+                  if (Object.values(_this13.fields.po_sizes).length > 0) {
+                    _this13.callSetSizeData();
                   }
-                  if (Object.values(_this12.fields.sizes).length > 0) {
-                    _this12.fields.markers = [{
+                  if (Object.values(_this13.fields.sizes).length > 0) {
+                    _this13.fields.markers = [{
                       marker_no: 'M1',
                       cut_no: 'SAMPLE',
                       total_cut_qty: '',
@@ -12754,7 +12540,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                       cut_date: '',
                       shade: '',
                       remarks: '',
-                      sizes: JSON.parse(JSON.stringify(_this12.fields.sizes.map(function (size) {
+                      sizes: JSON.parse(JSON.stringify(_this13.fields.sizes.map(function (size) {
                         return {
                           size_index: size.size_index,
                           size_no: size.size_no,
@@ -12778,7 +12564,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                       shade: '',
                       cut_date: '',
                       remarks: '',
-                      sizes: JSON.parse(JSON.stringify(_this12.fields.sizes.map(function (size) {
+                      sizes: JSON.parse(JSON.stringify(_this13.fields.sizes.map(function (size) {
                         return {
                           size_index: size.size_index,
                           size_no: size.size_no,
@@ -12787,10 +12573,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                       })))
                     }];
                   }
-                  _this12.loading = false;
+                  _this13.loading = false;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this12.errors = true;
+                  _this13.errors = true;
                 });
               case 9:
               case "end":
@@ -12801,13 +12587,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     poExtraQtyUpdate: function poExtraQtyUpdate(po, index) {
-      var _this13 = this;
+      var _this14 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
         po.total_extra_qty = Object.values(po.sizes).reduce(function (total, size) {
           return parseInt(total) + parseInt(size.size_extra_qty || 0);
         }, 0);
-        _this13.summedSizesExtraQty = Object.values(_this13.fields.po_sizes).flatMap(function (po) {
+        _this14.summedSizesExtraQty = Object.values(_this14.fields.po_sizes).flatMap(function (po) {
           return po.sizes;
         }).reduce(function (result, size) {
           var sizeIndex = size.size_index;
@@ -12815,24 +12601,24 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           result[sizeIndex] = currentExtraQtySum + parseInt(size.size_extra_qty, 10);
           return result;
         }, {});
-        _this13.callSetMasterData();
-        _this13.callSummedMarker();
+        _this14.callSetMasterData();
+        _this14.callSummedMarker();
       }, 500);
     },
     calculateSummedSizes: function calculateSummedSizes() {
-      var _this14 = this;
+      var _this15 = this;
       return new Promise(function (resolve) {
-        Object.values(_this14.fields.po_sizes).forEach(function (po) {
+        Object.values(_this15.fields.po_sizes).forEach(function (po) {
           var total_extra_qty = 0;
           Object.values(po.sizes).forEach(function (size) {
-            var size_extra_qty = parseInt(size.size_qty) * ((parseFloat(_this14.fields.excess_cut_prctg) > 0 ? parseFloat(_this14.fields.excess_cut_prctg) : 0) / 100);
+            var size_extra_qty = parseInt(size.size_qty) * ((parseFloat(_this15.fields.excess_cut_prctg) > 0 ? parseFloat(_this15.fields.excess_cut_prctg) : 0) / 100);
             console.log(size.size_qty + ' = ' + size_extra_qty);
-            size.size_extra_qty = parseInt(size.size_qty, 10) + (parseFloat(size_extra_qty) > 0 && parseInt(_this14.fields.excess_cut_prctg) > 0 ? _this14.getQtyBasedOnRange(_this14.fields.excess_cut_prctg, size_extra_qty) : 0);
+            size.size_extra_qty = parseInt(size.size_qty, 10) + (parseFloat(size_extra_qty) > 0 && parseInt(_this15.fields.excess_cut_prctg) > 0 ? _this15.getQtyBasedOnRange(_this15.fields.excess_cut_prctg, size_extra_qty) : 0);
             total_extra_qty += parseInt(size.size_extra_qty);
           });
           po.total_extra_qty = total_extra_qty;
         });
-        _this14.summedSizes = Object.values(_this14.fields.po_sizes).flatMap(function (po) {
+        _this15.summedSizes = Object.values(_this15.fields.po_sizes).flatMap(function (po) {
           return po.sizes;
         }).reduce(function (result, size) {
           var sizeIndex = size.size_index;
@@ -12840,7 +12626,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty, 10);
           return result;
         }, {});
-        _this14.summedSizesExtraQty = Object.values(_this14.fields.po_sizes).flatMap(function (po) {
+        _this15.summedSizesExtraQty = Object.values(_this15.fields.po_sizes).flatMap(function (po) {
           return po.sizes;
         }).reduce(function (result, size) {
           var sizeIndex = size.size_index;
@@ -12852,19 +12638,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     callSetSizeData: function callSetSizeData() {
-      var _this15 = this;
+      var _this16 = this;
       this.calculateSummedSizes().then(function () {
-        _this15.callSetMasterData();
+        _this16.callSetMasterData();
       });
       // this.setSizesData();
     },
     setSizesData: function setSizesData() {
-      var _this16 = this;
+      var _this17 = this;
       if (Object.values(this.summedSizes).length > 0) {
         return new Promise(function (resolve) {
-          Object.values(_this16.fields.sizes).map(function (size) {
-            size.size_order_qty = _this16.summedSizes.hasOwnProperty(size.size_index) ? _this16.summedSizes[size.size_index] : 0;
-            size.size_exc_cut_qty = _this16.summedSizesExtraQty.hasOwnProperty(size.size_index) ? parseInt(_this16.summedSizesExtraQty[size.size_index]) > 0 ? parseInt(_this16.summedSizesExtraQty[size.size_index]) - parseInt(size.size_order_qty) : 0 : 0;
+          Object.values(_this17.fields.sizes).map(function (size) {
+            size.size_order_qty = _this17.summedSizes.hasOwnProperty(size.size_index) ? _this17.summedSizes[size.size_index] : 0;
+            size.size_exc_cut_qty = _this17.summedSizesExtraQty.hasOwnProperty(size.size_index) ? parseInt(_this17.summedSizesExtraQty[size.size_index]) > 0 ? parseInt(_this17.summedSizesExtraQty[size.size_index]) - parseInt(size.size_order_qty) : 0 : 0;
             size.size_plan_cut_qty = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
             // if(parseFloat(this.fields.excess_cut_prctg) > 0)
             // {
@@ -12882,9 +12668,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     callSetMasterData: function callSetMasterData() {
-      var _this17 = this;
+      var _this18 = this;
       this.setSizesData().then(function () {
-        _this17.setMasterData();
+        _this18.setMasterData();
       });
     },
     setMasterData: function setMasterData() {
@@ -12902,19 +12688,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     calculateMarkerCutQty: function calculateMarkerCutQty() {
-      var _this18 = this;
+      var _this19 = this;
       this.markerSize = [];
       if (Object.values(this.fields.sizes).length > 0) {
         return new Promise(function (resolve) {
-          _this18.markerSize = JSON.parse(JSON.stringify(_this18.fields.sizes.map(function (size) {
+          _this19.markerSize = JSON.parse(JSON.stringify(_this19.fields.sizes.map(function (size) {
             return {
               size_index: size.size_index,
               size_no: size.size_no,
               size_qty: size.size_plan_cut_qty
             };
           })));
-          Object.values(_this18.markerSize).forEach(function (item) {
-            Object.values(_this18.fields.markers).forEach(function (marker) {
+          Object.values(_this19.markerSize).forEach(function (item) {
+            Object.values(_this19.fields.markers).forEach(function (marker) {
               var size_index = Object.values(marker.sizes).findIndex(function (size) {
                 return parseInt(size.size_index) === parseInt(item.size_index);
               });
@@ -12929,9 +12715,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                     //     ...marker.sizes[size_index],
                     //     cut_qty: parseInt(cut_no)
                     // });
-                    _this18.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                    _this19.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
                   } else {
-                    _this18.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: ''
                     }));
                   }
@@ -12943,9 +12729,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                     //     ...marker.sizes[size_index],
                     //     cut_qty: parseInt(cut_no)
                     // });
-                    _this18.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                    _this19.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
                   } else {
-                    _this18.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: 0
                     }));
                   }
@@ -12954,18 +12740,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                   cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
                   console.log("without cut: ".concat(cut_no, " and cut qty: ").concat(cut_qty));
                   if (parseInt(cut_no) > 0) {
-                    _this18.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: parseInt(cut_no)
                     }));
-                    _this18.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                    _this19.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
                   } else {
-                    _this18.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: ''
                     }));
                   }
                 }
               } else {
-                _this18.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                   cut_qty: cut_qty
                 }));
                 // this.$set(item, 'size_qty', parseInt(item.size_qty) - (parseInt(marker.total_plies) * parseInt(cut_qty)));
@@ -12973,20 +12759,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             });
           });
 
-          Object.values(_this18.fields.sizes).forEach(function (item) {
+          Object.values(_this19.fields.sizes).forEach(function (item) {
             item.size_balance_qty = 0;
-            var size_index = Object.values(_this18.markerSize).findIndex(function (size) {
+            var size_index = Object.values(_this19.markerSize).findIndex(function (size) {
               return parseInt(size.size_index) === parseInt(item.size_index);
             });
-            var size_qty = _this18.markerSize[size_index].size_qty;
+            var size_qty = _this19.markerSize[size_index].size_qty;
             item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
             item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
             item.size_cut_prctg = parseInt(Math.round(parseInt(item.size_actual_cut_qty) / parseInt(item.size_order_qty) * 100));
           });
-          _this18.fields.total_marker_balance_qty = parseInt(Object.values(_this18.fields.sizes).reduce(function (total, item) {
+          _this19.fields.total_marker_balance_qty = parseInt(Object.values(_this19.fields.sizes).reduce(function (total, item) {
             return parseInt(total) + parseInt(item.size_balance_qty || 0);
           }, 0));
-          _this18.fields.total_marker_actual_qty = parseInt(Object.values(_this18.fields.sizes).reduce(function (total, item) {
+          _this19.fields.total_marker_actual_qty = parseInt(Object.values(_this19.fields.sizes).reduce(function (total, item) {
             return parseInt(total) + parseInt(item.size_actual_cut_qty || 0);
           }, 0));
           resolve(); // Resolve the promise once the calculation is done
@@ -12994,12 +12780,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     callSummedMarker: function callSummedMarker() {
-      var _this19 = this;
+      var _this20 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
-        _this19.calculateMarkerCutQty().then(function () {
+        _this20.calculateMarkerCutQty().then(function () {
           // Now call setSizesData after the calculations are done
-          _this19.summedMarker();
+          _this20.summedMarker();
         });
       }, 800);
     },
@@ -13043,32 +12829,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.consumption = parseInt(this.fields.total_marker_item_qty) > 0 && parseInt(this.fields.total_net_yds) > 0 ? parseFloat(parseInt(this.fields.total_marker_item_qty) / parseInt(this.fields.total_net_yds)).toFixed(2) : 0;
     },
     calculateAllData: function calculateAllData() {
-      var _this20 = this;
-      clearTimeout(this.delayTimeout);
-      this.delayTimeout = setTimeout(function () {
-        _this20.calculateMarkerCutQty().then(function () {
-          if (parseFloat(_this20.fields.excess_cut_prctg) > 0) {
-            _this20.callSetSizeData();
-            _this20.callSummedMarker();
-          }
-        });
-      }, 500);
-    },
-    reCalculateSizeData: function reCalculateSizeData() {
       var _this21 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
         _this21.calculateMarkerCutQty().then(function () {
           if (parseFloat(_this21.fields.excess_cut_prctg) > 0) {
-            Object.values(_this21.fields.sizes).map(function (size) {
-              if (parseFloat(_this21.fields.excess_cut_prctg) > 0) {
+            _this21.callSetSizeData();
+            _this21.callSummedMarker();
+          }
+        });
+      }, 500);
+    },
+    reCalculateSizeData: function reCalculateSizeData() {
+      var _this22 = this;
+      clearTimeout(this.delayTimeout);
+      this.delayTimeout = setTimeout(function () {
+        _this22.calculateMarkerCutQty().then(function () {
+          if (parseFloat(_this22.fields.excess_cut_prctg) > 0) {
+            Object.values(_this22.fields.sizes).map(function (size) {
+              if (parseFloat(_this22.fields.excess_cut_prctg) > 0) {
                 size.size_plan_cut_qty = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
               } else {
                 size.size_plan_cut_qty = parseInt(size.size_order_qty);
               }
             });
-            _this21.setMasterData();
-            _this21.callSummedMarker();
+            _this22.setMasterData();
+            _this22.callSummedMarker();
           }
         });
       }, 500);
@@ -13183,13 +12969,14 @@ function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "CutPlanReport",
+  name: "StatementGenerate",
   props: ['item'],
   data: function data() {
     return {
       loading: false,
       po_expand: false,
-      ord_po_expand: false
+      ord_po_expand: false,
+      cut_marker: []
     };
   },
   created: function created() {
@@ -13213,7 +13000,132 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               case 0:
                 _this.loading = true;
                 _context.next = 3;
-                return axios.get("/production/cut-plan-marker-statement/".concat(_this.item.id)).then(function (res) {
+                return axios.get("/production/cut-plan-statement/".concat(_this.item.id)).then(function (res) {
+                  _this.item.inseams = res.data.inseams;
+                  _this.item.sizes = res.data.sizes;
+                  _this.item.po_sizes = res.data.po_sizes;
+                  _this.item.markers = res.data.markers;
+                  _this.loading = false;
+                  _this.po_expand = false;
+                })["catch"](function (err) {
+                  return console.log(err);
+                });
+              case 3:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
+    },
+    getOrderFabricSupplier: function getOrderFabricSupplier() {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) {
+            switch (_context2.prev = _context2.next) {
+              case 0:
+                if (!(_this2.item.b_id && _this2.item.order_id)) {
+                  _context2.next = 4;
+                  break;
+                }
+                _this2.item.sup_name = "";
+                _context2.next = 4;
+                return axios.get("/production/order-fabric-supplier/".concat(_this2.item.b_id, "/").concat(_this2.item.order_id)).then(function (response) {
+                  _this2.item.sup_name = response.data;
+                })["catch"](function (error) {
+                  console.log(error);
+                  _this2.errors = true;
+                });
+              case 4:
+              case "end":
+                return _context2.stop();
+            }
+          }
+        }, _callee2);
+      }))();
+    },
+    dateFormat: function dateFormat(date) {
+      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YY');
+    },
+    save: function save() {
+      var _this3 = this;
+      $(".app-loader").show();
+      var value = {};
+      value.b_id = this.item.b_id;
+      value.order_id = this.item.order_id;
+      value.cut = this.cut_marker;
+      // console.log(value)
+      axios.post('/production/cut-plan-statement-generate', value).then(function (res) {
+        $(".app-loader").hide();
+        // console.log(res.data);
+        $.notify(res.data.message, res.data.status);
+        if (res.data.status === 'success') {
+          _this3.$emit('statementShow', res.data.value);
+          _this3.$emit('hideModal');
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    }
+  },
+  mounted: function mounted() {
+    $('[data-toggle="tooltip"]').tooltip();
+    $("#right_modal_common").modal('show');
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=script&lang=js&":
+/*!********************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=script&lang=js& ***!
+  \********************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "StatementView",
+  props: ['item'],
+  data: function data() {
+    return {
+      loading: false,
+      po_expand: false,
+      ord_po_expand: true
+    };
+  },
+  created: function created() {
+    this.viewData();
+    this.getOrderFabricSupplier();
+  },
+  methods: {
+    printReport: function printReport() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/print/production/cut-plan.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    viewData: function viewData() {
+      var _this = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) {
+            switch (_context.prev = _context.next) {
+              case 0:
+                _this.loading = true;
+                _context.next = 3;
+                return axios.get("/production/cut-plan-statement-show/".concat(_this.item.id)).then(function (res) {
+                  console.log(res.data);
                   _this.item.inseams = res.data.inseams;
                   _this.item.sizes = res.data.sizes;
                   _this.item.po_sizes = res.data.po_sizes;
@@ -13263,6 +13175,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     }
   },
   mounted: function mounted() {
+    $('[data-toggle="tooltip"]').tooltip();
     $("#right_modal_common").modal('show');
   }
 });
@@ -39171,757 +39084,6 @@ render._withStripped = true;
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true&":
-/*!**********************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true& ***!
-  \**********************************************************************************************************************************************************************************************************************************************************************************************/
-/*! exports provided: render, staticRenderFns */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
-var render = function render() {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "modal right fade show",
-    staticStyle: {
-      display: "block",
-      background: "rgba(0,0,0,0.5)"
-    },
-    attrs: {
-      id: "right_modal_item",
-      role: "dialog",
-      "aria-labelledby": "right_modal_item",
-      "aria-modal": "true"
-    }
-  }, [_c("div", {
-    staticClass: "modal-dialog modal-lg right-modal-width",
-    staticStyle: {
-      width: "100% !important"
-    },
-    attrs: {
-      role: "document"
-    }
-  }, [_c("div", {
-    staticClass: "modal-content"
-  }, [_c("div", {
-    staticClass: "modal-header"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-md-8 text-left d-flex"
-  }, [_c("a", {
-    staticClass: "view prev_btn-job",
-    attrs: {
-      "data-toggle": "tooltip",
-      "data-dismiss": "modal",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Back to BTB List"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.$emit("hideModal");
-      }
-    }
-  }, [_c("i", {
-    staticClass: "las la-chevron-left"
-  })]), _vm._v(" "), _c("h5", {
-    staticClass: "modal-title right-modal-title text-center capitalize",
-    attrs: {
-      id: "modal-title-right"
-    }
-  }, [_vm._v(_vm._s(_vm.item.code) + " - Cut Plan Marker Statement Entry")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4 text-right",
-    staticStyle: {
-      display: "flex",
-      "justify-content": "end",
-      "align-items": "center"
-    }
-  })])]), _vm._v(" "), _c("div", {
-    staticClass: "modal-body"
-  }, [_vm.loading ? _c("div", {
-    staticClass: "animationLoading row"
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "four"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "five"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "six"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "seven"
-    }
-  })]) : _c("div", {
-    staticClass: "row",
-    attrs: {
-      id: "printArea"
-    }
-  }, [_c("div", {
-    staticClass: "col-md-12 heading-table py-0"
-  }, [_c("table", {
-    staticClass: "table table-bordered table-sm",
-    staticStyle: {
-      width: "100%"
-    }
-  }, [_c("tbody", [_c("tr", [_vm._m(1), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.b_name))]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.stl_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.order_code))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.stl_description))])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.order_qty))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.clr_name))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.clr_qty))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.se_name))])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
-    attrs: {
-      colspan: "5"
-    }
-  }, [_c("b", [_vm._v(":")]), _vm._v(_vm._s(_vm.item.sup_name))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.excess_cut_prctg) + "%")])])])])]), _vm._v(" "), Object.values(_vm.item.sizes).length > 0 ? _c("div", {
-    staticClass: "col-md-12 table-responsive"
-  }, [_c("table", {
-    staticClass: "table table-bordered table-sm",
-    staticStyle: {
-      width: "auto"
-    }
-  }, [_c("thead", [Object.values(_vm.item.inseams).length > 0 ? _c("tr", [_vm._m(11), _vm._v(" "), _vm._l(_vm.item.inseams, function (inseam, i) {
-    return _c("th", {
-      key: i,
-      staticClass: "text-center",
-      attrs: {
-        colspan: inseam.colspan
-      }
-    }, [_vm._v(_vm._s(inseam.group_no))]);
-  }), _vm._v(" "), _vm._m(12)], 2) : _vm._e(), _vm._v(" "), _c("tr", [_vm._m(13), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
-    return _c("th", {
-      key: i,
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(size.size_no))]);
-  }), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15), _vm._v(" "), _vm._m(16)], 2)]), _vm._v(" "), _c("tbody", [Object.values(_vm.item.po_sizes).length > 0 ? [_vm._l(Object.values(_vm.item.po_sizes), function (pitem, i) {
-    return _c("tr", {
-      key: i
-    }, [_c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pitem.po_no))]), _vm._v(" "), _vm._l(pitem.sizes, function (size, j) {
-      return _c("td", {
-        key: i + "_" + j,
-        staticClass: "text-center",
-        style: parseInt(size.size_qty) === 0 ? "background:#ffbaba;" : ""
-      }, [_vm._v(_vm._s(size.size_qty))]);
-    }), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(pitem.total_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(pitem.delivery_dt))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(pitem.country))])], 2);
-  }), _vm._v(" "), _c("tr", [_c("td", {
-    staticClass: "text-right",
-    staticStyle: {
-      background: "#ececec"
-    },
-    attrs: {
-      colspan: "2"
-    }
-  }, [_c("b", [_c("i", {
-    staticClass: "fa",
-    "class": _vm.po_expand ? "fa-minus-square text-danger" : "fa-plus-square text-success",
-    staticStyle: {
-      "font-size": "18px",
-      "margin-right": "20px"
-    },
-    on: {
-      click: function click($event) {
-        _vm.po_expand = !_vm.po_expand;
-      }
-    }
-  }), _vm._v(" Total Order Qty")])]), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
-    return _c("td", {
-      key: i,
-      staticClass: "text-center",
-      staticStyle: {
-        background: "#ececec",
-        "font-weight": "bold"
-      }
-    }, [_vm._v(_vm._s(size.size_order_qty))]);
-  }), _vm._v(" "), _c("td", {
-    staticClass: "text-center",
-    staticStyle: {
-      background: "#ececec",
-      "font-weight": "bold"
-    }
-  }, [_vm._v(_vm._s(_vm.item.total_order_size_qty))]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "vertical-align": "bottom",
-      "font-weight": "bold"
-    },
-    attrs: {
-      colspan: "2",
-      rowspan: _vm.po_expand ? 3 + Object.values(_vm.item.po_sizes).length : 3
-    }
-  }, [_vm._v(_vm._s(_vm.item.total_plan_cut_prctg) + "%")])], 2), _vm._v(" "), _vm.po_expand ? _vm._l(Object.values(_vm.item.po_sizes), function (pitem, i) {
-    return _c("tr", {
-      key: i + "_extra"
-    }, [_c("td", {
-      staticClass: "text-center",
-      staticStyle: {
-        background: "#ffd68b"
-      }
-    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        background: "#ffd68b"
-      }
-    }, [_vm._v(_vm._s(pitem.po_no))]), _vm._v(" "), _vm._l(pitem.sizes, function (size, j) {
-      return _c("td", {
-        key: i + "_" + j,
-        staticClass: "text-center",
-        staticStyle: {
-          background: "#ffebc7"
-        }
-      }, [_vm._v("\n                                                    " + _vm._s(size.size_extra_qty) + "\n                                                    ")]);
-    }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
-      staticStyle: {
-        background: "#ffd68b",
-        "font-weight": "bold"
-      }
-    }, [_vm._v(_vm._s(pitem.total_extra_qty))])], 2);
-  }) : _vm._e(), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
-    return _c("td", {
-      key: i,
-      staticClass: "text-center",
-      staticStyle: {
-        background: "#dcf3dc",
-        "font-weight": "bold"
-      }
-    }, [_vm._v(_vm._s(size.size_exc_cut_qty))]);
-  }), _vm._v(" "), _c("td", {
-    staticClass: "text-center",
-    staticStyle: {
-      background: "#dcf3dc",
-      "font-weight": "bold"
-    }
-  }, [_vm._v(_vm._s(_vm.item.total_exc_cut_qty))])], 2), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
-    return _c("td", {
-      key: i,
-      staticClass: "text-center",
-      staticStyle: {
-        background: "#ffd68b",
-        color: "darkred",
-        "font-weight": "bold"
-      }
-    }, [_vm._v(_vm._s(size.size_plan_cut_qty))]);
-  }), _vm._v(" "), _c("td", {
-    staticClass: "text-center",
-    staticStyle: {
-      background: "#ffd68b",
-      "font-weight": "bold",
-      color: "darkred"
-    }
-  }, [_vm._v(_vm._s(_vm.item.total_plan_cut_qty))])], 2)] : _vm._e()], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12 table-responsive mt-0"
-  }, [_c("table", {
-    staticClass: "table table-sm table-bordered",
-    staticStyle: {
-      width: "auto"
-    }
-  }, [_vm._m(19), _vm._v(" "), _c("tbody", [_vm._l(_vm.marker_statements.cuts, function (cut, i) {
-    return [_vm._l(cut.markers, function (marker, j) {
-      return _vm._l(marker.shades, function (shade, k) {
-        return _c("tr", {
-          key: i + "_" + j + "_" + k
-        }, [j === 0 && k === 0 ? _c("td", {
-          staticClass: "text-center va-top",
-          attrs: {
-            rowspan: cut.markers.reduce(function (acc, item) {
-              return acc + item.shades.length;
-            }, 0)
-          }
-        }, [i !== 0 ? _c("button", {
-          staticClass: "btn btn-sm c-btn btn-danger",
-          attrs: {
-            disabled: cut.lock_status === 1,
-            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
-            title: "Remove Marker Shade",
-            type: "button"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.remove_cut(i);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-minus-square"
-        })]) : _vm._e()]) : _vm._e(), _vm._v(" "), j === 0 && k === 0 ? _c("td", {
-          staticClass: "text-center va-top",
-          staticStyle: {
-            width: "200px"
-          },
-          attrs: {
-            rowspan: cut.markers.reduce(function (acc, item) {
-              return acc + item.shades.length;
-            }, 0)
-          }
-        }, [_c("v-select", {
-          attrs: {
-            disabled: cut.lock_status === 1,
-            options: _vm.item.markers.map(function (m) {
-              return {
-                id: m.id,
-                cut_no: m.cut_no
-              };
-            }),
-            label: "cut_no",
-            reduce: function reduce(m) {
-              return m.id;
-            },
-            id: "cut_no_".concat(i, "_").concat(j),
-            placeholder: "Search Cut No. ..."
-          },
-          on: {
-            input: function input($event) {
-              return _vm.setCutData(i);
-            }
-          },
-          model: {
-            value: cut.cp_marker_id,
-            callback: function callback($$v) {
-              _vm.$set(cut, "cp_marker_id", $$v);
-            },
-            expression: "cut.cp_marker_id"
-          }
-        }, [_c("template", {
-          slot: "no-options"
-        }, [_vm._v("\n                                                                Type to search cut no ...\n                                                            ")])], 2), _vm._v(" "), _c("p", {
-          staticStyle: {
-            "font-size": "15px",
-            "font-weight": "bold"
-          }
-        }, [_c("span", {
-          attrs: {
-            title: "Total Plies"
-          }
-        }, [_vm._v(_vm._s(parseInt(cut.total_plies || 0)))]), _vm._v("\n                                                            - "), _c("span", {
-          attrs: {
-            title: "Used Plies"
-          }
-        }, [_vm._v(_vm._s(parseInt(cut.used_plies || 0)))]), _vm._v("\n                                                            = "), _c("span", {
-          attrs: {
-            title: "Remaining Plies"
-          }
-        }, [_vm._v(_vm._s(parseInt(cut.total_plies || 0) - parseInt(cut.used_plies || 0)))])])], 1) : _vm._e(), _vm._v(" "), k === 0 ? _c("td", {
-          staticClass: "va-top",
-          staticStyle: {
-            width: "120px"
-          },
-          attrs: {
-            rowspan: marker.shades.length
-          }
-        }, [_c("div", {
-          staticClass: "d-flex"
-        }, [j === 0 ? _c("button", {
-          staticClass: "mr-3 btn btn-sm c-btn btn-success",
-          attrs: {
-            disabled: marker.lock_status === 1,
-            title: "Add More Marker",
-            id: "marker_no_btn_".concat(i, "_").concat(j),
-            type: "button"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.add_marker(cut);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-plus-square"
-        })]) : _c("button", {
-          staticClass: "mr-3 btn btn-sm c-btn btn-danger",
-          attrs: {
-            disabled: marker.lock_status === 1,
-            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
-            title: "Remove Marker Shade",
-            type: "button"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.remove_marker(cut, j);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-minus-square"
-        })]), _vm._v(" "), _c("input", {
-          directives: [{
-            name: "model",
-            rawName: "v-model",
-            value: marker.st_marker_no,
-            expression: "marker.st_marker_no"
-          }],
-          staticClass: "text-center form-control bg-white",
-          staticStyle: {
-            width: "100px"
-          },
-          attrs: {
-            type: "text",
-            id: "marker_no_".concat(i, "_").concat(j),
-            disabled: marker.lock_status === 1
-          },
-          domProps: {
-            value: marker.st_marker_no
-          },
-          on: {
-            input: function input($event) {
-              if ($event.target.composing) return;
-              _vm.$set(marker, "st_marker_no", $event.target.value);
-            }
-          }
-        })])]) : _vm._e(), _vm._v(" "), k === 0 ? _c("td", {
-          staticClass: "va-top",
-          staticStyle: {
-            width: "100px"
-          },
-          attrs: {
-            rowspan: marker.shades.length
-          }
-        }, [_c("div", {
-          staticClass: "d-flex"
-        }, [_c("input", {
-          directives: [{
-            name: "model",
-            rawName: "v-model",
-            value: marker.shrinkage,
-            expression: "marker.shrinkage"
-          }],
-          staticClass: "text-center form-control bg-white",
-          staticStyle: {
-            width: "100px"
-          },
-          attrs: {
-            type: "text",
-            id: "marker_shrinkage_".concat(i, "_").concat(j),
-            readonly: ""
-          },
-          domProps: {
-            value: marker.shrinkage
-          },
-          on: {
-            input: function input($event) {
-              if ($event.target.composing) return;
-              _vm.$set(marker, "shrinkage", $event.target.value);
-            }
-          }
-        })])]) : _vm._e(), _vm._v(" "), _c("td", {
-          staticClass: "va-top",
-          staticStyle: {
-            width: "200px"
-          }
-        }, [_c("div", {
-          staticClass: "d-flex"
-        }, [k === 0 ? _c("button", {
-          staticClass: "mr-3 btn btn-sm c-btn btn-success",
-          attrs: {
-            disabled: marker.lock_status === 1,
-            id: "shade_add_btn_".concat(i, "_").concat(j, "_").concat(k),
-            title: "Add More Marker Shade",
-            type: "button"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.add_shades(marker);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-plus-square"
-        })]) : _c("button", {
-          staticClass: "mr-3 btn btn-sm c-btn btn-danger",
-          attrs: {
-            disabled: marker.lock_status === 1,
-            id: "shade_remove_btn_".concat(i, "_").concat(j, "_").concat(k),
-            title: "Remove Marker Shade",
-            type: "button"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.remove_shades(marker, k);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-minus-square"
-        })]), _vm._v(" "), _c("v-select", {
-          staticStyle: {
-            width: "100%"
-          },
-          attrs: {
-            disabled: marker.lock_status === 1,
-            id: "shade_no_".concat(i, "_").concat(j, "_").concat(k),
-            options: _vm.shades,
-            placeholder: "Search Shade. ..."
-          },
-          model: {
-            value: shade.shade_no,
-            callback: function callback($$v) {
-              _vm.$set(shade, "shade_no", $$v);
-            },
-            expression: "shade.shade_no"
-          }
-        }, [_c("template", {
-          slot: "no-options"
-        }, [_vm._v("\n                                                                        Type to search shade ...\n                                                                    ")])], 2)], 1)]), _vm._v(" "), _c("td", {
-          staticClass: "va-top",
-          staticStyle: {
-            width: "100px"
-          }
-        }, [_c("input", {
-          directives: [{
-            name: "model",
-            rawName: "v-model",
-            value: shade.shade_qty,
-            expression: "shade.shade_qty"
-          }],
-          staticClass: "text-center form-control bg-white",
-          staticStyle: {
-            width: "100%"
-          },
-          attrs: {
-            type: "qty",
-            min: "0",
-            id: "shade_qty_".concat(i, "_").concat(j, "_").concat(k),
-            disabled: marker.lock_status === 1
-          },
-          domProps: {
-            value: shade.shade_qty
-          },
-          on: {
-            input: [function ($event) {
-              if ($event.target.composing) return;
-              _vm.$set(shade, "shade_qty", $event.target.value);
-            }, _vm.summedMarkerPlies]
-          }
-        })]), _vm._v(" "), k === 0 ? _c("td", {
-          staticClass: "text-center va-top",
-          staticStyle: {
-            width: "100px"
-          },
-          attrs: {
-            rowspan: marker.shades.length
-          }
-        }, [_vm._v(_vm._s(marker.st_total_plies))]) : _vm._e()]);
-      });
-    })];
-  })], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_c("td", {
-    staticClass: "text-center"
-  }, [_c("button", {
-    staticClass: "btn btn-sm c-btn btn-primary",
-    attrs: {
-      title: "Add More Cut",
-      type: "button"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.add_cut();
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-plus-square"
-  })])]), _vm._v(" "), _c("td", {
-    attrs: {
-      colspan: "8"
-    }
-  })])])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "modal-footer"
-  }, [_c("div", {
-    staticClass: "col-md-12 text-right"
-  }, [_c("button", {
-    staticClass: "btn btn-danger btn-sm text-white mr-2",
-    attrs: {
-      type: "button",
-      "data-dismiss": "modal"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.$emit("hideModal");
-      }
-    }
-  }, [_c("i", {
-    staticClass: "las la-times"
-  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-primary btn-sm text-white",
-    attrs: {
-      type: "button",
-      id: "splTrackDone"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.save();
-      }
-    }
-  }, [_vm.btnLoader ? _c("i", {
-    staticClass: "fa fa-spinner fa-spin"
-  }) : _c("i", {
-    staticClass: "las la-check"
-  }), _vm._v(" Save")])])])])])]);
-};
-var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    attrs: {
-      id: "container-loader"
-    }
-  }, [_c("div", {
-    attrs: {
-      id: "one"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "two"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "three"
-    }
-  })]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Buyer")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Style")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Order")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Description")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("G. Qty")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Color")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Color Qty")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Season")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Fabric Supplier")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Excess Cut %")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("th", {
-    staticClass: "text-right",
-    attrs: {
-      colspan: "2"
-    }
-  }, [_c("b", [_vm._v("Inseam")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("th", {
-    staticClass: "text-center",
-    attrs: {
-      colspan: "3"
-    }
-  }, [_c("b", [_vm._v("ALL")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("th", {
-    staticClass: "text-right",
-    attrs: {
-      colspan: "2"
-    }
-  }, [_c("b", [_vm._v("Size")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("th", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Total")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      "white-space": "nowrap"
-    }
-  }, [_c("b", [_vm._v("Delivery Date")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("th", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Country")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticClass: "text-right",
-    staticStyle: {
-      background: "#dcf3dc"
-    },
-    attrs: {
-      colspan: "2"
-    }
-  }, [_c("b", [_vm._v("Total Excess Cut Qty")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticClass: "text-right",
-    staticStyle: {
-      background: "#ffd68b"
-    },
-    attrs: {
-      colspan: "2"
-    }
-  }, [_c("b", [_vm._v("Total Planned Cut Qty")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("thead", [_c("tr", [_c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "55px"
-    }
-  }, [_vm._v("Action")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("Cut No")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("Marker No")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "100px"
-    }
-  }, [_vm._v("Shrinkage")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("Marker Plies")])]), _vm._v(" "), _c("tr")]);
-}];
-render._withStripped = true;
-
-
-/***/ }),
-
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/Index.vue?vue&type=template&id=4ad969ba&scoped=true&":
 /*!*****************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/Index.vue?vue&type=template&id=4ad969ba&scoped=true& ***!
@@ -40173,7 +39335,21 @@ var render = function render() {
         staticClass: "text-success fa fa-code-fork bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Statement Generate")])])])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("Statement Generate")])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.statementList(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-primary fa fa-eye bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("Statement View")])])])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))
@@ -41479,7 +40655,55 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "modal fade apps-modal",
+    attrs: {
+      id: "statementModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto",
+      width: "70%",
+      left: "0%",
+      top: "50px",
+      background: "#fff",
+      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+      "border-radius": "10px",
+      "min-height": "100px",
+      "margin-bottom": "50px"
+    }
+  }, [_vm._m(30), _vm._v(" "), _c("div", {
+    staticClass: "content-area p-4"
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v("Statement List")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "table-area"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_vm._m(31), _vm._v(" "), _c("tbody", _vm._l(_vm.statement_list, function (sta, k) {
+    return _c("tr", [_c("td", [_c("a", {
+      staticClass: "text-success",
+      on: {
+        click: function click($event) {
+          return _vm.statementShow(sta);
+        }
+      }
+    }, [_vm._v("Statement " + _vm._s(++k))])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(sta.statement_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(sta.cut_markers))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(sta.date_time))])]);
+  }), 0)])])])])])]), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {
       item: _vm.viewData
     },
@@ -41495,7 +40719,8 @@ var render = function render() {
     on: {
       hideModal: function hideModal($event) {
         _vm.statementGenerateModal = false;
-      }
+      },
+      statementShow: _vm.statementShow
     }
   }) : _vm._e(), _vm._v(" "), _vm.statementModal ? _c("CutStatementEntryModal", {
     attrs: {
@@ -41504,6 +40729,15 @@ var render = function render() {
     on: {
       hideModal: function hideModal($event) {
         _vm.statementModal = false;
+      }
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.statementViewModal ? _c("StatementViewModal", {
+    attrs: {
+      item: _vm.viewData
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.statementViewModal = false;
       }
     }
   }) : _vm._e()], 1);
@@ -41750,6 +40984,23 @@ var staticRenderFns = [function () {
       colspan: "3"
     }
   }, [_c("b", [_vm._v("Cutting (%)")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", [_vm._v("Code")]), _vm._v(" "), _c("th", [_vm._v("Statement No")]), _vm._v(" "), _c("th", [_vm._v("Cut Marker")]), _vm._v(" "), _c("th", [_vm._v("Created At")])])]);
 }];
 render._withStripped = true;
 
@@ -41822,45 +41073,7 @@ var render = function render() {
       "justify-content": "end",
       "align-items": "center"
     }
-  }, [_c("button", {
-    staticClass: "btn btn-sm btn-warning hidden-print",
-    staticStyle: {
-      "font-size": "14px",
-      "margin-left": "10px",
-      "margin-right": "10px"
-    },
-    attrs: {
-      type: "button",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Print Report"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.printReport();
-      }
-    }
-  }, [_c("i", {
-    staticClass: "las la-print"
-  })]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-success hidden-print",
-    staticStyle: {
-      "font-size": "14px",
-      "margin-left": "10px",
-      "margin-right": "10px"
-    },
-    attrs: {
-      href: "/production/cut-plan/".concat(_vm.item.id, "?excel=download"),
-      target: "_blank",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Excel Report"
-    }
-  }, [_c("i", {
-    staticClass: "las la-file-excel"
-  })])])])]), _vm._v(" "), _c("div", {
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_vm.loading ? _c("div", {
     staticClass: "animationLoading row"
@@ -41925,7 +41138,7 @@ var render = function render() {
     "class": _vm.ord_po_expand ? "fa-minus-square text-danger" : "fa-plus-square text-success",
     staticStyle: {
       "font-size": "18px",
-      "margin-right": "52px",
+      "margin-right": "40px",
       background: "#ececec"
     },
     on: {
@@ -42061,60 +41274,90 @@ var render = function render() {
     return _c("td", {
       key: i
     });
-  }), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24)], 2), _vm._v(" "), _vm._l(_vm.item.markers, function (item, i) {
-    return item.cut_no != "SAMPLE" ? _c("tr", {
-      key: i + "_mark"
-    }, [_c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.cut_no))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.marker_no))]), _vm._v(" "), _vm._l(item.sizes, function (size, j) {
-      return _c("td", {
-        key: i + "mark_" + j,
-        staticClass: "text-center",
-        style: parseInt(size.cut_qty) > 0 ? "background:#cde4cd;" : ""
-      }, [_vm._v("\n                                              " + _vm._s(parseInt(size.cut_qty) > 0 ? size.cut_qty : "") + "\n                                              ")]);
-    }), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.total_cut_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.total_plies))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.total_item_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.sg))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.shade))])], 2) : _vm._e();
-  }), _vm._v(" "), _c("tr", [_vm._m(25), _vm._v(" "), _vm._l(Object.values(_vm.item.sizes), function (size, i) {
-    return _c("td", {
-      key: i,
-      staticClass: "text-center",
-      style: parseInt(size.size_balance_qty) > 0 ? "background:#ffd68b;" : ""
-    }, [_vm._v(_vm._s(size.size_balance_qty))]);
-  }), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v(_vm._s(parseInt(_vm.item.total_marker_balance_qty) > 0 && parseInt(_vm.item.total_plan_cut_qty) > 0 ? parseFloat(parseInt(_vm.item.total_marker_balance_qty) / parseInt(_vm.item.total_plan_cut_qty) * 100).toFixed(2) : 0) + "% ")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_plies))])]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_marker_item_qty))])])], 2)] : _vm._e()], 2)])]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23)], 2), _vm._v(" "), _vm._l(_vm.item.markers, function (item, i) {
+    return _vm._l(item.po, function (p, pk) {
+      return _c("tr", [pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, [item.statement_status === "0" ? _c("div", {
+        staticClass: "form-check form-check-inline"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.cut_marker,
+          expression: "cut_marker"
+        }],
+        staticClass: "form-check-input",
+        attrs: {
+          type: "checkbox",
+          id: i + "mark_" + pk
+        },
+        domProps: {
+          value: item,
+          checked: Array.isArray(_vm.cut_marker) ? _vm._i(_vm.cut_marker, item) > -1 : _vm.cut_marker
+        },
+        on: {
+          change: function change($event) {
+            var $$a = _vm.cut_marker,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+            if (Array.isArray($$a)) {
+              var $$v = item,
+                $$i = _vm._i($$a, $$v);
+              if ($$el.checked) {
+                $$i < 0 && (_vm.cut_marker = $$a.concat([$$v]));
+              } else {
+                $$i > -1 && (_vm.cut_marker = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+              }
+            } else {
+              _vm.cut_marker = $$c;
+            }
+          }
+        }
+      }), _vm._v(" "), _c("label", {
+        staticClass: "form-check-label",
+        attrs: {
+          "for": i + "mark_" + pk
+        }
+      }, [_c("strong", [_vm._v(_vm._s(item.cut_marker))])])]) : _c("div", {}, [_c("strong", {
+        staticClass: "text-success"
+      }, [_vm._v(_vm._s(item.cut_marker))])])]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _vm._l(p.sizes, function (size, j) {
+        return _c("td", {
+          key: i + "mark_" + j,
+          staticClass: "text-center",
+          style: parseInt(size.qty) > 0 ? "background:#cde4cd;" : ""
+        }, [parseInt(size.qty) > 0 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-dismiss": "modal",
+            "data-placement": "top",
+            title: size.shade_wise_qty,
+            "data-original-title": size.shade_wise_qty
+          }
+        }, [_vm._v(_vm._s(size.qty))]) : _vm._e()]);
+      }), _vm._v(" "), _c("td", [_vm._v(_vm._s(p.po_qty))]), _vm._v(" "), pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, [_vm._v(_vm._s(item.st_total_plies))]) : _vm._e(), _vm._v(" "), pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, [_vm._v(_vm._s(item.shrinkage))]) : _vm._e(), _vm._v(" "), pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, _vm._l(item.shades, function (s, sk) {
+        return _c("span", [sk == 0 ? _c("span", [_vm._v(_vm._s(s.shade_no))]) : _c("span", [_vm._v(" + " + _vm._s(s.shade_no))])]);
+      }), 0) : _vm._e()], 2);
+    });
+  })] : _vm._e()], 2)])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
-  }, [_c("button", {
-    staticClass: "btn btn-danger btn-sm text-white mr-2",
-    attrs: {
-      type: "button",
-      "data-dismiss": "modal"
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialog = false;
-      }
-    }
-  }, [_c("i", {
-    staticClass: "las la-times"
-  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+  }, [_vm.cut_marker.length > 0 ? _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -42125,11 +41368,9 @@ var render = function render() {
         return _vm.save();
       }
     }
-  }, [_vm.btnLoader ? _c("i", {
-    staticClass: "fa fa-spinner fa-spin"
-  }) : _c("i", {
+  }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])])])])]);
+  }), _vm._v(" Generate")]) : _vm._e()])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -42259,7 +41500,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v("Cut No")])]);
+  }, [_c("b", [_vm._v("Cut Marker")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -42268,25 +41509,19 @@ var staticRenderFns = [function () {
     staticStyle: {
       "white-space": "nowrap"
     }
-  }, [_c("b", [_vm._v("Marker ID")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Pcs")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("No of Plies")])]);
+  }, [_c("b", [_vm._v("PO")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("No of Plies")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -42299,15 +41534,522 @@ var staticRenderFns = [function () {
   return _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Shade")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("div", {
+    staticClass: "modal right fade",
+    attrs: {
+      id: "right_modal_common",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "right_modal_common",
+      "aria-hidden": "true",
+      "data-backdrop": "static",
+      "data-keyboard": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-sm-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8 text-left d-flex"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(_vm._s(_vm.item.statement_no) + " - Statement View")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-right",
+    staticStyle: {
+      display: "flex",
+      "justify-content": "end",
+      "align-items": "center"
+    }
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_vm.loading ? _c("div", {
+    staticClass: "animationLoading row"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]) : _c("div", {
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body row",
+    staticStyle: {
+      padding: "10px 0 0 0"
+    }
+  }, [_c("div", {
+    staticClass: "col-md-12 heading-table py-0"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm mb-0",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_vm._m(1), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.b_name))]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.stl_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.order_code))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.stl_description))])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.order_qty))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.clr_name))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.clr_qty))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.se_name))])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "5"
+    }
+  }, [_c("b", [_vm._v(":")]), _vm._v(_vm._s(_vm.item.sup_name))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.excess_cut_prctg) + "%")])])])])]), _vm._v(" "), Object.values(_vm.item.sizes).length > 0 ? _c("div", {
+    staticClass: "col-md-12 table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("thead", [Object.values(_vm.item.inseams).length > 0 ? _c("tr", [_vm._m(11), _vm._v(" "), _vm._l(_vm.item.inseams, function (inseam, i) {
+    return _c("th", {
+      key: i,
+      staticClass: "text-center",
+      attrs: {
+        colspan: inseam.colspan
+      }
+    }, [_vm._v(_vm._s(inseam.group_no))]);
+  }), _vm._v(" "), _vm._m(12)], 2) : _vm._e(), _vm._v(" "), _c("tr", [_c("th", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", [_c("i", {
+    staticClass: "fa",
+    "class": _vm.ord_po_expand ? "fa-minus-square text-danger" : "fa-plus-square text-success",
+    staticStyle: {
+      "font-size": "18px",
+      "margin-right": "40px",
+      background: "#ececec"
+    },
+    on: {
+      click: function click($event) {
+        _vm.ord_po_expand = !_vm.ord_po_expand;
+      }
+    }
+  }), _vm._v(" Size")])]), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+    return _c("th", {
+      key: i,
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(size.size_no))]);
+  }), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15)], 2)]), _vm._v(" "), _c("tbody", [Object.values(_vm.item.po_sizes).length > 0 ? [_vm._l(Object.values(_vm.item.po_sizes), function (pitem, i) {
+    return _vm.ord_po_expand ? _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pitem.po_no))]), _vm._v(" "), _vm._l(pitem.sizes, function (size, j) {
+      return _c("td", {
+        key: i + "_" + j,
+        staticClass: "text-center",
+        style: parseInt(size.size_qty) === 0 ? "background:#ffbaba;" : ""
+      }, [_vm._v(_vm._s(size.size_qty))]);
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(pitem.total_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(pitem.delivery_dt))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(pitem.country))])], 2) : _vm._e();
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", [_c("i", {
+    staticClass: "fa",
+    "class": _vm.po_expand ? "fa-minus-square text-danger" : "fa-plus-square text-success",
+    staticStyle: {
+      "font-size": "18px",
+      "margin-right": "5px",
+      background: "#ececec"
+    },
+    on: {
+      click: function click($event) {
+        _vm.po_expand = !_vm.po_expand;
+      }
+    }
+  }), _vm._v(" Total Qty")])]), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+    return _c("td", {
+      key: i,
+      staticClass: "text-center",
+      staticStyle: {
+        background: "#ececec",
+        "font-weight": "bold"
+      }
+    }, [_vm._v(_vm._s(size.size_order_qty))]);
+  }), _vm._v(" "), _c("td", {
+    staticClass: "text-center",
+    staticStyle: {
+      background: "#ececec",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(_vm._s(_vm.item.total_order_size_qty))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "bottom",
+      "font-weight": "bold"
+    },
+    attrs: {
+      colspan: "2",
+      rowspan: _vm.po_expand ? 3 + Object.values(_vm.item.po_sizes).length : 3
+    }
+  }, [_vm._v(_vm._s(_vm.item.total_plan_cut_prctg) + "%")])], 2), _vm._v(" "), _vm.po_expand ? _vm._l(Object.values(_vm.item.po_sizes), function (pitem, i) {
+    return _c("tr", {
+      key: i + "_extra"
+    }, [_c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        background: "#ffd68b"
+      }
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        background: "#ffd68b"
+      }
+    }, [_vm._v(_vm._s(pitem.po_no))]), _vm._v(" "), _vm._l(pitem.sizes, function (size, j) {
+      return _c("td", {
+        key: i + "_" + j,
+        staticClass: "text-center",
+        staticStyle: {
+          background: "#ffebc7"
+        }
+      }, [_vm._v("\n                                              " + _vm._s(size.size_extra_qty) + "\n                                              ")]);
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      staticStyle: {
+        background: "#ffd68b",
+        "font-weight": "bold"
+      }
+    }, [_vm._v(_vm._s(pitem.total_extra_qty))])], 2);
+  }) : _vm._e(), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+    return _c("td", {
+      key: i,
+      staticClass: "text-center",
+      staticStyle: {
+        background: "#dcf3dc",
+        "font-weight": "bold"
+      }
+    }, [_vm._v(_vm._s(size.size_exc_cut_qty))]);
+  }), _vm._v(" "), _c("td", {
+    staticClass: "text-center",
+    staticStyle: {
+      background: "#dcf3dc",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(_vm._s(_vm.item.total_exc_cut_qty))])], 2), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+    return _c("td", {
+      key: i,
+      staticClass: "text-center",
+      staticStyle: {
+        background: "#ffd68b",
+        color: "darkred",
+        "font-weight": "bold"
+      }
+    }, [_vm._v(_vm._s(size.size_plan_cut_qty))]);
+  }), _vm._v(" "), _c("td", {
+    staticClass: "text-center",
+    staticStyle: {
+      background: "#ffd68b",
+      "font-weight": "bold",
+      color: "darkred"
+    }
+  }, [_vm._v(_vm._s(_vm.item.total_plan_cut_qty))])], 2), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+    return _c("td", {
+      key: i
+    });
+  }), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23)], 2), _vm._v(" "), _vm._l(_vm.item.markers, function (item, i) {
+    return _vm._l(item.po, function (p, pk) {
+      return _c("tr", [pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, [item.statement_status === "0" ? _c("div", {
+        staticClass: "form-check form-check-inline"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.cut_marker,
+          expression: "cut_marker"
+        }],
+        staticClass: "form-check-input",
+        attrs: {
+          type: "checkbox",
+          id: i + "mark_" + pk
+        },
+        domProps: {
+          value: item,
+          checked: Array.isArray(_vm.cut_marker) ? _vm._i(_vm.cut_marker, item) > -1 : _vm.cut_marker
+        },
+        on: {
+          change: function change($event) {
+            var $$a = _vm.cut_marker,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+            if (Array.isArray($$a)) {
+              var $$v = item,
+                $$i = _vm._i($$a, $$v);
+              if ($$el.checked) {
+                $$i < 0 && (_vm.cut_marker = $$a.concat([$$v]));
+              } else {
+                $$i > -1 && (_vm.cut_marker = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+              }
+            } else {
+              _vm.cut_marker = $$c;
+            }
+          }
+        }
+      }), _vm._v(" "), _c("label", {
+        staticClass: "form-check-label",
+        attrs: {
+          "for": i + "mark_" + pk
+        }
+      }, [_c("strong", [_vm._v(_vm._s(item.cut_marker))])])]) : _c("div", {}, [_c("strong", {
+        staticClass: "text-success"
+      }, [_vm._v(_vm._s(item.cut_marker))])])]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(p.po_no))]), _vm._v(" "), _vm._l(p.sizes, function (size, j) {
+        return _c("td", {
+          key: i + "mark_" + j,
+          staticClass: "text-center",
+          style: parseInt(size.qty) > 0 ? "background:#cde4cd;" : ""
+        }, [parseInt(size.qty) > 0 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-dismiss": "modal",
+            "data-placement": "top",
+            title: size.shade_wise_qty,
+            "data-original-title": size.shade_wise_qty
+          }
+        }, [_vm._v(_vm._s(size.qty))]) : _vm._e()]);
+      }), _vm._v(" "), _c("td", [_vm._v(_vm._s(p.po_qty))]), _vm._v(" "), pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, [_vm._v(_vm._s(item.st_total_plies))]) : _vm._e(), _vm._v(" "), pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, [_vm._v(_vm._s(item.shrinkage))]) : _vm._e(), _vm._v(" "), pk == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.total_po
+        }
+      }, _vm._l(item.shades, function (s, sk) {
+        return _c("span", [sk == 0 ? _c("span", [_vm._v(_vm._s(s.shade_no))]) : _c("span", [_vm._v(" + " + _vm._s(s.shade_no))])]);
+      }), 0) : _vm._e()], 2);
+    });
+  })] : _vm._e()], 2)])]) : _vm._e()])])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Buyer")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Style")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Order")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Description")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("G. Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Color")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Color Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Season")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Fabric Supplier")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Excess Cut %")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", [_vm._v("Inseam")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("ALL")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
+  }, [_c("b", [_vm._v("Delivery Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Country")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", {
     staticClass: "text-right",
+    staticStyle: {
+      background: "#dcf3dc"
+    },
     attrs: {
       colspan: "2"
     }
-  }, [_c("b", [_vm._v("Balance")])]);
+  }, [_c("b", [_vm._v("Total Excess Cut Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    staticStyle: {
+      background: "#ffd68b"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", [_vm._v("Total Planned Cut Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Cut Marker")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
+  }, [_c("b", [_vm._v("PO")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("No of Plies")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("SG#")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Shade")])]);
 }];
 render._withStripped = true;
 
@@ -61777,7 +61519,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\ntable#app-table td[data-v-c45bcf62] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\r\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\r\ntable#app-table td[data-v-c45bcf62] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
 
 // exports
 
@@ -61796,26 +61538,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\n    display: none !important;\n}\n.card[data-v-632b535d] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\ntable#app-table td[data-v-632b535d] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
-
-// exports
-
-
-/***/ }),
-
-/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css&":
-/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css& ***!
-  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
-// imports
-
-
-// module
-exports.push([module.i, "\n.modal-header[data-v-55d67bd0] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-footer[data-v-55d67bd0] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-55d67bd0] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-btn[data-v-55d67bd0]{\n    width:30px !important;\n    height:30px !important;\n    padding: 0.25rem !important;\n    margin-top: 2px !important;\n}\n.va-top[data-v-55d67bd0]{\n    vertical-align: top;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\r\n    display: none !important;\n}\n.card[data-v-632b535d] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\r\ntable#app-table td[data-v-632b535d] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
 
 // exports
 
@@ -61834,7 +61557,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-input[data-v-4ad969ba]{\n    width: 35px;\n    box-shadow: 0 0px 3px 0 rgba(0,0,0,0.5) !important;\n    border-radius: 5px !important;\n}\n#cut-table th[data-v-4ad969ba],\n#cut-table td[data-v-4ad969ba]{\n    white-space: nowrap !important;\n}\n.modal-header[data-v-4ad969ba] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-4ad969ba] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-4ad969ba] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-4ad969ba] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-4ad969ba],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-4ad969ba],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-4ad969ba] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-4ad969ba] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-4ad969ba]::after {\n    display: none !important;\n}\n.card[data-v-4ad969ba] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-4ad969ba] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-4ad969ba] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-4ad969ba] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-4ad969ba] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-4ad969ba] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-4ad969ba] {\n    width: 80px !important;\n}\n.icon-input[data-v-4ad969ba] {\n    position: relative;\n}\n.icon-input i[data-v-4ad969ba] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-4ad969ba] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n.tooltip-wrapper[data-v-4ad969ba] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-4ad969ba] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-4ad969ba]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n.tooltip-wrapper .toolTip[data-v-4ad969ba]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-4ad969ba] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-4ad969ba] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-4ad969ba]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-4ad969ba]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-4ad969ba]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-4ad969ba] {\n    position: relative;\n}\n.icon-input i[data-v-4ad969ba] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-4ad969ba]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-4ad969ba] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-4ad969ba] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-4ad969ba] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-4ad969ba] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-4ad969ba] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-4ad969ba] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-4ad969ba]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-4ad969ba] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-4ad969ba]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-4ad969ba]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-4ad969ba]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-4ad969ba]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-4ad969ba]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-4ad969ba] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-4ad969ba] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-4ad969ba] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-4ad969ba],\ntable#app-table td[data-v-4ad969ba] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-4ad969ba]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n}\ntable#app-table td[data-v-4ad969ba]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-4ad969ba] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-4ad969ba] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-4ad969ba] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-4ad969ba]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-4ad969ba]{\n    position: absolute;\n    right: 0;\n}\n.top-breadcrumbs[data-v-4ad969ba]{\n    position: absolute;\n    top: -55px;\n    left: -20px;\n}\n.dropdown-item[data-v-4ad969ba]{\n    border-bottom: 1px solid #ccc;\n}\n.dropdown-item[data-v-4ad969ba]:hover{\n    color: #f3f3f3;\n}\n.dropdown-item[data-v-4ad969ba]:last-child{\n    border-bottom: 0px solid #ccc;\n}\n.shrinkage-section[data-v-4ad969ba]{\n    position: absolute;\n    z-index: 999;\n    right: -15px;\n    top: -132px;\n    padding-left: 50px;\n    width: 430px;\n    padding: 0 0 0 30px;\n}\n.shrinkage-section table[data-v-4ad969ba]{\n    box-shadow: 0 1px 2px 0 rgba(0,0,0,0.5);\n    background: white;\n}\n.shrinkage-section i[data-v-4ad969ba] {\n    position: absolute;\n    left: 4px;\n    top: 0px;\n    font-size: 20px;\n    margin: 0;\n    padding: 2px;\n    background: white;\n    border: 1px solid #dedede;\n}\n", ""]);
+exports.push([module.i, "\n.custom-input[data-v-4ad969ba]{\r\n    width: 35px;\r\n    box-shadow: 0 0px 3px 0 rgba(0,0,0,0.5) !important;\r\n    border-radius: 5px !important;\n}\n#cut-table th[data-v-4ad969ba],\r\n#cut-table td[data-v-4ad969ba]{\r\n    white-space: nowrap !important;\n}\n.modal-header[data-v-4ad969ba] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-4ad969ba] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-4ad969ba] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-4ad969ba] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-4ad969ba],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-4ad969ba],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-4ad969ba] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-4ad969ba] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-4ad969ba]::after {\r\n    display: none !important;\n}\n.card[data-v-4ad969ba] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-4ad969ba] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-4ad969ba] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-4ad969ba] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-4ad969ba] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-4ad969ba] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-4ad969ba] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-4ad969ba] {\r\n    position: relative;\n}\n.icon-input i[data-v-4ad969ba] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-4ad969ba] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\n.tooltip-wrapper[data-v-4ad969ba] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-4ad969ba] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-4ad969ba]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\n.tooltip-wrapper .toolTip[data-v-4ad969ba]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-4ad969ba] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-4ad969ba] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-4ad969ba]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-4ad969ba]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-4ad969ba]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-4ad969ba] {\r\n    position: relative;\n}\n.icon-input i[data-v-4ad969ba] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-4ad969ba]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-4ad969ba] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-4ad969ba] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-4ad969ba] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-4ad969ba] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-4ad969ba] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-4ad969ba] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-4ad969ba]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-4ad969ba] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-4ad969ba]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-4ad969ba]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-4ad969ba]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-4ad969ba]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-4ad969ba]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-4ad969ba] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-4ad969ba] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-4ad969ba] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-4ad969ba],\r\ntable#app-table td[data-v-4ad969ba] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-4ad969ba]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\n}\ntable#app-table td[data-v-4ad969ba]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-4ad969ba] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-4ad969ba] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-4ad969ba] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-4ad969ba]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-4ad969ba]{\r\n    position: absolute;\r\n    right: 0;\n}\n.top-breadcrumbs[data-v-4ad969ba]{\r\n    position: absolute;\r\n    top: -55px;\r\n    left: -20px;\n}\n.dropdown-item[data-v-4ad969ba]{\r\n    border-bottom: 1px solid #ccc;\n}\n.dropdown-item[data-v-4ad969ba]:hover{\r\n    color: #f3f3f3;\n}\n.dropdown-item[data-v-4ad969ba]:last-child{\r\n    border-bottom: 0px solid #ccc;\n}\n.shrinkage-section[data-v-4ad969ba]{\r\n    position: absolute;\r\n    z-index: 999;\r\n    right: -15px;\r\n    top: -132px;\r\n    padding-left: 50px;\r\n    width: 430px;\r\n    padding: 0 0 0 30px;\n}\n.shrinkage-section table[data-v-4ad969ba]{\r\n    box-shadow: 0 1px 2px 0 rgba(0,0,0,0.5);\r\n    background: white;\n}\n.shrinkage-section i[data-v-4ad969ba] {\r\n    position: absolute;\r\n    left: 4px;\r\n    top: 0px;\r\n    font-size: 20px;\r\n    margin: 0;\r\n    padding: 2px;\r\n    background: white;\r\n    border: 1px solid #dedede;\n}\r\n", ""]);
 
 // exports
 
@@ -61854,6 +61577,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.modal-header[data-v-f8671c5e] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-f8671c5e] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\n}\n.icon-input i[data-v-f8671c5e] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.modal-header[data-v-f8671c5e] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.right-modal-sm-width[data-v-f8671c5e] {\r\n    width: 94% !important;\n}\ni[data-v-f8671c5e]{\r\n    cursor: pointer;\n}\n.modal-body[data-v-f8671c5e]{\r\n    padding-bottom:0px !important;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-6fc0cb21] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-6fc0cb21] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\n}\n.icon-input i[data-v-6fc0cb21] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.modal-header[data-v-6fc0cb21] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.right-modal-sm-width[data-v-6fc0cb21] {\r\n    width: 94% !important;\n}\ni[data-v-6fc0cb21]{\r\n    cursor: pointer;\n}\n.modal-body[data-v-6fc0cb21]{\r\n    padding-bottom:0px !important;\n}\r\n", ""]);
 
 // exports
 
@@ -120689,36 +120431,6 @@ if(false) {}
 
 /***/ }),
 
-/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css&":
-/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css& ***!
-  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-
-var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css&");
-
-if(typeof content === 'string') content = [[module.i, content, '']];
-
-var transform;
-var insertInto;
-
-
-
-var options = {"hmr":true}
-
-options.transform = transform
-options.insertInto = undefined;
-
-var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
-
-if(content.locals) module.exports = content.locals;
-
-if(false) {}
-
-/***/ }),
-
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/Index.vue?vue&type=style&index=0&id=4ad969ba&scoped=true&lang=css&":
 /*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/Index.vue?vue&type=style&index=0&id=4ad969ba&scoped=true&lang=css& ***!
@@ -120758,6 +120470,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StatementGenerateModal.vue?vue&type=style&index=0&id=f8671c5e&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementGenerateModal.vue?vue&type=style&index=0&id=f8671c5e&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -201599,93 +201341,6 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue":
-/*!***************************************************************************************!*\
-  !*** ./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue ***!
-  \***************************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _CutStatementEntryModal_vue_vue_type_template_id_55d67bd0_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true& */ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true&");
-/* harmony import */ var _CutStatementEntryModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CutStatementEntryModal.vue?vue&type=script&lang=js& */ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _CutStatementEntryModal_vue_vue_type_style_index_0_id_55d67bd0_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css& */ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css&");
-/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
-
-
-
-
-
-
-/* normalize component */
-
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
-  _CutStatementEntryModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _CutStatementEntryModal_vue_vue_type_template_id_55d67bd0_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _CutStatementEntryModal_vue_vue_type_template_id_55d67bd0_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
-  false,
-  null,
-  "55d67bd0",
-  null
-  
-)
-
-/* hot reload */
-if (false) { var api; }
-component.options.__file = "resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue"
-/* harmony default export */ __webpack_exports__["default"] = (component.exports);
-
-/***/ }),
-
-/***/ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=script&lang=js&":
-/*!****************************************************************************************************************!*\
-  !*** ./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=script&lang=js& ***!
-  \****************************************************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CutStatementEntryModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
-
-/***/ }),
-
-/***/ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css&":
-/*!************************************************************************************************************************************************!*\
-  !*** ./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css& ***!
-  \************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_style_index_0_id_55d67bd0_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=style&index=0&id=55d67bd0&scoped=true&lang=css&");
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_style_index_0_id_55d67bd0_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_style_index_0_id_55d67bd0_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_style_index_0_id_55d67bd0_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_style_index_0_id_55d67bd0_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-
-
-/***/ }),
-
-/***/ "./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true&":
-/*!**********************************************************************************************************************************!*\
-  !*** ./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true& ***!
-  \**********************************************************************************************************************************/
-/*! exports provided: render, staticRenderFns */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_template_id_55d67bd0_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/CutStatementEntryModal.vue?vue&type=template&id=55d67bd0&scoped=true&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_template_id_55d67bd0_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
-
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CutStatementEntryModal_vue_vue_type_template_id_55d67bd0_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
-
-
-
-/***/ }),
-
 /***/ "./resources/js/components/ProductionTracking/CutPlan/Index.vue":
 /*!**********************************************************************!*\
   !*** ./resources/js/components/ProductionTracking/CutPlan/Index.vue ***!
@@ -201855,6 +201510,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementGenerateModal_vue_vue_type_template_id_f8671c5e_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementGenerateModal_vue_vue_type_template_id_f8671c5e_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue":
+/*!***********************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue ***!
+  \***********************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _StatementViewModal_vue_vue_type_template_id_6fc0cb21_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true& */ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true&");
+/* harmony import */ var _StatementViewModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./StatementViewModal.vue?vue&type=script&lang=js& */ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _StatementViewModal_vue_vue_type_style_index_0_id_6fc0cb21_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css& */ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _StatementViewModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _StatementViewModal_vue_vue_type_template_id_6fc0cb21_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _StatementViewModal_vue_vue_type_template_id_6fc0cb21_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "6fc0cb21",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StatementViewModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css&":
+/*!********************************************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_style_index_0_id_6fc0cb21_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=style&index=0&id=6fc0cb21&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_style_index_0_id_6fc0cb21_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_style_index_0_id_6fc0cb21_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_style_index_0_id_6fc0cb21_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_style_index_0_id_6fc0cb21_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true&":
+/*!******************************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true& ***!
+  \******************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_template_id_6fc0cb21_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/CutPlan/StatementViewModal.vue?vue&type=template&id=6fc0cb21&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_template_id_6fc0cb21_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_StatementViewModal_vue_vue_type_template_id_6fc0cb21_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -204545,7 +204287,7 @@ Vue.component('po-wise-production-tracking', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

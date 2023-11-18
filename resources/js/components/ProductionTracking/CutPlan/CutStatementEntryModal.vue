@@ -129,9 +129,7 @@
                                                 <th class="text-center">Shade</th>
                                                 <th class="text-center">Qty</th>
                                                 <th class="text-center">Marker Plies</th>
-                                            </tr>
-                                            <tr>
-
+                                                <th class="text-center">Generate Bundle Records</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -191,6 +189,10 @@
                                                             <input type="qty" min="0" @input="summedMarkerPlies" :id="`shade_qty_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_qty" class="text-center form-control bg-white" style="width:100%;">
                                                         </td>
                                                         <td v-if="k===0" :rowspan="marker.shades.length" class="text-center va-top" style="width:100px;">{{ marker.st_total_plies }}</td>
+                                                        <td v-if="j===0 && k===0" :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)" class="text-center va-top">
+                                                            <button v-if="cut?.bg_lock_status === 0"  @click="bundleGenerate(cut)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i>
+                                                            </button>
+                                                        </td>
                                                         <!-- <td v-if="k=== 0 && j===0" class="text-center va-top"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.used_plies || 0) }}</td>
                                                         <td v-if="k=== 0 && j===0" class="text-center va-top"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.total_plies || 0) }}</td>
                                                         <td v-if="k=== 0 && j===0" class="text-center va-top"  :rowspan="cut.markers.reduce((acc, item) => acc + item.shades.length, 0)">{{ parseInt(cut.total_plies || 0) - parseInt(cut.used_plies || 0) }}</td> -->
@@ -389,6 +391,36 @@
         {
             return moment(date).format('DD-MMM-YY');
         },
+        bundleGenerate(cut){
+            if(confirm("Are you sure to generate bundle records?"))
+            {
+                $('.app-loader').show();
+                let value = {};
+                value.cmp_id = this.marker_statements.cpm_id;
+                value.cut = cut;
+                let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
+                value.cut_no = marker.cut_no;
+                value.sizes = marker.sizes;
+                value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
+                // console.log(this.item.markers, value.cut_no)
+                value.po = this.item.po_sizes;
+                value.max_bundle_size = this.item.max_bundle_size;
+                axios.post('/production/cut-plan-bundle',value)
+                    .then(res => {
+                        $('.app-loader').hide();
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            // this.$emit('hideModal');
+                            window.location.href('production/bundle-cut');
+                        }
+
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
+            }
+        }
       },
 
 

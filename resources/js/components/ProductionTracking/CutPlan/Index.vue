@@ -906,6 +906,7 @@ export default {
                 markers:[]
 
             };
+            this.shrinkages = [];
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Cut Plan`;
@@ -928,10 +929,12 @@ export default {
             this.order_list = [{
                 order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
             }];
+            this.shrinkages = [];
             this.getStyleList();
             // this.getOrderList();
             this.getColorList();
             this.getOrderFabricSupplier();
+            this.getShrinkage();
             await axios.get(`/production/cut-plan/${this.fields.id}`)
                 .then(res => {
                     this.fields.inseams = res.data.inseams;

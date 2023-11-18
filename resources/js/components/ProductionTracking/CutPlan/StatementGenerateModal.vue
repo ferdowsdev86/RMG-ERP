@@ -13,7 +13,7 @@
                   </div>
                   <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
 
-                       <button
+                       <!-- <button
                           type="button"
                           class="btn btn-sm btn-warning hidden-print"
                           @click="printReport()"
@@ -36,7 +36,7 @@
                           style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
                       >
                       <i class="las la-file-excel"></i>
-                      </a>
+                      </a> -->
 
                   </div>
               </div>
@@ -103,7 +103,7 @@
                                         <th class="text-center" colspan="3"><b>ALL</b></th>
                                     </tr>
                                     <tr>
-                                        <th colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 52px;background:#ececec;" class="fa" @click="ord_po_expand = !ord_po_expand" :class="ord_po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Size</b></th>
+                                        <th colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 40px;background:#ececec;" class="fa" @click="ord_po_expand = !ord_po_expand" :class="ord_po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Size</b></th>
                                         <th v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_no }}</th>
                                         <th class="text-center"><b>Total</b></th>
                                         <th style="white-space: nowrap;" class="text-center"><b>Delivery Date</b></th>
@@ -164,6 +164,9 @@
                                                             <strong>{{ item.cut_marker }}</strong>
                                                         </label>
                                                     </div>
+                                                    <div v-else class="">
+                                                        <strong class="text-success">{{ item.cut_marker }}</strong>
+                                                    </div>
                                                     
                                                 </td>
                                                 <td>{{ p.po_no }}</td>
@@ -197,7 +200,7 @@
                     <div class="modal-footer">
                         <div class="col-md-12 text-right">
                             <!-- <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button> -->
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i class="las la-check"></i> Generate</button>
+                            <button v-if="cut_marker.length > 0" type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i class="las la-check"></i> Generate</button>
                         </div>
                     </div>
                 </div>
@@ -268,7 +271,27 @@
                 return moment(date).format('DD-MMM-YY');
             },
             save(){
-                console.log(this.cut_marker)
+                $(".app-loader").show();
+                let value = {};
+                value.b_id = this.item.b_id;
+                value.order_id = this.item.order_id;
+                value.cut = this.cut_marker;
+                // console.log(value)
+                axios.post('/production/cut-plan-statement-generate',value)
+                .then(res => {
+                    $(".app-loader").hide();
+                    // console.log(res.data);
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.$emit('statementShow', res.data.value)
+                        this.$emit('hideModal');
+                    }
+
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
             }
       },
       mounted() {

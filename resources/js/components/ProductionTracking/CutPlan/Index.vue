@@ -91,6 +91,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="statementGenerate(row)"><i class="text-success fa fa-code-fork bigger-120"></i> <span class="text-black">Statement Generate</span>
                                                                     </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="statementList(row)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Statement View</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -517,20 +520,57 @@
                 </div>
             </div>
         </div>
+        <!-- load statement list modal -->
+        <div class="modal fade apps-modal" id="statementModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 70%;left: 0%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center">Statement List</h4>
+                        <hr>
+                        <div class="table-area">
+                            <table class="table table-bordered table-sm" style="width:100%;">
+                                <thead>
+                                    <tr>
+                                        <!-- <th>SL</th> -->
+                                        <th>Code</th>
+                                        <th>Statement No</th>
+                                        <th>Cut Marker</th>
+                                        <th>Created At</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(sta, k) in statement_list">
+                                        <!-- <td>{{ ++k }}</td> -->
+                                        <td><a class="text-success" @click="statementShow(sta)">Statement {{ ++k }}</a></td>
+                                        <td>{{ sta.statement_no }}</td>
+                                        <td>{{ sta.cut_markers }}</td>
+                                        <td>{{ sta.date_time }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
-        <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false"/>
+        <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false" @statementShow="statementShow" />
         <CutStatementEntryModal  v-if="statementModal" :item="viewData"
         @hideModal="statementModal = false" />
+        <StatementViewModal  v-if="statementViewModal" :item="viewData"
+        @hideModal="statementViewModal = false" />
     </div>
 </template>
 
 <script>
 import ViewModal from './ViewModal.vue';
 import StatementGenerateModal from './StatementGenerateModal.vue';
+import StatementViewModal from './StatementViewModal.vue';
 import draggable from 'vuedraggable';
-import CutStatementEntryModal from './CutStatementEntryModal.vue';
+import CutStatementEntryModal from './StatementViewModal.vue';
 export default {
     name:'CutPlan',
     props: ['data'],
@@ -538,7 +578,8 @@ export default {
         ViewModal,
         StatementGenerateModal,
         ViewModal,draggable,
-        CutStatementEntryModal
+        CutStatementEntryModal,
+        StatementViewModal
     },
     data() {
         return {
@@ -547,7 +588,9 @@ export default {
             dialog: false,
             viewModal: false,
             statementGenerateModal: false,
+            statementViewModal: false,
             statementModal: false,
+            statement_view: {},
             modalType:'Add',
             modalTitle:'',
             fields:{},
@@ -707,7 +750,8 @@ export default {
                 filter: {},
             },
             shrinkages:[],
-            toggleShrinkage:false
+            toggleShrinkage:false,
+            statement_list:[]
         };
     },
     created(){
@@ -923,6 +967,41 @@ export default {
             };
             delete this.viewData.actions;
             this.statementGenerateModal = true;
+        },
+        statementList(data){
+            // console.log(data)
+            axios.get(`/production/cut-plan-statement-list/${data.id}`)
+                .then((response) => {
+                    // console.log(response.data)
+                    if(response.data.type === 'success'){
+                        if(response.data.totalStatement == 1){
+                            this.statementShow(response.data.value);
+                        }else{
+                            this.statement_list = response.data.statements;
+                            $("#statementModal").modal('show');
+                        }
+                    }else{
+                        $.notify(response.data.message, response.data.type)
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+        },
+        statementShow(data){
+            $("#statementModal").modal('hide');
+            this.statementGenerateModal = false;
+            this.viewData = {
+                ...data,
+                sup_name:'',
+                inseams:[],
+                sizes:[],
+                po_sizes:[],
+                markers:[]
+            };
+            delete this.viewData.actions;
+            this.statementViewModal = true;
         },
         save(){
             if(this.fields.b_id)

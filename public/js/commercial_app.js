@@ -19868,6 +19868,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     details_unit_price: function details_unit_price(newVal) {
+      console.log("newVal", newVal);
       this.$parent.viewJCPReportData.pci_details.details.map(function (detail) {
         detail.details.unit_price = newVal;
       });
@@ -19880,11 +19881,24 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     calculateTotalForDetailsRow: function calculateTotalForDetailsRow(index) {
-      console.log(index);
       var intQty = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].inv_qty);
       var unitPrice = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].unit_price);
       var value = intQty * unitPrice;
       this.$parent.viewJCPReportData.pci_details.details[index].value = value ? value : 0;
+      this.calculateExtended(index);
+    },
+    calculateExtended: function calculateExtended(index) {
+      var currentUnitPrice = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].details.unit_price);
+      var currentQty = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].inv_qty);
+      var currentMultiple = currentUnitPrice * currentQty;
+      this.$parent.viewJCPReportData.pci_details.details[index].details.value = currentMultiple > 0 ? currentMultiple : 0;
+    },
+    calculateAllExtended: function calculateAllExtended() {
+      for (var i = 0; i < this.$parent.viewJCPReportData.pci_details.details.length; i++) {
+        var currentQty = parseFloat(this.$parent.viewJCPReportData.pci_details.details[i].inv_qty);
+        var currentMultiple = this.details_unit_price * currentQty;
+        this.$parent.viewJCPReportData.pci_details.details[i].details.value = currentMultiple > 0 ? currentMultiple : 0;
+      }
     },
     // currencyAsUsd(number) {
     //     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencySign: 'accounting' }).format(number);
@@ -90597,10 +90611,12 @@ var render = function render() {
       value: _vm.details_unit_price
     },
     on: {
-      input: function input($event) {
+      input: [function ($event) {
         if ($event.target.composing) return;
         _vm.details_unit_price = $event.target.value;
-      }
+      }, function ($event) {
+        return _vm.calculateAllExtended();
+      }]
     }
   })]), _vm._v(" "), _c("td", {
     attrs: {
@@ -90613,7 +90629,7 @@ var render = function render() {
       value: _vm.details_value,
       expression: "details_value"
     }],
-    staticClass: "form-control",
+    staticClass: "form-control d-none",
     staticStyle: {
       "background-color": "white"
     },
@@ -90994,10 +91010,12 @@ var render = function render() {
         value: _vm.$parent.viewJCPReportData.pci_details.details[i].details.unit_price
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(_vm.$parent.viewJCPReportData.pci_details.details[i].details, "unit_price", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculateExtended(i);
+        }]
       }
     })] : [_vm._v("\n                                                                        " + _vm._s(_vm.currencyFormat(po.details.unit_price, _vm.$parent.viewJCPReportData.pci_details.currency.name)) + "\n                                                                    ")]], 2), _vm._v(" "), _c("td", {
       staticClass: "text-right",
@@ -91014,7 +91032,8 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "text",
+        readonly: ""
       },
       domProps: {
         value: _vm.$parent.viewJCPReportData.pci_details.details[i].details.value
@@ -91051,9 +91070,11 @@ var render = function render() {
     staticStyle: {
       "text-align": "right !important"
     }
-  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.$parent.viewJCPReportData.pci_details.details.reduce(function (accumulator, currentValue) {
+  }, [_vm._v("\n                                                                " + _vm._s(_vm.currencyFormat(_vm.$parent.viewJCPReportData.pci_details.details.reduce(function (accumulator, currentValue) {
     return accumulator + parseFloat(currentValue.value);
-  }, 0), _vm.$parent.viewJCPReportData.pci_details.currency.name)))])]), _vm._v(" "), _c("tr", {
+  }, 0) + this.$parent.viewJCPReportData.pci_details.details.reduce(function (sum, detail) {
+    return sum + (parseFloat(detail.details.value) || 0);
+  }, 0), _vm.$parent.viewJCPReportData.pci_details.currency.name)) + "\n                                                            ")])]), _vm._v(" "), _c("tr", {
     staticStyle: {
       border: "none !important"
     }
@@ -91076,6 +91097,8 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.$parent.viewJCPReportData.pci_details.details.reduce(function (accumulator, currentValue) {
     return accumulator + parseFloat(currentValue.value);
+  }, 0) + this.$parent.viewJCPReportData.pci_details.details.reduce(function (sum, detail) {
+    return sum + (parseFloat(detail.details.value) || 0);
   }, 0), _vm.$parent.viewJCPReportData.pci_details.currency.name)))])])], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless custom-table mt-1",
     attrs: {

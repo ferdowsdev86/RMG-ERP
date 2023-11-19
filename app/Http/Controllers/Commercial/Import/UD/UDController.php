@@ -555,6 +555,7 @@ class UDController extends Controller
             DB::raw("COALESCE(sc.lc_contract_no,scp.lc_contract_no) lc_contract_no"),
            'mpi.sc_amend_id','sca.amend_no as sc_amend_no',
             DB::raw("CASE WHEN i.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR i.item_name = 'Pocketing 2' OR i.item_name = 'Pocketing 3' THEN 1
+            WHEN i.item_name = 'Interlining' OR 'Interlining-1' OR 'Interlining -2' OR 'Interlining 3' THEN '2'
             ELSE mpi.mr_cat_item_mcat_id END as mr_cat_item_mcat_id"),
             DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND mpi.mr_cat_item_id = '23' THEN mpi.garments_qty
             WHEN mpi.mr_cat_item_mcat_id = '2' THEN mpi.garments_qty
@@ -565,7 +566,7 @@ class UDController extends Controller
             DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
             'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',
             DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' OR i.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR i.item_name = 'Pocketing 2' OR i.item_name = 'Pocketing 3' THEN 'Fabric'
-            WHEN i.item_name = 'Interlining' THEN 'Accessories'
+            WHEN i.item_name = 'Interlining' OR 'Interlining-1' OR 'Interlining -2' OR 'Interlining 3' THEN 'Accessories'
             ELSE 'Accessories' END AS category"),DB::raw("null as checked"))
             // ->orderBy('mpi.contract_id','asc')
             // ->orderBy('mpi.sc_amend_id','asc')

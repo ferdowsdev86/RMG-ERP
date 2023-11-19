@@ -537,6 +537,8 @@
                                         <th>Statement No</th>
                                         <th>Cut Marker</th>
                                         <th>Created At</th>
+                                        <th>Line</th>
+                                        <th>Input Date</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -546,6 +548,8 @@
                                         <td>{{ sta.statement_no }}</td>
                                         <td>{{ sta.cut_markers }}</td>
                                         <td>{{ sta.date_time }}</td>
+                                        <td>{{ sta.line_name }}</td>
+                                        <td>{{ sta.input_date }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -560,7 +564,7 @@
         <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false" @statementShow="statementShow" />
         <CutStatementEntryModal  v-if="statementModal" :item="viewData"
         @hideModal="statementModal = false" />
-        <StatementViewModal  v-if="statementViewModal" :item="viewData"
+        <StatementViewModal v-if="statementViewModal" :item="viewData"
         @hideModal="statementViewModal = false" />
     </div>
 </template>
@@ -969,10 +973,12 @@ export default {
             this.statementGenerateModal = true;
         },
         statementList(data){
+            $('.app-loader').show();
             // console.log(data)
             axios.get(`/production/cut-plan-statement-list/${data.id}`)
                 .then((response) => {
                     // console.log(response.data)
+                    $('.app-loader').hide();
                     if(response.data.type === 'success'){
                         if(response.data.totalStatement == 1){
                             this.statementShow(response.data.value);

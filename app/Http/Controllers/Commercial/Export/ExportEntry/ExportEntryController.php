@@ -2744,10 +2744,11 @@ class ExportEntryController extends Controller
         try {
             $notify_parties = DB::table('mr_buyer_notify_parties')
                 ->select('id', 'name', 'address')
-                ->where([['mr_buyer_id', $buyer_id], ['country_id', $country_id]])
+                ->where([['mr_buyer_id', $buyer_id], ['country_id', $country_id],['updated_status',1]])
+                ->whereNull('deleted_at')
                 ->get();
             if (!$notify_parties->isEmpty()) {
-                $notify_party_contacts = collect(DB::table('mr_notify_party_contacts')->select('id', 'notify_party_id', 'name')->get())->groupBy('notify_party_id')->all();
+                $notify_party_contacts = collect(DB::table('mr_notify_party_contacts')->select('id', 'notify_party_id', 'name')->whereNull('deleted_at')->where('updated_status',1)->get())->groupBy('notify_party_id')->all();
                 $data['value'] = collect($notify_parties)->map(function ($q) use ($notify_party_contacts) {
                     $q->contacts = isset($notify_party_contacts[$q->id]) ? $notify_party_contacts[$q->id] : [];
                     return $q;

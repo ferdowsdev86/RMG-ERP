@@ -31,3 +31,4 @@ Vue.component('production-state-journal', require('../components/Production/Fina
 //Setup
 Vue.component('production-cutting-size', require('../components/ProductionTracking/Setup/CuttingSize.vue').default);
 Vue.component('production-shade-shrinkage', require('../components/ProductionTracking/Setup/ShadeShrinkage.vue').default);
+Vue.component('cutting-plan-percentage', require('../components/ProductionTracking/Setup/CuttingPercentage.vue').default);

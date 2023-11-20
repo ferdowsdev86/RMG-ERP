@@ -2213,3 +2213,78 @@ if (!function_exists('extract_paginated_response')) {
         // ];
     }
 }
+
+if(!function_exists('unit_4_select')) {
+    function unit_4_select() {
+        $unit_permissions = auth()->user()->unit_permissions();
+        $data = Cache::remember('unit_4_select', Carbon::now()->addHour(12), function() {
+            return Unit::select('hr_unit_id AS value', 'hr_unit_short_name as label')->where('hr_unit_status', 1)->orderBy('hr_unit_name','DESC')->get()->keyBy('value')->toArray();
+        });
+
+        return collect($data)
+                ->filter(function($q) use ($unit_permissions) {
+                    return in_array($q['value'], $unit_permissions);
+                })
+                ->values()
+                ->keyBy('value');
+    }
+}
+
+if(!function_exists('buyer_4_select')) {
+    function buyer_4_select() {
+        $buyer_permissions = auth()->user()->buyer_permissions();
+        $data = Cache::remember('buyer_4_select', Carbon::now()->addHour(12), function() {
+            return DB::table('mr_buyer')->select('b_id AS value', 'b_shortname AS label')->get()->keyBy('value')->toArray();
+        });
+        return collect($data)
+                ->filter(function($q) use ($buyer_permissions){
+                    return in_array($q->value, $buyer_permissions);
+                })
+                ->values()
+                ->keyBy('value');
+
+    }
+}
+
+if(!function_exists('country_4_select')) {
+    function country_4_select()
+    {
+       return  Cache::remember('country_4_select', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_country')->select('cnt_id AS value', 'cnt_name AS label')->get()->keyBy('value')->toArray();
+        });
+
+    }
+}
+
+if(!function_exists('shipping_mode_4_select')) {
+    function shipping_mode_4_select()
+    {
+       return  Cache::remember('shipping_mode_4_select', Carbon::now()->addHour(12), function () {
+            return DB::table('mbmcomm.setup_shipping_mode')->select('id AS value', 'shipping_mode_name AS label')->get()->keyBy('value')->toArray();
+        });
+
+    }
+}
+
+if(!function_exists('uom_4_select')) {
+    function uom_4_select()
+    {
+       return  Cache::remember('uom_4_select', Carbon::now()->addHour(12), function () {
+            return DB::table('uom')->select('id AS value', 'measurement_short_name AS label')->get()->keyBy('value')->toArray();
+        });
+
+    }
+}
+
+if(!function_exists('get_unit_shortname_by_id')){
+    function get_unit_shortname_by_id($id)
+    {
+        $unit_name = '';
+        if(is_numeric($id)) {
+            $units = unit_4_select();
+            $unit_name = $units[$id]['label']??'';
+        }
+
+        return $unit_name;
+    }
+}

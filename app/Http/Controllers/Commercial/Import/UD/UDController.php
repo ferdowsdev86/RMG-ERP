@@ -557,12 +557,12 @@ class UDController extends Controller
             DB::raw("CASE WHEN i.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR i.item_name = 'Pocketing 2' OR i.item_name = 'Pocketing 3' THEN 1
             WHEN i.item_name = 'Interlining' OR 'Interlining-1' OR 'Interlining -2' OR 'Interlining 3' THEN '2'
             ELSE mpi.mr_cat_item_mcat_id END as mr_cat_item_mcat_id"),
-            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND mpi.mr_cat_item_id = '23' THEN mpi.garments_qty
+            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND (mpi.mr_cat_item_id = '23' OR mpi.mr_cat_item_id = '227') THEN mpi.garments_qty
             WHEN mpi.mr_cat_item_mcat_id = '2' THEN mpi.garments_qty
             WHEN mpi.mr_cat_item_mcat_id = '3' THEN mpi.garments_qty
             ELSE 0 END as garments_qty
             "),
-            DB::raw("REPLACE(FORMAT((CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND mpi.mr_cat_item_id = '23' THEN mpi.pi_qty/mpi.garments_qty ELSE 0 END),2),',','') AS consumption"),
+            DB::raw("REPLACE(FORMAT((CASE WHEN mpi.mr_cat_item_mcat_id = '1' AND (mpi.mr_cat_item_id = '23' OR mpi.mr_cat_item_id = '227') THEN mpi.pi_qty/mpi.garments_qty ELSE 0 END),2),',','') AS consumption"),
             DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
             'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',
             DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' OR i.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR i.item_name = 'Pocketing 2' OR i.item_name = 'Pocketing 3' THEN 'Fabric'

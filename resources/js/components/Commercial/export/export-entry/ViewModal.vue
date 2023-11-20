@@ -2695,13 +2695,16 @@
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"></td>
                                     </tr>
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 136">
-                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;vertical-align:top;">
                                             <b>H.S CODE: {{ item.hs_code }}</b><br>
                                             <b>CAT: {{item.cat_no}}</b>
                                         </td>
-                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                        <td style="text-align:left;text-transform:uppercase;padding:5px;vertical-align:top;">
                                             <b>BL NO: {{ item.bl_no }}</b><br>
                                             <b>DATE: {{item.bl_date}}</b>
+                                        </td>
+                                        <td style="text-align:left;text-transform:uppercase;padding:5px;vertical-align:top;">
+                                            <b>BRAND: {{ item.brand }}</b>
                                         </td>
                                     </tr>
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 134">

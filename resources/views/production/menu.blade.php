@@ -318,9 +318,15 @@ $segment5 = request()->segment(5);
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'cutting_size') active @endif">
                     <a href="{{ url('production/setup/cutting_size') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Cutting Size</a>
                 </li>
-                @endif @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Shade Shrinkage']))
+                @endif
+                 @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Shade Shrinkage']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'shade_shrinkage') active @endif">
                     <a href="{{ url('production/setup/shade_shrinkage') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Shade Shrinkage</a>
+                </li>
+                @endif
+                  @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Cutting Percentage']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'cutting_percentage') active @endif">
+                    <a href="{{ url('production/setup/cutting_percentage') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Cutting Percentage</a>
                 </li>
                 @endif
                

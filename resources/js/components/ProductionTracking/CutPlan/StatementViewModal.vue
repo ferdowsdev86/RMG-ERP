@@ -6,14 +6,14 @@
           <div class="modal-header">
               <div class="row">
                   <div class="col-md-8 text-left d-flex">
-                      <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                      <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
                           <i class="las la-chevron-left"></i>
                       </a>
                       <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ item.statement_no }} - Statement View</h5>
                   </div>
                   <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
 
-                       <!-- <button
+                       <button
                           type="button"
                           class="btn btn-sm btn-warning hidden-print"
                           @click="printReport()"
@@ -22,10 +22,10 @@
                           title=""
                           data-original-title="Print Report"
                           style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
-                      >
+                        >
                           <i class="las la-print"></i>
-                      </button>
-                       <a
+                        </button>
+                       <!-- <a
                           :href="`/production/cut-plan/${item.id}?excel=download`"
                           class="btn btn-sm btn-success hidden-print"
                           target="_blank"
@@ -67,29 +67,33 @@
                                 <tbody>
                                     <tr>
                                         <td><b>Buyer</b></td>
-                                        <td><b>:</b> {{ item.b_name }}</td>
+                                        <td><b>:</b> {{ item.master.b_name }}</td>
                                         <td><b>Style</b></td>
-                                        <td><b>:</b> {{ item.stl_no }}</td>
+                                        <td><b>:</b> {{ item.master.stl_no }}</td>
                                         <td><b>Order</b></td>
-                                        <td><b>:</b> {{ item.order_code }}</td>
+                                        <td><b>:</b> {{ item.master.order_code }}</td>
                                         <td><b>Description</b></td>
-                                        <td><b>:</b> {{ item.stl_description }}</td>
+                                        <td><b>:</b> {{ item.master.stl_description }}</td>
                                     </tr>
                                     <tr>
                                         <td><b>G. Qty</b></td>
-                                        <td><b>:</b> {{ item.order_qty }}</td>
+                                        <td><b>:</b> {{ item.master.order_qty }}</td>
                                         <td><b>Color</b></td>
-                                        <td><b>:</b> {{ item.clr_name }}</td>
+                                        <td><b>:</b> {{ item.master.clr_name }}</td>
                                         <td><b>Color Qty</b></td>
-                                        <td><b>:</b> {{ item.clr_qty }}</td>
+                                        <td><b>:</b> {{ item.master.clr_qty }}</td>
                                         <td><b>Season</b></td>
-                                        <td><b>:</b> {{ item.se_name }}</td>
+                                        <td><b>:</b> {{ item.master.se_name }}</td>
                                     </tr>
                                     <tr>
                                         <td><b>Fabric Supplier</b></td>
-                                        <td colspan="5"><b>:</b>{{ item.sup_name }}</td>
+                                        <td><b>:</b>{{ item.sup_name }}</td>
+                                        <td><b>Line</b></td>
+                                        <td><b>:</b>{{ item.master.line_name }}</td>
+                                        <td><b>Input Date</b></td>
+                                        <td><b>:</b>{{ item.master.input_date }}</td>
                                         <td><b>Excess Cut %</b></td>
-                                        <td><b>:</b> {{ item.excess_cut_prctg }}%</td>
+                                        <td><b>:</b> {{ item.master.excess_cut_prctg }}%</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -185,13 +189,14 @@
                                                 </td>
                                             </tr>
                                         </template>
-
-
-
-
-
-
-                                        
+                                        <tr>
+                                            <td class="text-right" colspan="2"><b>Total Qty</b></td>
+                                            <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.cut_marker_qty }}</td>
+                                            <td class="text-center">{{ item.total_cut_qty }}</td>
+                                            <!-- <td colspan="5" class="text-right">Per Unit Consumption</td> -->
+                                            <!-- <td class="text-center">{{ item.consumption }}</td>
+                                            <td colspan="7"></td> -->
+                                        </tr>
                                     </template>
                                 </tbody>
                             </table>
@@ -237,11 +242,13 @@
                 this.loading = true;
                 await axios.get(`/production/cut-plan-statement-show/${this.item.id}`)
                     .then(res => {
-                        console.log(res.data);
+                        // console.log(res.data);
                         this.item.inseams = res.data.inseams;
                         this.item.sizes = res.data.sizes;
                         this.item.po_sizes = res.data.po_sizes;
                         this.item.markers = res.data.markers;
+                        this.item.total_cut_qty = res.data.total_cut_qty;
+                        this.item.master = res.data.master;
                         this.loading = false;
                         this.po_expand = false;
                     })

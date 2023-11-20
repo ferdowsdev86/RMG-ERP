@@ -11851,16 +11851,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       if (counter > 0) {
         $.notify('Please fillup marker shade information', 'error');
       } else {
-        this.btnLoader = true;
-        axios.post('/production/cut-plan-marker-statement-store', this.marker_statements).then(function (res) {
-          _this.btnLoader = false;
-          $.notify(res.data.message, res.data.status);
-          if (res.data.status === 'success') {
-            _this.$emit('hideModal');
-          }
-        })["catch"](function (err) {
-          console.log(err);
-        });
+        if (this.marker_statements.max_bundle_size) {
+          this.btnLoader = true;
+          axios.post('/production/cut-plan-marker-statement-store', this.marker_statements).then(function (res) {
+            _this.btnLoader = false;
+            $.notify(res.data.message, res.data.status);
+            if (res.data.status === 'success') {
+              _this.$emit('hideModal');
+            }
+          })["catch"](function (err) {
+            console.log(err);
+          });
+        } else {
+          $.notify('The max bundle size is required', 'error');
+        }
       }
     },
     getShades: function getShades() {
@@ -11929,6 +11933,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   } else {
                     _this4.marker_statements = {
                       cpm_id: _this4.item.id,
+                      max_bundle_size: '',
                       cuts: []
                     };
                     _this4.add_cut();
@@ -11956,7 +11961,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           st_total_plies: '',
           shades: [{
             shade_no: '',
-            shade_qty: ''
+            shade_qty: '',
+            shade_remarks: ''
           }],
           lock_status: 0,
           shrinkage: ''
@@ -11975,7 +11981,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         st_total_plies: '',
         shades: [{
           shade_no: '',
-          shade_qty: ''
+          shade_qty: '',
+          shade_remarks: ''
         }],
         lock_status: 0,
         shrinkage: ''
@@ -11989,7 +11996,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     add_shades: function add_shades(marker) {
       marker.shades.push({
         shade_no: '',
-        shade_qty: ''
+        shade_qty: '',
+        shade_remarks: ''
       });
     },
     remove_shades: function remove_shades(marker, index) {
@@ -12029,7 +12037,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this6.item.sup_name = "";
                 _context4.next = 4;
                 return axios.get("/production/order-fabric-supplier/".concat(_this6.item.b_id, "/").concat(_this6.item.order_id)).then(function (response) {
-                  _this6.item.sup_name = response.data;
+                  _this6.item.sup_name = response.data.sup_name;
                 })["catch"](function (error) {
                   console.log(error);
                   _this6.errors = true;
@@ -12273,7 +12281,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       },
       shrinkages: [],
       toggleShrinkage: false,
-      statement_list: []
+      statement_list: [],
+      cutting_tables: []
     };
   },
   created: function created() {},
@@ -12409,13 +12418,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     //End::DataTable
-    // removeRow(i)
-    // {
-    //     this.fields.shades.splice(i, 1);
-    // },
-    // addRow(){
-    //     this.fields.shades.push({qty:'',shade:'',delivery_dt:''});
-    // },
     addItem: function addItem() {
       this.loading = false;
       this.po_expand = false;
@@ -12444,8 +12446,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         total_inches: "",
         total_net_yds: "",
         total_net_yds_extra: "",
-        max_bundle_size: "",
+        // max_bundle_size:"",
         consumption: '',
+        order_consumption: '',
+        cp_table_id: '',
+        cp_table_width: '',
+        max_marker_pcs: '',
         inseams: [],
         sizes: [],
         po_sizes: [],
@@ -12573,21 +12579,17 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             if (this.fields.clr_id) {
               if (parseFloat(this.fields.excess_cut_prctg) > 0) {
                 if (parseFloat(this.fields.excess_cut_prctg) > 0) {
-                  if (this.fields.max_bundle_size) {
-                    this.btnLoader = true;
-                    axios.post('/production/cut-plan', this.fields).then(function (res) {
-                      _this6.btnLoader = false;
-                      $.notify(res.data.message, res.data.status);
-                      if (res.data.status === 'success') {
-                        _this6.dialog = false;
-                        _this6.getListData();
-                      }
-                    })["catch"](function (err) {
-                      console.log(err);
-                    });
-                  } else {
-                    $.notify('The max bundle size is required', 'error');
-                  }
+                  this.btnLoader = true;
+                  axios.post('/production/cut-plan', this.fields).then(function (res) {
+                    _this6.btnLoader = false;
+                    $.notify(res.data.message, res.data.status);
+                    if (res.data.status === 'success') {
+                      _this6.dialog = false;
+                      _this6.getListData();
+                    }
+                  })["catch"](function (err) {
+                    console.log(err);
+                  });
                 } else {
                   $.notify('The sizes is required', 'error');
                 }
@@ -12613,6 +12615,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         marker_no: 'M' + total_markers,
         cut_no: 'CUT#' + (parseInt(this.fields.markers[total_markers - 1].cut_no.split('#')[1]) + 1),
         total_cut_qty: '',
+        max_cut_qty: this.fields.max_marker_pcs,
         total_plies: '',
         total_item_qty: '',
         marker_cw: '',
@@ -12648,6 +12651,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           })[0];
           this.fields.stl_id = order.stl_id;
           this.fields.order_qty = order.order_qty;
+          this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(order.unit_id)] : [];
+          var cp_table = Object.values(this.cutting_tables).filter(function (item) {
+            return item.type === 'Auto';
+          })[0];
+          console.log(this.data.tables[parseInt(order.unit_id)], this.data.tables[parseInt(order.unit_id)], Object.values(this.cutting_tables).filter(function (item) {
+            return item.type === 'Auto';
+          })[0]);
+          this.fields.cp_table_id = cp_table ? cp_table.id : '';
+          this.fields.cp_table_width = cp_table ? cp_table.width : '';
+          this.tableMaxPcs();
         }
         if (this.style_list.length > 0 && this.fields.stl_id) {
           var stl = this.style_list.filter(function (stl) {
@@ -12664,24 +12677,37 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }
       }
     },
-    getStyleList: function getStyleList() {
+    getTableWidth: function getTableWidth() {
       var _this8 = this;
+      if (this.cutting_tables.length > 0 && this.fields.cp_table_id) {
+        var cp_table = this.cutting_tables.filter(function (cp_table) {
+          return parseInt(cp_table.id) == parseInt(_this8.fields.cp_table_id);
+        })[0];
+        this.fields.cp_table_width = cp_table.width;
+        this.tableMaxPcs();
+      }
+    },
+    tableMaxPcs: function tableMaxPcs() {
+      this.fields.max_marker_pcs = parseFloat(this.fields.cp_table_width) > 0 && parseFloat(this.fields.order_consumption) > 0 ? parseInt(Math.floor(parseFloat(this.fields.cp_table_width) / parseFloat(this.fields.order_consumption))) : 0;
+    },
+    getStyleList: function getStyleList() {
+      var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) {
             switch (_context4.prev = _context4.next) {
               case 0:
-                if (!_this8.fields.b_id) {
+                if (!_this9.fields.b_id) {
                   _context4.next = 4;
                   break;
                 }
-                _this8.style_list = [];
+                _this9.style_list = [];
                 _context4.next = 4;
-                return axios.get("/production/buyer-wise-style-list/".concat(_this8.fields.b_id)).then(function (response) {
-                  _this8.style_list = response.data;
+                return axios.get("/production/buyer-wise-style-list/".concat(_this9.fields.b_id)).then(function (response) {
+                  _this9.style_list = response.data;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this8.errors = true;
+                  _this9.errors = true;
                 });
               case 4:
               case "end":
@@ -12692,17 +12718,17 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     onOrderSearch: function onOrderSearch(search, loading) {
-      var _this9 = this;
+      var _this10 = this;
       if (search.length) {
         clearTimeout(this.delayTimeout);
         this.delayTimeout = setTimeout(function () {
           loading(true);
-          _this9.order_list = [];
-          axios.get("/production/buyer-order-list?search_text=".concat(search, "&b_id=").concat(_this9.fields.b_id)).then(function (response) {
-            _this9.order_list = response.data;
+          _this10.order_list = [];
+          axios.get("/production/buyer-order-list?search_text=".concat(search, "&b_id=").concat(_this10.fields.b_id)).then(function (response) {
+            _this10.order_list = response.data;
           })["catch"](function (error) {
             console.log(error);
-            _this9.errors = true;
+            _this10.errors = true;
           })["finally"](function () {
             loading(false);
           });
@@ -12710,26 +12736,26 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     getColorList: function getColorList() {
-      var _this10 = this;
+      var _this11 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) {
             switch (_context5.prev = _context5.next) {
               case 0:
-                if (!_this10.fields.order_id) {
+                if (!_this11.fields.order_id) {
                   _context5.next = 5;
                   break;
                 }
-                _this10.clr_list = [];
+                _this11.clr_list = [];
                 _context5.next = 4;
-                return axios.get("/production/order-wise-po-color-list/".concat(_this10.fields.order_id)).then(function (response) {
-                  _this10.clr_list = response.data;
+                return axios.get("/production/order-wise-po-color-list/".concat(_this11.fields.order_id)).then(function (response) {
+                  _this11.clr_list = response.data;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this10.errors = true;
+                  _this11.errors = true;
                 });
               case 4:
-                _this10.setData();
+                _this11.setData();
               case 5:
               case "end":
                 return _context5.stop();
@@ -12739,16 +12765,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     getShrinkage: function getShrinkage() {
-      var _this11 = this;
+      var _this12 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) {
             switch (_context6.prev = _context6.next) {
               case 0:
-                _this11.shrinkages = [];
+                _this12.shrinkages = [];
                 _context6.next = 3;
-                return axios.get("/production/cut-plan-shrinkages?order_id=".concat(_this11.fields.order_id, "&clr_id=").concat(_this11.fields.clr_id)).then(function (res) {
-                  _this11.shrinkages = res.data.length > 0 ? res.data : [];
+                return axios.get("/production/cut-plan-shrinkages?order_id=".concat(_this12.fields.order_id, "&clr_id=").concat(_this12.fields.clr_id)).then(function (res) {
+                  _this12.shrinkages = res.data.length > 0 ? res.data : [];
                 })["catch"](function (err) {
                   return console.log(err);
                 });
@@ -12761,23 +12787,24 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     getOrderFabricSupplier: function getOrderFabricSupplier() {
-      var _this12 = this;
+      var _this13 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) {
             switch (_context7.prev = _context7.next) {
               case 0:
-                if (!(_this12.fields.b_id && _this12.fields.order_id)) {
+                if (!(_this13.fields.b_id && _this13.fields.order_id)) {
                   _context7.next = 4;
                   break;
                 }
-                _this12.fields.sup_name = "";
+                _this13.fields.sup_name = "";
                 _context7.next = 4;
-                return axios.get("/production/order-fabric-supplier/".concat(_this12.fields.b_id, "/").concat(_this12.fields.order_id)).then(function (response) {
-                  _this12.fields.sup_name = response.data;
+                return axios.get("/production/order-fabric-supplier/".concat(_this13.fields.b_id, "/").concat(_this13.fields.order_id)).then(function (response) {
+                  _this13.fields.sup_name = response.data.sup_name;
+                  _this13.fields.order_consumption = response.data.consumption;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this12.errors = true;
+                  _this13.errors = true;
                 });
               case 4:
               case "end":
@@ -12788,36 +12815,37 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     getPOSizeData: function getPOSizeData() {
-      var _this13 = this;
+      var _this14 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) {
             switch (_context8.prev = _context8.next) {
               case 0:
-                if (!_this13.fields.clr_id) {
+                if (!_this14.fields.clr_id) {
                   _context8.next = 9;
                   break;
                 }
-                _this13.setData();
-                _this13.fields.inseams = [];
-                _this13.fields.sizes = [];
-                _this13.fields.po_sizes = [];
-                _this13.fields.markers = [];
-                _this13.loading = true;
+                _this14.setData();
+                _this14.fields.inseams = [];
+                _this14.fields.sizes = [];
+                _this14.fields.po_sizes = [];
+                _this14.fields.markers = [];
+                _this14.loading = true;
                 _context8.next = 9;
-                return axios.get("/production/order-wise-po-size-list/".concat(_this13.fields.order_id, "/").concat(_this13.fields.clr_id)).then(function (response) {
-                  _this13.fields.inseams = response.data.inseams;
-                  _this13.fields.sizes = response.data.sizes;
-                  _this13.fields.po_sizes = response.data.po_sizes;
-                  _this13.fields.markers = [];
-                  if (Object.values(_this13.fields.po_sizes).length > 0) {
-                    _this13.callSetSizeData();
+                return axios.get("/production/order-wise-po-size-list/".concat(_this14.fields.order_id, "/").concat(_this14.fields.clr_id)).then(function (response) {
+                  _this14.fields.inseams = response.data.inseams;
+                  _this14.fields.sizes = response.data.sizes;
+                  _this14.fields.po_sizes = response.data.po_sizes;
+                  _this14.fields.markers = [];
+                  if (Object.values(_this14.fields.po_sizes).length > 0) {
+                    _this14.callSetSizeData();
                   }
-                  if (Object.values(_this13.fields.sizes).length > 0) {
-                    _this13.fields.markers = [{
+                  if (Object.values(_this14.fields.sizes).length > 0) {
+                    _this14.fields.markers = [{
                       marker_no: 'M1',
                       cut_no: 'SAMPLE',
                       total_cut_qty: '',
+                      max_cut_qty: _this14.fields.max_marker_pcs,
                       total_plies: '',
                       total_item_qty: '',
                       marker_cw: '',
@@ -12831,7 +12859,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                       cut_date: '',
                       shade: '',
                       remarks: '',
-                      sizes: JSON.parse(JSON.stringify(_this13.fields.sizes.map(function (size) {
+                      sizes: JSON.parse(JSON.stringify(_this14.fields.sizes.map(function (size) {
                         return {
                           size_index: size.size_index,
                           size_no: size.size_no,
@@ -12842,6 +12870,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                       marker_no: 'M2',
                       cut_no: 'CUT#1',
                       total_cut_qty: '',
+                      max_cut_qty: _this14.fields.max_marker_pcs,
                       total_plies: '',
                       total_item_qty: '',
                       marker_cw: '',
@@ -12855,7 +12884,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                       shade: '',
                       cut_date: '',
                       remarks: '',
-                      sizes: JSON.parse(JSON.stringify(_this13.fields.sizes.map(function (size) {
+                      sizes: JSON.parse(JSON.stringify(_this14.fields.sizes.map(function (size) {
                         return {
                           size_index: size.size_index,
                           size_no: size.size_no,
@@ -12864,10 +12893,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                       })))
                     }];
                   }
-                  _this13.loading = false;
+                  _this14.loading = false;
                 })["catch"](function (error) {
                   console.log(error);
-                  _this13.errors = true;
+                  _this14.errors = true;
                 });
               case 9:
               case "end":
@@ -12878,13 +12907,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }))();
     },
     poExtraQtyUpdate: function poExtraQtyUpdate(po, index) {
-      var _this14 = this;
+      var _this15 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
         po.total_extra_qty = Object.values(po.sizes).reduce(function (total, size) {
           return parseInt(total) + parseInt(size.size_extra_qty || 0);
         }, 0);
-        _this14.summedSizesExtraQty = Object.values(_this14.fields.po_sizes).flatMap(function (po) {
+        _this15.summedSizesExtraQty = Object.values(_this15.fields.po_sizes).flatMap(function (po) {
           return po.sizes;
         }).reduce(function (result, size) {
           var sizeIndex = size.size_index;
@@ -12892,24 +12921,24 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           result[sizeIndex] = currentExtraQtySum + parseInt(size.size_extra_qty, 10);
           return result;
         }, {});
-        _this14.callSetMasterData();
-        _this14.callSummedMarker();
+        _this15.callSetMasterData();
+        _this15.callSummedMarker();
       }, 500);
     },
     calculateSummedSizes: function calculateSummedSizes() {
-      var _this15 = this;
+      var _this16 = this;
       return new Promise(function (resolve) {
-        Object.values(_this15.fields.po_sizes).forEach(function (po) {
+        Object.values(_this16.fields.po_sizes).forEach(function (po) {
           var total_extra_qty = 0;
           Object.values(po.sizes).forEach(function (size) {
-            var size_extra_qty = parseInt(size.size_qty) * ((parseFloat(_this15.fields.excess_cut_prctg) > 0 ? parseFloat(_this15.fields.excess_cut_prctg) : 0) / 100);
-            console.log(size.size_qty + ' = ' + size_extra_qty);
-            size.size_extra_qty = parseInt(size.size_qty, 10) + (parseFloat(size_extra_qty) > 0 && parseInt(_this15.fields.excess_cut_prctg) > 0 ? _this15.getQtyBasedOnRange(_this15.fields.excess_cut_prctg, size_extra_qty) : 0);
+            // const size_extra_qty = parseInt(size.size_qty) * ((parseFloat(this.fields.excess_cut_prctg) > 0 ? parseFloat(this.fields.excess_cut_prctg) : 0)/100);
+
+            size.size_extra_qty = parseInt(size.size_qty, 10) + (parseInt(size.size_qty) > 0 && parseInt(_this16.fields.excess_cut_prctg) > 0 ? _this16.getQtyBasedOnRange(_this16.fields.excess_cut_prctg, size.size_qty) : 0);
             total_extra_qty += parseInt(size.size_extra_qty);
           });
           po.total_extra_qty = total_extra_qty;
         });
-        _this15.summedSizes = Object.values(_this15.fields.po_sizes).flatMap(function (po) {
+        _this16.summedSizes = Object.values(_this16.fields.po_sizes).flatMap(function (po) {
           return po.sizes;
         }).reduce(function (result, size) {
           var sizeIndex = size.size_index;
@@ -12917,7 +12946,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty, 10);
           return result;
         }, {});
-        _this15.summedSizesExtraQty = Object.values(_this15.fields.po_sizes).flatMap(function (po) {
+        _this16.summedSizesExtraQty = Object.values(_this16.fields.po_sizes).flatMap(function (po) {
           return po.sizes;
         }).reduce(function (result, size) {
           var sizeIndex = size.size_index;
@@ -12929,39 +12958,29 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     callSetSizeData: function callSetSizeData() {
-      var _this16 = this;
+      var _this17 = this;
       this.calculateSummedSizes().then(function () {
-        _this16.callSetMasterData();
+        _this17.callSetMasterData();
       });
       // this.setSizesData();
     },
     setSizesData: function setSizesData() {
-      var _this17 = this;
+      var _this18 = this;
       if (Object.values(this.summedSizes).length > 0) {
         return new Promise(function (resolve) {
-          Object.values(_this17.fields.sizes).map(function (size) {
-            size.size_order_qty = _this17.summedSizes.hasOwnProperty(size.size_index) ? _this17.summedSizes[size.size_index] : 0;
-            size.size_exc_cut_qty = _this17.summedSizesExtraQty.hasOwnProperty(size.size_index) ? parseInt(_this17.summedSizesExtraQty[size.size_index]) > 0 ? parseInt(_this17.summedSizesExtraQty[size.size_index]) - parseInt(size.size_order_qty) : 0 : 0;
+          Object.values(_this18.fields.sizes).map(function (size) {
+            size.size_order_qty = _this18.summedSizes.hasOwnProperty(size.size_index) ? _this18.summedSizes[size.size_index] : 0;
+            size.size_exc_cut_qty = _this18.summedSizesExtraQty.hasOwnProperty(size.size_index) ? parseInt(_this18.summedSizesExtraQty[size.size_index]) > 0 ? parseInt(_this18.summedSizesExtraQty[size.size_index]) - parseInt(size.size_order_qty) : 0 : 0;
             size.size_plan_cut_qty = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
-            // if(parseFloat(this.fields.excess_cut_prctg) > 0)
-            // {
-            //     const size_exc_cut_qty    = parseInt(size.size_order_qty) > 0 ? parseInt(size.size_order_qty) * (parseFloat(this.fields.excess_cut_prctg)/100) : 0;
-            //     size.size_exc_cut_qty     = parseFloat(size_exc_cut_qty) > 0 && parseFloat(size_exc_cut_qty) < 0.5 ? 1 : (parseFloat(size_exc_cut_qty) >= 0.5 ? parseInt(Math.round(size_exc_cut_qty)) : 0);
-
-            // }else{
-            //     size.size_exc_cut_qty   = 0;
-            //     size.size_plan_cut_qty  = parseInt(size.size_order_qty);
-            // }
           });
-
           resolve();
         });
       }
     },
     callSetMasterData: function callSetMasterData() {
-      var _this18 = this;
+      var _this19 = this;
       this.setSizesData().then(function () {
-        _this18.setMasterData();
+        _this19.setMasterData();
       });
     },
     setMasterData: function setMasterData() {
@@ -12978,71 +12997,94 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.fields.total_plan_cut_prctg = parseInt(this.fields.total_order_size_qty) > 0 && parseInt(this.fields.total_plan_cut_qty) > 0 ? parseFloat((parseInt(this.fields.total_plan_cut_qty) - parseInt(this.fields.total_order_size_qty)) / parseInt(this.fields.total_order_size_qty) * 100).toFixed(2) : 0;
       }
     },
+    calculateMarkerEachRowQty: function calculateMarkerEachRowQty(marker, index) {
+      var _this20 = this;
+      var sizes = JSON.parse(JSON.stringify(this.fields.sizes));
+      // const size_sorting = JSON.parse(JSON.stringify(this.fields.sizes)).sort((a, b) => b.size_plan_cut_qty - a.size_plan_cut_qty);
+      Object.values(sizes).forEach(function (item) {
+        Object.values(_this20.fields.markers).forEach(function (marker) {
+          var size_index = Object.values(marker.sizes).findIndex(function (size) {
+            return parseInt(size.size_index) === parseInt(item.size_index);
+          });
+          if (parseInt(marker.total_plies) > 0) {
+            var cut_qty = marker.sizes[size_index].cut_qty;
+            if (cut_no && parseInt(cut_no) > 0) {
+              cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+            }
+            _this20.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+          }
+        });
+      });
+      if (index === 0) {} else {
+        var prev_marker_cut_qty = this.fields.markers[index - 1].total_cut_qty;
+        if (parseInt(prev_marker_cut_qty) > 0) {} else {}
+      }
+    },
     calculateMarkerCutQty: function calculateMarkerCutQty() {
-      var _this19 = this;
+      var _this21 = this;
       this.markerSize = [];
       if (Object.values(this.fields.sizes).length > 0) {
         return new Promise(function (resolve) {
-          _this19.markerSize = JSON.parse(JSON.stringify(_this19.fields.sizes.map(function (size) {
+          _this21.markerSize = JSON.parse(JSON.stringify(_this21.fields.sizes.map(function (size) {
             return {
               size_index: size.size_index,
               size_no: size.size_no,
               size_qty: size.size_plan_cut_qty
             };
           })));
-          Object.values(_this19.markerSize).forEach(function (item) {
-            Object.values(_this19.fields.markers).forEach(function (marker) {
+          Object.values(_this21.markerSize).forEach(function (item) {
+            Object.values(_this21.fields.markers).forEach(function (marker) {
               var size_index = Object.values(marker.sizes).findIndex(function (size) {
                 return parseInt(size.size_index) === parseInt(item.size_index);
               });
               var cut_qty = '';
               if (parseInt(marker.total_plies) > 0) {
-                var cut_no = marker.sizes[size_index].cut_qty;
-                if (cut_no && parseInt(cut_no) > 0) {
-                  cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                var _cut_no = marker.sizes[size_index].cut_qty;
+                if (_cut_no && parseInt(_cut_no) > 0) {
+                  cut_qty = parseInt(_cut_no) * parseInt(marker.total_plies);
                   // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
                   if (parseInt(cut_qty) > 0) {
                     // this.$set(marker.sizes, size_index, {
                     //     ...marker.sizes[size_index],
                     //     cut_qty: parseInt(cut_no)
                     // });
-                    _this19.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                    _this21.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
                   } else {
-                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                    _this21.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: ''
                     }));
                   }
-                } else if (parseInt(cut_no) === 0) {
-                  cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                } else if (parseInt(_cut_no) === 0) {
+                  cut_qty = parseInt(_cut_no) * parseInt(marker.total_plies);
                   // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
                   if (parseInt(cut_qty) > 0) {
                     // this.$set(marker.sizes, size_index, {
                     //     ...marker.sizes[size_index],
                     //     cut_qty: parseInt(cut_no)
                     // });
-                    _this19.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                    _this21.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
                   } else {
-                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                    _this21.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: 0
                     }));
                   }
                 } else {
-                  cut_no = parseInt(Math.floor(parseInt(item.size_qty) / parseInt(marker.total_plies)));
-                  cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                  console.log("without cut: ".concat(cut_no, " and cut qty: ").concat(cut_qty));
-                  if (parseInt(cut_no) > 0) {
-                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
-                      cut_qty: parseInt(cut_no)
+                  _cut_no = parseInt(Math.floor(parseInt(item.size_qty) / parseInt(marker.total_plies)));
+                  cut_qty = parseInt(_cut_no) * parseInt(marker.total_plies);
+                  console.log("without cut: ".concat(_cut_no, " and cut qty: ").concat(cut_qty));
+                  if (parseInt(_cut_no) > 0) {
+                    _this21.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                      cut_qty: parseInt(_cut_no)
                     }));
-                    _this19.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                    _this21.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
                   } else {
-                    _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                    _this21.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                       cut_qty: ''
                     }));
                   }
                 }
               } else {
-                _this19.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
+                _this21.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                   cut_qty: cut_qty
                 }));
                 // this.$set(item, 'size_qty', parseInt(item.size_qty) - (parseInt(marker.total_plies) * parseInt(cut_qty)));
@@ -13050,20 +13092,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             });
           });
 
-          Object.values(_this19.fields.sizes).forEach(function (item) {
+          Object.values(_this21.fields.sizes).forEach(function (item) {
             item.size_balance_qty = 0;
-            var size_index = Object.values(_this19.markerSize).findIndex(function (size) {
+            var size_index = Object.values(_this21.markerSize).findIndex(function (size) {
               return parseInt(size.size_index) === parseInt(item.size_index);
             });
-            var size_qty = _this19.markerSize[size_index].size_qty;
+            var size_qty = _this21.markerSize[size_index].size_qty;
             item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
             item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
             item.size_cut_prctg = parseInt(Math.round(parseInt(item.size_actual_cut_qty) / parseInt(item.size_order_qty) * 100));
           });
-          _this19.fields.total_marker_balance_qty = parseInt(Object.values(_this19.fields.sizes).reduce(function (total, item) {
+          _this21.fields.total_marker_balance_qty = parseInt(Object.values(_this21.fields.sizes).reduce(function (total, item) {
             return parseInt(total) + parseInt(item.size_balance_qty || 0);
           }, 0));
-          _this19.fields.total_marker_actual_qty = parseInt(Object.values(_this19.fields.sizes).reduce(function (total, item) {
+          _this21.fields.total_marker_actual_qty = parseInt(Object.values(_this21.fields.sizes).reduce(function (total, item) {
             return parseInt(total) + parseInt(item.size_actual_cut_qty || 0);
           }, 0));
           resolve(); // Resolve the promise once the calculation is done
@@ -13071,12 +13113,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     callSummedMarker: function callSummedMarker() {
-      var _this20 = this;
+      var _this22 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
-        _this20.calculateMarkerCutQty().then(function () {
+        _this22.calculateMarkerCutQty().then(function () {
           // Now call setSizesData after the calculations are done
-          _this20.summedMarker();
+          _this22.summedMarker();
         });
       }, 800);
     },
@@ -13120,32 +13162,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.consumption = parseInt(this.fields.total_marker_item_qty) > 0 && parseInt(this.fields.total_net_yds) > 0 ? parseFloat(parseInt(this.fields.total_marker_item_qty) / parseInt(this.fields.total_net_yds)).toFixed(2) : 0;
     },
     calculateAllData: function calculateAllData() {
-      var _this21 = this;
+      var _this23 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
-        _this21.calculateMarkerCutQty().then(function () {
-          if (parseFloat(_this21.fields.excess_cut_prctg) > 0) {
-            _this21.callSetSizeData();
-            _this21.callSummedMarker();
+        _this23.calculateMarkerCutQty().then(function () {
+          if (parseFloat(_this23.fields.excess_cut_prctg) > 0) {
+            _this23.callSetSizeData();
+            _this23.callSummedMarker();
           }
         });
       }, 500);
     },
     reCalculateSizeData: function reCalculateSizeData() {
-      var _this22 = this;
+      var _this24 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
-        _this22.calculateMarkerCutQty().then(function () {
-          if (parseFloat(_this22.fields.excess_cut_prctg) > 0) {
-            Object.values(_this22.fields.sizes).map(function (size) {
-              if (parseFloat(_this22.fields.excess_cut_prctg) > 0) {
+        _this24.calculateMarkerCutQty().then(function () {
+          if (parseFloat(_this24.fields.excess_cut_prctg) > 0) {
+            Object.values(_this24.fields.sizes).map(function (size) {
+              if (parseFloat(_this24.fields.excess_cut_prctg) > 0) {
                 size.size_plan_cut_qty = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
               } else {
                 size.size_plan_cut_qty = parseInt(size.size_order_qty);
               }
             });
-            _this22.setMasterData();
-            _this22.callSummedMarker();
+            _this24.setMasterData();
+            _this24.callSummedMarker();
           }
         });
       }, 500);
@@ -13168,7 +13210,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var matchingItem = this.data.percentages[percentage].find(function (item) {
         return parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val);
       });
-      return matchingItem ? parseInt(matchingItem.qty) : parseInt(value);
+      var extra_percentage_qty = parseInt(Math.round(parseInt(value) * parseInt(percentage) / 100));
+      return matchingItem ? parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty) ? parseInt(matchingItem.qty) : parseInt(extra_percentage_qty) : parseInt(extra_percentage_qty);
     } // calculateMarkerCustomInputCutQty(marker,marker_size)
     // {
     //     this.markerSize = [];
@@ -39708,16 +39751,38 @@ var render = function render() {
     }
   }, [_c("tbody", [_c("tr", [_vm._m(1), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.b_name))]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.stl_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.order_code))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.stl_description))])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.order_qty))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.clr_name))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.clr_qty))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.se_name))])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "5"
+      colspan: "3"
     }
-  }, [_c("b", [_vm._v(":")]), _vm._v(_vm._s(_vm.item.sup_name))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.excess_cut_prctg) + "%")])])])])]), _vm._v(" "), Object.values(_vm.item.sizes).length > 0 ? _c("div", {
+  }, [_c("b", [_vm._v(":")]), _vm._v(_vm._s(_vm.item.sup_name))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.excess_cut_prctg) + "%")]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.marker_statements.max_bundle_size,
+      expression: "marker_statements.max_bundle_size"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "max_bundle_size",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.marker_statements.max_bundle_size
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.marker_statements, "max_bundle_size", $event.target.value);
+      }
+    }
+  })])])])])]), _vm._v(" "), Object.values(_vm.item.sizes).length > 0 ? _c("div", {
     staticClass: "col-md-12 table-responsive"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
     staticStyle: {
       width: "auto"
     }
-  }, [_c("thead", [Object.values(_vm.item.inseams).length > 0 ? _c("tr", [_vm._m(11), _vm._v(" "), _vm._l(_vm.item.inseams, function (inseam, i) {
+  }, [_c("thead", [Object.values(_vm.item.inseams).length > 0 ? _c("tr", [_vm._m(12), _vm._v(" "), _vm._l(_vm.item.inseams, function (inseam, i) {
     return _c("th", {
       key: i,
       staticClass: "text-center",
@@ -39725,12 +39790,12 @@ var render = function render() {
         colspan: inseam.colspan
       }
     }, [_vm._v(_vm._s(inseam.group_no))]);
-  }), _vm._v(" "), _vm._m(12)], 2) : _vm._e(), _vm._v(" "), _c("tr", [_vm._m(13), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+  }), _vm._v(" "), _vm._m(13)], 2) : _vm._e(), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
     return _c("th", {
       key: i,
       staticClass: "text-center"
     }, [_vm._v(_vm._s(size.size_no))]);
-  }), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15), _vm._v(" "), _vm._m(16)], 2)]), _vm._v(" "), _c("tbody", [Object.values(_vm.item.po_sizes).length > 0 ? [_vm._l(Object.values(_vm.item.po_sizes), function (pitem, i) {
+  }), _vm._v(" "), _vm._m(15), _vm._v(" "), _vm._m(16), _vm._v(" "), _vm._m(17)], 2)]), _vm._v(" "), _c("tbody", [Object.values(_vm.item.po_sizes).length > 0 ? [_vm._l(Object.values(_vm.item.po_sizes), function (pitem, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -39819,7 +39884,7 @@ var render = function render() {
         "font-weight": "bold"
       }
     }, [_vm._v(_vm._s(pitem.total_extra_qty))])], 2);
-  }) : _vm._e(), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+  }) : _vm._e(), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center",
@@ -39834,7 +39899,7 @@ var render = function render() {
       background: "#dcf3dc",
       "font-weight": "bold"
     }
-  }, [_vm._v(_vm._s(_vm.item.total_exc_cut_qty))])], 2), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
+  }, [_vm._v(_vm._s(_vm.item.total_exc_cut_qty))])], 2), _vm._v(" "), _c("tr", [_vm._m(19), _vm._v(" "), _vm._l(_vm.item.sizes, function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center",
@@ -39858,7 +39923,7 @@ var render = function render() {
     staticStyle: {
       width: "auto"
     }
-  }, [_vm._m(19), _vm._v(" "), _c("tbody", [_vm._l(_vm.marker_statements.cuts, function (cut, i) {
+  }, [_vm._m(20), _vm._v(" "), _c("tbody", [_vm._l(_vm.marker_statements.cuts, function (cut, i) {
     return [_vm._l(cut.markers, function (marker, j) {
       return _vm._l(marker.shades, function (shade, k) {
         return _c("tr", {
@@ -40106,6 +40171,37 @@ var render = function render() {
           directives: [{
             name: "model",
             rawName: "v-model",
+            value: shade.shade_remarks,
+            expression: "shade.shade_remarks"
+          }],
+          staticClass: "text-center form-control bg-white",
+          staticStyle: {
+            width: "100%"
+          },
+          attrs: {
+            type: "qty",
+            min: "0",
+            id: "shade_remarks_".concat(i, "_").concat(j, "_").concat(k),
+            disabled: marker.lock_status === 1
+          },
+          domProps: {
+            value: shade.shade_remarks
+          },
+          on: {
+            input: function input($event) {
+              if ($event.target.composing) return;
+              _vm.$set(shade, "shade_remarks", $event.target.value);
+            }
+          }
+        })]), _vm._v(" "), _c("td", {
+          staticClass: "va-top",
+          staticStyle: {
+            width: "100px"
+          }
+        }, [_c("input", {
+          directives: [{
+            name: "model",
+            rawName: "v-model",
             value: shade.shade_qty,
             expression: "shade.shade_qty"
           }],
@@ -40176,7 +40272,7 @@ var render = function render() {
     staticClass: "fa fa-plus-square"
   })])]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "8"
+      colspan: "9"
     }
   })])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
@@ -40275,6 +40371,10 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Max. Bundle Size")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
   return _c("th", {
     staticClass: "text-right",
     attrs: {
@@ -40364,6 +40464,8 @@ var staticRenderFns = [function () {
   }, [_vm._v("Shrinkage")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -41114,41 +41216,6 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.max_bundle_size,
-      expression: "fields.max_bundle_size"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "max_bundle_size",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.max_bundle_size
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "max_bundle_size", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "max_bundle_size"
-    }
-  }, [_vm._v("Max. Bundle Size")]), _vm._v(" "), _vm.errors.max_bundle_size ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.max_bundle_size[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
       value: _vm.fields.excess_cut_prctg,
       expression: "fields.excess_cut_prctg"
     }],
@@ -41173,7 +41240,70 @@ var render = function render() {
     }
   }, [_vm._v("Excess Cut %")]), _vm._v(" "), _vm.errors.excess_cut_prctg ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.excess_cut_prctg[0]))]) : _vm._e()])])]), _vm._v(" "), _vm.loading ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.excess_cut_prctg[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.order_consumption,
+      expression: "fields.order_consumption"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "order_consumption",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.order_consumption
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "order_consumption", $event.target.value);
+      }, _vm.calculateAllData]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order_consumption"
+    }
+  }, [_vm._v("Consumption")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.cutting_tables,
+      label: "type",
+      reduce: function reduce(cpt) {
+        return cpt.id;
+      },
+      id: "cp_table_id",
+      placeholder: "Search Buyer No. ..."
+    },
+    on: {
+      input: _vm.getTableWidth
+    },
+    model: {
+      value: _vm.fields.cp_table_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "cp_table_id", $$v);
+      },
+      expression: "fields.cp_table_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                                    Type to search table ...\n                                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cp_table_id"
+    }
+  }, [_vm._v("Table")])], 1)])]), _vm._v(" "), _vm.loading ? _c("div", {
     staticClass: "animationLoading row"
   }, [_vm._m(1), _vm._v(" "), _c("div", {
     attrs: {
@@ -41366,7 +41496,7 @@ var render = function render() {
       "font-weight": "bold"
     },
     attrs: {
-      colspan: "2",
+      colspan: "3",
       rowspan: _vm.po_expand ? 3 + Object.values(_vm.fields.po_sizes).length : 3
     }
   }, [_vm._v(_vm._s(_vm.fields.excess_cut_prctg ? _vm.fields.total_plan_cut_prctg : 0) + "%")])], 2), _vm._v(" "), _vm.po_expand ? _vm._l(Object.values(_vm.fields.po_sizes), function (item, i) {
@@ -41460,7 +41590,7 @@ var render = function render() {
     attrs: {
       colspan: Object.values(_vm.fields.sizes).length
     }
-  }), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15), _vm._v(" "), _vm._m(16), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26)]), _vm._v(" "), _vm._l(_vm.fields.markers, function (item, i) {
+  }), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15), _vm._v(" "), _vm._m(16), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _vm._m(27)]), _vm._v(" "), _vm._l(_vm.fields.markers, function (item, i) {
     return _c("tr", {
       key: i + "_mark"
     }, [_c("td", {
@@ -41588,6 +41718,33 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
+        value: item.max_cut_qty,
+        expression: "item.max_cut_qty"
+      }],
+      staticClass: "text-center custom-input bg-white",
+      attrs: {
+        type: "number",
+        min: "1",
+        max: _vm.fields.max_marker_pcs,
+        id: "marker_max_cut_qty_".concat(i)
+      },
+      domProps: {
+        value: item.max_cut_qty
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "max_cut_qty", $event.target.value);
+        }, function ($event) {
+          return _vm.calculateMarkerEachRowQty(item, i);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
         value: item.total_plies,
         expression: "item.total_plies"
       }],
@@ -41607,7 +41764,9 @@ var render = function render() {
         input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(item, "total_plies", $event.target.value);
-        }, _vm.callSummedMarker]
+        }, function ($event) {
+          return _vm.calculateMarkerEachRowQty(item, i);
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -41862,7 +42021,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-plus-circle"
-  })])]), _vm._v(" "), _vm._m(27), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+  })])]), _vm._v(" "), _vm._m(28), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center",
@@ -41871,6 +42030,8 @@ var render = function render() {
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(parseInt(_vm.fields.total_marker_balance_qty) > 0 && parseInt(_vm.fields.total_plan_cut_qty) > 0 ? parseFloat(parseInt(_vm.fields.total_marker_balance_qty) / parseInt(_vm.fields.total_plan_cut_qty) * 100).toFixed(2) : 0) + "%")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center font-weight-bold"
+  }), _vm._v(" "), _c("td", {
     staticClass: "text-center font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_marker_plies))]), _vm._v(" "), _c("td", {
     staticClass: "text-center font-weight-bold"
@@ -41886,7 +42047,7 @@ var render = function render() {
     attrs: {
       colspan: "6"
     }
-  })], 2), _vm._v(" "), _c("tr", [_vm._m(28), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(29), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
@@ -41896,7 +42057,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.fields.total_marker_actual_qty))]), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     attrs: {
-      colspan: "5"
+      colspan: "6"
     }
   }, [_vm._v("Per Unit Consumption")]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -41904,7 +42065,7 @@ var render = function render() {
     attrs: {
       colspan: "7"
     }
-  })], 2), _vm._v(" "), _c("tr", [_vm._m(29), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
+  })], 2), _vm._v(" "), _c("tr", [_vm._m(30), _vm._v(" "), _vm._l(Object.values(_vm.fields.sizes), function (size, i) {
     return _c("td", {
       key: i,
       staticClass: "text-center"
@@ -41913,7 +42074,7 @@ var render = function render() {
     staticClass: "text-center font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_marker_cut_qty))]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "13"
+      colspan: "14"
     }
   })], 2)] : _vm._e()], 2)], 1)]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
@@ -41975,7 +42136,7 @@ var render = function render() {
       "min-height": "100px",
       "margin-bottom": "50px"
     }
-  }, [_vm._m(30), _vm._v(" "), _c("div", {
+  }, [_vm._m(31), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -41986,7 +42147,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(31), _vm._v(" "), _c("tbody", _vm._l(_vm.statement_list, function (sta, k) {
+  }, [_vm._m(32), _vm._v(" "), _c("tbody", _vm._l(_vm.statement_list, function (sta, k) {
     return _c("tr", [_c("td", [_c("a", {
       staticClass: "text-success",
       on: {
@@ -42171,6 +42332,12 @@ var staticRenderFns = [function () {
   return _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Pcs")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Max Pcs")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -63460,7 +63627,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\r\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\r\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\r\ntable#app-table td[data-v-c45bcf62] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-c45bcf62] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c45bcf62] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-c45bcf62] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-c45bcf62],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-c45bcf62] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-c45bcf62] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-c45bcf62]::after {\n    display: none !important;\n}\n.card[data-v-c45bcf62] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-c45bcf62] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-c45bcf62] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-c45bcf62] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-c45bcf62] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-c45bcf62] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-c45bcf62] {\n    width: 80px !important;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-c45bcf62] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-c45bcf62] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-c45bcf62]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-c45bcf62] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-c45bcf62] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-c45bcf62]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-c45bcf62]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-c45bcf62] {\n    position: relative;\n}\n.icon-input i[data-v-c45bcf62] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-c45bcf62]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-c45bcf62] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-c45bcf62] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-c45bcf62] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-c45bcf62] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-c45bcf62] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-c45bcf62] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-c45bcf62]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-c45bcf62] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-c45bcf62]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-c45bcf62]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-c45bcf62]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-c45bcf62] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-c45bcf62] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-c45bcf62] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-c45bcf62],\ntable#app-table td[data-v-c45bcf62] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-c45bcf62]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-c45bcf62] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-c45bcf62] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-c45bcf62] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-c45bcf62]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-c45bcf62]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
 
 // exports
 
@@ -63479,7 +63646,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\r\n    display: none !important;\n}\n.card[data-v-632b535d] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\r\ntable#app-table td[data-v-632b535d] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\n    display: none !important;\n}\n.card[data-v-632b535d] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\ntable#app-table td[data-v-632b535d] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
 
 // exports
 
@@ -206501,7 +206668,7 @@ Vue.component('po-wise-production-tracking', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

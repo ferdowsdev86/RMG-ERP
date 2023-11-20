@@ -53,9 +53,14 @@
                                             </tr>
                                             <tr>
                                                 <td><b>Fabric Supplier</b></td>
-                                                <td colspan="5"><b>:</b>{{ item.sup_name }}</td>
+                                                <td colspan="3"><b>:</b>{{ item.sup_name }}</td>
                                                 <td><b>Excess Cut %</b></td>
                                                 <td><b>:</b> {{ item.excess_cut_prctg }}%</td>
+                                                <td><b>Max. Bundle Size</b></td>
+                                                <td>
+                                                    <input type="text" class="form-control" id="max_bundle_size" v-model="marker_statements.max_bundle_size" autocomplete="off" />
+
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -127,6 +132,7 @@
                                                 <th class="text-center">Marker No</th>
                                                 <th class="text-center" style="width:100px;">Shrinkage</th>
                                                 <th class="text-center">Shade</th>
+                                                <th class="text-center">Remarks</th>
                                                 <th class="text-center">Qty</th>
                                                 <th class="text-center">Marker Plies</th>
                                                 <th class="text-center">Generate Bundle Records</th>
@@ -186,6 +192,9 @@
                                                             </div>
                                                         </td>
                                                         <td style="width:100px;" class="va-top">
+                                                            <input type="qty" min="0" :id="`shade_remarks_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_remarks" class="text-center form-control bg-white" style="width:100%;">
+                                                        </td>
+                                                        <td style="width:100px;" class="va-top">
                                                             <input type="qty" min="0" @input="summedMarkerPlies" :id="`shade_qty_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_qty" class="text-center form-control bg-white" style="width:100%;">
                                                         </td>
                                                         <td v-if="k===0" :rowspan="marker.shades.length" class="text-center va-top" style="width:100px;">{{ marker.st_total_plies }}</td>
@@ -207,7 +216,7 @@
                                                         <i class="fa fa-plus-square"></i>
                                                     </button>
                                                 </td>
-                                                <td colspan="8"></td>
+                                                <td colspan="9"></td>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -263,20 +272,25 @@
             {
                 $.notify('Please fillup marker shade information','error');
             }else{
-                this.btnLoader = true;
-                axios.post('/production/cut-plan-marker-statement-store',this.marker_statements)
-                .then(res => {
-                    this.btnLoader = false;
-                    $.notify(res.data.message,res.data.status);
-                    if(res.data.status === 'success')
-                    {
-                        this.$emit('hideModal');
-                    }
+                if(this.marker_statements.max_bundle_size)
+                {
+                    this.btnLoader = true;
+                    axios.post('/production/cut-plan-marker-statement-store',this.marker_statements)
+                    .then(res => {
+                        this.btnLoader = false;
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.$emit('hideModal');
+                        }
 
-                })
-                .catch(err=>{
-                    console.log(err);
-                });
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
+                }else{
+                    $.notify('The max bundle size is required','error');
+                }
             }
 
         },
@@ -312,6 +326,7 @@
                 }else{
                     this.marker_statements = {
                         cpm_id:this.item.id,
+                        max_bundle_size:'',
                         cuts:[]
                     };
                     this.add_cut();
@@ -328,7 +343,7 @@
                 used_plies:'',
                 lock_status:0,
                 markers:[{
-                    st_marker_no: this.marker_no[0],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
+                    st_marker_no: this.marker_no[0],st_total_plies:'',shades:[{shade_no:'',shade_qty:'',shade_remarks:''}],lock_status:0,shrinkage:''
                     // st_marker_no: (this.marker_statements.cuts.length+1)+this.marker_no[0],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
                 }]
             });
@@ -342,7 +357,7 @@
         {
             const total_marker = cut.markers.length;
             cut.markers.push({
-                st_marker_no: this.marker_no[total_marker],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
+                st_marker_no: this.marker_no[total_marker],st_total_plies:'',shades:[{shade_no:'',shade_qty:'',shade_remarks:''}],lock_status:0,shrinkage:''
                 // st_marker_no: (this.marker_statements.cuts.length)+this.marker_no[total_marker],st_total_plies:'',shades:[{shade_no:'',shade_qty:''}],lock_status:0,shrinkage:''
             });
         },
@@ -353,7 +368,7 @@
         },
         add_shades(marker)
         {
-            marker.shades.push({shade_no:'',shade_qty:''});
+            marker.shades.push({shade_no:'',shade_qty:'',shade_remarks:''});
         },
         remove_shades(marker,index)
         {
@@ -379,7 +394,7 @@
                 await axios
                     .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
                     .then((response) => {
-                        this.item.sup_name = response.data;
+                        this.item.sup_name = response.data.sup_name;
                     })
                     .catch((error) => {
                         console.log(error);

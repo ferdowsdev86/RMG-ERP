@@ -30,6 +30,7 @@ class CutPlanController extends Controller
 
     public function index(){
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->get();
+        $data['tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','type','width','unit_id')->get()->groupBy('unit_id');
         $data['percentages'] = collect(DB::table('mbm_production.cut_plan_percentage')->get())->groupBy('percentage')->all();
         return view('production.cut-plan.index',compact('data'));
     }
@@ -332,7 +333,7 @@ class CutPlanController extends Controller
         $orders = DB::table('mr_order_entry')
             ->where('mr_buyer_b_id',$request->b_id)
             ->where('order_code','LIKE',"%{$request->search_text}%")
-            ->select('order_id', 'order_code','order_qty','mr_style_stl_id as stl_id')
+            ->select('order_id', 'order_code','order_qty','mr_style_stl_id as stl_id','unit_id')
             ->orderBy('order_id', 'asc')
             ->get();
         return response()->json($orders);
@@ -343,7 +344,7 @@ class CutPlanController extends Controller
         $po_color = DB::table('mr_purchase_order as po')
             ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
             ->where('po.mr_order_entry_order_id',$order_id)
-            ->select('mmc.clr_id','mmc.clr_name', DB::raw("IFNULL(SUM(po.po_qty),0)  as clr_qty"))
+            ->select('mmc.clr_id',DB::raw("CONCAT(mmc.clr_name,' | ',mmc.clr_addt_name) as clr_name"), DB::raw("IFNULL(SUM(po.po_qty),0)  as clr_qty"))
             ->orderBy('mmc.clr_name', 'asc')
             ->groupBy('po.clr_id')
             ->get();
@@ -582,19 +583,28 @@ class CutPlanController extends Controller
         {
             $bom_costing = DB::table('mr_order_bom_costing_booking as bom')
             ->join('mr_supplier as s','bom.mr_supplier_sup_id','s.sup_id')
-            ->select('s.sup_name')
+            ->select('id')
             ->where([['mr_material_category_mcat_id',1],['order_id',$order_id]])
             ->orderBy('id','asc')
             ->first();
         }else{
             $bom_costing = DB::table('mr_order_bom_costing_booking as bom')
             ->join('mr_supplier as s','bom.mr_supplier_sup_id','s.sup_id')
-            ->select('s.sup_name')
-            ->where([['mr_material_category_mcat_id',1],['mr_cat_item_id',23],['order_id',$order_id]])
+            ->select('id')
+            ->where([['mr_material_category_mcat_id',1],['order_id',$order_id]])
+            ->whereIn('mr_cat_item_id',[23,227])
             ->first();
         }
-        $sup_name = $bom_costing ? $bom_costing->sup_name : '';
-        return response()->json($sup_name);
+
+        $pi = DB::table('cm_pi_details as cpd')
+            ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+            ->join('mr_supplier as sup','cpm.mr_supplier_sup_id','sup.sup_id')
+            ->where([['cpd.order_id',$order_id],['cpd.mr_order_bom_costing_booking_id',$bom_costing->id]])
+            ->select('sup.sup_name','cpd.consumption')
+            ->first();
+
+        $data = ['sup_name' => $pi ? $pi->sup_name : '','consumption' => $pi ? $pi->consumption : ''];
+        return response()->json($data);
     }
 
     public function shades(Request $request)
@@ -624,14 +634,17 @@ class CutPlanController extends Controller
     {
         $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
         ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
-        ->selectRaw("ms.*,m.total_plies,m.bg_lock_status")
+        ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
+        ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size")
         ->where('ms.cpm_id',$id)
         ->orderBy('ms.id')
         ->get()->groupBy('cp_marker_id');
+        // dd($marker_statements);
         $data = collect([]);
         if(count($marker_statements) > 0){
             $data = [
                 'cpm_id' => $id,
+                'max_bundle_size' => collect($marker_statements)->first()[0]->max_bundle_size,
                 'cuts'  => collect($marker_statements)->map(function($q){
                     return [
                         'cp_marker_id'=> (int) $q[0]->cp_marker_id,
@@ -670,6 +683,7 @@ class CutPlanController extends Controller
             $new_ids = [];
             $counter = 0;
             // dd($request->all());
+            CutPlanMaster::findOrFail($request->cpm_id)->update(['max_bundle_size'=>$request->max_bundle_size]);
             foreach ($request->cuts as $cut) {
                 foreach ($cut['markers'] as $marker) {
                     if($marker['lock_status'] != 1)
@@ -1084,7 +1098,7 @@ class CutPlanController extends Controller
                 $data['totalStatement'] = count($getStatement);
                 $data['type'] = 'success';
             }
-            
+
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
@@ -1118,7 +1132,7 @@ class CutPlanController extends Controller
             ->where('m.cpm_id', $id)
             ->orderBy('cp_marker_id', 'asc')
             ->get();
-        
+
         // dd($cutMarkerIds);
         $markerIds = array_unique(array_column($makerStatement->toArray(), 'cp_marker_id'));
         $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
@@ -1142,7 +1156,7 @@ class CutPlanController extends Controller
             ->where('cps.cpm_id',$id)
             ->orderBy('cps.id','asc')
             ->get();
-        
+
         $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes){
             $po_data = collect($q)->first();
             $p = (Object)[];
@@ -1167,7 +1181,7 @@ class CutPlanController extends Controller
             })->values()->keyBy('size_index')->all();
             return $p;
         })->values()->sortBy('id')->all();
-        
+
         $markerSize = DB::table('mbm_production.cut_plan_marker_size')
             ->where('cpm_id', $id)
             ->whereIn('cp_marker_id', $markerIds)
@@ -1527,7 +1541,7 @@ class CutPlanController extends Controller
                         // $q->total_po = 1;
                         return $q;
                     });
-                
+
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
                 'order_id' => $style['order_id']])->first();
                 $startNo = $bundle_cut ? $bundle_cut->start_no + 1 : 1;

@@ -914,7 +914,7 @@ class ExportEntryController extends Controller
                 'a.mr_purchase_order_id as po_id',
                 'd.po_no',
                 'b.order_code',
-                'c.stl_no',
+                'c.stl_no','c.stl_id',
                 'c.stl_description',
                 'a.cat_no',
                 'a.inv_qty',
@@ -1247,7 +1247,14 @@ class ExportEntryController extends Controller
         } else {
             $export->packing_data = $packing_data;
             $export->packing_data_length = count($packing_data);
+
         }
+        $export->brand = '';
+        if($export->mr_buyer_b_id == 136)
+        {
+            $export->brand = DB::table('mr_style as s')->join('mr_brand as b','s.mr_brand_br_id','b.br_id')->where('stl_id',collect($exp_po)->first()->stl_id)->value('b.br_name');
+        }
+
         // dd($export->packing_data);
 
         $export_po = collect($exp_po)->map(function ($p) use ($export, $size_group) {
@@ -1890,7 +1897,7 @@ class ExportEntryController extends Controller
                     'a.mr_purchase_order_id as po_id',
                     'd.po_no',
                     'b.order_code',
-                    'c.stl_no',
+                    'c.stl_no','c.stl_id',
                     'a.cat_no',
                     'a.inv_qty',
                     'a.unit_price',
@@ -2146,6 +2153,12 @@ class ExportEntryController extends Controller
             } else {
                 $export->packing_data = $packing_data;
                 $export->packing_data_length = count($packing_data);
+            }
+
+            $export->brand = '';
+            if($export->mr_buyer_b_id == 136)
+            {
+                $export->brand = DB::table('mr_style as s')->join('mr_brand as b','s.mr_brand_br_id','b.br_id')->where('stl_id',collect($exp_po)->first()->stl_id)->value('b.br_name');
             }
 
             $export_po = collect($exp_po)->map(function ($p) use ($export, $size_group) {

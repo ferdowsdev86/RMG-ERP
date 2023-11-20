@@ -532,6 +532,7 @@
                                         <p><b class="underline">প্রেরক, </b><br><br></p>
                                         <p>{{ $unitAddress['hr_unit_name_bn']??'' }} </p>
                                         <p>{{ $unitAddress['hr_unit_address_bn']??'' }} </p>
+                                        <p>মোবাইল: {{ $unitAddress['hr_unit_telephone']??'' }} </p>
                                     </div>
                                     <div class="address_right pl-5" style="padding:30pt;border-left: 1px solid #d1d1d1;">
                                         <p><b class="underline">প্রাপক, </b><br><br></p>
@@ -541,6 +542,8 @@
                                         <p>বাসা নংঃ {{ $info->hr_bn_present_house??'' }},</p>
                                         <p> ডাকঘরঃ {{ $info->hr_bn_present_po??'' }}</p>
                                         <p>থানাঃ {{ $info->present_upazilla_bn??'' }}, জেলাঃ {{ $info->present_district_bn??'' }} </p>
+                                        <p>এরিয়া: {{ $info->hr_bn_present_road??'' }}, {{ $info->hr_bn_present_house??'' }} </p>
+                                        <p>মোবাইল: {{ $info->as_contact??'' }} </p>
                                     </div>
                                 </div>
                                 <div style="page-break-after: always;"></div>
@@ -549,6 +552,7 @@
                                         <p><b class="underline">প্রেরক, </b><br><br></p>
                                         <p>{{ $unitAddress['hr_unit_name_bn']??'' }} </p>
                                         <p>{{ $unitAddress['hr_unit_address_bn']??'' }} </p>
+                                        <p>মোবাইল: {{ $unitAddress['hr_unit_telephone']??'' }} </p>
                                     </div>
                                     <div class="address_right pl-5" style="padding:30pt;border-left: 1px solid #d1d1d1;">
                                         <p><b class="underline">প্রাপক, </b><br><br></p>
@@ -558,6 +562,7 @@
                                         <p>গ্রামঃ {{ $info->hr_bn_permanent_village??'' }},</p>
                                         <p> ডাকঘরঃ {{ $info->hr_bn_permanent_po??'' }}</p>
                                         <p>থানাঃ {{ $info->permanent_upazilla_bn??'' }}, জেলাঃ {{ $info->permanent_district_bn??'' }} </p>
+                                        <p>মোবাইল: {{ $info->as_contact??'' }} </p>
                                     </div>
                                 </div>
                             </div>

@@ -89,6 +89,9 @@
                                                                         @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-success"></i> <span class="text-black">Statement Entry</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="bundleGenerate(row)"><i class="ace-icon fa fa-file-archive-o bigger-120 text-black"></i> <span class="text-black">Bundle Generate</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="statementGenerate(row)"><i class="text-success fa fa-code-fork bigger-120"></i> <span class="text-black">Statement Generate</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -564,6 +567,8 @@
         <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false" @statementShow="statementShow" />
         <CutStatementEntryModal  v-if="statementModal" :item="viewData"
         @hideModal="statementModal = false" />
+        <BundleGenerateModal v-if="bundleGenerateModal" :item="viewData"
+        @hideModal="bundleGenerateModal = false" />
         <StatementViewModal v-if="statementViewModal" :item="viewData"
         @hideModal="statementViewModal = false" />
     </div>
@@ -572,6 +577,7 @@
 <script>
 import ViewModal from './ViewModal.vue';
 import StatementGenerateModal from './StatementGenerateModal.vue';
+import BundleGenerateModal from './BundleGenerateModal.vue';
 import StatementViewModal from './StatementViewModal.vue';
 import draggable from 'vuedraggable';
 import CutStatementEntryModal from './CutStatementEntryModal.vue';
@@ -583,6 +589,7 @@ export default {
         StatementGenerateModal,
         ViewModal,draggable,
         CutStatementEntryModal,
+        BundleGenerateModal,
         StatementViewModal
     },
     data() {
@@ -592,6 +599,7 @@ export default {
             dialog: false,
             viewModal: false,
             statementGenerateModal: false,
+            bundleGenerateModal: false,
             statementViewModal: false,
             statementModal: false,
             statement_view: {},
@@ -1550,6 +1558,19 @@ export default {
             };
             delete this.viewData.actions;
             this.statementModal = true;
+        },
+        bundleGenerate(data)
+        {
+            this.viewData = {
+                ...data,
+                sup_name:'',
+                inseams:[],
+                sizes:[],
+                po_sizes:[],
+                markers:[]
+            };
+            delete this.viewData.actions;
+            this.bundleGenerateModal = true;
         },
         getQtyBasedOnRange(percentage, value) {
             const matchingItem = this.data.percentages[percentage].find(item => parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val));

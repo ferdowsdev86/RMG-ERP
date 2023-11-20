@@ -400,7 +400,7 @@ class ChallanController extends Controller
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
             $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
 
-            $po_orders = $this->getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
+            $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
             $data['child_data'] = DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->get();
             if ($data['child_data']->count() != 0) {
                 collect($data['child_data'])->map(function ($q, $k) use ($data, $uoms, $countries, $po_orders) {
@@ -409,7 +409,7 @@ class ChallanController extends Controller
                         $po_order->check = true;
                     }
                     $q->shift_uom_name = $uoms[$q->shift_uom_id]->label ?? null;
-                    $q->carton_uom_name = $uoms[$q->uom_id]->lavel ?? null;
+                    $q->carton_uom_name = $uoms[$q->uom_id]->label ?? null;
 
                     $q->po_no = $po_order->po_no ?? null;
                     $q->order_code = $po_order->order_code ?? null;
@@ -418,7 +418,7 @@ class ChallanController extends Controller
                     $q->clr_name = $po_order->clr_name ?? null;
                     $q->po_qty = $po_order->po_qty ?? null;
                     // $q->cnt_name = $po_order->cnt_name ?? null;
-                    $q->cnt_name = $countries[$q->po_delivery_country]->cnt_name ?? null;
+                    $q->cnt_name = $countries[$q->po_delivery_country]->label ?? null;
                     return $q;
                 });
                 // foreach ($data['child_data'] as $child) {
@@ -473,7 +473,7 @@ class ChallanController extends Controller
             $data['master_data']->hr_unit_short_name = unit_4_select()[$data['master_data']->unit_id]['label'] ?? null;
             $data['master_data']->b_name = buyer_4_select()[$data['master_data']->mr_buyer_b_id]->label ?? null;
 
-            $po_orders = $this->getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
+            $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
             $data['child_data'] = DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->get();
             if ($data['child_data']->count() != 0) {
                 collect($data['child_data'])->map(function ($q, $k) use ($data, $po_orders) {
@@ -694,6 +694,39 @@ class ChallanController extends Controller
             //     return $q;
             // });
             $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
+    private function _getPoOrder($unit_id, $buyer_id)
+    {
+        try {
+            $query = DB::table('mr_purchase_order as a')
+                ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
+                ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
+                ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
+                ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
+                // ->where('a.sent_commercial', 1)
+                ->where('b.unit_id', $unit_id)
+                ->where('b.mr_buyer_b_id', $buyer_id);
+                
+            $data['value'] = $query->select(
+                    'a.*',
+                    'b.order_code',
+                    'c.stl_no',
+                    'c.stl_description',
+                    'd.clr_name',
+                    'b.unit_id',
+                    'b.mr_buyer_b_id',
+                    'e.cnt_name'
+                )->get();
+
+            $data['type'] = 'success';
+
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];

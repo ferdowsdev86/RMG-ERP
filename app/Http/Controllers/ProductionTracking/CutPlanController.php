@@ -1069,6 +1069,7 @@ class CutPlanController extends Controller
                     'csg_id' => $id,
                     'cpms_id' => $value['id'],
                     'cpm_id' => $cpmId,
+                    'line_id' => $request->line_id??null,
                     'created_by' => auth()->user()->id
                 ];
                 $p = [
@@ -1467,8 +1468,9 @@ class CutPlanController extends Controller
                     return $q;
                 });
             $markerRecode = collect($markerRecode)->whereIn('id', $cutMarkerIds);*/
-            // dd($markerRecode);
+            // dd($sizes, $markerRecode);
             $data['total_cut_qty'] = collect($sizes)->sum('cut_marker_qty')??0;
+            $data['total_plies'] = collect($markerRecode)->sum('st_total_plies')??0;
             $data['master'] = $master_data;
             $data['inseams'] = $inseam;
             $data['sizes'] = $sizes;

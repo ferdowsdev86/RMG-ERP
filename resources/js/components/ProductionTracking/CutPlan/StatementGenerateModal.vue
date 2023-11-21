@@ -287,7 +287,7 @@
                     await axios
                         .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
                         .then((response) => {
-                            this.item.sup_name = response.data;
+                            this.item.sup_name = response.data.sup_name;
                         })
                         .catch((error) => {
                             console.log(error);

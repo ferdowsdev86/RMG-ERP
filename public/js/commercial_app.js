@@ -20493,7 +20493,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     number_format: function number_format() {
       var num = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-      num = parseFloat(num);
+      num = parseFloat(num).toFixed(2);
       return num.toLocaleString('en-IN');
     },
     dateFormat: function dateFormat(date) {

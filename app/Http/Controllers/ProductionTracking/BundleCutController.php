@@ -291,7 +291,7 @@ class BundleCutController extends Controller
         ->join('mr_material_color AS cl', 'bcm.po_remarks', 'cl.clr_name')
         ->leftJoin('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
         ->leftJoin('mr_country as c','mpo.po_delivery_country','c.cnt_id')
-        ->select('sp.barcode','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+        ->select('sp.barcode','s.shade','s.shade_remarks','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
         DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
         'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name",
@@ -345,7 +345,7 @@ class BundleCutController extends Controller
                         ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no',
                         'csz.po_id', 'm.body', 'm.start_no',
                          'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
-                          'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade',
+                          'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade','s.shade_remarks',
                            'sz.size_no as size', 'm.num_of_item','mpo.po_no')
                         ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
                         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')

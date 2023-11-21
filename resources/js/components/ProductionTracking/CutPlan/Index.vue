@@ -172,7 +172,7 @@
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
                                     <div class="row">
-                                        <div class="col-md-2">
+                                        <div class="m-2">
 
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.b_id" @input="getStyleList" :options="data.buyers" label="b_name"
@@ -185,7 +185,7 @@
                                                 <small v-if="errors.b_id" class="text-danger">{{errors.b_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2">
+                                        <div class="m-2">
 
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.order_id" :filterable="false" @input="getColorList();getOrderFabricSupplier();" :options="order_list" label="order_code"
@@ -198,7 +198,7 @@
                                                 <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.stl_id"  :options="style_list" label="stl_no"
                                                     :reduce="(stl) =>stl.stl_id" id="stl_id" placeholder="Search Style No. ...">
@@ -210,7 +210,7 @@
                                                 <small v-if="errors.stl_id" class="text-danger">{{errors.stl_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="stl_description" v-model="fields.stl_description"  autocomplete="off" />
                                                 <label for="stl_description">Description</label>
@@ -229,14 +229,14 @@
                                                 <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                                             </div>
                                         </div> -->
-                                        <div class="col-md-2">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="order_qty" v-model="fields.order_qty" readonly autocomplete="off" />
                                                 <label for="order_qty">G. Qty</label>
                                                 <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.clr_id" @input="getPOSizeData();getShrinkage();" :options="clr_list" label="clr_name"
                                                     :reduce="(clr) =>clr.clr_id" id="clr_id" placeholder="Search Color ...">
@@ -248,43 +248,43 @@
                                                 <small v-if="errors.clr_id" class="text-danger">{{errors.clr_id[0]}}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="clr_qty" v-model="fields.clr_qty" autocomplete="off" />
                                                 <label for="clr_qty">Color Qty</label>
                                                 <small v-if="errors.clr_qty" class="text-danger">{{ errors.clr_qty[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-1">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="se_name" readonly v-model="fields.se_name" autocomplete="off" />
+                                                <input type="text" style="width:100px;" class="form-control" id="se_name" readonly v-model="fields.se_name" autocomplete="off" />
                                                 <label for="se_name">Season</label>
                                                 <small v-if="errors.se_name" class="text-danger">{{ errors.se_name[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
+                                                <input type="text" style="width:340px;" class="form-control" id="sup_name" readonly v-model="fields.sup_name" autocomplete="off" />
                                                 <label for="sup_name">Fabric Supplier</label>
                                                 <small v-if="errors.sup_name" class="text-danger">{{ errors.sup_name[0] }}</small>
                                             </div>
                                         </div>
 
-                                        <div class="col-md-2">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="excess_cut_prctg" v-model="fields.excess_cut_prctg" @input="calculateAllData" autocomplete="off" />
                                                 <label for="excess_cut_prctg">Excess Cut %</label>
                                                 <small v-if="errors.excess_cut_prctg" class="text-danger">{{ errors.excess_cut_prctg[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2">
+                                        <div class="m-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="order_consumption" v-model="fields.order_consumption" @input="calculateAllData" autocomplete="off" />
+                                                <input type="text" class="form-control" readonly id="order_consumption" v-model="fields.order_consumption" @input="calculateAllData" autocomplete="off" />
                                                 <label for="order_consumption">Consumption</label>
                                             </div>
                                         </div>
 
-                                        <div class="col-md-2">
+                                        <div class="m-2">
 
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.cp_table_id" @input="getTableWidth" :options="cutting_tables" label="type"
@@ -310,7 +310,7 @@
                                     </div>
                                     <div class="row" style="position:relative;" v-else>
                                         <template v-if="shrinkages.length > 0">
-                                            <div class="col-md-3 shrinkage-section" :style="toggleShrinkage ? 'right: -15px;' : 'right: -417px;'">
+                                            <div class="col-md-3 shrinkage-section" :style="toggleShrinkage ? 'right: 10px;' : 'right: -361px;'">
                                                 <i class="las la-chevron-left" :class="toggleShrinkage ? 'la-chevron-right' : 'la-chevron-left'" @click="toggleShrinkage = !toggleShrinkage"></i>
                                                 <table class="table table-bordered table-sm m-0">
                                                     <tbody>
@@ -449,10 +449,22 @@
                                                                     </td>
                                                                     <td class="text-center" :class="parseInt(item.total_cut_qty) > parseInt(item.max_cut_qty) ? 'bg-danger' : ''">{{ item.total_cut_qty }}</td>
                                                                     <td class="text-center p-0">
-                                                                        <input type="number" v-model="item.max_cut_qty" :disabled="(i !== (fields.markers.length - 1))" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
+                                                                        <template v-if="i === 0">
+                                                                            <input type="number" v-model="item.max_cut_qty" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            <input type="number" v-model="item.max_cut_qty" :disabled="(i !== (fields.markers.length - 1))" @input="callMarkerEachRow(item,i)" min="1" :max="fields.max_marker_pcs" :id="`marker_max_cut_qty_${i}`" class="text-center custom-input bg-white"/>
+                                                                        </template>
+
                                                                     </td>
                                                                     <td class="text-center p-0">
-                                                                        <input type="number" :disabled="(i !== (fields.markers.length - 1))" v-model="item.total_plies" @input="callMarkerEachRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
+                                                                        <template v-if="i === 0">
+                                                                            <input type="number" v-model="item.total_plies" @input="callMarkerEachRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            <input type="number" :disabled="(i !== (fields.markers.length - 1))" v-model="item.total_plies" @input="callMarkerEachRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
+                                                                        </template>
+
                                                                     </td>
                                                                     <td class="text-center">{{ item.total_item_qty }}</td>
                                                                     <td class="text-center p-0">
@@ -1004,7 +1016,7 @@ export default {
         },
 
         async editItem(data){
-            console.log(data.unit_id,this.data.tables[parseInt(data.unit_id)]);
+
             this.fields = {
                 ...data,
                 sup_name:'',
@@ -1036,6 +1048,7 @@ export default {
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
+            this.calculateConsumption();
             this.modalType = 'Edit';
             this.modalTitle = `${this.fields.code} - Edit Cut Plan`;
         },
@@ -1473,7 +1486,7 @@ export default {
 
                 let sizes = JSON.parse(JSON.stringify(this.fields.sizes));
                 let markers = JSON.parse(JSON.stringify(this.fields.markers));
-                console.log(sizes);
+                // console.log(sizes);
                 Object.values(sizes).forEach(item => {
                     Object.values(markers).forEach((mrk,key) => {
                         let size_index = Object.values(mrk.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
@@ -1499,10 +1512,10 @@ export default {
 
 
                         // }
-                        console.log(`Before Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
+                        // console.log(`Before Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
                     });
                     this.$set(item, 'size_balance_qty', parseInt(item.size_plan_cut_qty));
-                    console.log(`After Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
+                    // console.log(`After Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
                 });
 
 
@@ -1515,7 +1528,7 @@ export default {
                         if(parseInt(marker.total_plies) > 0)
                         {
                             let cut_no =  parseInt(Math.floor(parseInt(item.size_balance_qty)/parseInt(marker.total_plies)));
-                            console.log(`item.size_no: ${item.size_no}X${item.inseam} == Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
+                            // console.log(`item.size_no: ${item.size_no}X${item.inseam} == Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
                             if(parseInt(cut_no) > 0)
                             {
                                 counter += parseInt(cut_no);
@@ -1592,9 +1605,9 @@ export default {
                 Object.values(this.fields.sizes).forEach(item => {
                     item.size_balance_qty = 0;
                     let size_index = Object.values(size_sorting).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
-                    console.log(size_index,size_sorting[size_index]);
+                    // console.log(size_index,size_sorting[size_index]);
                     const size_qty = size_sorting[size_index].size_balance_qty;
-                    console.log('balance_qty '+size_qty);
+                    // console.log('balance_qty '+size_qty);
                     item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
                     item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
                     item.size_cut_prctg = parseInt(Math.round((parseInt(item.size_actual_cut_qty)/parseInt(item.size_order_qty)) * 100));
@@ -1610,6 +1623,7 @@ export default {
             clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {
                 this.calculateMarkerEachRowQty(marker,index).then(() => {
+                    this.calculateConsumption();
                     // Now call setSizesData after the calculations are done
                     // this.summedMarker();
                 });
@@ -1753,7 +1767,28 @@ export default {
             this.fields.total_inches            = Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + parseFloat(marker.inches || 0),0);
             this.fields.total_net_yds           = Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + parseFloat(marker.net_yds || 0),0);
             this.fields.total_net_yds_extra     = Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + parseFloat(marker.net_yds_extra || 0),0);
+            this.calculateConsumption();
             // this.fields.consumption             =  parseInt(this.fields.total_marker_item_qty) > 0 && parseInt(this.fields.total_net_yds) > 0 ? parseFloat(parseInt(this.fields.total_marker_item_qty)/ parseInt(this.fields.total_net_yds)).toFixed(2) : 0;
+        },
+        calculateConsumption()
+        {
+            let consumption = 0;
+            Object.values(this.fields.markers).forEach(marker => {
+                if(marker.statements.length > 0)
+                {
+                    consumption += parseFloat(Object.values(marker.statements).reduce((total,st) => parseFloat(total) + parseFloat(st.consumption,0),0));
+                    // console.log('1 = '+consumption);
+                    let marker_item_qty = parseInt(marker.total_item_qty) - parseInt(Object.values(marker.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0));
+                    consumption += parseInt(marker_item_qty) > 0 && parseInt(marker.net_yds) > 0 ? parseFloat(parseInt(marker_item_qty)/ parseInt(marker.net_yds)) : 0;
+                    // console.log('2 = '+consumption);
+                }else{
+                    consumption += parseInt(marker.total_item_qty) > 0 && parseInt(marker.net_yds) > 0 ? parseFloat(parseInt(marker.total_item_qty)/ parseInt(marker.net_yds)) : 0;
+                    // console.log('3 = '+consumption);
+                }
+                marker.consumption = parseInt(marker.total_item_qty) > 0 && parseInt(marker.net_yds) > 0 ? parseFloat(parseInt(marker.total_item_qty)/ parseInt(marker.net_yds)).toFixed(4) : 0;
+
+            });
+            this.fields.consumption = parseFloat(consumption).toFixed(4);
         },
         calculateAllData()
         {
@@ -2287,11 +2322,10 @@ table.c-table thead th span{
     border-bottom: 0px solid #ccc;
 }
 .shrinkage-section{
-    position: absolute;
+    position: fixed;
     z-index: 999;
-    right: -15px;
-    top: -132px;
-    padding-left: 50px;
+    right: 10px;
+    top: 63px;
     width: 430px;
     padding: 0 0 0 30px;
 }
@@ -2309,4 +2343,5 @@ table.c-table thead th span{
     background: white;
     border: 1px solid #dedede;
 }
+
 </style>

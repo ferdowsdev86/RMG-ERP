@@ -14,7 +14,7 @@
                                 Record</h5>
                         </div>
                         <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
-                            
+
                             <span type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport(item.id)"
                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
                                 style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
@@ -47,7 +47,7 @@
                                             <span><input type="text" style="width: 100px;" v-model="numberOfItem" class="form-control"/></span>
                                             <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i> Save</button>
                                         </template>
-                                        
+
                                     </div>
                                 </th>
                                 <th>{{ item.sg }}</th>
@@ -68,7 +68,7 @@
                                     <template v-for="(_row, _r) in row">
                                         <tr>
                                             <td>{{ _row.bundle_no }}</td>
-                                            <td>{{ _row.size }} ({{ _row.size_group }})</td>
+                                            <td>{{ _row.size }} ({{ _row.size_group }}) ({{ _row.po_no }})</td>
                                             <td>{{ _row.start_ply }}</td>
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>
@@ -76,7 +76,7 @@
                                             <td><button class="btn btn-sm btn-primary" @click="printPo(item, _row)">QR Generate</button></td>
                                         </tr>
                                     </template>
-                                    
+
                                     <tr>
                                         <td style="height: 28.56px;" colspan="4"></td>
                                         <td style="height: 28.56px;"><strong>{{ row.reduce((a, b) =>  parseInt(a) + parseInt(b.qty), 0) }}</strong></td>
@@ -100,14 +100,14 @@
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <div class="modal-header">
-                        
+
                         <a> Bundle Cut </a>
                         <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     </div>
                     <div class="modal-body">
-                        
+
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
                                 <template v-if="!isGrpPoProcess">
@@ -117,7 +117,7 @@
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                 {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
                                             </p>
-                                            
+
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                 {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
                                             </p>
@@ -150,10 +150,10 @@
                                                     <div class="text-center" style="width:120px;">
                                                         <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
                                                         <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
-                                                            
+
                                                             {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
                                                         </p>
-                                                        
+
                                                         <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
                                                             {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
                                                         </p>
@@ -186,7 +186,7 @@
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                         {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
                                                     </p>
-                                                    
+
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                         {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
                                                     </p>
@@ -209,8 +209,8 @@
                             </div>
                         </div>
                     </div>
-                    
-                    
+
+
                 </div>
             </div>
         </div>
@@ -309,7 +309,7 @@ export default {
         //                 // console.log(this.po_info)
         //             });
         //             if(this.po_info.length > 0){
-        //             $("#poPrintModal").modal('show'); 
+        //             $("#poPrintModal").modal('show');
         //             } else {
         //                 $.notify('No Record Found!', 'error');
         //             }
@@ -358,7 +358,7 @@ export default {
                 // console.log(this.po_info)
             });
             if(this.po_info.length > 0){
-               $("#poPrintModal").modal('show'); 
+               $("#poPrintModal").modal('show');
             } else {
                 $.notify('No Record Found!', 'error');
             }
@@ -375,9 +375,9 @@ export default {
             //     $.notify('In Quantity less than 1!', 'error');
             //     return ;
             // }
-            
+
             this.print_po = item;
-            
+
             this.po_info = [];
             let noRange = _.range(parseInt(row.qty));
             // console.log(noRange);
@@ -404,7 +404,7 @@ export default {
             });
             // console.log(this.po_info)
             if(this.po_info.length > 0){
-               $("#poPrintModal").modal('show'); 
+               $("#poPrintModal").modal('show');
             }else{
                 $.notify('No Record Found!', 'error');
             }

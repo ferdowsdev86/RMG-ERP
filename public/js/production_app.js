@@ -10834,7 +10834,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     //                 // console.log(this.po_info)
     //             });
     //             if(this.po_info.length > 0){
-    //             $("#poPrintModal").modal('show'); 
+    //             $("#poPrintModal").modal('show');
     //             } else {
     //                 $.notify('No Record Found!', 'error');
     //             }
@@ -11088,28 +11088,32 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true,
           textAlign: 'center'
-        }, {
-          title: "PO No",
-          type: "text",
-          key: "po_no",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
-          title: "Country",
-          type: "text",
-          key: "cnt_name",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
-          title: "PO Color",
-          type: "text",
-          key: "clr_name",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'center'
-        }, {
+        },
+        // {
+        //     title: "PO No",
+        //     type: "text",
+        //     key: "po_no",
+        //     isVisible: true,
+        //     orderable: true,
+        //     textAlign:'center'
+        // },
+        // {
+        //     title: "Country",
+        //     type: "text",
+        //     key: "cnt_name",
+        //     isVisible: true,
+        //     orderable: true,
+        //     textAlign:'center'
+        // },
+        // {
+        //     title: "PO Color",
+        //     type: "text",
+        //     key: "clr_name",
+        //     isVisible: true,
+        //     orderable: true,
+        //     textAlign:'center'
+        // },
+        {
           title: "Style Remarks",
           type: "text",
           key: "stl_remarks",
@@ -37742,7 +37746,7 @@ var render = function render() {
   }), _vm._v(" Save")])]], 2)]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.item.sg))])])]), _vm._v(" "), _c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.records, function (size) {
     return [_vm._l(size, function (row) {
       return [_vm._l(row, function (_row, _r) {
-        return [_c("tr", [_c("td", [_vm._v(_vm._s(_row.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.size) + " (" + _vm._s(_row.size_group) + ")")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.shade))]), _vm._v(" "), _c("td", [_c("button", {
+        return [_c("tr", [_c("td", [_vm._v(_vm._s(_row.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.size) + " (" + _vm._s(_row.size_group) + ") (" + _vm._s(_row.po_no) + ")")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.shade))]), _vm._v(" "), _c("td", [_c("button", {
           staticClass: "btn btn-sm btn-primary",
           on: {
             click: function click($event) {
@@ -38316,7 +38320,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt"
             }
-          }, [_vm._v(_vm._s(part.po_remarks))]), _vm._v(" "), _c("td", {
+          }, [_vm._v(_vm._s((part.clr_addt_name || part.po_remarks) + "(PO:" + part.po_no + ")" + part.cnt_name))]), _vm._v(" "), _c("td", {
             staticClass: "td5 col3",
             staticStyle: {
               "font-size": "6pt",
@@ -38344,7 +38348,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt"
             }
-          }, [_vm._v(_vm._s(part.body))]), _vm._v(" "), _c("td", {
+          }, [_vm._v(_vm._s(part.product + part.body))]), _vm._v(" "), _c("td", {
             staticClass: "td5 col3",
             staticStyle: {
               "font-size": "6pt",
@@ -64428,7 +64432,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n", ""]);
 
 // exports
 

@@ -1677,13 +1677,18 @@ class CutPlanController extends Controller
 
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
-                dd($markerRecode[2]);
+                // dd($markerRecode[2]->size_po);
                 foreach ($markerRecode as $key => $marker) {
+                    if(!BundleCutMaster::where([
+                            'cut_no'=> $cut_no.$marker->st_marker_no,
+                        'st_marker_id'=> $marker->id,
+                        'stl_id' => $style['stl_id'],
+                        'order_id' => $style['order_id']])->exists())
+                    {
 
-                    $body = "(SG#$marker->shrinkage)";
-                    foreach ($marker->po as $poKey => $po) {
-                        // dd($po);
-                        $color = $style['clr_name'].'(PO:'.substr($po->po_no, strlen($po->po_no)-3).')'.substr($po->country,0, 3);
+
+                        $body = "(SG#$marker->shrinkage)";
+                        $color = $style['clr_name'];
                         $code = date('Ymd');
                         $code_data = BundleCutMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
                         if($code_data)
@@ -1696,9 +1701,10 @@ class CutPlanController extends Controller
                         $master_data = BundleCutMaster::create([
                             'code' => $code,
                             'cut_no'=> $cut_no.$marker->st_marker_no,
+                            'st_marker_id'=> $marker->id,
                             'stl_id' => $style['stl_id'],
                             'order_id' => $style['order_id'],
-                            'po_id' => $po->po_id,
+                            // 'po_id' => $po->po_id,
                             'stl_remarks' => $stl_remarks,
                             'po_remarks' => $color,
                             'body' => $body,
@@ -1707,73 +1713,64 @@ class CutPlanController extends Controller
                             'parts' => json_encode($parts),
                             'created_by' => auth()->user()->id
                         ]);
-                        $sizes = collect($po->sizes)->where('qty','>',0)->values();
-
-                        // $size_qty_group = [];
-                        $shades_data = [];
-
-                        $size_qty = $sizes->groupBy('qty');
-                        foreach ($size_qty as $key => $size) {
-                            $shades = $size[0]['bundles'];
-                            foreach ($shades as $shade) {
-                                $item = BundleCutShade::create([
-                                    'bcm_id' => $master_data->id,
-                                    'qty' => $shade['shade_qty'],
-                                    'shade' => $shade['shade_no'],
-                                    'delivery_dt' => $po->delivery_dt,
-                                ]);
-                                $shades_data[$key][] = collect($item)->only(["id","bcm_id", "qty", "shade"])->all();
-                            }
-                        }
-                        // dd($shades_data);
-
-                        $size_data = [];
                         $size_shade_data = [];
-                        foreach ($sizes as $key => $value) {
-                            $shades = $shades_data[$value['qty']];
-                            $bundle_qty = collect($shades)->sum('qty');
-                            $total_bundle = collect($shades)->count();
-                            $size = BundleCutSize::create([
-                                'bcm_id' => $master_data->id,
-                                // 'size_id' => $value['id'],
-                                'size_no' => $value['actual_size'],
-                                'no_of_size' => $value['ratio'],
-                                'bundle_qty' => $bundle_qty,
-                                'total_bundle' => $total_bundle,
-                                // 'inseam' => $value['inseam'],
-                                // 'size_index' => $value['size_index'],
-                                'created_by' => auth()->user()->id
-                            ]);
-                            for ($i=1; $i <= (int) $size->no_of_size; $i++) {
-                                foreach ($shades as $shade) {
-                                    $size_shade_data[] = [
+                        foreach ($marker->size_po as $size) {
+                            foreach ($size as $key => $item) {
+                                $shades_data = [];
+                                $bundle_qty = collect($item['bundles'])->sum('shade_qty');
+                                $total_bundle = collect($item['bundles'])->count();
+                                $size_data = BundleCutSize::create([
+                                    'bcm_id' => $master_data->id,
+                                    'size_no' => $item['actual_size'],
+                                    'no_of_size' => $item['ratio'],
+                                    'bundle_qty' => $bundle_qty,
+                                    'total_bundle' => $total_bundle,
+                                    'qty' => $item['qty'],
+                                    'po_id' => $item['po_id'],
+                                    'created_by' => auth()->user()->id
+                                ]);
+                                foreach ($item['bundles'] as $shade) {
+                                    $shade_data = BundleCutShade::create([
                                         'bcm_id' => $master_data->id,
-                                        'bc_size_id' => $size->id,
-                                        'bc_shade_id' => $shade['id'],
-                                        'bundle_no' => (int) $bundleNo,
-                                        'start_ply' => (int) $startNo,
-                                        'end_ply' => (int) ($startNo+ ($shade['qty'] -1)),
-                                        'size_group' => $i,
-                                        'created_at' => date('Y-m-d H:i:s'),
-                                    ];
-                                    $bundleNo++;
-                                    $startNo = (int) $startNo+$shade['qty'];
+                                        'qty' => $shade['shade_qty'],
+                                        'shade' => $shade['shade_no'],
+                                        'bc_size_id' => $size_data->id,
+                                        'po_id' => $item['po_id'],
+                                        'delivery_dt' => $item['delivery_dt'],
+                                    ]);
+                                    $shades_data[] = collect($shade_data)->only(["id","bcm_id", "qty", "shade","po_id","bc_size_id"])->all();
+                                }
+
+                                for ($i=1; $i <= (int) $size_data->no_of_size; $i++) {
+                                    foreach ($shades_data as $shade) {
+                                        $size_shade_data[] = [
+                                            'bcm_id' => $master_data->id,
+                                            'bc_size_id' => $size_data->id,
+                                            'bc_shade_id' => $shade['id'],
+                                            'po_id' => $shade['po_id'],
+                                            'bundle_no' => (int) $bundleNo,
+                                            'start_ply' => (int) $startNo,
+                                            'end_ply' => (int) ($startNo+ ($shade['qty'] -1)),
+                                            'size_group' => $i,
+                                            'created_at' => date('Y-m-d H:i:s'),
+                                        ];
+                                        $bundleNo++;
+                                        $startNo = (int) $startNo+$shade['qty'];
+                                    }
                                 }
                             }
                         }
-
                         if(count($size_shade_data) > 0){
                             BundleCutSizeShade::insert($size_shade_data);
                         }
-
                         $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
-                        ->select('csz.id','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
-                        'csz.end_ply', 's.qty', DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as sg"))
-                        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
-                        ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
-                        ->where('csz.bcm_id', $master_data->id)
-                        ->get()->groupBy('sg');
-                        $slip_data = [];
+                            ->select('csz.id','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                            'csz.end_ply', 's.qty', DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as sg"))
+                            ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                            ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                            ->where('csz.bcm_id', $master_data->id)
+                            ->get()->groupBy('sg');
+                            $slip_data = [];
 
                         foreach ($records as $key => $record) {
                             foreach ($record as $value) {
@@ -1805,9 +1802,112 @@ class CutPlanController extends Controller
                                 }
                             }
                         }
-                    }
+                        // dd($shades_data);
+                        // foreach ($markerRecode[2]->size_po as $size) {
+                        //     dd($size);
+                        //     // $color = $style['clr_name'].'(PO:'.substr($size->po_no, strlen($size->po_no)-3).')'.substr($size->country,0, 3);
 
-                    CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
+                        //     // $sizes = collect($po->sizes)->where('qty','>',0)->values();
+
+                        //     // $size_qty_group = [];
+                        //     $shades_data = [];
+
+                        //     // $size_qty = $sizes->groupBy('qty');
+                        //     foreach ($size as $key => $size) {
+                        //         $shades = $size[0]['bundles'];
+                        //         foreach ($shades as $shade) {
+                        //             $item = BundleCutShade::create([
+                        //                 'bcm_id' => $master_data->id,
+                        //                 'qty' => $shade['shade_qty'],
+                        //                 'shade' => $shade['shade_no'],
+                        //                 'delivery_dt' => $po->delivery_dt,
+                        //             ]);
+                        //             $shades_data[$key][] = collect($item)->only(["id","bcm_id", "qty", "shade"])->all();
+                        //         }
+                        //     }
+
+                        //     $size_data = [];
+                        //     $size_shade_data = [];
+                        //     foreach ($sizes as $key => $value) {
+                        //         $shades = $shades_data[$value['qty']];
+                        //         $bundle_qty = collect($shades)->sum('qty');
+                        //         $total_bundle = collect($shades)->count();
+                        //         $size = BundleCutSize::create([
+                        //             'bcm_id' => $master_data->id,
+                        //             // 'size_id' => $value['id'],
+                        //             'size_no' => $value['actual_size'],
+                        //             'no_of_size' => $value['ratio'],
+                        //             'bundle_qty' => $bundle_qty,
+                        //             'total_bundle' => $total_bundle,
+                        //             // 'inseam' => $value['inseam'],
+                        //             // 'size_index' => $value['size_index'],
+                        //             'created_by' => auth()->user()->id
+                        //         ]);
+                        //         for ($i=1; $i <= (int) $size->no_of_size; $i++) {
+                        //             foreach ($shades as $shade) {
+                        //                 $size_shade_data[] = [
+                        //                     'bcm_id' => $master_data->id,
+                        //                     'bc_size_id' => $size->id,
+                        //                     'bc_shade_id' => $shade['id'],
+                        //                     'bundle_no' => (int) $bundleNo,
+                        //                     'start_ply' => (int) $startNo,
+                        //                     'end_ply' => (int) ($startNo+ ($shade['qty'] -1)),
+                        //                     'size_group' => $i,
+                        //                     'created_at' => date('Y-m-d H:i:s'),
+                        //                 ];
+                        //                 $bundleNo++;
+                        //                 $startNo = (int) $startNo+$shade['qty'];
+                        //             }
+                        //         }
+                        //     }
+
+                        //     if(count($size_shade_data) > 0){
+                        //         BundleCutSizeShade::insert($size_shade_data);
+                        //     }
+
+                        //     $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
+                        //     ->select('csz.id','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                        //     'csz.end_ply', 's.qty', DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as sg"))
+                        //     ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                        //     ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                        //     ->where('csz.bcm_id', $master_data->id)
+                        //     ->get()->groupBy('sg');
+                        //     $slip_data = [];
+
+                        //     foreach ($records as $key => $record) {
+                        //         foreach ($record as $value) {
+                        //             foreach ($parts as $part) {
+                        //                 $slip_data[] = [
+                        //                     "bcm_id" => $master_data->id,
+                        //                     "part" => $part->name,
+                        //                     "bcss_id" => $value->id,
+                        //                 ];
+                        //             }
+                        //         }
+                        //     }
+
+                        //     $numberOfZeros = 7;
+
+                        //     foreach (collect($slip_data)->chunk(100) as $sdata) {
+                        //         foreach ($sdata as $value) {
+                        //             $slip = BundleCutSlip::create([
+                        //                 'bcm_id' => $value['bcm_id'],
+                        //                 'bcss_id' => $value['bcss_id'],
+                        //                 'part' => $value['part'],
+                        //                 'created_by' => auth()->user()->id
+                        //             ]);
+                        //             if($slip)
+                        //             {
+                        //                 $barcode = (int) date('ym').str_pad($slip->id, ($numberOfZeros - strlen($slip->id))  + strlen($slip->id), '0', STR_PAD_LEFT);
+                        //                 BundleCutSlip::find($slip->id)->update(['barcode'=>$barcode]);
+                        //                 $counter++;
+                        //             }
+                        //         }
+                        //     }
+                        // }
+
+                        CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
+                    }
                 }
                 if($counter > 0)
                 {

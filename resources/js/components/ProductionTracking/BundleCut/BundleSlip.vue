@@ -57,13 +57,13 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Color</td>
-                                                                <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p' : 'td5p5'" style="font-size: 6pt;">{{ part.po_remarks }}</td>
+                                                                <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p' : 'td5p5'" style="font-size: 6pt;">{{ (part.clr_addt_name || part.po_remarks)+'(PO:'+part.po_no+')'+part.cnt_name }}</td>
                                                                 <td class="td5 col3" style="font-size: 6pt;padding-left: 1px;">St. Ply</td>
                                                                 <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.start_ply }}</b></td>
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Body</td>
-                                                                <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p' : 'td5p5'" style="font-size: 6pt;">{{ part.body }}</td>
+                                                                <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p' : 'td5p5'" style="font-size: 6pt;">{{ part.product+part.body }}</td>
                                                                 <td class="td5 col3" style="font-size: 6pt;padding-left: 1px;">End Ply</td>
                                                                 <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.end_ply }}</b></td>
                                                             </tr>

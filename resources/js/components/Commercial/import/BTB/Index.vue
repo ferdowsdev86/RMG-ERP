@@ -64,7 +64,7 @@
                                                             <template v-if="column.key === 'btb_type'">
                                                                 <span v-if="parseInt(row.btb_type) === 0" class="label label-success">REGULAR</span>
                                                                 <span v-if="parseInt(row.btb_type) === 1" class="label label-success" style="background:green !important;">TT</span>
-                                                                <span v-else-if="parseInt(row.btb_type) === 2" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 2" class="label label-warning" style="background:orange !important;">TT</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 3"  class="label label-danger"  style="background:darkred !important;">CHEMICAL</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:#00b0ff !important">RTGS</span>
@@ -1058,7 +1058,7 @@ export default {
             btb_types:[
                 {key:'Regular',value:0},
                 {key:'TT',value:1},
-                {key:'FOC TT',value:2},
+                // {key:'FOC TT',value:2},
                 {key:'Chemical',value:3},
                 {key:'Machinaris',value:4},
                 {key:'RTGS',value:5},

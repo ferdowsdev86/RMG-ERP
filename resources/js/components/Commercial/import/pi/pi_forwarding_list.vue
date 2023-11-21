@@ -65,7 +65,7 @@
                                                             </template>
                                                             <template v-else>
                                                                 <span v-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0" class="label label-success" style="background:green !important;">TT</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">TT</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 3 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">RTGS</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 0"  class="label label-primary">REGULAR PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 1"  class="label label-primary">DIRECT PI</span>
@@ -118,7 +118,7 @@
                                                                 <span class="text-black">{{ row[column.key].download.name }}</span>
                                                             </a>
 
-                                                            <a v-if="parseInt(row.btb_status) === 0  && parseInt(row.tt_foc_type) !== 2" @click="returnModal(row,options.responseData.indexOf(row))" :disabled="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? false : true"
+                                                            <a v-if="parseInt(row.btb_status) === 0  && parseInt(row.tt_foc_type) === 2" @click="returnModal(row,options.responseData.indexOf(row))" :disabled="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? false : true"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>

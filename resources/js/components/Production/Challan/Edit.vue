@@ -626,7 +626,6 @@ export default {
     },
     methods: {
         toggleChk(order) {
-            console.log(order)
             let index = this.selectedOrder.findIndex(odr => {
                 return odr.po_id == order.po_id
             })
@@ -676,37 +675,37 @@ export default {
             }
         },
         done() {
-            let inputOrderCount = this.inputField.order.length;
-            let po_id = [];
-            Object.entries(this.order).forEach(([key, value]) => {
-                if (value.check == true) {
-                    if (inputOrderCount == 0) {
-                        this.inputField.order.push(value);
-                    } else {
-                        let match = false;
-                        po_id.push(value.po_id);
-                        Object.entries(this.inputField.order).forEach(
-                            ([inputkey, inputvalue]) => {
-                                if (inputvalue.po_id == value.po_id) {
-                                    match = true;
-                                }
-                            }
-                        );
-                        if (!match) {
-                            this.inputField.order.push(value);
-                        }
-                    }
-                }
-            });
-            if (inputOrderCount != 0) {
-                Object.entries(this.inputField.order).forEach(
-                    ([ikey, ivalue]) => {
-                        if (po_id.includes(ivalue.po_id) == false) {
-                            this.inputField.order.splice(this.inputField.order.indexOf(ivalue), 1);
-                        }
-                    }
-                );
-            }
+            // let inputOrderCount = this.inputField.order.length;
+            // let po_id = [];
+            // Object.entries(this.order).forEach(([key, value]) => {
+            //     if (value.check == true) {
+            //         if (inputOrderCount == 0) {
+            //             this.inputField.order.push(value);
+            //         } else {
+            //             let match = false;
+            //             po_id.push(value.po_id);
+            //             Object.entries(this.inputField.order).forEach(
+            //                 ([inputkey, inputvalue]) => {
+            //                     if (inputvalue.po_id == value.po_id) {
+            //                         match = true;
+            //                     }
+            //                 }
+            //             );
+            //             if (!match) {
+            //                 this.inputField.order.push(value);
+            //             }
+            //         }
+            //     }
+            // });
+            // if (inputOrderCount != 0) {
+            //     Object.entries(this.inputField.order).forEach(
+            //         ([ikey, ivalue]) => {
+            //             if (po_id.includes(ivalue.po_id) == false) {
+            //                 this.inputField.order.splice(this.inputField.order.indexOf(ivalue), 1);
+            //             }
+            //         }
+            //     );
+            // }
             this.dialog = false;
         },
         update() {

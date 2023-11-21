@@ -87,11 +87,11 @@
                                     </tr>
                                     <tr>
                                         <td><b>Fabric Supplier</b></td>
-                                        <td><b>:</b>{{ item.sup_name }}</td>
+                                        <td><b>:</b> {{ item.sup_name }}</td>
                                         <td><b>Line</b></td>
-                                        <td><b>:</b>{{ item.master.line_name }}</td>
+                                        <td><b>:</b> {{ item.master.line_name }}</td>
                                         <td><b>Input Date</b></td>
-                                        <td><b>:</b>{{ item.master.input_date }}</td>
+                                        <td><b>:</b> {{ item.master.input_date }}</td>
                                         <td><b>Excess Cut %</b></td>
                                         <td><b>:</b> {{ item.master.excess_cut_prctg }}%</td>
                                     </tr>
@@ -203,6 +203,8 @@
                                             <td class="text-right" colspan="2"><b>Total Qty</b></td>
                                             <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i"><b>{{ size.cut_marker_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_cut_qty }}</b></td>
+                                            <td class="text-center"><b>{{ item.total_cut_qty }}</b></td>
+                                            <td class="text-center"><b>{{ item.total_plies }}</b></td>
                                             <!-- <td colspan="5" class="text-right">Per Unit Consumption</td> -->
                                             <!-- <td class="text-center">{{ item.consumption }}</td>
                                             <td colspan="7"></td> -->
@@ -259,6 +261,7 @@
                             this.item.po_sizes = res.data.po_sizes;
                             this.item.markers = res.data.markers;
                             this.item.total_cut_qty = res.data.total_cut_qty;
+                            this.item.total_plies = res.data.total_plies;
                             this.item.master = res.data.master;
                             this.loading = false;
                             this.po_expand = false;
@@ -275,7 +278,7 @@
                     await axios
                         .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
                         .then((response) => {
-                            this.item.sup_name = response.data;
+                            this.item.sup_name = response.data.sup_name;
                         })
                         .catch((error) => {
                             console.log(error);

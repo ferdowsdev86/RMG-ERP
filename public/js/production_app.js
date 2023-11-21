@@ -13595,7 +13595,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this2.item.sup_name = "";
                 _context2.next = 4;
                 return axios.get("/production/order-fabric-supplier/".concat(_this2.item.b_id, "/").concat(_this2.item.order_id)).then(function (response) {
-                  _this2.item.sup_name = response.data;
+                  _this2.item.sup_name = response.data.sup_name;
                 })["catch"](function (error) {
                   console.log(error);
                   _this2.errors = true;
@@ -13703,6 +13703,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     _this.item.po_sizes = res.data.po_sizes;
                     _this.item.markers = res.data.markers;
                     _this.item.total_cut_qty = res.data.total_cut_qty;
+                    _this.item.total_plies = res.data.total_plies;
                     _this.item.master = res.data.master;
                     _this.loading = false;
                     _this.po_expand = false;
@@ -13734,7 +13735,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this2.item.sup_name = "";
                 _context2.next = 4;
                 return axios.get("/production/order-fabric-supplier/".concat(_this2.item.b_id, "/").concat(_this2.item.order_id)).then(function (response) {
-                  _this2.item.sup_name = response.data;
+                  _this2.item.sup_name = response.data.sup_name;
                 })["catch"](function (error) {
                   console.log(error);
                   _this2.errors = true;
@@ -39938,7 +39939,11 @@ var render = function render() {
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
   }, [_vm._v("Bundle Generate")]), _vm._v(" "), _c("div", {
-    staticClass: "table-area"
+    staticClass: "table-area",
+    staticStyle: {
+      "max-height": "500px",
+      overflow: "auto"
+    }
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
     staticStyle: {
@@ -39993,7 +39998,7 @@ var render = function render() {
         staticClass: "las la-check-circle text-green f-25"
       })])]) : _vm._e()]);
     });
-  })], 2)])])])])])]);
+  }), _vm._v(" "), _vm.marker_statements.cuts.length === 0 ? _c("tr", [_vm._m(2)]) : _vm._e()], 2)])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -40015,6 +40020,16 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", [_vm._v("Cut No")]), _vm._v(" "), _c("th", [_vm._v("Cutting No")]), _vm._v(" "), _c("th", [_vm._v("Shrinkage")]), _vm._v(" "), _c("th", [_vm._v("Shade")]), _vm._v(" "), _c("th", [_vm._v("Plies")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  }, [_c("h4", {
+    staticClass: "text-center"
+  }, [_vm._v("No data found!")])]);
 }];
 render._withStripped = true;
 
@@ -43619,7 +43634,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_vm._m(1), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.b_name))]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.stl_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.order_code))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.stl_description))])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.order_qty))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.clr_name))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.clr_qty))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.se_name))])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(_vm._s(_vm.item.sup_name))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(_vm._s(_vm.item.master.line_name))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(_vm._s(_vm.item.master.input_date))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.excess_cut_prctg) + "%")])])])])]), _vm._v(" "), Object.values(_vm.item.sizes).length > 0 ? _c("div", {
+  }, [_c("tbody", [_c("tr", [_vm._m(1), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.b_name))]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.stl_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.order_code))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.stl_description))])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.order_qty))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.clr_name))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.clr_qty))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.se_name))])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.sup_name))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.line_name))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.input_date))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.master.excess_cut_prctg) + "%")])])])])]), _vm._v(" "), Object.values(_vm.item.sizes).length > 0 ? _c("div", {
     staticClass: "col-md-12 table-responsive"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
@@ -43900,7 +43915,11 @@ var render = function render() {
     }, [_c("b", [_vm._v(_vm._s(size.cut_marker_qty))])]);
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_cut_qty))])])], 2)] : _vm._e()], 2)])]) : _vm._e()])])])])])])]);
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_cut_qty))])]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_cut_qty))])]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_plies))])])], 2)] : _vm._e()], 2)])]) : _vm._e()])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

@@ -16,7 +16,7 @@
                 </div>
                 <div v-else class="content-area p-4">
                     <h4 class="font-weight-bold text-center">Bundle Generate</h4>
-                    <div class="table-area">
+                    <div class="table-area" style="max-height: 500px; overflow: auto;">
                         <table class="table table-bordered table-sm" style="width:100%;">
                             <thead>
                                 <tr>
@@ -55,6 +55,9 @@
                                         </td>
                                     </tr>
                                 </template>
+                                <tr v-if="marker_statements.cuts.length === 0">
+                                    <td colspan="6"><h4 class="text-center">No data found!</h4></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

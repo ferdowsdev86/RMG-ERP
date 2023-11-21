@@ -453,30 +453,30 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
-                    {
-                        title: "PO No",
-                        type: "text",
-                        key: "po_no",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'center'
-                    },
-                    {
-                        title: "Country",
-                        type: "text",
-                        key: "cnt_name",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'center'
-                    },
-                    {
-                        title: "PO Color",
-                        type: "text",
-                        key: "clr_name",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'center'
-                    },
+                    // {
+                    //     title: "PO No",
+                    //     type: "text",
+                    //     key: "po_no",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign:'center'
+                    // },
+                    // {
+                    //     title: "Country",
+                    //     type: "text",
+                    //     key: "cnt_name",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign:'center'
+                    // },
+                    // {
+                    //     title: "PO Color",
+                    //     type: "text",
+                    //     key: "clr_name",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign:'center'
+                    // },
                     {
                         title: "Style Remarks",
                         type: "text",

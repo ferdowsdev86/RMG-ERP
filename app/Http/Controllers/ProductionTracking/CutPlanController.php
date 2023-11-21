@@ -288,6 +288,7 @@ class CutPlanController extends Controller
             $marker->cut_date =  $q->cut_date;
             $marker->shade =  $q->shade;
             $marker->remarks =  $q->remarks;
+            $marker->consumption = $q->consumption ? $q->consumption : ($marker->total_item_qty > 0 && $marker->net_yds > 0 ? number_format($marker->total_item_qty/$marker->net_yds,4,'.','') : 0);
             $marker->sizes =  collect($q->sizes)->map(function($s){
                 return (Object)[
                     "id" => $s->id,
@@ -1591,7 +1592,8 @@ class CutPlanController extends Controller
                                                 if($sh['shade_qty'] >= $checkStQty){
                                                     $shaData = [
                                                         'shade_no' => $sh['shade_no'],
-                                                        'shade_qty' => $checkStQty
+                                                        'shade_qty' => $checkStQty,
+                                                        'shade_remarks' => $sh['shade_remarks'],
                                                     ];
                                                     $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = $sh['shade_qty']-$checkStQty;
                                                     $checkStQty = 0;
@@ -1599,7 +1601,8 @@ class CutPlanController extends Controller
                                                 }else{
                                                     $shaData = [
                                                         'shade_no' => $sh['shade_no'],
-                                                        'shade_qty' => $sh['shade_qty']
+                                                        'shade_qty' => $sh['shade_qty'],
+                                                        'shade_remarks' => $sh['shade_remarks'],
                                                     ];
                                                     $checkStQty = $checkStQty - $sh['shade_qty'];
                                                     $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = 0;
@@ -1618,13 +1621,15 @@ class CutPlanController extends Controller
                                                         }
                                                         $bundles[] = [
                                                             'shade_no' => $sh['shade_no'],
-                                                            'shade_qty' => $bundleQty
+                                                            'shade_qty' => $bundleQty,
+                                                            'shade_remarks' => $sh['shade_remarks'],
                                                         ];
                                                     }
                                                 }else{
                                                     $bundles[] = [
                                                         'shade_no' => $shaData['shade_no'],
-                                                        'shade_qty' => $shaData['shade_qty']
+                                                        'shade_qty' => $shaData['shade_qty'],
+                                                        'shade_remarks' => $shaData['shade_remarks'],
                                                     ];
                                                 }
                                                 $shades[] = $shaData;
@@ -1679,7 +1684,7 @@ class CutPlanController extends Controller
 
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
-                // dd($markerRecode[2]->size_po);
+                // dd($markerRecode);
                 foreach ($markerRecode as $key => $marker) {
                     if(!BundleCutMaster::where([
                             'cut_no'=> $cut_no.$marker->st_marker_no,
@@ -1736,6 +1741,7 @@ class CutPlanController extends Controller
                                         'bcm_id' => $master_data->id,
                                         'qty' => $shade['shade_qty'],
                                         'shade' => $shade['shade_no'],
+                                        'shade_remarks' => isset($shade['shade_remarks']) ? $shade['shade_remarks'] : '',
                                         'bc_size_id' => $size_data->id,
                                         'po_id' => $item['po_id'],
                                         'delivery_dt' => $item['delivery_dt'],

@@ -10866,11 +10866,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     d['ssid'] = item.ssid;
                     d['po_no'] = row.po_no; //po.po_no;
                     d['code'] = item.code;
-                    d['clr_name'] = item.clr_name;
+                    d['clr_name'] = row.po_remarks; //item.clr_name;
                     d['stl_no'] = row.stl_no;
                     d['cut_no'] = item.cut_no;
                     d['bundle_no'] = row.bundle_no;
-                    // d['line_name'] = 1; //po.line_name;
+                    d['line_name'] = row.line_name;
                     d['size'] = row.size;
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
@@ -10912,7 +10912,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               case 0:
                 // this.isBlukPoProcess = false;
                 _this3.isGrpPoProcess = false;
-                // console.log(row)
+                // console.log(item, row)
                 // console.log(key, item);
                 _this3.print_po = {};
                 // this.shade_info = [];
@@ -10934,11 +10934,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['ssid'] = item.ssid;
                   d['po_no'] = row.po_no; //po.po_no;
                   d['code'] = item.code;
-                  d['clr_name'] = item.clr_name;
+                  d['clr_name'] = row.po_remarks; //item.clr_name;
                   d['stl_no'] = row.stl_no;
                   d['cut_no'] = item.cut_no;
                   d['bundle_no'] = row.bundle_no;
-                  // d['line_name'] = 1; //po.line_name;
+                  d['line_name'] = row.line_name;
                   d['size'] = row.size;
                   d['shade'] = row.shade;
                   d['shrinkage'] = row.shrinkage;
@@ -37773,7 +37773,7 @@ var render = function render() {
   }), _vm._v(" Save")])]], 2)]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.item.sg))])])]), _vm._v(" "), _c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.records, function (size) {
     return [_vm._l(size, function (row) {
       return [_vm._l(row, function (_row, _r) {
-        return [_c("tr", [_c("td", [_vm._v(_vm._s(_row.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.size) + " (" + _vm._s(_row.size_group) + ") (" + _vm._s(_row.po_no) + ")")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.shade + " " + _row.shade_remarks))]), _vm._v(" "), _c("td", [_c("button", {
+        return [_c("tr", [_c("td", [_vm._v(_vm._s(_row.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.size) + " (" + _vm._s(_row.size_group) + ") (" + _vm._s(_row.po_no) + ")")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.shade) + " " + _vm._s(_row.shade_remarks))]), _vm._v(" "), _c("td", [_c("button", {
           staticClass: "btn btn-sm btn-primary",
           on: {
             click: function click($event) {
@@ -38040,7 +38040,7 @@ var render = function render() {
           "text-align": "center",
           "line-height": "1"
         }
-      }, [_vm._v("\n                                                    Line: 21\n                                                ")]), _vm._v(" "), _c("img", {
+      }, [_vm._v("\n                                                    Line: " + _vm._s(p.line_name) + "\n                                                ")]), _vm._v(" "), _c("img", {
         staticStyle: {
           height: "70px",
           "text-align": "center"
@@ -38266,7 +38266,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "9pt"
             }
-          }, [_vm._v(_vm._s(part.shade + " " + part.shade_remarks))])]), _vm._v(" "), _c("td", {
+          }, [_vm._v(_vm._s(part.shade) + " " + _vm._s(part.shade_remarks))])]), _vm._v(" "), _c("td", {
             staticClass: "td7",
             staticStyle: {
               "text-align": "center",
@@ -64533,7 +64533,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\r\n", ""]);
 
 // exports
 

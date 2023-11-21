@@ -72,7 +72,7 @@
                                             <td>{{ _row.start_ply }}</td>
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>
-                                            <td>{{ _row.shade }}</td>
+                                            <td>{{ _row.shade }} {{ _row.shade_remarks }}</td>
                                             <td><button class="btn btn-sm btn-primary" @click="printPo(item, _row)">QR Generate</button></td>
                                         </tr>
                                     </template>
@@ -195,7 +195,7 @@
                                                         {{ p.cut_no }}-B#{{ p.bundle_no }}
                                                     </p>
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
-                                                        Line: 21
+                                                        Line: {{ p.line_name }}
                                                     </p>
                                                     <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
@@ -335,11 +335,11 @@ export default {
                     d['ssid'] = item.ssid;
                     d['po_no'] = row.po_no; //po.po_no;
                     d['code'] = item.code;
-                    d['clr_name'] = item.clr_name;
+                    d['clr_name'] = row.po_remarks; //item.clr_name;
                     d['stl_no'] = row.stl_no;
                     d['cut_no'] = item.cut_no;
                     d['bundle_no'] = row.bundle_no;
-                    // d['line_name'] = 1; //po.line_name;
+                    d['line_name'] = row.line_name;
                     d['size'] = row.size;
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
@@ -366,7 +366,7 @@ export default {
         async printPo(item, row){
             // this.isBlukPoProcess = false;
             this.isGrpPoProcess = false;
-            // console.log(row)
+            // console.log(item, row)
             // console.log(key, item);
             this.print_po = {};
             // this.shade_info = [];
@@ -390,11 +390,11 @@ export default {
                 d['ssid'] = item.ssid;
                 d['po_no'] = row.po_no; //po.po_no;
                 d['code'] = item.code;
-                d['clr_name'] = item.clr_name;
+                d['clr_name'] = row.po_remarks; //item.clr_name;
                 d['stl_no'] = row.stl_no;
                 d['cut_no'] = item.cut_no;
                 d['bundle_no'] = row.bundle_no;
-                // d['line_name'] = 1; //po.line_name;
+                d['line_name'] = row.line_name;
                 d['size'] = row.size;
                 d['shade'] = row.shade;
                 d['shrinkage'] = row.shrinkage;

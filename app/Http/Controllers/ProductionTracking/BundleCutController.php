@@ -342,22 +342,27 @@ class BundleCutController extends Controller
     public function getRecords(int $id)
     {
         $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
-                        ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no',
-                        'csz.po_id', 'm.body', 'm.start_no',
-                         'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
-                          'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade',
-                           'sz.size_no as size', 'm.num_of_item','mpo.po_no')
-                        ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
-                        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
-                        ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
-                        ->join('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
-                        ->join('mr_style AS ms', 'ms.stl_id', 'm.stl_id')
-                        // ->join('mr_purchase_order AS po', 'csz.po_id', 'm.po_id')
-                        // ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
-                        ->where('m.id', $id)
-                        ->get();
-
-        $records = collect($records)->map(function($q){
+            ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no',
+            'csz.po_id', 'm.body', 'm.start_no',
+             'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
+              'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 's.shade_remarks',
+               'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'csgd.line_id')
+            ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
+            ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+            ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+            ->join('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
+            ->join('mr_style AS ms', 'ms.stl_id', 'm.stl_id')
+            ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'm.st_marker_id', 'cpms.id')
+            ->leftJoin('mbm_production.cut_statement_generate_details as csgd', 'cpms.id', 'csgd.cpms_id')
+            // ->join('mr_purchase_order AS po', 'csz.po_id', 'm.po_id')
+            // ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
+            ->where('m.id', $id)
+            ->get();
+        
+        $getLine = line_by_id();
+        $records = collect($records)->map(function($q)use($getLine){
+            $q->line_name = $getLine[$q->line_id]['hr_line_name'];
+            $q->line_name = $getLine[$q->line_id]['hr_line_name'];
             $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
             preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
             if(!isset($match[0]) || $match[0] == ''){
@@ -366,7 +371,7 @@ class BundleCutController extends Controller
             $q->shrinkage = $match[0]??'';
             return $q;
         });
-
+        // dd($records);
         $data['id'] = $records->first()->id;
         $data['ssid'] = $records->first()->ssid;
         $data['num_of_item'] = $records->first()->num_of_item;

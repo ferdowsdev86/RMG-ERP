@@ -291,7 +291,7 @@ class BundleCutController extends Controller
         ->join('mr_material_color AS cl', 'bcm.po_remarks', 'cl.clr_name')
         ->leftJoin('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
         ->leftJoin('mr_country as c','mpo.po_delivery_country','c.cnt_id')
-        ->select('sp.barcode','s.shade','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+        ->select('sp.barcode','s.shade','s.shade_remarks','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
         DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
         'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name",
@@ -361,8 +361,7 @@ class BundleCutController extends Controller
         
         $getLine = line_by_id();
         $records = collect($records)->map(function($q)use($getLine){
-            $q->line_name = $getLine[$q->line_id]['hr_line_name'];
-            $q->line_name = $getLine[$q->line_id]['hr_line_name'];
+            $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
             $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
             preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
             if(!isset($match[0]) || $match[0] == ''){

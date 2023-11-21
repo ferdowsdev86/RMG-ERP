@@ -20493,7 +20493,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     number_format: function number_format() {
       var num = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-      num = parseFloat(num);
+      num = parseFloat(num).toFixed(2);
       return num.toLocaleString('en-IN');
     },
     dateFormat: function dateFormat(date) {
@@ -150961,7 +150961,7 @@ var render = function render() {
         "class": parseInt(row.total_file) > 0 ? "text-success" : "text-muted"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v(_vm._s(row[column.key].download.name))])]), _vm._v(" "), parseInt(row.btb_status) === 0 && parseInt(row.tt_foc_type) === 2 ? _c("a", {
+      }, [_vm._v(_vm._s(row[column.key].download.name))])]), _vm._v(" "), parseInt(row.btb_status) === 0 ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           disabled: parseInt(row.status) == 1 || parseInt(row.status) == 6 ? false : true

@@ -3226,7 +3226,7 @@ export default {
                 return false;
         },
         number_format(num=0){
-            num = parseFloat(num);
+            num = parseFloat(num).toFixed(2);
             return num.toLocaleString('en-IN');
         },
         dateFormat(date) {

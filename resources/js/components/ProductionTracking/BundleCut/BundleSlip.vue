@@ -40,7 +40,7 @@
                                                     <td v-for="(part,l) in shade" :key="i+'_'+j+'_'+k+'_'+l" style="width: 25%;padding: 0 !important;margin: 0 !important;" class="h35mm">
                                                         <table class="table table-bordered" style="margin:0 !important;padding: 0 !important;width: 100%;">
                                                             <tr>
-                                                                <td colspan="2" class="td7" style="text-align: center;padding-top: 10px;"><b style="font-size: 9pt;">{{ part.shade }}</b></td>
+                                                                <td colspan="2" class="td7" style="text-align: center;padding-top: 10px;"><b style="font-size: 9pt;">{{ part.shade }} {{ part.shade_remarks }}</b></td>
                                                                 <td colspan="2" class="td7" style="text-align: center;padding-top: 10px;padding-right: 3px;"><b style="font-size: 9pt;">{{ part.delivery_dt }}</b></td>
                                                             </tr>
                                                             <tr>

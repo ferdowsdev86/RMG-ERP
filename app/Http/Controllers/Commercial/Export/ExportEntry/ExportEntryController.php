@@ -120,7 +120,7 @@ class ExportEntryController extends Controller
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*',
+        ->select('e.*',DB::raw("REPLACE(FORMAT(IFNULL(e.total_invoice_value,0),2),',','') as total_invoice_value"),
         DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invdate"),
         DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as expdate"),
         DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elcdate"),
@@ -130,7 +130,7 @@ class ExportEntryController extends Controller
         DB::raw("COALESCE(b.short_code,leanb.short_code) as lean_bank"),
         DB::raw("COALESCE(bb.short_code,buyerb.short_code) as buyer_bank"),
         'byr.b_id','byr.b_name','c.cnt_name','byr.b_shortname as buyer','c.cnt_name as country',
-        'e.total_invoice_qty','e.total_invoice_value',
+        'e.total_invoice_qty',
         DB::raw("(CASE WHEN (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL) THEN 'DM' WHEN (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL) THEN 'XF'
         WHEN (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL) THEN 'XBD' WHEN (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) THEN 'SFP' ELSE NULL END)
          as invoice_stage"),'e.status')
@@ -1357,6 +1357,7 @@ class ExportEntryController extends Controller
             $export->total_size_dzn_qty = number_format($export->total_size_qty / 12, 2, '.', '');
         }
         $export->po_info = $export_po;
+        $export->total_invoice_value = number_format($export->total_invoice_value,2,'.','');
         $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
         $export->custom_total = number_format(collect($export_po)->sum('custom_total'), 2, '.', '');
         $export->custom_total_invoice_value_in_words = $export->custom_total > 0 ? convert_number_to_words($export->custom_total, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY' : '';

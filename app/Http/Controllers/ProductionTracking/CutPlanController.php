@@ -1652,7 +1652,10 @@ class CutPlanController extends Controller
                                     'ratio' => $cutMarkSet[$key]['ratio']??null,
                                     'shade_wise_qty' => $shade_wise_qty
                                 ];
-                                $sizeWiseRecode[] = array_merge($pozsize, ['po_id'=>$pd->po_id,'po_no'=>$pd->po_no,'country'=>$pd->country, 'delivery_dt'=>$pd->delivery_dt]);
+                                if($stQty > 0){
+                                    $sizeWiseRecode[$key][] = array_merge($pozsize, ['po_id'=>$pd->po_id,'po_no'=>$pd->po_no,'country'=>$pd->country, 'delivery_dt'=>$pd->delivery_dt]);
+                                }
+
                                 $po_sizes[] = $pozsize;
                             }
                             // dd($po_sizes);
@@ -1674,9 +1677,9 @@ class CutPlanController extends Controller
 
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
-                // dd($markerRecode);
+                dd($markerRecode[2]);
                 foreach ($markerRecode as $key => $marker) {
-                    // dd($cut_no,$marker);
+
                     $body = "(SG#$marker->shrinkage)";
                     foreach ($marker->po as $poKey => $po) {
                         // dd($po);

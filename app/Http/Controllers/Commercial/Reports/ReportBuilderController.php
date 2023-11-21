@@ -425,6 +425,7 @@ class ReportBuilderController extends Controller
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE VALUE (USD)</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RDT</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RAM (USD)</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INCENTIVE (%)</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO NO</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO SHIPPED QTY</b></td>
                         </tr>';
@@ -449,6 +450,7 @@ class ReportBuilderController extends Controller
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_no'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['inv_qty'] ."</td>
                             </tr>";
@@ -475,6 +477,7 @@ class ReportBuilderController extends Controller
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". $invoice['value'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no'] ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty'] ."</td>
                                         </tr>";
@@ -504,6 +507,7 @@ class ReportBuilderController extends Controller
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
+                                    <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                 </tr>";
@@ -2566,7 +2570,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%Y') as ex_factory_date"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%Y') as vessel_sail"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
-            DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt")
+            DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt"),'c.incentive_type as pct'
             )
             ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
             ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
@@ -2668,6 +2672,12 @@ class ReportBuilderController extends Controller
 
         if(count(collect($oracle_invoices)->pluck('invoice_no')->all()) > 0)
         {
+            $incentives = $oracleDB->table('EXPORT_CASH_INCENTIVE')
+            ->whereIn("invno",collect($oracle_invoices)->pluck('invoice_no')->all())
+            ->where('pct',4)
+            ->select('invno','pct')
+            ->get()->keyBy('invno');
+
             $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
             ->leftJoin('EXPORT01B', function($q) {
                 $q->on('EXPORT01B.fno', 'inv.fno')
@@ -2679,7 +2689,8 @@ class ReportBuilderController extends Controller
             ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
             ->get())->groupBy('invno');
 
-            $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po){
+            $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po,$incentives){
+                $q->pct = isset($incentives[$q->invoice_no]) ? $incentives[$q->invoice_no]->pct : 1;
                 $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];
                 $q->rowspan = count($q->po_list);
                 $q->buyer = str_replace('&','&amp;',$q->buyer);

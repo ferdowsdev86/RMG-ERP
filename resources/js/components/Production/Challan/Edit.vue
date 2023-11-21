@@ -626,12 +626,9 @@ export default {
     },
     methods: {
         toggleChk(order) {
-            console.log(order)
             let index = this.selectedOrder.findIndex(odr => {
                 return odr.po_id == order.po_id
             })
-
-            console.log(index)
 
             if (index > -1) {
                 this.selectedOrder.splice(index, 1);

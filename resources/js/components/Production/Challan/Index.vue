@@ -6,9 +6,7 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-12 text-right">
-                                <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
-                            </div>
+                            
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -47,7 +45,11 @@
                                     </div>
                                 </div>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                                <a class="btn btn-success btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div>
+                            <!-- <div class="col-md-12 text-right">
+                                <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
+                            </div> -->
 
                             <div class="col-sm-12 col-md-2">
                                 <div class="form-group has-search">
@@ -108,10 +110,10 @@
                                                                     <i class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="view(row.id)">
+                                                                    <button class="dropdown-item btn btn-sm btn-secondary hidden-print" style="cursor: pointer;" @click="viewChallanModal(row.id)">
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                         <span class="text-black">View</span>
-                                                                    </a>
+                                                                    </button>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         <span class="text-black">Edit</span>
@@ -192,6 +194,7 @@
             CreateModal,
             EditModal,
         },
+        props: [ 'attributes' ],
         data() {
             return {
                 viewChallanId: null,
@@ -319,10 +322,9 @@
                     },
                 },
                 tableData: [],
+                isReqActive: false,
             };
         },
-
-        props: ["data"],
 
         mounted() {
             this.getListData();
@@ -475,23 +477,10 @@
                             console.log(error);
                         });
             },
-            view(challan_id) {
+            viewChallanModal(challan_id) {
                 this.viewChallanId = challan_id;
 
                 this.viewModal = true;
-
-                let self = this;
-                this.viewData = [];
-                try {
-                    axios.get("/production/challan/list/" + challan_id).then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewData = response.data;
-                            self.viewModal = true;
-                        }
-                    });
-                } catch (e) {
-                    console.log(e);
-                }
             },
         },
     };

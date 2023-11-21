@@ -1,0 +1,188 @@
+<template>
+    <div class="modal fade apps-modal" id="bundleModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content" style="height:auto;width: 70%;left: 0%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="$emit('hideModal')"><i class="fa fa-times"></i></button>
+                <div v-if="loading" class="" style="min-height: 70px; margin-top: 50px;">
+                    <div id="container-loader">
+                        <div id="one"></div>
+                        <div id="two"></div>
+                        <!-- <div id="three"></div> -->
+                    </div>
+                    <!-- <div id="four"></div>
+                    <div id="five"></div>
+                    <div id="six"></div>
+                    <div id="seven"></div> -->
+                </div>
+                <div v-else class="content-area p-4">
+                    <h4 class="font-weight-bold text-center">Bundle Generate</h4>
+                    <div class="table-area">
+                        <table class="table table-bordered table-sm" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>Cut No</th>
+                                    <th>Cutting No</th>
+                                    <th>Shrinkage</th>
+                                    <th>Shade</th>
+                                    <th>Plies</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template v-for="(cut,i) in marker_statements.cuts">
+                                    <tr v-for="(marker,j) in cut.markers">
+                                        <td v-if="j===0" :rowspan="cut.total_cut" class="text-center">
+                                            {{ cut.cut_no }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ marker.st_marker_no }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ marker.shrinkage }}
+                                        </td>
+                                        <td class="text-center">
+                                            <span v-for="(s,sk) in marker.shades">
+                                                <span v-if="sk==0">{{ s.shade_no }}</span>
+                                                <span v-else> + {{ s.shade_no }}</span>
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            {{ marker.st_total_plies }}
+                                        </td>
+                                        <td v-if="j===0" :rowspan="cut.total_cut" class="text-center">
+                                            <button v-if="cut?.bg_lock_status === 0" @click="bundleGenerate(cut)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
+                                            <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+  import moment from 'moment';
+  export default {
+      name:"BundleGenerate",
+      props:['item'],
+      data(){
+            return {
+                btnLoader:false,
+                loading:true,
+                marker_statements:{},
+            }
+      },
+      created(){
+        this.viewData();
+      },
+      methods: {
+        async viewData()
+        {
+            this.loading = true;
+            await axios.get(`/production/cut-plan/${this.item.id}`)
+            .then(res => {
+                this.item.inseams = res.data.inseams;
+                this.item.sizes = res.data.sizes;
+                this.item.po_sizes = res.data.po_sizes;
+                this.item.markers = res.data.markers;
+                this.po_expand = false;
+                this.getMarkerStatement();
+            })
+            .catch(err => console.log(err));
+        },
+        async getMarkerStatement()
+        {
+            await axios.get(`/production/cut-plan-marker-statement/${this.item.id}`)
+            .then(res => {
+                if(res.data?.cuts.length > 0)
+                {
+                    this.marker_statements = res.data;
+                }else{
+                    this.marker_statements = {
+                        cpm_id:this.item.id,
+                        cuts:[]
+                    };
+                }
+                this.loading = false;
+            })
+            .catch(err => console.log(err));
+        },
+        bundleGenerate(cut){
+            if(confirm("Are you sure to generate bundle records?"))
+            {
+                $('.app-loader').show();
+                let value = {};
+                value.cmp_id = this.marker_statements.cpm_id;
+                value.cut = cut;
+                let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
+                value.cut_no = marker.cut_no;
+                value.sizes = marker.sizes;
+                value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
+                // console.log(this.item.markers, value.cut_no)
+                value.po = this.item.po_sizes;
+                value.max_bundle_size = this.item.max_bundle_size;
+                axios.post('/production/cut-plan-bundle',value)
+                    .then(res => {
+                        $('.app-loader').hide();
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            // this.$emit('hideModal');
+                            window.location.replace('bundle-cut');
+                        }
+
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
+            }
+        }
+      },
+      mounted() {
+        $('[data-toggle="tooltip"]').tooltip();
+        $("#bundleModal").modal('show');
+      },
+  }
+  </script>
+
+<style scoped>
+    .modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+    }
+    .modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+    z-index: 99999;
+}
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+.c-btn{
+    width:30px !important;
+    height:30px !important;
+    padding: 0.25rem !important;
+    margin-top: 2px !important;
+}
+.va-top{
+    vertical-align: top;
+}
+</style>

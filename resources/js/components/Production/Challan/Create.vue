@@ -1,5 +1,4 @@
 <template>
-
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
         aria-modal="true" style="display: block">
 
@@ -36,8 +35,7 @@
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                         Challan Create
                     </h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
-                        aria-label="Close">
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -48,9 +46,8 @@
                                 <div class="col-md-3 py-2">
                                     <div class="form-group has-required has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.unit"
-                                            :options="Object.values(resultData.unit)" label="hr_unit_short_name"
-                                            @input="get_challan_no"
-                                            :reduce="(hr_unit_short_name) => hr_unit_short_name.hr_unit_id"
+                                            :options="Object.values($parent.attributes.unit)" label="label"
+                                            @input="get_challan_no" :reduce="(unit) => unit.value"
                                             placeholder="Select Unit..."></v-select>
                                         <label for="unit">Unit</label>
                                     </div>
@@ -58,39 +55,35 @@
                                         <v-select id="challan_type" class="select-data has-required"
                                             @input="changeChalanType" v-model="inputField.challan_type" :options="[
                                                 {
-                                                    key: 0,
+                                                    value: 0,
                                                     label: 'Export',
                                                 },
                                                 {
-                                                    key: 1,
+                                                    value: 1,
                                                     label: 'General',
                                                 },
-                                            ]" label="label" :reduce="(label) => label.key"
+                                            ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
                                         <label for="challan_type">Challan Type</label>
                                     </div>
 
                                     <div class="form-group has-float-label">
-                                        <input v-if="
-                                            inputField.challan_type == 1 ||
+                                        <input v-if="inputField.challan_type == 1 ||
                                             Object.values(transports)
                                                 .length == 0
-                                        " type="text" id="transport_name" v-model="inputField.transport_name"
-                                            class="form-control" autocomplete="off"
-                                            placeholder="Enter Transport Name" />
-                                        <v-select v-else id="transport_name" class="select-data"
-                                            @input="get_transport_sl" v-model="inputField.transport_name"
-                                            :options="Object.values(transports)" label="transport_name" :reduce="
-                                                (transport_name) =>
+                                            " type="text" id="transport_name" v-model="inputField.transport_name"
+                                            class="form-control" autocomplete="off" placeholder="Enter Transport Name" />
+                                        <v-select v-else id="transport_name" class="select-data" @input="get_transport_sl"
+                                            v-model="inputField.transport_name" :options="Object.values(transports)"
+                                            label="transport_name" :reduce="(transport_name) =>
                                                     transport_name.transport_name
-                                            " placeholder="Select Transport Name..."></v-select>
+                                                " placeholder="Select Transport Name..."></v-select>
                                         <label for="transport_name">Transport Name</label>
                                     </div>
-                                    <div class="form-group has-float-label" v-if="
-                                        inputField.challan_type != 1 &&
+                                    <div class="form-group has-float-label" v-if="inputField.challan_type != 1 &&
                                         Object.values(transports).length !=
                                         0
-                                    ">
+                                        ">
                                         <v-select id="vehicle_sl" class="select-data" v-model="inputField.tracking_id"
                                             :options="Object.values(transports_sl)" label="vehicle_sl"
                                             :reduce="(vehicle_sl) => vehicle_sl.id"
@@ -99,30 +92,24 @@
                                     </div>
                                     <div class="form-group has-float-label">
                                         <input type="text" id="vehicle_no" v-model="inputField.vehicle_no"
-                                            class="form-control" autocomplete="off"
-                                            placeholder="Enter Vehicle Number" />
+                                            class="form-control" autocomplete="off" placeholder="Enter Vehicle Number" />
                                         <label for="vehicle_no">Vehicle Number</label>
                                     </div>
                                 </div>
                                 <div class="col-md-3 py-2">
                                     <div class="form-group has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
-                                            @input="refreshOrder" :options="
-                                                Object.values(resultData.buyer)
-                                            " label="b_name" :reduce="(b_name) => b_name.b_id"
+                                            @input="refreshOrder" :options="Object.values($parent.attributes.buyer)
+                                                " label="label" :reduce="(buyer) => buyer.value"
                                             placeholder="Select Buyer..."></v-select>
                                         <label for="buyer">Buyer</label>
                                     </div>
-                                    <div class="form-group has-float-label">
-                                        <v-select class="select-data" v-model="inputField.ship_mode"
-                                            :options="resultData.ship_mode" label="shipping_mode_name" :reduce="
-                                                (shipping_mode_name) =>
-                                                    shipping_mode_name.id
-                                            " placeholder="Choose Ship Mode..."></v-select>
-
-                                        <label for="ship_mode">
-                                            Ship Mode
-                                        </label>
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select id="ship_mode" class="select-data" v-model="inputField.ship_mode"
+                                            :options="Object.values($parent.attributes.ship_mode)" label="label"
+                                            :reduce="(ship_mode) => ship_mode.value"
+                                            placeholder="Select Ship Mode..."></v-select>
+                                        <label for="ship_mode">Ship Mode</label>
                                     </div>
 
                                     <div class="form-group has-float-label">
@@ -152,14 +139,13 @@
                                     </div>
                                     <div class="form-group has-float-label">
                                         <input type="text" id="licence_no" v-model="inputField.licence_no"
-                                            class="form-control" autocomplete="off"
-                                            placeholder="Enter Licence Number" />
+                                            class="form-control" autocomplete="off" placeholder="Enter Licence Number" />
                                         <label for="licence_no">Licence Number</label>
                                     </div>
 
                                     <div class="form-group has-float-label">
-                                        <input type="text" id="contact" v-model="inputField.contact"
-                                            class="form-control" autocomplete="off" placeholder="Enter Contact" />
+                                        <input type="text" id="contact" v-model="inputField.contact" class="form-control"
+                                            autocomplete="off" placeholder="Enter Contact" />
                                         <label for="contact">Contact</label>
                                     </div>
                                     <div class="form-group has-float-label">
@@ -176,8 +162,8 @@
                                         <label for="challan_date">Challan Date</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input type="text" id="lock_no" v-model="inputField.lock_no"
-                                            class="form-control" autocomplete="off" placeholder="Enter Lock Number" />
+                                        <input type="text" id="lock_no" v-model="inputField.lock_no" class="form-control"
+                                            autocomplete="off" placeholder="Enter Lock Number" />
                                         <label for="lock_no">Lock Number</label>
                                     </div>
 
@@ -199,8 +185,7 @@
                             <template v-if="inputField.challan_type == 0">
                                 <div class="col-md-12 text-right p-0 mb-4">
                                     <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
-                                        <i class="las la-plus-circle"></i> Add
-                                        Order
+                                        <i class="las la-plus-circle"></i> Add Order
                                     </a>
                                 </div>
                                 <div class="row">
@@ -208,81 +193,39 @@
                                         style="max-height: calc(100vh - 345px); z-index: 0">
                                         <table class="table table-sm table-bordered table-hover" style="display: table">
                                             <thead>
-                                                <tr class="sticky-top" style="
-                                                        background: aliceblue;
-                                                    ">
+                                                <tr class="sticky-top" style="background: aliceblue;">
                                                     <th scope="col">Po NO</th>
-                                                    <th scope="col">
-                                                        Order Code
-                                                    </th>
-                                                    <th scope="col" style="width: 95px">
-                                                        Style No
-                                                    </th>
-                                                    <th scope="col">
-                                                        Description
-                                                    </th>
+                                                    <th scope="col">Order Code</th>
+                                                    <th scope="col" style="width: 95px">Style No</th>
+                                                    <th scope="col">Description</th>
                                                     <th scope="col">Color</th>
                                                     <th scope="col">Po Qty</th>
                                                     <th scope="col">Country</th>
-                                                    <th scope="col" style="width: 82px">
-                                                        Shift Qty
-                                                    </th>
+                                                    <th scope="col" style="width: 82px">Ship Qty</th>
                                                     <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 62px">
-                                                        PKG Qty
-                                                    </th>
+                                                    <th scope="col" style="width: 62px">PKG Qty</th>
                                                     <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Invoice
-                                                    </th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Remarks
-                                                    </th>
-                                                    <th scope="col">
-                                                        Action
-                                                    </th>
+                                                    <th scope="col" style="width: 110px">Invoice</th>
+                                                    <th scope="col" style="width: 110px">Remarks</th>
+                                                    <th scope="col">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td colspan="14" style="text-align: center;"
-                                                        v-if="inputField.order.length == 0">
-                                                        No PO Found
-                                                    </td>
+                                                    <td colspan="14" style="text-align: center;" v-if="inputField.order.length == 0">No PO Found</td>
                                                 </tr>
-                                                <tr v-for="(
-                                                        order_item, index
-                                                    ) in inputField.order" :key="index">
-                                                    <td>
-                                                        {{ order_item.po_no }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            order_item.order_code
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{ order_item.stl_no }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            order_item.stl_description
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            order_item.clr_name
-                                                        }}
-                                                    </td>
-
-                                                    <td>
-                                                        {{ order_item.po_qty }}
-                                                    </td>
+                                                <tr v-for="(order_item, index) in inputField.order" :key="index">
+                                                    <td>{{ order_item.po_no }}</td>
+                                                    <td>{{ order_item.order_code }}</td>
+                                                    <td>{{ order_item.stl_no }}</td>
+                                                    <td>{{ order_item.stl_description }}</td>
+                                                    <td>{{ order_item.clr_name }}</td>
+                                                    <td>{{ order_item.po_qty }}</td>
                                                     <td>
                                                         <v-select style="width: 100px" class="select-data"
                                                             v-model="order_item.po_delivery_country"
-                                                            :options="Object.values(resultData.country)" label="cnt_name"
-                                                            :reduce="(country) => country.cnt_id"
+                                                            :options="Object.values($parent.attributes.country)"
+                                                            label="label" :reduce="(country) => country.value"
                                                             placeholder="Country"></v-select>
                                                     </td>
                                                     <td class="p-1">
@@ -293,9 +236,8 @@
                                                     <td class="p-1" style="width: 85px">
                                                         <v-select style="width: 80px" class="select-data"
                                                             v-model="order_item.shift_uom_id"
-                                                            :options="resultData.uomList" label="measurement_short_name"
-                                                            :reduce="(measurement_short_name) => measurement_short_name.id"
-                                                            placeholder="UOM"></v-select>
+                                                            :options="Object.values($parent.attributes.uom)" label="label"
+                                                            :reduce="(uom) => uom.value" placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
                                                         <input type="number" v-model="order_item.carton_qty"
@@ -303,23 +245,20 @@
                                                             autocomplete="off" />
                                                     </td>
                                                     <td class="p-1" style="width: 85px">
-                                                        <v-select style="width: 80px" class="select-data" v-model="
-                                                            order_item.uom
-                                                        " :options="resultData.uomList" label="measurement_short_name"
-                                                            :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                        <v-select style="width: 80px" class="select-data" v-model="order_item.uom
+                                                            " :options="Object.values($parent.attributes.uom)"
+                                                            label="label" :reduce="(uom) => uom.value"
                                                             placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="
-                                                            order_item.invoice
-                                                        " class="form-control p-0" style="
+                                                        <input type="text" v-model="order_item.invoice
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1">
-                                                        <textarea class="p-0 remarks" v-model="
-                                                            order_item.rmks
-                                                        " style="
+                                                        <textarea class="p-0 remarks" v-model="order_item.rmks
+                                                            " style="
                                                                 border-radius: 6px;
                                                                 border: 1px
                                                                     solid
@@ -337,16 +276,15 @@
                                                                     class="btn btn-xs btn-primary btn-outline-primary"
                                                                     @click="
                                                                         copyExportOrder(order_item, index)
-                                                                    ">
+                                                                        ">
                                                                     <i class="ace-icon fa fa-files-o"></i>
                                                                 </a>
                                                             </div>
                                                             <div>
                                                                 <a type="button"
-                                                                    class="btn btn-xs btn-danger btn-outline-danger"
-                                                                    @click="
+                                                                    class="btn btn-xs btn-danger btn-outline-danger" @click="
                                                                         removeExportOrder(order_item.po_id, index)
-                                                                    ">
+                                                                        ">
 
                                                                     <i class="ace-icon fa fa-trash"></i>
                                                                 </a>
@@ -366,48 +304,23 @@
                                         style="height: calc(100vh - 345px); z-index: 0">
                                         <table class="table table-sm table-bordered table-hover" style="display: table">
                                             <thead>
-                                                <tr class="sticky-top" style="
-                                                        background: aliceblue;
-                                                    ">
+                                                <tr class="sticky-top" style="background: aliceblue;">
                                                     <th scope="col" style="width: 115px;">Item</th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Po&nbsp;NO
-                                                    </th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Order Code
-                                                    </th>
-                                                    <th scope="col" style="width: 95px">
-                                                        Style No
-                                                    </th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Description
-                                                    </th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Color
-                                                    </th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Po&nbsp;Qty
-                                                    </th>
-                                                    <th scope="col" style="width: 82px">
-                                                        Shift Qty
-                                                    </th>
+                                                    <th scope="col" style="width: 110px">Po&nbsp;NO</th>
+                                                    <th scope="col" style="width: 110px">Order Code</th>
+                                                    <th scope="col" style="width: 95px">Style No</th>
+                                                    <th scope="col" style="width: 110px">Description</th>
+                                                    <th scope="col" style="width: 110px">Color</th>
+                                                    <th scope="col" style="width: 110px">Po&nbsp;Qty</th>
+                                                    <th scope="col" style="width: 82px">Ship Qty</th>
                                                     <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 62px">
-                                                        PKG Qty
-                                                    </th>
+                                                    <th scope="col" style="width: 62px">PKG Qty</th>
                                                     <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Invoice
-                                                    </th>
-                                                    <th scope="col" style="width: 110px">
-                                                        Remarks
-                                                    </th>
-                                                    <th style="
-                                                            text-align: center;width: 50px;
-                                                        ">
-                                                        <a type="button" class="btn btn-xs btn-outline-success" @click="
-                                                            addGeneralOrder
-                                                        ">
+                                                    <th scope="col" style="width: 110px">Invoice</th>
+                                                    <th scope="col" style="width: 110px">Remarks</th>
+                                                    <th style="text-align: center;width: 50px;">
+                                                        <a type="button" class="btn btn-xs btn-outline-success"
+                                                            @click="addGeneralOrder">
                                                             <i class="ace-icon fa fa-plus bigger-120"></i>
                                                         </a>
                                                     </th>
@@ -424,30 +337,26 @@
                                                             placeholder="Item..."></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="
-                                                            order_item.po_no
-                                                        " class="form-control p-0" style="
+                                                        <input type="text" v-model="order_item.po_no
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="
-                                                            order_item.order_code
-                                                        " class="form-control p-0" style="
+                                                        <input type="text" v-model="order_item.order_code
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="
-                                                            order_item.stl_no
-                                                        " class="form-control p-0" style="
+                                                        <input type="text" v-model="order_item.stl_no
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1">
-                                                        <textarea class="p-0 remarks" v-model="
-                                                            order_item.stl_description
-                                                        " style="
+                                                        <textarea class="p-0 remarks" v-model="order_item.stl_description
+                                                            " style="
                                                                 border-radius: 6px;
                                                                 border: 1px
                                                                     solid
@@ -457,59 +366,51 @@
                                                             " autocomplete="off" rows="1"></textarea>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="
-                                                            order_item.clr_name
-                                                        " class="form-control p-0" style="
+                                                        <input type="text" v-model="order_item.clr_name
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
 
                                                     <td class="p-1">
-                                                        <input type="number" v-model="
-                                                            order_item.po_qty
-                                                        " class="form-control p-0" style="
+                                                        <input type="number" v-model="order_item.po_qty
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="number" v-model="
-                                                            order_item.shift_qty
-                                                        " class="form-control p-0" style="
+                                                        <input type="number" v-model="order_item.shift_qty
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1" style="width: 85px">
                                                         <v-select style="width: 80px" class="select-data"
                                                             v-model="order_item.shift_uom_id"
-                                                            :options="resultData.uomList" label="measurement_short_name"
-                                                            :reduce="(measurement_short_name) => measurement_short_name.id"
-                                                            placeholder="UOM"></v-select>
+                                                            :options="Object.values($parent.attributes.uom)" label="label"
+                                                            :reduce="(uom) => uom.id" placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="number" v-model="
-                                                            order_item.carton_qty
-                                                        " class="form-control p-0" style="
+                                                        <input type="number" v-model="order_item.carton_qty
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1" style="width: 85px">
                                                         <v-select style="width: 80px" class="select-data"
-                                                            v-model="order_item.uom" :options="resultData.uomList"
-                                                            label="measurement_short_name"
-                                                            :reduce="(measurement_short_name) => measurement_short_name.id"
-                                                            placeholder="UOM"></v-select>
+                                                            v-model="order_item.uom"
+                                                            :options="Object.values($parent.attributes.uom)" label="label"
+                                                            :reduce="(uom) => uom.id" placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="
-                                                            order_item.invoice
-                                                        " class="form-control p-0" style="
+                                                        <input type="text" v-model="order_item.invoice
+                                                            " class="form-control p-0" style="
                                                                 text-align: center;
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1">
-                                                        <textarea class="p-0 remarks" v-model="
-                                                            order_item.rmks
-                                                        " style="
+                                                        <textarea class="p-0 remarks" v-model="order_item.rmks
+                                                            " style="
                                                                 border-radius: 6px;
                                                                 border: 1px
                                                                     solid
@@ -521,12 +422,8 @@
                                                     <td class="p-1" style="
                                                             text-align: center;
                                                         ">
-                                                        <a type="button"
-                                                            class="btn btn-xs btn-danger btn-outline-danger" @click="
-                                                                removeGeneralOrder(
-                                                                    index
-                                                                )
-                                                            ">
+                                                        <a type="button" class="btn btn-xs btn-danger btn-outline-danger"
+                                                            @click="removeGeneralOrder(index)">
                                                             <i class="ace-icon fa fa-trash">
                                                             </i>
                                                         </a>
@@ -552,7 +449,7 @@
                 </div>
                 <v-app>
                     <!-- start addOrder modal -->
-                    <v-dialog v-model="dialog" persistent max-width="800px">
+                    <v-dialog v-model="dialog" persistent max-width="960px">
                         <v-card>
                             <v-card-title class="modal-card-title">
                                 <div class="d-flex justify-content-between" style="
@@ -564,8 +461,13 @@
                                         <h6>Order</h6>
                                     </div>
                                     <div>
-                                        <input v-model="filter_po_no" type="text" name="filter" id="filter_po_no"
-                                            class="form-control" autocomplete="off" placeholder="Filter Po No" />
+                                        <input type="text" 
+                                            v-model="search_po_no" 
+                                            @keyup.enter="addOrder"
+                                            class="form-control" 
+                                            placeholder="Search PO No...">
+                                        <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
+                                            class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
                                     </div>
                                 </div>
                             </v-card-title>
@@ -601,12 +503,8 @@
                                                     <th scope="col" style="width: 12px"></th>
                                                     <th scope="col">Po NO</th>
                                                     <th scope="col">Order Code</th>
-                                                    <th scope="col" style="width: 95px">
-                                                        Style No
-                                                    </th>
-                                                    <th scope="col" style="width: 95px">
-                                                        Country
-                                                    </th>
+                                                    <th scope="col">Style No</th>
+                                                    <th scope="col">Country</th>
                                                     <th scope="col">Description</th>
                                                     <th scope="col">Color</th>
                                                     <th scope="col">Po Qty</th>
@@ -618,22 +516,19 @@
                                                         No Po Found
                                                     </td>
                                                 </tr>
-                                                <tr v-for="(
-                                                        order_item, index
-                                                    ) in filteredPoData" :key="index">
+                                                <tr v-for="(order_item, index) in filteredPoData" :key="index">
                                                     <td style="width: 12px">
-                                                        <input style="width: 12px" type="checkbox"
-                                                            v-model="order_item.check" />
+                                                        <input style="width: 12px" 
+                                                            type="checkbox"
+                                                            v-model="order_item.check"
+                                                            @change="toggleChk(order_item)" />
                                                     </td>
                                                     <td>{{ order_item.po_no }}</td>
                                                     <td>{{ order_item.order_code }}</td>
                                                     <td>{{ order_item.stl_no }}</td>
                                                     <td>{{ order_item.cnt_name }}</td>
-                                                    <td>
-                                                        {{ order_item.stl_description }}
-                                                    </td>
+                                                    <td>{{ order_item.stl_description }}</td>
                                                     <td>{{ order_item.clr_name }}</td>
-
                                                     <td>{{ order_item.po_qty }}</td>
                                                 </tr>
                                             </tbody>
@@ -677,6 +572,7 @@ export default {
                 buyer: null,
                 transport_name: null,
                 tracking_id: null,
+                challan_no: null,
                 challan_date_time: null,
                 challan_date: null,
                 ship_mode: "",
@@ -685,33 +581,51 @@ export default {
             },
             dialog: false,
             order: [],
+            selectedOrder: [],
             cat_item: [],
             filter_po_no: "",
+            search_po_no: "",
         };
     },
     created() {
-        this.resultData = [];
-        axios.get("/production/challan/list/create").then((response) => {
-            if (response.data.type === "success") {
-                this.resultData = response.data.value;
-                this.loader = false;
-            }
-        });
+        this.loader = false;
+        // this.resultData = [];
+        // axios.get("/production/challan/list/create").then((response) => {
+        //     // console.log(response.data.type)
+        //     if (response.data.type === "success") {
+        //         this.resultData = response.data.data.value;
+        //         this.loader = false;
+        //     }
+        // });
         // this.resultData = this.data;
     },
     computed: {
         filteredPoData: function () {
             let filteredPo = this.order;
-            if (this.filter_po_no && this.filter_po_no.lenght != 0) {
-                filteredPo = filteredPo.filter((value) => {
-                    return value.po_no.search(this.filter_po_no.trim()) != -1;
-                });
-            }
+            // if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+            //     filteredPo = filteredPo.filter((value) => {
+            //         return value.po_no.search(this.filter_po_no.trim()) != -1;
+            //     });
+            // }
 
             return filteredPo;
         },
     },
     methods: {
+        toggleChk(order) {
+            let index = this.selectedOrder.findIndex(odr => {
+                return odr.po_id == order.po_id
+            })
+
+            if (index > -1) {
+                this.selectedOrder.splice(index, 1);
+                this.inputField.order.splice(index, 1);
+            } else {
+                order.check = true;
+                this.selectedOrder.push(order);
+                this.inputField.order.push(order);
+            }
+        },
         get_challan_no() {
             this.transports = [];
             this.inputField.transport_name = null;
@@ -721,23 +635,26 @@ export default {
                     this.inputField.order = [];
                 }
                 this.order = [];
-                this.inputField.challan_no =
-                    this.resultData.unit[
-                        this.inputField.unit
-                    ].hr_unit_short_name;
-                this.inputField.challan_no += this.resultData.challan_no;
+                // this.inputField.challan_no =
+                //     this.resultData.unit[
+                //         this.inputField.unit
+                //     ].hr_unit_short_name;
+                // this.inputField.challan_no += this.resultData.challan_no;
+
+                axios.post("/production/challan/get-new-challan-no", { 'unit_id': this.inputField.unit })
+                    .then(res => {
+                        // console.log(res.data.challan_no);
+                        if (res.data.challan_no) {
+                            this.inputField.challan_no = res.data.challan_no;
+                        }
+                    })
+                    .catch(err => console.error(err))
 
                 const d = new Date();
                 this.inputField.challan_date = d;
                 this.inputField.challan_date_time = new Date().toLocaleString();
 
-                axios
-                    .get(
-                        "/production/challan/getTransport/" +
-                        this.inputField.unit +
-                        "/" +
-                        this.inputField.challan_date
-                    )
+                axios.get(`/production/challan/getTransport/${this.inputField.unit}/${this.inputField.challan_date}`)
                     .then((response) => {
                         if (response.data.type === "success") {
                             this.transports = response.data.value;
@@ -779,59 +696,66 @@ export default {
             } else if (this.inputField.buyer == null) {
                 $.notify("Provide Buyer First!", "error");
             } else {
-                if (this.order.length == 0) {
-                    this.orderLoader = true;
-                    axios
-                        .get(
-                            "/production/challan/getPoOrder/" +
-                            this.inputField.unit +
-                            "/" +
-                            this.inputField.buyer
-                        )
-                        .then((response) => {
-                            if (response.data.type === "success") {
-                                this.order = response.data.value;
-                            } else {
-                                this.order = [];
-                            }
-                            this.orderLoader = false;
-                        });
+                // if (this.order.length == 0) {
+                this.orderLoader = true;
+                let data = {};
+
+                if (this.search_po_no.length > 0) {
+                    data = { params: { 'po_no': this.search_po_no } }
                 }
+                axios.get(`/production/challan/getPoOrder/${this.inputField.unit}/${this.inputField.buyer}`, data)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.order = response.data.value;
+                            this.inputField.order.map(odr => {
+                                this.order = this.order.map(o => {
+                                    if (o.po_id == odr.po_id) {
+                                        o.check = true;
+                                    }
+                                    return o;
+                                })
+                            })
+                        } else {
+                            this.order = [];
+                        }
+                        this.orderLoader = false;
+                    });
+                // }
                 this.dialog = true;
             }
         },
         done() {
-            let inputOrderCount = this.inputField.order.length;
-            let po_id = [];
-            Object.entries(this.order).forEach(([key, value]) => {
-                if (value.check == true) {
-                    if (inputOrderCount == 0) {
-                        this.inputField.order.push(value);
-                    } else {
-                        let match = false;
-                        po_id.push(value.po_id);
-                        Object.entries(this.inputField.order).forEach(
-                            ([inputkey, inputvalue]) => {
-                                if (inputvalue.po_id == value.po_id) {
-                                    match = true;
-                                }
-                            }
-                        );
-                        if (!match) {
-                            this.inputField.order.push(value);
-                        }
-                    }
-                }
-            });
-            if (inputOrderCount != 0) {
-                Object.entries(this.inputField.order).forEach(
-                    ([ikey, ivalue]) => {
-                        if (po_id.includes(ivalue.po_id) == false) {
-                            this.inputField.order.splice(this.inputField.order.indexOf(ivalue), 1);
-                        }
-                    }
-                );
-            }
+            // let inputOrderCount = this.inputField.order.length;
+            // let po_id = [];
+            // Object.entries(this.order).forEach(([key, value]) => {
+            //     if (value.check == true) {
+            //         if (inputOrderCount == 0) {
+            //             this.inputField.order.push(value);
+            //         } else {
+            //             let match = false;
+            //             po_id.push(value.po_id);
+            //             Object.entries(this.inputField.order).forEach(
+            //                 ([inputkey, inputvalue]) => {
+            //                     if (inputvalue.po_id == value.po_id) {
+            //                         match = true;
+            //                     }
+            //                 }
+            //             );
+            //             if (!match) {
+            //                 this.inputField.order.push(value);
+            //             }
+            //         }
+            //     }
+            // });
+            // if (inputOrderCount != 0) {
+            //     Object.entries(this.inputField.order).forEach(
+            //         ([ikey, ivalue]) => {
+            //             if (po_id.includes(ivalue.po_id) == false) {
+            //                 this.inputField.order.splice(this.inputField.order.indexOf(ivalue), 1);
+            //             }
+            //         }
+            //     );
+            // }
             this.dialog = false;
         },
         save() {
@@ -930,7 +854,7 @@ export default {
             }
         },
         copyExportOrder(orderItem, index) {
-            let order_item = JSON.parse(JSON.stringify(orderItem));            
+            let order_item = JSON.parse(JSON.stringify(orderItem));
             order_item.shift_qty = null;
             order_item.shift_uom_id = null;
             order_item.carton_qty = null;

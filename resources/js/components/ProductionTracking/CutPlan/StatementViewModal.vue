@@ -104,12 +104,13 @@
                                     <tr v-if="Object.values(item.inseams).length > 0">
                                         <th colspan="2" class="text-right"><b>Inseam</b></th>
                                         <th v-for="(inseam,i) in item.inseams" :key="i" :colspan="inseam.colspan" class="text-center">{{ inseam.group_no }}</th>
-                                        <th class="text-center" colspan="3"><b>ALL</b></th>
+                                        <th class="text-center" colspan="5"><b>ALL</b></th>
                                     </tr>
                                     <tr>
                                         <th colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 40px;background:#ececec;" class="fa" @click="ord_po_expand = !ord_po_expand" :class="ord_po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Size</b></th>
                                         <th v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_no }}</th>
-                                        <th class="text-center"><b>Total</b></th>
+                                        <th colspan="2" class="text-center"><b>Total</b></th>
+                                        <th>&nbsp;</th>
                                         <th style="white-space: nowrap;" class="text-center"><b>Delivery Date</b></th>
                                         <th class="text-center"><b>Country</b></th>
                                     </tr>
@@ -118,44 +119,50 @@
                                     <template v-if="Object.values(item.po_sizes).length > 0">
                                         <tr v-if="ord_po_expand" v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
-                                            <td>{{ pitem.po_no }}</td>
+                                            <td class="text-center">{{ pitem.po_no }}</td>
                                             <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
-                                            <td class="text-center">{{ pitem.total_qty }}</td>
+                                            <td colspan="2" class="text-center">{{ pitem.total_qty }}</td>
+                                            <th>&nbsp;</th>
                                             <td class="text-center">{{ pitem.delivery_dt }}</td>
                                             <td class="text-center">{{ pitem.country }}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Qty</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ececec;font-weight:bold;">{{ size.size_order_qty }}</td>
-                                            <td class="text-center" style="background:#ececec;font-weight:bold;">{{ item.total_order_size_qty }}</td>
-                                            <td colspan="2" :rowspan="po_expand ? (3+Object.values(item.po_sizes).length) : 3" style="vertical-align:bottom;font-weight:bold;">{{ item.total_plan_cut_prctg }}%</td>
+                                            <td colspan="2" class="text-center" style="background:#ececec;font-weight:bold;">{{ item.total_order_size_qty }}</td>
+                                            <td :rowspan="po_expand ? (3+Object.values(item.po_sizes).length) : 3" style="vertical-align:bottom;font-weight:bold;">{{ item.total_plan_cut_prctg }}%</td>
                                         </tr>
                                         <template v-if="po_expand">
-                                            <tr  v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i+'_extra'">
+                                            <tr v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i+'_extra'">
                                                 <td class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
-                                                <td  style="background:#ffd68b;">{{ pitem.po_no }}</td>
+                                                <td style="background:#ffd68b;">{{ pitem.po_no }}</td>
                                                 <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" style="background:#ffebc7;">
                                                 {{size.size_extra_qty}}
                                                 </td>
-                                                <td class="text-center" style="background:#ffd68b;font-weight:bold;">{{ pitem.total_extra_qty }}</td>
+                                                <td colspan="2" class="text-center" style="background:#ffd68b;font-weight:bold;">{{ pitem.total_extra_qty }}</td>
+                                                <td class="text-center">{{ pitem.delivery_dt }}</td>
+                                                <td class="text-center">{{ pitem.country }}</td>
                                             </tr>
                                         </template>
                                         <tr>
                                             <td colspan="2" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ size.size_exc_cut_qty }}</td>
-                                            <td class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ item.total_exc_cut_qty }}</td>
+                                            <td colspan="2" class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ item.total_exc_cut_qty }}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" class="text-right" style="background:#ffd68b;"><b>Total Planned Cut Qty</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ffd68b;color:darkred;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
-                                            <td class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ item.total_plan_cut_qty }}</td>
+                                            <td colspan="2" class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ item.total_plan_cut_qty }}</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center"><b>Cut Marker</b></td>
                                             <td style="white-space: nowrap;" class="text-center"><b>PO</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i"></td>
                                             <td class="text-center"><b>Qty</b></td>
-                                            <td class="text-center"><b>No of Plies</b></td>
+                                            <td class="text-center"><b>T.Qty</b></td>
+                                            <td class="text-center"><b>Plies</b></td>
+                                            <td class="text-center"><b>Delivery Date</b></td>
+                                            <td class="text-center"><b>Country</b></td>
                                             <td class="text-center"><b>SG#</b></td>
                                             <td class="text-center"><b>Shade</b></td>
                                         </tr>
@@ -178,10 +185,13 @@
                                                     <!-- {{ parseInt(size.qty) > 0 ? size.qty : '' }} -->
                                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" :title="size.shade_wise_qty" :data-original-title="size.shade_wise_qty" v-if="parseInt(size.qty) > 0">{{ size.qty }}</a>
                                                 </td>
-                                                <td>{{ p.po_qty }}</td>
-                                                <td v-if="pk == 0" :rowspan="item.total_po">{{ item.st_total_plies }}</td>
-                                                <td v-if="pk == 0" :rowspan="item.total_po">{{ item.shrinkage }}</td>
-                                                <td v-if="pk == 0" :rowspan="item.total_po">
+                                                <td class="text-center">{{ p.po_qty }}</td>
+                                                <td class="text-center" v-if="pk == 0" :rowspan="item.total_po">{{ item.total_qty }}</td>
+                                                <td class="text-center" v-if="pk == 0" :rowspan="item.total_po">{{ item.st_total_plies }}</td>
+                                                <td class="text-center">{{ p.delivery_dt }}</td>
+                                                <td class="text-center">{{ p.country }}</td>
+                                                <td class="text-center" v-if="pk == 0" :rowspan="item.total_po">{{ item.shrinkage }}</td>
+                                                <td class="text-center" v-if="pk == 0" :rowspan="item.total_po">
                                                     <span v-for="(s,sk) in item.shades">
                                                         <span v-if="sk==0">{{ s.shade_no }}</span>
                                                         <span v-else> + {{ s.shade_no }}</span>
@@ -191,8 +201,8 @@
                                         </template>
                                         <tr>
                                             <td class="text-right" colspan="2"><b>Total Qty</b></td>
-                                            <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">{{ size.cut_marker_qty }}</td>
-                                            <td class="text-center">{{ item.total_cut_qty }}</td>
+                                            <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i"><b>{{ size.cut_marker_qty }}</b></td>
+                                            <td class="text-center"><b>{{ item.total_cut_qty }}</b></td>
                                             <!-- <td colspan="5" class="text-right">Per Unit Consumption</td> -->
                                             <!-- <td class="text-center">{{ item.consumption }}</td>
                                             <td colspan="7"></td> -->
@@ -243,14 +253,19 @@
                 await axios.get(`/production/cut-plan-statement-show/${this.item.id}`)
                     .then(res => {
                         // console.log(res.data);
-                        this.item.inseams = res.data.inseams;
-                        this.item.sizes = res.data.sizes;
-                        this.item.po_sizes = res.data.po_sizes;
-                        this.item.markers = res.data.markers;
-                        this.item.total_cut_qty = res.data.total_cut_qty;
-                        this.item.master = res.data.master;
-                        this.loading = false;
-                        this.po_expand = false;
+                        if(res.data.type === 'success'){
+                            this.item.inseams = res.data.inseams;
+                            this.item.sizes = res.data.sizes;
+                            this.item.po_sizes = res.data.po_sizes;
+                            this.item.markers = res.data.markers;
+                            this.item.total_cut_qty = res.data.total_cut_qty;
+                            this.item.master = res.data.master;
+                            this.loading = false;
+                            this.po_expand = false;
+                        }else{
+                            $.notify(res.data.message, res.data.type)
+                        }
+                        
                     })
                     .catch(err => console.log(err));
             },

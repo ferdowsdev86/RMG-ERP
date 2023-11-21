@@ -111,26 +111,25 @@
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
                                 <template v-if="!isGrpPoProcess">
-                                    <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;width:70px;">
+                                    <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000; width:70px;">
                                         <div class="text-center" style="width:70px;">
-                                            <p style="font-size:10px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
-                                                <!-- {{ p.clr_name }} -->
+                                            <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                 {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
                                             </p>
                                             
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                 {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
                                             </p>
                                             <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
                                                 {{ p.cut_no }}-B#{{ p.bundle_no }}
                                             </p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                 Line: 21
                                             </p>
                                             <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 5px; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                 {{ p.shrinkage }}-{{ p.shade }}
                                             </p>
                                         </div>
@@ -174,7 +173,7 @@
                                 </template> -->
                                 <template v-else>
                                     <template v-for="(_po_info, pik) in po_info">
-                                        <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
+                                        <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000; width: 70px">
                                             <template v-if="p._cut_no != undefined">
                                                 <p style="font-size:11px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
                                                 <p style="font-size:11px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
@@ -183,24 +182,23 @@
                                             </template>
                                             <template v-else>
                                                 <div class="text-center" style="width:70px;">
-                                                    <p style="font-size:11px; font-weight:bold; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
-                                                        <!-- {{ p.clr_name }} -->
+                                                    <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                         {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
                                                     </p>
                                                     
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                         {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
                                                     </p>
-                                                    <p style="font-size:11px;font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                    <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
                                                         {{ p.cut_no }}-B#{{ p.bundle_no }}
                                                     </p>
-                                                    <!-- <p style="font-size:10px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                         Line: 21
-                                                    </p> -->
+                                                    </p>
                                                     <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                         {{ p.shrinkage }}-{{ p.shade }}
                                                     </p>
                                                 </div>

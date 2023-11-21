@@ -41438,7 +41438,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
@@ -41470,7 +41470,7 @@ var render = function render() {
   }, [_vm._v("Buyer")]), _vm._v(" "), _vm.errors.b_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.b_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
@@ -41507,7 +41507,7 @@ var render = function render() {
   }, [_vm._v("Order No.")]), _vm._v(" "), _vm.errors.order_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.order_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
@@ -41536,7 +41536,7 @@ var render = function render() {
   }, [_vm._v("Style")]), _vm._v(" "), _vm.errors.stl_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.stl_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -41571,7 +41571,7 @@ var render = function render() {
   }, [_vm._v("Description")]), _vm._v(" "), _vm.errors.stl_description ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.stl_description[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -41607,7 +41607,7 @@ var render = function render() {
   }, [_vm._v("G. Qty")]), _vm._v(" "), _vm.errors.order_qty ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.order_qty[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
@@ -41642,7 +41642,7 @@ var render = function render() {
   }, [_vm._v("Color")]), _vm._v(" "), _vm.errors.clr_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.clr_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -41677,7 +41677,7 @@ var render = function render() {
   }, [_vm._v("Color Qty")]), _vm._v(" "), _vm.errors.clr_qty ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.clr_qty[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -41691,9 +41691,6 @@ var render = function render() {
       expression: "fields.se_name"
     }],
     staticClass: "form-control",
-    staticStyle: {
-      width: "100px"
-    },
     attrs: {
       type: "text",
       id: "se_name",
@@ -41716,7 +41713,7 @@ var render = function render() {
   }, [_vm._v("Season")]), _vm._v(" "), _vm.errors.se_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.se_name[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
     staticStyle: {
@@ -41730,9 +41727,6 @@ var render = function render() {
       expression: "fields.sup_name"
     }],
     staticClass: "form-control",
-    staticStyle: {
-      width: "340px"
-    },
     attrs: {
       type: "text",
       id: "sup_name",
@@ -41755,7 +41749,7 @@ var render = function render() {
   }, [_vm._v("Fabric Supplier")]), _vm._v(" "), _vm.errors.sup_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.sup_name[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -41790,7 +41784,7 @@ var render = function render() {
   }, [_vm._v("Excess Cut %")]), _vm._v(" "), _vm.errors.excess_cut_prctg ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.excess_cut_prctg[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -41806,7 +41800,6 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      readonly: "",
       id: "order_consumption",
       autocomplete: "off"
     },
@@ -41824,7 +41817,7 @@ var render = function render() {
       "for": "order_consumption"
     }
   }, [_vm._v("Consumption")])])]), _vm._v(" "), _c("div", {
-    staticClass: "m-2"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {

@@ -13,4 +13,9 @@ class CutPlanMarkerStatement extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function getShadesAttribute($value)
+    {
+        return $value ? json_decode($value) : [];
+    }
 }

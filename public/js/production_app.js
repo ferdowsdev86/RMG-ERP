@@ -11954,17 +11954,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, _callee2);
       }))();
     },
-    bundleGenerate: function bundleGenerate(cut) {
+    bundleGenerate: function bundleGenerate(cut, cutting_id) {
       if (confirm("Are you sure to generate bundle records?")) {
         $('.app-loader').show();
         var value = {};
         value.cmp_id = this.marker_statements.cpm_id;
-        value.cut = cut;
-        var marker = this.item.markers.find(function (item) {
-          return item.id === cut.cp_marker_id;
-        });
+        /*value.cut = cut;
+        let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
         value.cut_no = marker.cut_no;
-        value.sizes = marker.sizes;
+        value.sizes = marker.sizes;*/
+        value.cutting_id = cutting_id;
+        value.cut = this.marker_statements.cuts;
+        // value.sizes = this.item.markers;
         value.style = {
           stl_no: this.item.stl_no,
           clr_name: this.item.clr_name,
@@ -40177,12 +40178,9 @@ var render = function render() {
         return _c("span", [sk == 0 ? _c("span", [_vm._v(_vm._s(s.shade_no))]) : _c("span", [_vm._v(" + " + _vm._s(s.shade_no))])]);
       }), 0), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                        " + _vm._s(marker.st_total_plies) + "\n                                    ")]), _vm._v(" "), j === 0 ? _c("td", {
-        staticClass: "text-center",
-        attrs: {
-          rowspan: cut.total_cut
-        }
-      }, [(cut === null || cut === void 0 ? void 0 : cut.bg_lock_status) === 0 ? _c("button", {
+      }, [_vm._v("\n                                        " + _vm._s(marker.st_total_plies) + "\n                                    ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [marker.lock_status === 0 ? _c("button", {
         staticClass: "btn btn-sm c-btn btn-primary",
         attrs: {
           title: "Generate Bundle Record",
@@ -40190,7 +40188,7 @@ var render = function render() {
         },
         on: {
           click: function click($event) {
-            return _vm.bundleGenerate(cut);
+            return _vm.bundleGenerate(cut, marker.id);
           }
         }
       }, [_c("i", {
@@ -40207,7 +40205,7 @@ var render = function render() {
         }
       }, [_c("i", {
         staticClass: "las la-check-circle text-green f-25"
-      })])]) : _vm._e()]);
+      })])])]);
     });
   }), _vm._v(" "), _vm.marker_statements.cuts.length === 0 ? _c("tr", [_vm._m(2)]) : _vm._e()], 2)])])])])])]);
 };

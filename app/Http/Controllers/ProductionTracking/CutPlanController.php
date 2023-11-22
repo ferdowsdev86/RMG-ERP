@@ -698,6 +698,8 @@ class CutPlanController extends Controller
                                 'st_total_plies' => (int) $m->st_total_plies,
                                 'lock_status' => (int) $m->lock_status,
                                 'shrinkage' => $m->shrinkage,
+                                'cut_no' => $m->cut_no,
+                                'cp_marker_id' => $m->cp_marker_id,
                                 'shades' => json_decode($m->shades) ?? [["shade_no" => '',
                                 "shade_qty" => '',
                                 "shade_remarks" => '']]
@@ -803,8 +805,6 @@ class CutPlanController extends Controller
         return response()->json($data);
     }
 
-
-
     public function markerStatement(int $id,Request $request)
     {
         $master_data = DB::table('mbm_production.cut_plan_master as cpm')
@@ -824,7 +824,7 @@ class CutPlanController extends Controller
             ->select('m.id', 'c.cut_no', 'm.cpm_id', 'm.cp_marker_id', 'm.st_marker_no', 'm.shades', 'm.st_total_plies', 'm.lock_status', 'm.statement_status', 'm.shrinkage')
             ->leftJoin('mbm_production.cut_plan_marker as c', 'm.cp_marker_id', 'c.id')
             ->where('m.cpm_id', $id)
-            ->orderBy('cp_marker_id', 'asc')
+            ->orderBy('id', 'asc')
             ->get();
         $markerIds = array_unique(array_column($makerStatement->toArray(), 'cp_marker_id'));
 
@@ -875,16 +875,32 @@ class CutPlanController extends Controller
             })->values()->keyBy('size_index')->all();
             return $p;
         })->values()->sortBy('id')->all();
-        $markerSize = DB::table('mbm_production.cut_plan_marker_size')
+        // $markerSize = DB::table('mbm_production.cut_plan_marker_size')
+        //     ->where('cpm_id', $id)
+        //     ->whereIn('cp_marker_id', $markerIds)
+        //     ->get();
+        $markerSize = DB::table('mbm_production.cut_plan_marker_statement_size')
             ->where('cpm_id', $id)
             ->whereIn('cp_marker_id', $markerIds)
             ->get();
-        $markerSize = collect($markerSize)->groupBy('cp_marker_id', true)
+        // dd($markerSize);
+        $markerSize = collect($markerSize)->groupBy('cp_marker_st_id', true)
             ->map(function($q){
                 // return $q->keyBy('size_index');
                 return $q->pluck('cut_qty', 'size_index');
             });
-        $markerCut = collect($makerStatement)->groupBy('cp_marker_id', true);
+        if(count($markerSize) == 0){
+            $markerSize = DB::table('mbm_production.cut_plan_marker_size')
+            ->where('cpm_id', $id)
+            ->whereIn('cp_marker_id', $markerIds)
+            ->get();
+            $markerSize = collect($markerSize)->groupBy('cp_marker_id', true)
+                ->map(function($q){
+                    // return $q->keyBy('size_index');
+                    return $q->pluck('cut_qty', 'size_index');
+                });
+        }
+        // $markerCut = collect($makerStatement)->groupBy('cp_marker_id', true);
         // dd($markerSize, $sizes, $markerCut);
         // $poData = clone $po;
         $poData = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes){
@@ -910,13 +926,15 @@ class CutPlanController extends Controller
         $maxSize = (int)$master_data->max_bundle_size > 0?$master_data->max_bundle_size:30;
         $sizes = collect($sizes)->keyBy('size_index');
         // dd($sizes);
+        // dd($makerStatement);
         $markerRecode = collect($makerStatement)
             ->map(function($q)use($poData, $markerSize, $maxSize, $sizes){
                 // dd($sizes);
                 $q->cut_marker = $q->cut_no.$q->st_marker_no;
                 $q->shades = array_values(json_decode($q->shades, true) ?? []);
                 $cutShades =  $q->shades;
-                $cutMark = $markerSize[$q->cp_marker_id]??[];
+                // dd($q, $markerSize);
+                $cutMark = $markerSize[$q->id]??$markerSize[$q->cp_marker_id];
                 $cutMarkSet = [];
                 foreach ($cutMark as $key => $cut) {
                     $cvalue = 0;
@@ -1542,9 +1560,10 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+            // dd($request->sizes);
             $style = $request->style;
-            $makerStatement = $request->cut['markers'];
+            // $makerStatement = $request->cut['markers'];
+            $markersData = $request->cut;
             // $poData = $request->po;
             $poData = collect($request->po)->map(function($q){
                 $q['sizes'] = collect($q['sizes'])->map(function($p){
@@ -1552,9 +1571,28 @@ class CutPlanController extends Controller
                 })->keyBy('size_index');
                 return $q;
             });
-            $cut_no = $request->cut_no;
-            $cp_marker_id= $request->cut['cp_marker_id'];
-            $cutMark= collect($request->sizes)->pluck('cut_qty', 'size_index');
+            // $cut_no = $request->cut_no;
+            // $cp_marker_id= $request->cut['cp_marker_id'];
+            // $cutSizes = array_column($request->sizes, 'sizes','cpm_id');
+            // dd($cutSizes, $request->sizes);
+
+            /*$markerSize= collect($request->sizes)->map(function($cm){
+                // dump($cm);
+                $cm_size = (object)[];
+                $cm_size->id = $cm['id'];
+                $cm_size->sizes = $cm['sizes'];
+                return $cm_size;
+            })->keyBy('id');*/
+            // dd($markerSize);
+            $makerStatement = [];
+            foreach ($markersData as $key => $cutMarker) {
+                if(count($makerStatement) == 0){
+                    $makerStatement = $cutMarker['markers'];
+                }else{
+                    $makerStatement = array_merge($makerStatement, $cutMarker['markers']);
+                }
+            }
+            
             $maxSize = $request->max_bundle_size;
             $parts = DB::table('mbm_production.bundle_parts')
                 ->where([['stl_id',$style['stl_id']],['status',1]])
@@ -1563,14 +1601,30 @@ class CutPlanController extends Controller
                 ->get();
             if(!$parts->isEmpty())
             {
+                $cpmIds = array_unique(array_column($makerStatement, 'cp_marker_id'));
+                
+                $markerSize = DB::table('mbm_production.cut_plan_marker_statement_size')
+                    ->whereIn('cp_marker_id', $cpmIds)
+                    ->get();
+                $markerSize = collect($markerSize)->groupBy('cp_marker_st_id', true)
+                    ->map(function($q){
+                        // return $q->keyBy('size_index');
+                        return $q->pluck('cut_qty', 'size_index');
+                    });
+
+                // dd($markerSize);
                 $sizeWiseRecode = [];
                 $style = $request->style;
+                // dd($makerStatement);
                 $markerRecode = collect($makerStatement)
-                    ->map(function($q)use($poData, $cutMark, $maxSize, $cut_no, $sizeWiseRecode){
+                    ->map(function($q)use($poData, $markerSize, $maxSize, $sizeWiseRecode){
                         $q = (object) $q;
-                        $q->cut_marker = $cut_no.$q->st_marker_no;
+                        $q->cut_marker = $q->cut_no.$q->st_marker_no;
                         // $q->shades = array_values(json_decode($q->shades, true));
                         $cutShades = $q->shades;
+                        // dd($q, $markerSize);
+                        $cutMark = $markerSize[$q->id]??'';
+                        // dd($cutMark);
                         $cutMarkSet = [];
                         foreach ($cutMark as $key => $cut) {
                             $cvalue = 0;
@@ -1707,7 +1761,8 @@ class CutPlanController extends Controller
                         $q->total_po = count($q->po);
                         return $q;
                     });
-
+                $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
+                // dd($request->cutting_id, $markerRecode);
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
                 'order_id' => $style['order_id']])->first();
                 $startNo = $bundle_cut ? $bundle_cut->start_no + 1 : 1;
@@ -1716,9 +1771,10 @@ class CutPlanController extends Controller
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
                 // dd($markerRecode);
+                
                 foreach ($markerRecode as $key => $marker) {
                     if(!BundleCutMaster::where([
-                            'cut_no'=> $cut_no.$marker->st_marker_no,
+                        'cut_no'=> $marker->cut_no.$marker->st_marker_no,
                         'st_marker_id'=> $marker->id,
                         'stl_id' => $style['stl_id'],
                         'order_id' => $style['order_id']])->exists())
@@ -1738,7 +1794,7 @@ class CutPlanController extends Controller
                         }
                         $master_data = BundleCutMaster::create([
                             'code' => $code,
-                            'cut_no'=> $cut_no.$marker->st_marker_no,
+                            'cut_no'=> $marker->cut_no.$marker->st_marker_no,
                             'st_marker_id'=> $marker->id,
                             'stl_id' => $style['stl_id'],
                             'order_id' => $style['order_id'],
@@ -1947,17 +2003,21 @@ class CutPlanController extends Controller
 
                         CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
                     }
+
+                    if($counter > 0)
+                    {
+                        $cp_marker_id = $marker->cp_marker_id;
+                        CutPlanMarker::find($cp_marker_id)->update(['bg_lock_status' => 1]);
+                        DB::commit();
+                        $data['status'] = 'success';
+                        $data['message'] = 'Bundle record generated Successfully';
+                    }else{
+                        DB::rollback();
+                        $data['message'] = 'Failed to generate bundle records!';
+                        return response()->json($data);
+                    }
                 }
-                if($counter > 0)
-                {
-                    CutPlanMarker::find($cp_marker_id)->update(['bg_lock_status' => 1]);
-                    DB::commit();
-                    $data['status'] = 'success';
-                    $data['message'] = 'Bundle record generated Successfully';
-                }else{
-                    DB::rollback();
-                    $data['message'] = 'Failed to generate bundle records!';
-                }
+                
             }else{
                 DB::rollBack();
                 $data['message'] = "This style parts library data is not available!";

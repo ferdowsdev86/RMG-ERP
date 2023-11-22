@@ -564,7 +564,7 @@ class ExportEntryController extends Controller
                     'updated_at' => date('Y-m-d H:i:s'),
                 ])->all();
 
-                $export_old_po = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
+                // $export_old_po = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
                 if ($export->update($collection)) {
                     if (count($request->po_list) > 0) {
                         // $export_new_po = collect($request->po_list)->pluck('po_id')->all();

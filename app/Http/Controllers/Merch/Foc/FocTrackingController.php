@@ -118,6 +118,7 @@ class FocTrackingController extends Controller
                 'tt_foc_type' => (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,
                 'tt_payment_type' => isset($request->payment) && $request->payment == "Yes" ? 1 : 0,
                 'contract_id' => $sales_contract->id,
+                'remarks' => $request->remarks ?? ''
             ]);
 
             $total_pi_qty = 0;
@@ -139,6 +140,7 @@ class FocTrackingController extends Controller
                 'cm_pi_master_id' => $cm_pi_master_id ?? null,
                 // 'order_id' =>  $order_id,
                 'created_by' => auth()->user()->id,
+                'remarks' => $request->remarks ?? ''
             ]);
 
 
@@ -381,6 +383,7 @@ class FocTrackingController extends Controller
             $data['items'] = item_by_id();
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();
+            $data['remarks'] = DB::table('mr_foc')->select('remarks')->where('id', $id)->first()->remarks;
             $foc_items = DB::table('mr_foc_item')->where('mr_foc_id', $id)->get();
             $style = DB::table('mr_style')->whereIn('stl_id', $foc_items->pluck('style_id')->unique())->get()->keyBy('stl_id') ?? null;
             $foc_items = $foc_items->groupBy('group') ?? null;
@@ -423,6 +426,7 @@ class FocTrackingController extends Controller
             $pi_master->tt_foc_type = (isset($request->tt) && $request->tt == "Yes") ? 2 : 3;
             $pi_master->tt_payment_type = isset($request->payment) && $request->payment == "Yes" ? 1 : 0;
             $pi_master->contract_id = $request->contract_id;
+            $pi_master->remarks = $request->remarks ?? '';
             $pi_master->update();
 
             DB::table('cm_pi_details')->where('pi_id', $cm_pi_master_id)->update(
@@ -466,6 +470,7 @@ class FocTrackingController extends Controller
                 // 'style_id' => $style->stl_id,
                 'cm_sales_contract_id' => $request->contract_id,
                 'cm_pi_master_id' => $cm_pi_master_id ?? null,
+                'remarks' => $request->remarks ?? '',
                 'updated_by' => auth()->user()->id,
             ]);
 

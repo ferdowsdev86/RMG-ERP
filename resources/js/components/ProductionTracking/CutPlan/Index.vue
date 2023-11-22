@@ -1045,15 +1045,24 @@ export default {
 
 
     methods: {
-        calculateStatementQty(st,index)
+        calculateStatementQty(st)
         {
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
-                if(parseInt(st.st_total_cut_qty) <= parseInt(st.st_max_cut_qty))
-                {
 
-                    if(parseInt(st.st_total_plies) <= parseInt(this.markerData.remaining_flies))
+                if(parseFloat(st.st_total_cut_qty) > parseFloat(st.st_max_cut_qty))
+                {
+                    console.log(st.st_total_cut_qty,st.st_max_cut_qty);
+                    $.notify('Marker qty must be less than or equal to max marker qty','error');
+                    st.st_total_cut_qty = st.st_max_cut_qty;
+                    console.log(st.st_total_cut_qty,st.st_max_cut_qty);
+                }else{
+                    if(parseInt(st.st_total_plies) > parseInt(this.markerData.remaining_flies))
                     {
+                        $.notify('Marker plies must be less than or equal to remaining marker plies','error');
+                        st.st_total_plies = '';
+
+                    }else{
                         Object.values(st.sizes).forEach(item => {
                             if((item.cut_qty) > 0)
                             {
@@ -1157,14 +1166,14 @@ export default {
                             item.size_plan_cut_qty = item.size_qty;
                         });
                         Object.values(this.markerData.statements).forEach(marker => {
-                            marker.st_total_cut_qty = marker.sizes.reduce((total,item) => parseInt(total) + parseInt(item.cut_qty || 0),0);
-                            marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+                            if(parseInt(marker.st_total_plies) > 0)
+                            {
+                                marker.st_total_cut_qty = marker.sizes.reduce((total,item) => parseInt(total) + parseInt(item.cut_qty || 0),0);
+                                marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+                            }
+
                         });
-                    }else{
-                        $.notify('Marker plies must be less than or equal to remaining marker plies','error')
                     }
-                }else{
-                    $.notify('Marker qty must be less than or equal to max marker qty','error')
                 }
             }, 800);
         },
@@ -1229,7 +1238,7 @@ export default {
                                     ...marker.sizes[size_index],
                                     cut_qty: cut_qty
                                 });
-                                // marker.st_total_cut_qty = 0;
+                                marker.st_total_cut_qty = 0;
                                 // this.$set(item, 'size_qty', parseInt(item.size_qty) - (parseInt(marker.total_plies) * parseInt(cut_qty)));
 
                             }
@@ -1238,8 +1247,11 @@ export default {
                     }
                 });
                 Object.values(this.markerData.statements).forEach(marker => {
-                    marker.st_total_cut_qty = marker.sizes.reduce((total,item) => parseInt(total) + parseInt(item.cut_qty || 0),0);
-                    marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+                    if(parseInt(marker.st_total_plies) > 0)
+                    {
+                        marker.st_total_cut_qty = marker.sizes.reduce((total,item) => parseInt(total) + parseInt(item.cut_qty || 0),0);
+                        marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+                    }
                 });
                 Object.values(this.markerData.sizes).forEach(item => {
                     item.size_balance_qty = 0;
@@ -1252,7 +1264,6 @@ export default {
         markerEntryModal(marker)
         {
             this.markerData = JSON.parse(JSON.stringify(marker));
-            this.calculateStatementColumnQty();
             if(parseInt(this.markerData.remaining_flies) > 0)
             {
                 this.markerData.statements.push({
@@ -1269,7 +1280,11 @@ export default {
                     sizes: this.markerData.sizes
                 });
                 this.markerData.sizes = Object.values(this.markerData.sizes).map(item => ({...item,size_qty: (parseInt(this.markerData.total_plies) * (item.cut_qty ? parseInt(item.cut_qty) : 0)),size_balance_qty:0,size_plan_cut_qty: (parseInt(this.markerData.total_plies) * (item.cut_qty ? parseInt(item.cut_qty) : 0))}));
+                this.calculateStatementQty(this.markerData.statements[this.markerData.statements.length-1]);
+            }else{
+                this.calculateStatementColumnQty();
             }
+
 
             this.markerModal = true;
         },

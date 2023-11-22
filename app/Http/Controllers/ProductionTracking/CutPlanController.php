@@ -698,7 +698,9 @@ class CutPlanController extends Controller
                                 'st_total_plies' => (int) $m->st_total_plies,
                                 'lock_status' => (int) $m->lock_status,
                                 'shrinkage' => $m->shrinkage,
-                                'shades' => json_decode($m->shades)
+                                'shades' => json_decode($m->shades) ?? [["shade_no" => '',
+                                "shade_qty" => '',
+                                "shade_remarks" => '']]
                             ];
                         })->values()->all()
                     ];
@@ -773,6 +775,35 @@ class CutPlanController extends Controller
         }
         return response()->json($data);
     }
+
+    public function marker_cutting_store(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+           $markerCutting = CutPlanMarkerStatement::create(
+                ['cpm_id' => $request->cpm_id,
+                'cp_marker_id' => $request->cp_marker_id,
+                'st_marker_no' => $request->st_marker_no,
+                'st_total_plies' => $request->st_total_plies,
+                'st_date' => date('Y-m-d')]
+            );
+            if($markerCutting)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Saved successfully';
+            }else{
+                $data['message'] = 'Failed to save';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+
 
     public function markerStatement(int $id,Request $request)
     {
@@ -883,7 +914,7 @@ class CutPlanController extends Controller
             ->map(function($q)use($poData, $markerSize, $maxSize, $sizes){
                 // dd($sizes);
                 $q->cut_marker = $q->cut_no.$q->st_marker_no;
-                $q->shades = array_values(json_decode($q->shades, true));
+                $q->shades = array_values(json_decode($q->shades, true) ?? []);
                 $cutShades =  $q->shades;
                 $cutMark = $markerSize[$q->cp_marker_id]??[];
                 $cutMarkSet = [];

@@ -10242,8 +10242,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         var editData = response.data.data;
         if (editData.category == '1') {
           _this9.passDataToForm.fields.category = 'fabrics';
+          _this9.passDataToForm.isFabric = true;
+          _this9.passDataToForm.isAccessories = false;
         } else {
           _this9.passDataToForm.fields.category = 'accessories';
+          _this9.passDataToForm.isFabric = false;
+          _this9.passDataToForm.isAccessories = true;
         }
         _this9.passDataToForm.fields.challan_no = editData.challan_no;
         _this9.passDataToForm.fields.receive_date = editData.receive_date;

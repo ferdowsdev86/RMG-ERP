@@ -98,12 +98,9 @@
                                                 </v-select>
                                                 <label for="supplier">Supplier</label>
                                             </div>
-                                            <div class="form-group has-required has-float-label"
-                                                v-if="inputField.tt == 'Yes'">
-                                                <v-select class="select-data" id="payment" v-model="inputField.payment"
-                                                    :options="['Yes', 'No']" placeholder="Choose Payment...">
-                                                </v-select>
-                                                <label for="payment">Payment</label>
+                                            <div class="form-group has-float-label" :class="inputField.tt == 'Yes' ? 'has-required' : ''">
+                                                <v-textarea v-model="inputField.remarks" class="form-control"></v-textarea>
+                                                <label for="payment">Remarks</label>
                                             </div>
 
                                             <!-- <div class="form-group has-float-label" v-if="exist_sales_contract == false">
@@ -124,6 +121,14 @@
                                                     :reduce="(unit) => unit.hr_unit_id" placeholder="Choose Unit...">
                                                 </v-select>
                                                 <label for="unit">Delivery Unit</label>
+                                            </div>
+
+                                            <div class="form-group has-required has-float-label"
+                                                v-if="inputField.tt == 'Yes'">
+                                                <v-select class="select-data" id="payment" v-model="inputField.payment"
+                                                    :options="['Yes', 'No']" placeholder="Choose Payment...">
+                                                </v-select>
+                                                <label for="payment">Payment</label>
                                             </div>
                                         </div>
                                     </div>
@@ -333,6 +338,7 @@ export default {
                     this.uom = Object.values(response.data.uom);
                     this.color = Object.values(response.data.color);
                     this.inputField.style = Object.values(response.data.foc_items);
+                    this.inputField.remarks = response.data.remarks;
                     this.loader = false;
                 }
             });

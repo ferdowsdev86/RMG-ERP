@@ -12512,12 +12512,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }
   },
   methods: {
-    calculateStatementQty: function calculateStatementQty(st, index) {
+    calculateStatementQty: function calculateStatementQty(st) {
       var _this2 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
-        if (parseInt(st.st_total_cut_qty) <= parseInt(st.st_max_cut_qty)) {
-          if (parseInt(st.st_total_plies) <= parseInt(_this2.markerData.remaining_flies)) {
+        if (parseFloat(st.st_total_cut_qty) > parseFloat(st.st_max_cut_qty)) {
+          console.log(st.st_total_cut_qty, st.st_max_cut_qty);
+          $.notify('Marker qty must be less than or equal to max marker qty', 'error');
+          st.st_total_cut_qty = st.st_max_cut_qty;
+          console.log(st.st_total_cut_qty, st.st_max_cut_qty);
+        } else {
+          if (parseInt(st.st_total_plies) > parseInt(_this2.markerData.remaining_flies)) {
+            $.notify('Marker plies must be less than or equal to remaining marker plies', 'error');
+            st.st_total_plies = '';
+          } else {
             Object.values(st.sizes).forEach(function (item) {
               if (item.cut_qty > 0) {
                 item.cut_qty = '';
@@ -12612,16 +12620,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
               item.size_plan_cut_qty = item.size_qty;
             });
             Object.values(_this2.markerData.statements).forEach(function (marker) {
-              marker.st_total_cut_qty = marker.sizes.reduce(function (total, item) {
-                return parseInt(total) + parseInt(item.cut_qty || 0);
-              }, 0);
-              marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+              if (parseInt(marker.st_total_plies) > 0) {
+                marker.st_total_cut_qty = marker.sizes.reduce(function (total, item) {
+                  return parseInt(total) + parseInt(item.cut_qty || 0);
+                }, 0);
+                marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+              }
             });
-          } else {
-            $.notify('Marker plies must be less than or equal to remaining marker plies', 'error');
           }
-        } else {
-          $.notify('Marker qty must be less than or equal to max marker qty', 'error');
         }
       }, 800);
     },
@@ -12679,7 +12685,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 _this3.$set(marker.sizes, size_index, _objectSpread(_objectSpread({}, marker.sizes[size_index]), {}, {
                   cut_qty: cut_qty
                 }));
-                // marker.st_total_cut_qty = 0;
+                marker.st_total_cut_qty = 0;
                 // this.$set(item, 'size_qty', parseInt(item.size_qty) - (parseInt(marker.total_plies) * parseInt(cut_qty)));
               }
             });
@@ -12687,10 +12693,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         });
 
         Object.values(_this3.markerData.statements).forEach(function (marker) {
-          marker.st_total_cut_qty = marker.sizes.reduce(function (total, item) {
-            return parseInt(total) + parseInt(item.cut_qty || 0);
-          }, 0);
-          marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+          if (parseInt(marker.st_total_plies) > 0) {
+            marker.st_total_cut_qty = marker.sizes.reduce(function (total, item) {
+              return parseInt(total) + parseInt(item.cut_qty || 0);
+            }, 0);
+            marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+          }
         });
         Object.values(_this3.markerData.sizes).forEach(function (item) {
           item.size_balance_qty = 0;
@@ -12705,7 +12713,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     markerEntryModal: function markerEntryModal(marker) {
       var _this4 = this;
       this.markerData = JSON.parse(JSON.stringify(marker));
-      this.calculateStatementColumnQty();
       if (parseInt(this.markerData.remaining_flies) > 0) {
         this.markerData.statements.push({
           id: '',
@@ -12727,6 +12734,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             size_plan_cut_qty: parseInt(_this4.markerData.total_plies) * (item.cut_qty ? parseInt(item.cut_qty) : 0)
           });
         });
+        this.calculateStatementQty(this.markerData.statements[this.markerData.statements.length - 1]);
+      } else {
+        this.calculateStatementColumnQty();
       }
       this.markerModal = true;
     },

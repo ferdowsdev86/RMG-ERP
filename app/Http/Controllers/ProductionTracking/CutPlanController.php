@@ -12,6 +12,7 @@ use App\Models\ProductionTracking\BundleCutSlip;
 use App\Models\ProductionTracking\CutPlanMarker;
 use App\Models\ProductionTracking\CutPlanMarkerSize;
 use App\Models\ProductionTracking\CutPlanMarkerStatement;
+use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\CutPlanMaster;
 use App\Models\ProductionTracking\CutPlanPoSize;
 use App\Models\ProductionTracking\CutPlanSize;
@@ -321,6 +322,11 @@ class CutPlanController extends Controller
                 $st->st_remarks = $s->st_remarks ?? $marker->remarks;
                 $st->shades = $s->shades;
                 $st->consumption = $s->consumption ? $s->consumption : ($st->st_total_item_qty > 0 && $st->st_net_yds > 0 ? number_format($st->st_total_item_qty/$st->st_net_yds,4,'.','') : 0);
+                $st->sizes = $s->sizes ?? [];
+                $st->cp_table_id = $s->cp_table_id;
+                $st->cp_table_width = $s->cp_table_width;
+                $st->st_total_cut_qty = $s->st_total_cut_qty;
+                $st->st_max_cut_qty = $s->st_max_cut_qty;
                 return $st;
             })->all();
             return $marker;
@@ -781,14 +787,21 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-           $markerCutting = CutPlanMarkerStatement::create(
-                ['cpm_id' => $request->cpm_id,
-                'cp_marker_id' => $request->cp_marker_id,
-                'st_marker_no' => $request->st_marker_no,
-                'st_total_plies' => $request->st_total_plies,
-                'st_date' => date('Y-m-d')]
-            );
-            if($markerCutting)
+            $statements = collect($request->statements)->whereNull('id');
+            $counter = 0;
+            foreach ($statements as $value) {
+                $markerCutting = CutPlanMarkerStatement::create(collect($value)->except(['id','sizes'])->merge(['st_date' => date('Y-m-d')])->all());
+                if($markerCutting)
+                {
+                    $counter++;
+                    $sizes = [];
+                    foreach ($value['sizes'] as  $size) {
+                        $sizes[] = collect($size)->except(['id','size_id'])->merge(['cp_marker_st_id'=>$markerCutting->id])->all();
+                    }
+                    CutPlanMarkerStatementSize::insert($sizes);
+                }
+            }
+            if($counter > 0)
             {
                 $data['status'] = 'success';
                 $data['message'] = 'Saved successfully';

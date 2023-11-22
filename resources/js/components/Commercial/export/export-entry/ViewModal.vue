@@ -764,9 +764,9 @@
                                         <td></td>
                                         <td style="text-align:center;"><b>{{item.packing_carton}} CTN</b></td>
                                         <td style="text-align:center;"><b>TOTAL</b></td>
-                                        <td style="text-align:rightpadding-left:5px;padding-right:5px;;"><b>{{number_format(item.packing_qty)}} Pcs</b></td>
+                                        <td style="text-align:right; padding-left:5px; padding-right:5px;"><b>{{item.packing_qty}} Pcs</b></td>
                                         <td></td>
-                                        <td style="text-align:right;padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{number_format(item.packing_value)}}</b></td>
+                                        <td style="text-align:right; padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{number_format(item.packing_value)}}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="5" style="text-align:right;padding-left:5px;padding-right:5px;"><b>LESS {{item.inspection_charge}}% INSPECTION CHARGE =</b></td>

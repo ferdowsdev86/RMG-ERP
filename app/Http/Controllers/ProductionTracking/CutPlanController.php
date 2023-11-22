@@ -122,6 +122,7 @@ class CutPlanController extends Controller
                             if(count($marker['statements']))
                             {
                                 foreach ($marker['statements'] as $value) {
+                                    unset($value['sizes']);
                                     CutPlanMarkerStatement::find($value['id'])->update(collect($value)->except([
                                         "id","cpm_id","cp_marker_id",
                                         "st_marker_no","st_total_plies","shades"
@@ -1573,7 +1574,7 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->sizes);
+            // dd($request->all());
             $style = $request->style;
             // $makerStatement = $request->cut['markers'];
             $markersData = $request->cut;
@@ -1774,8 +1775,8 @@ class CutPlanController extends Controller
                         $q->total_po = count($q->po);
                         return $q;
                     });
-                $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
                 // dd($request->cutting_id, $markerRecode);
+                $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
                 'order_id' => $style['order_id']])->first();
                 $startNo = $bundle_cut ? $bundle_cut->start_no + 1 : 1;
@@ -1786,6 +1787,7 @@ class CutPlanController extends Controller
                 // dd($markerRecode);
                 
                 foreach ($markerRecode as $key => $marker) {
+
                     if(!BundleCutMaster::where([
                         'cut_no'=> $marker->cut_no.$marker->st_marker_no,
                         'st_marker_id'=> $marker->id,
@@ -1823,6 +1825,7 @@ class CutPlanController extends Controller
                         $size_shade_data = [];
                         foreach ($marker->size_po as $size) {
                             foreach ($size as $key => $item) {
+                                // dd($item['bundles']);
                                 $shades_data = [];
                                 $bundle_qty = collect($item['bundles'])->sum('shade_qty');
                                 $total_bundle = collect($item['bundles'])->count();
@@ -1837,6 +1840,7 @@ class CutPlanController extends Controller
                                     'created_by' => auth()->user()->id
                                 ]);
                                 foreach ($item['bundles'] as $shade) {
+                                    // dd($shade);
                                     $shade_data = BundleCutShade::create([
                                         'bcm_id' => $master_data->id,
                                         'qty' => $shade['shade_qty'],
@@ -2017,20 +2021,20 @@ class CutPlanController extends Controller
                         CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
                     }
 
-                    if($counter > 0)
-                    {
-                        $cp_marker_id = $marker->cp_marker_id;
-                        CutPlanMarker::find($cp_marker_id)->update(['bg_lock_status' => 1]);
-                        DB::commit();
-                        $data['status'] = 'success';
-                        $data['message'] = 'Bundle record generated Successfully';
-                    }else{
-                        DB::rollback();
-                        $data['message'] = 'Failed to generate bundle records!';
-                        return response()->json($data);
-                    }
+                    
                 }
-                
+                if($counter > 0)
+                {
+                    // $cp_marker_id = $marker->cp_marker_id;
+                    // CutPlanMarker::find($cp_marker_id)->update(['bg_lock_status' => 1]);
+                    DB::commit();
+                    $data['status'] = 'success';
+                    $data['message'] = 'Bundle record generated Successfully';
+                }else{
+                    DB::rollback();
+                    $data['message'] = 'Failed to generate bundle records!';
+                    return response()->json($data);
+                }
             }else{
                 DB::rollBack();
                 $data['message'] = "This style parts library data is not available!";

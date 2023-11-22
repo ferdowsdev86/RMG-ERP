@@ -3615,6 +3615,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify("Please Enter Unit Price!", "error");
       } else if (item_qty_empty_found) {
         $.notify("Please Enter QTY!", "error");
+      } else if (this.inputField.tt == 'Yes' && !this.inputField.remarks) {
+        $.notify("Please Enter Remarks!");
       } else {
         e.preventDefault();
         axios.post("/merch/foc-tracking", this.inputField).then(function (response) {
@@ -3703,6 +3705,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         _this.uom = Object.values(response.data.uom);
         _this.color = Object.values(response.data.color);
         _this.inputField.style = Object.values(response.data.foc_items);
+        _this.inputField.remarks = response.data.remarks;
         _this.loader = false;
       }
     });
@@ -36849,27 +36852,23 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])], 1), _vm._v(" "), _vm.inputField.tt == "Yes" ? _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "payment",
-      options: ["Yes", "No"],
-      placeholder: "Choose Payment..."
-    },
+  }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label",
+    "class": _vm.inputField.tt == "Yes" ? "has-required" : ""
+  }, [_c("v-textarea", {
+    staticClass: "form-control",
     model: {
-      value: _vm.inputField.payment,
+      value: _vm.inputField.remarks,
       callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "payment", $$v);
+        _vm.$set(_vm.inputField, "remarks", $$v);
       },
-      expression: "inputField.payment"
+      expression: "inputField.remarks"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "payment"
     }
-  }, [_vm._v("Payment")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Remarks")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -36898,7 +36897,27 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v("Delivery Unit")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Delivery Unit")])], 1), _vm._v(" "), _vm.inputField.tt == "Yes" ? _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "payment",
+      options: ["Yes", "No"],
+      placeholder: "Choose Payment..."
+    },
+    model: {
+      value: _vm.inputField.payment,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "payment", $$v);
+      },
+      expression: "inputField.payment"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "payment"
+    }
+  }, [_vm._v("Payment")])], 1) : _vm._e()])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -37579,27 +37598,23 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])], 1), _vm._v(" "), _vm.inputField.tt == "Yes" ? _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "payment",
-      options: ["Yes", "No"],
-      placeholder: "Choose Payment..."
-    },
+  }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label",
+    "class": _vm.inputField.tt == "Yes" ? "has-required" : ""
+  }, [_c("v-textarea", {
+    staticClass: "form-control",
     model: {
-      value: _vm.inputField.payment,
+      value: _vm.inputField.remarks,
       callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "payment", $$v);
+        _vm.$set(_vm.inputField, "remarks", $$v);
       },
-      expression: "inputField.payment"
+      expression: "inputField.remarks"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "payment"
     }
-  }, [_vm._v("Payment")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Remarks")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -37628,7 +37643,27 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v("Delivery Unit")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Delivery Unit")])], 1), _vm._v(" "), _vm.inputField.tt == "Yes" ? _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "payment",
+      options: ["Yes", "No"],
+      placeholder: "Choose Payment..."
+    },
+    model: {
+      value: _vm.inputField.payment,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "payment", $$v);
+      },
+      expression: "inputField.payment"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "payment"
+    }
+  }, [_vm._v("Payment")])], 1) : _vm._e()])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"

@@ -290,7 +290,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-md-1 pt-0">
+                                        <div class="pt-0">
 
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.cp_table_id" @input="getTableWidth" :options="cutting_tables" label="type"
@@ -356,6 +356,11 @@
                                                     <tr v-if="Object.values(fields.inseams).length > 0">
                                                         <th colspan="3" class="text-right sticky-head"><b>Inseam</b></th>
                                                         <th v-for="(inseam,i) in fields.inseams" :key="i" :colspan="inseam.colspan" class="text-center sticky-head">{{ inseam.group_no }}</th>
+                                                        <th class="text-center sticky-head" colspan="4"><b>ALL</b></th>
+                                                    </tr>
+                                                    <tr v-else>
+                                                        <th colspan="3" class="text-right sticky-head"><b>Inseam</b></th>
+                                                        <th :colspan="fields.sizes.length" class="text-center sticky-head"></th>
                                                         <th class="text-center sticky-head" colspan="4"><b>ALL</b></th>
                                                     </tr>
                                                     <tr>
@@ -789,7 +794,7 @@
                                             <td colspan="2" class="text-center" :rowspan="markerData.statements.length" v-if="i===0"><b>Cutting No</b></td>
                                             <td class="text-center">{{ st.st_marker_no }}</td>
                                             <td  v-for="(size,j) in st.sizes" :key="j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
-                                                <input type="number" @input="calculateStatementColumnQty" :disabled="i !== (markerData.statements.length - 1)" :id="`st_size_qty_${i}_${j}`" v-model="size.cut_qty" class="text-center w-100">
+                                                <input type="number" @focus="selectAll" @input="calculateStatementColumnQty" :disabled="i !== (markerData.statements.length - 1)" :id="`st_size_qty_${i}_${j}`" v-model="size.cut_qty" class="text-center w-100">
                                             </td>
                                             <td class="text-center"><input type="number" :disabled="i !== (markerData.statements.length - 1)" :id="`st_total_cut_qty_${i}`"  @input="calculateStatementQty(st,i)" min="1" :max="st.st_max_cut_qty" v-model="st.st_total_cut_qty"  class="text-center w-100" style="background:#f1f1f1;"  /></td>
                                             <td class="text-center">{{ st.st_max_cut_qty }}</td>
@@ -2875,14 +2880,14 @@ table.c-table thead th span{
 .sticky-head{
     position: sticky;
     top: 0;
-    z-index: 9999;
+    z-index: 999;
     border: 1px solid #dee2e6;
     background: #fff;
 }
 .sticky-head1{
     position: sticky;
     top: 32px;
-    z-index: 9999;
+    z-index: 999;
     border: 1px solid #dee2e6;
     background: #e8e8e8;
 }

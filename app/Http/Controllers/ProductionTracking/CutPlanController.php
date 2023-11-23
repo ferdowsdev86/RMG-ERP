@@ -1375,8 +1375,9 @@ class CutPlanController extends Controller
                 })->values()->keyBy('size_index')->all();
                 return $p;
             })->values()->sortBy('id')->all();
+
             $maxSize = (int)$master_data->max_bundle_size > 0?$master_data->max_bundle_size:30;
-            // dd($cutMarkerIds);
+            // dd($makerStatement);
             $sizes = collect($sizes)->keyBy('size_index');
             $markerRecode = collect($makerStatement)->groupBy('id', true)->map(function($q)use($sizes){
                 $p = $q->first();
@@ -1390,16 +1391,19 @@ class CutPlanController extends Controller
                         $size = collect($s)->only(['size_index', 'actual_size', 'size_no', 'inseam', 'ratio', 'qty', 'shade_info'])->all();
                         $sizes[$size['size_index']]->cut_marker_qty += $size['qty']??0;
 
-                        $size['size'] = $size['shade_info'] != '[]'?json_decode($size['shade_info']):[];
+                        $size['size'] = $size['shade_info'] != '[]'?json_decode($size['shade_info']):'';
+                        // dd($size['size']);
                         $shade_wise_qty = '';
-                        foreach ($size['size'] as $sk => $value) {
-
-                            if($sk == 0){
-                                $shade_wise_qty .= $value->shade_no.' - '.$value->shade_qty;
-                            }else{
-                                $shade_wise_qty .= ','.$value->shade_no.' - '.$value->shade_qty;
+                        if($size['size'] != ''){
+                            foreach ($size['size'] as $sk => $value) {
+                                if($sk == 0){
+                                    $shade_wise_qty .= $value->shade_no.' - '.$value->shade_qty;
+                                }else{
+                                    $shade_wise_qty .= ','.$value->shade_no.' - '.$value->shade_qty;
+                                }
                             }
                         }
+                        
                         $size['shade_wise_qty'] = $shade_wise_qty;
                         return $size;
                     })->keyBy('size_index');
@@ -1411,6 +1415,7 @@ class CutPlanController extends Controller
                 // dd($p);
                 return $p;
             })->values();
+            // dd($markerRecode);
             /*$markerRecode = collect($makerStatement)
                 ->map(function($q)use($poData, $markerSize, $maxSize, $sizes, $cutMarkerIds){
                     $q->cut_marker = $q->cut_no.$q->st_marker_no;

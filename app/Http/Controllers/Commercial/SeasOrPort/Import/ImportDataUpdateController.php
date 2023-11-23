@@ -11,7 +11,7 @@ use Yajra\DataTables\DataTables;
 use App\Models\Commercial\Vessel;
 use App\Models\Commercial\Port;
 use App\Models\Commercial\Setup\Epz;
-
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use DB, Validator;
 
 class ImportDataUpdateController extends Controller
@@ -291,29 +291,31 @@ class ImportDataUpdateController extends Controller
             return $data;
         }
     }
-    public function list()
+    public function list(Request $request)
     {
+        $data = [];
         $data  = DB::table('mbmcomm.import_master AS a')
-            ->select(
-                'a.*',
-                // DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ),
-                'b.lc_number',
-                'c.cnt_name',
-                'd.port_name',
-                'e.shipping_mode_name',
-                'f.short_name AS shipping_company_name',
-                'g.file_no AS file',
-                's.sup_name'
-            )
-            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
-            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-            ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-            ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
-            ->orderByDesc('a.id')
-            ->get();
+        ->select(
+            'a.*',
+            // DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ),
+            'b.lc_number',
+            'c.cnt_name',
+            'd.port_name',
+            'e.shipping_mode_name',
+            'f.short_name AS shipping_company_name',
+            'g.file_no AS file',
+            's.sup_name'
+        )
+        ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+        ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+        ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+        ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+        ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
+        ->orderByDesc('a.id')
+        ->get();
+      
         return view('commercial/import/import_data_update/consignment_list', compact('data'));
     }
 
@@ -502,4 +504,59 @@ class ImportDataUpdateController extends Controller
             return redirect()->back()->with('error', 'Something wrong, please try again');
         }
     }
+
+    public function dataTable(Request $request)
+    {
+        $query =  DB::table('mbmcomm.import_master AS a')
+        ->select(
+            'a.*',
+            'b.lc_number',
+            'c.cnt_name',
+            'd.port_name',
+            'e.shipping_mode_name',
+            'f.short_name AS shipping_company_name',
+            'g.file_no AS file',
+            's.sup_name'
+        )
+        ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+        ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+        ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+        ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+        ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('g.file_no', 'like', "%{$request->search}%")
+                ->orWhere('b.lc_number', 'like', "%{$request->search}%")
+                ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+                ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
+                ->orWhere('a.fab_qty', 'like', "%{$request->search}%")
+                ->orWhere('a.acc_qty', 'like', "%{$request->search}%")
+                ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('a.id');
+        })
+        ->get();
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+	
 }

@@ -606,9 +606,9 @@
                                                                 <td width="10%"></td>
                                                                 <td width="10%"></td>
                                                                 <td width="10%">
-                                                                    <input type="text" class="form-control" style="background-color: white;" v-model="details_unit_price">
+                                                                    <input type="text" class="form-control" style="background-color: white;" v-model="details_unit_price" @input="calculateAllExtended()">
                                                                 </td>
-                                                                <td width="10%"><input type="text" class="form-control" style="background-color: white;" v-model="details_value"></td>
+                                                                <td width="10%"><input type="text" class="form-control d-none" style="background-color: white;" v-model="details_value"></td>
                                                             </tr>
                                                             <tr>
                                                                 <td width="10%" style="vertical-align:top;background-color: blue !important; text-align: center !important; color: white !important; font-weight: bold !important;">
@@ -763,7 +763,7 @@
                                                                     <td style="border-top: 1px solid white;"></td>
                                                                     <td class="text-right" style="border-top: 1px solid white; text-align: right !important;">
                                                                         <template v-if="display_pci_details_form">
-                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.unit_price">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.unit_price" @input="calculateExtended(i)">
                                                                         </template>
                                                                         <template v-else>
                                                                             {{ currencyFormat(po.details.unit_price, $parent.viewJCPReportData.pci_details.currency.name) }}
@@ -771,7 +771,7 @@
                                                                     </td>
                                                                     <td class="text-right" style="border-top: 1px solid white; text-align: right !important;">
                                                                         <template v-if="display_pci_details_form">
-                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.value">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.value" readonly>
                                                                         </template>
                                                                         <template v-else>
                                                                             {{ currencyFormat(po.details.value, $parent.viewJCPReportData.pci_details.currency.name) }}
@@ -789,14 +789,38 @@
                                                                 <td colspan="6"></td>
                                                                 <td>{{ $parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.inv_qty); }, 0) }}</td>
                                                                 <td>GRAND TOTAL (USD):</td>
-                                                                <td style="text-align: right !important;">{{ currencyFormat($parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.value); }, 0), $parent.viewJCPReportData.pci_details.currency.name) }}</td>
+                                                                <td style="text-align: right !important;">
+                                                                    {{
+                                                                        currencyFormat(
+                                                                            $parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => {
+                                                                                return accumulator + parseFloat(currentValue.value);
+                                                                            }, 0)
+                                                                            +
+                                                                            this.$parent.viewJCPReportData.pci_details.details.reduce((sum, detail) => {
+                                                                                return sum + (parseFloat(detail.details.value) || 0);
+                                                                            }, 0),
+                                                                            $parent.viewJCPReportData.pci_details.currency.name
+                                                                        )
+                                                                    }}
+                                                                </td>
                                                             </tr>
                                                             <tr style="border: none !important;">
                                                                 <td colspan="9" style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">
                                                                     TOTAL FOR U.S. CUSTOMS ENTRY PURPOSES ($USD)
                                                                 </td>
 
-                                                                <td style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">{{ currencyFormat($parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.value); }, 0), $parent.viewJCPReportData.pci_details.currency.name) }}</td>
+                                                                <td style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">{{ 
+                                                                    currencyFormat(
+                                                                        $parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => {
+                                                                            return accumulator + parseFloat(currentValue.value);
+                                                                        }, 0)
+                                                                        +
+                                                                        this.$parent.viewJCPReportData.pci_details.details.reduce((sum, detail) => {
+                                                                            return sum + (parseFloat(detail.details.value) || 0);
+                                                                        }, 0),
+                                                                        $parent.viewJCPReportData.pci_details.currency.name
+                                                                    )
+                                                                }}</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -1041,6 +1065,7 @@
                 });
             },
             details_unit_price(newVal) {
+                console.log("newVal", newVal);
                 this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
                     detail.details.unit_price = newVal
                 });
@@ -1052,15 +1077,25 @@
             }
         },
         methods: {
-
             calculateTotalForDetailsRow(index) {
-                console.log(index);
                 let intQty = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].inv_qty)
                 let unitPrice = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].unit_price)
                 let value = intQty * unitPrice;
                 this.$parent.viewJCPReportData.pci_details.details[index].value = value ? value : 0;
-
-
+                this.calculateExtended(index);
+            },
+            calculateExtended(index) {
+                let currentUnitPrice = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].details.unit_price);
+                let currentQty = parseFloat(this.$parent.viewJCPReportData.pci_details.details[index].inv_qty);
+                let currentMultiple = currentUnitPrice * currentQty;
+                this.$parent.viewJCPReportData.pci_details.details[index].details.value = currentMultiple > 0 ? currentMultiple : 0;
+            },
+            calculateAllExtended() {
+                for (let i = 0; i < this.$parent.viewJCPReportData.pci_details.details.length; i++) {
+                    let currentQty = parseFloat(this.$parent.viewJCPReportData.pci_details.details[i].inv_qty);
+                    let currentMultiple = this.details_unit_price * currentQty;
+                    this.$parent.viewJCPReportData.pci_details.details[i].details.value = currentMultiple > 0 ? currentMultiple : 0;
+                }
             },
             // currencyAsUsd(number) {
             //     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencySign: 'accounting' }).format(number);
@@ -1069,7 +1104,6 @@
                 console.log(this.display_pci_details_form);
                 this.display_pci_details_form = true;
             },
-
             savePciDetailsForm() {
                 axios.post("/commercial/export/export-entry/save-pci-details/" + this.$parent.viewJCPReportData.id, { data: this.$parent.viewJCPReportData.pci_details })
                     .then(response => {

@@ -14,7 +14,7 @@
                                 Record</h5>
                         </div>
                         <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
-                            
+
                             <span type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport(item.id)"
                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
                                 style="font-size: 14px;margin-left: 10px;margin-right: 10px;">
@@ -38,16 +38,16 @@
                             <tr>
                                 <th colspan="6">
                                     <div style="display: inline-flex;">
-                                        <span>Number of Layers: </span>
-                                        <template v-if="!isEdit">
+                                        <span>Number of Layers: {{ item.total_layers }}</span>
+                                        <!-- <template v-if="!isEdit">
                                             <span style="border: 1px solid #cccccc; width: 100px; border-radius: 4px; text-align: center; padding: 0.200rem 0.75rem;">{{ numberOfItem }}</span>
                                             <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i> Edit</button>
                                         </template>
                                         <template v-else>
                                             <span><input type="text" style="width: 100px;" v-model="numberOfItem" class="form-control"/></span>
                                             <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i> Save</button>
-                                        </template>
-                                        
+                                        </template> -->
+
                                     </div>
                                 </th>
                                 <th>{{ item.sg }}</th>
@@ -68,15 +68,15 @@
                                     <template v-for="(_row, _r) in row">
                                         <tr>
                                             <td>{{ _row.bundle_no }}</td>
-                                            <td>{{ _row.size }} ({{ _row.size_group }})</td>
+                                            <td>{{ _row.size }} ({{ _row.size_group }}) ({{ _row.po_no }})</td>
                                             <td>{{ _row.start_ply }}</td>
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>
-                                            <td>{{ _row.shade }}</td>
+                                            <td>{{ _row.shade }} {{ _row.shade_remarks }}</td>
                                             <td><button class="btn btn-sm btn-primary" @click="printPo(item, _row)">QR Generate</button></td>
                                         </tr>
                                     </template>
-                                    
+
                                     <tr>
                                         <td style="height: 28.56px;" colspan="4"></td>
                                         <td style="height: 28.56px;"><strong>{{ row.reduce((a, b) =>  parseInt(a) + parseInt(b.qty), 0) }}</strong></td>
@@ -100,37 +100,36 @@
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <div class="modal-header">
-                        
+
                         <a> Bundle Cut </a>
                         <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     </div>
                     <div class="modal-body">
-                        
+
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
                                 <template v-if="!isGrpPoProcess">
-                                    <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;width:70px;">
+                                    <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000; width:70px;">
                                         <div class="text-center" style="width:70px;">
-                                            <p style="font-size:10px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
-                                                <!-- {{ p.clr_name }} -->
+                                            <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                 {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
                                             </p>
-                                            
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                 {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
                                             </p>
                                             <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
                                                 {{ p.cut_no }}-B#{{ p.bundle_no }}
                                             </p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                 Line: 21
                                             </p>
                                             <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 5px; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                 {{ p.shrinkage }}-{{ p.shade }}
                                             </p>
                                         </div>
@@ -151,10 +150,10 @@
                                                     <div class="text-center" style="width:120px;">
                                                         <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
                                                         <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
-                                                            
+
                                                             {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
                                                         </p>
-                                                        
+
                                                         <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
                                                             {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
                                                         </p>
@@ -174,7 +173,7 @@
                                 </template> -->
                                 <template v-else>
                                     <template v-for="(_po_info, pik) in po_info">
-                                        <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
+                                        <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000; width: 70px">
                                             <template v-if="p._cut_no != undefined">
                                                 <p style="font-size:11px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
                                                 <p style="font-size:11px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
@@ -183,24 +182,23 @@
                                             </template>
                                             <template v-else>
                                                 <div class="text-center" style="width:70px;">
-                                                    <p style="font-size:11px; font-weight:bold; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
-                                                        <!-- {{ p.clr_name }} -->
+                                                    <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                         {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
                                                     </p>
-                                                    
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
+
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                         {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
                                                     </p>
-                                                    <p style="font-size:11px;font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                    <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
                                                         {{ p.cut_no }}-B#{{ p.bundle_no }}
                                                     </p>
-                                                    <!-- <p style="font-size:10px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
-                                                        Line: 21
-                                                    </p> -->
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                                        Line: {{ p.line_name }}
+                                                    </p>
                                                     <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
-                                                    <p style="font-size:11px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                    <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                         {{ p.shrinkage }}-{{ p.shade }}
                                                     </p>
                                                 </div>
@@ -211,8 +209,8 @@
                             </div>
                         </div>
                     </div>
-                    
-                    
+
+
                 </div>
             </div>
         </div>
@@ -311,7 +309,7 @@ export default {
         //                 // console.log(this.po_info)
         //             });
         //             if(this.po_info.length > 0){
-        //             $("#poPrintModal").modal('show'); 
+        //             $("#poPrintModal").modal('show');
         //             } else {
         //                 $.notify('No Record Found!', 'error');
         //             }
@@ -337,11 +335,11 @@ export default {
                     d['ssid'] = item.ssid;
                     d['po_no'] = row.po_no; //po.po_no;
                     d['code'] = item.code;
-                    d['clr_name'] = item.clr_name;
+                    d['clr_name'] = row.po_remarks; //item.clr_name;
                     d['stl_no'] = row.stl_no;
                     d['cut_no'] = item.cut_no;
                     d['bundle_no'] = row.bundle_no;
-                    // d['line_name'] = 1; //po.line_name;
+                    d['line_name'] = row.line_name;
                     d['size'] = row.size;
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
@@ -360,7 +358,7 @@ export default {
                 // console.log(this.po_info)
             });
             if(this.po_info.length > 0){
-               $("#poPrintModal").modal('show'); 
+               $("#poPrintModal").modal('show');
             } else {
                 $.notify('No Record Found!', 'error');
             }
@@ -368,7 +366,7 @@ export default {
         async printPo(item, row){
             // this.isBlukPoProcess = false;
             this.isGrpPoProcess = false;
-            // console.log(row)
+            // console.log(item, row)
             // console.log(key, item);
             this.print_po = {};
             // this.shade_info = [];
@@ -377,9 +375,9 @@ export default {
             //     $.notify('In Quantity less than 1!', 'error');
             //     return ;
             // }
-            
+
             this.print_po = item;
-            
+
             this.po_info = [];
             let noRange = _.range(parseInt(row.qty));
             // console.log(noRange);
@@ -392,11 +390,11 @@ export default {
                 d['ssid'] = item.ssid;
                 d['po_no'] = row.po_no; //po.po_no;
                 d['code'] = item.code;
-                d['clr_name'] = item.clr_name;
+                d['clr_name'] = row.po_remarks; //item.clr_name;
                 d['stl_no'] = row.stl_no;
                 d['cut_no'] = item.cut_no;
                 d['bundle_no'] = row.bundle_no;
-                // d['line_name'] = 1; //po.line_name;
+                d['line_name'] = row.line_name;
                 d['size'] = row.size;
                 d['shade'] = row.shade;
                 d['shrinkage'] = row.shrinkage;
@@ -406,7 +404,7 @@ export default {
             });
             // console.log(this.po_info)
             if(this.po_info.length > 0){
-               $("#poPrintModal").modal('show'); 
+               $("#poPrintModal").modal('show');
             }else{
                 $.notify('No Record Found!', 'error');
             }

@@ -1549,7 +1549,7 @@
                                                     (hs_code) => hs_code.id
                                                 " placeholder="Type to search HS Code ...">
                                             </v-select>
-                                            <label for="hs_code_id">HS Code</label>
+                                            <label for="hs_code_id">{{ (['30','283'].includes(fields.country_id) && parseInt(fields.buyer_id) === 68) ? 'NCM Code' : 'HS Code' }}</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
@@ -1633,13 +1633,7 @@
                                             <label for="material_group">Material Group</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="['30','283'].includes(fields.country_id)">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" id="material_group" class="form-control"
-                                                v-model="editRowData.ncm_code" autocomplete="off" />
-                                            <label for="material_group">NCM Code</label>
-                                        </div>
-                                    </div>
+
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="parseInt(fields.country_id) === 99">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="material_group" class="form-control"
@@ -2998,7 +2992,7 @@ export default {
                 .then((response) => {
                     this.sc_value = response.data.sc_value;
                     this.sc_export_value = response.data.sc_export_value;
-                    console.log(this.sc_value);
+                    console.log(this.sc_value,this.sc_export_value);
                 })
                 .catch((error) => {
                     console.log(error);
@@ -3717,7 +3711,6 @@ export default {
                 this.fields.po_list[index].sl_no = this.editRowData.sl_no;
                 this.fields.po_list[index].delivery_id = this.editRowData.delivery_id;
                 this.fields.po_list[index].material_group = this.editRowData.material_group;
-                this.fields.po_list[index].ncm_code = this.editRowData.ncm_code;
                 this.calculateTotalValue();
                 this.editRowDataModal = false;
             }else{
@@ -3845,8 +3838,8 @@ export default {
             let sc_value = this.sc_value;
             let sc_export_value = this.sc_export_value;
             let sc_tolerance_value = parseFloat(sc_value) + parseFloat(sc_value * 0.05);
-            let total_sc_export_value = parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value);
-            console.log(sc_value,parseFloat(total_sc_export_value), parseFloat(sc_tolerance_value));
+            let total_sc_export_value = this.fields.id ? parseFloat(sc_export_value) : (parseFloat(sc_export_value) + parseFloat(this.fields.total_invoice_value));
+            console.log('sc_value'+sc_value,'sc_export_value'+sc_export_value,'total_sc_export_value'+total_sc_export_value, 'sc_tolerance_value'+sc_tolerance_value);
             if(parseFloat(total_sc_export_value) > parseFloat(sc_tolerance_value))
             {
                 this.sc_msg = `Your total export value $${parseFloat(total_sc_export_value).toFixed(2)} crossing the sales contract exportable value. Your sales contract current exportable value with 5% tolerance is $${parseFloat(sc_tolerance_value).toFixed(2)}.`;

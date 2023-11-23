@@ -27,7 +27,7 @@
 
 
     <style>
-        .notifyjs-cornerm, #toast-container, .modal {
+        .notifyjs-cornerm, #toast-container {
             z-index: 999999999999 !important;
          }
          .select2-dropdown {

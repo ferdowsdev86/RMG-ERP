@@ -2695,13 +2695,16 @@
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"></td>
                                     </tr>
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 136">
-                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;vertical-align:top;">
                                             <b>H.S CODE: {{ item.hs_code }}</b><br>
                                             <b>CAT: {{item.cat_no}}</b>
                                         </td>
-                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                        <td style="text-align:left;text-transform:uppercase;padding:5px;vertical-align:top;">
                                             <b>BL NO: {{ item.bl_no }}</b><br>
                                             <b>DATE: {{item.bl_date}}</b>
+                                        </td>
+                                        <td style="text-align:left;text-transform:uppercase;padding:5px;vertical-align:top;">
+                                            <b>BRAND: {{ item.brand }}</b>
                                         </td>
                                     </tr>
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 134">
@@ -2918,7 +2921,7 @@
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.delivery_id }}</td>
                                             <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
                                             <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 44 && parseInt(item.mr_buyer_b_id) !== 56">{{ po.fabric_description }}</td>
-                                            <td style="text-align:center;" class="pt-6">{{ (['30','283'].includes(item.country_id) && parseInt(item.mr_buyer_b_id) === 68 ) ? po.ncm_code : po.hs_code}}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 47">{{ parseFloat(parseInt(po.inv_qty)/12).toFixed(2) }}</td>
@@ -3223,7 +3226,7 @@ export default {
                 return false;
         },
         number_format(num=0){
-            num = parseFloat(num);
+            num = parseFloat(num).toFixed(2);
             return num.toLocaleString('en-IN');
         },
         dateFormat(date) {

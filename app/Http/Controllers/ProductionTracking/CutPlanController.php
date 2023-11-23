@@ -33,6 +33,7 @@ class CutPlanController extends Controller
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->get();
         $data['tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','type','width','unit_id')->get()->groupBy('unit_id');
         $data['percentages'] = collect(DB::table('mbm_production.cut_plan_percentage')->get())->groupBy('percentage')->all();
+        $data['current_date'] = date('Y-m-d');
         return view('production.cut-plan.index',compact('data'));
     }
 
@@ -1606,7 +1607,7 @@ class CutPlanController extends Controller
                     $makerStatement = array_merge($makerStatement, $cutMarker['markers']);
                 }
             }
-            
+
             $maxSize = $request->max_bundle_size;
             $parts = DB::table('mbm_production.bundle_parts')
                 ->where([['stl_id',$style['stl_id']],['status',1]])
@@ -1616,7 +1617,7 @@ class CutPlanController extends Controller
             if(!$parts->isEmpty())
             {
                 $cpmIds = array_unique(array_column($makerStatement, 'cp_marker_id'));
-                
+
                 $markerSize = DB::table('mbm_production.cut_plan_marker_statement_size')
                     ->whereIn('cp_marker_id', $cpmIds)
                     ->get();
@@ -1785,7 +1786,7 @@ class CutPlanController extends Controller
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
                 // dd($markerRecode);
-                
+
                 foreach ($markerRecode as $key => $marker) {
 
                     if(!BundleCutMaster::where([
@@ -1824,9 +1825,12 @@ class CutPlanController extends Controller
                         ]);
                         $size_shade_data = [];
                         foreach ($marker->size_po as $size) {
+                            $ratio = collect($size)->first()['ratio'];
+
+                            $shades_data = [];
                             foreach ($size as $key => $item) {
                                 // dd($item['bundles']);
-                                $shades_data = [];
+
                                 $bundle_qty = collect($item['bundles'])->sum('shade_qty');
                                 $total_bundle = collect($item['bundles'])->count();
                                 $size_data = BundleCutSize::create([
@@ -1852,23 +1856,23 @@ class CutPlanController extends Controller
                                     ]);
                                     $shades_data[] = collect($shade_data)->only(["id","bcm_id", "qty", "shade","po_id","bc_size_id"])->all();
                                 }
-
-                                for ($i=1; $i <= (int) $size_data->no_of_size; $i++) {
-                                    foreach ($shades_data as $shade) {
-                                        $size_shade_data[] = [
-                                            'bcm_id' => $master_data->id,
-                                            'bc_size_id' => $size_data->id,
-                                            'bc_shade_id' => $shade['id'],
-                                            'po_id' => $shade['po_id'],
-                                            'bundle_no' => (int) $bundleNo,
-                                            'start_ply' => (int) $startNo,
-                                            'end_ply' => (int) ($startNo+ ($shade['qty'] -1)),
-                                            'size_group' => $i,
-                                            'created_at' => date('Y-m-d H:i:s'),
-                                        ];
-                                        $bundleNo++;
-                                        $startNo = (int) $startNo+$shade['qty'];
-                                    }
+                            }
+                            // dd($shades_data);
+                            for ($i=1; $i <= (int) $ratio; $i++) {
+                                foreach ($shades_data as $shade) {
+                                    $size_shade_data[] = [
+                                        'bcm_id' => $master_data->id,
+                                        'bc_size_id' => $shade['bc_size_id'],
+                                        'bc_shade_id' => $shade['id'],
+                                        'po_id' => $shade['po_id'],
+                                        'bundle_no' => (int) $bundleNo,
+                                        'start_ply' => (int) $startNo,
+                                        'end_ply' => (int) ($startNo+ ($shade['qty'] -1)),
+                                        'size_group' => $i,
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                    ];
+                                    $bundleNo++;
+                                    $startNo = (int) $startNo+$shade['qty'];
                                 }
                             }
                         }
@@ -2021,7 +2025,7 @@ class CutPlanController extends Controller
                         CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
                     }
 
-                    
+
                 }
                 if($counter > 0)
                 {

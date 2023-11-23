@@ -389,7 +389,7 @@
                                                                 <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center p-0" style="background:#ffebc7;">
                                                                     <!-- {{ size.size_extra_qty }} -->
                                                                     <template v-if="parseInt(size.size_extra_qty) > 0">
-                                                                        <input type="number" v-model="size.size_extra_qty" @input="poExtraQtyUpdate(item,i)" min="0" :id="`size_extra_qty_${i}_${j}`" class="text-center custom-input bg-white" />
+                                                                        <input type="number" @focus="selectAll" v-model="size.size_extra_qty" @input="poExtraQtyUpdate(item,i)" min="0" :id="`size_extra_qty_${i}_${j}`" class="text-center custom-input bg-white" />
                                                                     </template>
                                                                     <template v-else>{{size.size_extra_qty}}</template>
                                                                 </td>
@@ -441,15 +441,21 @@
                                                                         <input type="text" :id="`marker_no_${i}`" v-model="item.marker_no" class="text-center custom-input bg-white" style="width:50px;">
                                                                     </td>
                                                                     <td class="text-center p-0">
-                                                                        <button type="button" :id="`marker_cut_no_${i}`" @click="fields.id ? markerEntryModal(item) : ''" class="btn btn-outline-primary btn-xs" style="width:70px;">{{item.cut_no}}</button>
+                                                                        <template v-if="fields.id">
+                                                                            <button type="button" :id="`marker_cut_no_${i}`" @click="fields.id ? markerEntryModal(item) : ''" class="btn btn-outline-primary btn-xs" style="width:70px;">{{item.cut_no}}</button>
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            <input type="text" :id="`marker_cut_no_${i}`" v-model="item.cut_no" class="text-center custom-input bg-white" style="width:70px;">
+                                                                        </template>
+                                                                        
                                                                     </td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
                                                                         <template v-if="i === 0">
-                                                                            <input type="number" v-model="size.cut_qty" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input bg-white" />
+                                                                            <input type="number" @focus="selectAll" v-model="size.cut_qty" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input bg-white" />
                                                                         </template>
                                                                         <template v-else>
                                                                             <template v-if="parseInt(size.cut_qty) >= 0">
-                                                                                <input type="number" v-model="size.cut_qty" :disabled="i !== (fields.markers.length - 1)" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : 'background:white;'" />
+                                                                                <input type="number" @focus="selectAll" v-model="size.cut_qty" :disabled="i !== (fields.markers.length - 1)" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : 'background:white;'" />
                                                                             </template>
                                                                         </template>
                                                                     </td>
@@ -1052,6 +1058,11 @@ export default {
 
 
     methods: {
+        selectAll(event)
+        {
+            event.target.select();
+            
+        },
         calculateStatementQty(st)
         {
             clearTimeout(this.delayTimeout);

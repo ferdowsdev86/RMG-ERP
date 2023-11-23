@@ -87,7 +87,7 @@ class CutPlanController extends Controller
                 $master_collection =  collect($request->all())
                 ->except(['id','code','inseams','po_sizes','sizes','markers','order_qty','se_name',
                 'sup_name','created_by','updated_by','created_at','updated_at','stl_no','order_code',
-                'order_qty','clr_name','b_name','hr_unit_name','unit_id','remaining_flies','max_bundle_size'])->merge([
+                'order_qty','clr_name','b_name','hr_unit_name','unit_id','remaining_plies','max_bundle_size'])->merge([
                 'updated_by' => auth()->user()->id])->all();
                 $master_data = CutPlanMaster::findOrFail($request->id);
                 $master_data->update($master_collection);
@@ -116,7 +116,7 @@ class CutPlanController extends Controller
                     foreach ($request->markers as $marker) {
                         if(isset($marker['id']) && !empty($marker['id']))
                         {
-                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "sizes","remaining_flies","statements"])->all());
+                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "sizes","remaining_plies","statements"])->all());
                             foreach ($marker['sizes'] as $value) {
                                 CutPlanMarkerSize::find($value['id'])->update(['cut_qty'=>$value['cut_qty']]);
                             }
@@ -133,7 +133,7 @@ class CutPlanController extends Controller
 
                         }else{
                             $masterId = $master_data->id;
-                            $marker_data = CutPlanMarker::create(collect($marker)->except(["sizes","remaining_flies","statements"])->merge(['cpm_id' => $masterId])->all());
+                            $marker_data = CutPlanMarker::create(collect($marker)->except(["sizes","remaining_plies","statements"])->merge(['cpm_id' => $masterId])->all());
                             $marker_id = $marker_data->id;
                             $sizes = collect($marker['sizes'])->map(function($item) use ($masterId,$dateTime,$marker_id) {
                                 return array_merge($item, ['cpm_id' => $masterId,'cp_marker_id'=>$marker_id,'created_at'=>$dateTime]);
@@ -271,7 +271,7 @@ class CutPlanController extends Controller
 
         $markers = collect(CutPlanMarker::with(['sizes','statements'])->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             $marker = (Object)[];
-            $marker->remaining_flies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
+            $marker->remaining_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
             $marker->id =  $q->id;
             $marker->cpm_id =  $q->cpm_id;
             $marker->marker_no =  $q->marker_no;
@@ -283,7 +283,7 @@ class CutPlanController extends Controller
             $marker->marker_cw =  $q-> marker_cw;
             $marker->yds =  $q->yds;
             $marker->inches =  $q->inches;
-            $marker->net_yds = $q->yds > 0 && $q->inches > 0 ? round(($q->yds + ($q->inches/36)) * $marker->remaining_flies) : 0;
+            $marker->net_yds = $q->yds > 0 && $q->inches > 0 ? round(($q->yds + ($q->inches/36)) * $marker->remaining_plies) : 0;
             $marker->net_yds_extra =  $marker->net_yds > 0 ? ($marker->net_yds + round($marker->net_yds * 0.02))  : 0;
             $marker->m_eff =  $q->m_eff;
             $marker->pattern =  $q->pattern;
@@ -1375,8 +1375,9 @@ class CutPlanController extends Controller
                 })->values()->keyBy('size_index')->all();
                 return $p;
             })->values()->sortBy('id')->all();
+
             $maxSize = (int)$master_data->max_bundle_size > 0?$master_data->max_bundle_size:30;
-            // dd($cutMarkerIds);
+            // dd($makerStatement);
             $sizes = collect($sizes)->keyBy('size_index');
             $markerRecode = collect($makerStatement)->groupBy('id', true)->map(function($q)use($sizes){
                 $p = $q->first();
@@ -1390,16 +1391,19 @@ class CutPlanController extends Controller
                         $size = collect($s)->only(['size_index', 'actual_size', 'size_no', 'inseam', 'ratio', 'qty', 'shade_info'])->all();
                         $sizes[$size['size_index']]->cut_marker_qty += $size['qty']??0;
 
-                        $size['size'] = $size['shade_info'] != '[]'?json_decode($size['shade_info']):[];
+                        $size['size'] = $size['shade_info'] != '[]'?json_decode($size['shade_info']):'';
+                        // dd($size['size']);
                         $shade_wise_qty = '';
-                        foreach ($size['size'] as $sk => $value) {
-
-                            if($sk == 0){
-                                $shade_wise_qty .= $value->shade_no.' - '.$value->shade_qty;
-                            }else{
-                                $shade_wise_qty .= ','.$value->shade_no.' - '.$value->shade_qty;
+                        if($size['size'] != ''){
+                            foreach ($size['size'] as $sk => $value) {
+                                if($sk == 0){
+                                    $shade_wise_qty .= $value->shade_no.' - '.$value->shade_qty;
+                                }else{
+                                    $shade_wise_qty .= ','.$value->shade_no.' - '.$value->shade_qty;
+                                }
                             }
                         }
+                        
                         $size['shade_wise_qty'] = $shade_wise_qty;
                         return $size;
                     })->keyBy('size_index');
@@ -1411,6 +1415,7 @@ class CutPlanController extends Controller
                 // dd($p);
                 return $p;
             })->values();
+            // dd($markerRecode);
             /*$markerRecode = collect($makerStatement)
                 ->map(function($q)use($poData, $markerSize, $maxSize, $sizes, $cutMarkerIds){
                     $q->cut_marker = $q->cut_no.$q->st_marker_no;

@@ -24,8 +24,6 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
     <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
 
-
-
     <style>
         .notifyjs-cornerm, #toast-container {
             z-index: 999999999999 !important;

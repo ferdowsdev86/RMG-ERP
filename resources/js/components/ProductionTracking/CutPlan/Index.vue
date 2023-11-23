@@ -435,7 +435,7 @@
                                                                         <input type="text" :id="`marker_no_${i}`" v-model="item.marker_no" class="text-center custom-input bg-white" style="width:50px;">
                                                                     </td>
                                                                     <td class="text-center p-0">
-                                                                        <input type="text" :id="`marker_cut_no_${i}`" v-model="item.cut_no" @click="fields.id ? markerEntryModal(item) : ''" class="text-center custom-input bg-white" style="width:70px;">
+                                                                        <button type="button" :id="`marker_cut_no_${i}`" @click="fields.id ? markerEntryModal(item) : ''" class="btn btn-outline-primary btn-xs" style="width:70px;">{{item.cut_no}}</button>
                                                                     </td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
                                                                         <template v-if="i === 0">
@@ -485,7 +485,7 @@
                                                                         <input type="text" v-model="item.pattern" :id="`marker_pattern_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.sg" :id="`marker_sg_${i}`" class="text-center custom-input" />
+                                                                        <input type="text" v-model="item.sg" @keyup="item.cut_date = item.sg ? data.current_date : ''" :id="`marker_sg_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center p-0">
                                                                         <input type="date" v-model="item.cut_date" :id="`marker_cut_date_${i}`" class="text-center custom-input" />
@@ -539,7 +539,7 @@
                                                                         <input type="text" v-model="st.st_pattern" :id="`st_marker_pattern_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center p-0">
-                                                                        <input type="text" v-model="st.st_sg" :id="`st_marker_sg_${i}`" class="text-center custom-input" />
+                                                                        <input type="text" v-model="st.st_sg" @keyup="st.st_cut_date = st.st_sg ? data.current_date : ''" :id="`st_marker_sg_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center p-0">
                                                                         <input type="date" v-model="st.st_cut_date" :id="`st_marker_cut_date_${i}`" class="text-center custom-input" />
@@ -580,7 +580,7 @@
                                                                         <input type="text" v-model="item.pattern" :id="`marker_pattern_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center p-0">
-                                                                        <input type="text" v-model="item.sg" :id="`marker_sg_${i}`" class="text-center custom-input" />
+                                                                        <input type="text" v-model="item.sg" @keyup="item.cut_date = item.sg ? data.current_date : ''" :id="`marker_sg_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center p-0">
                                                                         <input type="date" v-model="item.cut_date" :id="`marker_cut_date_${i}`" class="text-center custom-input" />
@@ -2054,9 +2054,9 @@ export default {
             clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {
                 this.calculateMarkerEachRowQty(marker,index).then(() => {
-                    this.calculateConsumption();
+                    // this.calculateConsumption();
                     // Now call setSizesData after the calculations are done
-                    // this.summedMarker();
+                    this.summedMarker();
                 });
             }, 800);
         },
@@ -2313,7 +2313,25 @@ export default {
         },
         getQtyBasedOnRange(percentage, value) {
             const matchingItem = this.data.percentages[percentage].find(item => parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val));
-            const extra_percentage_qty = parseInt(Math.round(parseInt(value) * parseInt(percentage)/100));
+            let extra_percentage_qty = parseFloat(Math.round(parseInt(value) * parseInt(percentage)/100));
+            // extra_percentage_qty = parseFloat(extra_percentage_qty) >= 0 && parseFloat(extra_percentage_qty) < 1 ? 1 : parseInt(extra_percentage_qty);
+            // if(matchingItem)
+            // {
+            //     console.log(`${parseInt(matchingItem.qty)} <= ${parseInt(extra_percentage_qty)}`);
+            //     if(parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty))
+            //     {
+            //         console.log(`range qty : ${parseInt(matchingItem.qty)}`);
+            //     }else{
+            //         if(parseInt(extra_percentage_qty) > 0 && parseInt(extra_percentage_qty) < 1)
+            //         {
+            //             console.log('default qty: '+1);
+            //         }else{
+            //             parseInt('first extra: '+extra_percentage_qty);
+            //         }
+            //     }
+            // }else{
+            //     console.log(`Extra prct : ${parseInt(extra_percentage_qty)}`);
+            // }
             return matchingItem ? (parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty) ? parseInt(matchingItem.qty) : parseInt(extra_percentage_qty)) : parseInt(extra_percentage_qty);
         }
         // calculateMarkerCustomInputCutQty(marker,marker_size)

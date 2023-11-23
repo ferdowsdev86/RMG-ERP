@@ -358,7 +358,7 @@ class BundleCutController extends Controller
             // ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
             ->where('m.id', $id)
             ->get();
-        
+
         $getLine = line_by_id();
         $records = collect($records)->map(function($q)use($getLine){
             $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
@@ -385,8 +385,13 @@ class BundleCutController extends Controller
         preg_match('/(?<=\()(.+)(?=\))/is', $sg, $match);
         $data['sg'] = $match[0]??'';
         $data['total_qty'] = $records->sum('qty');
+        $bundle = BundleCutMaster::find($id);
+        if(empty( $bundle->num_of_item))
+        {
+            $bundle->update(['num_of_item'=>$data['total_qty']]);
+        }
 
-
+        $data['total_layers'] = $bundle->num_of_item;
         $data['records'] = $records->groupby(['size', 'size_group']);
 
         if (request()->has('action') && request()->action == 'print') {

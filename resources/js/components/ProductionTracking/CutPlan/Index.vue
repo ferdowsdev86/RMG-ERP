@@ -279,7 +279,7 @@
                                         </div>
                                         <div class="col-md-2">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="order_consumption" v-model="fields.order_consumption" @input="calculateAllData" autocomplete="off" />
+                                                <input type="text" class="form-control" id="order_consumption" v-model="fields.order_consumption" @input="tableMaxPcs" autocomplete="off" />
                                                 <label for="order_consumption">Consumption</label>
                                             </div>
                                         </div>
@@ -288,7 +288,7 @@
 
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.cp_table_id" @input="getTableWidth" :options="cutting_tables" label="type"
-                                                    :reduce="(cpt) =>cpt.id" id="cp_table_id" placeholder="Search Buyer No. ...">
+                                                    :reduce="(cpt) =>cpt.id" id="cp_table_id" placeholder="Search table. ...">
                                                     <template slot="no-options">
                                                         Type to search table ...
                                                     </template>
@@ -435,7 +435,7 @@
                                                                         <input type="text" :id="`marker_no_${i}`" v-model="item.marker_no" class="text-center custom-input bg-white" style="width:50px;">
                                                                     </td>
                                                                     <td class="text-center p-0">
-                                                                        <input type="text" :id="`marker_cut_no_${i}`" v-model="item.cut_no" class="text-center custom-input bg-white" style="width:70px;">
+                                                                        <input type="text" :id="`marker_cut_no_${i}`" v-model="item.cut_no" @click="fields.id ? markerEntryModal(item) : ''" class="text-center custom-input bg-white" style="width:70px;">
                                                                     </td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
                                                                         <template v-if="i === 0">
@@ -503,14 +503,14 @@
                                                                     <td class="text-center" v-if="j === 0" :rowspan="parseInt(item.remaining_flies) > 0 ? (item.statements.length + 1) : item.statements.length"></td>
                                                                     <td class="text-center p-0" v-if="j === 0" :rowspan="parseInt(item.remaining_flies) > 0 ? (item.statements.length + 1) : item.statements.length">{{item.marker_no}}</td>
                                                                     <td class="text-center p-0">{{ st.st_marker_no }}</td>
-                                                                    <td v-for="(size,k) in item.sizes" :key="i+'mark_'+j+'_size'+k" class="text-center p-0">
+                                                                    <td v-for="(size,k) in st.sizes" :key="i+'mark_'+j+'_size'+k" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
                                                                         {{ parseInt(size.cut_qty) > 0 ? size.cut_qty : ''}}
                                                                     </td>
                                                                     <td class="text-center" v-if="j === 0" :rowspan="parseInt(item.remaining_flies) > 0 ? (item.statements.length + 1) : item.statements.length">{{ item.total_cut_qty }}</td>
                                                                     <td class="text-center" v-if="j === 0" :rowspan="parseInt(item.remaining_flies) > 0 ? (item.statements.length + 1) : item.statements.length">{{item.max_cut_qty}}</td>
                                                                     <td class="text-center">{{st.st_total_plies}}</td>
                                                                     <td class="text-center">{{ st.st_total_item_qty }}</td>
-                                                                    <td class="text-center p-0">{{st.st_marker_cw}}</td>
+                                                                    <!-- <td class="text-center p-0">{{st.st_marker_cw}}</td>
                                                                     <td class="text-center p-0">{{st.st_yds}}</td>
                                                                     <td class="text-center p-0">{{st.st_inches}}</td>
                                                                     <td class="text-center">{{ st.st_net_yds }}</td>
@@ -520,12 +520,41 @@
                                                                     <td class="text-center p-0">{{st.st_sg}}</td>
                                                                     <td class="text-center p-0">{{st.st_cut_date}}</td>
                                                                     <td class="text-center p-0">{{st.st_shade}}</td>
-                                                                    <td class="text-center p-0">{{st.st_remarks}}</td>
+                                                                    <td class="text-center p-0">{{st.st_remarks}}</td> -->
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" v-model="st.st_marker_cw" :id="`st_marker_cw_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" @input="summedMarker" v-model="st.st_yds" :id="`st_marker_yds_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" @input="summedMarker" v-model="st.st_inches" :id="`st_marker_inches_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center">{{ st.st_net_yds }}</td>
+                                                                    <td class="text-center">{{ st.st_net_yds_extra }}</td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" v-model="st.st_m_eff" :id="`st_marker_eff_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" v-model="st.st_pattern" :id="`st_marker_pattern_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" v-model="st.st_sg" :id="`st_marker_sg_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="date" v-model="st.st_cut_date" :id="`st_marker_cut_date_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" v-model="st.st_shade" :id="`st_marker_shade_${i}`" class="text-center custom-input" />
+                                                                    </td>
+                                                                    <td class="text-center p-0">
+                                                                        <input type="text" v-model="st.st_remarks" :id="`st_marker_remarks_${i}`" class="text-center custom-input" />
+                                                                    </td>
                                                                 </tr>
-                                                                <tr :key="i+'_mark'" v-if="parseInt(item.remaining_flies) > 0" >
+                                                                <tr :key="i+'_mark'" v-if="parseInt(item.remaining_flies) > 0" style="background:rgb(255, 186, 186);">
 
-                                                                    <td class="text-center p-0">{{item.cut_no}}</td>
-                                                                    <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
+                                                                    <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">{{item.cut_no}}</td>
+                                                                    <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#fff;' : ''">
                                                                         {{size.cut_qty}}
                                                                     </td>
 
@@ -562,7 +591,6 @@
                                                                     <td class="text-center p-0">
                                                                         <input type="text" v-model="item.remarks" :id="`marker_remarks_${i}`" class="text-center custom-input" />
                                                                     </td>
-                                                                </tr>
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -653,6 +681,135 @@
             </div>
         </div>
 
+        <div id="right_modal_item" v-if="markerModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row">
+                        <div class="col-md-8 text-left d-flex">
+                            <a class="view prev_btn-job" @click="markerModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Cut Plan Marker Entry</h5>
+                        </div>
+                        <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
+
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body">
+
+                    <div class="row" id="printArea">
+                        <div class="col-md-12 table-responsive" v-if="Object.values(fields.sizes).length > 0">
+                            <table class="table table-bordered table-sm" id="cut-table" style="width:auto;">
+                                <thead>
+                                    <tr v-if="Object.values(fields.inseams).length > 0">
+                                        <th colspan="3" class="text-right"><b>Inseam</b></th>
+                                        <th v-for="(inseam,i) in fields.inseams" :key="i" :colspan="inseam.colspan" class="text-center">{{ inseam.group_no }}</th>
+                                        <th class="text-center" colspan="4"><b>ALL</b></th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3" class="text-right"><b>Size</b></th>
+                                        <th v-for="(size,i) in fields.sizes" :key="i" class="text-center">{{ size.size_no }}</th>
+                                        <th class="text-center"><b>Total</b></th>
+                                        <th style="white-space: nowrap;" class="text-center"><b>Delivery Dt</b></th>
+                                        <th class="text-center" colspan="2"><b>Country</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody :list="fields.po_sizes">
+                                    <template v-if="Object.values(fields.po_sizes).length > 0">
+                                        <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" style="cursor:grabbing;">
+                                            <td colspan="2" class="text-center">{{ i+1 }}</td>
+                                            <td>{{ item.po_no }}</td>
+                                            <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
+                                            <td class="text-center" style="font-weight:bold;">{{ item.total_qty }}</td>
+                                            <td class="text-center" style="white-space: nowrap;">{{ item.delivery_dt }}</td>
+                                            <td class="text-center" colspan="2">{{ item.country }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" class="text-right" style="background:#ececec;"><b><i style="font-size: 18px;margin-right: 32px;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Order Qty</b></td>
+                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="font-weight:bold;background:#ececec;">{{ size.size_order_qty }}</td>
+                                            <td class="text-center" style="font-weight:bold;background:#ececec;">{{ fields.total_order_size_qty }}</td>
+                                            <td colspan="3" :rowspan="po_expand ? (3+Object.values(fields.po_sizes).length) : 3" style="vertical-align:bottom;font-weight:bold;">{{ fields.excess_cut_prctg ? fields.total_plan_cut_prctg : 0 }}%</td>
+                                        </tr>
+                                        <template v-if="po_expand">
+                                            <tr  v-for="(item,i) in Object.values(fields.po_sizes)" :key="i+'_extra'">
+                                                <td colspan="2" class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
+                                                <td  style="background:#ffd68b;">{{ item.po_no }}</td>
+                                                <td v-for="(size,j) in item.sizes" :key="i+'_'+j" class="text-center p-0" style="background:#ffebc7;">
+                                                   {{size.size_extra_qty}}
+                                                </td>
+                                                <td class="text-center" style="background:#ffd68b;font-weight:bold;">{{ item.total_extra_qty }}</td>
+                                            </tr>
+                                        </template>
+
+                                        <tr>
+                                            <td colspan="3" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
+                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="padding:3px !important;background:#dcf3dc;font-weight:bold;">
+                                                {{ size.size_exc_cut_qty }}
+                                                <!-- <input type="number" v-model="size.size_exc_cut_qty" @input="reCalculateSizeData" min="0" :id="`size_exc_cut_qty_${i}`" class="text-center custom-input" /> -->
+                                            </td>
+                                            <td class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ fields.total_exc_cut_qty }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" class="text-right" style="background:#ffd68b;"><b>Total Planned Cut Qty</b></td>
+                                            <td v-for="(size,i) in fields.sizes" :key="i" class="text-center" style="background:#ffd68b;color:darkred;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
+                                            <td class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ fields.total_plan_cut_qty }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td :colspan="markerData.sizes.length + 3"></td>
+                                            <td class="text-center"><b>Pcs</b></td>
+                                            <td class="text-center"><b>Max Pcs</b></td>
+                                            <td class="text-center"><b>No of Plies</b></td>
+                                            <td class="text-center"><b>Qty</b></td>
+                                        </tr>
+                                        <tr style="background:rgb(255, 186, 186);">
+                                            <td style="white-space: nowrap;" class="text-center"><b>Cut No</b></td>
+                                            <td colspan="2" class="text-center">{{ markerData.cut_no }}</td>
+                                            <td v-for="(size,i) in markerData.sizes" :key="i+'_msize'"  class="text-center">{{ size.cut_qty ? size.cut_qty : '' }}</td>
+                                            <td class="text-center">{{ markerData.total_cut_qty }}</td>
+                                            <td class="text-center">{{ markerData.max_cut_qty }}</td>
+                                            <td class="text-center">{{ markerData.total_plies }}</td>
+                                            <td class="text-center">{{ markerData.total_item_qty }}</td>
+                                        </tr>
+
+                                        <tr v-for="(st,i) in markerData.statements" :key="i+'_marker'">
+                                            <td colspan="2" class="text-center" :rowspan="markerData.statements.length" v-if="i===0"><b>Cutting No</b></td>
+                                            <td class="text-center">{{ st.st_marker_no }}</td>
+                                            <td  v-for="(size,j) in st.sizes" :key="j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
+                                                <input type="number" @input="calculateStatementColumnQty" :disabled="i !== (markerData.statements.length - 1)" :id="`st_size_qty_${i}_${j}`" v-model="size.cut_qty" class="text-center w-100">
+                                            </td>
+                                            <td class="text-center"><input type="number" :disabled="i !== (markerData.statements.length - 1)" :id="`st_total_cut_qty_${i}`"  @input="calculateStatementQty(st,i)" min="1" :max="st.st_max_cut_qty" v-model="st.st_total_cut_qty"  class="text-center w-100" style="background:#f1f1f1;"  /></td>
+                                            <td class="text-center">{{ st.st_max_cut_qty }}</td>
+                                            <td><input type="number" min="1" :max="markerData.remaining_flies" :disabled="i !== (markerData.statements.length - 1)" :id="`st_total_plies_${i}`" @input="calculateStatementQty(st,i)" v-model="st.st_total_plies"  class="text-center w-100" style="background:#f1f1f1;"  /></td>
+                                            <td class="text-center">{{!isNaN(st.st_total_item_qty) ? st.st_total_item_qty : 0}}</td>
+                                        </tr>
+                                        <tr>
+                                            <td :colspan="3"><b>Remaining Plies</b></td>
+                                            <td  v-for="(size,j) in markerData.sizes" :key="j" class="text-center p-0" :style="parseInt(size.size_balance_qty) > 0 ? 'background:rgb(255, 214, 139);' : ''">
+                                                {{parseInt(size.size_balance_qty) > 0 ? size.size_balance_qty : ''}}
+                                            </td>
+                                            <td class="text-center">{{ parseInt(Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_cut_qty || 0),0)) }}</td>
+                                            <td></td>
+                                            <td class="text-center">{{ parseInt(markerData.total_plies) - parseInt(Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_plies || 0),0)) }}</td>
+                                            <td class="text-center">{{ Object.values(markerData.statements).reduce((total,item) => parseInt(total) + parseInt(item.st_total_item_qty || 0),0) }}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-md-12 text-right">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="markerModal = false"><i class="las la-times"></i> Close</button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="saveMarker()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
         <ViewModal  v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
         <StatementGenerateModal v-if="statementGenerateModal" :item="viewData" @hideModal="statementGenerateModal = false" @statementShow="statementShow" />
@@ -693,6 +850,7 @@ export default {
             bundleGenerateModal: false,
             statementViewModal: false,
             statementModal: false,
+            markerModal:false,
             statement_view: {},
             modalType:'Add',
             modalTitle:'',
@@ -855,7 +1013,14 @@ export default {
             shrinkages:[],
             toggleShrinkage:false,
             statement_list:[],
-            cutting_tables:[]
+            cutting_tables:[],
+            selectMarkerData:{},
+            markerData:{
+                cp_marker_id:'',
+                st_marker_no:'',
+                st_total_plies:''
+            },
+            marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M']
         };
     },
     created(){
@@ -880,6 +1045,287 @@ export default {
 
 
     methods: {
+        calculateStatementQty(st)
+        {
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+
+                if(parseFloat(st.st_total_cut_qty) > parseFloat(st.st_max_cut_qty))
+                {
+                    console.log(st.st_total_cut_qty,st.st_max_cut_qty);
+                    $.notify('Marker qty must be less than or equal to max marker qty','error');
+                    st.st_total_cut_qty = st.st_max_cut_qty;
+                    console.log(st.st_total_cut_qty,st.st_max_cut_qty);
+                }else{
+                    if(parseInt(st.st_total_plies) > parseInt(this.markerData.remaining_flies))
+                    {
+                        $.notify('Marker plies must be less than or equal to remaining marker plies','error');
+                        st.st_total_plies = '';
+
+                    }else{
+                        Object.values(st.sizes).forEach(item => {
+                            if((item.cut_qty) > 0)
+                            {
+                                item.cut_qty = '';
+                            }
+
+                        });
+
+                        Object.values(this.markerData.sizes).forEach(item => {
+                            if (parseInt(item.cut_qty) >= 0) {
+                                item.size_balance_qty = item.size_qty;
+                                Object.values(this.markerData.statements).forEach((s,key) => {
+                                    let size_index = Object.values(s.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
+                                    if(parseInt(s.st_total_plies) > 0)
+                                    {
+                                        let cut_no  = s.sizes[size_index].cut_qty;
+                                        if(cut_no && parseInt(cut_no) > 0)
+                                        {
+                                            let cut_qty = parseInt(cut_no) * parseInt(s.st_total_plies);
+                                            this.$set(item, 'size_plan_cut_qty', parseInt(item.size_plan_cut_qty) - parseInt(cut_qty));
+                                        }
+                                    }
+                                });
+                                this.$set(item, 'size_balance_qty', parseInt(item.size_plan_cut_qty));
+                            }
+                        });
+
+                        const size_sorting = JSON.parse(JSON.stringify(this.markerData.sizes)).sort((a, b) => b.size_balance_qty - a.size_balance_qty);
+                        let counter = 0;
+                        Object.values(size_sorting).forEach(item => {
+                            if(parseInt(item.cut_qty) > 0)
+                            {
+                                const size_index = Object.values(st.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
+                                if(parseInt(st.st_total_plies) > 0)
+                                {
+                                    let cut_no =  parseInt(Math.floor(parseInt(item.size_balance_qty)/parseInt(st.st_total_plies)));
+                                    // console.log(`item.size_no: ${item.size_no}X${item.inseam} == Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
+                                    if(parseInt(cut_no) > 0)
+                                    {
+                                        counter += parseInt(cut_no);
+                                        // console.log(`Counter Increase : ${counter}`);
+                                        // console.log(`${parseInt(counter)} <= ${parseInt(marker.max_cut_qty)}`);
+                                        if(parseInt(counter) <= parseInt(st.st_total_cut_qty))
+                                        {
+                                            let cut_qty = parseInt(cut_no) * parseInt(st.st_total_plies);
+                                            this.$set(st.sizes, size_index, {
+                                                ...st.sizes[size_index],
+                                                cut_qty: parseInt(cut_no)
+                                            });
+                                            this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty) - parseInt(cut_qty));
+                                        }else{
+                                            // console.log(`Before Counter Decrease : ${counter}`);
+                                            cut_no = parseInt(cut_no) - (parseInt(counter) - parseInt(st.st_total_cut_qty));
+                                            counter = parseInt(counter) - (parseInt(counter) - parseInt(st.st_total_cut_qty));
+                                            // console.log(`item.size_no: ${item.size_no}X${item.inseam} Cut No Decrease: ${cut_no}`);
+                                            // console.log(`Counter Decrease : ${counter}`);
+                                            if(parseInt(cut_no) > 0)
+                                            {
+                                                // console.log(`item.size_no: ${item.size_no}X${item.inseam} Cut No After Decrease: ${cut_no}`);
+                                                let cut_qty = parseInt(cut_no) * parseInt(st.st_total_plies);
+                                                this.$set(st.sizes, size_index, {
+                                                    ...st.sizes[size_index],
+                                                    cut_qty: parseInt(cut_no)
+                                                });
+                                                this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty) - parseInt(cut_qty));
+
+                                            }else{
+                                            //     counter = parseInt(counter) - parseInt(cut_no);
+                                            //     cut_qty = parseInt(cut_no) * parseInt(st.total_plies);
+                                                    // console.log(`Cut No After Decrease Counter : ${counter}`);
+                                                    this.$set(st.sizes, size_index, {
+                                                        ...st.sizes[size_index],
+                                                        cut_qty: 0
+                                                    });
+                                            }
+                                        }
+
+                                    }else{
+                                        this.$set(st.sizes, size_index, {
+                                                        ...st.sizes[size_index],
+                                                        cut_qty: ''
+                                                    });
+                                    }
+                                    // st.st_total_cut_qty = counter;
+                                }else{
+                                    this.$set(st.sizes, size_index, {
+                                                    ...st.sizes[size_index],
+                                                    cut_qty: ''
+                                                });
+                                    // st.st_total_cut_qty = 0;
+                                }
+                            }
+                        });
+                        Object.values(this.markerData.sizes).forEach(item => {
+                            item.size_balance_qty = 0;
+                            let size_index = Object.values(size_sorting).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
+                            // console.log(size_index,size_sorting[size_index]);
+                            const size_qty = size_sorting[size_index].size_balance_qty;
+                            // console.log('balance_qty '+size_qty);
+                            item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
+                            item.size_plan_cut_qty = item.size_qty;
+                        });
+                        Object.values(this.markerData.statements).forEach(marker => {
+                            if(parseInt(marker.st_total_plies) > 0)
+                            {
+                                marker.st_total_cut_qty = marker.sizes.reduce((total,item) => parseInt(total) + parseInt(item.cut_qty || 0),0);
+                                marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+                            }
+
+                        });
+                    }
+                }
+            }, 800);
+        },
+
+        calculateStatementColumnQty()
+        {
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                let markerSize = JSON.parse(JSON.stringify(this.markerData.sizes.map(size => ({
+                        size_index:size.size_index,size_no:size.size_no,size_qty:size.size_qty
+                }))));
+
+                Object.values(markerSize).forEach(item => {
+                    if(parseInt(item.size_qty) > 0)
+                    {
+                        Object.values(this.markerData.statements).forEach(marker => {
+                            let size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
+                            let cut_qty = '';
+                            if(parseInt(marker.st_total_plies) > 0)
+                            {
+                                let cut_no  = marker.sizes[size_index].cut_qty;
+
+                                if(cut_no && parseInt(cut_no) > 0)
+                                {
+                                    cut_qty = parseInt(cut_no) * parseInt(marker.st_total_plies);
+                                    // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
+                                    if(parseInt(cut_qty) > 0)
+                                    {
+                                        // this.$set(marker.sizes, size_index, {
+                                        //     ...marker.sizes[size_index],
+                                        //     cut_qty: parseInt(cut_no)
+                                        // });
+                                        this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                                        console.log(item);
+                                    }else{
+                                        this.$set(marker.sizes, size_index, {
+                                            ...marker.sizes[size_index],
+                                            cut_qty: ''
+                                        });
+                                    }
+                                }else if(parseInt(cut_no) === 0)
+                                {
+                                    cut_qty = parseInt(cut_no) * parseInt(marker.st_total_plies);
+                                    // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
+                                    if(parseInt(cut_qty) > 0)
+                                    {
+                                        // this.$set(marker.sizes, size_index, {
+                                        //     ...marker.sizes[size_index],
+                                        //     cut_qty: parseInt(cut_no)
+                                        // });
+                                        this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                                    }else{
+                                        this.$set(marker.sizes, size_index, {
+                                            ...marker.sizes[size_index],
+                                            cut_qty: 0
+                                        });
+                                    }
+                                }
+
+                            }else{
+                                this.$set(marker.sizes, size_index, {
+                                    ...marker.sizes[size_index],
+                                    cut_qty: cut_qty
+                                });
+                                marker.st_total_cut_qty = 0;
+                                // this.$set(item, 'size_qty', parseInt(item.size_qty) - (parseInt(marker.total_plies) * parseInt(cut_qty)));
+
+                            }
+
+                        });
+                    }
+                });
+                Object.values(this.markerData.statements).forEach(marker => {
+                    if(parseInt(marker.st_total_plies) > 0)
+                    {
+                        marker.st_total_cut_qty = marker.sizes.reduce((total,item) => parseInt(total) + parseInt(item.cut_qty || 0),0);
+                        marker.st_total_item_qty = parseInt(marker.st_total_cut_qty) * parseInt(marker.st_total_plies);
+                    }
+                });
+                Object.values(this.markerData.sizes).forEach(item => {
+                    item.size_balance_qty = 0;
+                    let size_index = Object.values(markerSize).findIndex(size => parseInt(size.size_index) === parseInt(item.size_index));
+                    const size_qty = markerSize[size_index].size_qty;
+                    item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
+                });
+            }, 800);
+        },
+        markerEntryModal(marker)
+        {
+            this.markerData = JSON.parse(JSON.stringify(marker));
+            if(parseInt(this.markerData.remaining_flies) > 0)
+            {
+                this.markerData.statements.push({
+                    id: '',
+                    cpm_id: this.markerData.cpm_id,
+                    cp_marker_id: this.markerData.id,
+                    st_marker_no: this.markerData.statements.length > 0 ? this.marker_no[marker.statements.length] : this.marker_no[0],
+                    st_total_cut_qty: this.markerData.total_cut_qty,
+                    st_max_cut_qty: this.markerData.max_cut_qty,
+                    st_total_plies: '',
+                    st_total_item_qty: '',
+                    cp_table_id:this.fields.cp_table_id,
+                    cp_table_width:this.fields.cp_table_width,
+                    sizes: this.markerData.sizes
+                });
+                this.markerData.sizes = Object.values(this.markerData.sizes).map(item => ({...item,size_qty: (parseInt(this.markerData.total_plies) * (item.cut_qty ? parseInt(item.cut_qty) : 0)),size_balance_qty:0,size_plan_cut_qty: (parseInt(this.markerData.total_plies) * (item.cut_qty ? parseInt(item.cut_qty) : 0))}));
+                this.calculateStatementQty(this.markerData.statements[this.markerData.statements.length-1]);
+            }else{
+                this.calculateStatementColumnQty();
+            }
+
+
+            this.markerModal = true;
+        },
+        saveMarker()
+        {
+            let counter = 0;
+            Object.values(this.markerData.statements).forEach(item => {
+                if(!item.st_total_plies)
+                {
+                    counter++;
+                }
+            });
+            if(counter === 0)
+            {
+                this.btnLoader = true;
+                axios.post('/production/cut-plan-marker-cutting-store',this.markerData)
+                .then(res => {
+                    this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        axios.get(`/production/cut-plan/${this.fields.id}`)
+                            .then(res => {
+                                this.fields.inseams = res.data.inseams;
+                                this.fields.sizes = res.data.sizes;
+                                this.fields.po_sizes = res.data.po_sizes;
+                                this.fields.markers = res.data.markers;
+                                this.markerModal = false;
+                            })
+                            .catch(err => console.log(err));
+                        this.calculateConsumption();
+
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }else{
+                $.notify('The flies is required','error');
+            }
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -1498,24 +1944,9 @@ export default {
                                 let cut_qty = parseInt(cut_no) * parseInt(mrk.total_plies);
                                 this.$set(item, 'size_plan_cut_qty', parseInt(item.size_plan_cut_qty) - parseInt(cut_qty));
                             }
-                            // else{
-                            //     this.$set(item, 'size_balance_qty', parseInt(item.size_plan_cut_qty));
-                            // }
                         }
-                        // else{
-                        //     let cut_no  = mrk.sizes[size_index].cut_qty;
-                        //     if(cut_no && parseInt(cut_no) > 0)
-                        //     {
-                        //         // let cut_qty = parseInt(cut_no) * parseInt(mrk.total_plies);
-                        //         this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty || 0) + parseInt(item.size_actual_cut_qty || 0));
-                        //     }
-
-
-                        // }
-                        // console.log(`Before Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
                     });
                     this.$set(item, 'size_balance_qty', parseInt(item.size_plan_cut_qty));
-                    // console.log(`After Plan Qty: ${item.size_plan_cut_qty} == Act Qty: ${item.size_actual_cut_qty} == Balance Qty: ${item.size_balance_qty}`);
                 });
 
 
@@ -1743,16 +2174,43 @@ export default {
             let total_marker_cut_qty = 0;
             let total_marker_plies = 0;
             let total_marker_item_qty = 0;
+
+            let st_total_yds = 0;
+            let st_total_inches = 0;
+            let st_total_net_yds = 0;
+            let st_total_net_yds_extra = 0;
             Object.values(this.fields.markers).forEach(marker => {
                 if(parseInt(marker.total_plies) > 0)
                 {
-                    marker.total_cut_qty = Object.values(marker.sizes).reduce((sum, size) => parseInt(sum) + (size.cut_qty ? parseInt(size.cut_qty) : 0), 0);
-                    marker.total_item_qty = parseInt(marker.total_plies) * parseInt(marker.total_cut_qty);
-                    marker.net_yds = parseFloat(marker.yds) > 0 && parseFloat(marker.inches) > 0 ? parseInt(Math.round((parseFloat(marker.yds) + parseFloat(marker.inches)/36) * parseInt(marker.total_plies))) : 0;
-                    marker.net_yds_extra = parseInt(marker.net_yds) > 0 ? (parseInt(marker.net_yds) + parseInt(Math.round(parseInt(marker.net_yds) * 0.02))) : 0;
-                    total_marker_cut_qty  += parseInt(marker.total_cut_qty);
-                    total_marker_plies    += parseInt(marker.total_plies);
-                    total_marker_item_qty += parseInt(marker.total_item_qty);
+
+                    if(marker.statements.length > 0)
+                    {
+                        Object.values(marker.statements).forEach(st => {
+
+                            st.st_net_yds = parseFloat(st.st_yds) > 0 && parseFloat(st.st_inches) > 0 ? parseInt(Math.round((parseFloat(st.st_yds) + parseFloat(st.st_inches)/36) * parseInt(st.st_total_plies))) : 0;
+                            st.st_net_yds_extra = parseInt(st.st_net_yds) > 0 ? (parseInt(st.st_net_yds) + parseInt(Math.round(parseInt(st.st_net_yds) * 0.02))) : 0;
+                            st_total_yds += parseFloat(st.st_yds || 0);
+                            st_total_inches += parseFloat(st.st_inches || 0);
+                            st_total_net_yds += parseFloat(st.st_net_yds || 0);
+                            st_total_net_yds_extra += parseFloat(st.st_net_yds_extra || 0);
+
+                        });
+                        marker.net_yds = parseFloat(marker.yds) > 0 && parseFloat(marker.inches) > 0 ? parseInt(Math.round((parseFloat(marker.yds) + parseFloat(marker.inches)/36) * parseInt(marker.remaining_plies))) : 0;
+                        marker.net_yds_extra = parseInt(marker.net_yds) > 0 ? (parseInt(marker.net_yds) + parseInt(Math.round(parseInt(marker.net_yds) * 0.02))) : 0;
+                        total_marker_cut_qty  += parseInt(marker.total_cut_qty);
+                        total_marker_plies    += (parseInt(marker.remaining_plies || 0) + parseInt(Object.values(marker.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_plies || 0),0)));
+                        let marker_item_qty = parseInt(marker.total_item_qty) - parseInt(Object.values(marker.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0));
+                        total_marker_item_qty += parseInt(marker_item_qty) + parseInt(Object.values(marker.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0));
+                    }else{
+                        marker.total_cut_qty = Object.values(marker.sizes).reduce((sum, size) => parseInt(sum) + (size.cut_qty ? parseInt(size.cut_qty) : 0), 0);
+                        marker.total_item_qty = parseInt(marker.total_plies) * parseInt(marker.total_cut_qty);
+                        marker.net_yds = parseFloat(marker.yds) > 0 && parseFloat(marker.inches) > 0 ? parseInt(Math.round((parseFloat(marker.yds) + parseFloat(marker.inches)/36) * parseInt(marker.total_plies))) : 0;
+                        marker.net_yds_extra = parseInt(marker.net_yds) > 0 ? (parseInt(marker.net_yds) + parseInt(Math.round(parseInt(marker.net_yds) * 0.02))) : 0;
+                        total_marker_cut_qty  += parseInt(marker.total_cut_qty);
+                        total_marker_plies    += parseInt(marker.total_plies || 0);
+                        total_marker_item_qty += parseInt(marker.total_item_qty);
+                    }
+
                 }else{
                     marker.total_cut_qty = 0;
                     marker.total_item_qty = 0;
@@ -1763,10 +2221,10 @@ export default {
             this.fields.total_marker_cut_qty    = total_marker_cut_qty;
             this.fields.total_marker_plies      = total_marker_plies;
             this.fields.total_marker_item_qty   = total_marker_item_qty;
-            this.fields.total_yds               = Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + parseFloat(marker.yds || 0),0);
-            this.fields.total_inches            = Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + parseFloat(marker.inches || 0),0);
-            this.fields.total_net_yds           = Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + parseFloat(marker.net_yds || 0),0);
-            this.fields.total_net_yds_extra     = Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + parseFloat(marker.net_yds_extra || 0),0);
+            this.fields.total_yds               = parseFloat(Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + (parseInt(marker.remaining_plies) > 0 ? parseFloat(marker.yds || 0) : 0),0)) + parseFloat(st_total_yds);
+            this.fields.total_inches            = parseFloat(Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + (parseInt(marker.remaining_plies) > 0 ? parseFloat(marker.inches || 0) : 0),0)) + parseFloat(st_total_inches);
+            this.fields.total_net_yds           = parseFloat(Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + (parseInt(marker.remaining_plies) > 0 ? parseFloat(marker.net_yds || 0) : 0),0)) + parseFloat(st_total_net_yds);
+            this.fields.total_net_yds_extra     = parseFloat(Object.values(this.fields.markers).reduce((total,marker) => parseFloat(total) + (parseInt(marker.remaining_plies) > 0 ? parseFloat(marker.net_yds_extra || 0) : 0),0)) + parseFloat(st_total_net_yds_extra);
             this.calculateConsumption();
             // this.fields.consumption             =  parseInt(this.fields.total_marker_item_qty) > 0 && parseInt(this.fields.total_net_yds) > 0 ? parseFloat(parseInt(this.fields.total_marker_item_qty)/ parseInt(this.fields.total_net_yds)).toFixed(2) : 0;
         },

@@ -49,8 +49,12 @@
                                         <td class="text-center">
                                             {{ marker.st_total_plies }}
                                         </td>
-                                        <td v-if="j===0" :rowspan="cut.total_cut" class="text-center">
+                                        <!-- <td v-if="j===0" :rowspan="cut.total_cut" class="text-center">
                                             <button v-if="cut?.bg_lock_status === 0" @click="bundleGenerate(cut)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
+                                            <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
+                                        </td> -->
+                                        <td class="text-center">
+                                            <button v-if="marker.lock_status === 0" @click="bundleGenerate(cut, marker.id)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
                                             <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
                                         </td>
                                     </tr>
@@ -114,16 +118,19 @@
             })
             .catch(err => console.log(err));
         },
-        bundleGenerate(cut){
+        bundleGenerate(cut, cutting_id){
             if(confirm("Are you sure to generate bundle records?"))
             {
                 $('.app-loader').show();
                 let value = {};
                 value.cmp_id = this.marker_statements.cpm_id;
-                value.cut = cut;
+                /*value.cut = cut;
                 let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
                 value.cut_no = marker.cut_no;
-                value.sizes = marker.sizes;
+                value.sizes = marker.sizes;*/
+                value.cutting_id = cutting_id;
+                value.cut = this.marker_statements.cuts;
+                // value.sizes = this.item.markers;
                 value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
                 // console.log(this.item.markers, value.cut_no)
                 value.po = this.item.po_sizes;

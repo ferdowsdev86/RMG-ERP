@@ -99,13 +99,11 @@
                                                 </v-select>
                                                 <label for="supplier">Supplier</label>
                                             </div>
-                                            <div class="form-group has-required has-float-label"
-                                                v-if="inputField.tt == 'Yes'">
-                                                <v-select class="select-data" id="payment" v-model="inputField.payment"
-                                                    :options="['Yes', 'No']" placeholder="Choose Payment...">
-                                                </v-select>
-                                                <label for="payment">Payment</label>
+                                            <div class="form-group has-float-label" :class="inputField.tt == 'Yes' ? 'has-required' : ''">
+                                                <v-textarea v-model="inputField.remarks" class="form-control"></v-textarea>
+                                                <label for="payment">Remarks</label>
                                             </div>
+                                            
                                             <!-- <div class="form-group has-float-label" v-if="exist_sales_contract == false">
                                                 <v-select class="select-data" id="contract_source"
                                                     @input="onChangeContractSource" v-model="inputField.contract_source"
@@ -125,8 +123,20 @@
                                                 </v-select>
                                                 <label for="unit">Delivery Unit</label>
                                             </div>
+                                            <div class="form-group has-required has-float-label"
+                                                v-if="inputField.tt == 'Yes'">
+                                                <v-select class="select-data" id="payment" v-model="inputField.payment"
+                                                    :options="['Yes', 'No']" placeholder="Choose Payment...">
+                                                </v-select>
+                                                <label for="payment">Payment</label>
+                                            </div>
                                         </div>
                                     </div>
+                                    <!-- <div class="row">
+                                        <div class="col-6">
+                                            
+                                        </div>
+                                    </div> -->
                                     <hr>
                                     <div class="row">
                                         <div class="col-sm-12">
@@ -582,6 +592,8 @@ export default {
                 $.notify("Please Enter Unit Price!", "error");
             } else if (item_qty_empty_found) {
                 $.notify("Please Enter QTY!", "error");
+            } else if (this.inputField.tt == 'Yes' && !this.inputField.remarks) {
+                $.notify("Please Enter Remarks!");
             } else {
                 e.preventDefault();
                 axios

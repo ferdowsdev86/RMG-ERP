@@ -573,6 +573,7 @@ Route::group(['prefix' => 'comm/import', 'namespace' => 'Commercial\SeasOrPort\I
         Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
         Route::post('consignment/port/{id}', 'ImportDataUpdateController@savePortData');
         Route::get('consignment/view/{id}', 'ImportDataUpdateController@viewInfo');
+        Route::get('high_seas_port_list','ImportDataUpdateController@dataTable');
     });
 
     //asset/others pi entry section

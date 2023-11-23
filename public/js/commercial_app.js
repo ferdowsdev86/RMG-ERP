@@ -34357,7 +34357,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     });
   },
   created: function created() {
-    this.tableData = this.data;
+    // this.tableData = this.data;
   },
   computed: {},
   methods: {

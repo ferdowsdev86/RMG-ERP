@@ -294,27 +294,27 @@ class ImportDataUpdateController extends Controller
     public function list(Request $request)
     {
         $data = [];
-        $data  = DB::table('mbmcomm.import_master AS a')
-        ->select(
-            'a.*',
-            // DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ),
-            'b.lc_number',
-            'c.cnt_name',
-            'd.port_name',
-            'e.shipping_mode_name',
-            'f.short_name AS shipping_company_name',
-            'g.file_no AS file',
-            's.sup_name'
-        )
-        ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-        ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-        ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
-        ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-        ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-        ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
-        ->orderByDesc('a.id')
-        ->get();
+        // $data  = DB::table('mbmcomm.import_master AS a')
+        // ->select(
+        //     'a.*',
+        //     // DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ),
+        //     'b.lc_number',
+        //     'c.cnt_name',
+        //     'd.port_name',
+        //     'e.shipping_mode_name',
+        //     'f.short_name AS shipping_company_name',
+        //     'g.file_no AS file',
+        //     's.sup_name'
+        // )
+        // ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+        // ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+        // ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+        // ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+        // ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+        // ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+        // ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
+        // ->orderByDesc('a.id')
+        // ->get();
       
         return view('commercial/import/import_data_update/consignment_list', compact('data'));
     }

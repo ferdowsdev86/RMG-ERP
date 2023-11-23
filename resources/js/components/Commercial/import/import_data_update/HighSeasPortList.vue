@@ -352,7 +352,7 @@
             });
         },
         created() {
-            this.tableData = this.data;
+            // this.tableData = this.data;
         },
         computed: {},
         methods: {

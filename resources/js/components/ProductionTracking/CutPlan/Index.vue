@@ -352,6 +352,11 @@
                                                         <th v-for="(inseam,i) in fields.inseams" :key="i" :colspan="inseam.colspan" class="text-center sticky-head">{{ inseam.group_no }}</th>
                                                         <th class="text-center sticky-head" colspan="4"><b>ALL</b></th>
                                                     </tr>
+                                                    <tr v-else>
+                                                        <th colspan="3" class="text-right sticky-head"><b>Inseam</b></th>
+                                                        <th :colspan="fields.sizes.length" class="text-center sticky-head"></th>
+                                                        <th class="text-center sticky-head" colspan="4"><b>ALL</b></th>
+                                                    </tr>
                                                     <tr>
                                                         <th colspan="3" class="text-right sticky-head1"><b>Size</b></th>
                                                         <th v-for="(size,i) in fields.sizes" :key="i" class="text-center sticky-head1">{{ size.size_no }}</th>
@@ -2849,14 +2854,14 @@ table.c-table thead th span{
 .sticky-head{
     position: sticky;
     top: 0;
-    z-index: 9999;
+    z-index: 999;
     border: 1px solid #dee2e6;
     background: #fff;
 }
 .sticky-head1{
     position: sticky;
     top: 32px;
-    z-index: 9999;
+    z-index: 999;
     border: 1px solid #dee2e6;
     background: #e8e8e8;
 }

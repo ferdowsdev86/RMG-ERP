@@ -38,8 +38,12 @@ class StyleImportController extends Controller
         }
 
         // set libraries
-        $libraries['prodType'] = collect(product_type_by_id())->pluck('prd_type_id', 'prd_type_name');
-        $libraries['gmtType'] = collect(garment_type_by_id())->pluck('gmt_id', 'gmt_name');
+        $prodType = collect(product_type_by_id())->pluck('prd_type_name','prd_type_id')->toArray();
+        $prodType = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $prodType);
+        $libraries['prodType'] = array_flip($prodType);
+        $gmtType = collect(garment_type_by_id())->pluck('gmt_name','gmt_id')->toArray();
+        $gmtType = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $gmtType);
+        $libraries['gmtType'] = array_flip($gmtType);
         $libraries['season'] = collect(season_by_id())->pluck('se_id', 'se_name');
         $libraries['operation'] = DB::table('mr_operation')->select('opr_id', 'opr_name', 'opr_type')->get()->keyBy('opr_name');
         $washType = collect(wash_type_by_id())->pluck('wash_name', 'id')->toArray();
@@ -65,18 +69,24 @@ class StyleImportController extends Controller
                 if($data == ''){
                     continue;
                 }
+
                 // make style
                 $other_data = $this->makeStyleOtherInfo($data['otherInfo'], $data['styleInfo'],$libraries['operation'], $pkey);
-                if($other_data['type'] == 'error'){
+                /*if($other_data['type'] == 'error'){
                     DB::rollback();
                     return $other_data;
-                }
-                $other_info = $other_data['value'];
+                }*/
+
+                $other_info = $other_data['value']??[];
                 $style_data = $this->makeStyleStructure($data['styleInfo'], $other_info, $libraries, $getColor, $pkey);
+                if(!isset($style_data['type'])){
+                    continue;
+                }
                 if($style_data['type'] == 'error'){
                     DB::rollback();
                     return $style_data;
                 }
+                // dd($style_data);
                 $style_info = $style_data['value'];
                 
                 unset($data['styleInfo'], $data['otherInfo']);
@@ -136,6 +146,7 @@ class StyleImportController extends Controller
                     $createFlag++;
                 }
             }
+            // dd($resultData);
             if($createFlag == 0){
                 $result['message'] = 'No style found!';
                 return $result;
@@ -265,6 +276,7 @@ class StyleImportController extends Controller
             $style['opr_type'] = [1,1,1,1,1];
             $style['operation_smv'] = [0];
             $style['smv_opr_id'] = [2];
+
             foreach ($styleInfo as $key => $stl) {
                 $seasonKey = array_search('SEASON / DEVELOPMENT STAGE', $stl);
                 if ($seasonKey !== false) {
@@ -272,15 +284,25 @@ class StyleImportController extends Controller
                     $seasonName = trim(str_replace('SMS', '', $seasonName));
                     $style['se_id'] = $libraries['season'][$seasonName]??'';
                 }
+
                 $vendorKey = array_search('VENDOR', $stl);
                 if ($vendorKey !== false) {
                     $style['stl_garment_description'] = $stl[$vendorKey+1]??'';
                 }
                 $dateKey = array_search('DATE', $stl);
                 if ($dateKey !== false) {
-                    $date = $stl[$dateKey+1]??'';
+                    $variantDate = $stl[$dateKey+1]??'';
+                    if(is_numeric($variantDate)){
+                        $UNIX_DATE = (($variantDate - 25569) * 86400);
+                        $date = date("Y-m-d", $UNIX_DATE);
+                    }else{
+                        $date = date("Y-m-d", strtotime($variantDate));
+                    }
                     if($date != ''){
-                        $style['stl_year'] = Carbon::createFromFormat('d/m/Y', $date)->format('Y');
+                        $style['stl_year'] = date('Y', strtotime($date));
+                    }
+                    if($style['stl_year'] == 1970 || $style['stl_year'] == ''){
+                        $style['stl_year'] = date('Y');
                     }
                 }
                 $stl2Key = array_search('STYLE NAME', $stl);
@@ -289,26 +311,27 @@ class StyleImportController extends Controller
                 }
                 $cooKey = array_search('COO', $stl);
                 if ($cooKey !== false) {
-                    $prodType = $stl[$cooKey+1]??'';
+                    $prodType = strtolower($stl[$cooKey+1])??'';
                     $style['prd_type_id'] = $libraries['prodType'][$prodType]??'';
-                    if($style['prd_type_id'] == ''){
-                        return [
-                            'type' => 'error',
-                            'message' => 'Tab - '.$tabIndex. '-'."Product type not found!"
-                        ];
-                    }
+                    // if($style['prd_type_id'] == ''){
+                    //     return [
+                    //         'type' => 'error',
+                    //         'message' => 'Tab - '.$tabIndex. '-'."Product type not found!"
+                    //     ];
+                    // }
                 }
                 $conPersonKey = array_search('CONTACT PERSON', $stl);
                 if ($conPersonKey !== false) {
-                    $gmtType = $stl[$conPersonKey+1]??'';
+                    $gmtType = str_replace(["\n", ' ', '-', "'", '"'], '', strtolower($stl[$conPersonKey+1]))??'';
                     $style['gmt_id'] = $libraries['gmtType'][$gmtType]??'';
-                    if($style['gmt_id'] == ''){
-                        return [
-                            'type' => 'error',
-                            'message' => 'Tab - '.$tabIndex. '-'."Garment type not found!"
-                        ];
-                    }
+                    // if($style['gmt_id'] == ''){
+                    //     return [
+                    //         'type' => 'error',
+                    //         'message' => 'Tab - '.$tabIndex. '-'."Garment type not found!"
+                    //     ];
+                    // }
                 }
+
                 $genderKey = array_search('GENDER', $stl);
                 if ($genderKey !== false) {
                     $style['gender'] = $stl[$genderKey+1]??'';
@@ -320,6 +343,7 @@ class StyleImportController extends Controller
                     $stl_data = $stl[$stlKey+1]??'';
                     $style['stl_data'] = $stl_data != ''?explode(',', $stl_data):[];
                 }
+
             }
             // sp operation
             foreach ($otherInfo as $key => $value) {
@@ -347,16 +371,19 @@ class StyleImportController extends Controller
                 unset($style['stl_data']);
                 $slt1st = explode("-", $sltNameMulti[0]);
                 if(count($slt1st) != 3){
-                    // this is not a style
+                    return 'Not a style';
                 }
                 $style['stlPreFix'] = $slt1st[0].'-'.$slt1st[1];
-                $styleColor = $slt1st[2];
-                $colorId = $getColor[$styleColor] ?? '';
-                if ($colorId == '') {
-                    $colorId = $this->po->insertColor($styleColor);
-                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                $styleColor = $slt1st[2]??'';
+                if($styleColor != ''){
+                    $colorId = $getColor[$styleColor] ?? '';
+                    if ($colorId == '') {
+                        $colorId = $this->po->insertColor($styleColor);
+                        $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                    }
+                    $style['color_id'] = [$colorId];
                 }
-                $style['color_id'] = [$colorId];
+                
                 $style['stl_no'] = $sltNameMulti[0];
                 $style_info[] = $style;
                 if(count($sltNameMulti) > 0){

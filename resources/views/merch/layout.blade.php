@@ -24,8 +24,6 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
     <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
 
-
-
     <style>
         .notifyjs-cornerm, #toast-container {
             z-index: 999999999999 !important;
@@ -79,7 +77,7 @@
             <!-- Page Content  -->
             <div id="content-page" class="content-page">
                 <!-- TOP Nav Bar -->
-                <div class="iq-top-navbar" style="z-index: 9999999999">
+                <div class="iq-top-navbar">
                    <div class="iq-navbar-custom">
                       <div class="iq-sidebar-logo">
                          <div class="top-logo">

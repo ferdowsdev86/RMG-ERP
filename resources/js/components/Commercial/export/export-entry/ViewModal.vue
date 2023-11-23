@@ -775,7 +775,7 @@
                                     <tr>
                                         <td colspan="2" style=""></td>
                                         <td style="text-align:center;"><b>TOTAL</b></td>
-                                        <td style="border-left:1px solid white;text-align:right;padding-left:5px;padding-right:5px;"><b>{{number_format(item.packing_qty)}} Pcs</b></td>
+                                        <td style="border-left:1px solid white;text-align:right;padding-left:5px;padding-right:5px;"><b>{{item.packing_qty}} Pcs</b></td>
                                         <td  style="border-left:1px solid white;"></td>
                                         <td style="text-align:right;padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
                                     </tr>

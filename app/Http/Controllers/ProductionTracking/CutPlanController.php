@@ -1785,9 +1785,8 @@ class CutPlanController extends Controller
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
                 // dd($markerRecode);
-                
+                $cutMarkerSizeIds = [];
                 foreach ($markerRecode as $key => $marker) {
-
                     if(!BundleCutMaster::where([
                         'cut_no'=> $marker->cut_no.$marker->st_marker_no,
                         'st_marker_id'=> $marker->id,
@@ -1840,7 +1839,6 @@ class CutPlanController extends Controller
                                     'created_by' => auth()->user()->id
                                 ]);
                                 foreach ($item['bundles'] as $shade) {
-                                    // dd($shade);
                                     $shade_data = BundleCutShade::create([
                                         'bcm_id' => $master_data->id,
                                         'qty' => $shade['shade_qty'],
@@ -2020,13 +2018,12 @@ class CutPlanController extends Controller
 
                         CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
                     }
-
+                    $cutMarkerSizeIds[] = $marker->cp_marker_id;
                     
                 }
                 if($counter > 0)
                 {
-                    // $cp_marker_id = $marker->cp_marker_id;
-                    // CutPlanMarker::find($cp_marker_id)->update(['bg_lock_status' => 1]);
+                    // CutPlanMarker::whereIn('id',$cutMarkerSizeIds)->update(['bg_lock_status' => 1]);
                     DB::commit();
                     $data['status'] = 'success';
                     $data['message'] = 'Bundle record generated Successfully';

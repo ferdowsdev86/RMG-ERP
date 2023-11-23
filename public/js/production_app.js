@@ -40388,7 +40388,7 @@ var render = function render() {
         staticClass: "text-center"
       }, [_vm._v("\n                                        " + _vm._s(marker.st_total_plies) + "\n                                    ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [marker.lock_status === 0 ? _c("button", {
+      }, [marker.lock_status === 0 && marker.shrinkage !== null ? _c("button", {
         staticClass: "btn btn-sm c-btn btn-primary",
         attrs: {
           title: "Generate Bundle Record",
@@ -40401,7 +40401,9 @@ var render = function render() {
         }
       }, [_c("i", {
         staticClass: "fa fa-qrcode"
-      })]) : _c("a", {
+      })]) : marker.shrinkage === null ? _c("a", {
+        staticClass: "text-center"
+      }, [_vm._v("-")]) : _c("a", {
         staticStyle: {
           color: "white !important"
         },

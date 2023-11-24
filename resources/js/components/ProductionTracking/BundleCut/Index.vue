@@ -2,8 +2,9 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
+                <div class="col-md-12 text-right top-breadcrumbs">
                     <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
+                    <a :href="base_url+'/production/cut-plan'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Cut Plan</a>
                 </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
@@ -379,6 +380,7 @@ export default {
     },
     data() {
         return {
+            base_url:window.location.origin,
             btnLoader:false,
             dialog: false,
             bundleRecordModal: false,
@@ -990,8 +992,11 @@ export default {
     background: white;
     border-radius: 50%;
 }
-
-/* This bridges the gap so you can mouse into the tooltip without it disappearing */
+.top-breadcrumbs{
+    position: absolute;
+    top: -55px;
+    left: -20px;
+}
 .tooltip-wrapper {
     position: relative;
 }

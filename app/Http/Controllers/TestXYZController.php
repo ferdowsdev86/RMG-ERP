@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->buyerAttProcessWithSalary();
+        // return $this->incrementEntryManual();
         return "";
     }
 
@@ -4373,7 +4373,7 @@ class TestXYZController extends Controller
                 'current_salary' => $value['current_salary'],
                 'increment_type' => 2,
                 'increment_amount' => $value['increment_amount'],
-                'effective_date' => '2023-10-01',
+                'effective_date' => '2023-11-01',
                 'initial_designation_id' => $promotion,
                 'designation_id' => $promotion,
                 'prepared_by' => 256,

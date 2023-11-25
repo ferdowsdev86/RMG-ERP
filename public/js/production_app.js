@@ -12023,13 +12023,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       btnLoader: false,
       loading: false,
       po_expand: false,
-      shades: [],
+      // shades:[],
+      shades: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],
       marker_statements: {},
       marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']
     };
   },
   created: function created() {
-    this.getShades();
+    // this.getShades();
     this.viewData();
     this.getOrderFabricSupplier();
   },

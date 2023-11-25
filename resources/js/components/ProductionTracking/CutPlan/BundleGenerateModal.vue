@@ -54,7 +54,8 @@
                                             <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
                                         </td> -->
                                         <td class="text-center">
-                                            <button v-if="marker.lock_status === 0" @click="bundleGenerate(cut, marker.id)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
+                                            <button v-if="marker.lock_status === 0 && marker.shrinkage !== null" @click="bundleGenerate(cut, marker.id)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
+                                            <a v-else-if="marker.shrinkage === null" class="text-center">-</a>
                                             <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
                                         </td>
                                     </tr>

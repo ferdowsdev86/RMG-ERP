@@ -270,7 +270,7 @@
             });
             if(counter > 0)
             {
-                $.notify('Please fillup marker shade information','error');
+                $.notify('Please fill up marker shade information','error');
             }else{
                 if(this.marker_statements.max_bundle_size)
                 {
@@ -282,6 +282,7 @@
                         if(res.data.status === 'success')
                         {
                             this.$emit('hideModal');
+                            location.reload();
                         }
 
                     })

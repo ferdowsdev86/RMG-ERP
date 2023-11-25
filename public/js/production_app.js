@@ -33224,7 +33224,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])]), _vm._v(" "), _vm.attributes.edit || _vm.attributes.user_id === row.created_by ? _c("a", {
+      }, [_vm._v("View ")])]), _vm._v(" "), _vm.attributes.edit || _vm.attributes.user_id === row.created_by ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button"
@@ -33238,7 +33238,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-pencil bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Edit")])]) : _vm._e(), _vm._v(" "), _vm.attributes["delete"] || _vm.attributes.user_id === row.created_by ? _c("a", {
+      }, [_vm._v("Edit ")])]) : _vm._e(), _vm._v(" "), _vm.attributes["delete"] || _vm.attributes.user_id === row.created_by ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         on: {
           click: function click($event) {
@@ -33249,7 +33249,7 @@ var render = function render() {
         staticClass: "fa fa-trash text-danger"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Delete")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("Delete ")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))

@@ -1624,7 +1624,11 @@ class CutPlanController extends Controller
                     $makerStatement = array_merge($makerStatement, $cutMarker['markers']);
                 }
             }
-
+            if(!isset($request->max_bundle_size) || $request->max_bundle_size == null || $request->max_bundle_size == ''){
+                $data['message'] = "Max bundle size not set, please reload the page and try again!";
+                return response()->json($data);
+            }
+            
             $maxSize = $request->max_bundle_size;
             $parts = DB::table('mbm_production.bundle_parts')
                 ->where([['stl_id',$style['stl_id']],['status',1]])
@@ -1744,7 +1748,6 @@ class CutPlanController extends Controller
                                                     $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = 0;
                                                 }
                                                 $divSize = $shaData['shade_qty'] > 0 && $maxSize > 0 && ($shaData['shade_qty'] > $maxSize)?(int)ceil($shaData['shade_qty']/$maxSize):1;
-                                                // dd($divSize);
                                                 if($divSize > 1){
                                                     $bundleTQty = $shaData['shade_qty'];
                                                     for ($i=0; $i < $divSize; $i++) {
@@ -1807,11 +1810,11 @@ class CutPlanController extends Controller
                             if(collect($po_sizes)->sum('qty') > 0){
                                 $poz->sizes = $po_sizes;
                                 $poz->po_qty = collect($po_sizes)->sum('qty');
-                                $q->po[] = $poz;
+                                // $q->po[] = $poz;
                             }
                         }
                         $q->size_po = $sizeWiseRecode;
-                        $q->total_po = count($q->po);
+                        // $q->total_po = count($q->po);
                         return $q;
                     });
                 // dd($request->cutting_id, $markerRecode);

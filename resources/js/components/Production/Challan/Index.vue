@@ -114,11 +114,11 @@
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                         <span class="text-black">View</span>
                                                                     </button>
-                                                                    <a v-if="attributes.edit" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
+                                                                    <a v-if="attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         <span class="text-black">Edit</span>
                                                                     </a>
-                                                                    <a  v-if="attributes.delete || attributes.user_id === row.created_by "  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
+                                                                    <a  v-if="attributes.delete || attributes.user_id === row.created_by"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
                                                                         <i class="fa fa-trash text-danger"></i>
                                                                         <span class="text-black">Delete</span>
                                                                     </a>

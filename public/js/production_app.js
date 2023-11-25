@@ -33224,7 +33224,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])]), _vm._v(" "), _vm.attributes.edit ? _c("a", {
+      }, [_vm._v("View")])]), _vm._v(" "), _vm.attributes.edit || _vm.attributes.user_id === row.created_by ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button"

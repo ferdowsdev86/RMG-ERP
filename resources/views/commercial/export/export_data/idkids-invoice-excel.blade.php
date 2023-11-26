@@ -200,7 +200,8 @@
                     >
                         {{ $export->lc_type === 1 ? 'CONTRACT' : 'L/C' }} ISSUING BANK: <br>
                         {{strtoupper($export->lc_issue_bank)}} <br>
-                       {!! str_replace('&','&amp;' ,Str::upper($export->buyer_bank_branch_address)) !!}
+                       {{-- {!! str_replace('&','&amp;' ,Str::upper($export->buyer_bank_branch_address)) !!} --}}
+                       {{strtoupper($export->buyer_bank_branch_address)}}
                     </th>
                 </tr>
 

@@ -110,17 +110,17 @@
                                                                     <i class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <button class="dropdown-item btn btn-sm btn-secondary hidden-print" style="cursor: pointer;" @click="viewChallanModal(row.id)">
+                                                                    <button  class="dropdown-item btn btn-sm btn-secondary hidden-print" style="cursor: pointer;" @click="viewChallanModal(row.id)">
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
-                                                                        <span class="text-black">View</span>
+                                                                        <span class="text-black">View </span>
                                                                     </button>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
+                                                                    <a v-if="attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                                                        <span class="text-black">Edit</span>
+                                                                        <span class="text-black">Edit </span>
                                                                     </a>
-                                                                    <a class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
+                                                                    <a  v-if="attributes.delete || attributes.user_id === row.created_by"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
                                                                         <i class="fa fa-trash text-danger"></i>
-                                                                        <span class="text-black">Delete</span>
+                                                                        <span class="text-black">Delete </span>
                                                                     </a>
                                                                 </div>
                                                             </div>

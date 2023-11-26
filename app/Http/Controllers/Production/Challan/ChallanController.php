@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Production\Challan;
 
-use App\Exceptions\UserDisplayableException;
 use Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use App\Services\Finance\FinanceService;
+use App\Exceptions\UserDisplayableException;
 use App\Models\BillTracking\TrackingBooking;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
@@ -31,6 +32,34 @@ class ChallanController extends Controller
         $data['ship_mode'] = shipping_mode_4_select();
         $data['uom'] = uom_4_select();
 
+        $data['ship_mode'] = shipping_mode_4_select();
+        $data['uom'] = uom_4_select();
+
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
+        {
+            $data['add'] = true;
+            $data['edit'] = true;
+            $data['view'] = true;
+            $data['delete'] = true;
+        }
+        if(auth()->user()->canany(['Challan Add']))
+        {
+            $data['add'] = true;
+        }
+        if(auth()->user()->canany(['Challan Edit']))
+        {
+            $data['edit'] = true;
+        }
+        if(auth()->user()->canany(['Challan View']))
+        {
+            $data['view'] = true;
+        }
+        if(auth()->user()->canany(['Challan Delete']))
+        {
+            $data['delete'] = true;
+        }
+        $data['user_id'] = Auth::user()->id;
+        
         return view('production.challan.list', compact('data'));
     }
 

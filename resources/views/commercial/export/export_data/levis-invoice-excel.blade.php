@@ -862,7 +862,7 @@
 
                         "
                     >
-                        $ {{$value->value}}
+                        $ {{number_format((float)$value->value, 2, '.', '')}}
                     </td>
                 </tr>
 
@@ -959,7 +959,7 @@
                             padding-bottom: 0px !important;
                         "
                     >
-                        $ {{$export->total_invoice_value}}
+                        $ {{number_format((float)$export->total_invoice_value, 2, '.', '')}}
                     </td>
                 </tr>
 

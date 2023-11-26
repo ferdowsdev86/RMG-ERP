@@ -35,6 +35,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::post('auto-packing-delete/{id}', 'FileUploadController@packDelete');
     });
     Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {
+        Route::post('get-new-challan-no', 'ChallanController@getChallanNo');
         Route::resource('list', ChallanController::class);
         Route::get('challan_list','ChallanController@dataTable');
         Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');
@@ -48,4 +49,20 @@ Route::group(['prefix' => 'production'], function () {
             Route::get('get_challan_data', 'ChallanController@get_challan_data');
         });
     });
+
+    /*
+*--------------------------------------------------------------
+* Setup
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'setup', 'namespace' => 'ProductionTracking\Setup'], function () {
+     //Cutting Size
+     Route::resource('cutting_size','CuttingSizeController');
+     //Shade Shrinkage
+     Route::resource('shade_shrinkage','ShadeShrinkageController');
+     Route::post('shade_shrinkage_filter', 'ShadeShrinkageController@filter');
+     //Cutting Percentage
+     Route::resource('cutting_percentage','CuttingPercentageController');
+});
+
 });

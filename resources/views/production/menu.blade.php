@@ -165,7 +165,7 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
          @endif -->
-         @if (auth()->user()->canany(['Cutting Production Report', 'Daily Production List', 'Sewing WIP Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report', 'Defect Production Report', 'Floor Attendance Report']))
+         @if (auth()->user()->canany(['Cutting Production Report', 'Daily Production List', 'Sewing WIP Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report', 'Defect Production Report', 'Floor Attendance Report', 'PO Production Report']))
         <li class="@if($segment2 == 'reports') active @endif">
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -241,6 +241,13 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['PO Production Report']))
+                <li class="{{ $segment3 == 'po-production-tracking' ? 'active' : '' }}">
+                    <a href="{{ url('/production/po-production-tracking')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>PO Wise Production</span>
+                    </a>
+                </li>
+                @endif
 
             </ul>
         </li>
@@ -300,6 +307,30 @@ $segment5 = request()->segment(5);
             <a href="{{ url('production/production-scan-process?opr_id=3&status=Out') }}" class="iq-waves-effect">
                 <i class="las la-qrcode"></i><span>Finishing Production </span>
             </a>
+        </li>
+        @endif
+
+        @if (auth()->user()->canany(['Production Setup']) || $user->hasRole('Super Admin'))
+        <li class="menu-level @if ($segment2 == 'setup') active @endif">
+            <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Cutting Size']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'cutting_size') active @endif">
+                    <a href="{{ url('production/setup/cutting_size') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Cutting Size</a>
+                </li>
+                @endif
+                 @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Shade Shrinkage']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'shade_shrinkage') active @endif">
+                    <a href="{{ url('production/setup/shade_shrinkage') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Shade Shrinkage</a>
+                </li>
+                @endif
+                  @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Cutting Percentage']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'cutting_percentage') active @endif">
+                    <a href="{{ url('production/setup/cutting_percentage') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Cutting Percentage</a>
+                </li>
+                @endif
+               
+            </ul>
         </li>
         @endif
 

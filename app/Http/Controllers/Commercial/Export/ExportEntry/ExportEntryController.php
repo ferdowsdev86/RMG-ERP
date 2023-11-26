@@ -120,7 +120,7 @@ class ExportEntryController extends Controller
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*',
+        ->select('e.*',DB::raw("REPLACE(FORMAT(IFNULL(e.total_invoice_value,0),2),',','') as total_invoice_value"),
         DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invdate"),
         DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as expdate"),
         DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elcdate"),
@@ -130,7 +130,7 @@ class ExportEntryController extends Controller
         DB::raw("COALESCE(b.short_code,leanb.short_code) as lean_bank"),
         DB::raw("COALESCE(bb.short_code,buyerb.short_code) as buyer_bank"),
         'byr.b_id','byr.b_name','c.cnt_name','byr.b_shortname as buyer','c.cnt_name as country',
-        'e.total_invoice_qty','e.total_invoice_value',
+        'e.total_invoice_qty',
         DB::raw("(CASE WHEN (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL) THEN 'DM' WHEN (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL) THEN 'XF'
         WHEN (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL) THEN 'XBD' WHEN (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) THEN 'SFP' ELSE NULL END)
          as invoice_stage"),'e.status')
@@ -421,7 +421,7 @@ class ExportEntryController extends Controller
             epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
             epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
             epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,epo.ncm_code")
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -564,7 +564,7 @@ class ExportEntryController extends Controller
                     'updated_at' => date('Y-m-d H:i:s'),
                 ])->all();
 
-                $export_old_po = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
+                // $export_old_po = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
                 if ($export->update($collection)) {
                     if (count($request->po_list) > 0) {
                         // $export_new_po = collect($request->po_list)->pluck('po_id')->all();
@@ -914,7 +914,7 @@ class ExportEntryController extends Controller
                 'a.mr_purchase_order_id as po_id',
                 'd.po_no',
                 'b.order_code',
-                'c.stl_no',
+                'c.stl_no','c.stl_id',
                 'c.stl_description',
                 'a.cat_no',
                 'a.inv_qty',
@@ -934,7 +934,7 @@ class ExportEntryController extends Controller
                 'd.buyer_contract',
                 'a.sl_no',
                 'a.lot_no','a.tc_status',
-                DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),'a.ncm_code',
+                DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                 'a.mr_order_entry_order_id','a.delivery_id','a.material_group',
                 'a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
                 'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
@@ -1247,7 +1247,14 @@ class ExportEntryController extends Controller
         } else {
             $export->packing_data = $packing_data;
             $export->packing_data_length = count($packing_data);
+
         }
+        $export->brand = '';
+        if($export->mr_buyer_b_id == 136)
+        {
+            $export->brand = DB::table('mr_style as s')->join('mr_brand as b','s.mr_brand_br_id','b.br_id')->where('stl_id',collect($exp_po)->first()->stl_id)->value('b.br_name');
+        }
+
         // dd($export->packing_data);
 
         $export_po = collect($exp_po)->map(function ($p) use ($export, $size_group) {
@@ -1350,6 +1357,7 @@ class ExportEntryController extends Controller
             $export->total_size_dzn_qty = number_format($export->total_size_qty / 12, 2, '.', '');
         }
         $export->po_info = $export_po;
+        $export->total_invoice_value = number_format($export->total_invoice_value,2,'.','');
         $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
         $export->custom_total = number_format(collect($export_po)->sum('custom_total'), 2, '.', '');
         $export->custom_total_invoice_value_in_words = $export->custom_total > 0 ? convert_number_to_words($export->custom_total, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY' : '';
@@ -1890,7 +1898,7 @@ class ExportEntryController extends Controller
                     'a.mr_purchase_order_id as po_id',
                     'd.po_no',
                     'b.order_code',
-                    'c.stl_no',
+                    'c.stl_no','c.stl_id',
                     'a.cat_no',
                     'a.inv_qty',
                     'a.unit_price',
@@ -1908,7 +1916,7 @@ class ExportEntryController extends Controller
                     'd.buyer_contract',
                     'a.sl_no',
                     'a.lot_no',
-                    'a.tc_status','a.ncm_code',
+                    'a.tc_status',
                     DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                     'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total"),
                     'a.custom_price',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.custom_price,0)),2),',','') AS custom_total")
@@ -2146,6 +2154,12 @@ class ExportEntryController extends Controller
             } else {
                 $export->packing_data = $packing_data;
                 $export->packing_data_length = count($packing_data);
+            }
+
+            $export->brand = '';
+            if($export->mr_buyer_b_id == 136)
+            {
+                $export->brand = DB::table('mr_style as s')->join('mr_brand as b','s.mr_brand_br_id','b.br_id')->where('stl_id',collect($exp_po)->first()->stl_id)->value('b.br_name');
             }
 
             $export_po = collect($exp_po)->map(function ($p) use ($export, $size_group) {
@@ -2636,7 +2650,6 @@ class ExportEntryController extends Controller
                 $po->price_status = false;
                 $po->old_price = 0;
                 $po->inr = 0;
-                $po->ncm_code = '';
                 $po->material_group = $export_po_details ? $export_po_details->material_group : $p->material_group;
                 $po->size_group[] = [
                     'group_name' => "",
@@ -2745,10 +2758,11 @@ class ExportEntryController extends Controller
         try {
             $notify_parties = DB::table('mr_buyer_notify_parties')
                 ->select('id', 'name', 'address')
-                ->where([['mr_buyer_id', $buyer_id], ['country_id', $country_id]])
+                ->where([['mr_buyer_id', $buyer_id], ['country_id', $country_id],['updated_status',1]])
+                ->whereNull('deleted_at')
                 ->get();
             if (!$notify_parties->isEmpty()) {
-                $notify_party_contacts = collect(DB::table('mr_notify_party_contacts')->select('id', 'notify_party_id', 'name')->get())->groupBy('notify_party_id')->all();
+                $notify_party_contacts = collect(DB::table('mr_notify_party_contacts')->select('id', 'notify_party_id', 'name')->whereNull('deleted_at')->where('updated_status',1)->get())->groupBy('notify_party_id')->all();
                 $data['value'] = collect($notify_parties)->map(function ($q) use ($notify_party_contacts) {
                     $q->contacts = isset($notify_party_contacts[$q->id]) ? $notify_party_contacts[$q->id] : [];
                     return $q;

@@ -129,14 +129,14 @@ $i =1;
                             @endphp
                             <td>
                                 @if (isset($article[intval($color_id)]->art_name))
-                                    {{ $article[$color[$pi->clr_id]->article]->art_name }}<br>
-                                    {{ $article[$color[$pi->clr_id]->article]->composition }} <br>
-                                    {{ $article[$color[$pi->clr_id]->article]->construction }} <br>
+                                    {{isset($color[$pi->clr_id]->article) ? $article[$color[$pi->clr_id]->article]->art_name : '' }}<br>
+                                    {{ isset($color[$pi->clr_id]->article) ? $article[$color[$pi->clr_id]->article]->composition :'' }} <br>
+                                    {{ isset($color[$pi->clr_id]->article) ? $article[$color[$pi->clr_id]->article]->construction :''}} <br>
                                 @else
                                 @isset($article[$pi->art_id]->art_name)
-                                    {{ $article[$pi->art_id]->art_name }}<br>
-                                    {{ $article[$pi->art_id]->composition }} <br>
-                                    {{ $article[$pi->art_id]->construction }} <br>
+                                    {{ $article[$pi->art_id]->art_name??'' }}<br>
+                                    {{ $article[$pi->art_id]->composition??'' }} <br>
+                                    {{ $article[$pi->art_id]->construction??'' }} <br>
                                 @endisset()
                                 @endif
                             </td>

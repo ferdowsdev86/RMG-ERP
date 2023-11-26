@@ -5,6 +5,10 @@
                     <div class="panel-body">
                         <div class="row">
 
+                            <div class="col-12 text-right">
+                                <button class="btn btn-primary btn-sm" @click="add"><i class="las la-plus-circle"></i> Add New</button>
+                            </div>
+
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -238,6 +242,7 @@
                                                                                 <tr class="sticky-top bg-primary">
                                                                                     <th scope="col" class="bg-primary text-center">SL</th>
                                                                                     <th scope="col" class="bg-primary text-center">MC -ADN.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">BTB No.</th>
                                                                                     <th scope="col" class="bg-primary text-center">Invoice Value</th>
                                                                                     <th scope="col" class="bg-primary text-center">Premium(BDT)</th>
                                                                                     <th scope="col" class="bg-primary text-center">COVER NO DT.</th>
@@ -250,6 +255,7 @@
                                                                                     <tr v-for="(invoice,i) in fields.invoices" :key="i">
                                                                                         <td>{{i+1}}</td>
                                                                                         <td class="text-center">{{invoice.marine_cover_no}}</td>
+                                                                                        <td class="text-center">{{invoice.lc_number}}</td>
                                                                                         <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(invoice.total_amend_amount)}}</td>
                                                                                         <td class="text-right">
                                                                                             <input
@@ -270,17 +276,15 @@
                                                                                     </tr>
                                                                                     <tr>
                                                                                         <td></td>
-                                                                                        <td class="text-center"></td>
+                                                                                        <td class="text-center" colspan="2"></td>
                                                                                         <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(total_invoice_value)}}</td>
                                                                                         <td class="text-right">TK&nbsp;{{new Intl.NumberFormat('en-IN').format(total_premium_amount)}}</td>
-                                                                                        <td class="text-center"></td>
-                                                                                        <td class="text-center"></td>
-                                                                                        <td class="text-center"></td>
+                                                                                        <td class="text-center" colspan="3"></td>
                                                                                     </tr>
                                                                                 </template>
                                                                                 <template v-else>
                                                                                     <tr>
-                                                                                        <td colspan="7" class="text-center text-danger">No Record Inserted</td>
+                                                                                        <td colspan="8" class="text-center text-danger">No Record Inserted</td>
                                                                                     </tr>
                                                                                 </template>
                                                                             </tbody>
@@ -688,11 +692,12 @@
                                 this.dialog = false;
                                 this.save_btn_loading = false;
                                 var k = this.fields.index;
-                                this.filteredData[k].code = response.data.value.code;
-                                this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
-                                this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
-                                this.filteredData[k].invoice_no = response.data.value.invoice_no;
-                                this.filteredData[k].date = response.data.value.date;
+                                // this.filteredData[k].code = response.data.value.code;
+                                // this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
+                                // this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
+                                // this.filteredData[k].invoice_no = response.data.value.invoice_no;
+                                // this.filteredData[k].date = response.data.value.date;
+                                this.getListData();
                             }
 
                             $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -716,7 +721,7 @@
                         if (response.data.status === true) {
                             this.dialog = false;
                             this.save_btn_loading = false;
-                            this.filteredData.unshift(response.data.value);
+                            this.getListData();
                         }
 
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");

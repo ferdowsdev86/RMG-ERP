@@ -22,6 +22,7 @@ use Validator;
 use ZipArchive;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Commercial\SalesContractExport;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class SalesContractController extends Controller
 {
@@ -300,144 +301,10 @@ class SalesContractController extends Controller
     # Contract Sales list
     public function salesContractList()
     {
+     // $data['salesContractFile'] = DB::table('mr_file')->where('subject_type', 'sales_contract')->get()->keyBy('subject_id');
 
-        $data = DB::table('cm_sales_contract as co')
-                ->select(
-                    "co.*",
-                    "b.b_name",
-                    "u.hr_unit_short_name as hr_unit_name",
-                    "cm_file.file_no",
-                    "byr_bank_info.bank_name as byr_bank",
-                    "lean_bank_info.bank_name as lean_bank"
-                )
-                ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 'co.mr_buyer_b_id')
-                ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
-                ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
-                ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
-                ->leftJoin('cm_file', 'co.file_no_id', 'cm_file.id')
-                ->leftJoin('bank as byr_bank_info', 'co.btb_bank_id', 'byr_bank_info.id')
-                ->leftJoin('bank as lean_bank_info', 'co.lc_open_bank_id', 'lean_bank_info.id')
-                ->whereIn('co.buyer_status', [1, 2])
-                ->orderBy('co.id', 'desc')
-                ->groupBy('co.id')
-                ->get();
-
-
-            $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get();
-
-            $salesContractAmend = SalesContractAmend::get();
-            // $salesContractAmend = $amendInfo->where('lock_status',1);
-            $salesContractFile = DB::table('mr_file')->where('subject_type', 'sales_contract')->groupBy('subject_id')->get();
-
-            $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile, $cm_pi_all) {
-
-                $q->last_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id;
-                $q->last_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->amend_no;
-                $q->last_amend_lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->lock_status;
-                $last_locked_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->amend_no??null;
-                $last_amend_date = date('d-m-Y', strtotime($salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->elc_amend_date??null));
-
-                if($q->last_amend_no == 0 && ($q->last_amend_lock_status == 2 || $q->last_amend_lock_status ==0)){
-                    $contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_value??0;
-                    $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??0;
-                    $q->contract_value = number_format($contract_value,2,'.','');
-                    $q->amend_info = $q->last_amend_no .' ( '. $last_amend_date .' )';
-                    $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->btb_status??null;
-                    $q->lock_status = $q->last_amend_lock_status;
-                    $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->sent_by??null;
-                    $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->created_by??null;
-                    $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id??null;
-                }else{
-                    $contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_value??0;
-                    $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_qty??0;
-                    $q->contract_value = number_format($contract_value,2,'.','');
-                    $q->amend_info = $last_locked_amend_no .' ( '. $last_amend_date .' )';
-                    $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->btb_status??null;
-                    $q->lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->lock_status??null;
-                    $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->sent_by??null;
-                    $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->created_by??null;
-                    $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->id??null;
-                }
-
-                $q->amend_date = $last_amend_date;
-
-                $q->march_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id;
-                if($q->mr_buyer_b_id==47 && $q->last_amend_no != 0)
-                {
-                    $q->march_amendment_pdf = '/merch/sales_contract/report_amend_pdf_download/'.$q->id;
-                }
-                else
-                {
-                    $q->march_amendment_pdf = '';
-                }
-                if($q->mr_buyer_b_id==44)
-                {
-                    $q->comm_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id.'?type=comm_sales_contract';
-                }
-                else
-                {
-                    $q->comm_sales_contract_pdf = '';
-                }
-
-
-
-                if( $q->last_amend_id == $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 1){
-                    $q->last_amend_status = 0; // last amendment and btb not done and not returned
-                    $q->status_color = 'bg-danger';
-                }else if($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==0 && ($q->lock_status == 2 || $q->lock_status == 0)){
-                    $q->last_amend_status = 2; // last amendment and btb not done and already returned
-                    $q->status_color = 'bg-warning';
-                }else if ($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==1 && $q->lock_status == 1){
-                    $q->last_amend_status = 1; // last amendment and btb done and not returned
-                    $q->status_color = 'bg-success';
-                }else if ($q->last_amend_id!= $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 1){
-                    $q->last_amend_status = 3; // not last amendment and btb done and not returned
-                    $q->status_color = 'bg-warning';
-                }
-
-
-                $q->file_exists = false;
-                if ($salesContractFile->where('subject_id', $q->id)->first()) {
-                    $q->file_exists = true;
-                }
-                $q->file_exists = true;
-
-
-                $cm_pi = collect($cm_pi_all)->where('contract_id',$q->id)->all();
-                if(!empty( $cm_pi))
-                {
-                $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
-                $btb_pi = collect($cm_pi)->map(function($q){
-                    $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
-                    $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
-                    return $q;
-                });
-                if(count($ref_pi_id) > 0)
-                {
-                    $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
-                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
-                    });
-                }
-                else
-                {
-                    $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
-                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
-                    });
-                }
-
-                $q->btb_value = $contract_btb_value[$q->id];
-                $q->percentage = $q->contract_value > 0 ? number_format(($q->btb_value/$q->contract_value) * 100,2,'.','') : 0;
-
-            }
-            else
-            {
-                $q->btb_value = '';
-                $q->percentage = '';
-            }
-
-                return $q;
-            });
-
+     $data = [];
+ 
         return view('commercial.export.salescontract.salescontract_list', compact('data'));
     }
 
@@ -1082,56 +949,7 @@ class SalesContractController extends Controller
         toastr()->error('File not Found');
         return back();
     }
-    // public function returnToMerch(Request $request)
-    // {
-    //     DB::beginTransaction();
-    //     try {
-    //         $user = Auth::user();
-    //         DB::table('mbmcomm.return_history')->insert([
-    //             'master_id' => $request->selected_sales_contact_id,
-    //             'type' => 'sales_contract',
-    //             'comment' => $request->comment,
-    //             'returned_by' => $user->id,
-    //         ]);
-    //         DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->update(['buyer_status' => 2]);
-
-    //         $userName = $user->name;
-    //         // Notification
-    //         $mr_buyer_b_id = DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->first()->mr_buyer_b_id ?? null;
-
-    //         if ($mr_buyer_b_id) {
-    //             $users = User::permission('Receiver for Return Salse Contact')->get();
-    //             $users = collect($users)->map(function ($q) use ($mr_buyer_b_id) {
-    //                 $buyerData = explode(',', $q->buyer_permissions);
-    //                 if (in_array($mr_buyer_b_id, $buyerData)) {
-    //                     return $q;
-    //                 }
-    //                 return null;
-    //             })->filter();
-
-    //             if (count($users) != 0) {
-    //                 foreach ($users as $user) {
-    //                     $notification_data = [];
-    //                     $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/' . $request->selected_sales_contact_id);
-    //                     $notification_data['title'] = 'Sales Contact return from Commercial ' . $userName . ' for this reason- ' . $request->comment;
-
-    //                     $user->notify((new SalesContactReturn($notification_data))->delay(now()->addSeconds(2)));
-    //                 }
-    //             }
-    //         }
-
-    //         DB::commit();
-    //         $data['type'] = 'success';
-    //         $data['message'] = 'Successfully Return to Merchandiser';
-
-    //         return response($data);
-    //     } catch (\Exception $e) {
-    //         DB::rollback();
-    //         $data['message'] = $e->getMessage();
-    //         return response($data);
-    //     }
-
-    // }
+   
     public function returnAmendToMerch(Request $request)
     {
 
@@ -1492,5 +1310,69 @@ class SalesContractController extends Controller
             return $data;
 
         }
+    }
+
+    public function dataTable(Request $request)
+    {
+
+        $query = SalesContract::with(['last_locked_amend','sc_files'])
+        ->leftJoin('cm_file as f','cm_sales_contract.file_no_id','f.id')
+        ->leftJoin('bank as lb','cm_sales_contract.lc_open_bank_id','lb.id')
+        ->leftJoin('bank as bb','cm_sales_contract.btb_bank_id','bb.id')
+        ->leftJoin('mr_buyer as b','cm_sales_contract.mr_buyer_b_id','b.b_id')
+        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->selectRaw("
+        cm_sales_contract.id,
+        cm_sales_contract.file_no_id,
+        cm_sales_contract.mr_buyer_b_id,
+        cm_sales_contract.hr_unit_id,
+        cm_sales_contract.lc_contract_type,
+        cm_sales_contract.lc_contract_no,
+        cm_sales_contract.currency_id,
+        cm_sales_contract.buyer_status,
+        DATE_FORMAT(cm_sales_contract.contract_issue_date,'%d-%b-%Y') as contract_issue_date,
+        cm_sales_contract.btb_bank_id,
+        cm_sales_contract.lc_open_bank_id,
+        cm_sales_contract.buyer_bank_branch_id,
+        cm_sales_contract.lc_bank_branch_id,
+        cm_sales_contract.close_date,
+        cm_sales_contract.lsd,
+        f.file_no,
+        b.b_name,
+        lb.bank_name as lien_bank,
+        bb.bank_name as buyer_name,
+        u.hr_unit_short_name as unit_name
+        ")
+        ->whereIn('cm_sales_contract.buyer_status', [1, 2])
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('b.b_name', 'like', "%{$request->search}%")
+                ->orWhere('lb.bank_name', 'like', "%{$request->search}%")
+                ->orWhere('bb.bank_name', 'like', "%{$request->search}%")
+                ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
+                ->orWhere('cm_sales_contract.lc_contract_no', 'like', "%{$request->search}%");
+            });
+        })
+       ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('cm_sales_contract.id');
+        })->get();
+
+      
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 }

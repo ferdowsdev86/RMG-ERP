@@ -37,7 +37,6 @@ class OnePointFiveInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            
             $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
@@ -60,10 +59,6 @@ class OnePointFiveInspectionController extends Controller
             ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
             ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
             ->leftJoin('users as u','a.inspected_by','u.id')
-            // ->where(function($q){
-            //     $q->where('m.type','LIKE',"%2%")
-            //       ->orWhere('m.type','LIKE',"%3%");
-            // })
             ->when($challan_no,function($q) use ($challan_no){
                 $q->where('g.id',$challan_no);
             })
@@ -114,7 +109,9 @@ class OnePointFiveInspectionController extends Controller
                 $query = $query->where('sh.shade_name','LIKE','%'.$request->shade.'%');
             }
 
+            $query = $query->distinct();
             $query = $query->select('po.po_no','art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status','o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
+
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
@@ -125,12 +122,9 @@ class OnePointFiveInspectionController extends Controller
             {
                 $limit = $query->count();
             }
+
             $query = $query->get()->paginate($limit);
-            // dd(DB::getQueryLog());
-            // dd($x);
-            // $query = $query->paginate($limit);
-            // dd(DB::getQueryLog());
-            // dd($query);
+            
             return AccessoriesListResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

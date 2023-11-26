@@ -3,6 +3,8 @@
 namespace App\Models\ProductionTracking;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\ProductionTracking\CutPlanMarkerSize;
+use App\Models\ProductionTracking\CutPlanMarkerStatement;
 
 class CutPlanMarker extends Model
 {
@@ -17,5 +19,9 @@ class CutPlanMarker extends Model
     public function sizes()
     {
         return $this->hasMany(CutPlanMarkerSize::class,'cp_marker_id','id')->orderBy('id','asc');
+    }
+    public function statements()
+    {
+        return $this->hasMany(CutPlanMarkerStatement::class,'cp_marker_id','id')->orderBy('id','asc');
     }
 }

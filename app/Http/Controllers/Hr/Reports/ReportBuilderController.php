@@ -244,7 +244,7 @@ class ReportBuilderController extends Controller
                     $q->unit_sequence = $unitSequence;
                     $q->ot_nonot = ($q->ot_status == 1?'OT':'Non-OT');
                     $q->doj = date('Y-m-d', strtotime($q->as_doj));
-
+                    
                     $q->unit  = $getUnit[$q->as_unit_id]['hr_unit_short_name']??'';
                     $q->location  = $getLocation[$q->as_location]['hr_location_short_name']??'';
                     $q->designation = $getDesignation[$q->as_designation_id]['hr_designation_name']??'';
@@ -257,8 +257,14 @@ class ReportBuilderController extends Controller
                     
                     $q->serial = $q->as_oracle_sl.$q->temp_id;
                     $doj = date('Y-m-d', strtotime($q->as_doj));
-                    $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
-                    $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
+                    if(!in_array($q->emp_status, [1,6])){
+                        $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff($q->as_status_date)->format('%y years, %m months, %d days');
+                        $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff($q->as_status_date)->format('%y.%M%D');
+                    }else{
+                        $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
+                        $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
+                    }
+                    
                     $q->grade_sequence = $gradeSequence;
                     $q->grade_name = $gradeName;
                     

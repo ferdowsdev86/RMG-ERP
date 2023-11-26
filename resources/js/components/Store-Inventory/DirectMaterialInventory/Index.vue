@@ -782,8 +782,12 @@ export default {
                     let editData = response.data.data;
                     if (editData.category == '1') {
                         this.passDataToForm.fields.category = 'fabrics';
+                        this.passDataToForm.isFabric = true;
+                        this.passDataToForm.isAccessories = false;
                     } else {
                         this.passDataToForm.fields.category = 'accessories';
+                        this.passDataToForm.isFabric = false;
+                        this.passDataToForm.isAccessories = true;
                     }
                     this.passDataToForm.fields.challan_no = editData.challan_no;
                     this.passDataToForm.fields.receive_date = editData.receive_date;

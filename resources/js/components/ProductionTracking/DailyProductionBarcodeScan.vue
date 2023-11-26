@@ -112,7 +112,7 @@
             </div>
         </div>
         <div class="modal fade apps-modal" id="poPrintModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
-            aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            aria-hidden="true" data-backdrop="static" data-keyboard="true">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <div class="modal-header">
@@ -123,8 +123,35 @@
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
                                 <template>
+                                    
+                                    <div v-for="(p, k) in qr_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000;width:70px;">
+                                        <div class="text-center" style="width:70px;">
+                                            <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
+                                                {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
+                                            </p>
+                                            
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                                {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
+                                            </p>
+                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
+                                                {{ p.cut_no }}-B#{{ p.bundle_no }}
+                                            </p>
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
+                                                Line: {{ p.line_name }}
+                                            </p>
+                                            <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                                {{ p.shrinkage }}-{{ p.shade }}
+                                            </p>
+                                        </div>
+                                    </div>
                                     <div v-if="typeof bundle_head !== 'undefined' && bundle_head !== ''" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000;width:70px;">
                                         <div class="text-center" style="width:70px;">
+                                            <p>&nbsp;</p>
+                                            <p>&nbsp;</p>
+                                            <p>&nbsp;</p>
                                             <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ bundle_head.po_no }}</p>
                                             
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ bundle_head.size }}({{ qr_info.length }})</p>
@@ -134,31 +161,8 @@
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                 Line: {{ bundle_head.line_name }}
                                             </p>
-                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 5px; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
+                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                 {{ bundle_head.shrinkage }}-{{ bundle_head.shade }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div v-for="(p, k) in qr_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;width:70px;">
-                                        <div class="text-center" style="width:70px;">
-                                            <p style="font-size:10px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
-                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
-                                                {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
-                                            </p>
-                                            
-                                            <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
-                                                {{ p.stl_no.length >= 9 ? p.stl_no.substring(0,9) + ".." : p.stl_no }}
-                                            </p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
-                                                {{ p.cut_no }}-B#{{ p.bundle_no }}
-                                            </p>
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
-                                                Line: {{ p.line_name }}
-                                            </p>
-                                            <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
-                                            <p style="font-size:10px; padding-bottom: 0; padding-top:0; margin-bottom: 5px; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
-                                                {{ p.shrinkage }}-{{ p.shade }}
                                             </p>
                                         </div>
                                     </div>
@@ -265,7 +269,9 @@ export default {
             if(this.qr_info.length > 0){
                 $("#poPrintModal").modal('show');
                 setTimeout(() => {
+                   $("#poPrintModal").modal('hide');
                    $("#printMe").click();
+                   this.$refs.barcode.focus();
                 }, 1000);
                 
             }else{
@@ -430,7 +436,8 @@ export default {
     }
 };
 window.addEventListener('keydown', function(e) {
-    if(e.code === 'Escape'){
+    // console.log(e.code);
+    if(e.code === 'Escape' || e.code === 'Enter'){
         $("#barcode").val('').focus();
     }
 });

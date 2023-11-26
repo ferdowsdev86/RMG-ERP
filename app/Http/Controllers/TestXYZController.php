@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        // return $this->incrementEntryManual();
         return "";
     }
 
@@ -3362,12 +3362,12 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2023-09-01';
-        $end_date = '2023-09-30';
-        /*$end_date = date('Y-m-t', strtotime($start_date));
-        $start_date = '2023-09-26';
+        $start_date = '2023-10-01';
+        // $end_date = '2023-09-30';
+        $end_date = date('Y-m-t', strtotime($start_date));
+        /*$start_date = '2023-09-26';
         $end_date = date('Y-m-d', strtotime($start_date));*/
         $month = date('m', strtotime($start_date));
         $year = date('Y', strtotime($start_date));
@@ -3440,7 +3440,7 @@ class TestXYZController extends Controller
                     $out_time = null;
                 }
                 if($value['hr_shift_code'] == ''){
-                    $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
+                    $value['hr_shift_code'] = $shift_code??'THREEDA';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
                 $insert[] = [
@@ -4373,7 +4373,7 @@ class TestXYZController extends Controller
                 'current_salary' => $value['current_salary'],
                 'increment_type' => 2,
                 'increment_amount' => $value['increment_amount'],
-                'effective_date' => '2023-10-01',
+                'effective_date' => '2023-11-01',
                 'initial_designation_id' => $promotion,
                 'designation_id' => $promotion,
                 'prepared_by' => 256,

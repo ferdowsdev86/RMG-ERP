@@ -12023,13 +12023,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       btnLoader: false,
       loading: false,
       po_expand: false,
-      shades: [],
+      // shades:[],
+      shades: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],
       marker_statements: {},
       marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']
     };
   },
   created: function created() {
-    this.getShades();
+    // this.getShades();
     this.viewData();
     this.getOrderFabricSupplier();
   },
@@ -205636,7 +205637,7 @@ Vue.component('po-wise-production-tracking', __webpack_require__(/*! ../componen
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

@@ -13427,6 +13427,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     calculateSummedSizes: function calculateSummedSizes() {
       var _this20 = this;
+      console.log(this.fields.po_sizes);
       return new Promise(function (resolve) {
         Object.values(_this20.fields.po_sizes).forEach(function (po) {
           var total_extra_qty = 0;
@@ -13434,6 +13435,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             // const size_extra_qty = parseInt(size.size_qty) * ((parseFloat(this.fields.excess_cut_prctg) > 0 ? parseFloat(this.fields.excess_cut_prctg) : 0)/100);
 
             size.size_extra_qty = parseInt(size.size_qty, 10) + (parseInt(size.size_qty) > 0 && parseInt(_this20.fields.excess_cut_prctg) > 0 ? _this20.getQtyBasedOnRange(_this20.fields.excess_cut_prctg, size.size_qty) : 0);
+            console.log(size.size_extra_qty);
             total_extra_qty += parseInt(size.size_extra_qty);
           });
           po.total_extra_qty = total_extra_qty;
@@ -13913,7 +13915,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         return parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val);
       });
       var extra_percentage_qty = parseFloat(Math.round(parseInt(value) * parseInt(percentage) / 100));
-      // extra_percentage_qty = parseFloat(extra_percentage_qty) >= 0 && parseFloat(extra_percentage_qty) < 1 ? 1 : parseInt(extra_percentage_qty);
+      extra_percentage_qty = parseFloat(extra_percentage_qty) >= 0 && parseFloat(extra_percentage_qty) < 1 ? 1 : parseInt(extra_percentage_qty);
       // if(matchingItem)
       // {
       //     console.log(`${parseInt(matchingItem.qty)} <= ${parseInt(extra_percentage_qty)}`);

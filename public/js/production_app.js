@@ -10012,7 +10012,8 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       loader: true,
       resultData: null,
       total_shift_qty: null,
-      total_carton_qty: null
+      total_carton_qty: null,
+      view_type: 'print'
     };
   },
   created: function created() {
@@ -10062,6 +10063,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   computed: {},
   methods: {
     printFunction: function printFunction() {
+      this.view_type = 'print';
       var base_url = window.location.origin;
       var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/fontawesome.css", base_url + "/assets/css/print/production/challanview.css"]
@@ -10076,9 +10078,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     printExcelFunction: function printExcelFunction() {
+      this.view_type = 'excel';
       var location = 'data:application/vnd.ms-excel;base64,';
       var excelTemplate = '<html> ' + '<head> ' + '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' + '</head> ' + '<body> ' + document.getElementById("excelArea").innerHTML + '</body> ' + '</html>';
       window.location.href = location + window.btoa(excelTemplate);
+      this.view_type = 'print';
     }
   }
 });
@@ -34648,7 +34652,7 @@ var render = function render() {
       "line-height": "19px"
     },
     attrs: {
-      border: "1"
+      border: _vm.view_type == "excel" ? 1 : 0
     }
   }, [_c("tr", [_c("td", {
     staticStyle: {
@@ -34689,9 +34693,6 @@ var render = function render() {
     staticClass: "table table-sm table-bordered table-hover mt-2",
     staticStyle: {
       display: "table"
-    },
-    attrs: {
-      border: "1"
     }
   }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", [_vm.resultData.child_data.length == 0 ? _c("td", {
     staticStyle: {
@@ -62436,7 +62437,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\ntable.border-none[data-v-fa206d34] {\r\n    border-color: transparent;\n}\r\n", ""]);
+exports.push([module.i, "\r\n/* table.border-none {\r\n    border-color: transparent; */\r\n/* } */\r\n", ""]);
 
 // exports
 

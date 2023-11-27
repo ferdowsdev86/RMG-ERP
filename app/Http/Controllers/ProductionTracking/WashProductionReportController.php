@@ -149,7 +149,7 @@ class WashProductionReportController extends Controller
 
             $targetId = collect($getTarget)->pluck('id');
             $prodQuery = DB::table('daily_productions as p')
-                ->select('p.*','s.stl_smv', 's.production_smv', 's.stl_no', 'o.order_code', 'po.po_qty','po.po_no','buyer.b_shortname','t.production_date')
+                ->select('p.*', 's.stl_no', 'o.order_code', 'po.po_qty','po.po_no','buyer.b_shortname','t.production_date')
                 ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
@@ -197,12 +197,7 @@ class WashProductionReportController extends Controller
                $p->hour = $target->hour??'';
                $p->shortQty = $p->out_qty-$target->plan_target;
                $p->balance = $p->in_qty - $p->out_qty;
-             
-               $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
-              $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
-            
-            $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
-            
+                                     
             $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());
              
                $p->totalAllocatedTarget = $target->target_qty;
@@ -365,7 +360,7 @@ class WashProductionReportController extends Controller
             $targetId = collect($getTarget)->pluck('id');
           
             $prodQuery = DB::table('daily_productions as p')
-                ->select('p.*','s.stl_smv', 's.production_smv', 's.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname')
+                ->select('p.*','s.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname')
                 ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
@@ -412,15 +407,11 @@ class WashProductionReportController extends Controller
                $p->shortQty = $p->out_qty-$target->plan_target;
                $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
            
-            $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
             
-            $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
      
                $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());
                $p->totalAllocatedTarget = $target->target_qty;
-               $p->variation = $p->totalOutQty-$p->totalInQty;
-          $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
-               
+               $p->variation = $p->totalOutQty-$p->totalInQty;               
                 return $p;
             });
 

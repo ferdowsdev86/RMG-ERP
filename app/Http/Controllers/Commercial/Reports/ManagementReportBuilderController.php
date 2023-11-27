@@ -2845,7 +2845,8 @@ class ManagementReportBuilderController extends Controller
 
             $export_due = $exp_s_ship > 0 ? 0 : ($lc_amount - $export_done);
 
-            $total_receivable = $sfp + $xbd + $xf + $dm + $export_due;
+            // $total_receivable = $sfp + $xbd + $xf + $dm + $export_due;
+            $total_receivable = $export_due * 0.95;
 
             $others_withdraw = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
             ->where('bnk',$file->bank)
@@ -2860,7 +2861,8 @@ class ManagementReportBuilderController extends Controller
             ->where('bnk',$file->bank)
             ->sum('value'),2,'.','');
 
-            $total_fund = ($export_done + $dad_balance) - $psf;
+            // $total_fund = ($export_done + $dad_balance) - $psf;
+            $total_fund = (($psf + $xbd + $xf +$dm +$sfp+$export_due) * 0.9) + $dad_balance;
 
             $net_position = $total_fund - $total_lib;
 

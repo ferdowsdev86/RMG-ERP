@@ -1886,6 +1886,8 @@ class ReportBuilderController extends Controller
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
         'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',
         DB::raw("CASE WHEN acc.acceptance_date THEN im.pkg_value ELSE 0 END AS accpt_value"),
+        DB::raw("CASE WHEN acc.dad_date THEN acc.dad_amount ELSE 0 END AS dad_amount"),
+        DB::raw("DATE_FORMAT(acc.dad_date,'%d-%b-%Y') as dad_date"),
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
@@ -1909,6 +1911,8 @@ class ReportBuilderController extends Controller
                 'consignment_value'  => number_format(collect($q)->sum('value'),2,'.',''),
                 'fabric_qty'  => collect($q)->sum('fabric_qty'),
                 'acceptance_value'  => number_format(collect($q)->sum('accpt_value'),2,'.',''),
+                'dad_amount'  => number_format(collect($q)->sum('dad_amount'),2,'.',''),
+                'dad_date'  => collect($q)->whereNotNull('dad_date')->count() > 0 ? collect($q)->sortByDesc('dad_date')->first()->dad_date : '',
                 'consignments' => $q,
                 'rowspan' => collect($q)->count()
             ];
@@ -1921,12 +1925,16 @@ class ReportBuilderController extends Controller
                 $q->consignment_value = $import->consignment_value;
                 $q->fabric_qty = $import->fabric_qty;
                 $q->acceptance_value = $import->acceptance_value;
+                $q->paid_amount = $import->dad_amount;
+                $q->payment_date = $import->dad_date;
                 $q->consignments = $import->consignments;
                 $q->rowspan = $import->rowspan;
             }else{
                 $q->consignment_value = 0;
                 $q->fabric_qty = 0;
                 $q->acceptance_value = 0;
+                $q->paid_amount = 0;
+                $q->payment_date = '';
                 $q->consignments = [];
                 $q->rowspan = 0;
             }

@@ -926,9 +926,10 @@
 
                         ">
                         @if ($export->mr_buyer_b_id == 72)
-                        ${{ ($export->view_type == 1) ? $value->value : $value->custom_total }}
+                        ${{ ($export->view_type == 1) ? number_format((float)$value->value, 2, '.', '') : number_format((float)$value->custom_total, 2, '.', '')}}
                         @else
-                        ${{ $value->value}}
+                        ${{number_format((float)$value->value, 2, '.', '')}}
+                        
                         @endif
                     </td>
                 </tr>
@@ -1009,7 +1010,7 @@
                             padding-bottom: 0px !important;
                         ">
 
-                        ${{ $export->total_invoice_value}}
+                        ${{number_format((float)$export->total_invoice_value, 2, '.', '')}}
                     </td>
                 </tr>
 
@@ -1711,9 +1712,9 @@
 
                             ">
                             @if ($export->mr_buyer_b_id == 72)
-                            ${{ ($export->view_type == 1) ? $value->value : $value->custom_total }}
+                            ${{ ($export->view_type == 1) ? number_format((float)$value->value, 2, '.', '') : number_format((float)$value->custom_total, 2, '.', '') }}
                             @else
-                            ${{ $value->value}}
+                            ${{number_format((float)$value->value, 2, '.', '')}}
                             @endif
                         </td>
                     </tr>
@@ -1981,9 +1982,9 @@
 
                             ">
                             @if ($export->mr_buyer_b_id == 72)
-                            ${{ ($export->view_type == 1) ? $value->value : $value->custom_total }}
+                            ${{ ($export->view_type == 1) ? number_format((float)$value->value, 2, '.', '') : number_format((float)$value->custom_total, 2, '.', '') }}
                             @else
-                            ${{ $value->value}}
+                           ${{number_format((float)$value->value, 2, '.', '')}}
                             @endif
                         </td>
                     </tr>
@@ -2251,9 +2252,9 @@
 
                             ">
                             @if ($export->mr_buyer_b_id == 72)
-                            ${{ ($export->view_type == 1) ? $value->value : $value->custom_total }}
+                            ${{ ($export->view_type == 1) ? number_format((float)$value->value, 2, '.', '')  : number_format((float)$value->custom_total, 2, '.', '') }}
                             @else
-                            ${{ $value->value}}
+                            ${{number_format((float)$value->value, 2, '.', '')}}
                             @endif
                         </td>
                     </tr>
@@ -2333,7 +2334,7 @@
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
                         ">
-                        ${{ $export->total_invoice_value}}
+                        ${{number_format((float)$export->total_invoice_value, 2, '.', '')}}
                     </td>
                 </tr>
                 @else
@@ -2411,9 +2412,9 @@
                             padding-bottom: 0px !important;
                         ">
                         @if ($export->mr_buyer_b_id == 72)
-                        ${{ ($export->view_type == 1) ? $export->total_invoice_value : $export->custom_total }}
+                        ${{ ($export->view_type == 1) ? number_format((float)$export->total_invoice_value, 2, '.', '') : $export->custom_total }}
                         @else
-                        ${{ $export->total_invoice_value}}
+                        ${{number_format((float)$export->total_invoice_value, 2, '.', '')}}
                         @endif
                     </td>
                 </tr>

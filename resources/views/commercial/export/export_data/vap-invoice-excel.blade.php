@@ -479,7 +479,7 @@
                             
                         "
                     >
-                        US$ {{$value->value}}
+                        US$ {{number_format((float)$value->value, 2, '.', '')}}
                     </td>
                 </tr>
 
@@ -597,7 +597,7 @@
                             
                         "
                     >
-                        US$ {{$export->invoice_value}}
+                        US$ {{ number_format((float)$export->invoice_value, 2, '.', '')}}
                     </td>
                 </tr>
 

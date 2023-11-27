@@ -12023,13 +12023,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       btnLoader: false,
       loading: false,
       po_expand: false,
-      shades: [],
+      // shades:[],
+      shades: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],
       marker_statements: {},
       marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']
     };
   },
   created: function created() {
-    this.getShades();
+    // this.getShades();
     this.viewData();
     this.getOrderFabricSupplier();
   },
@@ -13426,6 +13427,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     calculateSummedSizes: function calculateSummedSizes() {
       var _this20 = this;
+      console.log(this.fields.po_sizes);
       return new Promise(function (resolve) {
         Object.values(_this20.fields.po_sizes).forEach(function (po) {
           var total_extra_qty = 0;
@@ -13433,6 +13435,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             // const size_extra_qty = parseInt(size.size_qty) * ((parseFloat(this.fields.excess_cut_prctg) > 0 ? parseFloat(this.fields.excess_cut_prctg) : 0)/100);
 
             size.size_extra_qty = parseInt(size.size_qty, 10) + (parseInt(size.size_qty) > 0 && parseInt(_this20.fields.excess_cut_prctg) > 0 ? _this20.getQtyBasedOnRange(_this20.fields.excess_cut_prctg, size.size_qty) : 0);
+            console.log(size.size_extra_qty);
             total_extra_qty += parseInt(size.size_extra_qty);
           });
           po.total_extra_qty = total_extra_qty;
@@ -13912,7 +13915,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         return parseFloat(item.min_val) <= parseFloat(value) && parseFloat(value) <= parseFloat(item.max_val);
       });
       var extra_percentage_qty = parseFloat(Math.round(parseInt(value) * parseInt(percentage) / 100));
-      // extra_percentage_qty = parseFloat(extra_percentage_qty) >= 0 && parseFloat(extra_percentage_qty) < 1 ? 1 : parseInt(extra_percentage_qty);
+      extra_percentage_qty = parseFloat(extra_percentage_qty) >= 0 && parseFloat(extra_percentage_qty) < 1 ? 1 : parseInt(extra_percentage_qty);
       // if(matchingItem)
       // {
       //     console.log(`${parseInt(matchingItem.qty)} <= ${parseInt(extra_percentage_qty)}`);
@@ -33224,7 +33227,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])]), _vm._v(" "), _c("a", {
+      }, [_vm._v("View ")])]), _vm._v(" "), _vm.attributes.edit || _vm.attributes.user_id === row.created_by ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button"
@@ -33238,7 +33241,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-pencil bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
+      }, [_vm._v("Edit ")])]) : _vm._e(), _vm._v(" "), _vm.attributes["delete"] || _vm.attributes.user_id === row.created_by ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         on: {
           click: function click($event) {
@@ -33249,7 +33252,7 @@ var render = function render() {
         staticClass: "fa fa-trash text-danger"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Delete")])])])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("Delete ")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))

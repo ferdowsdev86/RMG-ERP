@@ -2002,6 +2002,8 @@ export default {
                         { sl: 8, name: "fabric_qty" },
                         { sl: 9, name: "consignment_value" },
                         { sl: 10, name: "acceptance_value" },
+                        { sl: 11, name: "paid_amount" },
+                        { sl: 12, name: "payment_date" },
                     ];
                 this.fields.columns = this.availableColumn;
             }

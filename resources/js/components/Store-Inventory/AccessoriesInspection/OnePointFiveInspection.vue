@@ -181,6 +181,9 @@
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'tap_color')].value" @keyup.enter="searchByFilter" placeholder="Tap Color" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
@@ -212,6 +215,7 @@
                                         <td class="text-center">{{ item.stl_no }}</td>
                                         <td class="text-center">{{ item.order_code }}</td>
                                         <td class="text-center">{{ item.po_no }}</td>
+                                        <td class="text-center">{{ item.art_name }}</td>
                                         <td class="text-center">{{ item.tape_color }}</td>
                                         <td class="text-center">{{ item.shade_name }}</td>
                                         <td class="text-center">{{ item.receive_qty }}</td>
@@ -787,6 +791,7 @@ export default {
                 { 'key': 'style', 'title': 'Style', 'value': null },
                 { 'key': 'order', 'title': 'Order', 'value': null },
                 { 'key': 'po', 'title': 'PO', 'value': null },
+                { 'key': 'art_name', 'title': 'Article', 'value': null },
                 { 'key': 'tap_color', 'title': 'Tap Color', 'value': null },
                 { 'key': 'shade', 'title': 'Shade', 'value': null },
             ]
@@ -834,6 +839,7 @@ export default {
             axios
                 .get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
+                    console.log("res.data.data", res.data.data);
                     this.tableData = res.data.data;
                     if(res.data.meta)
                     {
@@ -1245,6 +1251,13 @@ export default {
   cursor: pointer;
   height: 0;
   width: 0;
+}
+
+.sticky_head input.form-control {
+    width: 80px;
+}
+th.sticky_head, td.sticky_head {
+    z-index: 11 !important;
 }
 
 </style>

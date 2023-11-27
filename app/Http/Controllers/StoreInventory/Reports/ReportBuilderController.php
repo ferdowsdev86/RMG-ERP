@@ -211,7 +211,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
         ->leftJoin('users as u','f.inspected_by','u.id')
         ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
-        ->select('f.id','f.roll_no','f.inv_width','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name','st.stl_no',
+        ->select('f.id','f.roll_no','f.inv_width','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
         DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
         WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
         'f.total_point','f.avg_point',
@@ -222,7 +222,7 @@ class ReportBuilderController extends Controller
         })
         ->get();
 
-
+        
 
         $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = $total_avg_width =  0;
         if(!$fabric_inspection->isEmpty())
@@ -307,6 +307,20 @@ class ReportBuilderController extends Controller
             $inspection_master->inspection_result = $inspection_result;*/
 
             $fabric_inspection = array_chunk($fabric_inspection,5);
+
+            collect($fabric_inspection)->each(function ($chunk) {
+                $total_yds = array_sum(array_column($chunk, 'inv_yds'));
+                $defect_point = array_sum(array_column($chunk, 'total_point'));
+                $shipment_point = array_sum(array_column($chunk, 'avg_point')) / count($chunk);
+                $avg_cut_width = (array_sum(array_column($chunk, 'fabric_width_first')) + array_sum(array_column($chunk, 'fabric_width_middle')) + array_sum(array_column($chunk, 'fabric_width_last'))) / (3 * count($chunk));
+                collect($chunk)->each(function ($row) use ($total_yds, $defect_point, $avg_cut_width, $shipment_point) {
+                    $row->total_yds = $total_yds??0;
+                    $row->defect_point = $defect_point??0;
+                    $row->avg_cut_width = $avg_cut_width??0;
+                    $row->shipment_point = $shipment_point??0;
+                });
+            });                      
+
         }else{
             $fabric_inspection = [];
         }

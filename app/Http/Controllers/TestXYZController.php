@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        return $this->attUploadBaseOnOtHour();
         return "";
     }
 
@@ -2213,7 +2213,7 @@ class TestXYZController extends Controller
     }
     public function holidayRoasterUpload()
     {
-        $data = '2021-08-15';
+        $data = '2023-11-03';
 
         $getEmployee = DB::table('hr_as_basic_info')
             ->where('as_unit_id', 8)
@@ -2294,6 +2294,8 @@ class TestXYZController extends Controller
 
             }
         }
+
+        dd($a);
         // foreach($data as $d){
         //     if(isset($getEmployee[$d['associate_id']])){
         //         $emp = $getEmployee[$d['associate_id']];
@@ -3362,7 +3364,7 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2023-10-01';
         // $end_date = '2023-09-30';
@@ -3440,7 +3442,7 @@ class TestXYZController extends Controller
                     $out_time = null;
                 }
                 if($value['hr_shift_code'] == ''){
-                    $value['hr_shift_code'] = $shift_code??'THREEDA';  // 2=C1, 3=THREEDA, 8=D
+                    $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
                 $insert[] = [
@@ -5864,6 +5866,66 @@ class TestXYZController extends Controller
         // dd("HI");
         dd($ids);
         
+    }
+
+    public function attUploadBaseOnOtHour($value='')
+    {
+        $date = date('Y-m-d', strtotime('2023-11-03'));
+        $data = [];
+        $insert = [];
+        $insertExcel = [];
+        foreach ($data as $key => $value) {
+            $in_date = $date;
+            // $inTime = $date.' 08:00:00';
+            // $in_time = Carbon::parse($inTime)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
+            // $outTime = Carbon::parse($inTime)->addHours($value['hour'])->addMinutes($value['minute'])->format('Y-m-d H:i:s');
+            $otHour = $value['ot_hour_clock'];
+            if($value['ot_hour_clock'] != '0' && isset(explode(':', $value['ot_hour_clock'])[1])) {
+                list($hours, $minutes) = explode(':', $value['ot_hour_clock']);
+                $otHour = number_format($hours + ($minutes / 60), 2,'.','');
+            }
+            // dd($otHour, $value);
+            // dd($in_time, $outTime, $value);
+            $insert[] = [
+                'as_id' => $value['as_id'],
+                'in_date' => $value['in_date'],
+                'in_time' => $value['in_time'],
+                'out_time' => date('Y-m-d H:i:s', strtotime($value['out_time'])),
+                'hr_shift_code' => 'GG1',
+                'remarks' => 'BM',
+                'ot_hour' => $otHour,
+                'late_status' => 0,
+                'in_unit' => 1,
+                'out_unit' => 1,
+                'break_minute' => $value['break']??0,
+                'shift_start' => '2023-11-03 08:00:00',
+                'shift_end' => '2023-11-03 16:30:00',
+                'night_flag' => 0,
+                'created_by' => 41,
+            ];
+            /*$insertExcel[] = [
+                'as_id' => $value['as_id'],
+                'associate_id' => $value['associate_id'],
+                'in_date' => $in_date,
+                'in_time' => $in_time,
+                'out_time' => $outTime,
+                'hr_shift_code' => 'GG1',
+                'remarks' => 'BM',
+                'ot_hour_clock' => $value['hour_ot'],
+                'ot_hour_number' => $otHour,
+                'late_status' => 1,
+                'in_unit' => 1,
+                'out_unit' => 1,
+                'break_minute' => $value['break']??0,
+                'shift_start' => '2023-11-03 08:00:00',
+                'shift_end' => '2023-11-03 16:30:00',
+                'night_flag' => 0,
+                'created_by' => 41,
+            ];*/
+        }
+        // return (new FastExcel(collect($insertExcel)))->download('att-excel-2023-11-03.xlsx');
+        DB::table('hr_attendance_mbm')->insert($insert);
+        dd($insert);
     }
 } 
 

@@ -117306,7 +117306,7 @@ var render = function render() {
       staticStyle: {
         background: "orange !important"
       }
-    }, [_vm._v("FOC TT")]) : parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 0 ? _c("span", {
+    }, [_vm._v("TT")]) : parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 0 ? _c("span", {
       staticClass: "label label-primary"
     }, [_vm._v("REGULAR PI")]) : parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 1 ? _c("span", {
       staticClass: "label label-primary"

@@ -134,7 +134,7 @@
                             <div class="tab-content no-border">
                                 <!-- Start Tab :: Fabric -->
                                 <div id="tab_fabric" class="tab-pane in active">
-                                    <div class="col-md-12">
+                                    <div class="col-md-12" v-if="parseInt(fields.type) === 2">
                                         <table class="table table-bordered table-striped c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                             <thead>
                                                 <th class="bg-primary text-center">UOM</th>
@@ -274,9 +274,9 @@
 
                                                                             </v-select>
                                                                         </td>
-                                                                        <td><input type="text" @input="consumptionCalculation();fabricSummary();"  v-model="item.garments_qty" :id="`garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                                        <td><input type="text" @input="consumptionCalculation(item);fabricSummary();"  v-model="item.garments_qty" :id="`garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                                                         <td><input type="text" v-model="item.consumption" :id="`consumption_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                                        <td><input type="text" @input="consumptionCalculation();fabricSummary();"  v-model="item.imp_qty" :id="`imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                                        <td><input type="text" @input="consumptionCalculation(item);fabricSummary();"  v-model="item.imp_qty" :id="`imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                                                         <td><input type="text"  @input="fabricSummary" v-model="item.imp_value" :id="`imp_value_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
                                                                         <td class="text-center">
                                                                             <button type="button"  data-toggle="tooltip" data-placement="top" title="Remove"
@@ -406,10 +406,10 @@
 
                                                                 </v-select>
                                                             </td>
-                                                            <td><input type="text" @input="consumptionCalculation();fabricSummary();"  v-model="item.garments_qty" :id="`foc_garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                            <td><input type="text" @input="consumptionCalculation(item);fabricSummary();"  v-model="item.garments_qty" :id="`foc_garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                                             <td><input type="text" v-model="item.consumption" :id="`foc_consumption_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                            <td><input type="text" @input="consumptionCalculation();fabricSummary();"  v-model="item.imp_qty" :id="`foc_imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                            <td><input type="text"  v-model="item.imp_value" :id="`foc_imp_value_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                                            <td><input type="text" @input="consumptionCalculation(item);fabricSummary();"  v-model="item.imp_qty" :id="`foc_imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                            <td><input type="text"  @input="fabricSummary();" v-model="item.imp_value" :id="`foc_imp_value_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
                                                             <td class="text-center">
                                                                 <button type="button"  data-toggle="tooltip"
                                                                 data-placement="top"
@@ -443,7 +443,7 @@
 
                                 <!-- Start Tab :: Accessories -->
                                 <div id="tab_accessories" class="tab-pane">
-                                    <div class="col-md-12">
+                                    <div class="col-md-12"  v-if="parseInt(fields.type) === 2">
                                         <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                             <thead>
                                                 <th class="bg-primary text-center">Item</th>
@@ -587,10 +587,10 @@
 
                                                                             </v-select>
                                                                         </td>
-                                                                        <td><input type="text"  v-model="item.garments_qty" :id="`garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                                        <td><input type="text"  @input="consumptionCalculation(item);accessoriesSummary();" v-model="item.garments_qty" :id="`garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                                                         <td><input type="text" v-model="item.consumption" :id="`consumption_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                                        <td><input type="text"  v-model="item.imp_qty" :id="`imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                                        <td><input type="text"  v-model="item.imp_value" :id="`imp_value_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                                                        <td><input type="text"  @input="consumptionCalculation(item);accessoriesSummary();" v-model="item.imp_qty" :id="`imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                                        <td><input type="text"  @input="accessoriesSummary()" v-model="item.imp_value" :id="`imp_value_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
                                                                         <td class="text-center">
                                                                             <button type="button"  data-toggle="tooltip" data-placement="top" title="Remove"
                                                                                 data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeAmendPi(k,'Fabric')">
@@ -718,10 +718,10 @@
 
                                                                     </v-select>
                                                                 </td>
-                                                                <td><input type="text"  v-model="item.garments_qty" :id="`foc_garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                                <td><input type="text"   @input="consumptionCalculation(item);accessoriesSummary();" v-model="item.garments_qty" :id="`foc_garments_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                                                 <td><input type="text" v-model="item.consumption" :id="`foc_consumption_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                                <td><input type="text"  v-model="item.imp_qty" :id="`foc_imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                                <td><input type="text"  v-model="item.imp_value" :id="`foc_imp_value_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                                                <td><input type="text"   @input="consumptionCalculation(item);accessoriesSummary();" v-model="item.imp_qty" :id="`foc_imp_qty_${k}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                                <td><input type="text"   @input="accessoriesSummary()" v-model="item.imp_value" :id="`foc_imp_value_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
                                                                 <td class="text-center">
                                                                     <button type="button"  data-toggle="tooltip"
                                                                     data-placement="top"
@@ -1576,6 +1576,10 @@ export default {
     },
   },
   methods: {
+    consumptionCalculation(item)
+    {
+        item.consumption = parseFloat(item.imp_qty) > 0 && parseFloat(item.garments_qty) > 0 ? parseFloat(parseFloat(item.imp_qty) / parseFloat(item.garments_qty)).toFixed(2) : 0;
+    },
     fabricSummary()
     {
         clearTimeout(this.delayTimeout);
@@ -1596,7 +1600,7 @@ export default {
                 acc[item.uom_name].items[item.item_name].details.push(item);
                 return acc;
             }, {});
-            // console.log(Object.values);
+            console.log(this.fields.summary.Fabric);
         }, 800);
     },
     accessoriesSummary()

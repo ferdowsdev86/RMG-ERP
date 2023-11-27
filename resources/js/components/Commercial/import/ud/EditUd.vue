@@ -134,9 +134,15 @@
                                                                             </li>
                                                                         </ul>
                                                                     </div>
-                                                                    <div class="col-md-6 pb-0 text-right" style="padding-top:20px;">
-                                                                        <input type="radio" v-model="amend.amend_type" name="amend_type" value="1" @change="setAmendType('1',amend,k)"> Regular
-                                                                        <input type="radio" v-model="amend.amend_type" class="ml-4" name="amend_type" value="2" @change="setAmendType('2',amend,k)"> Others
+                                                                    <div class="col-md-2 pb-0 text-right" style="padding-top:20px;">
+                                                                        <div class="form-group has-required has-floating-label">
+                                                                            <input type="date" v-model="amend.amend_date" :id="`amend_date_${k}`" class="form-control">
+                                                                            <label :for="`amend_date_${k}`">Amend Date</label>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-4 pb-0 text-right" style="padding-top:20px;">
+                                                                        <input type="radio" v-model="amend.amend_type" :id="`amend_type_1_${k}`" name="amend_type" value="1" @change="setAmendType('1',amend,k)"> Regular
+                                                                        <input type="radio" v-model="amend.amend_type" :id="`amend_type_2_${k}`" class="ml-4" name="amend_type" value="2" @change="setAmendType('2',amend,k)"> Others
                                                                     </div>
                                                                 </div>
 

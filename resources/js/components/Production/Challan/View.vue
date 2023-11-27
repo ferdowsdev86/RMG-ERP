@@ -95,7 +95,7 @@
                             Delivery Challan
                         </p>
                        
-                        <table class="w-100 border-none" style="display: table; line-height: 19px" border="1">
+                        <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
                             <tr>
                                 <td style="font-weight: 800;">
                                     Challan No :
@@ -230,7 +230,7 @@
                             </tbody>
                         </table>
                         <table v-if="resultData.master_data.challan_type == 1"
-                            class="table table-sm table-bordered table-hover mt-2" style="display: table" border="1">
+                            class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
                                 <tr style="background: aliceblue">
                                     <th scope="col">SL#</th>
@@ -361,6 +361,7 @@ export default {
             resultData: null,
             total_shift_qty: null,
             total_carton_qty: null,
+            view_type:'print'
         };
     },
     created() {
@@ -409,6 +410,7 @@ export default {
     computed: {},
     methods: {
         printFunction() {
+            this.view_type= 'print';
             var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
@@ -430,8 +432,10 @@ export default {
 
 
         },
+      
         printExcelFunction() 
         {
+            this.view_type= 'excel';
             var location = 'data:application/vnd.ms-excel;base64,';
             var excelTemplate = '<html> ' +
                 '<head> ' +
@@ -442,6 +446,9 @@ export default {
                 '</body> ' +
                 '</html>'
             window.location.href = location + window.btoa(excelTemplate);
+
+            this.view_type= 'print';
+              
         },
         
     },
@@ -449,7 +456,7 @@ export default {
 </script>
 
 <style scoped>
-table.border-none {
-    border-color: transparent;
-}
+/* table.border-none {
+    border-color: transparent; */
+/* } */
 </style>

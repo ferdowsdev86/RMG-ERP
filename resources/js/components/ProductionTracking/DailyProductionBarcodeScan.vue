@@ -262,7 +262,7 @@ export default {
                 d['shade'] = line.shade;
                 d['shrinkage'] = line.shrinkage;
                 data = 'ID%3A'+line.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+line.ssid;
-                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                 this.qr_info.push(d)
             });
             // console.log(this.qr_info)
@@ -296,7 +296,7 @@ export default {
                     this.line_info = response.data.value;
                     this.result_data.unshift(response.data.value);
                     this.po_info.total_prod_count = response.data.total_prod_count;
-                    this.onClickShowQR();
+                    // this.onClickShowQR();
                 }
                 this.$refs.barcode.focus();
             })

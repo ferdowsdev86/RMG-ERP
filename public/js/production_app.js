@@ -10875,7 +10875,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
                     data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
-                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=70x70&choe=UTF-8&chld=L|2";
                     po_info.push(d);
                   });
                   var d = [];
@@ -10943,7 +10943,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['shade'] = row.shade;
                   d['shrinkage'] = row.shrinkage;
                   data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
-                  d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                  d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=70x70&choe=UTF-8&chld=L|2";
                   _this3.po_info.push(d);
                 });
                 // console.log(this.po_info)
@@ -15523,7 +15523,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         d['shade'] = line.shade;
         d['shrinkage'] = line.shrinkage;
         data = 'ID%3A' + line.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + line.ssid;
-        d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+        d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=70x70&choe=UTF-8&chld=L|2";
         _this.qr_info.push(d);
       });
       // console.log(this.qr_info)
@@ -15561,8 +15561,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this2.line_info = response.data.value;
           _this2.result_data.unshift(response.data.value);
           _this2.po_info.total_prod_count = response.data.total_prod_count;
-          _this2.onClickShowQR();
+          // this.onClickShowQR();
         }
+
         _this2.$refs.barcode.focus();
       })["catch"](function (error) {
         console.log(error);

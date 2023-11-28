@@ -152,12 +152,12 @@
                                 <div class="col-md-12 px-1">
 
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
-                                        <table class="table table-bordered table-sm fabric-table" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
+                                        <table class="table table-bordered table-sm fabric-table mb-0" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
                                             <tbody>
                                                 <tr :key="i">
                                                     <template v-for="(roll,r) in fabric">
                                                         <td :key="`${i}_${r}`" style="padding:0px !important;vertical-align: top !important;">
-                                                            <table class="table table-bordered roll-table" style="width:100%">
+                                                            <table class="table table-bordered roll-table mb-0" style="width:100%">
                                                                 <tbody>
                                                                     <tr :key="`${i}_${r}_one`">
                                                                         <td style="font-weight:bold;border-top:1px solid white;" v-if="parseInt(r) === 0">Color</td>
@@ -213,8 +213,8 @@
                                                                         <td class="text-center font-weight-bold" colspan="4">{{ roll.total_point }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_ten`">
-                                                                        <td class="font-weight-bold" style="border-bottom:1px solid white;" v-if="parseInt(r) === 0">Point/100sq.yds</td>
-                                                                        <td class="text-center font-weight-bold" style="border-bottom:1px solid white;" colspan="4">{{ roll.avg_point }}%</td>
+                                                                        <td class="font-weight-bold" v-if="parseInt(r) === 0">Point/100sq.yds</td>
+                                                                        <td class="text-center font-weight-bold" colspan="4">{{ roll.avg_point }}%</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -222,7 +222,7 @@
                                                     </template>
                                                     <template v-if="fabric.length < 5">
                                                         <td :key="`${i}_${r}_second`" v-for="(l,r) in (5 - parseInt(fabric.length))" style="padding:0px !important;vertical-align: top !important;">
-                                                            <table class="table table-bordered roll-table" style="width:100%">
+                                                            <table class="table table-bordered roll-table mb-0" style="width:100%">
                                                                 <tbody>
                                                                     <tr :key="`${i}_${r}_one`">
                                                                         <td colspan="4" style="border-top:1px solid white;"></td>
@@ -278,7 +278,16 @@
                                                 </tr>
                                             </tbody>
                                         </table>
-
+                                        <table class="table table-sm" style="width:100%;margin-bottom:50px;">
+                                            <tr>
+                                                <td class="font-weight-bold" colspan="2">TTL Fab. Insp:</td>
+                                                <td class="text-center">mtr/{{ fabric.length }}</td>
+                                                <td class="text-center">rolls ({{ fabric[0].total_yds }} yds) Found Fab.</td>
+                                                <td class="text-center">Defect Point: {{ fabric[0].defect_point }}</td>
+                                                <td class="text-center">Average Cut Width: {{ fabric[0].avg_cut_width.toFixed(2) }}</td>
+                                                <td class="text-center">Shipment Point: {{ fabric[0].shipment_point.toFixed(2) }} Per 100 sq. yds</td>
+                                            </tr>
+                                        </table>
                                     </template>
 
 
@@ -700,12 +709,16 @@ export default {
                     params: self.fields,
                 })
                 .then((response) => {
+                    console.log("response.data.data", response.data.data);
                     self.resultData = [];
                     if (response.data.type === "success") {
+                        
                         setTimeout(function () {
                             self.availableColumnChagne();
                             self.getData = response.data;
+                            
                             self.resultData = response.data.data;
+                            
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 

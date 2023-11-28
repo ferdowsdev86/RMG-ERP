@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\Merch;
 
-use DB;
+use DB, Str;
 use App\User;
 use Barryvdh\DomPDF\PDF;
 use Illuminate\Http\Request;
@@ -56,9 +56,10 @@ class PITTPaymentApprovalController extends Controller
 
         $pi = collect($pi)->map(function($q) use ($getBuyer,$getUnit,$benefitApproval,$getSuppler){
             $q->unit = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_short_name'] : '';
-            $q->b_name = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
-            $q->supplier = isset($getSuppler[$q->mr_supplier_sup_id]) ?  $getSuppler[$q->mr_supplier_sup_id]->sup_name : '';
+            $q->b_name = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_shortname : '';
+            $q->supplier = isset($getSuppler[$q->mr_supplier_sup_id]) ? Str::limit($getSuppler[$q->mr_supplier_sup_id]->sup_name, 20) : '';
             $q->pi_date = date('d-M-Y',strtotime($q->pi_date));
+            $q->pi_no = Str::limit($q->pi_no, 25);
             if(isset($benefitApproval[$q->id])){
                 $q->process = $benefitApproval[$q->id]??[];
                 $processData = collect($benefitApproval[$q->id])->where('status',0)->first();
@@ -108,49 +109,67 @@ class PITTPaymentApprovalController extends Controller
                 $getProcess->updated_by = auth()->user()->id;
                 $result = $getProcess->update();
                 if($getProcess->status == 1){
-                    if($getProcess->process_details->stage == 0)
-                    {
+                    $finalFlag = 0;
+                    if(!isset($approvalProcessKeys[array_search($request->process_name,$approvalProcessKeys)+1])){
+                        $finalFlag = 1;
+                    }
+                    $valueFlag = 0;
+                    if($finalFlag == 0){
                         $nextPermission = $approvalProcessKeys[array_search($request->process_name,$approvalProcessKeys)+1];
-
                         $nextProcess = $approvalProcess[$nextPermission];
-                        if($nextProcess != null){
-                            $approval = array(
-                                'process_id' => $nextProcess['id'],
-                                'approval_name' => $getProcess->approval_name,
-                                'description' => $getProcess->description,
-                                'subject_type' => $getProcess->subject_type,
-                                'subject_id' => $getProcess->subject_id,
-                                'causer_type' => 'App\User',
-                                'status' => 0,
-                                'position' => $nextPermission,
-                                'stage_status' => $nextProcess['serial'],
-                                'permission' => $nextProcess['permission'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            );
-                            $getPi = CmPiMaster::findOrFail($getProcess->subject_id);
+                        $getPi = CmPiMaster::findOrFail($getProcess->subject_id);
+                        if((float)$getPi->total_pi_value > 500){
+                            $valueFlag = 1;
+                        }
 
-                            $mail_notification_data = $approval;
-                            $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
-                            $mail_notification_data['mail_subject'] = $getPi->pi_no.' TT Payment Approval Notification';;
-                            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$getPi->pi_no.'"</b> is
-                            pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
-                            $users = User::permission($nextProcess['permission'])->get();
-                            if(!$users->isEmpty())
-                            {
-                                foreach ($users as $user) {
+                        if($getProcess->process_details->stage == 1 && $nextProcess != null && $valueFlag == 1){
+                            $getProcess->process_details->stage = 0;
+                        }
+                        // dd($getProcess);
+                        if($getProcess->process_details->stage == 0)
+                        {
+                            if($nextProcess != null){
+                                $approval = array(
+                                    'process_id' => $nextProcess['id'],
+                                    'approval_name' => $getProcess->approval_name,
+                                    'description' => $getProcess->description,
+                                    'subject_type' => $getProcess->subject_type,
+                                    'subject_id' => $getProcess->subject_id,
+                                    'causer_type' => 'App\User',
+                                    'status' => 0,
+                                    'position' => $nextPermission,
+                                    'stage_status' => $nextProcess['serial'],
+                                    'permission' => $nextProcess['permission'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                );
+                                $mail_notification_data = $approval;
+                                $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
+                                $mail_notification_data['mail_subject'] = $getPi->pi_no.' TT Payment Approval Notification';;
+                                $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$getPi->pi_no.'"</b> is
+                                pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+                                $notified_users = [];
+                                $users = User::permission($nextProcess['permission'])->get();
+                                if(!$users->isEmpty())
+                                {
+                                    foreach ($users as $user) {
                                         array_push($notified_users,$user->id);
                                         $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
                                         $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-
+                                    }
                                 }
+                                $approval['notified_id'] = implode(",",$notified_users);
+                                MrCommonApproval::insertOrIgnore($approval);
+                            }else{
+                                $finalFlag = 1;
                             }
-                            $approval['notified_id'] = implode(",",$notified_users);
-                            MrCommonApproval::insertOrIgnore($approval);
+                        }else{
+                            $finalFlag = 1;
                         }
-                    }else{
+                    }
+                     
+                    if($finalFlag == 1){
                         CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 1]);
-
                     }
                 }else{
                     CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 2]);
@@ -197,46 +216,68 @@ class PITTPaymentApprovalController extends Controller
                         $getProcess->updated_by = auth()->user()->id;
                         $result = $getProcess->update();
                         if($getProcess->status == 1){
-                            if($getProcess->process_details->stage == 0)
-                            {
-                                $nextPermission = $approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1];
-
+                            $finalFlag = 0;
+                            if(!isset($approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1])){
+                                $finalFlag = 1;
+                            }
+                            $valueFlag = 0;
+                            if($finalFlag == 0){
+                                $nextPermission = $approvalProcessKeys[array_search($request->process_name,$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
-                                if($nextProcess != null){
-                                    $approval = array(
-                                        'process_id' => $nextProcess['id'],
-                                        'approval_name' => $getProcess->approval_name,
-                                        'description' => $getProcess->description,
-                                        'subject_type' => $getProcess->subject_type,
-                                        'subject_id' => $getProcess->subject_id,
-                                        'causer_type' => 'App\User',
-                                        'status' => 0,
-                                        'position' => $nextPermission,
-                                        'stage_status' => $nextProcess['serial'],
-                                        'permission' => $nextProcess['permission'],
-                                        'created_by' => auth()->user()->id,
-                                        'created_at' => date('Y-m-d H:i:s')
-                                    );
-                                    $getPi = CmPiMaster::findOrFail($getProcess->subject_id);
-                                    $mail_notification_data = $approval;
-                                    $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
-                                    $mail_notification_data['mail_subject'] = $getPi->pi_no.' TT Payment Approval Notification';;
-                                    $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$getPi->pi_no.'"</b> is
-                                    pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
-                                    $users = User::permission($nextProcess['permission'])->get();
-                                    if(!$users->isEmpty())
-                                    {
-                                        foreach ($users as $user) {
-                                            array_push($notified_users,$user->id);
-                                            $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
-                                            $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-
-                                        }
-                                    }
-                                    $approval['notified_id'] = implode(",",$notified_users);
-                                    MrCommonApproval::insertOrIgnore($approval);
+                                $getPi = CmPiMaster::findOrFail($getProcess->subject_id);
+                                if((float)$getPi->total_pi_value > 500){
+                                    $valueFlag = 1;
                                 }
-                            }else{
+                                if($getProcess->process_details->stage == 1 && $nextProcess != null && $valueFlag == 1){
+                                    $getProcess->process_details->stage = 0;
+                                }
+                                if($getProcess->process_details->stage == 0)
+                                {
+                                    $nextPermission = $approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1];
+
+                                    $nextProcess = $approvalProcess[$nextPermission];
+                                    if($nextProcess != null){
+                                        $approval = array(
+                                            'process_id' => $nextProcess['id'],
+                                            'approval_name' => $getProcess->approval_name,
+                                            'description' => $getProcess->description,
+                                            'subject_type' => $getProcess->subject_type,
+                                            'subject_id' => $getProcess->subject_id,
+                                            'causer_type' => 'App\User',
+                                            'status' => 0,
+                                            'position' => $nextPermission,
+                                            'stage_status' => $nextProcess['serial'],
+                                            'permission' => $nextProcess['permission'],
+                                            'created_by' => auth()->user()->id,
+                                            'created_at' => date('Y-m-d H:i:s')
+                                        );
+                                        
+                                        $mail_notification_data = $approval;
+                                        $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
+                                        $mail_notification_data['mail_subject'] = $getPi->pi_no.' TT Payment Approval Notification';;
+                                        $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$getPi->pi_no.'"</b> is
+                                        pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+                                        $notified_users = [];
+                                        $users = User::permission($nextProcess['permission'])->get();
+                                        if(!$users->isEmpty())
+                                        {
+                                            foreach ($users as $user) {
+                                                array_push($notified_users,$user->id);
+                                                $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                                                $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+
+                                            }
+                                        }
+                                        $approval['notified_id'] = implode(",",$notified_users);
+                                        MrCommonApproval::insertOrIgnore($approval);
+                                    }else{
+                                       $finalFlag = 1; 
+                                    }
+                                }else{
+                                    $finalFlag = 1;
+                                }
+                            }
+                            if($finalFlag == 1){
                                 CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 1]);
                             }
                         }else{

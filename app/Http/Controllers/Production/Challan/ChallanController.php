@@ -470,6 +470,7 @@ class ChallanController extends Controller
             // $data['uom'] = uom_4_select();
 
             $data['master_data'] = DB::table('mbm_production.pr_challan_master as a')->leftJoin('tracking_booking as b', 'a.tracking_booking_id', 'b.id')->where('a.id', $id)->select('a.*', 'b.vehicle_sl')->first();
+            $challanType = $data['master_data']->challan_type;
             $data['master_data']->hr_unit_short_name = unit_4_select()[$data['master_data']->unit_id]['label'] ?? null;
             $data['master_data']->b_name = buyer_4_select()[$data['master_data']->mr_buyer_b_id]->label ?? null;
 
@@ -493,6 +494,9 @@ class ChallanController extends Controller
                         $po_order->check = true;
                     }
                 }
+            }
+            if ($challanType) {
+                $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get(); 
             }
             // $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get();
             // dd($this->getCatItem()['value']);

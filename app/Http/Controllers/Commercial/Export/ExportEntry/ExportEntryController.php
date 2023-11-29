@@ -575,24 +575,50 @@ class ExportEntryController extends Controller
                             if (isset($po['id'])) {
                                 $export_po = ExportChildPOInfo::findOrFail($po['id']);
                                 $old_qty = $export_po->inv_qty;
-                                $export_po->update(collect($po)->except([
-                                    "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
-                                    "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
-                                     "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
-                                     "packing_data","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
-                                     "rand_code","actual_qty"
-                                ])->merge([
-                                    // 'dept_no_isd' => $po['isd'],
-                                    'net_net_weight' => $po['n_n_weight'],
-                                    'unit_price' => $po['upx'],
-                                    'inv_qty' => $po['invoice_qty'],
-                                    'gs_unit_price' => $po['gs_upx'],
-                                    'production_unit_id' => $po['unit_id'],
-                                    'packing_data' => isset($po['packing_data']) ? json_encode($po['packing_data']) : json_encode([]),
-                                    'hs_code_id' => count($po['hs_code_id']) > 0 ? rtrim(implode(',', $po['hs_code_id']), ',') : '',
-                                    'updated_by' => auth()->user()->id,
-                                    'updated_at' => date('Y-m-d H:i:s'),
-                                ])->all());
+                                if($export_po)
+                                {
+                                    $export_po->update(collect($po)->except([
+                                        "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
+                                        "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
+                                         "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
+                                         "packing_data","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
+                                         "rand_code","actual_qty"
+                                    ])->merge([
+                                        // 'dept_no_isd' => $po['isd'],
+                                        'net_net_weight' => $po['n_n_weight'],
+                                        'unit_price' => $po['upx'],
+                                        'inv_qty' => $po['invoice_qty'],
+                                        'gs_unit_price' => $po['gs_upx'],
+                                        'production_unit_id' => $po['unit_id'],
+                                        'packing_data' => isset($po['packing_data']) ? json_encode($po['packing_data']) : json_encode([]),
+                                        'hs_code_id' => count($po['hs_code_id']) > 0 ? rtrim(implode(',', $po['hs_code_id']), ',') : '',
+                                        'updated_by' => auth()->user()->id,
+                                        'updated_at' => date('Y-m-d H:i:s'),
+                                    ])->all());
+                                }else{
+                                    $po_collection = collect($po)->except([
+                                        "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
+                                        "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
+                                        "hs_code_id", "qty_changed", "cnt_name",
+                                        "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status",
+                                        "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty"
+                                    ])->merge([
+                                        "export_master_id" => $export->id,
+                                        'mr_purchase_order_id' => $po['po_id'],
+                                        'mr_order_entry_order_id' => $po['order_id'],
+                                        'net_net_weight' => $po['n_n_weight'],
+                                        'unit_price' => $po['upx'],
+                                        'inv_qty' => $po['invoice_qty'],
+                                        'gs_unit_price' => $po['gs_upx'],
+                                        'production_unit_id' => $po['unit_id'],
+                                        'packing_data' => isset($po['packing_data']) ? json_encode($po['packing_data']) : json_encode([]),
+                                        'hs_code_id' => count($po['hs_code_id']) > 0 ? rtrim(implode(',', $po['hs_code_id']), ',') : '',
+                                        'created_by' => auth()->user()->id,
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                    ])->all();
+                                    $export_po = ExportChildPOInfo::create($po_collection);
+    
+                                }
 
                                 $purchase_order = PurchaseOrder::findOrFail($po['po_id']);
                                 if ($purchase_order) {

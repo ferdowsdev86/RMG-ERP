@@ -386,7 +386,7 @@ class UDController extends Controller
 
                         $remove_amend_pi = count($pi_items) > 0 ? array_diff($amend_pi,collect($pi_items)->pluck('cm_pi_details_id')->values()->all()) : [];
                         $remove_amend_foc = count($pi_items) > 0 ? array_diff($amend_foc,collect($foc_items)->pluck('import_foc_item_id')->values()->all()) : [];
-dd($pi_items);
+
                         if(count($pi_items) > 0)
                         {
 

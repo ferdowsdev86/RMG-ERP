@@ -726,7 +726,7 @@
                                                                                                                 <td><input type="text"  @input="amendAccessoriesSummary(amend)" v-model="item.imp_value" :id="`imp_value_${l}_${k}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
                                                                                                                 <td class="text-center">
                                                                                                                     <button type="button"  data-toggle="tooltip" data-placement="top" title="Remove"
-                                                                                                                        data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeAmendPi(amend,l,k,'Fabric')">
+                                                                                                                        data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeAmendPi(amend,l,k,'Accessories')">
                                                                                                                         <i class="ace-icon fa fa-trash"> </i>
                                                                                                                     </button>
                                                                                                                 </td>
@@ -1835,10 +1835,10 @@ methods: {
         if(parseInt(amend.type) === 1)
         {
             amend.summary = {Fabric:[],Accessories:[]};
-            this.addAmendPi(amend,'Fabric');
-            this.addAmendPi(amend,'Accessories');
-            this.addAmendFoc(amend,'Fabric');
-            this.addAmendFoc(amend,'Accessories');
+            // this.addAmendPi(amend,'Fabric');
+            // this.addAmendPi(amend,'Accessories');
+            // this.addAmendFoc(amend,'Fabric');
+            // this.addAmendFoc(amend,'Accessories');
         }else{
             amend.summary = [];
         }

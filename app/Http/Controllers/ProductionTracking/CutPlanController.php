@@ -389,7 +389,7 @@ class CutPlanController extends Controller
         $po_color = DB::table('mr_purchase_order as po')
             ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
             ->where('po.mr_order_entry_order_id',$order_id)
-            ->select('mmc.clr_id',DB::raw("CONCAT(mmc.clr_name,' | ',mmc.clr_addt_name) as clr_name"), DB::raw("IFNULL(SUM(po.po_qty),0)  as clr_qty"))
+            ->select('mmc.clr_id',DB::raw("CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) as clr_name"), DB::raw("IFNULL(SUM(po.po_qty),0)  as clr_qty"))
             ->orderBy('mmc.clr_name', 'asc')
             ->groupBy('po.clr_id')
             ->get();
@@ -1800,9 +1800,10 @@ class CutPlanController extends Controller
                                     'ratio' => $cutMarkSet[$key]['ratio']??null,
                                     'shade_wise_qty' => $shade_wise_qty
                                 ];
-                                if($stQty > 0){
+                                $sizeWiseRecode[$key][] = array_merge($pozsize, ['po_id'=>$pd->po_id,'po_no'=>$pd->po_no,'country'=>$pd->country, 'delivery_dt'=>$pd->delivery_dt]);
+                                /*if($stQty > 0){
                                     $sizeWiseRecode[$key][] = array_merge($pozsize, ['po_id'=>$pd->po_id,'po_no'=>$pd->po_no,'country'=>$pd->country, 'delivery_dt'=>$pd->delivery_dt]);
-                                }
+                                }*/
 
                                 $po_sizes[] = $pozsize;
                             }
@@ -1865,11 +1866,15 @@ class CutPlanController extends Controller
                         ]);
                         $size_shade_data = [];
                         foreach ($marker->size_po as $size) {
-                            // dd($size);
                             $ratio = collect($size)->first()['ratio'];
-
+                            if($ratio == null){
+                                continue;
+                            }
                             $shades_data = [];
                             foreach ($size as $key => $item) {
+                                if((int)$item['qty'] == 0){
+                                    continue;
+                                }
                                 $bundle_qty = collect($item['bundles'])->sum('shade_qty');
                                 $total_bundle = collect($item['bundles'])->count();
                                 $size_data = BundleCutSize::create([

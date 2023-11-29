@@ -1835,10 +1835,10 @@ methods: {
         if(parseInt(amend.type) === 1)
         {
             amend.summary = {Fabric:[],Accessories:[]};
-            this.addAmendPi(amend,'Fabric');
-            this.addAmendPi(amend,'Accessories');
-            this.addAmendFoc(amend,'Fabric');
-            this.addAmendFoc(amend,'Accessories');
+            // this.addAmendPi(amend,'Fabric');
+            // this.addAmendPi(amend,'Accessories');
+            // this.addAmendFoc(amend,'Fabric');
+            // this.addAmendFoc(amend,'Accessories');
         }else{
             amend.summary = [];
         }

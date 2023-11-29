@@ -2603,6 +2603,7 @@ class ManagementReportBuilderController extends Controller
 
 
         $export = $oracleDB->table('EXPORT123_ERP_INT')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
         // $dad = $oracleDB->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
         $erp_exports = DB::table('mbmcomm.export_master as e')
@@ -2637,6 +2638,7 @@ class ManagementReportBuilderController extends Controller
         'e.ex_factory_date as ex_fty','e.vessel_sail as vsl_sail',
         'e.payment_inv_sd_date as pisd','e.dad_status','ba.rdt','ba.rim_value as ram','ba.dad_amount'
         )
+        ->whereIn('e.lc_type',[1,2])
         ->get();
 
         $erp_sales_contracts = DB::table('cm_sales_contract as s')

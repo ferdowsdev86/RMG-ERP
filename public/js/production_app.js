@@ -8972,6 +8972,12 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = arr == null ? null : typeof Symbol !== "undefined" && arr[Symbol.iterator] || arr["@@iterator"]; if (_i == null) return; var _arr = []; var _n = true; var _d = false; var _s, _e; try { for (_i = _i.call(arr); !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"] != null) _i["return"](); } finally { if (_d) throw _e; } } return _arr; }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_Edit",
   props: ["data", "challan_id"],
@@ -9031,28 +9037,34 @@ __webpack_require__.r(__webpack_exports__);
         _this.inputField.vehicle_no = (_master_data$vehicle_ = master_data.vehicle_no) !== null && _master_data$vehicle_ !== void 0 ? _master_data$vehicle_ : null;
 
         // this.order = this.resultData.po_order;
-        _this.inputField.order = _this.resultData.child_data;
+
+        if (master_data.challan_type != "1") {
+          _this.inputField.order = _this.resultData.child_data;
+        }
         _this.cat_item = _this.resultData.cat_item;
-        // Object.entries(this.resultData.child_general_data).forEach(
-        //     ([key, value]) => {
-        //         this.inputField.order.push({
-        //             id: value.id,
-        //             item: value.mr_cat_item_id,
-        //             po_no: value.po_no,
-        //             order_code: value.order_code,
-        //             stl_no: value.stl_no,
-        //             stl_description: value.stl_description,
-        //             clr_name: value.clr_name,
-        //             po_qty: value.po_qty,
-        //             shift_qty: value.shift_qty,
-        //             shift_uom_id: value.shift_uom_id,
-        //             carton_qty: value.carton_qty,
-        //             uom: value.uom_id,
-        //             invoice: value.invoice,
-        //             rmks: value.remarks,
-        //         });
-        //     }
-        // );
+        if (master_data.challan_type == "1") {
+          Object.entries(_this.resultData.child_general_data).forEach(function (_ref) {
+            var _ref2 = _slicedToArray(_ref, 2),
+              key = _ref2[0],
+              value = _ref2[1];
+            _this.inputField.order.push({
+              id: value.id,
+              item: value.mr_cat_item_id,
+              po_no: value.po_no,
+              order_code: value.order_code,
+              stl_no: value.stl_no,
+              stl_description: value.stl_description,
+              clr_name: value.clr_name,
+              po_qty: value.po_qty,
+              shift_qty: value.shift_qty,
+              shift_uom_id: value.shift_uom_id,
+              carton_qty: value.carton_qty,
+              uom: value.uom_id,
+              invoice: value.invoice,
+              rmks: value.remarks
+            });
+          });
+        }
         _this.inputField.vehicle_sl = master_data.vehicle_sl;
         _this.inputField.to_address = master_data.to_address;
         _this.inputField.tracking_booking_id = master_data.tracking_booking_id;
@@ -10884,7 +10896,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
                     data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
-                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=70x70&choe=UTF-8&chld=L|2";
                     po_info.push(d);
                   });
                   var d = [];
@@ -10952,7 +10964,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['shade'] = row.shade;
                   d['shrinkage'] = row.shrinkage;
                   data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
-                  d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+                  d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=70x70&choe=UTF-8&chld=L|2";
                   _this3.po_info.push(d);
                 });
                 // console.log(this.po_info)
@@ -15532,7 +15544,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         d['shade'] = line.shade;
         d['shrinkage'] = line.shrinkage;
         data = 'ID%3A' + line.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + line.ssid;
-        d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=100x100&choe=UTF-8&chld=L|2";
+        d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=70x70&choe=UTF-8&chld=L|2";
         _this.qr_info.push(d);
       });
       // console.log(this.qr_info)
@@ -15570,8 +15582,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this2.line_info = response.data.value;
           _this2.result_data.unshift(response.data.value);
           _this2.po_info.total_prod_count = response.data.total_prod_count;
-          _this2.onClickShowQR();
+          // this.onClickShowQR();
         }
+
         _this2.$refs.barcode.focus();
       })["catch"](function (error) {
         console.log(error);
@@ -30843,7 +30856,7 @@ var render = function render() {
         options: Object.values(_vm.$parent.attributes.uom),
         label: "label",
         reduce: function reduce(uom) {
-          return uom.id;
+          return uom.value;
         },
         placeholder: "UOM"
       },
@@ -30894,7 +30907,7 @@ var render = function render() {
         options: Object.values(_vm.$parent.attributes.uom),
         label: "label",
         reduce: function reduce(uom) {
-          return uom.id;
+          return uom.value;
         },
         placeholder: "UOM"
       },
@@ -32510,9 +32523,9 @@ var render = function render() {
       },
       attrs: {
         options: Object.values(_vm.$parent.attributes.uom),
-        label: "measurement_short_name",
-        reduce: function reduce(measurement_short_name) {
-          return measurement_short_name.id;
+        label: "label",
+        reduce: function reduce(uom) {
+          return uom.value;
         },
         placeholder: "UOM"
       },
@@ -32561,9 +32574,9 @@ var render = function render() {
       },
       attrs: {
         options: Object.values(_vm.$parent.attributes.uom),
-        label: "measurement_short_name",
-        reduce: function reduce(measurement_short_name) {
-          return measurement_short_name.id;
+        label: "label",
+        reduce: function reduce(uom) {
+          return uom.value;
         },
         placeholder: "UOM"
       },
@@ -62494,7 +62507,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\r\n", ""]);
 
 // exports
 

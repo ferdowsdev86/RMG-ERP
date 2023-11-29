@@ -16,14 +16,13 @@
                         <th class="text-center bg-primary text-white">PI Date</th>
                         <th class="text-center bg-primary text-white">PI Type</th>
                         <th class="text-center bg-primary text-white">Payment Receivable</th>
-                        {{-- <th class="text-center">Approval Level</th> --}}
+                        <th class="text-center bg-primary text-white">Approval Level</th>
                         <th class="text-center bg-primary text-white">Action</th>
                         <th class="text-center bg-primary text-white">
                             <div class="form-group" style="display: flex;justify-content: center; align-items: center; vertical-align: middle;">
                                 <label class="font-weight-bold text-white" style="margin: 0 5px !important;">Check All</label>
                                 <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupRecurit(this)" id="check-all" />
                             </div>
-
                         </th>
                     </tr>
                 </thead>
@@ -52,8 +51,8 @@
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->total_pi_value }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->pi_date }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->tt_foc_type == '3'?'RTGS':'TT' }}</td>
-                            <td class="text-center" style="white-space: nowrap;">{!! $pi->tt_payment_type == 1 ? '<button type="button" class="btn btn-sm btn-success">Yes</button>' : '<button type="button" class="btn btn-sm btn-danger">No</button>' !!}</td>
-                            {{-- <td class="text-center">{{ $pi->label_name }}</td> --}}
+                            <td class="text-center" style="white-space: nowrap;"><h4>{!! $pi->tt_payment_type == 1 ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-secondary">No</span>' !!}</h4></td>
+                            <td class="text-center">{{ $pi->label_name }}</td>
                             <td class="text-center" style="white-space: nowrap;">
                                 <div class="action-section" style="position: relative">
                                     <input type="hidden" id="assess_process_id_{{$pi->mca_id}}" value="{{ $pi->process_id }}">
@@ -82,19 +81,19 @@
                         </tr>
                         @endforeach
                     @else
-                    <tr><td colspan="15" class="text-center">No Data found!</td></tr>
+                    <tr><td colspan="16" class="text-center">No Data found!</td></tr>
                     @endif
                 </tbody>
 
                 <tfoot>
                     <tr>
-                        <td colspan="9" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Receivable Amount: <span id="total_pi_value">${{$total_pi_value}}</span></b></td>
+                        <td colspan="10" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Receivable Amount: <span id="total_pi_value">${{$total_pi_value}}</span></b></td>
                         <td colspan="2" style="text-align: center;position: sticky;bottom: -1px; z-index: 4;" class="bg-primary text-white"><b>Total Selected PI <span id="total_style">0</span></b></td>
                         <td class="bg-primary text-white"></td>
                     </tr>
                     <tr>
                         <td colspan="4"></td>
-                        <td colspan="4">
+                        <td colspan="5">
                             <input type="text" id="comment" name="process_comment" class="form-control" placeholder="Enter comment...">
 
                         </td>

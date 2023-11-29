@@ -1376,7 +1376,7 @@ class DailyProductionController extends Controller
                 ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
                 ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
                 //DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
-                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id', 'csz.id as ssid', 'bcs.size_no')
+                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id', 'csz.id as ssid', 'bcs.size_no')
                 ->where('sp.barcode',$request->barcode)
                 ->orderBy('sp.id','asc')
                 ->first();
@@ -1385,13 +1385,13 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return response()->json($data);
             }
-
+            // dd($cutData);
             $purchase = DB::table('mr_purchase_order as p')
                 ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('p.po_id', $cutData->po_id)->first();
-            // dd($purchase);
+            
             if($purchase == null){
                 $data['message'] = 'PO information not found!';
                 DB::rollback();

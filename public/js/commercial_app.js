@@ -23012,15 +23012,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     //End::DataTable
-    billOfDraftReport: function billOfDraftReport(data, k) {
+    unlockExFty: function unlockExFty(row) {
       var _this4 = this;
+      if (confirm("Are you sure to unlock ".concat(row.invoice_no, " ex factory date?"))) {
+        axios.get("/commercial/export/unlock-ex-fty-date/" + row.id).then(function (response) {
+          if (response.data.status === "success") {
+            _this4.getListData();
+          }
+        });
+      }
+    },
+    billOfDraftReport: function billOfDraftReport(data, k) {
+      var _this5 = this;
       try {
         this.BillOfDraftModal = true;
         var export_master_id = data.id;
         axios.get("/commercial/export/export-document/bill-of-lading/" + export_master_id).then(function (response) {
           if (response.data.type === "success") {
-            _this4.billOfDraftData = response.data["export"];
-            console.log(_this4.billOfDraftData);
+            _this5.billOfDraftData = response.data["export"];
+            console.log(_this5.billOfDraftData);
           }
         });
       } catch (e) {
@@ -23028,14 +23038,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     edit: function edit(id) {
-      var _this5 = this;
+      var _this6 = this;
       var self = this;
       this.shippingInfoData = [];
       try {
         axios.get("/commercial/export/shipping_info/" + id + "/edit").then(function (response) {
           if (response.data.type === "success") {
-            _this5.shippingInfoData = response.data;
-            _this5.shippingInfoData.permission = _this5.attributes.permission;
+            _this6.shippingInfoData = response.data;
+            _this6.shippingInfoData.permission = _this6.attributes.permission;
             self.viewModalUpdate = true;
           }
         });
@@ -23044,13 +23054,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     view: function view(id) {
-      var _this6 = this;
+      var _this7 = this;
       var self = this;
       this.shippingInfoData = [];
       try {
         axios.get("/commercial/export/shipping_info/" + id + "/view").then(function (response) {
           if (response.data.type === "success") {
-            _this6.shippingInfoData = response.data;
+            _this7.shippingInfoData = response.data;
             self.viewModal = true;
           }
         });
@@ -55011,7 +55021,7 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(invoice.vslsail))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.ship_company_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.container_no))])]);
+    }, [_vm._v(_vm._s(invoice.vslsail))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.ship_company_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.container_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.ship_bill_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.ship_bill_date))])]);
   }), 0)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -55590,7 +55600,17 @@ var staticRenderFns = [function () {
       "text-align": "center",
       "font-weight": "bold"
     }
-  }, [_vm._v("Container No.")])])]);
+  }, [_vm._v("Container No.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("SB No")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("SB Date")])])]);
 }];
 render._withStripped = true;
 
@@ -88672,6 +88692,7 @@ var render = function render() {
       type: "date",
       id: "ex_factory_date",
       placeholder: "Ex-Factory",
+      disabled: "",
       autocomplete: "off",
       required: ""
     },
@@ -107933,7 +107954,21 @@ var render = function render() {
         staticClass: "text-warning fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])])])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("View")])]), _vm._v(" "), parseInt(row.ex_fty_dt_status) === 1 && _vm.attributes.ex_fty_unlock ? _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.unlockExFty(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-green fa fa-unlock-alt bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("Unlock Ex Factory Date")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))
@@ -108221,6 +108256,7 @@ var render = function render() {
     attrs: {
       type: "date",
       id: "ex_factory_date",
+      disabled: parseInt(_vm.data.value.ex_fty_dt_status) === 1 ? true : false,
       placeholder: "Ex-Factory",
       autocomplete: "off",
       required: ""
@@ -108238,7 +108274,7 @@ var render = function render() {
     attrs: {
       "for": "ex_factory_date"
     }
-  }, [_vm._v("\n                                                    Ex-Factory Date\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    Ex-Factory Date \n                                                ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -109092,6 +109128,7 @@ var render = function render() {
     attrs: {
       type: "date",
       id: "vessel_sail",
+      disabled: _vm.data.vsl_sail_edit,
       autocomplete: "off"
     },
     domProps: {

@@ -31,6 +31,7 @@ class BankSubmissionController extends Controller
         DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
         DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
         DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
+        ->whereNotNull('e.payment_inv_sd_date')
         ->orderByDesc('e.id')
         ->get();
        return view('commercial.export.export_bank_submission.export_bank_submission', compact('data'));

@@ -813,6 +813,8 @@
                                                     <td style="text-align:center;font-weight:bold;">VSL Sail</td>
                                                     <td style="text-align:center;font-weight:bold;">Shipping Company</td>
                                                     <td style="text-align:center;font-weight:bold;">Container No.</td>
+                                                    <td style="text-align:center;font-weight:bold;">SB No</td>
+                                                    <td style="text-align:center;font-weight:bold;">SB Date</td>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -827,6 +829,8 @@
                                                     <td style="text-align:center;">{{ invoice.vslsail }}</td>
                                                     <td>{{ invoice.ship_company_name }}</td>
                                                     <td>{{ invoice.container_no }}</td>
+                                                    <td>{{ invoice.ship_bill_no }}</td>
+                                                    <td>{{ invoice.ship_bill_date }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

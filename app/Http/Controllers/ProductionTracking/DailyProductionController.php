@@ -967,6 +967,7 @@ class DailyProductionController extends Controller
     public function scanProcess(Request $request)
     {
         $data['fields'] = $request->all();
+        // dd($request->all());
         if(!isset($request->opr_id) || !isset($request->status)){
             $data['fields']['opr_id'] = 2;
             $data['fields']['status'] = 'Out';
@@ -1013,16 +1014,6 @@ class DailyProductionController extends Controller
                 $getBarcodes = DB::table('production_output_actions')
                     ->whereIn('daily_production_id', $prodId)
                     ->pluck('group_key');
-                /*$data['cut_data'] =  DB::table('mbm_production.bundle_cut_slips as sp')
-                    ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
-                    ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
-                    ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
-                    ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
-                    'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
-                    'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
-                    ->whereIn('sp.barcode', $getBarcodes)
-                    ->orderBy('sp.id', 'desc')
-                    ->get();*/
                 $cutData =  DB::table('mbm_production.bundle_cut_slips as sp')
                     ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
                     ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
@@ -1077,35 +1068,47 @@ class DailyProductionController extends Controller
             /*if(isset($input[0])){
                 $input = $input[0];
             }*/
-
-            $explodeData = explode("\n", $input);
             $info = [];
-            foreach ($explodeData as $key => $value) {
-                if(strpos($value, 'ID:') !== false){
-                    $info['po_id'] = $this->dataExplodeInfo($value, 'ID:');
+            if(isset($request->scan_type) && $request->scan_type == 'machine'){
+                if(strpos($input, 'ID:') !== false){
+                    $info['po_id'] = $this->dataExtractInfo($input, 'ID:', 'sl:');
                 }
-                if(strpos($value, 'PO:') !== false){
-                    $info['po_no'] = $this->dataExplodeInfo($value, 'PO:');
+                if(strpos($input, 'sl:') !== false){
+                    $info['sl'] = $this->dataExtractInfo($input, 'sl:', 'ss:');
                 }
-                if(strpos($value, 'Order:') !== false){
-                    $info['order_code'] = $this->dataExplodeInfo($value, 'Order:');
+                if(strpos($input, 'ss:') !== false){
+                    $info['ss_id'] = $this->dataExtractInfo($input, 'ss:');
                 }
-                if(strpos($value, 'style:') !== false){
-                    $info['stl_no'] = $this->dataExplodeInfo($value, 'style:');
-                }
-                if(strpos($value, 'stlid:') !== false){
-                    $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
-                }
-                if(strpos($value, 'li:') !== false){
-                    $info['line_id'] = $this->dataExplodeInfo($value, 'li:');
-                }
-                if(strpos($value, 'ss:') !== false){
-                    $info['ss_id'] = $this->dataExplodeInfo($value, 'ss:');
-                }
-                if(strpos($value, 'sl:') !== false){
-                    $info['sl'] = $this->dataExplodeInfo($value, 'sl:');
+            }else{
+                $explodeData = explode("\n", $input);
+                foreach ($explodeData as $key => $value) {
+                    if(strpos($value, 'ID:') !== false){
+                        $info['po_id'] = $this->dataExplodeInfo($value, 'ID:');
+                    }
+                    if(strpos($value, 'PO:') !== false){
+                        $info['po_no'] = $this->dataExplodeInfo($value, 'PO:');
+                    }
+                    if(strpos($value, 'Order:') !== false){
+                        $info['order_code'] = $this->dataExplodeInfo($value, 'Order:');
+                    }
+                    if(strpos($value, 'style:') !== false){
+                        $info['stl_no'] = $this->dataExplodeInfo($value, 'style:');
+                    }
+                    if(strpos($value, 'stlid:') !== false){
+                        $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
+                    }
+                    if(strpos($value, 'li:') !== false){
+                        $info['line_id'] = $this->dataExplodeInfo($value, 'li:');
+                    }
+                    if(strpos($value, 'ss:') !== false){
+                        $info['ss_id'] = $this->dataExplodeInfo($value, 'ss:');
+                    }
+                    if(strpos($value, 'sl:') !== false){
+                        $info['sl'] = $this->dataExplodeInfo($value, 'sl:');
+                    }
                 }
             }
+            
             // dd($info);
             if(!isset($info['po_id']) || $info['po_id'] == ''){
                 $data['message'] = 'Invalid Information';
@@ -1342,6 +1345,19 @@ class DailyProductionController extends Controller
     {
         $dExplode = explode($key, $value);
         if(isset($dExplode[1])){
+            return trim($dExplode[1]);
+        }
+        return '';
+    }
+
+    public function dataExtractInfo($value, $key, $endKey=null)
+    {
+        
+        $dExplode = explode($key, $value);
+        if(isset($dExplode[1])){
+            if($endKey != null){
+                $dExplode[1] = substr($dExplode[1], 0, strpos($dExplode[1], $endKey));
+            }
             return trim($dExplode[1]);
         }
         return '';

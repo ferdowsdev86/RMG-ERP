@@ -24,7 +24,7 @@
                                         </div>
                                         <div class="col-4">
                                             <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="barcode" @input="onInputCode" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
+                                                <input type="text" class="form-control qrcode-box" id="barcode" @input="onInputCode" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
                                                 <label for="barcode">Barcode</label>
                                             </div>
                                         </div>
@@ -444,7 +444,11 @@ window.addEventListener('keydown', function(e) {
 </script>
 
 <style scoped>
-
+.qrcode-box:focus{
+    outline: none !important;
+    border: 2px solid #3ae702;
+    box-shadow: 0 0 30px #53c823;
+}
 .icon-group{
     position: absolute;
     bottom: 25px;

@@ -165,7 +165,7 @@ class UDController extends Controller
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
         ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
         ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
-        ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
+        ->leftJoin('mr_supplier AS sup', 'btb.mr_supplier_id', 'sup.sup_id')
         ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
         ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
         ->leftJoin('cm_sales_contract AS sc', 'uap.sales_contract_id', 'sc.id')
@@ -386,7 +386,7 @@ class UDController extends Controller
 
                         $remove_amend_pi = count($pi_items) > 0 ? array_diff($amend_pi,collect($pi_items)->pluck('cm_pi_details_id')->values()->all()) : [];
                         $remove_amend_foc = count($pi_items) > 0 ? array_diff($amend_foc,collect($foc_items)->pluck('import_foc_item_id')->values()->all()) : [];
-
+dd($pi_items);
                         if(count($pi_items) > 0)
                         {
 
@@ -422,6 +422,8 @@ class UDController extends Controller
                             }
 
 
+                        }else{
+                            UdAmendPI::where(['ud_master_id',$request->id,'ud_amend_id'=>$ud_amend->id])->delete();
                         }
 
                         if(count($foc_items) > 0)
@@ -452,6 +454,8 @@ class UDController extends Controller
                                 DB::table('mbmcomm.import_foc_item')->whereIn('id',$import_foc_item_id)->update(['ud_status'=>'1']);
                             }
 
+                        }else{
+                            UdAmendFoc::where(['ud_master_id',$request->id,'ud_amend_id'=>$ud_amend->id])->delete();
                         }
 
                         if(count($remove_amend_pi) > 0)
@@ -496,8 +500,10 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-            $data['btbMaster'] = BTBMaster::where('file_id', $file_id)->select('id','lc_number')
-                ->get()->toArray();
+            $data['btbMaster'] = BTBMaster::join('mr_supplier as s','btb_master.mr_supplier_id','s.sup_id')
+            ->where('btb_master.file_id', $file_id)
+            ->select('btb_master.id','btb_master.lc_number','s.sup_name')
+            ->get()->toArray();
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc as ifc')
             ->join('mr_foc as mfc','ifc.mr_foc_id','mfc.id')
             ->where('ifc.file_id', $file_id)->select('ifc.id', DB::raw("CONCAT(ifc.invoice_no,' | ',mfc.foc_no) as invoice_no"))

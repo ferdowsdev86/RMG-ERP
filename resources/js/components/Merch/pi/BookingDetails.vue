@@ -703,7 +703,11 @@ export default {
         }, 400);
         this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
         // this.fields.shipment_date = this.booking_master.delivery_date;
-        this.booking_master.unit_id = parseInt(this.booking_master.unit_id);
+        
+        if (this.booking_master && this.booking_master.unit_id != undefined) {
+            this.booking_master.unit_id = parseInt(this.booking_master.unit_id);
+        }
+        // 
         // setTimeout(() => this.summaryChangeData(), 500);
         // this.onLoadSummary();
         this.summaryCalChange();

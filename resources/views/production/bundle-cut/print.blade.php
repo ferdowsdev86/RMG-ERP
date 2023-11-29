@@ -61,7 +61,9 @@
                     </tr>
                 @endforeach
                 <tr>
-                    <td colspan="6">&nbsp;</td>
+                    <td colspan="4"><b style="text-align:right">&nbsp;</b></td>
+                    <td><b class="text-center">{{ collect($grp)->sum('qty')??0 }}</b></td>
+                    <td></td>
                 </tr>
             @endforeach
         @endforeach

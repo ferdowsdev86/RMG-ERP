@@ -64,12 +64,12 @@
                                         <div class="row">
                                             <div class="col-4">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" id="ex_factory_date" placeholder="Ex-Factory"
+                                                    <input type="date" id="ex_factory_date" :disabled="parseInt(data.value.ex_fty_dt_status) === 1 ? true : false" placeholder="Ex-Factory"
                                                         class="form-control" v-model="
                                                             inputField.ex_factory_date
                                                         " autocomplete="off" required />
                                                     <label for="ex_factory_date">
-                                                        Ex-Factory Date
+                                                        Ex-Factory Date 
                                                     </label>
                                                 </div>
                                                 <div class="form-group has-float-label">
@@ -387,7 +387,7 @@
                                             <!--10-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" id="vessel_sail" v-model="
+                                                    <input type="date" id="vessel_sail" :disabled="data.vsl_sail_edit" v-model="
                                                         inputField.vessel_sail
                                                     " class="form-control" autocomplete="off" />
                                                     <label for="vessel_sail">Vessel Sail</label>

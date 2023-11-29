@@ -23015,7 +23015,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     unlockExFty: function unlockExFty(row) {
       var _this4 = this;
       if (confirm("Are you sure to unlock ".concat(row.invoice_no, " ex factory date?"))) {
-        axios.get("/commercial/export/Shipping/unlock-ex-fty-date/" + row.id).then(function (response) {
+        axios.get("/commercial/export/unlock-ex-fty-date/" + row.id).then(function (response) {
           if (response.data.status === "success") {
             _this4.getListData();
           }
@@ -88692,6 +88692,7 @@ var render = function render() {
       type: "date",
       id: "ex_factory_date",
       placeholder: "Ex-Factory",
+      disabled: "",
       autocomplete: "off",
       required: ""
     },
@@ -107953,7 +107954,7 @@ var render = function render() {
         staticClass: "text-warning fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])]), _vm._v(" "), parseInt(row.ex_fty_dt_status) === 1 ? _c("a", {
+      }, [_vm._v("View")])]), _vm._v(" "), parseInt(row.ex_fty_dt_status) === 1 && _vm.attributes.ex_fty_unlock ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button"

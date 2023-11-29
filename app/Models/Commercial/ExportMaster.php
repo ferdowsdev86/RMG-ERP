@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Models\Commercial\Bank\BillOfExchange;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class ExportMaster extends Model
 {
+    use LogsActivity;
     protected $table = 'mbmcomm.export_master';
 
     protected $primaryKey = 'id';
@@ -25,6 +27,10 @@ class ExportMaster extends Model
         1 => 'factoring',
         2 => 'discounting'
     ];
+    public $timestamps= true;
+    protected static $logAttributes = ['invoice_date','ex_factory_date','vessel_sail','payment_inv_sd_date','total_invoice_value','bank_sub_date','bank_bill_no','dad_status'];
+    protected static $logName = 'export_invoice';
+    protected static $logOnlyDirty = true;
 
     public function export_po()
     {

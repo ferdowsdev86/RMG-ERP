@@ -15782,7 +15782,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 });
 window.addEventListener('keydown', function (e) {
   // console.log(e.code);
-  if (e.code === 'Escape' || e.code === 'Enter') {
+  if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Tab') {
     $("#barcode").val('').focus();
   }
 });

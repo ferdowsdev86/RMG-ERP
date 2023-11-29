@@ -114,6 +114,8 @@ class CashIncentiveMaster extends Model
             DB::raw("DATE_FORMAT(oc.vsl_sail,'%d/%m/%Y') as vsl_sail_dt"),
             "oc.rdt",
             DB::raw("DATE_FORMAT(oc.rdt,'%d-%b-%y') as rcvdt"),
+            "oc.ship_bill_no",
+            DB::raw("DATE_FORMAT(oc.ship_bill_date,'%d-%b-%y') as ship_bill_date"),
             DB::raw("DATE_FORMAT(DATE_ADD(oc.rdt, INTERVAL 1 MONTH),'%b-%y') as report_month"),
             DB::raw("CONCAT(CONCAT(SUBSTR(oc.exp_no,1,4),'-',SUBSTR(oc.exp_no,5,6)),'-',SUBSTR(oc.exp_no,11)) as export_number"),
             )
@@ -138,7 +140,7 @@ class CashIncentiveMaster extends Model
         ->select('em.invoice_no','em.invoice_date','em.exp_no','em.exp_date','em.elc_no','em.total_invoice_qty as invoice_qty','em.total_invoice_value as invoice_value',
         'des.cnt_name as country','em.vessel_sail as vsl_sail','bac.rim_value','bac.rdt','em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
         DB::raw("null as net_fob_value"),DB::raw("null as incentive_value"),'em.garment_description as goods_description','em.fabric_description as fabric_description',
-        DB::raw("REPLACE(em.invoice_no,'-','_') as inv_no"),DB::raw("'1' AS invoice_source"),
+        DB::raw("REPLACE(em.invoice_no,'-','_') as inv_no"),DB::raw("'1' AS invoice_source"),'em.shipping_bill_no as ship_bill_no','em.shipping_bill_date as ship_bill_date',
         DB::raw("(CASE WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(lean_bnk.short_code,leanb.short_code) END) as bnk"),
             DB::raw("(CASE WHEN COALESCE(g.b_shortname,buyer.b_shortname) = 'LEVIS' THEN 'LVI'
             WHEN COALESCE(g.b_shortname,buyer.b_shortname) = 'H&M' THEN 'HNM'

@@ -1081,7 +1081,7 @@
                                         @endif
                                         @if($user->can('Production Scan'))
                                         <div class="col-sm-25 ml-4 mr-0">
-                                          <a href="{{ url('/production/production-scan-process?opr_id=2&status=Out') }}">
+                                          <a href="{{ url('/production/production-scan-process?opr_id=2&status=Out&scan_category=machine') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-primary d-block mauto">
                                                 <i class="las la-qrcode"></i>
@@ -1127,7 +1127,7 @@
                                           </a>
                                         </div>
                                         <div class="col-sm-25 ml-4 mr-0">
-                                          <a href="{{ url('/production/production-scan-process?opr_id=2&status=Out') }}">
+                                          <a href="{{ url('/production/production-scan-process?opr_id=2&status=Out&scan_category=machine') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-primary d-block mauto">
                                                 <i class="las la-qrcode"></i>

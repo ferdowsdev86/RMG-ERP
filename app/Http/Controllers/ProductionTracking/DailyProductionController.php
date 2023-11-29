@@ -1021,7 +1021,7 @@ class DailyProductionController extends Controller
                     ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
                     ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
                     'csz.end_ply', 'csz.id as ssid', 'bcs.size_no', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
-                    'bcm.po_remarks','bcm.body',"sp.part", 'bcm.po_id')
+                    'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id')
                     ->whereIn('sp.barcode', $getBarcodes)
                     ->orderBy('sp.id', 'desc')
                     ->get();

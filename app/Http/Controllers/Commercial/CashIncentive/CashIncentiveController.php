@@ -162,6 +162,7 @@ class CashIncentiveController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            dd($request->all());
             $code = date('Y') . '-ERP' . (CashIncentiveMaster::count() + 1);
             if (DB::table('mbmcomm.cm_cash_incentive_master')->where('code', $code)->exists()) {
                 $code = date('Y') . '-ERP' . (CashIncentiveMaster::count() + 2);
@@ -351,6 +352,7 @@ class CashIncentiveController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+
             $inputs = $request->all();
 
             $buyer_bank_id = $buyer_bank_branch_id = $lean_bank_id = $lean_bank_branch_id = '';

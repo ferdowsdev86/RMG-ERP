@@ -412,7 +412,7 @@ class LineLoadingPlanController extends Controller
             }
 
             // update last pt sewing daily line target
-            $dates = [date('Y-m-d', strtotime('-1 days')), date('Y-m-d')];
+            $dates = [date('Y-m-d', strtotime('-2 days')), date('Y-m-d')];
             // dd($dates);
             $ptUpdate = [];
             foreach ($dates as $key => $date) {

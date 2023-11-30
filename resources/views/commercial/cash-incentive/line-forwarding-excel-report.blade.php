@@ -17,6 +17,8 @@
             <td style="text-align:center;font-weight:bold;border:1px solid black;">VSL Sail</td>
             <td style="font-weight:bold;border:1px solid black;">Shipping Company</td>
             <td style="font-weight:bold;border:1px solid black;">Container No.</td>
+            <td style="font-weight:bold;border:1px solid black;">SB No.</td>
+            <td style="font-weight:bold;border:1px solid black;">SB Date</td>
         </tr>
         @foreach ($data->invoices as $key => $invoice)
         <tr>
@@ -30,6 +32,8 @@
             <td style="text-align:center;border:1px solid black;">{{ $invoice->vslsail }}</td>
             <td style="border:1px solid black;">{{ $invoice->ship_company_name }}</td>
             <td style="border:1px solid black;">{{ $invoice->container_no }}</td>
+            <td style="border:1px solid black;">{{ $invoice->ship_bill_no }}</td>
+            <td style="border:1px solid black;">{{ $invoice->ship_bill_date ? date('d-M-y',strtotime($invoice->ship_bill_date)) : '' }}</td>
         </tr>
         @endforeach
     </tbody>

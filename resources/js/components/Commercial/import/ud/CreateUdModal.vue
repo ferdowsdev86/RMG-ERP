@@ -214,7 +214,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="panel-body">
+                                        <div class="panel-body px-0">
                                             <div class="row">
                                                 <div class="col-md-12  py-0" v-if="fields.type === 2">
                                                     <table class="table table-bordered c-table table-sm" cellpadding="0"
@@ -275,6 +275,7 @@
                                                             <thead>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">SC/LC No.</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">BTB ILC No.</th>
+                                                                <th style="vertical-align: middle" class="sticky-head text-center">Supplier</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">Garment Qty</th>
@@ -288,23 +289,24 @@
                                                                     <tr v-for="(item, k) in fields.pi_items.Fabric" :key="k">
 
                                                                         <td>
-                                                                            <v-select v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`sc_id_${k}`" label="sc_no"
+                                                                            <v-select style="width:220px;" v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`sc_id_${k}`" label="sc_no"
                                                                             :reduce="(sc) => sc.sc_id" placeholder="Select L/C No">
                                                                             </v-select>
                                                                         </td>
                                                                         <td>
-                                                                            <v-select v-model="item.btb_master_id" :options="btbMaster" :id="`lc_number_${k}`" label="lc_number"
-                                                                            :reduce="(lc_number) => lc_number.id" placeholder="Select ILC No">
+                                                                            <v-select style="width:170px;" v-model="item.btb_master_id" :options="btbMaster" :id="`lc_number_${k}`" label="lc_number"
+                                                                            :reduce="(lc_number) => lc_number.id" @input="supplier(item)" placeholder="Select ILC No">
                                                                             </v-select>
                                                                         </td>
+                                                                        <td>{{ item.sup_name }}</td>
                                                                         <td>
-                                                                            <v-select v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`item_${k}`" label="item_name" style="width:250px;"
+                                                                            <v-select style="width:220px;" v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`item_${k}`" label="item_name"
                                                                             :reduce="(cat_item) => cat_item.id" placeholder="Select Item">
 
                                                                             </v-select>
                                                                         </td>
                                                                         <td>
-                                                                            <v-select v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`uom_${k}`" label="measurement_short_name" style="width:100px;"
+                                                                            <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`uom_${k}`" label="measurement_short_name"
                                                                             :reduce="(uom) => uom.id"  placeholder="Select UOM">
 
                                                                             </v-select>
@@ -322,10 +324,10 @@
                                                                     </tr>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
+                                                                    <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
                                                                 </template>
                                                                 <tr>
-                                                                    <td colspan="8" class="text-center"></td>
+                                                                    <td colspan="9" class="text-center"></td>
                                                                     <td class="text-center">
                                                                         <button type="button"  data-toggle="tooltip" data-placement="top" title="Add"
                                                                                 data-original-title="Add" class="btn btn-xs btn-success" @click="addAmendPi('Fabric')">
@@ -348,7 +350,7 @@
                                                     </div>
                                                 </div>
                                         </div>
-                                        <div class="panel-body">
+                                        <div class="panel-body px-0">
                                             <div class="row">
                                                 <div class="col-md-12  py-0" v-if="fields.type === 2">
                                                     <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
@@ -420,23 +422,23 @@
                                                         <template v-if="Object.values(fields.foc_items.Fabric).length > 0">
                                                             <tr v-for="(item, k) in fields.foc_items.Fabric" :key="k">
                                                                 <td>
-                                                                    <v-select v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`foc_sc_id_${k}`" label="sc_no"
+                                                                    <v-select style="width:220px;" v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`foc_sc_id_${k}`" label="sc_no"
                                                                         :reduce="(sc) => sc.sc_id" placeholder="Select L/C No">
                                                                         </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select v-model="item.import_foc_id" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
+                                                                    <v-select style="width:200px;" v-model="item.import_foc_id" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
                                                                     :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
                                                                     </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`foc_item_${k}`" label="item_name" style="width:250px;"
+                                                                    <v-select style="width:220px;" v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`foc_item_${k}`" label="item_name"
                                                                     :reduce="(cat_item) => cat_item.id" placeholder="Select Item">
 
                                                                     </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`foc_uom_${k}`" label="measurement_short_name" style="width:100px;"
+                                                                    <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`foc_uom_${k}`" label="measurement_short_name"
                                                                     :reduce="(uom) => uom.id"  placeholder="Select UOM">
 
                                                                     </v-select>
@@ -561,9 +563,9 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="panel-body">
+                                        <div class="panel-body px-0">
                                             <div class="row">
-                                                <div class="col-md-12  py-0" style="max-height:450px;" v-if="fields.type === 2">
+                                                <div class="col-md-12  py-0" v-if="fields.type === 2">
                                                     <table class="table table-bordered c-table table-sm" cellpadding="0"
                                                             cellspacing="0" border="0">
                                                         <thead>
@@ -616,12 +618,13 @@
                                                         </tbody>
                                                     </table>
                                                 </div>
-                                                <div class="col-md-12  py-0" style="max-height:450px;" v-else>
+                                                <div class="col-md-12  py-0" v-else>
                                                     <table class="table table-bordered c-table table-sm" cellpadding="0"
                                                             cellspacing="0" border="0">
                                                             <thead>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">SC/LC No.</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">BTB ILC No.</th>
+                                                                <th style="vertical-align: middle" class="sticky-head text-center">Supplier.</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
                                                                 <th style="vertical-align: middle" class="sticky-head text-center">Garment Qty</th>
@@ -635,23 +638,24 @@
                                                                     <tr v-for="(item, k) in fields.pi_items.Accessories" :key="k">
 
                                                                         <td>
-                                                                            <v-select v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`sc_id_${k}`" label="sc_no"
+                                                                            <v-select style="width:220px;" v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`sc_id_${k}`" label="sc_no"
                                                                             :reduce="(sc) => sc.sc_id" placeholder="Select L/C No">
                                                                             </v-select>
                                                                         </td>
                                                                         <td>
-                                                                            <v-select v-model="item.btb_master_id" :options="btbMaster" :id="`lc_number_${k}`" label="lc_number"
-                                                                            :reduce="(lc_number) => lc_number.id" placeholder="Select ILC No">
+                                                                            <v-select style="width:170px;" v-model="item.btb_master_id" :options="btbMaster" :id="`lc_number_${k}`" label="lc_number"
+                                                                            :reduce="(lc_number) => lc_number.id" @input="supplier(item)" placeholder="Select ILC No">
                                                                             </v-select>
                                                                         </td>
+                                                                        <td>{{ item.sup_name }}</td>
                                                                         <td>
-                                                                            <v-select v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`item_${k}`" label="item_name" style="width:250px;"
+                                                                            <v-select style="width:220px;" v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`item_${k}`" label="item_name"
                                                                             :reduce="(cat_item) => cat_item.id" placeholder="Select Item">
 
                                                                             </v-select>
                                                                         </td>
                                                                         <td>
-                                                                            <v-select v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`uom_${k}`" label="measurement_short_name" style="width:100px;"
+                                                                            <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`uom_${k}`" label="measurement_short_name"
                                                                             :reduce="(uom) => uom.id"  placeholder="Select UOM">
 
                                                                             </v-select>
@@ -669,10 +673,10 @@
                                                                     </tr>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
+                                                                    <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
                                                                 </template>
                                                                 <tr>
-                                                                    <td colspan="8" class="text-center"></td>
+                                                                    <td colspan="9" class="text-center"></td>
                                                                     <td class="text-center">
                                                                         <button type="button"  data-toggle="tooltip" data-placement="top" title="Add"
                                                                                 data-original-title="Add" class="btn btn-xs btn-success" @click="addAmendPi('Accessories')">
@@ -695,9 +699,9 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="panel-body">
+                                        <div class="panel-body px-0">
                                             <div class="row">
-                                                <div class="col-md-12  py-0" style="max-height:450px;" v-if="fields.type === 2">
+                                                <div class="col-md-12  py-0" v-if="fields.type === 2">
                                                     <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
                                                         cellspacing="0" border="0">
                                                         <thead>
@@ -748,7 +752,7 @@
                                                         </tbody>
                                                     </table>
                                                 </div>
-                                                <div class="col-md-12  py-0" style="max-height:450px;" v-else>
+                                                <div class="col-md-12  py-0" v-else>
                                                     <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
                                                     cellspacing="0" border="0">
                                                         <thead>
@@ -766,23 +770,23 @@
                                                         <template v-if="Object.values(fields.foc_items.Accessories).length > 0">
                                                             <tr v-for="(item, k) in fields.foc_items.Accessories" :key="k">
                                                                 <td>
-                                                                    <v-select v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`foc_sc_id_${k}`" label="sc_no"
+                                                                    <v-select style="width:220px;" v-model="item.sales_contract_id" :options="fields.sales_contracts" :id="`foc_sc_id_${k}`" label="sc_no"
                                                                         :reduce="(sc) => sc.sc_id" placeholder="Select L/C No">
                                                                         </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select v-model="item.import_foc_id" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
+                                                                    <v-select style="width:200px;" v-model="item.import_foc_id" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
                                                                     :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
                                                                     </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`foc_item_${k}`" label="item_name" style="width:250px;"
+                                                                    <v-select style="width:220px;" v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`foc_item_${k}`" label="item_name"
                                                                     :reduce="(cat_item) => cat_item.id" placeholder="Select Item">
 
                                                                     </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`foc_uom_${k}`" label="measurement_short_name" style="width:100px;"
+                                                                    <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`foc_uom_${k}`" label="measurement_short_name"
                                                                     :reduce="(uom) => uom.id"  placeholder="Select UOM">
 
                                                                     </v-select>
@@ -1645,6 +1649,10 @@ export default {
     },
   },
   methods: {
+    supplier(item)
+    {
+        item.sup_name =  item.btb_master_id ? this.btbMaster.find(btb => parseInt(btb.id) === parseInt(item.btb_master_id))?.sup_name : '';
+    },
     consumptionCalculation(item)
     {
         item.consumption = parseFloat(item.imp_qty) > 0 && parseFloat(item.garments_qty) > 0 ? parseFloat(parseFloat(item.imp_qty) / parseFloat(item.garments_qty)).toFixed(2) : 0;
@@ -1736,7 +1744,8 @@ export default {
                 imp_qty:'',
                 imp_value:'',
                 item_name:'',
-                uom_name:''
+                uom_name:'',
+                sup_name:''
             });
         }else{
             this.fields.pi_items.Accessories.push({
@@ -1750,7 +1759,8 @@ export default {
                 imp_qty:'',
                 imp_value:'',
                 item_name:'',
-                uom_name:''
+                uom_name:'',
+                sup_name:''
             });
         }
     },
@@ -1769,7 +1779,7 @@ export default {
                 imp_qty:'',
                 imp_value:'',
                 item_name:'',
-                uom_name:''
+                uom_name:'',
             });
         }else{
             this.fields.foc_items.Accessories.push({
@@ -2542,9 +2552,10 @@ export default {
     border-bottom-right-radius: calc(0.3rem - 1px);
     border-bottom-left-radius: calc(0.3rem - 1px);
 }
+/*
 .c-table{
     white-space: nowrap;
-}
+}*/
 .sticky-head{
     position:sticky;
     top:0;

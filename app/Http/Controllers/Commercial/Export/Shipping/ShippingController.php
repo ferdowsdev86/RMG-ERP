@@ -7,7 +7,7 @@ use DB;
 use Illuminate\Http\Request;
 use App\Models\Commercial\Export\StuffingLocation;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-
+use App\Models\Commercial\ExportMaster;
 
 class ShippingController extends Controller
 {
@@ -20,6 +20,7 @@ class ShippingController extends Controller
     {
 
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
+        $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') ? true : auth()->user()->hasRole('Unlock Ex Factory Date');
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();
         $data['country']= DB::table('mr_country')->get();
@@ -47,11 +48,11 @@ class ShippingController extends Controller
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
-        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail','e.forwarder_name','e.vessel_berth','e.feeder_vessel',
+        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail',DB::raw("DATE_ADD(e.vessel_sail, INTERVAL 4 DAY) as vsl_sail_tolerance_dt"),'e.forwarder_name','e.vessel_berth','e.feeder_vessel',
         'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
         'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
         'f.file_no','byr.b_shortname as b_name','c.cnt_name',
-        'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company')
+        'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status')
         ->when($request->filled('file_no'), function ($q) use ($request) {
             $q->where('f.file_no', $request->file_no);
         })
@@ -90,6 +91,7 @@ class ShippingController extends Controller
                 ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
                 ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
                 ->orWhere('e.ex_factory_date', 'like', "%{$request->search}%")
+                ->orWhere('e.bl_no', 'like', "%{$request->search}%")
                 ->orWhere('e.forwarder_name', 'like', "%{$request->search}%")
                 ->orWhere('sc.ship_company_name', 'like', "%{$request->search}%")
                 ->orWhere('e.vessel_sail', 'like', "%{$request->search}%")
@@ -120,36 +122,6 @@ class ShippingController extends Controller
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
-
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         try {
@@ -157,6 +129,8 @@ class ShippingController extends Controller
             $data['value'] = DB::table('mbmcomm.export_master')
                 ->where('id', $id)
                 ->first();
+            $data['vsl_sail_edit'] = $data['value']->vessel_sail ? (date('Y-m-d') <= date('Y-m-d',strtotime($data['value']->vessel_sail . ' + 4 days')) ? false : true) : false;                 
+            $data['vsl_sail_dt'] = $data['value']->vessel_sail ? date('Y-m-d',strtotime($data['value']->vessel_sail . ' + 4 days')) : '';                 
             $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
             $data['shipping_company'] = DB::table('mbmcomm.setup_shipping_company_name')->get();
             $data['type'] = 'success';
@@ -171,12 +145,7 @@ class ShippingController extends Controller
         }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function view($id)
     {
         try {
@@ -213,19 +182,14 @@ class ShippingController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function update(Request $request, $id)
     {
 
         DB::beginTransaction();
         try {
-            DB::table('mbmcomm.export_master')->where('id', $id)->update([
+
+            $export_master = ExportMaster::find($id)->update([
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
                 'staffing_date' => $request->staffing_dt,
@@ -247,6 +211,7 @@ class ShippingController extends Controller
                 'examine_date' => $request->examine_date,
                 'exp_release_date' => $request->exp_release_date,
                 'ex_factory_date' => $request->ex_factory_date,
+                'ex_fty_dt_status' => $request->ex_factory_date ? 1 : 0,
                 'feeder_mode' => $request->feeder_mode,
                 'shipping_bill_no' => $request->shipping_bill_no,
                 'shipping_bill_date' => $request->shipping_bill_date,
@@ -358,9 +323,10 @@ class ShippingController extends Controller
                         'doc_info_status' => 1, //partial complete
                     ]);
             }
-            $this->logFileWrite("Export Document Updated", $id);
+            
 
             DB::commit();
+            $this->logFileWrite("Export Shipping Info Updated", $id);
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Shipping info Saved';
             return $data;
@@ -372,14 +338,22 @@ class ShippingController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    public function unlock_ex_fty_date(int $id)
     {
-        //
+        $data['status'] = 'error';
+        try {
+            $unlocked = ExportMaster::find($id)->update(['ex_fty_dt_status'=>0]);
+            if($unlocked)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Unlocked successfully';
+            }else{
+                $data['message'] = 'Failed to unlock!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
+
 }

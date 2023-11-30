@@ -1,7 +1,7 @@
 <template>
     <div class="container-fluid" style="z-index: 99;">
         <div class="row">
-            <div class="col-sm-5 col-xs-12">
+            <div :class="scan_category === 'camera'?'col-sm-5':'col-sm-7'">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height">
                     <div class="panel-heading d-flex justify-content-between pb-0">
                         <h4 class="card-title text-primary mb-1">
@@ -101,9 +101,9 @@
                     </div>
                 </div> 
             </div>
-            <div class="col-sm-7 col-xs-12">
+            <div :class="scan_category === 'camera'?'col-sm-7':'col-sm-5'">
                 <div class="panel panel-info p-0 m-0" style="height:100%;width:100%;">
-                    <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive"  v-if="!destroyed">
+                    <qrcode-stream @init="onInit" :camera="camera" @decode="onDecode" :key="_uid" :track="paintBoundingBox" :torch="torchActive"  v-if="!destroyed && scan_category === 'camera'">
                         <div v-show="showScanConfirmation" class="scan-confirmation">
                             <img :src="`${url}/assets/images/icons/checkmark.png`" alt="Checkmark" style="height:100px;" />
                         </div>
@@ -125,6 +125,12 @@
                             </a>
                         </div>
                     </qrcode-stream>
+                    <div v-else-if="scan_category === 'machine'" class="p-5">
+                        <div class="form-group has-float-label mb-0">
+                            <input v-model="qrcodedata" id="qrcode-box" v-on:keyup.enter="onEnterQrcode" class="form-control qrcode-box" autofocus  ref="qrcodedata">
+                            <label for="qrcode-box"> QrCode Input </label>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -140,7 +146,7 @@
                         </div>
                         <div class="panel-body">
                             <form>
-                                <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                                <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" @click="onClickClose" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
                                 
                                 <div class="row justify-content-center">
                                     <div class="col pb-0 pt-1">
@@ -241,6 +247,7 @@ export default {
             loading: false,
             destroyed: false,
             error: '',
+            qrcodedata: '',
             decodedString: '',
             torchActive: false,
             torchNotSupported: false,
@@ -258,11 +265,15 @@ export default {
             isRecording:false,
             check_rec: '',
             opr_id: 2,
-            status: 'Out'
+            status: 'Out',
+            scan_category: 'camera'
         };
     },
     props:['attributes'],
-    mounted() {        
+    mounted() {
+        if(this.scan_category === 'machine'){
+            this.$refs.qrcodedata.focus();
+        }     
         /*recognition.continuous = true
         recognition.interimResults = true
         recognition.onstart = () => {
@@ -292,6 +303,11 @@ export default {
 
     },
     created() {
+        if(typeof this.attributes.fields.scan_category != 'undefined' && this.attributes.fields.scan_category != 'camera'){
+            this.scan_category = 'machine';
+        }else{
+            this.scan_category = 'camera';
+        }
         if(typeof this.attributes.fields.opr_id != 'undefined' && typeof this.attributes.fields.status != 'undefined'){
             this.opr_id = this.attributes.fields.opr_id;
             this.status = this.attributes.fields.status;
@@ -355,9 +371,13 @@ export default {
                                 this.po_info.total_defect_count = response.data.total_defect_count;
                                 this.po_info.total_reject_count = response.data.total_reject_count;
                                 this.resetAll();
+
                                 $.notify("Increment operation successful!", "success");
                             }
                             $('#file-details').modal('hide');
+                            if(this.scan_category === 'machine'){
+                                this.resetQrCode();
+                            }
                             
                         })
                         .catch(err => {
@@ -370,6 +390,9 @@ export default {
                             $(".app-loader").hide();
                             $('#file-details').modal('hide');
                             this.isRequestOpen = true;
+                            if(this.scan_category === 'machine'){
+                                this.resetQrCode();
+                            }
                         })
                 }
                 
@@ -400,6 +423,7 @@ export default {
                         this.check_rec = '';
                         this.resetAll();
                         $('#file-details').modal('hide'); 
+                        this.resetQrCode();
                     }
                     $.notify(response.data.message, response.data.type);
                     
@@ -411,6 +435,7 @@ export default {
                         $('#file-details').modal('hide'); 
                         $.notify(err.response.data.message, "error");
                         this.resetAll();
+                        this.resetQrCode();
                         // console.log("Increment operation failed!")
                     }
 
@@ -451,21 +476,34 @@ export default {
             this.showScanConfirmation = true;
             // console.log(this.decodedString);
             // this.resetAll();
-            await this.getPoData(this.decodedString);
+            await this.getPoData(this.decodedString, 'camera');
         //window.location.replace(decodedString)
         },
-        getPoData(data)
+        async onEnterQrcode() {
+            // console.log(this.qrcodedata);
+            let qrCode = this.qrcodedata;
+            if(this.qrcodedata !== null && this.qrcodedata !== ''){
+                await this.getPoData(qrCode, 'machine');
+            }
+            this.qrcodedata = '';
+        },
+        getPoData(data, type)
         {
             // console.log(data);
             axios.get(this.url+'/production/po-qrcode-scan-data/',{
-                params: {data:data,opr_id:this.opr_id, status:this.status}
+                params: {data:data,opr_id:this.opr_id, status:this.status, scan_type:type}
             })
             .then(response => {
                 if(response.data.type == 'success')
                 {
                     if(this.check_rec === response.data.value.po_id+'-'+response.data.value.sl){
                         $.notify('Duplicate Entry!','error');
-                        this.resetAll();
+                        this.qrcodedata = '';
+                        if(type === 'machine'){
+                            this.resetQrCode();
+                        }else{
+                            this.resetAll();
+                        }
                     }else{
                         this.po_info = response.data.value;
                         $('#file-details').modal('show');
@@ -474,7 +512,11 @@ export default {
                     
                 }else{
                     $.notify(response.data.message,response.data.type);
-                    this.resetAll();
+                    if(type === 'machine'){
+                        this.resetQrCode();
+                    }else{
+                        this.resetAll();
+                    }
                 }
                 
             })
@@ -535,6 +577,18 @@ export default {
             this.reload();
             this.viewModal = false;
         },
+        resetQrCode()
+        {
+            this.reload();
+            this.viewModal = false;
+            this.qrcodedata = '';
+            this.$refs.qrcodedata.focus();
+        },
+        onClickClose(){
+            setTimeout(() => {
+                this.resetQrCode();
+            }, 500);
+        },
         showNavBar()
         {
             $('body').toggleClass('sidebar-main');
@@ -542,9 +596,23 @@ export default {
 
     }
 };
+window.addEventListener('keydown', function(e) {
+    console.log(e.code);
+    if(e.code === 'Escape' || e.code === 'Enter' || e.code === 'Tab'){
+        $("#qrcode-box").val('').focus();
+    }
+});
 </script>
 
 <style scoped>
+.qrcode-box{
+    height:100px !important;
+}
+.qrcode-box:focus{
+    outline: none !important;
+    border: 2px solid #3ae702;
+    box-shadow: 0 0 30px #53c823;
+}
 .fz-20{
     font-size:20px;
 }

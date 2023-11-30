@@ -576,20 +576,26 @@ class DailyProductionStatusController extends Controller
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             
-            $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
-            $line_loading_target = $line_loading_target->groupBy('line_loading_id');
-          
+            // $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
+            $line_loading_target_plan = DB::table('line_loading_target as t')->select('t.*', 'p.line_id')->leftJoin('line_loading_plan as p', 't.line_loading_id', 'p.id')->where('t.plan_date', $request->production_date)->whereIn('t.line_loading_id', $line_loading_plan->pluck('id'))->get();
+            // dd($line_loading_target);
+            $line_loading_target = $line_loading_target_plan->groupBy('line_loading_id');
+            
+            $lineWisePlan = collect($line_loading_target_plan)->groupBy('line_id', true)->map(function($q){
+                return $q->sum('plan_target');
+            });
+            // dd($lineWisePlan);
             $line_row_count = 0;
             $order_row_count = 0;
             $style_row_count = 0;
             $buyer_row_count = 0;
 
-            $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count) {
+            $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count, $lineWisePlan) {
     
-                return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count) {
+                return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count, $lineWisePlan) {
                     
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
-
+                    $l->plan_target = $lineWisePlan[$l->hr_line_id]??$l->plan_target;
                     $line_row_count = 0;
                     $l->newValue = [
                         'value' => $l->value->groupBy('b_id')->values()->map(function($buyer) use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count) {
@@ -657,7 +663,7 @@ class DailyProductionStatusController extends Controller
                         $a->plan_eff = $a->line_loading_plan->plan_eff??0;
                         return $a;
                     });
-
+                    // dd($line_loading_target,$l);
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
                     $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
                     $l->clr_qty = collect($l->value)->sum('clr_qty')??0;

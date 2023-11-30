@@ -38791,11 +38791,12 @@ var render = function render() {
             }
           }, [_vm._v("Color")]), _vm._v(" "), _c("td", {
             staticClass: "col2",
-            "class": part.stl_remarks.length > 20 ? "td5p" : "td5p5",
+            "class": part.stl_remarks.length > 20 ? "td5p5" : "td5p5",
             staticStyle: {
-              "font-size": "6pt"
+              "font-size": "5pt",
+              "padding-right": "0"
             }
-          }, [_vm._v(_vm._s((part.clr_addt_name || part.po_remarks) + "(PO:" + part.po_no + ")" + part.cnt_name))]), _vm._v(" "), _c("td", {
+          }, [_vm._v(_vm._s((part.clr_addt_name.substr(0, 9) || part.po_remarks) + "(PO:" + part.po_no + ")" + part.cnt_name))]), _vm._v(" "), _c("td", {
             staticClass: "td5 col3",
             staticStyle: {
               "font-size": "6pt",

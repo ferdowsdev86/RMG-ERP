@@ -476,6 +476,7 @@ class LineLoadingPlanController extends Controller
                                 'number_worker' => $manpower,
                                 'plan_target' => $plan_target,
                                 'allocated_qty' => $allocated_qty,
+                                'updated_by' => auth()->user()->id??'',
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
                             $ptUpdate[] =

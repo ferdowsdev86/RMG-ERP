@@ -23,6 +23,7 @@
             border: 0.5px solid #b7b6b6;
             padding: 2px;
             text-align: center;
+            font-size: 12pt;
         }
     </style>
 </head>

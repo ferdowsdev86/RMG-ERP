@@ -269,7 +269,7 @@
                                                             </tbody>
                                                     </table>
                                                 </div>
-                                                <div class="col-md-12  py-0" style="overflow-x: scroll;" v-else>
+                                                <div class="col-md-12  py-0" v-else>
                                                     <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                                             cellspacing="0" border="0">
                                                             <thead>
@@ -306,7 +306,7 @@
                                                                             </v-select>
                                                                         </td>
                                                                         <td>
-                                                                            <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`uom_${k}`" label="measurement_short_name" 
+                                                                            <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`uom_${k}`" label="measurement_short_name"
                                                                             :reduce="(uom) => uom.id"  placeholder="Select UOM">
 
                                                                             </v-select>
@@ -404,7 +404,7 @@
                                                     </tbody>
                                                     </table>
                                                 </div>
-                                                <div class="col-md-12  py-0" style="overflow-x: scroll;" v-else>
+                                                <div class="col-md-12  py-0" v-else>
                                                     <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
                                                     cellspacing="0" border="0">
                                                         <thead>
@@ -438,7 +438,7 @@
                                                                     </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`foc_uom_${k}`" label="measurement_short_name" 
+                                                                    <v-select style="width:110px;" v-model="item.imp_uom_id" @input="setUomName(item)" :options="uoms" :id="`foc_uom_${k}`" label="measurement_short_name"
                                                                     :reduce="(uom) => uom.id"  placeholder="Select UOM">
 
                                                                     </v-select>
@@ -618,7 +618,7 @@
                                                         </tbody>
                                                     </table>
                                                 </div>
-                                                <div class="col-md-12  py-0" style="overflow-x: scroll;" v-else>
+                                                <div class="col-md-12  py-0" v-else>
                                                     <table class="table table-bordered c-table table-sm" cellpadding="0"
                                                             cellspacing="0" border="0">
                                                             <thead>
@@ -752,7 +752,7 @@
                                                         </tbody>
                                                     </table>
                                                 </div>
-                                                <div class="col-md-12  py-0" style="overflow-x: scroll;" v-else>
+                                                <div class="col-md-12  py-0" v-else>
                                                     <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
                                                     cellspacing="0" border="0">
                                                         <thead>
@@ -2552,9 +2552,10 @@ export default {
     border-bottom-right-radius: calc(0.3rem - 1px);
     border-bottom-left-radius: calc(0.3rem - 1px);
 }
+/*
 .c-table{
     white-space: nowrap;
-}
+}*/
 .sticky-head{
     position:sticky;
     top:0;

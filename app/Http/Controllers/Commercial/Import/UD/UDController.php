@@ -423,7 +423,7 @@ class UDController extends Controller
 
 
                         }else{
-                            UdAmendPI::where(['ud_master_id',$request->id,'ud_amend_id'=>$ud_amend->id])->delete();
+                            UdAmendPI::where(['ud_master_id'=>$request->id,'ud_amend_id'=>$ud_amend->id])->delete();
                         }
 
                         if(count($foc_items) > 0)
@@ -455,7 +455,7 @@ class UDController extends Controller
                             }
 
                         }else{
-                            UdAmendFoc::where(['ud_master_id',$request->id,'ud_amend_id'=>$ud_amend->id])->delete();
+                            UdAmendFoc::where(['ud_master_id'=>$request->id,'ud_amend_id'=>$ud_amend->id])->delete();
                         }
 
                         if(count($remove_amend_pi) > 0)

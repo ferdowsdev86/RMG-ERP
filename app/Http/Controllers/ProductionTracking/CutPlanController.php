@@ -457,53 +457,6 @@ class CutPlanController extends Controller
             })->sortBy('size_no');
         }
 
-
-        // $po_size_qty = collect(DB::table('mr_po_size_qty as psq')
-        // ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
-        // ->whereIn('psq.po_id',collect($po)->pluck('po_id')->all())
-        // ->select('psq.po_id',DB::raw("SUM(psq.qty) as qty"),'ps.id as size_id','ps.mr_product_pallete_name as size_no',DB::raw("null as inseam"),
-        // DB::raw("(CASE WHEN ps.mr_product_pallete_name = 'XS' THEN '0'
-        //     WHEN ps.mr_product_pallete_name = 'S' THEN '1'
-        //     WHEN ps.mr_product_pallete_name = 'M' THEN '2'
-        //     WHEN ps.mr_product_pallete_name = 'L' THEN '3'
-        //     WHEN ps.mr_product_pallete_name = 'XL' THEN '4'
-        //     WHEN ps.mr_product_pallete_name = 'XXL' THEN '5'
-        //     WHEN ps.mr_product_pallete_name = 'XXXL' THEN '6'
-        //     WHEN ps.mr_product_pallete_name = 'CH' THEN '1'
-        //     WHEN ps.mr_product_pallete_name = 'M' THEN '2'
-        //     WHEN ps.mr_product_pallete_name = 'G' THEN '3'
-        //     WHEN ps.mr_product_pallete_name = 'EG' THEN '4'
-        //     WHEN ps.mr_product_pallete_name = 'ECH' THEN '5'
-        //     ELSE '7' END) AS size_sorting
-        //     "))
-        // ->groupBy('psq.po_id','ps.mr_product_pallete_name')
-        // ->get())->map(function($q){
-        //     $q->actual_size = $q->size_no;
-        //     $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
-        //     if(preg_match('/^\d+\s\d+$/', $q->size_no))
-        //     {
-        //         $check_size = explode(" ",$q->size_no);
-        //         $size = $check_size[0];
-        //     }else{
-        //         $check_size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no);
-        //     }
-        //     $check_size_integer = end($check_size);
-        //     if (count($check_size) > 1 && is_numeric($check_size_integer)) {
-        //         $q->size_no = $size;
-        //         $q->inseam =  $check_size_integer;
-        //     }
-        //     return $q;
-        // });
-        // dd($po_size_qty);
-        // $size_sorting = collect($po_size_qty)->where('size_sorting',7)->count();
-        // if($size_sorting > 0)
-        // {
-        //     $po_size_qty = $po_size_qty->sortBy('size_no');
-        // }else{
-        //     $po_size_qty = $po_size_qty->sortBy('size_sorting');
-        // }
-
-
         $inseam = collect($po_size_list)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
             $sizes = collect($q)->pluck('size_no')->unique()->all();
             return (Object)[

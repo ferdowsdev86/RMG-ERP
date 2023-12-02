@@ -640,7 +640,7 @@ class SalaryRepository implements SalaryInterface
                             $oneGross = ($getBenefit->ben_current_salary/30);
                             $oneBasic = ($getBenefit->ben_basic/30);
                             // Full Day OT Present Payment for only mbm
-                            if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0 && in_array($getEmployee->as_unit_id, [1,4,5])){
+                            /*if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0 && in_array($getEmployee->as_unit_id, [1,4,5])){
                                 $presentOtDate = array_keys($rosterPlanner['presentOt']);
                                 foreach($rosterPlanner['presentOt'] as $date => $comment){
                                     
@@ -657,8 +657,8 @@ class SalaryRepository implements SalaryInterface
 
                                 }
                                 
-                            }
-
+                            }*/
+                            // remove Full Day OT Present Payment for only mbm date (2023-12-02)
                             // festival holiday payment
                             if(isset($rosterPlanner['festival']) && count($rosterPlanner['festival']) > 0){
                                 $festivalDate = $rosterPlanner['festival'];

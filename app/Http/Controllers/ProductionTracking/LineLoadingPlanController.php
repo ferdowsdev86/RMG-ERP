@@ -304,7 +304,8 @@ class LineLoadingPlanController extends Controller
                 $result['message'] = 'Data not found!';
                 return $result;
             }
-            // dd($values[0]);
+            /*$valueDetails = array_column($values, 'details');
+            dd($valueDetails);*/
             // 
             DB::beginTransaction();
             $getDate = array_unique(array_column($values, 'input_date'));
@@ -458,6 +459,9 @@ class LineLoadingPlanController extends Controller
                         ->groupBy('p.line_id')
                         ->get()
                         ->keyBy('line_id');
+                    if(count($getLineTarget) == 0){
+                        continue;
+                    }
                     // dump($getLineTarget);
                     $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q, $lk)use($getLineTarget){
                         $p = (object)[];

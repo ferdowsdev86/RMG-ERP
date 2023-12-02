@@ -19904,7 +19904,6 @@ __webpack_require__.r(__webpack_exports__);
     //     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencySign: 'accounting' }).format(number);
     // },
     displayPciDetailsForm: function displayPciDetailsForm() {
-      console.log(this.display_pci_details_form);
       this.display_pci_details_form = true;
     },
     savePciDetailsForm: function savePciDetailsForm() {
@@ -32542,7 +32541,7 @@ __webpack_require__.r(__webpack_exports__);
       selected_ship_mode: null
     };
   },
-  props: ["data"],
+  props: ["data", "editId"],
   mounted: function mounted() {},
   created: function created() {
     this.tableData = this.data.foc_list;
@@ -32553,6 +32552,7 @@ __webpack_require__.r(__webpack_exports__);
     this.suppliers = this.data.suppliers;
     this.shipping_modes = this.data.shipping_modes;
     this.uoms = this.data.uoms;
+    if (this.data.editId > 0) {}
   },
   computed: {
     filteredData: function filteredData() {
@@ -32942,84 +32942,86 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     viewFoc: function viewFoc(item) {
-      var _this10 = this;
       this.focViewData = {};
       try {
         axios.get("/commercial/import/foc/show/" + item.id).then(function (response) {
-          _this10.focViewData = response.data;
-          console.log(response.data.booking_data);
-          _this10.focViewBookingData = Object.values(response.data.booking_data);
-          _this10.focViewModal = true;
+          window.location.href = "/commercial/import/foc/view/" + item.id;
+          // this.focViewModal = true;
+          // console.log("response.data", response.data);
+          // this.focViewData = response.data;
+          // console.log(response.data.booking_data);
+          // this.focViewBookingData = Object.values(response.data.booking_data);
+          // this.focViewModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocCertificate: function viewFocCertificate(item) {
-      var _this11 = this;
+      var _this10 = this;
       this.focCertificateData = {};
       try {
         axios.get("/commercial/import/foc/certificate/" + item.id).then(function (response) {
-          _this11.focCertificateData = response.data;
-          _this11.focCertificateModal = true;
+          _this10.focCertificateData = response.data;
+          _this10.focCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocBankCertificate: function viewFocBankCertificate(item) {
-      var _this12 = this;
+      var _this11 = this;
       this.focBankCertificateData = {};
       try {
         axios.get("/commercial/import/foc/bgmea_certificate/" + item.id).then(function (response) {
-          _this12.focBankCertificateData = response.data;
-          _this12.focBankCertificateModal = true;
+          _this11.focBankCertificateData = response.data;
+          _this11.focBankCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocDocsCertificate: function viewFocDocsCertificate(item) {
-      var _this13 = this;
+      var _this12 = this;
       this.focDocsCertificateData = {};
       try {
         axios.get("/commercial/import/foc/certificate/" + item.id).then(function (response) {
-          _this13.focDocsCertificateData = response.data;
-          _this13.focDocsCertificateModal = true;
+          _this12.focDocsCertificateData = response.data;
+          _this12.focDocsCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocBGMEACertificate: function viewFocBGMEACertificate(item) {
-      var _this14 = this;
+      var _this13 = this;
       this.focBGMEACertificateData = {};
       try {
         axios.get("/commercial/import/foc/bgmea_certificate/" + item.id).then(function (response) {
-          _this14.focBGMEACertificateData = response.data;
-          _this14.focBGMEACertificateModal = true;
+          _this13.focBGMEACertificateData = response.data;
+          _this13.focBGMEACertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewUDCertificate: function viewUDCertificate(item) {
-      var _this15 = this;
+      var _this14 = this;
       this.udCertificateData = {};
       try {
         axios.get("/commercial/import/foc/ud-certificate/" + item.id).then(function (response) {
-          _this15.udCertificateData = response.data;
-          _this15.udCertificateModal = true;
+          _this14.udCertificateData = response.data;
+          _this14.udCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     uploadFiles: function uploadFiles(item) {
-      var _this16 = this;
+      var _this15 = this;
       axios.get("/commercial/import/foc/getFiles/" + item.id).then(function (response) {
         if (response.data.type === "success") {
-          _this16.all_files = response.data.value;
+          _this15.all_files = response.data.value;
         }
       });
       $("#files").val(null);
@@ -33083,22 +33085,22 @@ __webpack_require__.r(__webpack_exports__);
     //     }
     // },
     get_booking_list: function get_booking_list() {
-      var _this17 = this;
+      var _this16 = this;
       this.fields.booking_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.all_checked = false;
       if (this.fields.booking_id) {
         axios.get("/commercial/import/foc/get_booking_list/" + this.fields.booking_id).then(function (response) {
           if (response.data.type == 'success') {
-            _this17.fields.booking_data = Object.values(response.data.value);
-            _this17.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
-            _this17.booking_dialog = true;
+            _this16.fields.booking_data = Object.values(response.data.value);
+            _this16.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this16.booking_dialog = true;
           }
         });
       }
     },
     get_foc_list: function get_foc_list() {
-      var _this18 = this;
+      var _this17 = this;
       this.fields.foc_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.all_foc_checked = false;
@@ -33107,11 +33109,11 @@ __webpack_require__.r(__webpack_exports__);
       if (this.fields.mr_foc_id) {
         axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
           if (response.data.type == 'success') {
-            _this18.fields.foc_data = Object.values(response.data.value);
-            _this18.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
-            _this18.fields.supplier_sup_id = response.data.foc.supplier_id;
-            _this18.fields.unit_id = response.data.foc.unit_id;
-            _this18.foc_dialog = true;
+            _this17.fields.foc_data = Object.values(response.data.value);
+            _this17.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this17.fields.supplier_sup_id = response.data.foc.supplier_id;
+            _this17.fields.unit_id = response.data.foc.unit_id;
+            _this17.foc_dialog = true;
           }
         });
       }
@@ -91673,7 +91675,22 @@ var render = function render() {
           _vm.$set(_vm.$parent.viewJCPReportData.pci_details.details[i], "buyer_contract", $event.target.value);
         }
       }
-    })] : [_vm._v("\n                                                                        " + _vm._s(po.buyer_contract) + "\n                                                                    ")]], 2), _vm._v(" "), _c("td", {
+    })] : [_vm._v("\n                                                                        " + _vm._s(po.buyer_contract) + "\n                                                                    ")], _vm._v(" "), _vm.display_pci_details_form ? _c("button", {
+      staticClass: "btn btn-sm btn-danger mt-2",
+      staticStyle: {
+        padding: "0"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removePciRow(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "las la-times",
+      staticStyle: {
+        "font-size": "30px"
+      }
+    })]) : _vm._e()], 2), _vm._v(" "), _c("td", {
       style: _vm.details_garment_description || _vm.$parent.viewJCPReportData.pci_details.details[i].details.garment_description ? "border-bottom: 1px solid white;" : "",
       attrs: {
         width: "10%"
@@ -91905,22 +91922,7 @@ var render = function render() {
           _vm.$set(_vm.$parent.viewJCPReportData.pci_details.details[i], "value", $event.target.value);
         }
       }
-    })] : [_vm._v("\n                                                                        " + _vm._s(_vm.currencyFormat(po.value, _vm.$parent.viewJCPReportData.pci_details.currency.name)) + "\n                                                                    ")]], 2)]), _vm._v(" "), _vm.details_garment_description || _vm.$parent.viewJCPReportData.pci_details.details[i].details.garment_description ? _c("tr", [_c("td", [_vm.display_pci_details_form ? _c("button", {
-      staticClass: "btn btn-sm btn-danger",
-      staticStyle: {
-        padding: "0"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.removePciRow(i);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "las la-times",
-      staticStyle: {
-        "font-size": "30px"
-      }
-    })]) : _vm._e()]), _vm._v(" "), _c("td", {
+    })] : [_vm._v("\n                                                                        " + _vm._s(_vm.currencyFormat(po.value, _vm.$parent.viewJCPReportData.pci_details.currency.name)) + "\n                                                                    ")]], 2)]), _vm._v(" "), _vm.details_garment_description || _vm.$parent.viewJCPReportData.pci_details.details[i].details.garment_description ? _c("tr", [_c("td"), _vm._v(" "), _c("td", {
       staticStyle: {
         "border-top": "1px solid white"
       }
@@ -140181,12 +140183,8 @@ var render = function render() {
             type: "button",
             "data-toggle": "tooltip",
             "data-placement": "top",
-            title: "Consignment View"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.viewFoc(item);
-            }
+            title: "FOC View",
+            href: "/commercial/import/foc/view/" + item.id
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"

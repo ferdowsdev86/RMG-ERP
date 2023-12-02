@@ -17481,7 +17481,7 @@ catch(e) {
   }
 });
 window.addEventListener('keydown', function (e) {
-  console.log(e.code);
+  // console.log(e.code);
   if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Tab') {
     $("#qrcode-box").val('').focus();
   }

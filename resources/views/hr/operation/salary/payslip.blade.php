@@ -71,8 +71,12 @@
                                 <font style="font-size: 12px;">আইডি  <strong>{{ $emp->as_id }}</strong>  
                                 </font> (পূর্বের আইডি: {{ $emp->as_oracle_code }} )
                            </p>
-
-                            
+                           @if(in_array($emp->as_unit_id, [2,3,8]) && $emp->ot_status == 1 && $emp->bank_payable > 0)
+                           <p style="color:black;">
+                                <font style="font-size: 12px;">অ্যাকাউন্ট নাম্বার  <strong>{{ $emp->bank_no }}</strong>  
+                                </font> 
+                           </p>
+                            @endif
                         </td>
                         <td colspan="2" style="padding:5px;">
 

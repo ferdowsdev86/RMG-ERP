@@ -656,6 +656,10 @@
                                                                         <template v-else>
                                                                             {{po.buyer_contract }}
                                                                         </template>
+
+                                                                        <button class="btn btn-sm btn-danger mt-2" style="padding: 0;" v-if="display_pci_details_form" @click="removePciRow(i)">
+                                                                            <i class="las la-times" style="font-size: 30px;"></i>
+                                                                        </button>
                                                                     </td>
                                                                     <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: 1px solid white;' : ''">
                                                                         <template v-if="display_pci_details_form">
@@ -736,9 +740,9 @@
                                                                 </tr>
                                                                 <tr v-if="details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description"> 
                                                                     <td>
-                                                                        <button class="btn btn-sm btn-danger" style="padding: 0;" v-if="display_pci_details_form" @click="removePciRow(i)">
+                                                                        <!-- <button class="btn btn-sm btn-danger" style="padding: 0;" v-if="display_pci_details_form" @click="removePciRow(i)">
                                                                             <i class="las la-times" style="font-size: 30px;"></i>
-                                                                        </button>
+                                                                        </button> -->
                                                                     </td>
                                                                     <td style="border-top: 1px solid white;"></td>
                                                                     <td style="border-top: 1px solid white;"></td>
@@ -1101,7 +1105,6 @@
             //     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencySign: 'accounting' }).format(number);
             // },
             displayPciDetailsForm() {
-                console.log(this.display_pci_details_form);
                 this.display_pci_details_form = true;
             },
             savePciDetailsForm() {

@@ -157,6 +157,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('CountryWisePortData', 'FocController@CountryWisePortData');
         Route::post('update', 'FocController@update');
         Route::get('show/{id}', 'FocController@show');
+        Route::get('view/{id}', 'FocController@view');
         Route::get('file-list/{search_text}', 'FocController@file_list');
         Route::get('booking-list/{search_text}', 'FocController@booking_list');
         Route::get('get_foc_items/{search_text}', 'FocController@get_foc_items');

@@ -68,12 +68,10 @@
                                                 <div class="dropdown-menu">
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip" data-placement="top" title="Consignment View"
-                                                        @click="
-                                                            viewFoc(
-                                                                item
-                                                            )
-                                                            "><i class="ace-icon fa fa-eye bigger-120"></i>
+                                                        data-toggle="tooltip" data-placement="top" title="FOC View"
+                                                        :href="'/commercial/import/foc/view/' + item.id"
+                                                    >
+                                                        <i class="ace-icon fa fa-eye bigger-120"></i>
                                                         <span class="text-black">View</span>
                                                     </a>
                                                     <a type="button"
@@ -1695,7 +1693,7 @@ export default {
         };
     },
 
-    props: ["data"],
+    props: ["data","editId"],
 
     mounted() { },
     created() {
@@ -1707,6 +1705,9 @@ export default {
         this.suppliers = this.data.suppliers;
         this.shipping_modes = this.data.shipping_modes;
         this.uoms = this.data.uoms;
+        if(this.data.editId > 0) {
+            
+        }
     },
     computed: {
         filteredData() {
@@ -2129,10 +2130,13 @@ export default {
                 axios
                     .get("/commercial/import/foc/show/" + item.id)
                     .then((response) => {
-                        this.focViewData = response.data;
-                        console.log(response.data.booking_data);
-                        this.focViewBookingData = Object.values(response.data.booking_data);
-                        this.focViewModal = true;
+                        window.location.href = "/commercial/import/foc/view/" + item.id;
+                        // this.focViewModal = true;
+                        // console.log("response.data", response.data);
+                        // this.focViewData = response.data;
+                        // console.log(response.data.booking_data);
+                        // this.focViewBookingData = Object.values(response.data.booking_data);
+                        // this.focViewModal = true;
 
                     });
             } catch (e) {

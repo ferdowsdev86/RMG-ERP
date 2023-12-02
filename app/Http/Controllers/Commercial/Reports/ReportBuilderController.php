@@ -2009,7 +2009,7 @@ class ReportBuilderController extends Controller
     {
         $file_id = $input['file_id'];
         $data['file'] = DB::table('cm_file as f')->join('hr_unit as h','f.hr_unit','h.hr_unit_id')->select('f.file_no','f.close_date','f.closed_by','h.hr_unit_short_name as unit')->where('f.id',$file_id)->first();
-        $sales_contract = SalesContract::with('mr_unit','mr_buyer','latest_amend','bank_info','branch_info')->where('file_no_id', $file_id)->get();
+        $sales_contract = SalesContract::with('mr_unit','mr_buyer','last_locked_amend','bank_info','branch_info')->where('file_no_id', $file_id)->get();
         $data['buyer'] = collect($sales_contract)->first()->mr_buyer->b_shortname;
         $data['bank'] = collect($sales_contract)->first()->bank_info->bank_name;
         $data['bank_address'] = collect($sales_contract)->first()->branch_info->address;
@@ -2024,7 +2024,7 @@ class ReportBuilderController extends Controller
                     'bank' => $q->bank_info->bank_name,
                     'bank_address' => $q->branch_info->address,
                     'contract_date' => date('d-M-Y',strtotime($q->contract_issue_date)),
-                    'sc_value' => number_format($q->latest_amend->contract_value,2,'.',''),
+                    'sc_value' => number_format($q->last_locked_amend->contract_value,2,'.',''),
                 ];
             });
         }

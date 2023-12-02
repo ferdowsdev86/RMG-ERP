@@ -24,7 +24,7 @@
                                         </div>
                                         <div class="col-4">
                                             <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="barcode" @input="onInputCode" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
+                                                <input type="text" class="form-control qrcode-box" id="barcode" @input="onInputCode" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
                                                 <label for="barcode">Barcode</label>
                                             </div>
                                         </div>
@@ -262,7 +262,7 @@ export default {
                 d['shade'] = line.shade;
                 d['shrinkage'] = line.shrinkage;
                 data = 'ID%3A'+line.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+line.ssid;
-                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
+                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                 this.qr_info.push(d)
             });
             // console.log(this.qr_info)
@@ -296,7 +296,7 @@ export default {
                     this.line_info = response.data.value;
                     this.result_data.unshift(response.data.value);
                     this.po_info.total_prod_count = response.data.total_prod_count;
-                    this.onClickShowQR();
+                    // this.onClickShowQR();
                 }
                 this.$refs.barcode.focus();
             })
@@ -437,14 +437,18 @@ export default {
 };
 window.addEventListener('keydown', function(e) {
     // console.log(e.code);
-    if(e.code === 'Escape' || e.code === 'Enter'){
+    if(e.code === 'Escape' || e.code === 'Enter' || e.code === 'Tab'){
         $("#barcode").val('').focus();
     }
 });
 </script>
 
 <style scoped>
-
+.qrcode-box:focus{
+    outline: none !important;
+    border: 2px solid #3ae702;
+    box-shadow: 0 0 30px #53c823;
+}
 .icon-group{
     position: absolute;
     bottom: 25px;

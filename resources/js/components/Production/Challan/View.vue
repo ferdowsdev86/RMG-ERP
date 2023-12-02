@@ -16,6 +16,11 @@
                         data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                         <i class="las la-print"></i>
                     </button>
+                    
+                    <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
+                        data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
+                        <i class="las la-print"></i>
+                    </button>
 
                     <button type="button" data-dismiss="modal" aria-label="Close" class="close"
                         @click="$emit('hideModal', '')">
@@ -51,9 +56,9 @@
                                     :alt="resultData.master_data.factory_information.hr_unit_short_name" />
                             </div>
                         </div>
-
+                       
                         <table class="w-100"
-                            style="display: table; line-height: 19px;font-weight: 600;font-size: 14px;">
+                            style="display: table; line-height: 19px; font-weight: 600; font-size: 14px;">
                             <tr>
                                 <td style="width: 50%">
                                     Factory Address :<br />
@@ -79,6 +84,8 @@
                                 </td>
                             </tr>
                         </table>
+                        <div id="excelArea">
+
                         <p style="
                                 text-align: center;
                                 margin-top: 12px;
@@ -87,7 +94,8 @@
                             ">
                             Delivery Challan
                         </p>
-                        <table class="w-100" style="display: table; line-height: 19px">
+                       
+                        <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
                             <tr>
                                 <td style="font-weight: 800;">
                                     Challan No :
@@ -146,7 +154,7 @@
                             </tr>
                         </table>
                         <table v-if="resultData.master_data.challan_type == 0"
-                            class="table table-sm table-bordered table-hover mt-2" style="display: table">
+                            class="table table-sm table-bordered table-hover mt-2" style="display: table" border="1">
                             <thead>
                                 <tr style="background: aliceblue">
                                     <th scope="col">SL#</th>
@@ -222,7 +230,7 @@
                             </tbody>
                         </table>
                         <table v-if="resultData.master_data.challan_type == 1"
-                            class="table table-sm table-bordered table-hover mt-2" style="display: table">
+                            class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
                                 <tr style="background: aliceblue">
                                     <th scope="col">SL#</th>
@@ -290,14 +298,16 @@
                                 </tr>
                                 <tr>
                                     <td colspan="8"></td>
-                                    <td>Total</td>
-                                    <td>{{ total_shift_qty }}</td>
+                                    <td style="font-weight: 600 !important;" >Total</td>
+                                    <td style="font-weight: 600 !important;">{{ total_shift_qty }}</td>
                                     <td></td>
-                                    <td>{{ total_carton_qty }}</td>
+                                    <td style="font-weight: 600 !important;">{{ total_carton_qty }}</td>
                                     <td colspan="2"></td>
-                                </tr>
+                                </tr> 
                             </tbody>
                         </table>
+                       </div>
+             
                         <div class="w-100 footer-part" v-if="resultData.master_data.challan_type == 0">
                             <ul style="line-height: 26px">
                                 <li>Sample</li>
@@ -351,10 +361,10 @@ export default {
             resultData: null,
             total_shift_qty: null,
             total_carton_qty: null,
+            view_type:'print'
         };
     },
     created() {
-
         axios
             .get("/production/challan/list/" + this.challan_id)
             .then((response) => {
@@ -400,6 +410,7 @@ export default {
     computed: {},
     methods: {
         printFunction() {
+            this.view_type= 'print';
             var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
@@ -421,10 +432,31 @@ export default {
 
 
         },
+      
+        printExcelFunction() 
+        {
+            this.view_type= 'excel';
+            var location = 'data:application/vnd.ms-excel;base64,';
+            var excelTemplate = '<html> ' +
+                '<head> ' +
+                '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' +
+                '</head> ' +
+                '<body> ' +
+                document.getElementById("excelArea").innerHTML +
+                '</body> ' +
+                '</html>'
+            window.location.href = location + window.btoa(excelTemplate);
+
+            this.view_type= 'print';
+              
+        },
+        
     },
 };
 </script>
 
 <style scoped>
-
+/* table.border-none {
+    border-color: transparent; */
+/* } */
 </style>

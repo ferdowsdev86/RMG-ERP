@@ -412,7 +412,8 @@ class LineLoadingPlanController extends Controller
             }
 
             // update last pt sewing daily line target
-            $dates = [date('Y-m-d', strtotime('-1 days')), date('Y-m-d')];
+            $dates = [date('Y-m-d', strtotime('-2 days')), date('Y-m-d', strtotime('-1 days')), date('Y-m-d')];
+
             // dd($dates);
             $ptUpdate = [];
             foreach ($dates as $key => $date) {
@@ -422,7 +423,7 @@ class LineLoadingPlanController extends Controller
                     ->where('production_date', $date)
                     ->where('opr_id', 2)
                     ->get();
-                    
+                   
                 if(count($getSewing) > 0){
                     $getLineIds = array_column($getSewing->toArray(), 'hr_line_id');
                     $getLinePlan = DB::table('line_loading_plan as p')
@@ -457,7 +458,7 @@ class LineLoadingPlanController extends Controller
                         ->groupBy('p.line_id')
                         ->get()
                         ->keyBy('line_id');
-                    
+                    // dump($getLineTarget);
                     $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q, $lk)use($getLineTarget){
                         $p = (object)[];
                         $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
@@ -465,6 +466,7 @@ class LineLoadingPlanController extends Controller
                         $p->allocated_qty = $q->sum('allocated_qty')??0;
                         return $p;
                     });
+                    // dd($getSewing, $lineWisePlan);
                     foreach ($getSewing as $key => $ptSew) {
                         if(isset($lineWisePlan[$ptSew->hr_line_id])){
                             $allocated_qty = $lineWisePlan[$ptSew->hr_line_id]->allocated_qty??0;
@@ -474,7 +476,9 @@ class LineLoadingPlanController extends Controller
                             $p = [
                                 'number_worker' => $manpower,
                                 'plan_target' => $plan_target,
-                                'allocated_qty' => $allocated_qty
+                                'allocated_qty' => $allocated_qty,
+                                'updated_by' => auth()->user()->id??'',
+                                'updated_at' => date('Y-m-d H:i:s')
                             ];
                             $ptUpdate[] =
                             [
@@ -485,7 +489,7 @@ class LineLoadingPlanController extends Controller
                     }
                 }
             }
-
+            // dd($ptUpdate);
             if(count($ptUpdate) > 0){
                 $ptChunkUpdate = array_chunk($ptUpdate, 100);
                 foreach ($ptChunkUpdate as $key => $u) {

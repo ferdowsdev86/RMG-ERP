@@ -410,7 +410,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('shipping_info/{id}/view', 'ShippingController@view');
         Route::resource('shipping_info', ShippingController::class);
         Route::get('shipping_info_list','ShippingController@dataTable');
-
+        Route::get('unlock-ex-fty-date/{id}', 'ShippingController@unlock_ex_fty_date');
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');
@@ -470,6 +470,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
+        
     });
 
     Route::group(['namespace' => 'ExportShippingDocument'], function () {

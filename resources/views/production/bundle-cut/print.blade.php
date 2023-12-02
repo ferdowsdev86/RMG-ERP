@@ -23,6 +23,7 @@
             border: 0.5px solid #b7b6b6;
             padding: 2px;
             text-align: center;
+            font-size: 12pt;
         }
     </style>
 </head>
@@ -52,7 +53,7 @@
             @foreach($record as $grp)
                 @foreach($grp as $row)
                     <tr>
-                        <td>{{ $row->bundle_no }}</td>
+                        <td>{{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; ({{ $row->po_no }})</td>
                         <td>{{ $row->size }} ({{ $row->size_group }})</td>
                         <td>{{ $row->start_ply }}</td>
                         <td>{{ $row->end_ply }}</td>
@@ -61,12 +62,14 @@
                     </tr>
                 @endforeach
                 <tr>
-                    <td colspan="6">&nbsp;</td>
+                    <td colspan="4"><b style="text-align:right">&nbsp;</b></td>
+                    <td><b class="text-center">{{ collect($grp)->sum('qty')??0 }}</b></td>
+                    <td></td>
                 </tr>
             @endforeach
         @endforeach
         <tr>
-            <td colspan="4"></td>
+            <td colspan="5"></td>
             <td style="font-weight: 700; font-size: 16px;">{{ $data['total_qty'] }}</td>
         </tr>
     </tbody>

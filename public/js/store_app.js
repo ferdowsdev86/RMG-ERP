@@ -6919,6 +6919,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         'title': 'PO',
         'value': null
       }, {
+        'key': 'art_name',
+        'title': 'Article',
+        'value': null
+      }, {
         'key': 'tap_color',
         'title': 'Tap Color',
         'value': null
@@ -6966,6 +6970,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var query = $.param(this.query);
       var limit = this.limit ? this.limit : "All";
       axios.get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit=" + limit + "&" + query).then(function (res) {
+        console.log("res.data.data", res.data.data);
         _this2.tableData = res.data.data;
         if (res.data.meta) {
           _this2.pagination = res.data.meta;
@@ -20977,6 +20982,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       axios.get("/store_inventory/reports/builder/data", {
         params: self.fields
       }).then(function (response) {
+        console.log("response.data.data", response.data.data);
         self.resultData = [];
         if (response.data.type === "success") {
           setTimeout(function () {
@@ -30206,6 +30212,42 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "art_name";
+      })].value,
+      expression: "columns[columns.findIndex(item => item.key == 'art_name')].value"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      "background-color": "rgb(255, 255, 255)"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Article"
+    },
+    domProps: {
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
+        return item.key == "art_name";
+      })].value
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchByFilter.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.columns[_vm.columns.findIndex(function (item) {
+          return item.key == "art_name";
+        })], "value", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.columns[_vm.columns.findIndex(function (item) {
         return item.key == "tap_color";
       })].value,
       expression: "columns[columns.findIndex(item => item.key == 'tap_color')].value"
@@ -30319,6 +30361,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.art_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.tape_color))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -63690,7 +63734,7 @@ var render = function render() {
   }, [_vm._l(_vm.resultData.fabric_inspection, function (fabric, i) {
     return [_c("table", {
       key: i,
-      staticClass: "table table-bordered table-sm fabric-table",
+      staticClass: "table table-bordered table-sm fabric-table mb-0",
       staticStyle: {
         width: "100%"
       },
@@ -63705,7 +63749,7 @@ var render = function render() {
           "vertical-align": "top !important"
         }
       }, [_c("table", {
-        staticClass: "table table-bordered roll-table",
+        staticClass: "table table-bordered roll-table mb-0",
         staticStyle: {
           width: "100%"
         }
@@ -63863,15 +63907,9 @@ var render = function render() {
       }, [_vm._v(_vm._s(roll.total_point))])]), _vm._v(" "), _c("tr", {
         key: "".concat(i, "_").concat(r, "_ten")
       }, [parseInt(r) === 0 ? _c("td", {
-        staticClass: "font-weight-bold",
-        staticStyle: {
-          "border-bottom": "1px solid white"
-        }
+        staticClass: "font-weight-bold"
       }, [_vm._v("Point/100sq.yds")]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center font-weight-bold",
-        staticStyle: {
-          "border-bottom": "1px solid white"
-        },
         attrs: {
           colspan: "4"
         }
@@ -63884,7 +63922,7 @@ var render = function render() {
           "vertical-align": "top !important"
         }
       }, [_c("table", {
-        staticClass: "table table-bordered roll-table",
+        staticClass: "table table-bordered roll-table mb-0",
         staticStyle: {
           width: "100%"
         }
@@ -64019,7 +64057,28 @@ var render = function render() {
           colspan: "4"
         }
       })])], 2)])]);
-    }) : _vm._e()], 2)])])];
+    }) : _vm._e()], 2)])]), _vm._v(" "), _c("table", {
+      staticClass: "table table-sm",
+      staticStyle: {
+        width: "100%",
+        "margin-bottom": "50px"
+      }
+    }, [_c("tr", [_c("td", {
+      staticClass: "font-weight-bold",
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("TTL Fab. Insp:")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("mtr/" + _vm._s(fabric.length))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("rolls (" + _vm._s(fabric[0].total_yds) + " yds) Found Fab.")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("Defect Point: " + _vm._s(fabric[0].defect_point))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("Average Cut Width: " + _vm._s(fabric[0].avg_cut_width.toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("Shipment Point: " + _vm._s(fabric[0].shipment_point.toFixed(2)) + " Per 100 sq. yds")])])])];
   })], 2), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 px-1"
   }, [_c("table", {
@@ -80402,7 +80461,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\r\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\r\n  display: block;\r\n  position: relative;\r\n  padding-left: 35px;\r\n  margin-bottom: 12px;\r\n  cursor: pointer;\r\n  font-size: 22px;\r\n  -webkit-user-select: none;\r\n  -moz-user-select: none;\r\n  user-select: none;\n}\r\n\r\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\r\n  position: absolute;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n  height: 0;\r\n  width: 0;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-3e988665]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-3e988665] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-3e988665] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-3e988665] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-3e988665] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-3e988665]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-3e988665]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-3e988665]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-3e988665] {\r\n    position: relative;\n}\n.icon-input i[data-v-3e988665] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-3e988665]{\r\n    width:83% !important;\n}\n@media screen\r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-3e988665]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-3e988665]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-3e988665]{width:40px;}\n.chk_container[data-v-3e988665] {\r\n  display: block;\r\n  position: relative;\r\n  padding-left: 35px;\r\n  margin-bottom: 12px;\r\n  cursor: pointer;\r\n  font-size: 22px;\r\n  -webkit-user-select: none;\r\n  -moz-user-select: none;\r\n  user-select: none;\n}\r\n\r\n/* Hide the browser's default checkbox */\n.chk_container input[data-v-3e988665] {\r\n  position: absolute;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n  height: 0;\r\n  width: 0;\n}\n.sticky_head input.form-control[data-v-3e988665] {\r\n    width: 80px;\n}\nth.sticky_head[data-v-3e988665], td.sticky_head[data-v-3e988665] {\r\n    z-index: 11 !important;\n}\r\n\r\n", ""]);
 
 // exports
 

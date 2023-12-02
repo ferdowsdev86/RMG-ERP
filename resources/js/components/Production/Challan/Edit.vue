@@ -363,8 +363,8 @@
                                                     <td class="p-1" style="width: 85px">
                                                         <v-select style="width: 80px" class="select-data"
                                                             v-model="order_item.shift_uom_id"
-                                                            :options="Object.values($parent.attributes.uom)" label="measurement_short_name"
-                                                            :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                            :options="Object.values($parent.attributes.uom)" label="label"
+                                                            :reduce="(uom) => uom.value"
                                                             placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
@@ -377,8 +377,8 @@
                                                     <td class="p-1" style="width: 85px">
                                                         <v-select style="width: 80px" class="select-data"
                                                             v-model="order_item.uom" :options="Object.values($parent.attributes.uom)"
-                                                            label="measurement_short_name"
-                                                            :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                            label="label"
+                                                            :reduce="(uom) => uom.value"
                                                             placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
@@ -557,6 +557,7 @@ export default {
                     // this.challan_id = this.resultData.challan_id;
 
                     let master_data = this.resultData.master_data;
+                    
                     this.inputField.unit = master_data.hr_unit_short_name ?? null;
                     this.inputField.buyer = master_data.b_name ?? null;
                     this.inputField.challan_no = master_data.challan_no ?? null;
@@ -580,28 +581,34 @@ export default {
                     this.inputField.vehicle_no = master_data.vehicle_no ?? null;
 
                     // this.order = this.resultData.po_order;
-                    this.inputField.order = this.resultData.child_data;
+
+                    if (master_data.challan_type != "1") {
+                        this.inputField.order = this.resultData.child_data
+                    }
                     this.cat_item = this.resultData.cat_item;
-                    // Object.entries(this.resultData.child_general_data).forEach(
-                    //     ([key, value]) => {
-                    //         this.inputField.order.push({
-                    //             id: value.id,
-                    //             item: value.mr_cat_item_id,
-                    //             po_no: value.po_no,
-                    //             order_code: value.order_code,
-                    //             stl_no: value.stl_no,
-                    //             stl_description: value.stl_description,
-                    //             clr_name: value.clr_name,
-                    //             po_qty: value.po_qty,
-                    //             shift_qty: value.shift_qty,
-                    //             shift_uom_id: value.shift_uom_id,
-                    //             carton_qty: value.carton_qty,
-                    //             uom: value.uom_id,
-                    //             invoice: value.invoice,
-                    //             rmks: value.remarks,
-                    //         });
-                    //     }
-                    // );
+                    if (master_data.challan_type == "1") {
+                        Object.entries(this.resultData.child_general_data).forEach(
+                            ([key, value]) => {
+                                this.inputField.order.push({
+                                    id: value.id,
+                                    item: value.mr_cat_item_id,
+                                    po_no: value.po_no,
+                                    order_code: value.order_code,
+                                    stl_no: value.stl_no,
+                                    stl_description: value.stl_description,
+                                    clr_name: value.clr_name,
+                                    po_qty: value.po_qty,
+                                    shift_qty: value.shift_qty,
+                                    shift_uom_id: value.shift_uom_id,
+                                    carton_qty: value.carton_qty,
+                                    uom: value.uom_id,
+                                    invoice: value.invoice,
+                                    rmks: value.remarks,
+                                });
+                            }
+                        );
+                    }
+                    
                     this.inputField.vehicle_sl = master_data.vehicle_sl;
                     this.inputField.to_address = master_data.to_address;
                     this.inputField.tracking_booking_id = master_data.tracking_booking_id;

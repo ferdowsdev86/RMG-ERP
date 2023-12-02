@@ -73,6 +73,7 @@
             </thead>
             
             @php
+            $totalPlanSummary = 0;
              $totalInSummary = 0;
              $totalOutSummary = 0;
              $totalShortQtySummary = 0;
@@ -86,6 +87,7 @@
                 @php
                  $additonalColumn = count($floorData); 
                  $sum_row = 0; 
+                 $totalPlan = 0;
                  $in_qty = 0; 
                  $out_qty = 0;
                  $variation= 0;
@@ -109,6 +111,7 @@
                     $totalAvgEffQtySummary += $avgEff;
                  }
                  $floor_row_count =$sum_row+$additonalColumn;
+                 
                  $totalInSummary += $in_qty; 
                  $totalOutSummary += $out_qty;
                  $totalShortQtySummary += $short_qty;
@@ -119,6 +122,9 @@
                  @foreach($floorData as $key2 => $lineData) 
                  @php 
                  $firstLoopForFloor = $loop->first;
+
+                $totalPlan += $lineData->plan_target;
+                $totalPlanSummary += $lineData->plan_target;
 
                  $total_plan_target_sum= 0;
                  foreach($lineData->value as $key=>$value) 
@@ -229,7 +235,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{ $totalPlan }}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$in_qty}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
@@ -264,7 +270,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalPlanSummary}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalInSummary}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>

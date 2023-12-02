@@ -58,10 +58,12 @@
                                 <div class="row" v-if="fields.sales_contracts.length">
                                     <table class="table table-bordered table-sm">
                                         <thead>
-                                            <th class="font-weight-bold text-center">Unit</th>
-                                            <th class="font-weight-bold text-center">Buyer</th>
-                                            <th class="font-weight-bold text-center">Sales Contract NO.</th>
-                                            <th class="font-weight-bold text-center">Value</th>
+                                            <th class="bg-primary font-weight-bold text-center">Unit</th>
+                                            <th class="bg-primary font-weight-bold text-center">Buyer</th>
+                                            <th class="bg-primary font-weight-bold text-center">Sales Contract NO.</th>
+                                            <th class="bg-primary font-weight-bold text-center">Value</th>
+                                            <th class="bg-primary font-weight-bold text-center">Shipment Date</th>
+                                            <th class="bg-primary font-weight-bold text-center">Expiry Date</th>
                                         </thead>
                                         <tbody>
                                             <template  v-if="Object.values(fields.sales_contracts).length > 0">
@@ -69,17 +71,20 @@
                                                     <td class="text-center">{{ sc.unit }}</td>
                                                     <td class="text-center">{{ sc.buyer }}</td>
                                                     <td class="text-center">{{ sc.sc_no }}</td>
-                                                    <td class="text-right">$ {{ sc.sc_value }}</td>
+                                                    <td class="text-right">${{ sc.sc_value }}</td>
+                                                    <td class="text-center">{{ sc.lsd }}</td>
+                                                    <td class="text-center">{{ sc.close_date }}</td>
                                                 </tr>
                                             </template>
                                             <template  v-else>
-                                                <tr><td colspan="4" class="text-center text-danger">No Data Found</td></tr>
+                                                <tr><td colspan="6" class="text-center text-danger">No Data Found</td></tr>
                                             </template>
                                         </tbody>
                                         <tfoot>
                                             <tr>
                                                 <th class="font-weight-bold text-right" colspan="3">Total</th>
                                                 <th class="font-weight-bold text-right">$ {{ fields.total_contract_value }}</th>
+                                                <th colspan="2"></th>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -118,51 +123,91 @@
                                                     <div class="panel-body p-0">
                                                         <div class="row">
                                                             <div class="col form-horizontal">
-                                                                <ul class="nav nav-pills mb-2 mt-2 d-flex" id="pills-tab" role="tablist">
-                                                                    <li class="nav-item">
-                                                                        <a data-toggle="tab" class="amend-active-tav nav-link active" role="tab" aria-controls="home" aria-selected="true" :href="`#tab_fabric_${amend.amend_no}`">Amend: {{ amend.amend_no }} Fabric Summary</a>
-                                                                    </li>
-                                                                    <li class="nav-item">
-                                                                        <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" :href="`#tab_accessories_${amend.amend_no}`">Amend: {{ amend.amend_no }} Accessories Summary</a>
-                                                                    </li>
-                                                                </ul>
+                                                                <div class="row">
+                                                                    <div class="col-md-6 py-0">
+                                                                        <ul class="nav nav-pills mb-2 mt-2 d-flex" id="pills-tab" role="tablist">
+                                                                            <li class="nav-item">
+                                                                                <a data-toggle="tab" class="amend-active-tav nav-link active" role="tab" aria-controls="home" aria-selected="true" :href="`#tab_fabric_${amend.amend_no}`">Amend: {{ amend.amend_no }} Fabric Summary</a>
+                                                                            </li>
+                                                                            <li class="nav-item">
+                                                                                <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" :href="`#tab_accessories_${amend.amend_no}`">Amend: {{ amend.amend_no }} Accessories Summary</a>
+                                                                            </li>
+                                                                        </ul>
+                                                                    </div>
+                                                                    <div class="col-md-2 pb-0 text-right" style="padding-top:20px;">
+                                                                        <div class="form-group has-required has-floating-label">
+                                                                            <input type="date" v-model="amend.amend_date" :id="`amend_date_${k}`" class="form-control">
+                                                                            <label :for="`amend_date_${k}`">Amend Date</label>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-4 pb-0 text-right" style="padding-top:20px;">
+                                                                        <input type="radio" v-model="amend.amend_type" :id="`amend_type_1_${k}`" name="amend_type" value="1" @change="setAmendType('1',amend,k)"> Regular
+                                                                        <input type="radio" v-model="amend.amend_type" :id="`amend_type_2_${k}`" class="ml-4" name="amend_type" value="2" @change="setAmendType('2',amend,k)"> Others
+                                                                    </div>
+                                                                </div>
+
                                                                 <hr />
                                                                 <div class="tabbable">
                                                                     <div class="tab-content no-border">
+                                                                        <!-- Start Tab :: Fabric -->
                                                                         <div :id="`tab_fabric_${amend.amend_no}`" class="tab-pane in active">
                                                                             <div class="col-md-12">
                                                                                 <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                                                     <thead>
 
-                                                                                        <th class="text-center">UOM</th>
-                                                                                        <th class="text-center">Item</th>
-                                                                                        <th class="text-center">Garment Qty</th>
-                                                                                        <th class="text-center">Consumption</th>
-                                                                                        <th class="text-center">Fabric Qty</th>
-                                                                                        <th class="text-center">Total Value</th>
+                                                                                        <th class="text-center bg-primary">UOM</th>
+                                                                                        <th class="text-center bg-primary">Item</th>
+                                                                                        <th class="text-center bg-primary">Garment Qty</th>
+                                                                                        <th class="text-center bg-primary">Consumption</th>
+                                                                                        <th class="text-center bg-primary">Fabric Qty</th>
+                                                                                        <th class="text-center bg-primary">Total Value</th>
                                                                                     </thead>
                                                                                     <tbody>
-                                                                                        <template v-if="amend.summary['Fabric']">
-                                                                                            <template v-for="(item,i) in amend.summary['Fabric'].cat_items">
-                                                                                                <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.item_name }}</td>
-                                                                                                    <!-- <td class="text-center">{{ uom.garments_qty }}</td>
-                                                                                                    <td class="text-center">{{ uom.consumption }}</td>
-                                                                                                    <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                                                    <td class="text-right">{{ uom.imp_value }}</td>-->
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.garments_qty }}</td>
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.consumption }}</td>
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.imp_qty }}</td>
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan" class="text-right font-weight-bold">{{ item.imp_value }}</td>
-                                                                                                </tr>
-                                                                                                <!-- <tr :key="i+'_'+item.item_name">
+
+                                                                                        <template v-if="amend.summary?.Fabric">
+                                                                                            <template v-if="amend.summary.Fabric?.items === undefined">
+
+                                                                                                <template v-for="(item,i) in amend.summary['Fabric'].cat_items">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.item_name }}</td>
+                                                                                                        <!-- <td class="text-center">{{ uom.garments_qty }}</td>
+                                                                                                        <td class="text-center">{{ uom.consumption }}</td>
+                                                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                                                        <td class="text-right">{{ uom.imp_value }}</td>-->
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center">{{ item.garments_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center">{{ item.consumption }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center">{{ item.imp_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-right">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <!-- <tr :key="i+'_'+item.item_name">
+                                                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                        <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                                                        <td class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                                                        <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                                                        <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                                                    </tr> -->
+                                                                                                </template>
+                                                                                            </template>
+                                                                                            <template v-else>
+
+                                                                                                <template v-for="(item,i) in Object.values(amend.summary['Fabric']['items'])">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.item_name }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                                                        <td v-if="j===0" :rowspan="item.rowspan" class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                </template>
+                                                                                                <tr>
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
-                                                                                                    <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
-                                                                                                    <td class="text-center font-weight-bold">{{ item.consumption }}</td>
-                                                                                                    <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
-                                                                                                    <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
-                                                                                                </tr> -->
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['garments_qty'] }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['consumption'] }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['imp_qty'] }}</td>
+                                                                                                    <td class="text-right font-weight-bold">{{ amend.summary['Fabric']['imp_value'] }}</td>
+                                                                                                </tr>
                                                                                             </template>
 
                                                                                         </template>
@@ -171,40 +216,316 @@
                                                                                 </table>
                                                                             </div>
 
+                                                                            <div class="panel" v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>PI Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12 table-responsive">
+                                                                                            <table class="table table-bordered c-table table-sm" cellpadding="0"
+                                                                                                    cellspacing="0" border="0">
+                                                                                                    <thead>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Style No</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
+                                                                                                    </thead>
+                                                                                                    <tbody>
+                                                                                                        <template v-if="Object.values(amend.pi_items.Fabric).length > 0">
+                                                                                                            <tr v-for="(item, l) in amend.pi_items.Fabric" :key="l">
+                                                                                                                <td>{{ item.lc_contract_no }}</td>
+                                                                                                                <td>{{ item.sc_amend_no }}</td>
+                                                                                                                <td>{{ item.lc_number }}</td>
+                                                                                                                <td class="text-center">{{ item.amend_no }}</td>
+                                                                                                                <td>{{ item.sup_name }}</td>
+                                                                                                                <td>{{ item.pi_no }}</td>
+                                                                                                                <td>{{ item.stl_no }}</td>
+                                                                                                                <td>{{ item.order_code }}</td>
+                                                                                                                <!-- <td class="text-center">{{ item.category }}</td> -->
+                                                                                                                <td>{{ item.item_name }}</td>
+                                                                                                                <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                                <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                                <td class="text-center">{{item.consumption}}</td>
+                                                                                                                <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                                <td class="text-right">{{item.imp_value}}</td>
+                                                                                                                <td class="text-center">
+                                                                                                                    <button type="button" class="btn btn-xs btn-danger" @click="removeAmendPi(amend,l,k,'Fabric')">
+                                                                                                                <i class="ace-icon fa fa-trash"> </i>
+                                                                                                                </button>
+                                                                                                                </td>
+                                                                                                            </tr>
+                                                                                                        </template>
+                                                                                                        <template v-else>
+                                                                                                            <tr><td colspan="15" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                        </template>
+                                                                                                    </tbody>
+                                                                                            </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="panel" v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>FOC Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col table-responsive">
+                                                                                        <table class="table table-bordered c-table table-sm" width="100%" cellpadding="0"
+                                                                                            cellspacing="0" border="0">
+                                                                                            <thead>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">SC No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">FOC No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Invoice No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Supplier</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Style No.</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Order No.</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Category</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Item</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">UOM</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Garment Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Consumption</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Import Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Import Value</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                            <template v-if="Object.values(amend.foc_items.Fabric).length > 0">
+                                                                                                <tr v-for="(item, l) in amend.foc_items.Fabric" :key="l">
+                                                                                                    <td>{{ item.lc_contract_no }}</td>
+                                                                                                    <td>{{ item.foc_no }}</td>
+                                                                                                    <td>{{ item.invoice_no }}</td>
+                                                                                                    <td>{{ item.sup_name }}</td>
+                                                                                                    <td>{{ item.stl_no }}</td>
+                                                                                                    <td>{{ item.order_code }}</td>
+                                                                                                    <td class="text-center">{{ item.category }}</td>
+                                                                                                    <td>{{ item.item_name }}</td>
+                                                                                                    <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                    <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                    <td class="text-center">{{item.consumption}}</td>
+                                                                                                    <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                    <td class="text-right">{{item.imp_value}}</td>
+                                                                                                    <td class="text-center">
+                                                                                                                    <button type="button" class="btn btn-xs btn-danger" @click="removeAmendFOC(amend,l,k,'Fabric')">
+                                                                                                                <i class="ace-icon fa fa-trash"> </i>
+                                                                                                                </button>
+                                                                                                                </td>
+                                                                                                </tr>
+                                                                                            </template>
+                                                                                            <template v-else>
+                                                                                                <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
+                                                                                            </template>
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+
                                                                         </div>
+                                                                        <!-- End Tab :: Fabric -->
+
+                                                                        <!-- Start Tab :: Accessories -->
                                                                         <div :id="`tab_accessories_${amend.amend_no}`" class="tab-pane">
                                                                             <div class="col-md-12">
                                                                                 <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                                                     <thead>
-                                                                                        <th class="text-center">Item</th>
-                                                                                        <th class="text-center">UOM</th>
-                                                                                        <th class="text-center">Garment Qty</th>
-                                                                                        <th class="text-center">Total Qty</th>
-                                                                                        <th class="text-center">Total Value</th>
+                                                                                        <th class="text-center bg-primary">Item</th>
+                                                                                        <th class="text-center bg-primary">UOM</th>
+                                                                                        <!-- <th class="text-center bg-primary">Garment Qty</th> -->
+                                                                                        <th class="text-center bg-primary">Total Qty</th>
+                                                                                        <th class="text-center bg-primary">Total Value</th>
                                                                                     </thead>
                                                                                     <tbody>
                                                                                         <template v-if="amend.summary['Accessories']">
-                                                                                            <template v-for="(item,i) in amend.summary['Accessories'].cat_items">
-                                                                                                <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                                                    <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.uom_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.garments_qty }}</td>
-                                                                                                    <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                                                    <td class="text-right">{{ uom.imp_value }}</td>
-                                                                                                </tr>
-                                                                                                <!-- <tr :key="i+'_'+'2'">
+                                                                                            <template v-if="amend.summary.Accessories?.items === undefined">
+                                                                                                <template v-for="(item,i) in amend.summary['Accessories'].cat_items">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.uom_name }}</td>
+                                                                                                        <!-- <td class="text-center">{{ uom.garments_qty }}</td> -->
+                                                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                                                        <td class="text-right">{{ uom.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <!-- <tr :key="i+'_'+'2'">
+                                                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
+                                                                                                </template>
+                                                                                            </template>
+                                                                                            <template v-else>
+                                                                                                <template v-for="(item,i) in Object.values(amend.summary['Accessories']['items'])">
+                                                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                                                                        <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                                                                        <td class="text-center">{{ uom.uom_name }}</td>
+                                                                                                        <!-- <td class="text-center">{{ uom.garments_qty }}</td> -->
+                                                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
+                                                                                                        <td class="text-right">{{ uom.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <!-- <tr :key="i+'_'+'2'">
+                                                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
+                                                                                                        <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                                                    </tr>
+                                                                                                    <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
+                                                                                                </template>
+                                                                                                <tr>
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
-                                                                                                    <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
-                                                                                                    <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
-                                                                                                    <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                                                                    <!-- <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['garments_qty'] }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Fabric']['consumption'] }}</td> -->
+                                                                                                    <td class="text-center font-weight-bold">{{ amend.summary['Accessories']['imp_qty'] }}</td>
+                                                                                                    <td class="text-right font-weight-bold">{{ amend.summary['Accessories']['imp_value'] }}</td>
                                                                                                 </tr>
-                                                                                                <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
                                                                                             </template>
 
                                                                                         </template>
 
                                                                                     </tbody>
                                                                                 </table>
+                                                                            </div>
+
+                                                                            <div class="panel"  v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>PI Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12 table-responsive">
+                                                                                            <table class="table table-bordered c-table table-sm" cellpadding="0"
+                                                                                                    cellspacing="0" border="0">
+                                                                                                <thead>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Style No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
+                                                                                                </thead>
+                                                                                                <tbody>
+                                                                                                    <template v-if="Object.values(amend.pi_items.Accessories).length > 0">
+                                                                                                        <tr v-for="(item, l) in amend.pi_items.Accessories" :key="l">
+                                                                                                            <td>{{ item.lc_contract_no }}</td>
+                                                                                                            <td>{{ item.sc_amend_no }}</td>
+                                                                                                            <td>{{ item.lc_number }}</td>
+                                                                                                            <td class="text-center">{{ item.amend_no }}</td>
+                                                                                                            <td>{{ item.sup_name }}</td>
+                                                                                                            <td>{{ item.pi_no }}</td>
+                                                                                                            <td>{{ item.stl_no }}</td>
+                                                                                                            <td>{{ item.order_code }}</td>
+                                                                                                            <!-- <td class="text-center">{{ item.category }}</td> -->
+                                                                                                            <td>{{ item.item_name }}</td>
+                                                                                                            <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                            <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                            <td class="text-center">{{item.consumption}}</td>
+                                                                                                            <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                            <td class="text-right">{{item.imp_value}}</td>
+                                                                                                            <td class="text-center">
+                                                                                                                <button type="button" class="btn btn-xs btn-danger" @click="removeAmendPi(amend,l,k,'Accessories')">
+                                                                                                            <i class="ace-icon fa fa-trash"> </i>
+                                                                                                            </button>
+                                                                                                            </td>
+                                                                                                        </tr>
+                                                                                                    </template>
+                                                                                                    <template v-else>
+                                                                                                        <tr><td colspan="15" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                    </template>
+                                                                                                </tbody>
+                                                                                            </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="panel"  v-if="parseInt(amend.amend_type) === 1">
+                                                                                <div class="panel-heading">
+                                                                                    <h6>FOC Info</h6>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col table-responsive">
+                                                                                        <table class="table table-bordered c-table table-sm" width="100%" cellpadding="0"
+                                                                                            cellspacing="0" border="0">
+                                                                                            <thead>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">SC No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">FOC No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Invoice No</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Supplier</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Style No.</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Order No.</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Category</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Item</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">UOM</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Garment Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Consumption</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Import Qty</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Import Value</th>
+                                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                            <template v-if="Object.values(amend.foc_items.Accessories).length > 0">
+                                                                                                <tr v-for="(item, l) in amend.foc_items.Accessories" :key="l">
+                                                                                                    <td>{{ item.lc_contract_no }}</td>
+                                                                                                    <td>{{ item.foc_no }}</td>
+                                                                                                    <td>{{ item.invoice_no }}</td>
+                                                                                                    <td>{{ item.sup_name }}</td>
+                                                                                                    <td>{{ item.stl_no }}</td>
+                                                                                                    <td>{{ item.order_code }}</td>
+                                                                                                    <td class="text-center">{{ item.category }}</td>
+                                                                                                    <td>{{ item.item_name }}</td>
+                                                                                                    <td class="text-center">{{ item.uom_name }}</td>
+                                                                                                    <td class="text-center">{{item.garments_qty}}</td>
+                                                                                                    <td class="text-center">{{item.consumption}}</td>
+                                                                                                    <td class="text-center">{{item.imp_qty}}</td>
+                                                                                                    <td class="text-right">{{item.imp_value}}</td>
+                                                                                                    <td class="text-center">
+                                                                                                                    <button type="button" class="btn btn-xs btn-danger" @click="removeAmendFOC(amend,l,k,'Accessories')">
+                                                                                                                <i class="ace-icon fa fa-trash"> </i>
+                                                                                                                </button>
+                                                                                                                </td>
+                                                                                                </tr>
+                                                                                            </template>
+                                                                                            <template v-else>
+                                                                                                <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
+                                                                                            </template>
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- End Tab :: Accessories -->
+
+                                                                        <div class="panel"  v-if="parseInt(amend.amend_type) === 2">
+                                                                            <div class="col-md-12">
+                                                                                <div class="form-group has-floating-label">
+                                                                                    <label :for="`remarks_${k}`">Remarks</label>
+                                                                                    <textarea v-model="amend.remarks" class="form-control" :id="`remarks_${k}`" cols="30" rows="3"></textarea>
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -212,114 +533,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="panel">
-                                                        <div class="panel-heading">
-                                                            <h6>PI Info</h6>
-                                                        </div>
-                                                        <div class="panel-body">
-                                                            <div class="row">
-                                                                <div class="col-md-12 table-responsive">
-                                                                    <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
-                                                                            cellspacing="0" border="0">
-                                                                            <thead>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">ILC No.</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
-                                                                            </thead>
-                                                                            <tbody>
-                                                                                <template v-if="Object.values(amend.pi_items).length > 0">
-                                                                                    <tr v-for="(item, l) in amend.pi_items" :key="l">
-                                                                                        <td>{{ item.lc_number }}</td>
-                                                                                        <td class="text-center">{{ item.amend_no }}</td>
-                                                                                        <td>{{ item.sup_name }}</td>
-                                                                                        <td>{{ item.pi_no }}</td>
-                                                                                        <td>{{ item.order_code }}</td>
-                                                                                        <td class="text-center">{{ item.category }}</td>
-                                                                                        <td>{{ item.item_name }}</td>
-                                                                                        <td class="text-center">{{ item.uom_name }}</td>
-                                                                                        <td class="text-center">{{item.garments_qty}}</td>
-                                                                                        <td class="text-center">{{item.consumption}}</td>
-                                                                                        <td class="text-center">{{item.imp_qty}}</td>
-                                                                                        <td class="text-right">{{item.imp_value}}</td>
-                                                                                        <td class="text-center">
-                                                                                            <button type="button" class="btn btn-xs btn-danger" @click="removeAmendPi(amend,l,k)">
-                                                                                        <i class="ace-icon fa fa-trash"> </i>
-                                                                                        </button>
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                </template>
-                                                                                <template v-else>
-                                                                                    <tr><td colspan="13" class="text-center text-danger">No Data Found</td></tr>
-                                                                                </template>
-                                                                            </tbody>
-                                                                    </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="panel">
-                                                        <div class="panel-heading">
-                                                            <h6>FOC Info</h6>
-                                                        </div>
-                                                        <div class="panel-body">
-                                                            <div class="row">
-                                                                <div class="col table-responsive">
-                                                                <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
-                                                                    cellspacing="0" border="0">
-                                                                    <thead>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">FOC No</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No.</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Qty</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Value</th>
-                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                    <template v-if="Object.values(amend.foc_items).length > 0">
-                                                                        <tr v-for="(item, l) in amend.foc_items" :key="l">
-                                                                            <td>{{ item.foc_no }}</td>
-                                                                            <td>{{ item.invoice_no }}</td>
-                                                                            <td>{{ item.sup_name }}</td>
-                                                                            <td>{{ item.order_code }}</td>
-                                                                            <td class="text-center">{{ item.category }}</td>
-                                                                            <td>{{ item.item_name }}</td>
-                                                                            <td class="text-center">{{ item.uom_name }}</td>
-                                                                            <td class="text-center">{{item.garments_qty}}</td>
-                                                                            <td class="text-center">{{item.consumption}}</td>
-                                                                            <td class="text-center">{{item.imp_qty}}</td>
-                                                                            <td class="text-right">{{item.imp_value}}</td>
-                                                                            <td class="text-center">
-                                                                                            <button type="button" class="btn btn-xs btn-danger" @click="removeAmendFOC(amend,l,k)">
-                                                                                        <i class="ace-icon fa fa-trash"> </i>
-                                                                                        </button>
-                                                                                        </td>
-                                                                        </tr>
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <tr><td colspan="11" class="text-center text-danger">No Data Found</td></tr>
-                                                                    </template>
-                                                                    </tbody>
-                                                                </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
+
                                                 </div>
                                             </div>
                                         </div>
@@ -404,7 +618,7 @@
         <!-- Start :: PI Select Modal -->
         <div v-if="pi_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="pi_select_dialog = false" data-toggle="tooltip"
@@ -419,152 +633,264 @@
                     </div>
                     <div class="modal-body py-2" style="padding-top: 20px">
                         <div class="row mt-2">
-                            <!-- <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
-                                <input class="form-control float-right bg-white" style="width: 250px" type="text"
-                                    v-model="searchValue" placeholder="Search..." />
-                                <i class="fa fa-search"></i>
-                            </div> -->
-                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
-                                <table class="table table-bordered table-striped c-table table-sm">
+                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;height:80vh;">
+                                <table class="table table-bordered c-table table-sm pi_child" cellpadding="0" cellspacing="0" border="0">
                                     <thead>
                                         <tr>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">
-                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                    <input :disabled="piData.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-pi'"
-                                                        v-model="pi_all_check" @click="checkPIAll()" />
-                                                    <label class="custom-control-label" :for="'item-check-pi'"></label>
-                                                </div>
-                                            </th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">ILC No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Amend No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Supplier</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">PI No</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Order No</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Category</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Item</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">UOM</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Garment Qty</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Consumption</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">PI Qty</th>
-                                            <th style="vertical-align: middle" class="sticky-head1 text-center">Value</th>
-                                        </tr>
-                                        <tr>
-                                            <td></td>
-                                            <td>
-                                                <input class="form-control" type="text"  v-model="search_conditions.lc_number" />
-                                            </td>
-                                            <td>
-                                                <input class="form-control" type="text"  v-model="search_conditions.amend_no" />
-                                            </td>
-                                            <td>
-                                                <input class="form-control" type="text"  v-model="search_conditions.sup_name" />
-                                            </td>
-                                            <td>
-                                                <input class="form-control" type="text"  v-model="search_conditions.pi_no" />
-                                            </td>
-                                            <td>
-                                                <input class="form-control" type="text"  v-model="search_conditions.order_code" />
-                                            </td>
-                                            <td>
-                                                <input class="form-control" type="text"  v-model="search_conditions.category" />
-                                            </td>
-                                            <td>
-                                                <input class="form-control" type="text"  v-model="search_conditions.item_name" />
-                                            </td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white" width="1%"></th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC Amend No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">BTB ILC No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Amend No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Supplier</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">PI No</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Style No</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Order No</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Category</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Item</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">UOM</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Garment Qty</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Consumption</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">PI Qty</th>
+                                            <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">Value</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template v-if="Object.values(piList).length > 0">
-                                                <tr v-for="(item, k) in piList" :key="k" :style="item.disabled ? 'background:#ffaba9;' : ''">
-                                                    <td class="text-center">
-                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
-                                                            <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
-                                                        </div>
-                                                    </td>
-                                                    <td>{{ item.lc_number }}</td>
-                                                    <td class="text-center">{{ item.amend_no }}</td>
-                                                    <td>{{ item.sup_name }}</td>
-                                                    <td>{{ item.pi_no }}</td>
-                                                    <td>{{ item.order_code }}</td>
-                                                    <!-- <td class="text-center">{{ item.category }}</td> -->
-                                                    <td>
-                                                        <v-select v-model="item.category" :options="categories" style="width:150px;"
-                                                        @input="setItemCategory(item)" placeholder="Select Category">
 
-                                                        </v-select>
-                                                    </td>
-                                                    <td>
-                                                            <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
-                                                            :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
+                                        <!-- Start :: Fabric PI List-->
+                                        <tr>
+                                            <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                    <input :disabled="piData.Fabric.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-fabric'"
+                                                        v-model="pi_all_check.Fabric" @click="checkPIAll('Fabric')" />
+                                                    <label class="custom-control-label" :for="'item-check-fabric'"></label>
+                                                </div>
+                                            </td>
+                                            <td colspan="15" style="vertical-align: middle;" class="sticky-head4"><b>Fabric</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_contract_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_amend_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_number" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.amend_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.sup_name" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.pi_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.stl_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.order_code" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.category" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.item_name" />
+                                            </td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.garments_qty" />
+                                            </td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.imp_qty" />
+                                            </td>
+                                            <td class="sticky-head5"></td>
+                                        </tr>
+                                        <template v-if="Object.values(piList.Fabric).length > 0">
+                                            <tr v-for="(item, k) in piList.Fabric" :key="k+'_F'" :style="item.disabled ? 'background:#ffaba9;' : ''">
+                                                <td class="text-center">
+                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'fabric-item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem('Fabric')" />
+                                                        <label class="custom-control-label" :for="'fabric-item-check-' + (k+1)"></label>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">{{ item.lc_contract_no }}</td>
+                                                <td class="text-center">{{ item.lc_amend_no }}</td>
+                                                <td class="text-center">{{ item.lc_number }}</td>
+                                                <td class="text-center">{{ item.amend_no }}</td>
+                                                <td class="text-center">{{ item.sup_name }}</td>
+                                                <td class="text-center">{{ item.pi_no }}</td>
+                                                <td class="text-center">{{ item.stl_no }}</td>
+                                                <td class="text-center">{{ item.order_code }}</td>
+                                                <!-- <td class="text-center">{{ item.category }}</td> -->
+                                                <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:150px;"
+                                                    @input="setItemCategory(item)" placeholder="Select Category">
 
-                                                            </v-select>
-                                                        </td>
-                                                        <td>
-                                                            <v-select v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
-                                                            :reduce="(uom) => uom.id"  @input="setUOMName(item)"  placeholder="Select UOM">
+                                                    </v-select>
+                                                </td>
+                                                <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:250px;"
+                                                    :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
 
-                                                            </v-select>
-                                                        </td>
-                                                    <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                    <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                    <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                                    <td><input type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
-                                                </tr>
+                                                    </v-select>
+                                                </td>
+                                                <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                    :reduce="(uom) => uom.id"  @input="setUOMName(item)"  placeholder="Select UOM">
+
+                                                    </v-select>
+                                                </td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td colspan="11"><b>Total</b></td>
+                                                <td class="text-center"><b>{{ total_gmt_qty.Fabric }}</b></td>
+                                                <td class="text-center"><b>{{ total_consumption.Fabric }}</b></td>
+                                                <td class="text-center"><b>{{ total_imp_qty.Fabric }}</b></td>
+                                                <td class="text-center"><b>{{ total_imp_value.Fabric }}</b></td>
+                                            </tr>
                                         </template>
                                         <template v-else>
-                                            <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
+                                            <tr><td colspan="16" class="text-center text-danger">No Data Found</td></tr>
                                         </template>
+                                        <!-- End :: Fabric PI List-->
+
+                                        <!-- Start :: Accessories PI List-->
+                                        <tr>
+                                            <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                    <input :disabled="piData.Accessories.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-accessories'"
+                                                        v-model="pi_all_check.Accessories" @click="checkPIAll('Accessories')" />
+                                                    <label class="custom-control-label" :for="'item-check-accessories'"></label>
+                                                </div>
+                                            </td>
+                                            <td colspan="15" style="vertical-align: middle" class="sticky-head4"><b>Accessories</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_contract_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_amend_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_number" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.amend_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.sup_name" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.pi_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.stl_no" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.order_code" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.category" />
+                                            </td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.item_name" />
+                                            </td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5"></td>
+                                            <td class="sticky-head5">
+                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.garments_qty" />
+                                            </td>
+                                            <td class="sticky-head5"></td>
+                                           <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="accessories_search_conditions.imp_qty" />
+                                           </td>
+                                            <td class="sticky-head5"></td>
+                                        </tr>
+                                        <template v-if="Object.values(piList.Accessories).length > 0">
+                                            <tr v-for="(item, k) in piList.Accessories" :key="k+'_A'" :style="item.disabled ? 'background:#ffaba9;' : ''">
+                                                <td class="text-center">
+                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'accessories-item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem('Accessories')" />
+                                                        <label class="custom-control-label" :for="'accessories-item-check-' + (k+1)"></label>
+                                                    </div>
+                                                </td>
+                                                <td>{{ item.lc_contract_no }}</td>
+                                                <td>{{ item.lc_amend_no }}</td>
+                                                <td>{{ item.lc_number }}</td>
+                                                <td class="text-center">{{ item.amend_no }}</td>
+                                                <td>{{ item.sup_name }}</td>
+                                                <td>{{ item.pi_no }}</td>
+                                                <td>{{ item.stl_no }}</td>
+                                                <td>{{ item.order_code }}</td>
+                                                <!-- <td class="text-center">{{ item.category }}</td> -->
+                                                <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:150px;"
+                                                    @input="setItemCategory(item)" placeholder="Select Category">
+
+                                                    </v-select>
+                                                </td>
+                                                <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:250px;"
+                                                    :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
+
+                                                    </v-select>
+                                                </td>
+                                                <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                    :reduce="(uom) => uom.id"  @input="setUOMName(item)"  placeholder="Select UOM">
+
+                                                    </v-select>
+                                                </td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input :disabled="item.disabled" type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td colspan="11"><b>Total</b></td>
+                                                <td class="text-center"><b>{{ total_gmt_qty.Accessories }}</b></td>
+                                                <td class="text-center"><b>{{ total_consumption.Accessories }}</b></td>
+                                                <td class="text-center"><b>{{ total_imp_qty.Accessories }}</b></td>
+                                                <td class="text-center"><b>{{ total_imp_value.Accessories }}</b></td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr><td colspan="16" class="text-center text-danger">No Data Found</td></tr>
+                                        </template>
+                                        <!-- End :: Accessories PI List-->
                                     </tbody>
                                 </table>
                             </div>
                         </div>
 
                         <div class="modal-footer">
-                                <div class="col-md-12">
-                                    <div class="row">
-                                        <div class="col-md-8">
-                                            <div class="row">
-                                                <div class="col-3">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="text" id="total_gmt_qty" class="form-control"
-                                                            v-model="total_gmt_qty" autocomplete="off" readonly />
-                                                        <label for="total_gmt_qty">Total Garments Qty</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="text" id="total_consumption" class="form-control"
-                                                            v-model="total_consumption" autocomplete="off" readonly />
-                                                        <label for="total_consumption">Total Consumption</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="text" id="total_imp_qty" class="form-control"
-                                                            v-model="total_imp_qty" autocomplete="off" readonly />
-                                                        <label for="total_imp_qty">Total PI Qty</label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4 text-right">
-                                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                                @click="pi_select_dialog = false">
-                                                <i class="las la-times"></i> Close
-                                            </button>
-                                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                                @click="selectItem()">
-                                                <i v-if="pi_search_loading" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> Done
-                                            </button>
-                                        </div>
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-md-12 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                            @click="pi_select_dialog = false">
+                                            <i class="las la-times"></i> Close
+                                        </button>
+                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                            @click="selectItem()">
+                                            <i v-if="pi_search_loading" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> Done
+                                        </button>
                                     </div>
                                 </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -575,7 +901,7 @@
         <!-- Start :: foc Select Modal -->
         <div v-if="foc_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
                 <div class="modal-header">
                     <a class="view prev_btn-job" @click="foc_select_dialog = false" data-toggle="tooltip" data-dismiss="modal"
@@ -589,79 +915,216 @@
                 </div>
                 <div class="modal-body py-2" style="padding-top: 20px">
                     <div class="row mt-2">
-                        <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
-                            <input class="form-control float-right bg-white" style="width: 250px" type="text"
-                                v-model="searchValue" placeholder="Search..." />
-                            <i class="fa fa-search"></i>
-                        </div>
-                        <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
-                            <table class="table table-bordered table-striped c-table table-sm" width="100%" cellpadding="0"
+
+                        <div class="col-md-12 table-responsive" style="margin-bottom:100px;height:80vh;">
+                            <table class="table table-bordered table-striped c-table table-sm foc_child" width="100%" cellpadding="0"
                             cellspacing="0" border="0">
-                            <thead>
-                                <tr>
-                                <th style="vertical-align: middle" width="2%" class="sticky-head text-center">
-                                    <div class="
-                                    custom-control custom-checkbox custom-control-inline
-                                    move-checkbox
-                                ">
-                                    <input :disabled="foc_data.length != 0 ? false : true" type="checkbox" class="custom-control-input"
-                                        :id="'item-check-foc'" v-model="foc_all_check" @click="checkFocAll()" />
-                                    <label class="custom-control-label" :for="'item-check-foc'"></label>
-                                    </div>
-                                </th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">FOC No</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Invoice No</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Supplier</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Order No.</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Garment Qty</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Consumption</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Import Qty</th>
-                                <th style="vertical-align: middle" class="sticky-head text-center">Import Value</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <template v-if="Object.values(focList).length > 0">
-                                    <tr v-for="(item, k) in focList" v-bind:key="k">
-                                        <td class="text-center">
+                                <thead>
+                                    <tr>
+                                        <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white" width="1%"></th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">SC No</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">FOC No</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Invoice No</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Supplier</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Style No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Order No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Category</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Item</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">UOM</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Garment Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Consumption</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Import Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head3 text-center bg-primary text-white">Import Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                            <input  :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
-                                                v-model="item.checked" @change="selectedFocItem()" />
-                                            <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
+                                                <input :disabled="focData.Fabric.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-fabric-foc'"
+                                                    v-model="foc_all_check.Fabric" @click="checkFocAll('Fabric')" />
+                                                <label class="custom-control-label" :for="'item-check-fabric-foc'"></label>
                                             </div>
                                         </td>
-                                        <td>{{ item.foc_no }}</td>
-                                        <td>{{ item.invoice_no }}</td>
-                                        <td>{{ item.sup_name }}</td>
-                                        <td class="text-center">{{ item.order_code }}</td>
-                                        <td>
-                                            <v-select v-model="item.category" :options="categories" style="width:150px;"
-                                            @input="setItemCategory(item)" placeholder="Select Category">
-
-                                            </v-select>
+                                        <td colspan="13" style="vertical-align: middle" class="sticky-head4"><b>Fabric</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.lc_contract_no" />
                                         </td>
-                                        <td>
-                                                <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.foc_no" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.invoice_no" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.sup_name" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.stl_no" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.order_code" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.category" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.item_name" />
+                                        </td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.garments_qty" />
+                                        </td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_fabric_search_conditions.imp_qty" />
+                                        </td>
+                                        <td class="sticky-head5"></td>
+                                    </tr>
+                                    <template v-if="Object.values(focList.Fabric).length > 0">
+                                        <tr v-for="(item, k) in focList.Fabric" :key="k+'_F'"  :style="item.disabled ? 'background:#ffaba9;' : ''">
+                                            <td class="text-center">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'fabric-item-check-foc-' + item.id + k"
+                                                    v-model="item.checked" @change="selectedFocItem('Fabric')" />
+                                                <label class="custom-control-label" :for="'fabric-item-check-foc-' + item.id + k"></label>
+                                                </div>
+                                            </td>
+                                            <td>{{ item.lc_contract_no }}</td>
+                                            <td>{{ item.foc_no }}</td>
+                                            <td>{{ item.invoice_no }}</td>
+                                            <td>{{ item.sup_name }}</td>
+                                            <td>{{ item.stl_no }}</td>
+                                            <td>{{ item.order_code }}</td>
+                                            <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:150px;"
+                                                    @input="setItemCategory(item)" placeholder="Select Category">
+
+                                                    </v-select>
+                                                </td>
+                                            <td>
+                                                <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
                                                 :reduce="(cat_item) => cat_item.id" @input="setFocItemName(item)" placeholder="Select Item">
 
                                                 </v-select>
                                             </td>
                                             <td>
-                                                <v-select v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                <v-select :disabled="item.disabled" v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
                                                 :reduce="(uom) => uom.id"  @input="setFocUOMName(item)"  placeholder="Select UOM">
 
                                                 </v-select>
                                             </td>
-                                        <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                        <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                        <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                        <td><input type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input :disabled="item.disabled" @input="setFocItemData(item,'Fabric')" type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input :disabled="item.disabled" type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input :disabled="item.disabled" @input="setFocItemData(item,'Fabric')" type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input :disabled="item.disabled" @input="setFocItemData(item,'Fabric')" type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td></td>
+                                            <td colspan="9"><b>Total</b></td>
+                                            <td class="text-center"><b>{{ total_foc_gmt_qty.Fabric }}</b></td>
+                                            <td class="text-center"><b>{{ total_foc_consumption.Fabric }}</b></td>
+                                            <td class="text-center"><b>{{ total_foc_imp_qty.Fabric }}</b></td>
+                                            <td class="text-center"><b>{{ total_foc_imp_value.Fabric }}</b></td>
+                                        </tr>
+                                    </template>
+                                    <tr>
+                                        <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
+                                            <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                <input :disabled="focData.Accessories.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-accessories'"
+                                                    v-model="foc_all_check.Accessories" @click="checkFocAll('Accessories')" />
+                                                <label class="custom-control-label" :for="'item-check-accessories'"></label>
+                                            </div>
+                                        </td>
+                                        <td colspan="13" style="vertical-align: middle" class="sticky-head4"><b>Accessories</b></td>
                                     </tr>
-                                </template>
-                            </tbody>
+                                    <tr>
+                                        <td class="sticky-head5" style="z-index: 99999 !important;"></td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.lc_contract_no" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.foc_no" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.invoice_no" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.sup_name" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.stl_no" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.order_code" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.category" />
+                                        </td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.item_name" />
+                                        </td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.garments_qty" />
+                                        </td>
+                                        <td class="sticky-head5"></td>
+                                        <td class="sticky-head5">
+                                            <input class="form-control" type="text"  v-model="foc_accessories_search_conditions.imp_qty" />
+                                        </td>
+                                        <td class="sticky-head5"></td>
+                                    </tr>
+                                    <template v-if="Object.values(focList.Accessories).length > 0">
+                                        <tr v-for="(item, k) in focList.Accessories" :key="k+'_A'"  :style="item.disabled ? 'background:#ffaba9;' : ''">
+                                            <td class="text-center">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'accessories-item-check-foc-' + item.id + k"
+                                                    v-model="item.checked" @change="selectedFocItem('Accessories')" />
+                                                <label class="custom-control-label" :for="'accessories-item-check-foc-' + item.id + k"></label>
+                                                </div>
+                                            </td>
+                                            <td>{{ item.lc_contract_no }}</td>
+                                            <td>{{ item.foc_no }}</td>
+                                            <td>{{ item.invoice_no }}</td>
+                                            <td>{{ item.sup_name }}</td>
+                                            <td>{{ item.stl_no }}</td>
+                                            <td>{{ item.order_code }}</td>
+                                            <td>
+                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:150px;"
+                                                    @input="setItemCategory(item)" placeholder="Select Category">
 
+                                                    </v-select>
+                                                </td>
+                                            <td>
+                                                <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
+                                                :reduce="(cat_item) => cat_item.id" @input="setFocItemName(item)" placeholder="Select Item">
+
+                                                </v-select>
+                                            </td>
+                                            <td>
+                                                <v-select :disabled="item.disabled" v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                :reduce="(uom) => uom.id"  @input="setFocUOMName(item)"  placeholder="Select UOM">
+
+                                                </v-select>
+                                            </td>
+                                            <td><input :disabled="item.disabled" @input="setFocItemData(item,'Accessories')" type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input :disabled="item.disabled" type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input :disabled="item.disabled" @input="setFocItemData(item,'Accessories')" type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input :disabled="item.disabled" @input="setFocItemData(item,'Accessories')" type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td></td>
+                                            <td colspan="9"><b>Total</b></td>
+                                            <td class="text-center"><b>{{ total_foc_gmt_qty.Accessories }}</b></td>
+                                            <td class="text-center"><b>{{ total_foc_consumption.Accessories }}</b></td>
+                                            <td class="text-center"><b>{{ total_foc_imp_qty.Accessories }}</b></td>
+                                            <td class="text-center"><b>{{ total_foc_imp_value.Accessories }}</b></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -717,33 +1180,81 @@ data() {
         lc_id:[],
         foc_id:[],
         amend_index:0,
-        pi_all_check: false,
-        foc_all_check: false,
+        pi_all_check: {Fabric:false,Accessories:false},
+        foc_all_check: {Fabric:false,Accessories:false},
         file_id: "",
         filesUd: [],
-        piData: [],
-        foc_data: [],
+        piData: {Fabric:[],Accessories:[]},
+        focData: {Fabric:[],Accessories:[]},
         btbMaster: [],
         invoiceNo: [],
-        checkedItems: [],
+        checkedItems: {Fabric:[],Accessories:[]},
         consumption_total_pi: 0,
         pi_total: 0,
         consumption_total_foc: 0,
         foc_total: 0,
         searchValue: "",
-        search_conditions: {
+        total_gmt_qty:{Fabric:0,Accessories:0},
+        total_consumption:{Fabric:0,Accessories:0},
+        total_imp_qty:{Fabric:0,Accessories:0},
+        total_imp_value:{Fabric:0,Accessories:0},
+        total_foc_gmt_qty:{Fabric:0,Accessories:0},
+        total_foc_consumption:{Fabric:0,Accessories:0},
+        total_foc_imp_qty:{Fabric:0,Accessories:0},
+        total_foc_imp_value:{Fabric:0,Accessories:0},
+        categories:['Fabric','Accessories'],
+        fabric_search_conditions: {
             pi_no:'',
+            lc_contract_no:'',
+            // lc_amend_no:'',
             lc_number:'',
             sup_name:'',
             amend_no:'',
+            stl_no:'',
             order_code:'',
             item_name:'',
-            category:''
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
         },
-        total_gmt_qty:0,
-        total_consumption:0,
-        total_imp_qty:0,
-        categories:['Fabric','Accessories']
+        accessories_search_conditions:{
+            pi_no:'',
+            lc_contract_no:'',
+            // lc_amend_no:'',
+            lc_number:'',
+            sup_name:'',
+            amend_no:'',
+            stl_no:'',
+            order_code:'',
+            item_name:'',
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
+        },
+        foc_fabric_search_conditions: {
+            foc_no:'',
+            invoice_no:'',
+            lc_contract_no:'',
+            item_name:'',
+            sup_name:'',
+            stl_no:'',
+            order_code:'',
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
+        },
+        foc_accessories_search_conditions:{
+            foc_no:'',
+            invoice_no:'',
+            lc_contract_no:'',
+            item_name:'',
+            sup_name:'',
+            stl_no:'',
+            order_code:'',
+            category:'',
+            garments_qty:'',
+            imp_qty:'',
+        },
     };
 },
 
@@ -760,66 +1271,113 @@ created() {
     this.fields.ud_no     = this.item.ud_no;
     this.fields.ud_date   = this.item.ud_date;
     this.fields.remarks   = this.item.remarks;
-    this.fields.summary   = JSON.parse(this.item.summary);
+    // this.fields.summary   = JSON.parse(this.item.summary);
     this.fields.amends    = this.item.amends;
     this.slectFileNo();
-    this.fields.pi_items = [];
-    this.fields.foc_items = [];
-    if(Object.values(this.fields.amends).length > 0)
-    {
-        Object.values(this.fields.amends).forEach(amend => {
-            if(Object.values(amend.pi_items).length > 0){
-                Object.values(amend.pi_items).forEach(pi => {
-                    this.fields.pi_items.push(pi);
-                });
-            }
-            if(Object.values(amend.foc_items).length > 0){
-                Object.values(amend.foc_items).forEach(foc => {
-                    this.fields.foc_items.push(foc);
-                });
-            }
-        });
-    }
+    // this.fields.pi_items = [];
+    // this.fields.foc_items = [];
+    // if(Object.values(this.fields.amends).length > 0)
+    // {
+    //     Object.values(this.fields.amends).forEach(amend => {
+    //         if(Object.values(amend.pi_items).length > 0){
+    //             Object.values(amend.pi_items).forEach(pi => {
+    //                 this.fields.pi_items.push(pi);
+    //             });
+    //         }
+    //         if(Object.values(amend.foc_items).length > 0){
+    //             Object.values(amend.foc_items).forEach(foc => {
+    //                 this.fields.foc_items.push(foc);
+    //             });
+    //         }
+    //     });
+    // }
 },
 computed: {
     piList() {
-            let resultArray = this.piData;
-            // if (this.searchValue != "" && this.searchValue) {
-            //     resultArray = resultArray.filter((item) => {
-            //         return (
-            //             item.pi_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.bl_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.lc_number?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.amend_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.order_code?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.uom_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim())
-            //         );
-            //     });
-            // }
+        let resultArray = {Fabric:[],Accessories:[]};
+        resultArray['Fabric'] = Array.from(this.piData['Fabric']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.fabric_search_conditions).some(value => value.trim() !== '');
 
-            resultArray = resultArray.filter((item) => {
-                return Object.keys(this.search_conditions).every(key => {
-                    return item[key].toLowerCase().includes(this.search_conditions[key].toLowerCase().trim());
-                });
-            });
-            return resultArray;
-        },
-    focList() {
-            let resultArray = this.foc_data;
-            if (this.searchValue != "" && this.searchValue) {
-                resultArray = resultArray.filter((item) => {
-                    return (
-                        item.invoice_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.uom_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim())
-                    );
-                });
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
             }
-            return resultArray;
-        },
+
+            return Object.entries(this.fabric_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
+        });
+        resultArray['Accessories'] = Array.from(this.piData['Accessories']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.accessories_search_conditions).some(value => value.trim() !== '');
+
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
+            }
+
+            return Object.entries(this.accessories_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
+        });
+        return resultArray;
+    },
+    focList() {
+
+        let resultArray = {Fabric:[],Accessories:[]};
+        resultArray['Fabric'] = Array.from(this.focData['Fabric']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.foc_fabric_search_conditions).some(value => value.trim() !== '');
+
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
+            }
+
+            return Object.entries(this.foc_fabric_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
+        });
+        resultArray['Accessories'] = Array.from(this.focData['Accessories']).filter((item) => {
+            const anyConditionNonEmpty = Object.values(this.foc_accessories_search_conditions).some(value => value.trim() !== '');
+
+            if (!anyConditionNonEmpty) {
+                // If all conditions are empty, return true for all items
+                return true;
+            }
+
+            return Object.entries(this.foc_accessories_search_conditions).every(([key, conditionValue]) => {
+                const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+
+                // Check if condition is non-empty before filtering
+                if (conditionValue.trim() === '') {
+                return true;
+                }
+
+                return itemValue.includes(conditionValue.toLowerCase().trim());
+            });
+        });
+        return resultArray;
+    },
 },
 methods: {
     addMoreAmend(){
@@ -832,10 +1390,12 @@ methods: {
         this.fields.amends.push({
             id:"",
             amend_no:amend,
+            amend_type:'1',
+            remarks:'',
             summary:[],
-            pi_items:[],
+            pi_items: {Fabric:[],Accessories:[]},
             lc_id:[],
-            foc_items:[],
+            foc_items:{Fabric:[],Accessories:[]},
             foc_id:[],
         });
     },
@@ -854,36 +1414,55 @@ methods: {
         this.foc_id = this.fields.amends[this.amend_index].foc_id;
         this.foc_dialog = true;
     },
-    removeAmendPi(amend,l,k)
+    removeAmendPi(amend,l,k,type)
     {
-        amend.pi_items.splice(l, 1);
+        amend.pi_items[type].splice(l, 1);
         this.amend_summary();
     },
-    removeAmendFOC(amend,l,k)
+    removeAmendFOC(amend,l,k,type)
     {
-        amend.foc_items.splice(l, 1);
+        amend.foc_items[type].splice(l, 1);
         this.amend_summary();
     },
     amend_pi_foc()
     {
         this.fields.pi_items = [];
         this.fields.foc_items = [];
-        if(Object.values(this.fields.amends).length > 0)
+        // if(Object.values(this.fields.amends).length > 0)
+        // {
+        //     Object.values(this.fields.amends).forEach(amend => {
+        //         if(Object.values(amend.pi_items).length > 0){
+        //             Object.values(amend.pi_items).forEach(pi => {
+        //                 this.fields.pi_items.push(pi);
+        //             });
+        //         }
+        //         if(Object.values(amend.foc_items).length > 0){
+        //             Object.values(amend.foc_items).forEach(foc => {
+        //                 this.fields.foc_items.push(foc);
+        //             });
+        //         }
+        //     });
+        //     this.ud_summary();
+        // }
+    },
+
+    setAmendType(type,amend,index)
+    {
+
+        if(parseInt(amend.amend_no) !== 0 && parseInt(type) === 2)
         {
-            Object.values(this.fields.amends).forEach(amend => {
-                if(Object.values(amend.pi_items).length > 0){
-                    Object.values(amend.pi_items).forEach(pi => {
-                        this.fields.pi_items.push(pi);
-                    });
-                }
-                if(Object.values(amend.foc_items).length > 0){
-                    Object.values(amend.foc_items).forEach(foc => {
-                        this.fields.foc_items.push(foc);
-                    });
-                }
-            });
-            this.ud_summary();
+            if(amend.pi_items['Fabric'].length === 0 && amend.pi_items['Accessories'].length === 0)
+            {
+                amend.amend_type = type;
+                amend.summary = this.fields.amends[index-1].summary;
+            }
+        }else if(parseInt(amend.amend_no) !== 0 && parseInt(type) === 1){
+            amend.amend_type = '1';
+            amend.summary    = [];
+        }else{
+            amend.amend_type = '1';
         }
+
     },
 
     ud_summary()
@@ -906,65 +1485,69 @@ methods: {
     amend_summary()
     {
         axios
-            .post("/commercial/import/ud/get_ud_summary",{ pi_data:this.fields.amends[this.amend_index].pi_items,foc_data:this.fields.amends[this.amend_index].foc_items})
+            .post("/commercial/import/ud/get_ud_amend_summary",{ pi_data:this.fields.amends[this.amend_index].pi_items,foc_data:this.fields.amends[this.amend_index].foc_items})
             .then((response) => {
                 this.fields.amends[this.amend_index].summary = response.data;
-                // this.pi_search_loading = false;
-                // this.foc_search_loading = false;
-                // this.pi_select_dialog = false;
-                // this.pi_dialog = false;
-                // this.foc_dialog = false;
-                // this.foc_select_dialog = false;
+                this.pi_search_loading = false;
+                this.foc_search_loading = false;
+                this.pi_select_dialog = false;
+                this.pi_dialog = false;
+                this.foc_dialog = false;
+                this.foc_select_dialog = false;
                 this.amend_pi_foc();
             })
             .catch((err) => {
                 console.log(err);
             });
     },
-    calculateTotalQty()
-    {
-        let gmt_qty = 0;
-        let imp_qty = 0;
 
-        this.total_gmt_qty = 0;
-        this.total_consumption = 0;
-        this.total_imp_qty = 0;
-
-        let orders = [];
-
-        Object.values(this.piList).forEach((item) => {
-            if(item.checked === true)
-            {
-
-                if(orders.some(order => item.category === order.category && item.order_code === order.order_code && parseInt(item.imp_uom_id) === parseInt(order.imp_uom_id))){
-                console.log(item.order_code);
-                }else{
-                    orders.push(item);
-                    gmt_qty += parseFloat(item.garments_qty);
-                }
-                imp_qty += parseFloat(item.imp_qty);
-            }
-        });
-        this.total_gmt_qty = parseInt(gmt_qty);
-        this.total_consumption = parseInt(gmt_qty) > 0 ? parseFloat(parseInt(imp_qty)/parseInt(gmt_qty)).toFixed(2) : 0;
-        this.total_imp_qty = parseInt(imp_qty);
-    },
     sendFocId() {
         if (this.foc_id.length > 0) {
+            this.foc_fabric_search_conditions={
+                foc_no:'',
+                invoice_no:'',
+                lc_contract_no:'',
+                item_name:'',
+                sup_name:'',
+                stl_no:'',
+                order_code:'',
+                category:'',
+                garments_qty:'',
+                imp_qty:'',
+            };
+            this.foc_accessories_search_conditions={
+                foc_no:'',
+                invoice_no:'',
+                lc_contract_no:'',
+                item_name:'',
+                sup_name:'',
+                stl_no:'',
+                order_code:'',
+                category:'',
+                garments_qty:'',
+                imp_qty:'',
+            };
             this.fields.amends[this.amend_index].foc_id = [];
             this.fields.amends[this.amend_index].foc_id = this.foc_id;
             this.foc_search_loading = true;
             this.saveButton = false;
-            this.checkedItems = [];
-            this.foc_data = [];
-            this.foc_all_check = false;
+            this.checkedItems = {Fabric:[],Accessories:[]};
+            this.focData =  {Fabric:[],Accessories:[]};
+            this.foc_all_check =  {Fabric:false,Accessories:false};
             this.searchValue = "";
             axios
             .post("/commercial/import/ud/get_child_foc_info" ,{foc_id:this.foc_id,amend_id:this.fields.amends[this.amend_index].id})
                 .then((response) => {
-                    this.foc_data = response.data.foc_child_info;
-                    this.checkPrevFocAll();
                     this.foc_search_loading = false;
+                    if(response.data.foc_child_info?.Fabric !== undefined)
+                    {
+                        this.focData.Fabric = Object.values(response.data.foc_child_info.Fabric);
+                    }
+                    if(response.data.foc_child_info?.Accessories !== undefined)
+                    {
+                        this.focData.Accessories = Object.values(response.data.foc_child_info.Accessories);
+                    }
+                    this.checkPrevFocAll();
                     this.pi_select_dialog = false;
                     this.pi_dialog = false;
                     this.foc_dialog = false;
@@ -978,32 +1561,59 @@ methods: {
 
     searchPiItem() {
         if (this.lc_id.length > 0) {
-            this. search_conditions = {
+            this.fabric_search_conditions={
                 pi_no:'',
+                lc_contract_no:'',
+                lc_amend_no:'',
                 lc_number:'',
                 sup_name:'',
                 amend_no:'',
+                stl_no:'',
                 order_code:'',
                 item_name:'',
-                category:''
+                category:'',
+                garments_qty:'',
+                imp_qty:'',
+            };
+            this.accessories_search_conditions={
+                pi_no:'',
+                lc_contract_no:'',
+                lc_amend_no:'',
+                lc_number:'',
+                sup_name:'',
+                amend_no:'',
+                stl_no:'',
+                order_code:'',
+                item_name:'',
+                category:'',
+                garments_qty:'',
+                imp_qty:'',
             };
             this.fields.amends[this.amend_index].lc_id = [];
             this.fields.amends[this.amend_index].lc_id = this.lc_id;
             this.saveButton = false;
-            this.piData = [];
-            this.checkedItems = [];
-            this.pi_all_check = false;
+            this.piData = {Fabric:[],Accessories:[]};
+            this.checkedItems = {Fabric:[],Accessories:[]};
+            this.pi_all_check = {Fabric:false,Accessories:false};
             this.pi_search_loading = true;
             this.searchValue = "";
             axios
                 .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.lc_id,amend_id:this.fields.amends[this.amend_index].id})
                 .then((response) => {
                     this.pi_search_loading = false;
-                    this.piData = Object.values(response.data.pi_data);
+                    if(response.data.pi_data?.Fabric !== undefined)
+                    {
+                        this.piData.Fabric = Object.values(response.data.pi_data.Fabric);
+                    }
+                    if(response.data.pi_data?.Accessories !== undefined)
+                    {
+                        this.piData.Accessories = Object.values(response.data.pi_data.Accessories);
+                    }
                     this.checkPrevPIAll();
                     this.pi_dialog = false;
                     this.foc_dialog = false;
                     this.pi_select_dialog = true;
+
                 }).catch((err) => {
                     console.log(err);
                 });
@@ -1013,19 +1623,17 @@ methods: {
 
     slectFileNo() {
         if (this.fields.file_id) {
-
-        axios.get(`/commercial/import/ud/filter/${this.fields.file_id}`)
-            .then((response) => {
-            this.btbMaster = response.data.btbMaster;
-            this.invoiceNo = response.data.invoiceNo;
-            this.fields.sales_contracts = response.data.sales_contracts;
-            this.fields.total_contract_value = response.data.total_sc_value;
-            }).catch((error) => {
-                console.log(error);
-                this.errors = true;
-            });
+            axios.get(`/commercial/import/ud/filter/${this.fields.file_id}`)
+                .then((response) => {
+                this.btbMaster = response.data.btbMaster;
+                this.invoiceNo = response.data.invoiceNo;
+                this.fields.sales_contracts = response.data.sales_contracts;
+                this.fields.total_contract_value = response.data.total_sc_value;
+                }).catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
         }
-
     },
 
     saveUd() {
@@ -1056,24 +1664,39 @@ methods: {
     },
 
     selectItem() {
-        let total_checked = 0;
-        let pi_data = [];
-        Object.values(this.piList).forEach((item) => {
-            if(item.checked === true)
+        let total_checked = 0,total_fabric = 0,total_accessories = 0;
+        let pi_data = {Fabric:[],Accessories:[]};
+        Object.values(this.piList['Fabric']).forEach((item) => {
+            if(item.checked === true && item.disabled === false)
             {
                 total_checked++;
-                pi_data.push(item);
+                total_fabric++;
+                pi_data['Fabric'].push(item);
             }
-
+        });
+        Object.values(this.piList['Accessories']).forEach((item) => {
+            if(item.checked === true && item.disabled === false)
+            {
+                total_checked++;
+                total_accessories++;
+                pi_data['Accessories'].push(item);
+            }
         });
         if (total_checked > 0) {
             this.pi_search_loading = true;
-            // this.fields.amends[this.amend_index].pi_items = [];
             this.fields.amends[this.amend_index].summary = [];
-            Object.values(pi_data).forEach((item) => {
-                this.fields.amends[this.amend_index].pi_items.push(item);
-            });
-            // this.fields.amends[this.amend_index].pi_items = pi_data;
+            if(total_fabric > 0)
+            {
+                Object.values(pi_data['Fabric']).forEach((item) => {
+                    this.fields.amends[this.amend_index].pi_items['Fabric'].push(item);
+                });
+            }
+            if(total_accessories > 0)
+            {
+                Object.values(pi_data['Accessories']).forEach((item) => {
+                    this.fields.amends[this.amend_index].pi_items['Accessories'].push(item);
+                });
+            }
             this.amend_summary();
         }else{
             $.notify('Please checked at least one data','error');
@@ -1081,39 +1704,106 @@ methods: {
     },
 
     selectFocItem() {
-        let total_checked = 0;
-        let foc_data = [];
-        Object.values(this.focList).forEach((item) => {
+        let total_checked = 0,total_fabric = 0,total_accessories = 0;
+        let foc_data = {Fabric:[],Accessories:[]};
+        Object.values(this.focList['Fabric']).forEach((item) => {
             if(item.checked === true)
             {
                 total_checked++;
-                foc_data.push(item);
+                total_fabric++;
+                foc_data['Fabric'].push(item);
+            }
+        });
+        Object.values(this.focList['Accessories']).forEach((item) => {
+            if(item.checked === true)
+            {
+                total_checked++;
+                total_accessories++;
+                foc_data['Accessories'].push(item);
             }
         });
         if (total_checked > 0) {
             this.foc_search_loading = true;
-            // this.fields.amends[this.amend_index].foc_items = [];
             this.fields.amends[this.amend_index].summary = [];
-            Object.values(foc_data).forEach((item) => {
-                this.fields.amends[this.amend_index].foc_items.push(item);
-            });
-            // this.fields.amends[this.amend_index].foc_items = foc_data;
+            if(total_fabric > 0)
+            {
+                Object.values(foc_data['Fabric']).forEach((item) => {
+                    this.fields.amends[this.amend_index].foc_items['Fabric'].push(item);
+                });
+            }
+            if(total_accessories > 0)
+            {
+                Object.values(foc_data['Accessories']).forEach((item) => {
+                    this.fields.amends[this.amend_index].foc_items['Accessories'].push(item);
+                });
+            }
             this.amend_summary();
         }else{
             $.notify('Please checked at least one data','error');
         }
-
     },
+    calculateTotalQty(type)
+    {
+        let gmt_qty=0,imp_qty=0,imp_value = 0;
+        this.total_gmt_qty[type] = 0;
+        this.total_consumption[type] = 0;
+        this.total_imp_qty[type] = 0;
+        this.total_imp_value[type] = 0;
 
-    checkPrevPIAll() {
-        this.pi_all_check = false;
-        let count = 0;
-        if (this.piList.length > 0) {
-
-            if(this.fields.amends[this.amend_index].pi_items.length > 0)
+        Object.values(this.piList[type]).forEach((item) => {
+            if(item.checked === true)
             {
-                Object.values(this.fields.amends[this.amend_index].pi_items).forEach((amend_item) => {
-                    Object.values(this.piList).forEach((item) => {
+                gmt_qty += parseFloat(item.garments_qty);
+                imp_qty += parseFloat(item.imp_qty);
+                imp_value += parseFloat(item.imp_value);
+            }
+            if(item.disabled === true)
+            {
+                gmt_qty += parseFloat(item.garments_qty);
+                imp_qty += parseFloat(item.imp_qty);
+                imp_value += parseFloat(item.imp_value);
+            }
+        });
+        this.total_gmt_qty[type] = parseInt(gmt_qty);
+        this.total_consumption[type] = parseInt(gmt_qty) > 0 ? parseFloat(parseInt(imp_qty)/parseInt(gmt_qty)).toFixed(2) : 0;
+        this.total_imp_qty[type] = parseInt(imp_qty);
+        this.total_imp_value[type] = parseFloat(imp_value).toFixed(2);
+    },
+    calculateTotalFocQty(type)
+    {
+        let gmt_qty=0,imp_qty=0,imp_value = 0;
+        this.total_foc_gmt_qty[type] = 0;
+        this.total_foc_consumption[type] = 0;
+        this.total_foc_imp_qty[type] = 0;
+        this.total_foc_imp_value[type] = 0;
+
+        Object.values(this.focList[type]).forEach((item) => {
+            if(item.checked === true)
+            {
+                gmt_qty += parseFloat(item.garments_qty);
+                imp_qty += parseFloat(item.imp_qty);
+                imp_value += parseFloat(item.imp_value);
+            }
+            if(item.disabled === true)
+            {
+                gmt_qty += parseFloat(item.garments_qty);
+                imp_qty += parseFloat(item.imp_qty);
+                imp_value += parseFloat(item.imp_value);
+            }
+        });
+        this.total_foc_gmt_qty[type] = parseInt(gmt_qty);
+        this.total_foc_consumption[type] = parseInt(gmt_qty) > 0 ? parseFloat(parseInt(imp_qty)/parseInt(gmt_qty)).toFixed(2) : 0;
+        this.total_foc_imp_qty[type] = parseInt(imp_qty);
+        this.total_foc_imp_value[type] = parseFloat(imp_value).toFixed(2);
+    },
+    checkPrevPIAll() {
+        this.pi_all_check = {Fabric:false,Accessories:false};
+        let fabric_count = 0;
+        if (this.piData['Fabric'].length > 0) {
+            if(Object.values(this.fields.amends[this.amend_index].pi_items['Fabric']).length > 0)
+            {
+                Object.values(this.fields.amends[this.amend_index].pi_items['Fabric']).forEach((amend_item) => {
+                    Object.values(this.piData['Fabric']).forEach((item) => {
                         if((parseInt(amend_item.amend_no) === parseInt(item.amend_no)) && (parseInt(amend_item.btb_master_id) === parseInt(item.btb_master_id)) && (parseInt(amend_item.cm_pi_master_id) === parseInt(item.cm_pi_master_id))
                         && (parseInt(amend_item.cm_pi_details_id) === parseInt(item.cm_pi_details_id)))
                         {
@@ -1122,39 +1812,70 @@ methods: {
                     });
                 });
             }
-
-            Object.values(this.piList).forEach((item) => {
+            Object.values(this.piData['Fabric']).forEach((item) => {
                 if(item.disabled)
                 {
                     item.checked = false;
-                    count++;
+                    fabric_count++;
                 }else{
                     item.checked = false;
                     item.disabled = false;
                 }
             });
-
-            if(this.piList.length === count)
+            if(this.piData['Fabric'].length === fabric_count)
             {
-                this.pi_all_check = true;
+                this.pi_all_check['Fabric'] = true;
             }
         } else {
-            Object.values(this.piList).forEach((item) => {
+            Object.values(this.piData['Fabric']).forEach((item) => {
                 item.checked = false;
             });
         }
-
-        // this.calculateTotalQty();
+        this.calculateTotalQty('Fabric');
+        let accessories_count = 0;
+        if (this.piData['Accessories'].length > 0) {
+            if(Object.values(this.fields.amends[this.amend_index].pi_items['Accessories']).length > 0)
+            {
+                Object.values(this.fields.amends[this.amend_index].pi_items['Accessories']).forEach((amend_item) => {
+                    Object.values(this.piData['Accessories']).forEach((item) => {
+                        if((parseInt(amend_item.amend_no) === parseInt(item.amend_no)) && (parseInt(amend_item.btb_master_id) === parseInt(item.btb_master_id)) && (parseInt(amend_item.cm_pi_master_id) === parseInt(item.cm_pi_master_id))
+                        && (parseInt(amend_item.cm_pi_details_id) === parseInt(item.cm_pi_details_id)))
+                        {
+                            item.disabled = true;
+                        }
+                    });
+                });
+            }
+            Object.values(this.piData['Accessories']).forEach((item) => {
+                if(item.disabled)
+                {
+                    item.checked = false;
+                    fabric_count++;
+                }else{
+                    item.checked = false;
+                    item.disabled = false;
+                }
+            });
+            if(this.piData['Accessories'].length === accessories_count)
+            {
+                this.pi_all_check['Accessories'] = true;
+            }
+        } else {
+            Object.values(this.piData['Accessories']).forEach((item) => {
+                item.checked = false;
+            });
+        }
+        this.calculateTotalQty('Accessories');
     },
 
     checkPrevFocAll() {
-        this.foc_all_check = false;
-        let count = 0;
-        if (this.focList.length > 0) {
-            if(this.fields.amends[this.amend_index].foc_items.length > 0)
+        this.foc_all_check = {Fabric:false,Accessories:false};
+        let fabric_count = 0;
+        if (this.focData['Fabric'].length > 0) {
+            if(Object.values(this.fields.amends[this.amend_index].foc_items['Fabric']).length > 0)
             {
-                Object.values(this.fields.amends[this.amend_index].foc_items).forEach((amend_item) => {
-                    Object.values(this.focList).forEach((item) => {
+                Object.values(this.fields.amends[this.amend_index].foc_items['Fabric']).forEach((amend_item) => {
+                    Object.values(this.focData['Fabric']).forEach((item) => {
                         if((parseInt(amend_item.import_foc_id) === parseInt(item.import_foc_id))
                         && (parseInt(amend_item.import_foc_item_id) === parseInt(item.import_foc_item_id)))
                         {
@@ -1163,45 +1884,66 @@ methods: {
                     });
                 });
             }
-
-            Object.values(this.focList).forEach((item) => {
+            Object.values(this.focData['Fabric']).forEach((item) => {
                 if(item.disabled)
                 {
                     item.checked = false;
-                    count++;
+                    fabric_count++;
                 }else{
                     item.checked = false;
                     item.disabled = false;
                 }
             });
-
-            if(this.focList.length === count)
+            if(this.focData['Fabric'].length === fabric_count)
             {
-                this.foc_all_check = true;
+                this.foc_all_check['Fabric'] = true;
             }
-            // Object.values(this.focList).forEach((item) => {
-            //     if(parseInt(item.checked) === 1)
-            //     {
-            //         item.checked = true;
-            //         count++;
-            //     }else{
-            //         item.checked = false;
-            //     }
-            // });
-            // if(this.focList.length === count)
-            // {
-            //     this.foc_all_check = true;
-            // }
         } else {
-            Object.values(this.focList).forEach((item) => {
-            item.checked = false;
+            Object.values(this.focData['Fabric']).forEach((item) => {
+                item.checked = false;
             });
         }
+        this.calculateTotalFocQty('Fabric');
+        let accessories_count = 0;
+        if (this.focData['Accessories'].length > 0) {
+            if(Object.values(this.fields.amends[this.amend_index].foc_items['Accessories']).length > 0)
+            {
+                Object.values(this.fields.amends[this.amend_index].foc_items['Accessories']).forEach((amend_item) => {
+                    Object.values(this.focData['Accessories']).forEach((item) => {
+                        if((parseInt(amend_item.import_foc_id) === parseInt(item.import_foc_id))
+                        && (parseInt(amend_item.import_foc_item_id) === parseInt(item.import_foc_item_id)))
+                        {
+                            item.disabled = true;
+                        }
+                    });
+                });
+            }
+            Object.values(this.focData['Accessories']).forEach((item) => {
+                if(item.disabled)
+                {
+                    item.checked = false;
+                    fabric_count++;
+                }else{
+                    item.checked = false;
+                    item.disabled = false;
+                }
+            });
+            if(this.focData['Accessories'].length === accessories_count)
+            {
+                this.pi_all_check['Accessories'] = true;
+            }
+        } else {
+            Object.values(this.focData['Accessories']).forEach((item) => {
+                item.checked = false;
+            });
+        }
+        this.calculateTotalFocQty('Accessories');
+
     },
-    checkPIAll() {
-        this.pi_all_check = !this.pi_all_check;
-        if (this.piList.length > 0 && this.pi_all_check === true) {
-            Object.values(this.piList).forEach((item) => {
+    checkPIAll(type) {
+        this.pi_all_check[type] = !this.pi_all_check[type];
+        if (this.piList[type].length > 0 && this.pi_all_check[type] === true) {
+            Object.values(this.piList[type]).forEach((item) => {
                 if(!item.disabled)
                 {
                     item.checked = true;
@@ -1209,7 +1951,7 @@ methods: {
 
             });
         } else {
-            Object.values(this.piList).forEach((item) => {
+            Object.values(this.piList[type]).forEach((item) => {
                 if(!item.disabled)
                 {
                     item.checked = false;
@@ -1217,59 +1959,60 @@ methods: {
 
             });
         }
-        this.calculateTotalQty();
+        this.calculateTotalQty(type);
     },
 
-    checkFocAll() {
-        this.foc_all_check = !this.foc_all_check;
-        if (this.focList.length > 0 && this.foc_all_check === true) {
-            Object.values(this.focList).forEach((item) => {
+    checkFocAll(type) {
+        this.foc_all_check[type] = !this.foc_all_check[type];
+        if (this.focList[type].length > 0 && this.foc_all_check[type] === true) {
+            Object.values(this.focList[type]).forEach((item) => {
                 if(!item.disabled)
                 {
                     item.checked = true;
                 }
             });
         } else {
-            Object.values(this.focList).forEach((item) => {
+            Object.values(this.focList[type]).forEach((item) => {
                 if(!item.disabled)
                 {
-                    item.checked = false;
+                    item.checked = true;
                 }
             });
         }
+        this.calculateTotalFocQty(type);
     },
 
-    selectedPIItem() {
+    selectedPIItem(type) {
         let total_checked = 0;
-        Object.values(this.piList).forEach((item) => {
+        Object.values(this.piList[type]).forEach((item) => {
             if(item.checked === true)
             {
                 total_checked++;
             }
 
         });
-        if (this.piList.length === total_checked) {
-            this.pi_all_check = true;
+        if (this.piList[type].length === total_checked) {
+            this.pi_all_check[type] = true;
         }else {
-            this.pi_all_check = false;
+            this.pi_all_check[type] = false;
         }
-        this.calculateTotalQty();
+        this.calculateTotalQty(type);
     },
 
-    selectedFocItem() {
+    selectedFocItem(type) {
         let total_checked = 0;
-        Object.values(this.focList).forEach((item) => {
+        Object.values(this.focList[type]).forEach((item) => {
             if(item.checked === true)
             {
                 total_checked++;
             }
-
         });
-        if (this.focList.length === total_checked) {
-            this.foc_all_check = true;
+        if (this.focList[type].length === total_checked) {
+            this.foc_all_check[type] = true;
         }else {
-            this.foc_all_check = false;
+            this.foc_all_check[type] = false;
         }
+        this.calculateTotalFocQty(type);
     },
     setItemCategory(item)
     {
@@ -1311,6 +2054,17 @@ methods: {
                     );
                 })[0].measurement_short_name;
     },
+
+    setItemData(item,type)
+    {
+        item.consumption = parseFloat(item.garments_qty) > 0 ? parseFloat(item.imp_qty/item.garments_qty).toFixed(2) : 0;
+        this.calculateTotalQty(type);
+    },
+    setFocItemData(item,type)
+    {
+        item.consumption = parseFloat(item.garments_qty) > 0 ? parseFloat(item.imp_qty/item.garments_qty).toFixed(2) : 0;
+        this.calculateTotalFocQty(type);
+    }
 },
 
 
@@ -1373,9 +2127,57 @@ methods: {
     top: 0;
     background: #0796a5 !important;
     color: white;
-    z-index: 2000 !important;
+    z-index: 99 !important;
+}
+.sticky-head3{
+    position: sticky;
+    top: 0;
+    background: #0796a5 !important;
+    color: white;
+    z-index: 99 !important;
 }
 .custom-control-label {
     min-width: 10px !important;
+}
+.pi_child tr>th:first-child,tr>td:first-child {
+  position: sticky;
+  left: -15px;
+  z-index: 999;
+  background: white;
+}
+.pi_child tr>th:first-child,
+.foc_child tr>th:first-child
+ {
+  position: sticky;
+  left: -15px;
+  z-index: 999;
+  background: white;
+}
+.sticky-head3{
+    position: sticky;
+    top: -15px;
+    background: #0796a5 !important;
+    color: white;
+    z-index: 999999 !important;
+}
+.sticky-head4{
+    position:sticky;
+    top:17px;
+    background: #fff;
+    z-index: 99999 !important;
+}
+.sticky-head5{
+    position:sticky;
+    top:45px;
+    background: #fff;
+    z-index: 999 !important;
+}
+.pi_child tr>th:first-child,.pi_child tr>td:first-child,
+.foc_child tr>th:first-child,.foc_child tr>td:first-child
+ {
+  position: sticky;
+  left: -15px;
+  z-index: 9999;
+  background: white;
 }
 </style>

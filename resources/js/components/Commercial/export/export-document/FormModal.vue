@@ -104,7 +104,7 @@
                           type="date"
                           id="ex_factory_date"
                           placeholder="Ex-Factory"
-                          class="form-control"
+                          class="form-control" disabled
                           v-model="fields.ex_factory_date"
                           autocomplete="off"
                           required
@@ -113,7 +113,7 @@
                       </div>
                         <div class="form-group has-float-label">
                             <v-select
-                              v-model="fields.feeder_mode"
+                              v-model="fields.feeder_mode" 
                               :options="feeder_modes"
                               label="feeder_modes"
 

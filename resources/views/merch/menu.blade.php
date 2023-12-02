@@ -263,12 +263,12 @@
                 <a href="#pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-shopping-bag"></i><span>PI</span><i class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                    @if($user->can('Create PI') || $user->hasRole('Super Admin'))
+                    {{-- @if($user->can('Create PI') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'pi' && $segment3=='create') active @endif">
                             <a href="{{url('merch/pi/create')}}"><i class="las la-folder-plus"></i> Create
                                 PI</a>
                         </li>
-                    @endif
+                    @endif --}}
                     @if($user->can('Manual PI') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'manual-pi') active @endif">
                             <a href="{{url('merch/manual-pi')}}"><i class="las la-folder-plus"></i> Manual

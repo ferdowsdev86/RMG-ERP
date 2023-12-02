@@ -388,7 +388,7 @@
                                                         <v-select style="width: 80px" class="select-data"
                                                             v-model="order_item.shift_uom_id"
                                                             :options="Object.values($parent.attributes.uom)" label="label"
-                                                            :reduce="(uom) => uom.id" placeholder="UOM"></v-select>
+                                                            :reduce="(uom) => uom.value" placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
                                                         <input type="number" v-model="order_item.carton_qty
@@ -400,7 +400,7 @@
                                                         <v-select style="width: 80px" class="select-data"
                                                             v-model="order_item.uom"
                                                             :options="Object.values($parent.attributes.uom)" label="label"
-                                                            :reduce="(uom) => uom.id" placeholder="UOM"></v-select>
+                                                            :reduce="(uom) => uom.value" placeholder="UOM"></v-select>
                                                     </td>
                                                     <td class="p-1">
                                                         <input type="text" v-model="order_item.invoice
@@ -724,7 +724,7 @@ export default {
                 this.dialog = true;
             }
         },
-        done() {
+        done() { 
             // let inputOrderCount = this.inputField.order.length;
             // let po_id = [];
             // Object.entries(this.order).forEach(([key, value]) => {

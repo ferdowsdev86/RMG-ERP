@@ -9,4 +9,7 @@
         bottom: 10px;
         position: absolute;
     }
+    table.border-none {
+        border-color: transparent;
+    }
 }

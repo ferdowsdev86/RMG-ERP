@@ -43,7 +43,7 @@ class OnePointFiveInspectionController extends Controller
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
             ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
-            // ->leftJoin('mr_purchase_order as po', 'o.order_id', 'po.mr_order_entry_order_id')
+            ->leftJoin('mr_purchase_order as po', 'o.order_id', 'po.mr_order_entry_order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m', function($join) {
                 $join->on('a.inspection_id', 'm.id')->where('m.type', '<>', 1);
             })
@@ -63,62 +63,52 @@ class OnePointFiveInspectionController extends Controller
             ->when($challan_no,function($q) use ($challan_no){
                 $q->where('g.id',$challan_no);
             })
-            // ->select('po.po_no','art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status',
-            // 'o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
+            ->when($acc_code,function($q) use ($acc_code){
+                $q->where('a.acc_code','LIKE',"%{$acc_code}%");
+            })
+            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
+            });
 
-            // DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
-            // DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
-            // 'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
-            // 'a.one_pt_five_status','i.item_name', 'i.item_code','a.received_qty as receive_qty','u.name', 'o.order_code')
-            ->orderByDesc('a.id')->get();
+            if ($request->has('unit') && strlen($request->unit) > 0) {
+                $query = $query->where('h.hr_unit_short_name','LIKE','%'.$request->unit.'%');
+            }
 
-            dd($query);
-            // ->when($acc_code,function($q) use ($acc_code){
-            //     $q->where('a.acc_code','LIKE',"%{$acc_code}%");
-            // })
-            // ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-            //     $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
-            // });
+            if ($request->has('buyer') && strlen($request->buyer) > 0) {
+                $query = $query->where('b.b_shortname','LIKE','%'.$request->buyer.'%');
+            }
 
-            // if ($request->has('unit') && strlen($request->unit) > 0) {
-            //     $query = $query->where('h.hr_unit_short_name','LIKE','%'.$request->unit.'%');
-            // }
+            if ($request->has('supplier') && strlen($request->supplier) > 0) {
+                $query = $query->where('sp.sup_name','LIKE','%'.$request->supplier.'%');
+            }
 
-            // if ($request->has('buyer') && strlen($request->buyer) > 0) {
-            //     $query = $query->where('b.b_shortname','LIKE','%'.$request->buyer.'%');
-            // }
+            if ($request->has('item') && strlen($request->item) > 0) {
+                $query = $query->where('i.item_name','LIKE','%'.$request->item.'%');
+            }
 
-            // if ($request->has('supplier') && strlen($request->supplier) > 0) {
-            //     $query = $query->where('sp.sup_name','LIKE','%'.$request->supplier.'%');
-            // }
+            if ($request->has('order') && strlen($request->order) > 0) {
+                $query = $query->where('o.order_code','LIKE','%'.$request->order.'%');
+            }
 
-            // if ($request->has('item') && strlen($request->item) > 0) {
-            //     $query = $query->where('i.item_name','LIKE','%'.$request->item.'%');
-            // }
+            if ($request->has('style') && strlen($request->style) > 0) {
+                $query = $query->where('s.stl_no','LIKE','%'.$request->style.'%');
+            }
 
-            // if ($request->has('order') && strlen($request->order) > 0) {
-            //     $query = $query->where('o.order_code','LIKE','%'.$request->order.'%');
-            // }
+            if ($request->has('po') && strlen($request->po) > 0) {
+                $query = $query->where('po.po_no','LIKE','%'.$request->po.'%');
+            }
 
-            // if ($request->has('style') && strlen($request->style) > 0) {
-            //     $query = $query->where('s.stl_no','LIKE','%'.$request->style.'%');
-            // }
+            if ($request->has('art_name') && strlen($request->art_name) > 0) {
+                $query = $query->where('art.art_name','LIKE','%'.$request->art_name.'%');
+            }
 
-            // if ($request->has('po') && strlen($request->po) > 0) {
-            //     $query = $query->where('po.po_no','LIKE','%'.$request->po.'%');
-            // }
+            if ($request->has('tap_color') && strlen($request->tap_color) > 0) {
+                $query = $query->where('t.tape_color','LIKE','%'.$request->tap_color.'%');
+            }
 
-            // if ($request->has('art_name') && strlen($request->art_name) > 0) {
-            //     $query = $query->where('art.art_name','LIKE','%'.$request->art_name.'%');
-            // }
-
-            // if ($request->has('tap_color') && strlen($request->tap_color) > 0) {
-            //     $query = $query->where('t.tape_color','LIKE','%'.$request->tap_color.'%');
-            // }
-
-            // if ($request->has('shade') && strlen($request->shade) > 0) {
-            //     $query = $query->where('sh.shade_name','LIKE','%'.$request->shade.'%');
-            // }
+            if ($request->has('shade') && strlen($request->shade) > 0) {
+                $query = $query->where('sh.shade_name','LIKE','%'.$request->shade.'%');
+            }
 
             $query = $query->distinct();
             $query = $query->select('po.po_no','art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status','o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
@@ -135,8 +125,6 @@ class OnePointFiveInspectionController extends Controller
             }
 
             $query = $query->get()->paginate($limit);
-
-            dd($query);
 
             return AccessoriesListResource::collection($query);
         }catch (\Throwable $th) {

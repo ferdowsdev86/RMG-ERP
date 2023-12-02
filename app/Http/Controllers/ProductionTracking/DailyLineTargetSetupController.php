@@ -531,9 +531,9 @@ class DailyLineTargetSetupController extends Controller
                     'line_Style_smv' => $line['line_Style_smv']??0,
                     'production_date' => $request->prod_date,
                     'target_qty' => $line['floor_quantity'],
-                    'number_worker' => $manpower,
-                    'plan_target' => $plan_target,
-                    'allocated_qty' => $allocated_qty,
+                    // 'number_worker' => $manpower,
+                    // 'plan_target' => $plan_target,
+                    // 'allocated_qty' => $allocated_qty,
                     'monthly_target' => $line['monthly_target']??0,
                     'updated_by' => auth()->id(),
                 ];

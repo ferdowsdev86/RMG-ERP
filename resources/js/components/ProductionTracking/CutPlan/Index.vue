@@ -1048,7 +1048,6 @@ export default {
     },
     mounted() {
         this.getListData();
-
     },
 
     watch: {
@@ -1516,6 +1515,7 @@ export default {
             }];
             this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(data.unit_id)] : [];
             this.shrinkages = [];
+            this.summedSizes = [];
             this.getStyleList();
             // this.getOrderList();
             this.getColorList();
@@ -1527,6 +1527,14 @@ export default {
                     this.fields.sizes = res.data.sizes;
                     this.fields.po_sizes = res.data.po_sizes;
                     this.fields.markers = res.data.markers;
+                    this.summedSizes = Object.values(this.fields.po_sizes)
+                        .flatMap((po) => po.sizes)
+                        .reduce((result, size) => {
+                            const sizeIndex = size.size_index;
+                            const currentOrderQtySum = result[sizeIndex] || 0;
+                            result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
+                            return result;
+                        }, {});
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
@@ -1892,6 +1900,8 @@ export default {
                         result[sizeIndex] = currentExtraQtySum + parseInt(size.size_extra_qty,10);
                         return result;
                     }, {});
+                console.log(this.summedSizesExtraQty);
+
                 this.callSetMasterData();
                 this.callSummedMarker();
             }, 500);
@@ -1938,6 +1948,8 @@ export default {
         },
         setSizesData()
         {
+            console.log(this.summedSizes);
+
             if(Object.values(this.summedSizes).length > 0)
             {
                 return new Promise(resolve => {
@@ -1946,6 +1958,8 @@ export default {
                         size.size_exc_cut_qty = this.summedSizesExtraQty.hasOwnProperty(size.size_index) ? (parseInt(this.summedSizesExtraQty[size.size_index]) > 0 ? parseInt(this.summedSizesExtraQty[size.size_index]) - parseInt(size.size_order_qty) : 0) : 0;
                         size.size_plan_cut_qty    = parseInt(size.size_order_qty) + parseInt(size.size_exc_cut_qty);
                     });
+                    console.log('Set Size Data');
+                    console.log(this.fields.sizes);
                     resolve();
                 });
             }

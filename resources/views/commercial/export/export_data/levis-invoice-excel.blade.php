@@ -870,7 +870,7 @@
 
                 <tr class="text-center">
                     <td
-                        colspan="4"
+                        colspan="5"
                         style="
                             text-align: right;
                             font-weight: bold;
@@ -931,7 +931,7 @@
                             padding-bottom: 0px !important;
                         "
                     ></td>
-                    <td
+                    {{-- <td
 
                         style="
                             text-align: center;
@@ -944,7 +944,7 @@
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
                         "
-                    ></td>
+                    ></td> --}}
                     <td
 
                         style="

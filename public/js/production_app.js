@@ -17691,6 +17691,11 @@ __webpack_require__.r(__webpack_exports__);
         return 0;
       }, 0);
     },
+    floorWiseTotalPlan: function floorWiseTotalPlan(floorData) {
+      return Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.plan_target) && value.plan_target != null && value.plan_target != "" ? value.plan_target : 0);
+      }, 0);
+    },
     floorWiseTotalIn: function floorWiseTotalIn(floorData) {
       var floorWiseTotalInSum = Object.values(floorData).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
@@ -49601,7 +49606,7 @@ var render = function render() {
   }, [_vm._m(2), _vm._v(" "), _vm._l(_vm.tableData, function (floorData, key1) {
     return [_c("tbody", [_vm._l(floorData, function (lineData, key2) {
       return [_vm._l(lineData.newValue.value, function (buyerData, key4) {
-        return [_vm._l(buyerData.value, function (styleData, key5) {
+        return parseInt(lineData.newValue.row_count) > 0 ? [_vm._l(buyerData.value, function (styleData, key5) {
           return [_vm._l(styleData.value, function (orderData, key6) {
             return [_vm._l(orderData.value, function (poData, key7) {
               return [_c("tr", [key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0 ? _c("td", {
@@ -49768,7 +49773,7 @@ var render = function render() {
               }, [_vm._v(_vm._s(poData.lineVariation))]) : _vm._e()])];
             })];
           })];
-        })];
+        })] : _vm._e();
       }), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "total-sub-td"
       }, [_vm._v("Total")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
@@ -49791,9 +49796,14 @@ var render = function render() {
         "background-color": "#ceebee"
       },
       attrs: {
-        colspan: "11"
+        colspan: "10"
       }
     }), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "middle",
+        "background-color": "#ceebee"
+      }
+    }, [_vm._v(_vm._s(_vm.floorWiseTotalPlan(floorData)))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "text-align": "center",

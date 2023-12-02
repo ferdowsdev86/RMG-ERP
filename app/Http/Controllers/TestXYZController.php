@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->attUploadBaseOnOtHour();
+        // return $this->billUpdate();
         return "";
     }
 
@@ -983,17 +983,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2023-10-';
+        $date = '2023-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-10-01', '2023-10-31'])
+            ->whereBetween('bill_date', ['2023-11-01', '2023-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1005,15 +1005,15 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59
-            // ->where('m.out_time', '>', $addEndDate.' 01:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59
+            // ->where('m.out_time', '>', $addEndDate.' 02:59:59')
             // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
-            ->where('m.out_time', '>', $day.' 10:59:59')
-            ->where('m.out_time', '<=', $day.' 22:59:59')
-            ->where('m.shift_start', '=', $day.' 06:00:00')
+            // ->where('m.out_time', '>', $day.' 22:59:59')
+            // ->where('m.out_time', '<=', $day.' 22:59:59')
+            // ->where('m.shift_start', '=', $day.' 08:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
-            // ->where('m.night_flag', 0)
+            ->where('m.night_flag', 1)
             ->where('b.as_unit_id', 2)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')
@@ -1032,8 +1032,8 @@ class TestXYZController extends Controller
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 30,
+                        'bill_type' => 2,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 
@@ -1277,7 +1277,7 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2023-10-01', '2023-10-31'])
+        ->whereBetween('t.bill_date', ['2023-11-01', '2023-11-30'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
         ->whereIn('b.as_section_id', [127,171])
@@ -1287,9 +1287,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 20)
+        ->where('t.amount', 30)
         //->get();
-        ->update(['amount' => 25]);
+        ->update(['amount' => 40]);
         return ($getBill);
 
     }
@@ -5926,6 +5926,91 @@ class TestXYZController extends Controller
         // return (new FastExcel(collect($insertExcel)))->download('att-excel-2023-11-03.xlsx');
         DB::table('hr_attendance_mbm')->insert($insert);
         dd($insert);
+    }
+
+    public function ptSewingUpdate($value='')
+    {
+        $dates = ['2023-11-01','2023-11-02','2023-11-03','2023-11-04','2023-11-05','2023-11-06','2023-11-07','2023-11-08','2023-11-09','2023-11-10','2023-11-11','2023-11-12','2023-11-13','2023-11-14','2023-11-15','2023-11-16','2023-11-17','2023-11-18','2023-11-19','2023-11-20','2023-11-21','2023-11-22','2023-11-23','2023-11-24','2023-11-25','2023-11-26','2023-11-27','2023-11-28'];
+        $ptUpdate = [];
+        $getLine = line_by_id();
+        $d = [];
+        foreach ($dates as $key => $date) {
+            $getSewing = DB::table('pt_sewing_daily_line_targets')
+                ->select('id', 'hr_line_id', 'plan_target', 'production_date')
+                ->where('hr_unit_id', 2)
+                ->where('production_date', $date)
+                ->where('opr_id', 2)
+                ->get();
+               
+            if(count($getSewing) > 0){
+                $getLineIds = array_column($getSewing->toArray(), 'hr_line_id');
+                $getLinePlan = DB::table('line_loading_plan as p')
+                    ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
+                        'p.line_id')
+                    ->where('p.unit_id', 2)
+                    ->whereIn('p.line_id', $getLineIds)
+                    ->orderBy('p.line', 'asc')
+                    ->get();
+                $getLineTarget = DB::table('line_loading_plan as p')
+                    ->select(DB::raw("SUM(t.plan_target) as plan_target"),
+                        'p.line_id')
+                    ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
+                    ->where('p.unit_id', 2)
+                    ->whereIn('p.line_id', $getLineIds)
+                    ->where('t.plan_date', $date)
+                    ->orderBy('p.line', 'asc')
+                    ->groupBy('p.line_id')
+                    ->get()
+                    ->keyBy('line_id');
+                // dump($getLineTarget);
+                $lineWisePlan = collect($getLinePlan)->groupBy('line_id', true)->map(function($q, $lk)use($getLineTarget){
+                    $p = (object)[];
+                    $p->manpower = $q->where('manpower', '>', 0)->pluck('manpower')->first()??0;
+                    $p->plan_target = $getLineTarget[$lk]->plan_target??0;
+                    $p->allocated_qty = $q->sum('allocated_qty')??0;
+                    return $p;
+                });
+                // dd($getSewing, $lineWisePlan);
+                foreach ($getSewing as $key => $ptSew) {
+                    if(isset($lineWisePlan[$ptSew->hr_line_id])){
+                        $allocated_qty = $lineWisePlan[$ptSew->hr_line_id]->allocated_qty??0;
+                        $plan_target = $lineWisePlan[$ptSew->hr_line_id]->plan_target??0;
+                        $manpower = $lineWisePlan[$ptSew->hr_line_id]->manpower??0;
+                        if($ptSew->plan_target != $plan_target){
+                            $p = [
+                                'number_worker' => $manpower,
+                                'plan_target' => $plan_target,
+                                'allocated_qty' => $allocated_qty,
+                                'updated_by' => auth()->user()->id??'',
+                                'updated_at' => date('Y-m-d H:i:s'),
+                                'date' => $ptSew->production_date,
+                                'line_name' => $getLine[$ptSew->hr_line_id]['hr_line_name']
+                            ];
+                            $d[] = $p;
+                            /*$ptUpdate[] =
+                            [
+                                'data' => $p,
+                                'keyval' => $ptSew->id
+                            ];*/
+                        }
+                        
+                    }
+                }
+            }
+        }
+        dd(collect($d)->where('plan_target', 0));
+        if(count($ptUpdate) > 0){
+            $ptChunkUpdate = array_chunk($ptUpdate, 100);
+            foreach ($ptChunkUpdate as $key => $u) {
+                if(count($u) > 0){
+                    (new QueryExtra)
+                    ->table('pt_sewing_daily_line_targets')
+                    ->whereKey('id')
+                    ->bulkup($u);
+                }
+            }
+        }
+        return "HI";
     }
 } 
 

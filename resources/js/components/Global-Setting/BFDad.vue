@@ -182,8 +182,8 @@
                                                 <label for="expense">Expense</label>
                                             </div>
                                         </div>
-                                       
-                                       
+
+
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12 text-right">
@@ -257,7 +257,7 @@ export default {
                         textAlign:'right'
                     },
                     {
-                        title: "dad_balance",
+                        title: "DAD Balance",
                         type: "text",
                         key: "dad_balance",
                         isVisible: true,

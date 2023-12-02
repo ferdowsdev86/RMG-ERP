@@ -62,6 +62,7 @@ Vue.component('unit-setup', require('./../components/Commercial/Setup/UnitSetup.
 Vue.component('declaration-setup', require('./../components/Commercial/Setup/DeclarationSetup.vue').default);
 Vue.component('export-delivery-address', require('./../components/Commercial/Setup/ExportDeliveryAddress.vue').default);
 Vue.component('foc-list', require('./../components/Commercial/import/foc/index.vue').default);
+Vue.component('foc-details', require('./../components/Commercial/import/foc/details.vue').default);
 Vue.component('bill-of-entry-submission-list', require('./../components/Commercial/import/Bill_of_Entry_submission/index.vue').default);
 Vue.component('cash-incentive-entry', require('./../components/Commercial/CashIncentive/CashIncentiveEntry.vue').default);
 Vue.component('cash-incentive', require('./../components/Commercial/CashIncentive/CashIncentive.vue').default);

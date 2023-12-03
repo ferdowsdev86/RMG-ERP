@@ -1356,7 +1356,7 @@ class CutPlanController extends Controller
                                 }
                             }
                         }
-                        
+
                         $size['shade_wise_qty'] = $shade_wise_qty;
                         return $size;
                     })->keyBy('size_index');
@@ -1581,7 +1581,7 @@ class CutPlanController extends Controller
                 $data['message'] = "Max bundle size not set, please reload the page and try again!";
                 return response()->json($data);
             }
-            
+
             $maxSize = $request->max_bundle_size;
             $parts = DB::table('mbm_production.bundle_parts')
                 ->where([['stl_id',$style['stl_id']],['status',1]])
@@ -1774,9 +1774,11 @@ class CutPlanController extends Controller
                 // dd($request->cutting_id, $markerRecode);
                 $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
-                'order_id' => $style['order_id']])->first();
-                $startNo = $bundle_cut ? $bundle_cut->start_no + 1 : 1;
-                $bundleNo = $bundle_cut ? $bundle_cut->bundle_start_no + 1 : 1;
+                'order_id' => $style['order_id']])->orderByDesc('id')->first();
+                $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+                $bundleNo = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
+                $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
+
 
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;

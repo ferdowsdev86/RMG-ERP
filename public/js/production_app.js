@@ -38236,7 +38236,56 @@ var render = function render() {
     staticStyle: {
       display: "inline-flex"
     }
-  }, [_c("span", [_vm._v("Number of Layers: " + _vm._s(_vm.item.total_layers))])])]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.item.sg))])])]), _vm._v(" "), _c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.records, function (size) {
+  }, [!_vm.isEdit ? [_c("span", {
+    staticStyle: {
+      border: "1px solid #cccccc",
+      width: "100px",
+      "border-radius": "4px",
+      "text-align": "center",
+      padding: "0.200rem 0.75rem"
+    }
+  }, [_vm._v(_vm._s(_vm.numberOfItem))]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-info",
+    on: {
+      click: function click($event) {
+        _vm.isEdit = true;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-edit"
+  }), _vm._v(" Edit")])] : [_c("span", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.numberOfItem,
+      expression: "numberOfItem"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.numberOfItem
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.numberOfItem = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-success",
+    on: {
+      click: function click($event) {
+        return _vm.saveNumOfItem(_vm.item.id);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-save"
+  }), _vm._v(" Save")])]], 2)]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.item.sg))])])]), _vm._v(" "), _c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.records, function (size) {
     return [_vm._l(size, function (row) {
       return [_vm._l(row, function (_row, _r) {
         return [_c("tr", [_c("td", [_vm._v(_vm._s(_row.bundle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.size) + " (" + _vm._s(_row.size_group) + ") (" + _vm._s(_row.po_no) + ")")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.start_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.end_ply))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_row.shade) + " " + _vm._s(_row.shade_remarks))]), _vm._v(" "), _c("td", [_c("button", {
@@ -38761,7 +38810,7 @@ var render = function render() {
             staticStyle: {
               "font-size": "6pt"
             }
-          }, [_vm._v(_vm._s(part.cut_no))])]), _vm._v(" "), _c("td", {
+          }, [_vm._v(_vm._s(part.cut_no.replace("CUT#", "")))])]), _vm._v(" "), _c("td", {
             staticClass: "td5 col3",
             staticStyle: {
               "font-size": "6pt",
@@ -62636,7 +62685,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-55a221f4] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n", ""]);
 
 // exports
 

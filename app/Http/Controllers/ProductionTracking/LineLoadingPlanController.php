@@ -104,7 +104,7 @@ class LineLoadingPlanController extends Controller
         // dd($request->all());
         try {
             $getLine = collect(line_by_id())->where('hr_line_unit_id', $request->unit)->pluck('hr_line_id','hr_line_name');
-
+            $fileDates = [];
             $values = [];
             $importSheets = Excel::toArray(new PoFileImport, request()->file('file'));
             foreach ($importSheets as $pkey => $pages) {
@@ -227,12 +227,16 @@ class LineLoadingPlanController extends Controller
                                 foreach ($dates as $pkey => $dData) {
                                     $target = (int)$row[$pkey]??0;
                                     if(is_numeric($target) && $target > 0){
+                                        $fileDates[] = $dData;
                                         $details[] = [
                                             'plan_date' => $dData,
                                             'plan_target' => $target,
                                         ];
                                     }
                                 }
+                                $planMonYear = array_values(array_unique($fileDates))[0]??'';
+                                $planMonYear = $planMonYear != ''?date('Y-m', strtotime($planMonYear)):'';
+                                // dd($planMonYear);
                                 // input date
                                 $input_date = $row[$dateKey];
                                 if(is_numeric($input_date)){
@@ -270,10 +274,15 @@ class LineLoadingPlanController extends Controller
                                     $result['message'] = 'This Line('.$lineName.') Not Found In ERP';
                                     return $result;
                                 }
+                                if($planMonYear == '' ){
+                                    $result['message'] = 'Month year not found in updated file, please IT Team';
+                                    return $result;
+                                }
                                 $poId = $poIdKey !== false?$row[$poIdKey]??'':'';
                                 $values[] = [
                                     'unit_id' => $request->unit,
                                     'line' => $row[$lineKey]??'',
+                                    'plan_month_year' => $planMonYear,
                                     'line_id' => $lineId,
                                     'order_no' => $row[$ordKey]??'',
                                     'style_no' => $row[$stlKey]??'',
@@ -304,19 +313,20 @@ class LineLoadingPlanController extends Controller
                 $result['message'] = 'Data not found!';
                 return $result;
             }
-            /*$valueDetails = array_column($values, 'details');
-            dd($valueDetails);*/
+            $valueDetails = array_column($values, 'details');
+            $monthYearDate = array_values(array_unique($fileDates))[0];
+            $monthYear = date('Y-m', strtotime($monthYearDate));
             // 
             DB::beginTransaction();
             $getDate = array_unique(array_column($values, 'input_date'));
             $toDate = date('Y-m-d');
             // $toDate = date('Y-m-d', strtotime("2023-09-17"));
-            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->get();
+            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->where('plan_month_year', $monthYear)->get();
             $getPrePlanIds = array_column($getPrePlan->toArray(), 'id');
             // delete child info 
             DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->delete();
             // DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->where('plan_date', '>=', $toDate)->delete();
-            DB::table('line_loading_plan')->where('unit_id', $request->unit)->delete();
+            DB::table('line_loading_plan')->where('unit_id', $request->unit)->where('plan_month_year', $monthYear)->delete();
             $details_plan = [];
             // dd($values);
             foreach ($values as $key => $value_plan) {
@@ -418,6 +428,7 @@ class LineLoadingPlanController extends Controller
             // dd($dates);
             $ptUpdate = [];
             foreach ($dates as $key => $date) {
+                $monYr = date('Y-m', strtotime($date));
                 $getSewing = DB::table('pt_sewing_daily_line_targets')
                     ->select('id', 'hr_line_id')
                     ->where('hr_unit_id', $request->unit)
@@ -439,6 +450,7 @@ class LineLoadingPlanController extends Controller
                         )
                         ->where('p.unit_id', $request->unit)
                         ->whereIn('p.line_id', $getLineIds)
+                        ->where('plan_month_year', $monYr)
                         ->orderBy('p.line', 'asc')
                         ->get();
                     $getLineTarget = DB::table('line_loading_plan as p')
@@ -454,6 +466,7 @@ class LineLoadingPlanController extends Controller
                         ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
                         ->where('p.unit_id', $request->unit)
                         ->whereIn('p.line_id', $getLineIds)
+                        ->where('p.plan_month_year', $monYr)
                         ->where('t.plan_date', $date)
                         ->orderBy('p.line', 'asc')
                         ->groupBy('p.line_id')
@@ -493,7 +506,7 @@ class LineLoadingPlanController extends Controller
                     }
                 }
             }
-            // dd($ptUpdate);
+            
             if(count($ptUpdate) > 0){
                 $ptChunkUpdate = array_chunk($ptUpdate, 100);
                 foreach ($ptChunkUpdate as $key => $u) {

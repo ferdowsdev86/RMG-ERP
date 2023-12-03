@@ -277,29 +277,27 @@
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ floorWiseTotalTillTodayOut(floorData) }}</td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ floorWiseTotalVariation(floorData) }}</td>
                                                 </tr>
+                                                
                                                 <br />
                                             </tbody>
                                         </template>
                                         <tbody>
-                                            <!-- <tr>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalInSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalOutSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalShortQtySummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke; "></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalTillTodayInSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalTillTodayOutSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalVariationSummary}}</td>
-                                        </tr> -->
+                                            <tr>
+                                                <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
+                                                <td style="vertical-align: middle; background-color: #ceebee;"><strong>Grand Total</strong></td>
+                                                <td style="vertical-align: middle; background-color: #ceebee;" colspan="7"></td>
+                                                <td style="vertical-align: middle; background-color: #ceebee;">{{ grandTotalPlan() }}</td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalIn() }}</td>
+                                                <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalOut() }}</td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;" v-html="grandTotalShortQty()"></td>
+                                                <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;font-weight:bold">{{ grandArchEff() }} %</td>
+                                                <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalTillTodayIn() }}</td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalTillTodayOut() }}</td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalVariation() }}</td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -414,18 +412,51 @@
                         return 0;
                 }, 0);
             },
+
+            grandTotalVariation() {
+                let total = 0;
+                this.tableData.map(floorData => {
+                    total += this.floorWiseTotalVariation(floorData);
+                });
+
+                return total;
+            },
             floorWiseTotalPlan(floorData) {
                 return Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.plan_target) && value.plan_target != null && value.plan_target != "" ? value.plan_target : 0), 0);
+            },
+            grandTotalPlan() {
+                let total = 0;
+                this.tableData.map(floorData => {
+                    total += this.floorWiseTotalPlan(floorData);
+                });
+
+                return total;
             },
             floorWiseTotalIn(floorData) {
                 var floorWiseTotalInSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
                 // this.totalInSummary = parseInt(this.totalInSummary) + parseInt(floorWiseTotalInSum);
                 return floorWiseTotalInSum;
             },
+            grandTotalIn() {
+                let total = 0;
+                this.tableData.map(floorData => {
+                    total += this.floorWiseTotalIn(floorData);
+                });
+
+                return total;
+            },
             floorWiseTotalOut(floorData) {
                 var floorWiseTotalOutSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
                 // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
                 return floorWiseTotalOutSum;
+            },
+            grandTotalOut() {
+                let total = 0;
+                this.tableData.map(floorData => {
+                    total += this.floorWiseTotalOut(floorData);
+                });
+
+                return total;
             },
             floorWiseArchEff(floorData) {
                 var avg = Object.values(floorData).reduce(
@@ -435,6 +466,19 @@
                 var avgTotal = parseFloat(avg/floorData.length).toFixed(2);
                 // console.log(avg, floorData.length)
                 return avgTotal;
+            },
+            grandArchEff() {
+                let total = 0;
+                this.tableData.map(floorData => {
+
+                    var avg = Object.values(floorData).reduce(
+                        (total, value) => parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0),
+                        0
+                    );
+                    total += parseFloat(avg/floorData.length);
+                });
+
+                return total.toFixed(2);
             },
             floorWiseTotalTillTodayIn(floorData) {
                 // console.log(floorData);
@@ -463,6 +507,14 @@
                 // this.totalTillTodayInSummary = parseInt(this.totalTillTodayInSummary) + parseInt(floorWiseTotalTillTodayInSum);
                 return floorWiseTotalTillTodayInSum;
             },
+            grandTotalTillTodayIn() {
+                let total = 0;
+                this.tableData.map(floorData => {
+                    total += this.floorWiseTotalTillTodayIn(floorData);
+                });
+
+                return total;
+            },
             floorWiseTotalTillTodayOut(floorData) {
                 var floorWiseTotalTillTodayOutSum = Object.values(floorData).reduce(
                     (total, value) => {
@@ -486,6 +538,14 @@
                 // this.totalTillTodayOutSummary = parseInt(this.totalTillTodayOutSummary) + parseInt(floorWiseTotalTillTodayOutSum);
                 return floorWiseTotalTillTodayOutSum;
             },
+            grandTotalTillTodayOut() {
+                let total = 0;
+                this.tableData.map(floorData => {
+                    total += this.floorWiseTotalTillTodayOut(floorData);
+                });
+
+                return total;
+            },
             floorWiseTotalShortQty(floorData) {
                 var floorWiseTotalShortQtySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0), 0);
                 // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
@@ -494,6 +554,20 @@
                     color = 'red';
                 }
                 return '<b style="color:'+color+'">'+Math.abs(floorWiseTotalShortQtySum)+'</b>';
+            },
+            grandTotalShortQty() {
+                let total = 0;
+                this.tableData.map(floorData => {
+                    var floorWiseTotalShortQtySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0), 0);
+                    // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
+                    // let color = '#25874e';
+                    // if(floorWiseTotalShortQtySum > 0){
+                    //     color = 'red';
+                    // }
+                    total += Math.abs(floorWiseTotalShortQtySum);
+                });
+
+                return total;
             },
             
         },

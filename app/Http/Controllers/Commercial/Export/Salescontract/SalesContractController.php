@@ -989,7 +989,7 @@ class SalesContractController extends Controller
             }
 
             DB::commit();
-            $data['amend_no'] = $request["contractInfo"]["amend_no"];
+            $data['amend_no'] = $request["contractInfo"]["last_locked_amend"]["amend_no"];
             $data['type'] = 'success';
             $data['message'] = 'Successfully Return to Merchandiser';
 

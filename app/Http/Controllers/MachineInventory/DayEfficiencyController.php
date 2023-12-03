@@ -2,57 +2,26 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
-use App\Http\Controllers\Controller;
-use App\Exports\MachineInventory\ExportDayEfficiency;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
-use DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\MachineInventory\ExportDayEfficiency;
 
 class DayEfficiencyController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory
      */
     public function index()
     {
         $data['units'] = unit_by_id();
         $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
+        
         return view('machine_inventory/day_efficiency/index', compact('data'));
-    }
-
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
     }
 
     /**
@@ -134,7 +103,8 @@ class DayEfficiencyController extends Controller
             ->where('dp.status', 'Out')
             ->get();
         $countDay = $count_day->groupBy(['hr_line_id', 'stl_id', 'order_id', 'po_id', 'clr_id']);
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $monthYear = Carbon::parse($fields->production_date)->format('Y-m');
+        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
         $buyers = buyer_by_id();
@@ -224,25 +194,17 @@ class DayEfficiencyController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Update';
+            
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
+            
             return $data;
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
     public function get_sewing_daily_line_targets($id)
     {
         $data['value'] = DB::table('pt_sewing_daily_line_targets')->select('man_hrs', 'total_man_hrs', 'mo', 'helper', 'iron_man')->where('id', $id)->first();

@@ -5,14 +5,11 @@ namespace App\Http\Controllers\ProductionTracking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
-use App\Models\Merch\PoSizeQty;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Services\Common\CommonService;
-use App\Models\ProductionTracking\Sewing\DailyLineTarget;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Exports\DailyProduction\DailyProductionStatusExcel;
 use App\Services\ProductionTracking\DailyProductionListService;
 
@@ -365,7 +362,7 @@ class DailyProductionStatusController extends Controller
     {
         // dd($request);
         $data['type'] = 'error';
-        // try {
+        try {
             $productionDate = Carbon::parse($request->production_date);
             $startOfTheMonth = Carbon::parse($request->production_date)->startOfMonth()->format('Y-m-d');
             $endOfTheMonthRaw = Carbon::parse($request->production_date)->endOfMonth();
@@ -642,8 +639,8 @@ class DailyProductionStatusController extends Controller
 
             // dump(collect($detailsProData)->where('hr_line_id', 474));
             // dump($detailsProData->where('hr_line_id', 474));
-            
-            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $monthYear = Carbon::parse($request->production_date)->format('Y-m');
+            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             // dd($line_loading_plan_l_p, $line_loading_plan_l_o);
@@ -803,9 +800,9 @@ class DailyProductionStatusController extends Controller
             $data['value'] = $prodData;
             $data['summary'] = $summary;
             $data['type'] = 'success';
-        // } catch (\Throwable $th) {
-        //     $data['message'] = $th->getMessage();
-        // }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
         if ($request->wantsJson()) {
             return response()->json($data);
         }

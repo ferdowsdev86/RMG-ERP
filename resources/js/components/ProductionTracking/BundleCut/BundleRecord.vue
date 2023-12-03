@@ -38,15 +38,15 @@
                             <tr>
                                 <th colspan="6">
                                     <div style="display: inline-flex;">
-                                        <span>Number of Layers: {{ item.total_layers }}</span>
-                                        <!-- <template v-if="!isEdit">
+                                        <!-- <span>Number of Layers: {{ item.total_layers }}</span> -->
+                                        <template v-if="!isEdit">
                                             <span style="border: 1px solid #cccccc; width: 100px; border-radius: 4px; text-align: center; padding: 0.200rem 0.75rem;">{{ numberOfItem }}</span>
                                             <button class="btn btn-sm btn-info" @click="isEdit = true;"><i class="las la-edit"></i> Edit</button>
                                         </template>
                                         <template v-else>
                                             <span><input type="text" style="width: 100px;" v-model="numberOfItem" class="form-control"/></span>
                                             <button class="btn btn-sm btn-success" @click="saveNumOfItem(item.id)"><i class="las la-save"></i> Save</button>
-                                        </template> -->
+                                        </template>
 
                                     </div>
                                 </th>

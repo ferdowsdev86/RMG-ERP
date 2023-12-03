@@ -48,6 +48,9 @@
                         <div v-if="fields.unit_id === null">
                             <h4 v-if="fields.unit_id === null" class="text-center text-red">Please Select Unit</h4>
                         </div>
+                        <div v-if="isNoDataFound">
+                            <h3 class="text-warning text-center">No Data Found! Please make sure production and plan are exist. Thank you.</h3>
+                        </div>
                         <div v-else>
                             <div v-if="loading" class="animationLoading" id="report">
                                 <div id="container-loader">
@@ -334,6 +337,8 @@
                 totalTillTodayInSummary: 0,
                 totalTillTodayOutSummary: 0,
                 totalShortQtySummary: 0,
+
+                isNoDataFound: false,
             };
         },
         computed: {
@@ -348,11 +353,14 @@
                     $.notify("Please Select Unit", "error");
                 } else {
                     this.loading = true;
-
+                    this.isNoDataFound = false;
                     axios
                         .post(this.url + "/production-tracking/daily-production-status-new", this.fields)
                         .then((response) => {
                             if (response.data.type === "success") {
+                                if (response.data.value && response.data.value.length == 0 || (response.data.value.length > 0 && response.data.value[0].length == 0)) {
+                                    this.isNoDataFound = true
+                                } 
                                 this.tableData = response.data.value;
                                 this.summary = response.data.summary;
                                 this.headerData = response.data.heading;
@@ -371,11 +379,15 @@
                                 //         }, 2000);
                                 //   	}, 400);
                             } else {
+                                this.loading = false;
                                 $.notify(response.data.message, response.data.type);
                             }
                         })
                         .catch((error) => {
-                            console.log(error);
+                            this.loading = false;
+                            if (error.response && error.response.data && error.response.data.message) {
+                                $.notify(error.response.data.message);
+                            }
                             this.errors = true;
                         });
                 }

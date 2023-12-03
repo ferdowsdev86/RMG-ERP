@@ -387,13 +387,21 @@ class DailyProductionStatusController extends Controller
             $data['heading'] = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];
 
             // Monthly Line wise plan calculation
-            $lineWiseMonthlyPlan = DB::table("line_loading_plan as p")
-                                    ->select('p.line', 'p.line_id', DB::raw("SUM(`plan_target`) as total_plan"))
-                                    ->leftJoin('line_loading_target as t', 't.line_loading_id', 'p.id')
-                                    ->where('p.unit_id', $request->unit_id)
-                                    ->whereBetween('t.plan_date', [$startOfTheMonth, $productionDate])
-                                    ->orderBy('p.line_id')
-                                    ->groupBy('p.line')->get()->keyBy('line_id')->toArray();
+            // $lineWiseMonthlyPlan = DB::table("line_loading_plan as p")
+            //                         ->select('p.line', 'p.line_id', DB::raw("SUM(`plan_target`) as total_plan"))
+            //                         ->leftJoin('line_loading_target as t', 't.line_loading_id', 'p.id')
+            //                         ->where('p.unit_id', $request->unit_id)
+            //                         ->whereBetween('t.plan_date', [$startOfTheMonth, $productionDate])
+            //                         ->orderBy('p.line_id')
+            //                         ->groupBy('p.line')->get()->keyBy('line_id')->toArray();
+            $lineWiseMonthlyPlan = DB::table('pt_sewing_daily_line_targets as pt')
+                                        ->select('pt.hr_line_id', DB::raw("SUM(`plan_target`) as total_plan"))
+                                        ->leftJoin('hr_line as l', 'l.hr_line_id', 'pt.hr_line_id')
+                                        ->whereBetween('pt.production_date', [$startOfTheMonth, $productionDate->format('Y-m-d')])
+                                        ->where('pt.hr_unit_id', $request->unit_id)
+                                        ->where('pt.opr_id', 2)
+                                        ->groupBy('pt.hr_line_id')
+                                        ->get()->keyBy('hr_line_id')->toArray();
 
             // Monthly line wise achieve calculation
             $lineWiseMonthlyAchieve = DB::table("daily_productions as dp")

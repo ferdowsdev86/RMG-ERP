@@ -149,10 +149,10 @@
 
                                                                     <a
                                                                         @click="returnAmendmentModal(row,row_index)"
-                                                                        :disabled="row.last_locked_amend.amend_no !=0? true: false"
+                                                                        
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     >
-                                                                        <i class="fa fa-arrow-circle-left" :class="row.last_locked_amend.amend_no !=0 ? 'text-muted': ''"></i>
+                                                                        <i class="fa fa-arrow-circle-left"></i>
                                                                         <span class="text-black">Return</span>
                                                                     </a>
                                                                 </template>

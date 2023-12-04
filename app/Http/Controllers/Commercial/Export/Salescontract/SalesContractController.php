@@ -1343,6 +1343,7 @@ class SalesContractController extends Controller
         bb.bank_name as buyer_name,
         u.hr_unit_short_name as unit_name
         ")
+        ->whereHas('last_locked_amend')
         ->whereIn('cm_sales_contract.buyer_status', [1, 2])
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {

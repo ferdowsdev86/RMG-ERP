@@ -564,10 +564,17 @@
                     // if(floorWiseTotalShortQtySum > 0){
                     //     color = 'red';
                     // }
-                    total += Math.abs(floorWiseTotalShortQtySum);
+                    total += floorWiseTotalShortQtySum;
                 });
 
-                return total;
+                let color = '#25874e';
+                if(total > 0){
+                    color = 'red';
+                }
+
+                console.log(total)
+                return '<b style="color:'+color+'">'+Math.abs(total)+'</b>';
+                // return total;
             },
             
         },

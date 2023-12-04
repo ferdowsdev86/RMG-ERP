@@ -85,7 +85,7 @@
                                         </div>
                                         <div class="col-sm-3 pb-0" style="width: 25%; float: left;">
                                             <h5 style="text-align: left; ">
-                                                Short / Excess Qty: <strong :class="parseInt(summary.short_qty > 0)?'text-danger':'text-success'">{{ Math.abs(summary.short_qty) }}</strong> <br />
+                                                Short / Excess Qty: <strong :class="parseInt(summary.short_qty > 0)?'text-success':'text-danger'">{{ Math.abs(summary.short_qty) }}</strong> <br />
                                                 Target Efficiency : <strong>{{ summary.avg }} %</strong>
                                             </h5>
                                         </div>

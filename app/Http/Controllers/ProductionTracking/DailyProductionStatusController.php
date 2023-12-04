@@ -507,7 +507,6 @@ class DailyProductionStatusController extends Controller
             ->get();
 
             $styleNullId = array_diff($targetId->all(), $getProductionId);
-            // dd($styleNullId);
             $getTargetNullLine = [];
             if(count($styleNullId)>0)
             {
@@ -528,6 +527,8 @@ class DailyProductionStatusController extends Controller
             $productionDate = $request->production_date;
             $productionData = $getProduction;
           
+            $getTarget = collect($getTarget)->keyBy('id')->toArray();
+
             $detailsProData = collect($getProduction)->groupBy(function($item, $key) use( $floor, $line, $color, $productionData, $getTarget, $poWiseProd, $productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth) {
                 // if ((int)$item->hr_line_id == 474) {
                 //     dd($item);
@@ -548,7 +549,6 @@ class DailyProductionStatusController extends Controller
                 
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id] ?? '';
-                // dd(gettype($target));
 
                 $p->clr_name = $color[$p->clr_id]->clr_name;
                 $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
@@ -598,7 +598,10 @@ class DailyProductionStatusController extends Controller
                 $p->average = 0;
                 $p->targetEfficiency = 0;
                 $p->totalAllocatedTarget = 0;
+                // dd($target, $p->pt_daily_line_target_id, $getTarget[$p->pt_daily_line_target_id]);
+                // var_dump(gettype($target));
                 if (gettype($target) == 'object') {
+                    // var_dump($target->total_man_hrs);
                     if (intval($target->total_man_hrs) > 0) {
                         $explodedManHr = explode('.', $target->total_man_hrs);
                         $manHrs = intval($explodedManHr[0]) * 60 + intval($explodedManHr[1]);
@@ -632,7 +635,7 @@ class DailyProductionStatusController extends Controller
                 $p->lineProduction = isset($lineWiseMonthlyAchieve[$p->hr_line_id]) && isset($lineWiseMonthlyAchieve[$p->hr_line_id]->total_achieve) ? $lineWiseMonthlyAchieve[$p->hr_line_id]->total_achieve : 0;    
 
                 $p->linePlan = isset($lineWiseMonthlyPlan[$p->hr_line_id]) && isset($lineWiseMonthlyPlan[$p->hr_line_id]->total_plan) ? $lineWiseMonthlyPlan[$p->hr_line_id]->total_plan : 0;
-                $p->lineVariation = $p->linePlan - $p->lineProduction;
+                $p->lineVariation = $p->lineProduction - $p->linePlan;
                
                 return $p;
             });

@@ -188,7 +188,7 @@
                                                         <th scope="col">Description</th>
                                                         <th scope="col">Color</th>
                                                         <th scope="col">Article</th>
-                                                        <th scope="col">Garment's Qty</th>
+                                                        <th scope="col">Garment's Qty <span style="color: red;">*</span></th>
                                                         <th scope="col">Unit Price <span style="color: red;">*</span></th>
                                                         <th scope="col">Material Qty <span style="color: red;">*</span></th>
                                                         <th scope="col">UOM</th>
@@ -537,6 +537,7 @@ export default {
             let item_empty_found = false;
             let item_id_empty_found = false;
             let item_qty_empty_found = false;
+            let item_garments_qty_empty_found = false;
             let item_unit_price_empty_found = false;
 
             this.inputField.style.forEach((val) => {
@@ -549,6 +550,9 @@ export default {
                     val.items.forEach(item => {
                         if (item.item_id == null) {
                             item_id_empty_found = true;
+                        }
+                        if (item.garments_qty == null || item.garments_qty == '') {
+                            item_garments_qty_empty_found = true;
                         }
                         if (item.unit_price == null || item.unit_price == '') {
                             item_unit_price_empty_found = true;
@@ -588,6 +592,8 @@ export default {
                 $.notify("Please select At least one Item!", "error");
             } else if (item_id_empty_found) {
                 $.notify("Please select Item!", "error");
+            } else if (item_garments_qty_empty_found) {
+                $.notify("Please Enter Garment's Qty!", "error");
             } else if (item_unit_price_empty_found) {
                 $.notify("Please Enter Unit Price!", "error");
             } else if (item_qty_empty_found) {

@@ -196,6 +196,10 @@
                                                                     <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                     <span class="text-black">View</span>
                                                                 </a>
+                                                                <a v-if="row.im_qty == null" @click="edit(row.id)" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <i class="ace-icon fa fa-edit bigger-120"></i>
+                                                                    <span class="text-black">Edit</span>
+                                                                </a>
                                                             </div>
                                                         </div>
                                                     </template>
@@ -339,30 +343,30 @@
         </v-app>
     </div>
     <CreateModal v-if="createModal" @hideModal="createModal = false" @tableReset="tableValue" />
+    <EditModal v-if="editModal" @hideModal="editModal = false" @tableReset="tableValue" :modalTitle="modalTitle" :edit_data="view_data" />
 </div>
 <!-- /.page-content -->
 </template>
 
 <script>
 import CreateModal from "./Create";
+import EditModal from "./Edit";
 export default {
     name: "direct_gate_in",
     components: {
         CreateModal,
+        EditModal,
     },
     data() {
         return {
+            modalTitle: "Edit",
             view_modal: false,
             view_data: {
                 child_data: {}
             },
             createModal: false,
+            editModal: false,
             url: window.location.origin,
-            
-           
-            
-            
-
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -607,6 +611,17 @@ export default {
 
         create() {
             this.createModal = true;
+        },
+        edit(direct_id) {
+            this.view_data = {
+                child_data: {}
+            };
+            let self = this;
+            axios.get("/store_inventory/direct_gate_in/show/" + direct_id)
+                .then(function (response) {
+                    self.view_data = response.data;
+                    self.editModal = true;
+                });
         },
         tableValue(value) {
             this.getListData();

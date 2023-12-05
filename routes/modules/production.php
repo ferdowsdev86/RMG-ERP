@@ -63,6 +63,7 @@ Route::group(['prefix' => 'setup', 'namespace' => 'ProductionTracking\Setup'], f
      Route::post('shade_shrinkage_filter', 'ShadeShrinkageController@filter');
      //Cutting Percentage
      Route::resource('cutting_percentage','CuttingPercentageController');
+     Route::resource('size_category','SizeCategoryController');
 });
 
 });

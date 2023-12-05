@@ -13606,13 +13606,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             return parseInt(size.size_index) === parseInt(item.size_index);
           });
           if (parseInt(marker.total_plies) > 0) {
-            console.log(item);
+            // console.log(item);
             var cut_no = parseInt(Math.floor(parseInt(item.size_balance_qty) / parseInt(marker.total_plies)));
             // console.log(`item.size_no: ${item.size_no}X${item.inseam} == Balance Qty: ${item.size_balance_qty}`);
             if (parseInt(cut_no) > 0) {
               // console.log(`Counter Increase : ${counter}`);
               // console.log(`${parseInt(counter)} <= ${parseInt(marker.max_cut_qty)}`);
-              if (item.size_category === marker.size_category) {
+              if (item.size_category === marker.size_category || item.size_category === null || marker.size_category === null) {
                 counter += parseInt(cut_no);
                 if (parseInt(counter) <= parseInt(marker.max_cut_qty)) {
                   var cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);

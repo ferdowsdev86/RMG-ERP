@@ -17673,7 +17673,8 @@ __webpack_require__.r(__webpack_exports__);
       totalOutSummary: 0,
       totalTillTodayInSummary: 0,
       totalTillTodayOutSummary: 0,
-      totalShortQtySummary: 0
+      totalShortQtySummary: 0,
+      isNoDataFound: false
     };
   },
   computed: {},
@@ -17688,8 +17689,12 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Please Select Unit", "error");
       } else {
         this.loading = true;
+        this.isNoDataFound = false;
         axios.post(this.url + "/production-tracking/daily-production-status-new", this.fields).then(function (response) {
           if (response.data.type === "success") {
+            if (response.data.value && response.data.value.length == 0 || response.data.value.length > 0 && response.data.value[0].length == 0) {
+              _this.isNoDataFound = true;
+            }
             _this.tableData = response.data.value;
             _this.summary = response.data.summary;
             _this.headerData = response.data.heading;
@@ -17703,10 +17708,14 @@ __webpack_require__.r(__webpack_exports__);
             //         }, 2000);
             //   	}, 400);
           } else {
+            _this.loading = false;
             $.notify(response.data.message, response.data.type);
           }
         })["catch"](function (error) {
-          console.log(error);
+          _this.loading = false;
+          if (error.response && error.response.data && error.response.data.message) {
+            $.notify(error.response.data.message);
+          }
           _this.errors = true;
         });
       }
@@ -17725,10 +17734,26 @@ __webpack_require__.r(__webpack_exports__);
         return 0;
       }, 0);
     },
+    grandTotalVariation: function grandTotalVariation() {
+      var _this2 = this;
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        total += _this2.floorWiseTotalVariation(floorData);
+      });
+      return total;
+    },
     floorWiseTotalPlan: function floorWiseTotalPlan(floorData) {
       return Object.values(floorData).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.plan_target) && value.plan_target != null && value.plan_target != "" ? value.plan_target : 0);
       }, 0);
+    },
+    grandTotalPlan: function grandTotalPlan() {
+      var _this3 = this;
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        total += _this3.floorWiseTotalPlan(floorData);
+      });
+      return total;
     },
     floorWiseTotalIn: function floorWiseTotalIn(floorData) {
       var floorWiseTotalInSum = Object.values(floorData).reduce(function (total, value) {
@@ -17737,12 +17762,28 @@ __webpack_require__.r(__webpack_exports__);
       // this.totalInSummary = parseInt(this.totalInSummary) + parseInt(floorWiseTotalInSum);
       return floorWiseTotalInSum;
     },
+    grandTotalIn: function grandTotalIn() {
+      var _this4 = this;
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        total += _this4.floorWiseTotalIn(floorData);
+      });
+      return total;
+    },
     floorWiseTotalOut: function floorWiseTotalOut(floorData) {
       var floorWiseTotalOutSum = Object.values(floorData).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
       }, 0);
       // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
       return floorWiseTotalOutSum;
+    },
+    grandTotalOut: function grandTotalOut() {
+      var _this5 = this;
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        total += _this5.floorWiseTotalOut(floorData);
+      });
+      return total;
     },
     floorWiseArchEff: function floorWiseArchEff(floorData) {
       var avg = Object.values(floorData).reduce(function (total, value) {
@@ -17751,6 +17792,16 @@ __webpack_require__.r(__webpack_exports__);
       var avgTotal = parseFloat(avg / floorData.length).toFixed(2);
       // console.log(avg, floorData.length)
       return avgTotal;
+    },
+    grandArchEff: function grandArchEff() {
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        var avg = Object.values(floorData).reduce(function (total, value) {
+          return parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0);
+        }, 0);
+        total += parseFloat(avg / floorData.length);
+      });
+      return total.toFixed(2);
     },
     floorWiseTotalTillTodayIn: function floorWiseTotalTillTodayIn(floorData) {
       // console.log(floorData);
@@ -17766,6 +17817,14 @@ __webpack_require__.r(__webpack_exports__);
       // this.totalTillTodayInSummary = parseInt(this.totalTillTodayInSummary) + parseInt(floorWiseTotalTillTodayInSum);
       return floorWiseTotalTillTodayInSum;
     },
+    grandTotalTillTodayIn: function grandTotalTillTodayIn() {
+      var _this6 = this;
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        total += _this6.floorWiseTotalTillTodayIn(floorData);
+      });
+      return total;
+    },
     floorWiseTotalTillTodayOut: function floorWiseTotalTillTodayOut(floorData) {
       var floorWiseTotalTillTodayOutSum = Object.values(floorData).reduce(function (total, value) {
         if (value.newValue != undefined && value.newValue.value != undefined && value.newValue.value != undefined && value.newValue.value[0] != undefined && value.newValue.value[0].value != undefined && value.newValue.value[0].value[0] != undefined && value.newValue.value[0].value[0].value != undefined && value.newValue.value[0].value[0].value[0] != undefined && value.newValue.value[0].value[0].value[0].value != undefined && value.newValue.value[0].value[0].value[0].value[0] != undefined && value.newValue.value[0].value[0].value[0].value[0].linePlan != undefined) {
@@ -17775,6 +17834,14 @@ __webpack_require__.r(__webpack_exports__);
       }, 0);
       // this.totalTillTodayOutSummary = parseInt(this.totalTillTodayOutSummary) + parseInt(floorWiseTotalTillTodayOutSum);
       return floorWiseTotalTillTodayOutSum;
+    },
+    grandTotalTillTodayOut: function grandTotalTillTodayOut() {
+      var _this7 = this;
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        total += _this7.floorWiseTotalTillTodayOut(floorData);
+      });
+      return total;
     },
     floorWiseTotalShortQty: function floorWiseTotalShortQty(floorData) {
       var floorWiseTotalShortQtySum = Object.values(floorData).reduce(function (total, value) {
@@ -17786,6 +17853,27 @@ __webpack_require__.r(__webpack_exports__);
         color = 'red';
       }
       return '<b style="color:' + color + '">' + Math.abs(floorWiseTotalShortQtySum) + '</b>';
+    },
+    grandTotalShortQty: function grandTotalShortQty() {
+      var total = 0;
+      this.tableData.map(function (floorData) {
+        var floorWiseTotalShortQtySum = Object.values(floorData).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0);
+        }, 0);
+        // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
+        // let color = '#25874e';
+        // if(floorWiseTotalShortQtySum > 0){
+        //     color = 'red';
+        // }
+        total += floorWiseTotalShortQtySum;
+      });
+      var color = '#25874e';
+      if (total > 0) {
+        color = 'red';
+      }
+      console.log(total);
+      return '<b style="color:' + color + '">' + Math.abs(total) + '</b>';
+      // return total;
     }
   }
 });
@@ -49688,7 +49776,9 @@ var render = function render() {
     staticClass: "panel-body pt-0"
   }, [_vm.fields.unit_id === null ? _c("div", [_vm.fields.unit_id === null ? _c("h4", {
     staticClass: "text-center text-red"
-  }, [_vm._v("Please Select Unit")]) : _vm._e()]) : _c("div", [_vm.loading ? _c("div", {
+  }, [_vm._v("Please Select Unit")]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.isNoDataFound ? _c("div", [_c("h3", {
+    staticClass: "text-warning text-center"
+  }, [_vm._v("No Data Found! Please make sure production and plan are exist. Thank you.")])]) : _c("div", [_vm.loading ? _c("div", {
     staticClass: "animationLoading",
     attrs: {
       id: "report"
@@ -49753,7 +49843,7 @@ var render = function render() {
       "text-align": "left"
     }
   }, [_vm._v("\n                                            Short / Excess Qty: "), _c("strong", {
-    "class": parseInt(_vm.summary.short_qty > 0) ? "text-danger" : "text-success"
+    "class": parseInt(_vm.summary.short_qty > 0) ? "text-success" : "text-danger"
   }, [_vm._v(_vm._s(Math.abs(_vm.summary.short_qty)))]), _vm._v(" "), _c("br"), _vm._v("\n                                            Target Efficiency : "), _c("strong", [_vm._v(_vm._s(_vm.summary.avg) + " %")])])])]) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "cost_making"
   }, [_c("table", {
@@ -50029,7 +50119,98 @@ var render = function render() {
         "background-color": "#ceebee"
       }
     }, [_vm._v(_vm._s(_vm.floorWiseTotalVariation(floorData)))])]), _vm._v(" "), _c("br")], 2)];
-  }), _vm._v(" "), _c("tbody")], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
+  }), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ceebee"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ceebee"
+    },
+    attrs: {
+      colspan: "7"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ceebee"
+    }
+  }, [_vm._v(_vm._s(_vm.grandTotalPlan()))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      "background-color": "#ceebee"
+    }
+  }, [_vm._v(_vm._s(_vm.grandTotalIn()))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ceebee"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      "background-color": "#ceebee"
+    }
+  }, [_vm._v(_vm._s(_vm.grandTotalOut()))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      "background-color": "#ceebee"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.grandTotalShortQty())
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ceebee"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      "background-color": "#ceebee",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(_vm._s(_vm.grandArchEff()) + " %")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ceebee"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      "background-color": "#ceebee"
+    }
+  }, [_vm._v(_vm._s(_vm.grandTotalTillTodayIn()))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      "background-color": "#ceebee"
+    }
+  }, [_vm._v(_vm._s(_vm.grandTotalTillTodayOut()))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      "background-color": "#ceebee"
+    }
+  }, [_vm._v(_vm._s(_vm.grandTotalVariation()))])])])], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -50303,6 +50484,15 @@ var staticRenderFns = [function () {
       width: "6%"
     }
   }, [_vm._v("Variation")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "background-color": "#ceebee"
+    }
+  }, [_c("strong", [_vm._v("Grand Total")])]);
 }];
 render._withStripped = true;
 

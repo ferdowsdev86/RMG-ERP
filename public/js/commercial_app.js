@@ -105179,17 +105179,13 @@ var render = function render() {
         staticClass: "text-black"
       }, [_vm._v("Download")])])] : _vm._e(), _vm._v(" "), row.last_locked_amend ? [_c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          disabled: row.last_locked_amend.amend_no != 0 ? true : false
-        },
         on: {
           click: function click($event) {
             return _vm.returnAmendmentModal(row, row_index);
           }
         }
       }, [_c("i", {
-        staticClass: "fa fa-arrow-circle-left",
-        "class": row.last_locked_amend.amend_no != 0 ? "text-muted" : ""
+        staticClass: "fa fa-arrow-circle-left"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
       }, [_vm._v("Return")])])] : _vm._e(), _vm._v(" "), _c("a", {

@@ -264,10 +264,16 @@ class FocController extends Controller
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'fc.ship_mode_id', '=', 'ssm.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as ssc', 'fc.ship_co_id', 'ssc.id')
             ->join('mr_material_category as i', 'fc.item_id', '=', 'i.mcat_id')
+            ->leftJoin('mbmcomm.setup_vessel_name as fvn','fc.feeder_vessel','fvn.id')
+            ->leftJoin('mbmcomm.setup_vessel_name as mvn','fc.mother_vessel','mvn.id')
             ->select(
                 'f.file_no',
                 'fc.file_id',
                 'fc.invoice_no',
+                'fc.container_unstuff_date',
+                'fc.eta_ctg',
+                'fc.freight',
+                'fc.feeder_voyage_no',
                 DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
                 'fc.value',
                 'fc.cbm',
@@ -288,8 +294,12 @@ class FocController extends Controller
                 'fc.quantity',
                 'fc.package',
                 'fc.doc_type',
+                'fc.booking_id',
                 'sc.lc_contract_no',
+                'fc.mother_voyage_no',
                 'ssc.short_name as ship_co',
+                'fvn.vessel_name as feeder_vessel_name',
+                'mvn.vessel_name as mother_vessel_name',
                 DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_issue_date'),
                 DB::raw('DATE_FORMAT(fc.invoice_date,"%d-%m-%Y") as invoice_date'),
                 DB::raw('DATE_FORMAT(fc.bl_date,"%d-%m-%Y") as bl_date'),
@@ -905,7 +915,7 @@ class FocController extends Controller
             ->first();
 
         $import_foc->booking_data = json_decode($this->edit_file_wise_sales_contract_list($import_foc->file_id, $id)->getContent())->booking_list ?? null;
-
+        dd($import_foc);
         return response()->json($import_foc);
     }
 

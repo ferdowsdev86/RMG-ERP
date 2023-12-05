@@ -915,7 +915,6 @@ class FocController extends Controller
             ->first();
 
         $import_foc->booking_data = json_decode($this->edit_file_wise_sales_contract_list($import_foc->file_id, $id)->getContent())->booking_list ?? null;
-        dd($import_foc);
         return response()->json($import_foc);
     }
 

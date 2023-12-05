@@ -540,7 +540,7 @@
                                                                     </td>
                                                                     <td class="text-center" v-if="j === 0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 1) : item.statements.length">{{ item.total_cut_qty }}</td>
                                                                     <td class="text-center" v-if="j === 0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 1) : item.statements.length">{{item.max_cut_qty}}</td>
-                                                                    <td class="text-center">{{ item.size_category }}</td>
+                                                                    <td v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1" class="text-center">{{ item.size_category }}</td>
                                                                     <td class="text-center">{{st.st_total_plies}}</td>
                                                                     <td class="text-center">{{ st.st_total_item_qty }}</td>
                                                                     <!-- <td class="text-center p-0">{{st.st_marker_cw}}</td>
@@ -590,7 +590,7 @@
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#fff;' : ''">
                                                                         {{size.cut_qty}}
                                                                     </td>
-                                                                    <td class="text-center">{{ item.size_category }}</td>
+                                                                    <td v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1" class="text-center">{{ item.size_category }}</td>
                                                                     <td class="text-center">
                                                                         {{ item.remaining_plies }}
                                                                     </td>

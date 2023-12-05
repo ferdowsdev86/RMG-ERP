@@ -3563,6 +3563,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var item_empty_found = false;
       var item_id_empty_found = false;
       var item_qty_empty_found = false;
+      var item_garments_qty_empty_found = false;
       var item_unit_price_empty_found = false;
       this.inputField.style.forEach(function (val) {
         if (val.stl_no == null || val.stl_no == "" || val.stl_no.trim().length == "") {
@@ -3574,6 +3575,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           val.items.forEach(function (item) {
             if (item.item_id == null) {
               item_id_empty_found = true;
+            }
+            if (item.garments_qty == null || item.garments_qty == '') {
+              item_garments_qty_empty_found = true;
             }
             if (item.unit_price == null || item.unit_price == '') {
               item_unit_price_empty_found = true;
@@ -3611,6 +3615,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify("Please select At least one Item!", "error");
       } else if (item_id_empty_found) {
         $.notify("Please select Item!", "error");
+      } else if (item_garments_qty_empty_found) {
+        $.notify("Please Enter Garment's Qty!", "error");
       } else if (item_unit_price_empty_found) {
         $.notify("Please Enter Unit Price!", "error");
       } else if (item_qty_empty_found) {
@@ -37036,11 +37042,7 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("Garment's Qty")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("th", {
+    }, [_vm._v("Article")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _c("th", {
       attrs: {
         scope: "col"
       }
@@ -37349,6 +37351,18 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("Item "), _c("span", {
+    staticStyle: {
+      color: "red"
+    }
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Garment's Qty "), _c("span", {
     staticStyle: {
       color: "red"
     }

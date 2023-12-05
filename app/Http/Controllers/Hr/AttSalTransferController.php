@@ -27,7 +27,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        return $this->dataModify();
+        // return $this->dataModify();
     }
 
     public function salaryTransfer()
@@ -38,7 +38,7 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
-            ->where('month', '10')
+            ->where('month', '11')
             ->whereIn('unit_id', [2])
             ->get()
             ->toArray();
@@ -57,8 +57,8 @@ class AttSalTransferController extends Controller
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-10-26'));
-        $endDate = date('Y-m-d', strtotime('2023-10-31'));
+        $startDate = date('Y-m-d', strtotime('2023-11-28'));
+        $endDate = date('Y-m-d', strtotime('2023-11-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
         $getAttendance = AttCEIL::select($select)
@@ -76,8 +76,8 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2023-10-28'));
-        $endDate = date('Y-m-d', strtotime('2023-10-31'));
+        $startDate = date('Y-m-d', strtotime('2023-11-21'));
+        $endDate = date('Y-m-d', strtotime('2023-11-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
@@ -178,7 +178,7 @@ class AttSalTransferController extends Controller
                 ];
             }
         }
-        // dd($data[0]);
+        // dd($data);
         $chunked = array_chunk($data, 300);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){

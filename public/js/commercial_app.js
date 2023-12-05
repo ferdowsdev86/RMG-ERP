@@ -140168,9 +140168,7 @@ var render = function render() {
     attrs: {
       id: "printArea"
     }
-  }, [_c("h2", {
-    staticClass: "text-center"
-  }, [_vm._v("FOC Details")]), _vm._v(" "), _c("h5", {
+  }, [_vm._m(0), _vm._v(" "), _c("h5", {
     staticClass: "text-center",
     staticStyle: {
       width: "auto"
@@ -140189,25 +140187,61 @@ var render = function render() {
     }
   }, [_c("th", {
     staticStyle: {
-      border: "1px solid #b7b5b5 !important",
-      "text-align": "center"
+      "text-align": "left !important",
+      width: "33.33%",
+      padding: "0px"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.data.foc_items[0].foc_no) + "\n                                ")]), _vm._v(" "), _c("th", {
+  }, [_c("span", {
+    staticStyle: {
+      width: "200px !important",
+      border: "1px solid #b7b5b5 !important",
+      padding: "5px !important",
+      "font-size": "14px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.import_foc.mcat_id == 1 ? "FAB" : _vm.data.import_foc.mcat_id == 2 ? "ACC" : "") + "\n                                    ")])]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "center",
+      width: "33.33%"
+    }
+  }, [_c("span", {
+    staticStyle: {
+      width: "200px !important",
+      border: "1px solid #b7b5b5 !important",
+      padding: "5px !important",
+      "font-size": "14px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v(_vm._s(_vm.data.import_foc.ship_mode))])]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "right !important",
+      width: "33.33%",
+      padding: "0px"
+    }
+  }, [_c("span", {
+    staticStyle: {
+      width: "200px !important",
+      border: "1px solid #b7b5b5 !important",
+      padding: "5px !important",
+      "font-size": "14px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("FREIGHT : " + _vm._s(_vm.data.import_foc.freight))])])]), _vm._v(" "), _c("tr", [_c("th", {
     staticStyle: {
       border: "1px solid #b7b5b5 !important",
       "text-align": "center"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.data.import_foc.mcat_id == 1 ? "FAB" : _vm.data.import_foc.mcat_id == 2 ? "ACC" : "") + "\n                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.data.sales_contract_wise_file[0].short_code))]), _vm._v(" "), _c("th", {
     staticStyle: {
       border: "1px solid #b7b5b5 !important",
       "text-align": "center"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.data.import_foc.ship_mode) + "\n                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.data.foc_items[0].foc_no))]), _vm._v(" "), _c("th", {
     staticStyle: {
       border: "1px solid #b7b5b5 !important",
       "text-align": "center"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.data.sales_contract_wise_file[0].short_code))])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.data.booking_id))])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("table", {
     staticClass: "table table-sm table-borderless table-hover"
@@ -140231,11 +140265,20 @@ var render = function render() {
     staticStyle: {
       "text-align": "left",
       border: "1px solid #b7b5b5 !important"
+    }
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.sup_name))]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      border: "1px solid #b7b5b5 !important"
+    }
+  }, [_vm._v("INVOICE NO")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important"
     },
     attrs: {
-      colspan: "5"
+      colspan: "3"
     }
-  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.sup_name))])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.invoice_no))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticStyle: {
       border: "1px solid #b7b5b5 !important"
     }
@@ -140302,12 +140345,12 @@ var render = function render() {
     staticStyle: {
       border: "1px solid #b7b5b5 !important"
     }
-  }, [_vm._v("INVOICE NO")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("PACKAGE QUANTITY")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       border: "1px solid #b7b5b5 !important"
     }
-  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.invoice_no))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc["package"]))]), _vm._v(" "), _c("th", {
     staticStyle: {
       border: "1px solid #b7b5b5 !important"
     }
@@ -140324,13 +140367,13 @@ var render = function render() {
       border: "1px solid #b7b5b5 !important",
       width: "20%"
     }
-  }, [_vm._v("PACKAGE QUANTITY")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("INVOICE DATE")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       border: "1px solid #b7b5b5 !important",
       width: "35%"
     }
-  }, [_vm._v(" " + _vm._s(_vm.data.import_foc["package"]))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.invoice_date))]), _vm._v(" "), _c("th", {
     staticStyle: {
       border: "1px solid #b7b5b5 !important",
       width: "15%"
@@ -140346,13 +140389,13 @@ var render = function render() {
       border: "1px solid #b7b5b5 !important",
       width: "20%"
     }
-  }, [_vm._v("INVOICE DATE")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("HBL NO")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       border: "1px solid #b7b5b5 !important",
       width: "35%"
     }
-  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.invoice_date))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.hbl_no))]), _vm._v(" "), _c("th", {
     staticStyle: {
       border: "1px solid #b7b5b5 !important",
       width: "15%"
@@ -140387,14 +140430,14 @@ var render = function render() {
     }
   }, [_vm._v(" " + _vm._s(_vm.data.import_foc.bl_date))])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("table", {
     staticClass: "table table-sm table-borderless table-hover",
     attrs: {
       border: "1"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", _vm._l(_vm.data.foc_data, function (focItem) {
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", _vm._l(_vm.data.foc_data, function (focItem) {
     return _c("tr", {
       key: focItem.id
     }, [_c("td", {
@@ -140448,16 +140491,100 @@ var render = function render() {
         "text-align": "center"
       }
     }, [_vm._v(_vm._s(focItem.value))])]);
-  }), 0)])])]), _vm._v(" "), _vm._m(2)]), _vm._v(" "), _c("v-app")], 1);
+  }), 0)])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_vm._m(3), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("table", {
+    staticClass: "table table-sm table-borderless table-hover"
+  }, [_c("tbody", [_c("tr", [_c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important"
+    },
+    attrs: {
+      colspan: "1"
+    }
+  }, [_vm._v("SHIPPING COMPANY")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.ship_co || ""))])]), _vm._v(" "), _c("tr", [_c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important"
+    },
+    attrs: {
+      colspan: "1"
+    }
+  }, [_vm._v("M.VESSEL & VOYAGE NO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.mother_vessel_name != null ? _vm.data.import_foc.mother_vessel_name : "") + " " + _vm._s(_vm.data.import_foc.mother_voyage_no))])]), _vm._v(" "), _c("tr", [_c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important"
+    },
+    attrs: {
+      colspan: "1"
+    }
+  }, [_vm._v("F.VESSEL & VOYAGE NO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v(" " + _vm._s(_vm.data.import_foc.feeder_vessel_name != null ? _vm.data.import_foc.feeder_vessel_name : "") + " " + _vm._s(_vm.data.import_foc.feeder_voyage_no) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important",
+      width: "24.66%"
+    }
+  }, [_vm._v("ETA BANGLADESH")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important",
+      width: "16.66%"
+    }
+  }, [_vm._v(_vm._s(_vm.data.import_foc.eta_ctg || ""))]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "center",
+      border: "1px solid #b7b5b5 !important",
+      width: "19.66%"
+    }
+  }, [_vm._v("UNSTUFF")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "text-align": "left",
+      border: "1px solid #b7b5b5 !important",
+      width: "19.66%"
+    }
+  }, [_vm._v(_vm._s(_vm.data.import_foc.container_unstuff_date || ""))])])])])])]), _vm._v(" "), _vm._m(4)]), _vm._v(" "), _c("v-app")], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("u", [_c("h2", {
+    staticClass: "text-center"
+  }, [_vm._v("FOC Details")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
   return _c("div", {
     staticClass: "col-12"
-  }, [_c("h4", {
+  }, [_c("u", [_c("h4", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n                    ITEM DETAILS :\n                ")])]);
+  }, [_vm._v("\n                        ITEM DETAILS :\n                    ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -140512,6 +140639,14 @@ var staticRenderFns = [function () {
       "text-align": "center"
     }
   }, [_vm._v("Value")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col-12"
+  }, [_c("u", [_c("h4", {
+    staticClass: "border-left-heading"
+  }, [_vm._v("\n                        VESSEL INFORMATION :\n                    ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

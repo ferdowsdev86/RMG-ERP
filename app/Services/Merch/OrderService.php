@@ -413,21 +413,26 @@ class OrderService
                     'common_ho_cost' => $mr_order_bom_other_costing->common_ho_cost ?? null,
                 ]
             );
-            DB::table('mr_purchase_order')->where('po_id', $po_id)->update([
+            /*DB::table('mr_purchase_order')->where('po_id', $po_id)->update([
                 'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
-            ]);
+            ]);*/
 
 
-            /*if(isset($order->mr_buyer_b_id) && (int)$order->mr_buyer_b_id != 68){
+            if(isset($order->mr_buyer_b_id) && (int)$order->mr_buyer_b_id == 49){
+                DB::table('mr_purchase_order')
+                ->where('mr_order_entry_order_id', $order->order_id)
+                ->where('sent_commercial', '!=', 1)
+                ->update([
+                    'selling_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+                ]);
                 DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
                     'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
-                    'selling_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
                 ]);
             }else{
                 DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
                     'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
                 ]);
-            }*/
+            }
         }
         $removed_mr_po_bom_costing_booking_ids = array_diff($mr_po_bom_costing_booking_ids, $new_mr_po_bom_costing_booking_ids);
         DB::table('mr_po_bom_costing_booking')->whereIn('id', $removed_mr_po_bom_costing_booking_ids)->delete();

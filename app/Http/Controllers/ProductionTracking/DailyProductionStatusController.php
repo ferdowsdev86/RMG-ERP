@@ -5,14 +5,11 @@ namespace App\Http\Controllers\ProductionTracking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
-use App\Models\Merch\PoSizeQty;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Services\Common\CommonService;
-use App\Models\ProductionTracking\Sewing\DailyLineTarget;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Exports\DailyProduction\DailyProductionStatusExcel;
 use App\Services\ProductionTracking\DailyProductionListService;
 
@@ -365,7 +362,7 @@ class DailyProductionStatusController extends Controller
     {
         // dd($request);
         $data['type'] = 'error';
-        // try {
+        try {
             $productionDate = Carbon::parse($request->production_date);
             $startOfTheMonth = Carbon::parse($request->production_date)->startOfMonth()->format('Y-m-d');
             $endOfTheMonthRaw = Carbon::parse($request->production_date)->endOfMonth();
@@ -510,7 +507,6 @@ class DailyProductionStatusController extends Controller
             ->get();
 
             $styleNullId = array_diff($targetId->all(), $getProductionId);
-            // dd($styleNullId);
             $getTargetNullLine = [];
             if(count($styleNullId)>0)
             {
@@ -531,6 +527,8 @@ class DailyProductionStatusController extends Controller
             $productionDate = $request->production_date;
             $productionData = $getProduction;
           
+            $getTarget = collect($getTarget)->keyBy('id')->toArray();
+
             $detailsProData = collect($getProduction)->groupBy(function($item, $key) use( $floor, $line, $color, $productionData, $getTarget, $poWiseProd, $productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth) {
                 // if ((int)$item->hr_line_id == 474) {
                 //     dd($item);
@@ -551,7 +549,6 @@ class DailyProductionStatusController extends Controller
                 
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id] ?? '';
-                // dd(gettype($target));
 
                 $p->clr_name = $color[$p->clr_id]->clr_name;
                 $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
@@ -601,7 +598,10 @@ class DailyProductionStatusController extends Controller
                 $p->average = 0;
                 $p->targetEfficiency = 0;
                 $p->totalAllocatedTarget = 0;
+                // dd($target, $p->pt_daily_line_target_id, $getTarget[$p->pt_daily_line_target_id]);
+                // var_dump(gettype($target));
                 if (gettype($target) == 'object') {
+                    // var_dump($target->total_man_hrs);
                     if (intval($target->total_man_hrs) > 0) {
                         $explodedManHr = explode('.', $target->total_man_hrs);
                         $manHrs = intval($explodedManHr[0]) * 60 + intval($explodedManHr[1]);
@@ -635,15 +635,15 @@ class DailyProductionStatusController extends Controller
                 $p->lineProduction = isset($lineWiseMonthlyAchieve[$p->hr_line_id]) && isset($lineWiseMonthlyAchieve[$p->hr_line_id]->total_achieve) ? $lineWiseMonthlyAchieve[$p->hr_line_id]->total_achieve : 0;    
 
                 $p->linePlan = isset($lineWiseMonthlyPlan[$p->hr_line_id]) && isset($lineWiseMonthlyPlan[$p->hr_line_id]->total_plan) ? $lineWiseMonthlyPlan[$p->hr_line_id]->total_plan : 0;
-                $p->lineVariation = $p->linePlan - $p->lineProduction;
+                $p->lineVariation = $p->lineProduction - $p->linePlan;
                
                 return $p;
             });
 
             // dump(collect($detailsProData)->where('hr_line_id', 474));
             // dump($detailsProData->where('hr_line_id', 474));
-            
-            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $monthYear = Carbon::parse($request->production_date)->format('Y-m');
+            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             // dd($line_loading_plan_l_p, $line_loading_plan_l_o);
@@ -803,9 +803,9 @@ class DailyProductionStatusController extends Controller
             $data['value'] = $prodData;
             $data['summary'] = $summary;
             $data['type'] = 'success';
-        // } catch (\Throwable $th) {
-        //     $data['message'] = $th->getMessage();
-        // }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
         if ($request->wantsJson()) {
             return response()->json($data);
         }

@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
 
     <style>
-        .notifyjs-cornerm, #toast-container {
+        .notifyjs-cornerm, #toast-container, .notifyjs-corner {
             z-index: 999999999999 !important;
          }
          .select2-dropdown {

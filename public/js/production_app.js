@@ -17059,6 +17059,7 @@ catch(e) {
       destroyed: false,
       error: '',
       qrcodedata: '',
+      modalqrcodedata: '',
       decodedString: '',
       torchActive: false,
       torchNotSupported: false,
@@ -17077,7 +17078,9 @@ catch(e) {
       check_rec: '',
       opr_id: 2,
       status: 'Out',
-      scan_category: 'camera'
+      scan_category: 'camera',
+      select_category: 'front',
+      modal_po: true
     };
   },
   props: ['attributes'],
@@ -17197,6 +17200,7 @@ catch(e) {
                     $.notify("Increment operation successful!", "success");
                   }
                   $('#file-details').modal('hide');
+                  $('#defect-details').modal('hide');
                   if (_this.scan_category === 'machine') {
                     _this.resetQrCode();
                   }
@@ -17210,6 +17214,7 @@ catch(e) {
                   _this.resetAll();
                   $(".app-loader").hide();
                   $('#file-details').modal('hide');
+                  $('#defect-details').modal('hide');
                   _this.isRequestOpen = true;
                   if (_this.scan_category === 'machine') {
                     _this.resetQrCode();
@@ -17253,6 +17258,7 @@ catch(e) {
           _this2.check_rec = '';
           _this2.resetAll();
           $('#file-details').modal('hide');
+          $('#defect-details').modal('hide');
           _this2.resetQrCode();
         }
         $.notify(response.data.message, response.data.type);
@@ -17293,7 +17299,7 @@ catch(e) {
                 _context2.prev = 9;
                 _context2.t0 = _context2["catch"](1);
                 if (_context2.t0.name === 'NotAllowedError') {
-                  _this3.error = "user denied camera access permisson";
+                  _this3.error = "user denied camera access permission";
                 } else if (_context2.t0.name === 'NotFoundError') {
                   _this3.error = "no suitable camera device installed";
                 } else if (_context2.t0.name === 'NotSupportedError') {
@@ -17333,7 +17339,7 @@ catch(e) {
                 // console.log(this.decodedString);
                 // this.resetAll();
                 _context3.next = 5;
-                return _this4.getPoData(_this4.decodedString, 'camera');
+                return _this4.getPoData(_this4.decodedString, 'camera', 'front');
               case 5:
               case "end":
                 return _context3.stop();
@@ -17342,24 +17348,22 @@ catch(e) {
         }, _callee3);
       }))();
     },
-    onEnterQrcode: function onEnterQrcode() {
+    singleDefect: function singleDefect() {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var qrCode;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) {
             switch (_context4.prev = _context4.next) {
               case 0:
-                // console.log(this.qrcodedata);
-                qrCode = _this5.qrcodedata;
-                if (!(_this5.qrcodedata !== null && _this5.qrcodedata !== '')) {
-                  _context4.next = 4;
-                  break;
-                }
-                _context4.next = 4;
-                return _this5.getPoData(qrCode, 'machine');
-              case 4:
-                _this5.qrcodedata = '';
+                // console.log('defect');
+                $('#defect-details').modal('show');
+                _this5.select_category = 'modal';
+                _this5.modal_po = true;
+                // this.modalqrcodedata
+                _this5.po_info = {};
+                setTimeout(function () {
+                  _this5.$refs.modalqrcodedata.focus();
+                }, 800);
               case 5:
               case "end":
                 return _context4.stop();
@@ -17368,9 +17372,61 @@ catch(e) {
         }, _callee4);
       }))();
     },
-    getPoData: function getPoData(data, type) {
+    onEnterQrcodeModal: function onEnterQrcodeModal() {
       var _this6 = this;
-      // console.log(data);
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
+        var qrCodeX;
+        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
+          while (1) {
+            switch (_context5.prev = _context5.next) {
+              case 0:
+                // console.log(this.modalqrcodedata);
+                qrCodeX = _this6.modalqrcodedata;
+                if (!(_this6.modalqrcodedata !== null && _this6.modalqrcodedata !== '')) {
+                  _context5.next = 4;
+                  break;
+                }
+                _context5.next = 4;
+                return _this6.getPoData(qrCodeX, 'machine', 'modal');
+              case 4:
+                _this6.modalqrcodedata = '';
+              case 5:
+              case "end":
+                return _context5.stop();
+            }
+          }
+        }, _callee5);
+      }))();
+    },
+    onEnterQrcode: function onEnterQrcode() {
+      var _this7 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+        var qrCode;
+        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+          while (1) {
+            switch (_context6.prev = _context6.next) {
+              case 0:
+                // console.log(this.qrcodedata);
+                qrCode = _this7.qrcodedata;
+                if (!(_this7.qrcodedata !== null && _this7.qrcodedata !== '')) {
+                  _context6.next = 5;
+                  break;
+                }
+                $('.app-loader').show();
+                _context6.next = 5;
+                return _this7.getPoData(qrCode, 'machine', 'front');
+              case 5:
+                _this7.qrcodedata = '';
+              case 6:
+              case "end":
+                return _context6.stop();
+            }
+          }
+        }, _callee6);
+      }))();
+    },
+    getPoData: function getPoData(data, type, cat) {
+      var _this8 = this;
       axios.get(this.url + '/production/po-qrcode-scan-data/', {
         params: {
           data: data,
@@ -17379,31 +17435,49 @@ catch(e) {
           scan_type: type
         }
       }).then(function (response) {
+        $('.app-loader').hide();
         if (response.data.type == 'success') {
-          if (_this6.check_rec === response.data.value.po_id + '-' + response.data.value.sl) {
+          if (_this8.check_rec === response.data.value.po_id + '-' + response.data.value.sl) {
             $.notify('Duplicate Entry!', 'error');
-            _this6.qrcodedata = '';
+            _this8.qrcodedata = '';
+            _this8.modalqrcodedata = '';
+            if (cat === 'modal') {
+              setTimeout(function () {
+                _this8.$refs.modalqrcodedata.focus();
+              }, 800);
+            }
             if (type === 'machine') {
-              _this6.resetQrCode();
+              _this8.resetQrCode();
             } else {
-              _this6.resetAll();
+              _this8.resetAll();
             }
           } else {
-            _this6.po_info = response.data.value;
-            $('#file-details').modal('show');
+            _this8.po_info = response.data.value;
+            if (cat === 'modal') {
+              _this8.modal_po = false;
+            } else {
+              if (_this8.opr_id === '2' && type === 'machine') {
+                _this8.increment('0');
+              } else {
+                $('#file-details').modal('show');
+              }
+            }
             // recognition.start();
           }
         } else {
           $.notify(response.data.message, response.data.type);
           if (type === 'machine') {
-            _this6.resetQrCode();
+            if (cat === 'modal') {
+              $('#defect-details').modal('hide');
+            }
+            _this8.resetQrCode();
           } else {
-            _this6.resetAll();
+            _this8.resetAll();
           }
         }
       })["catch"](function (error) {
         console.log(error);
-        _this6.errors = true;
+        _this8.errors = true;
       });
     },
     paintBoundingBox: function paintBoundingBox(detectedCodes, ctx) {
@@ -17428,23 +17502,23 @@ catch(e) {
       }
     },
     reload: function reload() {
-      var _this7 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
+      var _this9 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) {
-            switch (_context5.prev = _context5.next) {
+            switch (_context7.prev = _context7.next) {
               case 0:
-                _this7.destroyed = true;
-                _context5.next = 3;
-                return _this7.$nextTick();
+                _this9.destroyed = true;
+                _context7.next = 3;
+                return _this9.$nextTick();
               case 3:
-                _this7.destroyed = false;
+                _this9.destroyed = false;
               case 4:
               case "end":
-                return _context5.stop();
+                return _context7.stop();
             }
           }
-        }, _callee5);
+        }, _callee7);
       }))();
     },
     unpause: function unpause() {
@@ -17484,12 +17558,14 @@ catch(e) {
       this.reload();
       this.viewModal = false;
       this.qrcodedata = '';
+      this.modalqrcodedata = '';
       this.$refs.qrcodedata.focus();
     },
     onClickClose: function onClickClose() {
-      var _this8 = this;
+      var _this10 = this;
+      $("#defect-details").modal('hide');
       setTimeout(function () {
-        _this8.resetQrCode();
+        _this10.resetQrCode();
       }, 500);
     },
     showNavBar: function showNavBar() {
@@ -17499,7 +17575,7 @@ catch(e) {
 });
 window.addEventListener('keydown', function (e) {
   // console.log(e.code);
-  if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Tab') {
+  if (e.code === 'Escape' || e.code === 'Tab') {
     $("#qrcode-box").val('').focus();
   }
 });
@@ -48608,9 +48684,18 @@ var render = function render() {
       "font-size": "18px",
       "font-weight": "bold"
     }
-  }, [_vm._v(" In")]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" In")]) : _vm._e()]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-md btn-primary pull-right",
+    on: {
+      click: function click($event) {
+        return _vm.singleDefect();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-exclamation-circle"
+  }), _vm._v(" Defect / Reject ")])]), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_vm.po_info !== null && _vm.po_info !== "" ? _c("table", {
+  }, [_vm.po_info !== null && _vm.po_info !== "" && _vm.scan_category === "camera" ? _c("table", {
     staticClass: "table table-bordered mb-0",
     staticStyle: {
       width: "100%"
@@ -48819,7 +48904,10 @@ var render = function render() {
       alt: "hamburger menu"
     }
   })])])]) : _vm.scan_category === "machine" ? _c("div", {
-    staticClass: "p-5"
+    staticClass: "p-5",
+    staticStyle: {
+      "padding-top": "15px !important"
+    }
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0"
   }, [_c("input", {
@@ -48852,7 +48940,91 @@ var render = function render() {
     attrs: {
       "for": "qrcode-box"
     }
-  }, [_vm._v(" QrCode Input ")])])]) : _vm._e()], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" QrCode Input ")])]), _vm._v(" "), _vm.po_info !== null && _vm.po_info !== "" ? _c("table", {
+    staticClass: "table table-bordered mb-0 mt-1",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      width: "20%",
+      "font-size": "13px",
+      padding: "5px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Style ")]), _vm._v(" "), _c("td", [_c("span", {
+    staticStyle: {
+      "font-size": "16px",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.stl_no) + " ")])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      width: "20%",
+      "font-size": "13px",
+      padding: "5px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Order ")]), _vm._v(" "), _c("td", [_c("span", {
+    staticStyle: {
+      "font-size": "24px",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.order_code) + " ")])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "font-size": "13px",
+      padding: "5px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("\n                                    PO\n                                ")]), _vm._v(" "), _c("td", [_c("span", {
+    staticClass: "text-success",
+    staticStyle: {
+      "font-size": "26px"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.po_no))])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "background-color": "inherit"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "font-size": "13px",
+      padding: "5px"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("td", [_c("span", {
+    staticStyle: {
+      "font-size": "22px",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    }
+  }, [_vm._v(_vm._s(_vm.po_info.color_name) + " ")])])])])]) : _vm._e()]) : _vm._e()], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal",
     attrs: {
       id: "file-details",
@@ -49074,7 +49246,252 @@ var render = function render() {
         "font-size": "16px"
       }
     }), _vm._v(_vm._s(lis.name) + "\n                                                            ")])])]);
-  }), 0)])]) : _vm._e()])])])])])])])])])]);
+  }), 0)])]) : _vm._e()])])])])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal fade apps-modal",
+    attrs: {
+      id: "defect-details",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      "min-height": "100px",
+      width: "90%",
+      left: "8%",
+      top: "-5px",
+      background: "#fff",
+      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+      "border-radius": "10px"
+    }
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-heading"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-10"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.modalqrcodedata,
+      expression: "modalqrcodedata"
+    }],
+    ref: "modalqrcodedata",
+    staticClass: "form-control qrcode-box",
+    attrs: {
+      id: "qrcode-box-modal",
+      autofocus: ""
+    },
+    domProps: {
+      value: _vm.modalqrcodedata
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.onEnterQrcodeModal.apply(null, arguments);
+      },
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.modalqrcodedata = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "qrcode-box-moal"
+    }
+  }, [_vm._v(" QrCode Input ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-danger close text-black",
+    staticStyle: {
+      "font-size": "15px",
+      padding: "5px 10px"
+    },
+    attrs: {
+      type: "button",
+      "data-dismiss": "alert",
+      "aria-label": "Close"
+    },
+    on: {
+      click: _vm.onClickClose
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "panel-body"
+  }, [_c("form", [_c("div", {
+    staticClass: "alert alert-danger alert-dismissible",
+    staticStyle: {
+      display: "none"
+    },
+    attrs: {
+      role: "alert",
+      id: "alert-section"
+    }
+  }, [_c("button", {
+    staticClass: "close text-black",
+    staticStyle: {
+      top: "0"
+    },
+    attrs: {
+      type: "button",
+      "data-dismiss": "alert",
+      "aria-label": "Close"
+    },
+    on: {
+      click: _vm.onClickClose
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])]), _vm._v(" "), _c("p", {
+    attrs: {
+      id: "alert-message"
+    }
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "row justify-content-center"
+  }, [_c("div", {
+    staticClass: "col pb-0 pt-1 defect-section-part"
+  }, [_c("div", {
+    staticClass: "non-scan-part"
+  }, [_c("div", {
+    staticClass: "po_section invoiceBody"
+  }, [_c("div", {
+    staticClass: "po_invoice-details mt25 row"
+  }, [_c("div", {
+    staticClass: "well col-6 pb-0"
+  }, [_c("ul", {
+    staticClass: "list-unstyled mb0"
+  }, [_c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Style :")]), _vm._v(" " + _vm._s(_vm.po_info.stl_no))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("PO :")]), _vm._v(" " + _vm._s(_vm.po_info.po_no))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Color :")]), _vm._v(" " + _vm._s(_vm.po_info.color_name))])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 pb-0"
+  }, [_c("ul", {
+    staticClass: "list-unstyled mb0 pull-right issue-right"
+  }, [_c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Order :")]), _vm._v(" " + _vm._s(_vm.po_info.order_code))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Ex-factory :")]), _vm._v(" " + _vm._s(_vm.po_info.po_ex_fty))])]), _vm._v(" "), _c("li", [_c("h4", [_c("strong", {
+    staticClass: "fz-20"
+  }, [_vm._v("Qty :")]), _vm._v(" " + _vm._s(_vm.po_info.prod_count) + " / " + _vm._s(_vm.po_info.po_qty))])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "other_defect_section"
+  }, [_c("div", {
+    staticClass: "mb-2",
+    staticStyle: {
+      overflow: "auto"
+    }
+  }, [_c("a", {
+    staticClass: "btn btn-md btn-primary pull-left ml-2",
+    on: {
+      click: _vm.saveDefect
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-exclamation-circle"
+  }), _vm._v(" Defect   ")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-md btn-danger pull-right mr-2",
+    on: {
+      click: function click($event) {
+        return _vm.increment("2");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times-circle"
+  }), _vm._v(" Reject    ")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "defect_list",
+    staticStyle: {
+      overflow: "auto",
+      height: "calc(100vh - 350px)"
+    }
+  }, [_c("div", {
+    staticClass: "row",
+    staticStyle: {
+      width: "99%"
+    }
+  }, _vm._l(_vm.attributes.defect_list, function (lis, k) {
+    return _c("div", {
+      staticClass: "col-sm-3 pt-2 pb-0"
+    }, [_c("div", {
+      staticClass: "form-check list-group-item align-items-center pt-1 pb-1",
+      staticStyle: {
+        "padding-left": "30px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.select_issue,
+        expression: "select_issue"
+      }],
+      staticClass: "form-check-input",
+      staticStyle: {
+        width: "15px",
+        height: "15px"
+      },
+      attrs: {
+        type: "checkbox",
+        id: "gridCheck" + k
+      },
+      domProps: {
+        value: lis.id,
+        checked: Array.isArray(_vm.select_issue) ? _vm._i(_vm.select_issue, lis.id) > -1 : _vm.select_issue
+      },
+      on: {
+        change: function change($event) {
+          var $$a = _vm.select_issue,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+          if (Array.isArray($$a)) {
+            var $$v = lis.id,
+              $$i = _vm._i($$a, $$v);
+            if ($$el.checked) {
+              $$i < 0 && (_vm.select_issue = $$a.concat([$$v]));
+            } else {
+              $$i > -1 && (_vm.select_issue = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.select_issue = $$c;
+          }
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "form-check-label",
+      staticStyle: {
+        "padding-left": "0px",
+        "font-size": "15px"
+      },
+      attrs: {
+        "for": "gridCheck" + k
+      }
+    }, [_c("i", {
+      staticClass: "las la-grip-lines-vertical",
+      staticStyle: {
+        "font-size": "16px"
+      }
+    }), _vm._v(_vm._s(lis.name) + "\n                                                            ")])])]);
+  }), 0)])])]), _vm._v(" "), _vm.modal_po ? _c("div", {
+    staticClass: "overlay-defect"
+  }) : _vm._e()])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -63707,7 +64124,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-open .apps-modal .modal-dialog[data-v-665fbd4a]{\r\n    max-width:95%;\n}\n.qrcode-box[data-v-665fbd4a]{\r\n    height:100px !important;\n}\n.qrcode-box[data-v-665fbd4a]:focus{\r\n    outline: none !important;\r\n    border: 2px solid #3ae702;\r\n    box-shadow: 0 0 30px #53c823;\n}\n.fz-20[data-v-665fbd4a]{\r\n    font-size:20px;\n}\n.modal-open .apps-modal .modal-dialog[data-v-665fbd4a] {\r\n    left: unset;\n}\n.invoiceBody[data-v-665fbd4a] {\r\n    background: #eee;\r\n    padding: 10px;\n}\n.icon-group[data-v-665fbd4a]{\r\n    position: absolute;\r\n    bottom: 25px;\r\n    margin:0 auto;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    left: 40%;\r\n    width: 20%;\n}\n.icon-group a[data-v-665fbd4a] {\r\n    background: rgba(255,255,255,0.8);\r\n    border-radius: 5px;\r\n    border: none;\r\n    padding: 2px;\n}\n.icon-group img[data-v-665fbd4a] {\r\n    width:40px;height:40px;\n}\n.loading-indicator[data-v-665fbd4a] {\r\n  font-weight: bold;\r\n  font-size: 2rem;\r\n  text-align: center;\n}\n.scan-confirmation[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top:0;left:0;\r\n    width: 100%;\r\n    height: 100%;\r\n    background-color: rgba(255, 255, 255, .8);\r\n    display: flex;\r\n    flex-flow: row nowrap;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.scan-confirmation img[data-v-665fbd4a]{\r\n    align-items: center;\n}\n.floating-title[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.bordered[data-v-665fbd4a] {\r\n    border: 1px #ccc solid;\n}\n.sticky-head[data-v-665fbd4a]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-665fbd4a] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-665fbd4a] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\r\n", ""]);
+exports.push([module.i, "\n.defect-section-part[data-v-665fbd4a]{\r\n    position: relative;\n}\n.overlay-defect[data-v-665fbd4a]{\r\n    position: absolute;\r\n    top: 0;\r\n    left: 0;\r\n    width: 100%;\r\n    height: 100%;\r\n    opacity: .7;\r\n    background: #767676;\r\n    border-radius: 10px;\n}\n.modal-open .apps-modal .modal-dialog[data-v-665fbd4a]{\r\n    max-width:95%;\n}\n.qrcode-box[data-v-665fbd4a]{\r\n    height:70px !important;\n}\n.qrcode-box[data-v-665fbd4a]:focus{\r\n    outline: none !important;\r\n    border: 2px solid #3ae702;\r\n    box-shadow: 0 0 30px #53c823;\n}\n.fz-20[data-v-665fbd4a]{\r\n    font-size:20px;\n}\n.modal-open .apps-modal .modal-dialog[data-v-665fbd4a] {\r\n    left: unset;\n}\n.invoiceBody[data-v-665fbd4a] {\r\n    background: #eee;\r\n    padding: 10px;\n}\n.icon-group[data-v-665fbd4a]{\r\n    position: absolute;\r\n    bottom: 25px;\r\n    margin:0 auto;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    left: 40%;\r\n    width: 20%;\n}\n.icon-group a[data-v-665fbd4a] {\r\n    background: rgba(255,255,255,0.8);\r\n    border-radius: 5px;\r\n    border: none;\r\n    padding: 2px;\n}\n.icon-group img[data-v-665fbd4a] {\r\n    width:40px;height:40px;\n}\n.loading-indicator[data-v-665fbd4a] {\r\n  font-weight: bold;\r\n  font-size: 2rem;\r\n  text-align: center;\n}\n.scan-confirmation[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top:0;left:0;\r\n    width: 100%;\r\n    height: 100%;\r\n    background-color: rgba(255, 255, 255, .8);\r\n    display: flex;\r\n    flex-flow: row nowrap;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.scan-confirmation img[data-v-665fbd4a]{\r\n    align-items: center;\n}\n.floating-title[data-v-665fbd4a] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.bordered[data-v-665fbd4a] {\r\n    border: 1px #ccc solid;\n}\n.sticky-head[data-v-665fbd4a]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-665fbd4a] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-665fbd4a] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-665fbd4a] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\r\n", ""]);
 
 // exports
 

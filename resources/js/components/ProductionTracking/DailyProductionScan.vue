@@ -9,10 +9,12 @@
                             <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '3'">Finishing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="status == 'Out'"> Production</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="status == 'In'"> In</em>
+
                         </h4>
+                        <a class="btn btn-md btn-primary pull-right" @click="singleDefect()"><i class="fa fa-exclamation-circle"></i> Defect / Reject </a>
                     </div> 
                     <div class="panel-body">
-                        <table class="table table-bordered mb-0" style="width: 100%;" v-if="po_info !== null && po_info !== ''">
+                        <table class="table table-bordered mb-0" style="width: 100%;" v-if="po_info !== null && po_info !== '' && scan_category === 'camera'">
                             <tbody>
                                 <tr style="background-color: inherit;">
                                     <th scope="row" style="width: 20%; font-size: 15px;">Style </th>
@@ -125,11 +127,59 @@
                             </a>
                         </div>
                     </qrcode-stream>
-                    <div v-else-if="scan_category === 'machine'" class="p-5">
+                    <div v-else-if="scan_category === 'machine'" class="p-5" style="    padding-top: 15px !important;">
                         <div class="form-group has-float-label mb-0">
                             <input v-model="qrcodedata" id="qrcode-box" v-on:keyup.enter="onEnterQrcode" class="form-control qrcode-box" autofocus  ref="qrcodedata">
                             <label for="qrcode-box"> QrCode Input </label>
                         </div>
+                        <table class="table table-bordered mb-0 mt-1" style="width: 100%;" v-if="po_info !== null && po_info !== ''">
+                            <tbody>
+                                <tr style="background-color: inherit;">
+                                    <th scope="row" style="width: 20%; font-size: 13px; padding: 5px;">Style </th>
+                                    <td>
+                                        <span style="font-size: 16px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.stl_no }} </span>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: inherit;">
+                                    <th scope="row" style="width: 20%;  font-size: 13px; padding: 5px;">Order </th>
+                                    <td>
+                                        <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.order_code }} </span>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: inherit;">
+                                    <th scope="row" style="font-size: 13px; padding: 5px;">
+                                        PO
+                                    </th>
+                                    <td>
+                                        <span class="text-success" style="font-size: 26px;">{{ po_info.po_no }}</span>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: inherit;">
+                                    <th scope="row" style="font-size: 13px; padding: 5px;">Color</th>
+                                    <td>
+                                        <span style="font-size: 22px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ po_info.color_name }} </span>
+                                    </td>
+                                </tr>
+                                <!-- <tr style="background-color: inherit;">
+                                    <th scope="row" style="font-size: 18px;">Production</th>
+                                    <td>
+                                        <span style="font-size: 40px;" class="text-danger" >{{ po_info.prod_count }} / {{ po_info.po_qty }}</span>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: inherit;">
+                                    <th scope="row" style="font-size: 18px;">Defect</th>
+                                    <td>
+                                        <span style="font-size: 40px;" class="text-danger" >{{ po_info.defect_count }}</span>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: inherit;">
+                                    <th scope="row" style="font-size: 18px;">Reject</th>
+                                    <td>
+                                        <span style="font-size: 40px;" class="text-danger" >{{ po_info.reject_count }}</span>
+                                    </td>
+                                </tr> -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -230,6 +280,84 @@
                 </div>
             </div>
         </div>
+        <!-- modal for defect -->
+        <div class="modal fade apps-modal" id="defect-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="min-height: 100px; width: 90%; left: 8%; top: -5px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button> -->
+                            <!-- <h4 class="font-weight-bold text-left mt-2">PO Info</h4> -->
+                            <div class="row">
+                                <div class="col-10">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input v-model="modalqrcodedata" id="qrcode-box-modal" @keyup.enter="onEnterQrcodeModal" class="form-control qrcode-box" autofocus ref="modalqrcodedata">
+                                        <label for="qrcode-box-moal"> QrCode Input </label>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <button type="button" class="btn btn-sm btn-danger close text-black" data-dismiss="alert" aria-label="Close" @click="onClickClose" style="font-size: 15px; padding: 5px 10px;"><span aria-hidden="true">&times;</span></button>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <div class="panel-body">
+                            <form>
+                                <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" @click="onClickClose" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                                
+                                <div class="row justify-content-center">
+                                    <div class="col pb-0 pt-1 defect-section-part">
+                                        <div class="non-scan-part">
+                                            <div class="po_section invoiceBody">
+                                                <div class="po_invoice-details mt25 row">
+                                                    <div class="well col-6 pb-0">
+                                                        <ul class="list-unstyled mb0">
+                                                            <li><h4><strong class="fz-20">Style :</strong> {{ po_info.stl_no }}</h4></li>
+                                                            <li><h4><strong class="fz-20">PO :</strong> {{ po_info.po_no }}</h4></li>
+                                                            <li><h4><strong class="fz-20">Color :</strong> {{ po_info.color_name }}</h4></li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-6 pb-0">
+                                                        <ul class="list-unstyled mb0 pull-right issue-right">
+                                                            <li><h4><strong class="fz-20">Order :</strong> {{ po_info.order_code }}</h4></li>
+                                                            <li><h4><strong class="fz-20">Ex-factory :</strong> {{ po_info.po_ex_fty }}</h4></li>
+                                                            <li><h4><strong class="fz-20">Qty :</strong> {{ po_info.prod_count }} / {{ po_info.po_qty }}</h4></li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="other_defect_section">
+                                                <div class="mb-2" style="overflow: auto;">
+                                                    <a class="btn btn-md btn-primary pull-left ml-2" @click="saveDefect"><i class="fa fa-exclamation-circle"></i> Defect &nbsp; </a>
+                                                    <a class="btn btn-md btn-danger pull-right mr-2" @click="increment('2')"><i class="fa fa-times-circle"></i> Reject &nbsp; &nbsp;</a>
+                                                </div>
+                                                
+                                                <hr>
+                                                <div class="defect_list" style="overflow: auto; height: calc(100vh - 350px);">
+                                                    <div class="row" style="width:99%">
+                                                        <div class="col-sm-3 pt-2 pb-0" v-for="(lis,k) in attributes.defect_list">
+                                                            
+                                                            <div class="form-check list-group-item align-items-center pt-1 pb-1" style="padding-left: 30px;">
+                                                                <input class="form-check-input" type="checkbox" :id="'gridCheck'+k" style="width: 15px; height: 15px;" v-model="select_issue" :value="lis.id">
+                                                                <label class="form-check-label" :for="'gridCheck'+k" style="padding-left: 0px;font-size: 15px;">
+                                                                  <i class="las la-grip-lines-vertical" style="font-size: 16px;"></i>{{ lis.name }}
+                                                                </label>
+                                                              </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                            </div>
+                                        </div>
+                                         <div v-if="modal_po" class="overlay-defect"></div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+        </div>
     </div><!-- /.page-content -->
 </template>
 <script>
@@ -257,6 +385,7 @@ export default {
             destroyed: false,
             error: '',
             qrcodedata: '',
+            modalqrcodedata:'',
             decodedString: '',
             torchActive: false,
             torchNotSupported: false,
@@ -275,7 +404,9 @@ export default {
             check_rec: '',
             opr_id: 2,
             status: 'Out',
-            scan_category: 'camera'
+            scan_category: 'camera',
+            select_category: 'front',
+            modal_po: true
         };
     },
     props:['attributes'],
@@ -384,6 +515,7 @@ export default {
                                 $.notify("Increment operation successful!", "success");
                             }
                             $('#file-details').modal('hide');
+                            $('#defect-details').modal('hide');
                             if(this.scan_category === 'machine'){
                                 this.resetQrCode();
                             }
@@ -398,6 +530,7 @@ export default {
                             this.resetAll();
                             $(".app-loader").hide();
                             $('#file-details').modal('hide');
+                            $('#defect-details').modal('hide');
                             this.isRequestOpen = true;
                             if(this.scan_category === 'machine'){
                                 this.resetQrCode();
@@ -431,7 +564,8 @@ export default {
                         this.select_issue = [];
                         this.check_rec = '';
                         this.resetAll();
-                        $('#file-details').modal('hide'); 
+                        $('#file-details').modal('hide');
+                        $('#defect-details').modal('hide');
                         this.resetQrCode();
                     }
                     $.notify(response.data.message, response.data.type);
@@ -441,7 +575,7 @@ export default {
                     console.log(err.response);
                     if (err.response && err.response.status == 400) {
                         $(".app-loader").hide();
-                        $('#file-details').modal('hide'); 
+                        $('#file-details').modal('hide');
                         $.notify(err.response.data.message, "error");
                         this.resetAll();
                         this.resetQrCode();
@@ -460,7 +594,7 @@ export default {
             // successfully initialized
             } catch (error) {
                 if (error.name === 'NotAllowedError') {
-                    this.error = "user denied camera access permisson"
+                    this.error = "user denied camera access permission"
                 } else if (error.name === 'NotFoundError') {
                     this.error = "no suitable camera device installed"
                 } else if (error.name === 'NotSupportedError') {
@@ -485,29 +619,56 @@ export default {
             this.showScanConfirmation = true;
             // console.log(this.decodedString);
             // this.resetAll();
-            await this.getPoData(this.decodedString, 'camera');
+            await this.getPoData(this.decodedString, 'camera', 'front');
         //window.location.replace(decodedString)
+        },
+        async singleDefect() {
+            // console.log('defect');
+            $('#defect-details').modal('show');
+            this.select_category = 'modal';
+            this.modal_po = true;
+            // this.modalqrcodedata
+            this.po_info = {};
+            setTimeout(() => {
+                this.$refs.modalqrcodedata.focus();
+            }, 800);
+            
+        },
+        async onEnterQrcodeModal() {
+            // console.log(this.modalqrcodedata);
+            let qrCodeX = this.modalqrcodedata;
+            if(this.modalqrcodedata !== null && this.modalqrcodedata !== ''){
+                await this.getPoData(qrCodeX, 'machine', 'modal');
+            }
+            this.modalqrcodedata = '';
         },
         async onEnterQrcode() {
             // console.log(this.qrcodedata);
             let qrCode = this.qrcodedata;
             if(this.qrcodedata !== null && this.qrcodedata !== ''){
-                await this.getPoData(qrCode, 'machine');
+                $('.app-loader').show();
+                await this.getPoData(qrCode, 'machine', 'front');
             }
             this.qrcodedata = '';
         },
-        getPoData(data, type)
+        getPoData(data, type, cat)
         {
-            // console.log(data);
             axios.get(this.url+'/production/po-qrcode-scan-data/',{
                 params: {data:data,opr_id:this.opr_id, status:this.status, scan_type:type}
             })
             .then(response => {
+                $('.app-loader').hide();
                 if(response.data.type == 'success')
                 {
                     if(this.check_rec === response.data.value.po_id+'-'+response.data.value.sl){
                         $.notify('Duplicate Entry!','error');
                         this.qrcodedata = '';
+                        this.modalqrcodedata = '';
+                        if(cat === 'modal'){
+                            setTimeout(() => {
+                                this.$refs.modalqrcodedata.focus();
+                            }, 800);
+                        }
                         if(type === 'machine'){
                             this.resetQrCode();
                         }else{
@@ -515,13 +676,24 @@ export default {
                         }
                     }else{
                         this.po_info = response.data.value;
-                        $('#file-details').modal('show');
+                        if(cat === 'modal'){
+                            this.modal_po = false;
+                        }else{
+                            if(this.opr_id === '2' && type === 'machine'){
+                                this.increment('0');
+                            }else{
+                                $('#file-details').modal('show');
+                            }
+                        }
                         // recognition.start();
                     }
                     
                 }else{
                     $.notify(response.data.message,response.data.type);
                     if(type === 'machine'){
+                        if(cat === 'modal'){
+                            $('#defect-details').modal('hide');
+                        }
                         this.resetQrCode();
                     }else{
                         this.resetAll();
@@ -591,9 +763,11 @@ export default {
             this.reload();
             this.viewModal = false;
             this.qrcodedata = '';
+            this.modalqrcodedata = '';
             this.$refs.qrcodedata.focus();
         },
         onClickClose(){
+            $("#defect-details").modal('hide');
             setTimeout(() => {
                 this.resetQrCode();
             }, 500);
@@ -607,18 +781,32 @@ export default {
 };
 window.addEventListener('keydown', function(e) {
     // console.log(e.code);
-    if(e.code === 'Escape' || e.code === 'Enter' || e.code === 'Tab'){
+    if(e.code === 'Escape' || e.code === 'Tab'){
         $("#qrcode-box").val('').focus();
     }
 });
 </script>
 
 <style scoped>
+
+.defect-section-part{
+    position: relative;
+}
+.overlay-defect{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .7;
+    background: #767676;
+    border-radius: 10px;
+}
 .modal-open .apps-modal .modal-dialog{
     max-width:95%;
 }
 .qrcode-box{
-    height:100px !important;
+    height:70px !important;
 }
 .qrcode-box:focus{
     outline: none !important;

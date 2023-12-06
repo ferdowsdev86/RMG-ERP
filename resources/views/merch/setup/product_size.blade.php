@@ -117,6 +117,7 @@
                                   <option value="Men's">Men's</option>
                                   <option value="Ladies">Ladies</option>
                                   <option value="Boys/Girls">Boys/Girls</option>
+                                   <option value="Boys">Boys</option>
                                   <option value="Girls">Girls</option>
                                   <option value="Women's">Women's</option>
                                   <option value="Men's & Ladies">Men's & Ladies</option>

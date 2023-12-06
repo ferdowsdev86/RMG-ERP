@@ -35523,72 +35523,47 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     //End::DataTable
-    onSearch: function onSearch(search, loading) {
+    getInvoiceList: function getInvoiceList() {
       var _this3 = this;
-      this.invoices = [];
+      this.fields.invoices = [];
       var insurance_company_id = this.fields.insurance_company_id;
-      if (search.length) {
-        loading(true);
+      if (insurance_company_id) {
         axios.get(this.url + "/commercial/import/insurance_submission/invoice_list", {
           params: {
-            search_text: search,
             insurance_company_id: insurance_company_id
           }
         }).then(function (response) {
-          _this3.invoices = response.data;
+          _this3.fields.invoices = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this3.errors = true;
-        })["finally"](function () {
-          loading(false);
         });
-      }
-    },
-    setInvoiceData: function setInvoiceData() {
-      var _this4 = this;
-      if (this.invoices.filter(function (invoice) {
-        return parseInt(invoice.id) === parseInt(_this4.invoice_id);
-      }).length > 0) {
-        var invoice = this.invoices.filter(function (invoice) {
-          return parseInt(invoice.id) == parseInt(_this4.invoice_id);
-        })[0];
-        var found = this.fields.invoices.some(function (inv) {
-          return inv.id === _this4.invoice_id;
-        });
-        if (found) {
-          $.notify("This invoices is already enlisted", "error");
-        }
-        if (!found) {
-          this.fields.invoices.push(invoice);
-        }
-        this.invoice_id = "";
-        this.setCalculationData();
       }
     },
     setCalculationData: function setCalculationData() {
-      var _this5 = this;
+      var _this4 = this;
       this.total_invoice_value = 0;
       this.total_premium_amount = 0;
       this.fields.total_invoice_value = 0;
       this.fields.total_premium_amount = 0;
       this.fields.invoices.filter(function (invoice) {
-        _this5.total_invoice_value = !isNaN(invoice.total_amend_amount) && invoice.total_amend_amount != null ? _this5.total_invoice_value + parseFloat(invoice.total_amend_amount) : _this5.total_invoice_value;
-        _this5.total_premium_amount = !isNaN(invoice.insurance_value) && invoice.insurance_value != null ? _this5.total_premium_amount + parseFloat(invoice.insurance_value) : _this5.total_premium_amount;
+        _this4.total_invoice_value = !isNaN(invoice.total_amend_amount) && invoice.total_amend_amount != null ? _this4.total_invoice_value + parseFloat(invoice.total_amend_amount) : _this4.total_invoice_value;
+        _this4.total_premium_amount = !isNaN(invoice.insurance_value) && invoice.insurance_value != null ? _this4.total_premium_amount + parseFloat(invoice.insurance_value) : _this4.total_premium_amount;
       });
       this.fields.total_invoice_value = this.total_invoice_value;
       this.fields.total_premium_amount = this.total_premium_amount;
     },
     removeInvoice: function removeInvoice(i) {
-      this.fields.invoices.splice(i, 1);
-      this.setCalculationData();
+      if (this.fields.invoices.length !== 1) {
+        this.fields.invoices.splice(i, 1);
+      }
     },
     view: function view(item) {
-      var _this6 = this;
+      var _this5 = this;
       this.insuranceSubmissionReportData = {};
       try {
         axios.get("/commercial/import/insurance_submission/view/" + item.id).then(function (response) {
-          _this6.insuranceSubmissionReportData = response.data;
-          _this6.insuranceSubmissionReport = true;
+          _this5.insuranceSubmissionReportData = response.data;
+          _this5.insuranceSubmissionReport = true;
         });
       } catch (e) {
         console.log(e);
@@ -35607,7 +35582,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.dialog = true;
     },
     edit: function edit(data, k) {
-      var _this7 = this;
+      var _this6 = this;
       this.fields = {
         id: data.id,
         date: data.date,
@@ -35619,18 +35594,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.index = k;
       try {
         axios.get("/commercial/import/insurance_submission/edit/" + data.id).then(function (response) {
-          _this7.fields.invoices = response.data;
-          _this7.setCalculationData();
-          _this7.modalType = "Update";
-          _this7.modalTitle = "Edit Insurance Submission";
-          _this7.dialog = true;
+          _this6.fields.invoices = response.data;
+          _this6.setCalculationData();
+          _this6.modalType = "Update";
+          _this6.modalTitle = "Edit Insurance Submission";
+          _this6.dialog = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     update: function update() {
-      var _this8 = this;
+      var _this7 = this;
       if (!this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else if (this.fields.date === "" || this.fields.date === null) {
@@ -35640,15 +35615,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         try {
           axios.post("/commercial/import/insurance_submission/update", this.fields).then(function (response) {
             if (response.data.status === true) {
-              _this8.dialog = false;
-              _this8.save_btn_loading = false;
-              var k = _this8.fields.index;
+              _this7.dialog = false;
+              _this7.save_btn_loading = false;
+              var k = _this7.fields.index;
               // this.filteredData[k].code = response.data.value.code;
               // this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
               // this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
               // this.filteredData[k].invoice_no = response.data.value.invoice_no;
               // this.filteredData[k].date = response.data.value.date;
-              _this8.getListData();
+              _this7.getListData();
             }
             $.notify(response.data.message, response.data.status === true ? "success" : "error");
           });
@@ -35658,7 +35633,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     save: function save() {
-      var _this9 = this;
+      var _this8 = this;
       if (!this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else if (this.fields.date === "" || this.fields.date === null) {
@@ -35666,11 +35641,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       } else {
         this.save_btn_loading = true;
         axios.post("/commercial/import/insurance_submission/store", this.fields).then(function (response) {
-          _this9.save_btn_loading = false;
+          _this8.save_btn_loading = false;
           if (response.data.status === true) {
-            _this9.dialog = false;
-            _this9.save_btn_loading = false;
-            _this9.getListData();
+            _this8.dialog = false;
+            _this8.save_btn_loading = false;
+            _this8.getListData();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -150983,6 +150958,9 @@ var render = function render() {
       id: "insurance_company",
       placeholder: "Search Insurance Company. ... ..."
     },
+    on: {
+      input: _vm.getInvoiceList
+    },
     model: {
       value: _vm.fields.insurance_company_id,
       callback: function callback($$v) {
@@ -150997,38 +150975,6 @@ var render = function render() {
       "for": "insurance_company"
     }
   }, [_vm._v("Insurance Company")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-3 pb-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    attrs: {
-      filterable: false,
-      options: _vm.invoices,
-      label: "marine_cover_no",
-      reduce: function reduce(invoice) {
-        return invoice.id;
-      },
-      id: "Marine_id",
-      placeholder: "Search Marine No. ... ..."
-    },
-    on: {
-      input: _vm.setInvoiceData,
-      search: _vm.onSearch
-    },
-    model: {
-      value: _vm.invoice_id,
-      callback: function callback($$v) {
-        _vm.invoice_id = $$v;
-      },
-      expression: "invoice_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                                            Type to search Marine No. ...\n                                                        ")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "Marine_no"
-    }
-  }, [_vm._v("Marine No")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3 pb-0"
   }), _vm._v(" "), _c("div", {
     staticClass: "col-3 pb-0"
@@ -151063,60 +151009,11 @@ var render = function render() {
       staticClass: "text-right"
     }, [_vm._v("$ " + _vm._s(new Intl.NumberFormat("en-IN").format(invoice.total_amend_amount)))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: invoice.insurance_value,
-        expression: "invoice.insurance_value"
-      }],
-      staticClass: "form-control",
-      staticStyle: {
-        margin: "0 auto"
-      },
-      attrs: {
-        type: "number",
-        id: "premium-amount-" + i,
-        min: "0"
-      },
-      domProps: {
-        value: invoice.insurance_value
-      },
-      on: {
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(invoice, "insurance_value", $event.target.value);
-        }, _vm.setCalculationData]
-      }
-    })]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.insurance_value))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(invoice.marine_cover_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: invoice.receipt_no,
-        expression: "invoice.receipt_no"
-      }],
-      staticClass: "form-control",
-      staticStyle: {
-        margin: "0 auto"
-      },
-      attrs: {
-        type: "text",
-        id: "receipt-no-" + i
-      },
-      domProps: {
-        value: invoice.receipt_no
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(invoice, "receipt_no", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.receipt_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("button", {
       staticClass: "btn btn-danger btn-sm",
@@ -151131,21 +151028,20 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash text-white fa-sm"
     })])])]);
-  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", {
-    staticClass: "text-center",
-    attrs: {
-      colspan: "2"
-    }
-  }), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v("$ " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_invoice_value)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("$ " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.fields.invoices.reduce(function (total, item) {
+    return parseFloat(total) + parseFloat(item.total_amend_amount);
+  }, 0))))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v("TK " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_premium_amount)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("TK " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.fields.invoices.reduce(function (total, item) {
+    return parseFloat(total) + parseFloat(item.insurance_value);
+  }, 0))))]), _vm._v(" "), _c("td", {
     staticClass: "text-center",
     attrs: {
       colspan: "3"
     }
-  })])] : [_vm._m(3)]], 2)])])])])])])])])])])]), _vm._v(" "), _c("div", {
+  })])] : [_vm._m(4)]], 2)])])])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white",
@@ -151211,7 +151107,7 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("MC -ADN.")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("MC - ADN.")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-center",
     attrs: {
       scope: "col"
@@ -151242,6 +151138,15 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("TOTAL")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

@@ -5,14 +5,11 @@ namespace App\Http\Controllers\ProductionTracking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
-use App\Models\Merch\PoSizeQty;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Services\Common\CommonService;
-use App\Models\ProductionTracking\Sewing\DailyLineTarget;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Exports\DailyProduction\DailyProductionStatusExcel;
 use App\Services\ProductionTracking\DailyProductionListService;
 
@@ -365,7 +362,7 @@ class DailyProductionStatusController extends Controller
     {
         // dd($request);
         $data['type'] = 'error';
-        // try {
+        try {
             $productionDate = Carbon::parse($request->production_date);
             $startOfTheMonth = Carbon::parse($request->production_date)->startOfMonth()->format('Y-m-d');
             $endOfTheMonthRaw = Carbon::parse($request->production_date)->endOfMonth();
@@ -385,6 +382,39 @@ class DailyProductionStatusController extends Controller
                     ->where('hr_unit_id',$request->unit_id)
                     ->first();
             $data['heading'] = ['unit_name'=>$unitName->hr_unit_name, 'production_date'=>date("d-m-Y", strtotime($request->production_date))];
+
+            // Monthly Line wise plan calculation
+            // $lineWiseMonthlyPlan = DB::table("line_loading_plan as p")
+            //                         ->select('p.line', 'p.line_id', DB::raw("SUM(`plan_target`) as total_plan"))
+            //                         ->leftJoin('line_loading_target as t', 't.line_loading_id', 'p.id')
+            //                         ->where('p.unit_id', $request->unit_id)
+            //                         ->whereBetween('t.plan_date', [$startOfTheMonth, $productionDate])
+            //                         ->orderBy('p.line_id')
+            //                         ->groupBy('p.line')->get()->keyBy('line_id')->toArray();
+            $lineWiseMonthlyPlan = DB::table('pt_sewing_daily_line_targets as pt')
+                                        ->select('pt.hr_line_id', DB::raw("SUM(`plan_target`) as total_plan"))
+                                        ->leftJoin('hr_line as l', 'l.hr_line_id', 'pt.hr_line_id')
+                                        ->whereBetween('pt.production_date', [$startOfTheMonth, $productionDate->format('Y-m-d')])
+                                        ->where('pt.hr_unit_id', $request->unit_id)
+                                        ->where('pt.opr_id', 2)
+                                        ->groupBy('pt.hr_line_id')
+                                        ->get()->keyBy('hr_line_id')->toArray();
+
+            // Monthly line wise achieve calculation
+            $lineWiseMonthlyAchieve = DB::table("daily_productions as dp")
+                                        ->select('l.hr_line_id', 'l.hr_line_name', DB::raw("SUM(`prod_qty`) as total_achieve"))
+                                        ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                        ->leftJoin('hr_line as l', 'l.hr_line_id', 'pt.hr_line_id')
+                                        ->where('dp.prod_unit_id', $request->unit_id)
+                                        ->where('dp.mr_operation_type_id', 2)
+                                        ->where('dp.status', 'Out')
+                                        ->whereBetween('dp.prod_date', [$startOfTheMonth, $productionDate])
+                                        ->orderBy('l.hr_line_id')
+                                        ->groupBy('l.hr_line_id')->get()->keyBy('hr_line_id')
+                                        ->toArray();
+            // dd($lineWiseMonthlyAchieve);
+            
+            // dd($lineWiseMonthlyPlan);
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv', 'total_man_hrs')
@@ -413,10 +443,47 @@ class DailyProductionStatusController extends Controller
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
                 ->where('p.mr_operation_type_id', 2)
                 ->orderBy('b_shortname', 'ASC');
+
            
             $getProduction = $prodQuery->get();
+
+            // checking is there any production missing on line on that particular date
+            $foundTargetOnProduction = $getProduction->pluck('pt_daily_line_target_id');
+            $targetHavingMissingProduction = array_diff($targetId->toArray(), $foundTargetOnProduction->toArray());
+            $linesHavingMissingProduction = [];
+            if (count($targetHavingMissingProduction) > 0) {
+                $linesHavingMissingProduction = DB::table("pt_sewing_daily_line_targets")
+                                                    ->select('hr_line_id')
+                                                    ->whereIn('id', $targetHavingMissingProduction)
+                                                    ->get()->pluck('hr_line_id')->toArray();
+                // dd($linesHavingMissingProduction);
+                if (count($linesHavingMissingProduction) > 0) {
+                    $lastFifteenthDate = $productionDate->subDays(15)->format('Y-m-d');
+                    $prevProductionOfMissingLineOnGivenDate = DB::table('daily_productions as p')
+                                                                ->select('p.*','s.stl_smv', 's.production_smv', 's.stl_id', 's.stl_no', 'o.order_code', 'po.po_no','buyer.b_id', 'buyer.b_shortname','t.production_date','t.hr_line_id')
+                                                                ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
+                                                                ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
+                                                                ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
+                                                                ->leftJoin('mr_buyer as buyer','s.mr_buyer_b_id', 'buyer.b_id')
+                                                                ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
+                                                                // ->where('t.plan_target', '>', 0)
+                                                                ->whereIn('t.hr_line_id', $linesHavingMissingProduction)
+                                                                // ->whereBetween('t.production_date', [$lastFifteenthDate, $request->production_date])
+                                                                ->where('p.mr_operation_type_id', 2)
+                                                                ->orderBy('t.production_date', 'DESC')->get()->groupBy('hr_line_id');
+                    
+                    $prevProductionOfMissingLineOnGivenDate = collect($prevProductionOfMissingLineOnGivenDate)->map(function($lineGrp) {
+                        return $lineGrp->first();
+                    });
+
+                    $getProduction = array_merge($getProduction->toArray(), $prevProductionOfMissingLineOnGivenDate->toArray());
+                }
+            }
+            // dd($linesHavingMissingProduction);
+            
        
             $getProductionId = collect($getProduction)->unique('pt_daily_line_target_id')->pluck('pt_daily_line_target_id')->all();
+            // dd(count($getProductionId));
 
             $dailyProductionId = collect($getProduction)->unique('po_id')->pluck('po_id')->all();
             $dailyProductionOrderId = collect($getProduction)->unique('order_id')->pluck('order_id')->all();
@@ -440,11 +507,19 @@ class DailyProductionStatusController extends Controller
             ->get();
 
             $styleNullId = array_diff($targetId->all(), $getProductionId);
+            $getTargetNullLine = [];
             if(count($styleNullId)>0)
             {
-              $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
+                if(count($linesHavingMissingProduction) > 0){
+                    $getTargetNullLine = collect($getTarget)->whereIn('hr_line_id', $linesHavingMissingProduction)->all();
+                }
+                $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all(); 
             }
-
+            // dd($linesHavingMissingProduction, $getTargetNullLine, $getTarget);
+            if(count($getTargetNullLine) > 0){
+                $getTarget = array_merge($getTarget, $getTargetNullLine);
+            }
+            // dd($getTarget);
             $poWiseProd = collect($getProduction)->where('status', 'Out')->groupBy('po_id', true)->map(function($q){
                 return $q->po_qty = collect($q)->sum('prod_qty')??0;
             });
@@ -452,14 +527,25 @@ class DailyProductionStatusController extends Controller
             $productionDate = $request->production_date;
             $productionData = $getProduction;
           
+            $getTarget = collect($getTarget)->keyBy('id')->toArray();
+
             $detailsProData = collect($getProduction)->groupBy(function($item, $key) use( $floor, $line, $color, $productionData, $getTarget, $poWiseProd, $productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth) {
+                // if ((int)$item->hr_line_id == 474) {
+                //     dd($item);
+                // }
                 return $item->pt_daily_line_target_id.'-'.$item->b_id.'-'.'-'.$item->order_id.'-'.$item->po_id.'-'.$item->clr_id.'-'.$item->production_date;
             })
-            ->filter(function($q) {
-                return $q->first()->prod_qty > 0;
+            ->filter(function($q) use ($linesHavingMissingProduction) {
+                return true;
+
+                // return $q->first()->prod_qty > 0;
             })
-            ->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth, $ordersTotalOut, $ordersTotalIn) {
+            ->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth, $ordersTotalOut, $ordersTotalIn, $lineWiseMonthlyPlan, $lineWiseMonthlyAchieve) {
                 $p = clone $q->first();
+                // if ((int)$q->first()->hr_line_id == 474) {
+                //     dd($q);
+                // }
+                
                 
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id] ?? '';
@@ -509,16 +595,26 @@ class DailyProductionStatusController extends Controller
                 $stlSmv = $p->production_smv > 0?$p->production_smv:0;
                 $p->stl_smv = $stlSmv;
                 
-                if (intval($target->total_man_hrs) > 0) {
-                    $explodedManHr = explode('.', $target->total_man_hrs);
-                    $manHrs = intval($explodedManHr[0]) * 60 + intval($explodedManHr[1]);
-                    $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / $manHrs) * 100), 2, '.', '') : 0;
-                } else {
-                    $p->average = $target->act_worker!=0 && $target->act_hour!=0 && floatval($stlSmv) != 0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+                $p->average = 0;
+                $p->targetEfficiency = 0;
+                $p->totalAllocatedTarget = 0;
+                // dd($target, $p->pt_daily_line_target_id, $getTarget[$p->pt_daily_line_target_id]);
+                // var_dump(gettype($target));
+                if (gettype($target) == 'object') {
+                    // var_dump($target->total_man_hrs);
+                    if (intval($target->total_man_hrs) > 0) {
+                        $explodedManHr = explode('.', $target->total_man_hrs);
+                        $manHrs = intval($explodedManHr[0]) * 60 + intval($explodedManHr[1]);
+                        $p->average = floatval($stlSmv) != 0 ? number_format((((floatval($p->out_qty) * floatval($stlSmv)) / $manHrs) * 100), 2, '.', '') : 0;
+                    } else {
+                        $p->average = $target->act_worker!=0 && $target->act_hour!=0 && floatval($stlSmv) != 0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+                    }
+
+                    $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
+                    
+                    $p->totalAllocatedTarget = $target->target_qty;
                 }
-               
-                $p->targetEfficiency = $target->number_worker!=0 && $target->hour!=0 ?number_format((float)((((float) $target->target_qty* (float)$stlSmv)/((float)$target->number_worker*(float)$target->hour*60))*100), 2, '.', ''):0;
-               
+                
                 $p->countDay = DB::table('daily_productions as dp')
                                     ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                     ->where('mr_operation_type_id', 2)
@@ -533,63 +629,61 @@ class DailyProductionStatusController extends Controller
                                     ->where('dp.status','Out')
                                     ->count();
                 
-                $p->totalAllocatedTarget = $target->target_qty;
+                
                 $p->variation = $p->totalOutQty-$p->totalInQty;
 
+                $p->lineProduction = isset($lineWiseMonthlyAchieve[$p->hr_line_id]) && isset($lineWiseMonthlyAchieve[$p->hr_line_id]->total_achieve) ? $lineWiseMonthlyAchieve[$p->hr_line_id]->total_achieve : 0;    
 
-                // orders total out
-                $lineProduction = DB::table('pt_sewing_daily_line_targets as pt')
-                                ->join('daily_productions as dp', 'dp.pt_daily_line_target_id', 'pt.id')
-                                ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
-                                ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
-                                ->where('mr_operation_type_id',2)
-                                ->where('pt.hr_unit_id',$p->hr_unit_id)
-                                ->where('dp.prod_unit_id',$p->hr_unit_id)
-                                ->where('pt.hr_line_id',$p->hr_line_id)
-                                ->distinct()
-                                ->where('dp.status','Out')
-                                ->sum('prod_qty');
-                                
-                $p->lineProduction = intval($lineProduction);
-
-                // orders total in
-                $linePlanTarget = DB::table('pt_sewing_daily_line_targets as pt')
-                                ->join('daily_productions as dp', 'dp.pt_daily_line_target_id', 'pt.id')
-                                ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
-                                ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
-                                ->where('mr_operation_type_id',2)
-                                ->where('pt.hr_unit_id',$p->hr_unit_id)
-                                ->where('dp.prod_unit_id',$p->hr_unit_id)
-                                ->where('pt.hr_line_id',$p->hr_line_id)
-                                ->distinct()
-                                ->where('dp.status','Out')
-                                ->sum('plan_target');      
-
-                $p->linePlan = intval($linePlanTarget);
-
-                $p->lineVariation = $p->linePlan - $p->lineProduction;
+                $p->linePlan = isset($lineWiseMonthlyPlan[$p->hr_line_id]) && isset($lineWiseMonthlyPlan[$p->hr_line_id]->total_plan) ? $lineWiseMonthlyPlan[$p->hr_line_id]->total_plan : 0;
+                $p->lineVariation = $p->lineProduction - $p->linePlan;
                
                 return $p;
             });
-            
-            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+
+            // dump(collect($detailsProData)->where('hr_line_id', 474));
+            // dump($detailsProData->where('hr_line_id', 474));
+            $monthYear = Carbon::parse($request->production_date)->format('Y-m');
+            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+            // dd($line_loading_plan_l_p, $line_loading_plan_l_o);
             
-            $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
-            $line_loading_target = $line_loading_target->groupBy('line_loading_id');
-          
+            // $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
+            $line_loading_target_plan = DB::table('line_loading_target as t')->select('t.*', 'p.line_id')->leftJoin('line_loading_plan as p', 't.line_loading_id', 'p.id')->where('t.plan_date', $request->production_date)->whereIn('t.line_loading_id', $line_loading_plan->pluck('id'))->get();
+            // dd($line_loading_target);
+            $line_loading_target = $line_loading_target_plan->groupBy('line_loading_id');
+            
+            $lineWisePlan = collect($line_loading_target_plan)->groupBy('line_id', true)->map(function($q){
+                return $q->sum('plan_target');
+            });
+            // dd($lineWisePlan);
             $line_row_count = 0;
             $order_row_count = 0;
             $style_row_count = 0;
             $buyer_row_count = 0;
 
-            $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count) {
+            // dd($getTarget);
+            $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count, $lineWisePlan, $linesHavingMissingProduction) {
     
-                return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count) {
+                return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count, $lineWisePlan, $linesHavingMissingProduction) {
                     
-                    $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
-
+                    if (in_array((int)$l->hr_line_id, $linesHavingMissingProduction)) {
+                        $l->value = collect($detailsProData)->where('hr_line_id', $l->hr_line_id)->values();
+                        // dump($l->value);
+                    } else {
+                        $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
+                    }
+                    // (int)$l->hr_line_id;
+                    // if ((int)$l->hr_line_id == 474) {
+                    //     var_dump($l->hr_line_id);
+                    // //     dd(collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values());
+                    // }
+                    
+                    // dd($l->value);
+                    $l->plan_target = isset($lineWisePlan[$l->hr_line_id]) && (float)$lineWisePlan[$l->hr_line_id] > 0?$lineWisePlan[$l->hr_line_id]:$l->plan_target;
+                    if($l->plan_target == 0){
+                        return null;
+                    }
                     $line_row_count = 0;
                     $l->newValue = [
                         'value' => $l->value->groupBy('b_id')->values()->map(function($buyer) use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count) {
@@ -606,6 +700,7 @@ class DailyProductionStatusController extends Controller
                                             return [
                                                 'value' => $order->map(function($po) use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target) {
                                                     if(isset($po->po_id)&&$po->po_id!=''){
+                                                        // dd($po->hr_line_id, $po->po_no, $line_loading_plan_l_p[$po->hr_line_id][$po->po_no]);
                                                         $po->line_loading_plan = $line_loading_plan_l_p[$po->hr_line_id][$po->po_no]??null;
                                                         if($po->line_loading_plan == null){
                                                             $po->line_loading_plan = $line_loading_plan_l_o[$po->hr_line_id][$po->order_code]??null;
@@ -636,6 +731,7 @@ class DailyProductionStatusController extends Controller
                         'row_count' => $line_row_count
                     ];
 
+                    
                     $l->value->map(function($a)use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                       
                         if(isset($a->po_id)&&$a->po_id!=''){
@@ -657,7 +753,7 @@ class DailyProductionStatusController extends Controller
                         $a->plan_eff = $a->line_loading_plan->plan_eff??0;
                         return $a;
                     });
-
+                    // dd($line_loading_target,$l);
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
                     $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
                     $l->clr_qty = collect($l->value)->sum('clr_qty')??0;
@@ -672,11 +768,16 @@ class DailyProductionStatusController extends Controller
                     $l->short_qty = ($l->plan_target - $l->out_qty)??0;
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
+
+
+                    // if (in_array((int)$l->hr_line_id, $linesHavingMissingProduction)) {
+                    //     dump($l);   
+                    // }
                     return $l;
-                })->values();
+                })->filter()->values();
                 
             })->values();
-
+            // dd($prodData);
             $summary['in_qty'] = 0;
             $summary['out_qty'] = 0;
             $summary['short_qty'] = 0;
@@ -702,9 +803,9 @@ class DailyProductionStatusController extends Controller
             $data['value'] = $prodData;
             $data['summary'] = $summary;
             $data['type'] = 'success';
-        // } catch (\Throwable $th) {
-        //     $data['message'] = $th->getMessage();
-        // }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
         if ($request->wantsJson()) {
             return response()->json($data);
         }

@@ -71,6 +71,7 @@ class FocController extends Controller
             ->orderBy('file_no', 'asc')
             ->get();
 
+        $data['editId'] = request()->get('editId') ?? 0;
         return view('commercial/import/foc/index', compact('data'));
     }
 
@@ -249,6 +250,181 @@ class FocController extends Controller
             ->orderBy('id', 'asc')
             ->get();
         return response()->json($data);
+    }
+    public function view(int $foc_id){
+        $import_foc_data = DB::table('mbmcomm.import_foc')->where('id', $foc_id)->first();
+
+        $data['import_foc'] = DB::table('mbmcomm.import_foc as fc')
+            ->leftJoin('cm_file AS f', 'fc.file_id', 'f.id')
+            ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
+            ->leftJoin('bank AS b', 'sc.lc_open_bank_id', 'b.id')
+            ->leftJoin('hr_unit AS u', 'fc.unit_id', 'u.hr_unit_id')
+            ->leftJoin('mr_supplier AS s', 'fc.supplier_sup_id', 's.sup_id')
+            ->leftJoin('currencies AS c', 'fc.currency_id', 'c.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'fc.ship_mode_id', '=', 'ssm.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name as ssc', 'fc.ship_co_id', 'ssc.id')
+            ->join('mr_material_category as i', 'fc.item_id', '=', 'i.mcat_id')
+            ->leftJoin('mbmcomm.setup_vessel_name as fvn','fc.feeder_vessel','fvn.id')
+            ->leftJoin('mbmcomm.setup_vessel_name as mvn','fc.mother_vessel','mvn.id')
+            ->select(
+                'f.file_no',
+                'fc.file_id',
+                'fc.invoice_no',
+                'fc.container_unstuff_date',
+                'fc.eta_ctg',
+                'fc.freight',
+                'fc.feeder_voyage_no',
+                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
+                'fc.value',
+                'fc.cbm',
+                'u.hr_unit_name',
+                'u.hr_unit_logo',
+                'u.hr_unit_address',
+                'u.hr_unit_telephone',
+                's.sup_name',
+                'c.currency_name',
+                'c.currency_symbol',
+                'ssm.shipping_mode_name as ship_mode',
+                'i.mcat_id as mcat_id',
+                'fc.challan_no',
+                'fc.bl_no',
+                'fc.hbl_no',
+                'fc.weight',
+                'fc.value',
+                'fc.quantity',
+                'fc.package',
+                'fc.doc_type',
+                'fc.booking_id',
+                'sc.lc_contract_no',
+                'fc.mother_voyage_no',
+                'ssc.short_name as ship_co',
+                'fvn.vessel_name as feeder_vessel_name',
+                'mvn.vessel_name as mother_vessel_name',
+                DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_issue_date'),
+                DB::raw('DATE_FORMAT(fc.invoice_date,"%d-%m-%Y") as invoice_date'),
+                DB::raw('DATE_FORMAT(fc.bl_date,"%d-%m-%Y") as bl_date'),
+                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
+                DB::raw('DATE_FORMAT(fc.doc_dispatch_date,"%d-%m-%Y") as doc_dispatch_date'),
+                DB::raw('DATE_FORMAT(fc.berth_date,"%d-%m-%Y") as berth_date'),
+                DB::raw('DATE_FORMAT(fc.examine_date,"%d-%m-%Y") as examine_date'),
+                DB::raw('DATE_FORMAT(fc.delivery_date,"%d-%m-%Y") as delivery_date'),
+                DB::raw('DATE_FORMAT(fc.noting_date,"%d-%m-%Y") as noting_date'),
+                DB::raw('DATE_FORMAT(fc.assesment_date,"%d-%m-%Y") as assesment_date'),
+                DB::raw('DATE_FORMAT(fc.fac_arrive_date,"%d-%m-%Y") as fac_arrive_date'),
+            )
+            ->where('fc.id', $foc_id)
+            ->first();
+
+        $booking_id = $import_foc_data->booking_id;
+        $booking_data = $this->get_booking_list($booking_id) ?? null;
+        $booking_list = $booking_data['value'] ?? null;
+        $contract_ids = explode(',', $import_foc_data->sales_contract_id);
+        $file_ids = explode(',', $import_foc_data->file_id);
+        $sales_contract_wise_file = DB::table('cm_sales_contract as a')
+            ->leftJoin('bank as bnk', 'a.lc_open_bank_id', '=', 'bnk.id')
+            ->whereIn('a.id', $contract_ids)
+            ->select('a.id as sales_contract_id',  'a.lc_contract_no as contract_no', 'bnk.short_code')
+            ->distinct()
+            ->get();
+        $data["sales_contract_wise_file"] = [];
+        foreach ($contract_ids as $c_key => $c_id) {
+            $data["sales_contract_wise_file"][] = [
+                'sales_contract_id' => $c_id,
+                'file_id' => $file_ids[$c_key] ?? null,
+                'contract_no' => $sales_contract_wise_file->where('sales_contract_id', $c_id)->first()->contract_no ?? null,
+                'short_code' => $sales_contract_wise_file->where('sales_contract_id', $c_id)->first()->short_code ?? null,
+            ];
+        }
+        $import_foc_booking = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $foc_id)->get();
+        $import_foc_booking_details = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $foc_id)->get();
+        $import_foc_booking_size_details = DB::table('mbmcomm.import_foc_booking_size_details')->where('import_foc_id', $foc_id)->get();
+
+        collect($booking_list)->map(function ($q) use ($import_foc_booking, $import_foc_booking_details, $import_foc_booking_size_details) {
+            $imp_booking = $import_foc_booking->where('mr_booking_id', $q->id)->first();
+            $q->import_foc_booking_id = null;
+            if ($imp_booking) {
+                $q->checked = true;
+                $q->import_foc_booking_id = $imp_booking->id;
+                $q->import_qty = $imp_booking->import_qty;
+            }
+
+            if (isset($q->fab_detail)) {
+                $q->fab_detail = collect($q->fab_detail)->map(function ($r) use ($import_foc_booking_details) {
+                    $imp_booking_details = $import_foc_booking_details->where('mr_booking_details_id', $r->id)->first();
+                    $r->import_foc_booking_details_id = null;
+                    if ($imp_booking_details) {
+                        $r->checked = true;
+                        $r->import_foc_booking_details_id = $imp_booking_details->id;
+                        $r->import_qty = $imp_booking_details->import_qty;
+                    }
+                    return $r;
+                });
+            }
+
+
+            if (isset($q->zip_detail)) {
+                $q->zip_detail = collect($q->zip_detail)->map(function ($z) use ($import_foc_booking_size_details) {
+                    $imp_booking_size_details = $import_foc_booking_size_details->where('mr_booking_size_details_id', $z->id)->first();
+                    $z->import_foc_booking_size_details_id = null;
+                    if ($imp_booking_size_details) {
+                        $z->checked = true;
+                        $z->import_foc_booking_size_details_id = $imp_booking_size_details->id;
+                        $z->import_qty = $imp_booking_size_details->import_qty;
+                    }
+                    return $z;
+                });
+            }
+            return $q;
+        });
+        $data['port_list'] = [];
+        if (isset($import_foc_data->country)) {
+            $data['port_list'] = Port::with('country')->where('cnt_id', $import_foc_data->country)->get();
+            collect($data['port_list'])->map(function ($q) {
+                $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+                return $q;
+            });
+        }
+        $data["container"] = DB::table('mbmcomm.import_foc_container')->where('import_foc_id', $foc_id)->select('id', 'name as container_name', 'size as container_size')->get();
+        $data['files'] = DB::table('cm_file')
+            ->select('id', 'file_no',)
+            ->whereIn('id', $file_ids)
+            ->orderBy('file_no', 'asc')
+            ->get();
+        $data['type'] = 'success';
+        $data['booking_list'] = $booking_list;
+        $data['booking'] = DB::table('mr_booking_masters')
+            ->select('id', 'mr_booking_id')
+            ->where('id', $booking_id)
+            ->get();
+
+        $item = item_by_id();
+        $uom = uom_by_id();
+        $article = article_by_id();
+        $color = material_color_by_id();
+        $foc_data = DB::table('mr_foc_item as a')->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')->select('a.*', 'b.stl_no')->orderBy('a.style_id', 'ASC')->where('a.mr_foc_id', $import_foc_data->mr_foc_id)->get();
+        $com_foc_data = DB::table('mbmcomm.import_foc_item')->where('import_foc_id', $foc_id)->get();
+        collect($foc_data)->map(function ($q) use ($com_foc_data, $item, $uom, $article, $color) {
+            $com_foc = $com_foc_data->where('mr_foc_item_id', $q->id)->first();
+            $q->item_name = $item[$q->item_id]->item_name ?? null;
+            $q->uom_name = $uom[$q->uom_id]->measurement_short_name ?? null;
+            $q->article_name = $article[$q->article_id]->art_name ?? null;
+            $q->color_name = $color[$q->color_id]->clr_name ?? null;
+            if ($com_foc) {
+                $q->check = true;
+                $q->import_foc_item_id = $com_foc->id;
+            } else {
+                $q->check = false;
+                $q->import_foc_item_id = null;
+            }
+            return $q;
+        });
+        $data['foc_data'] = $foc_data;
+        $data['foc_items'] = DB::table('mr_foc')
+            ->select('id', 'foc_no')
+            ->where('id', $import_foc_data->mr_foc_id)
+            ->orderBy('id', 'asc')
+            ->get();
+        return view('commercial/import/foc/view', compact('data'));
     }
 
     public function file_wise_sales_contract_list(int $file_id)
@@ -739,7 +915,6 @@ class FocController extends Controller
             ->first();
 
         $import_foc->booking_data = json_decode($this->edit_file_wise_sales_contract_list($import_foc->file_id, $id)->getContent())->booking_list ?? null;
-
         return response()->json($import_foc);
     }
 

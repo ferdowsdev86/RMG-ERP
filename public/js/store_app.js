@@ -7993,6 +7993,357 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=script&lang=js&":
+/*!********************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=script&lang=js& ***!
+  \********************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "direct_gate_in_edit",
+  props: {
+    modalTitle: {
+      type: String,
+      "default": "Edit"
+    },
+    edit_data: {}
+  },
+  data: function data() {
+    return {
+      btn_loader: false,
+      pi_loader: false,
+      filter_pi_no: "",
+      filter_unit: "",
+      filter_buyer: "",
+      filter_sup_name: "",
+      filter_booking_no: "",
+      filter_category: "",
+      filter_total_pi_qty: "",
+      filter_send_by: "",
+      url: window.location.origin,
+      loader: false,
+      check_all_pi: false,
+      supplier: [],
+      isCameraOpen: false,
+      isPhotoTaken: false,
+      isShotPhoto: false,
+      isLoading: false,
+      imageData: [],
+      inputField: {
+        supplier_id: null,
+        supplier_name: '',
+        item: null,
+        receive_date: null,
+        challan_no: "",
+        images: [],
+        pi: []
+      },
+      selectedData: [],
+      idList: [],
+      unSelectedIds: []
+    };
+  },
+  created: function created() {
+    console.log("this.edit_data", this.edit_data);
+    this.getSupplierWisePi(2);
+    this.inputField.supplier_name = this.edit_data.sup_name;
+    this.inputField.challan_no = this.edit_data.challan_no;
+    this.inputField.item = parseInt(this.edit_data.item);
+    this.inputField.receive_date = this.edit_data.receive_date;
+    this.selectedData = this.edit_data.child_data;
+    this.extractIds();
+    console.log("this.idList", this.idList);
+  },
+  computed: {
+    filteredPiData: function filteredPiData() {
+      var _this = this;
+      var filteredPi = this.inputField.pi;
+      if (this.filter_pi_no && this.filter_pi_no.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$pi_no;
+          return (_value$pi_no = value.pi_no) === null || _value$pi_no === void 0 ? void 0 : _value$pi_no.toLowerCase().includes(_this.filter_pi_no.trim().toLowerCase().trim());
+        });
+      }
+      if (this.filter_unit && this.filter_unit.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$unit_name;
+          return (_value$unit_name = value.unit_name) === null || _value$unit_name === void 0 ? void 0 : _value$unit_name.toLowerCase().includes(_this.filter_unit.trim().toLowerCase().trim());
+        });
+      }
+      if (this.filter_buyer && this.filter_buyer.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$buyer_name;
+          return (_value$buyer_name = value.buyer_name) === null || _value$buyer_name === void 0 ? void 0 : _value$buyer_name.toLowerCase().includes(_this.filter_buyer.trim().toLowerCase().trim());
+        });
+      }
+      if (this.filter_sup_name && this.filter_sup_name.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$sup_name;
+          return (_value$sup_name = value.sup_name) === null || _value$sup_name === void 0 ? void 0 : _value$sup_name.toLowerCase().includes(_this.filter_sup_name.trim().toLowerCase().trim());
+        });
+      }
+      if (this.filter_booking_no && this.filter_booking_no.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$booking_no;
+          return (_value$booking_no = value.booking_no) === null || _value$booking_no === void 0 ? void 0 : _value$booking_no.toLowerCase().includes(_this.filter_booking_no.trim().toLowerCase().trim());
+        });
+      }
+      if (this.filter_category && this.filter_category.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$pi_category;
+          return (_value$pi_category = value.pi_category) === null || _value$pi_category === void 0 ? void 0 : _value$pi_category.toLowerCase().includes(_this.filter_category.trim().toLowerCase().trim());
+        });
+      }
+      if (this.filter_total_pi_qty && this.filter_total_pi_qty.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$total_pi_qty;
+          return (_value$total_pi_qty = value.total_pi_qty) === null || _value$total_pi_qty === void 0 ? void 0 : _value$total_pi_qty.toLowerCase().includes(_this.filter_total_pi_qty.trim().toLowerCase().trim());
+        });
+      }
+      if (this.filter_send_by && this.filter_send_by.trim().lenght != 0) {
+        filteredPi = filteredPi.filter(function (value) {
+          var _value$sender;
+          return (_value$sender = value.sender) === null || _value$sender === void 0 ? void 0 : _value$sender.toLowerCase().includes(_this.filter_send_by.trim().toLowerCase().trim());
+        });
+      }
+      var found_uncheck_pi = false;
+      Object.values(filteredPi).forEach(function (val) {
+        if (val.check == false) {
+          found_uncheck_pi = true;
+        }
+      });
+      Object.values(filteredPi).forEach(function (val) {
+        if (this.idList.includes(val.id)) {
+          val.check = true;
+        }
+      }.bind(this));
+      if (found_uncheck_pi) {
+        this.check_all_pi = false;
+      } else {
+        this.check_all_pi = true;
+      }
+      return filteredPi;
+    }
+  },
+  methods: {
+    getSupplierWisePi: function getSupplierWisePi(type) {
+      var _this2 = this;
+      this.pi_loader = true;
+      if (type == 1 && this.edit_data.sup_name.trim().length >= 3 || type == 2 && this.edit_data.sup_name.trim().length > 0) {
+        axios.get("/store_inventory/direct_gate_in/get_supplier_wise_pi/", {
+          params: {
+            supplier_name: this.edit_data.sup_name.trim()
+          }
+        }).then(function (response) {
+          _this2.pi_loader = false;
+          _this2.check_all_pi = false;
+          _this2.inputField.pi = Object.values(response.data.pi);
+        })["catch"](function (error) {
+          _this2.errors = true;
+        });
+      } else {
+        this.pi_loader = false;
+        this.inputField.pi = [];
+      }
+    },
+    extractIds: function extractIds() {
+      if (this.edit_data && this.edit_data.child_data && Array.isArray(this.edit_data.child_data)) {
+        this.idList = this.edit_data.child_data.map(function (item) {
+          return item.id;
+        });
+      }
+    },
+    check_all_pi_data: function check_all_pi_data() {
+      if (this.check_all_pi) {
+        var total_pi_qty = 0;
+        var total_receive_qty = 0;
+        Object.values(this.filteredPiData).forEach(function (val) {
+          val.check = true;
+        });
+      } else {
+        Object.values(this.filteredPiData).forEach(function (val) {
+          val.check = false;
+        });
+      }
+    },
+    check_all_pi_data_are_select_or_not: function check_all_pi_data_are_select_or_not(id, event) {
+      if (!event.target.checked) {
+        this.unSelectedIds.push(id);
+      } else {
+        var index = this.unSelectedIds.indexOf(id);
+        if (index !== -1) {
+          this.unSelectedIds.splice(index, 1);
+        }
+      }
+      var found_uncheck_pi = false;
+      Object.values(this.filteredPiData).forEach(function (val) {
+        if (val.check == false) {
+          found_uncheck_pi = true;
+        }
+      });
+      if (found_uncheck_pi) {
+        this.check_all_pi = false;
+      } else {
+        this.check_all_pi = true;
+      }
+    },
+    calculatePiInfo: function calculatePiInfo(pi_information) {
+      var total_pi_qty = 0;
+      var total_receive_qty = 0;
+      var found_uncheck_item = false;
+      Object.values(pi_information.pi_data).forEach(function (val) {
+        if (val.check) {
+          if (val.qty == null) {
+            val.qty = parseFloat(val.pi_qty ? val.pi_qty : 0);
+          }
+          total_pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
+          total_receive_qty += val.qty ? parseFloat(val.qty) : 0;
+        } else {
+          found_uncheck_item = true;
+        }
+      });
+      pi_information.total_pi_qty = total_pi_qty;
+      pi_information.total_receive_qty = total_receive_qty;
+      if (found_uncheck_item) {
+        this.check_all_pi = false;
+      } else {
+        this.check_all_pi = true;
+      }
+    },
+    modalClose: function modalClose() {
+      this.isCameraOpen = false;
+      this.isPhotoTaken = false;
+      this.isShotPhoto = false;
+      this.isLoading = false;
+      this.imageData = [];
+      this.dialog = false;
+    },
+    toggleCamera: function toggleCamera() {
+      if (this.isCameraOpen) {
+        this.isCameraOpen = false;
+        this.isPhotoTaken = false;
+        this.isShotPhoto = false;
+        this.stopCameraStream();
+      } else {
+        this.isCameraOpen = true;
+        this.createCameraElement();
+      }
+    },
+    createCameraElement: function createCameraElement() {
+      var _this3 = this;
+      this.isLoading = true;
+      var constraints = window.constraints = {
+        audio: false,
+        video: {
+          exact: "environment"
+        }
+      };
+      navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+        _this3.isLoading = false;
+        _this3.$refs.camera.srcObject = stream;
+      })["catch"](function (error) {
+        _this3.isLoading = false;
+        alert("May the browser didn't support or there is some errors.");
+      });
+    },
+    stopCameraStream: function stopCameraStream() {
+      var tracks = this.$refs.camera.srcObject.getTracks();
+      tracks.forEach(function (track) {
+        track.stop();
+      });
+    },
+    takePhoto: function takePhoto() {
+      var self = this;
+      if (!self.isPhotoTaken) {
+        self.isShotPhoto = true;
+        var FLASH_TIMEOUT = 50;
+        setTimeout(function () {
+          self.isShotPhoto = false;
+        }, FLASH_TIMEOUT);
+      }
+
+      // self.isPhotoTaken = !self.isPhotoTaken;
+
+      var context = self.$refs.canvas.getContext("2d");
+      context.drawImage(self.$refs.camera, 0, 0, 450, 337.5);
+      var canvas = document.getElementById("photoTaken").toDataURL("image/jpeg").replace("image/jpeg", "image/octet-stream");
+      self.imageData.push(canvas);
+    },
+    deleteFile: function deleteFile(item, k) {
+      this.imageData.splice(k, 1);
+    },
+    store: function store() {
+      this.btn_loader = true;
+      if (this.inputField.challan_no.trim().length == 0) {
+        this.btn_loader = false;
+        $.notify("Challan No is required!", "error");
+      } else if (this.inputField.item == null) {
+        this.btn_loader = false;
+        $.notify("Item is required!", "error");
+      } else if (Object.values(this.inputField.pi).length == 0) {
+        this.btn_loader = false;
+        $.notify("PI Not Found!", "error");
+      } else {
+        var found_check_pi = false;
+        Object.values(this.inputField.pi).every(function (v) {
+          if (v.check == true) {
+            found_check_pi = true;
+            return false;
+          }
+          return true;
+        });
+        if (found_check_pi) {
+          var filtered_pi = Object.values(this.inputField.pi).filter(function (pi) {
+            return pi.check == true;
+          });
+          var first_pi_sup_id = filtered_pi[0].sup_id;
+          var found_unmatched_pi = false;
+          Object.values(filtered_pi).every(function (pi_val) {
+            if (pi_val.sup_id != first_pi_sup_id) {
+              found_unmatched_pi = true;
+              return false;
+            }
+            return true;
+          });
+          if (found_unmatched_pi) {
+            this.btn_loader = false;
+            $.notify("Please select Same Supplier PI!", "error");
+          } else {
+            var self = this;
+            this.inputField.supplier_id = first_pi_sup_id;
+            this.inputField.images = this.imageData;
+            this.inputField.gate_in_code = this.edit_data.gate_in_code;
+            this.inputField.id = this.edit_data.id;
+            this.inputField.unSelectedIds = this.unSelectedIds;
+            axios.post("/store_inventory/direct_gate_in/update/".concat(this.edit_data.id), this.inputField).then(function (response) {
+              if (response.data.type === "success") {
+                if (self.isCameraOpen) {
+                  self.isCameraOpen = false;
+                  self.isPhotoTaken = false;
+                  self.isShotPhoto = false;
+                  self.stopCameraStream();
+                }
+                self.$emit("tableReset", response.data.value);
+                self.$emit("hideModal");
+              }
+              self.btn_loader = false;
+              $.notify(response.data.message, response.data.type);
+            });
+          }
+        } else {
+          this.btn_loader = false;
+          $.notify("Please select at least one PI!", "error");
+        }
+      }
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Index.vue?vue&type=script&lang=js&":
 /*!*********************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Index.vue?vue&type=script&lang=js& ***!
@@ -8003,23 +8354,28 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Create__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Create */ "./resources/js/components/Store-Inventory/DirectGateIn/Create.vue");
+/* harmony import */ var _Edit__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Edit */ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue");
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
 function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "direct_gate_in",
   components: {
-    CreateModal: _Create__WEBPACK_IMPORTED_MODULE_0__["default"]
+    CreateModal: _Create__WEBPACK_IMPORTED_MODULE_0__["default"],
+    EditModal: _Edit__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   data: function data() {
     return {
+      modalTitle: "Edit",
       view_modal: false,
       view_data: {
         child_data: {}
       },
       createModal: false,
+      editModal: false,
       url: window.location.origin,
       top: "0px",
       left: "0px",
@@ -8278,6 +8634,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     //End::DataTable
     create: function create() {
       this.createModal = true;
+    },
+    edit: function edit(direct_id) {
+      this.view_data = {
+        child_data: {}
+      };
+      var self = this;
+      axios.get("/store_inventory/direct_gate_in/show/" + direct_id).then(function (response) {
+        self.view_data = response.data;
+        self.editModal = true;
+      });
     },
     tableValue: function tableValue(value) {
       this.getListData();
@@ -32674,6 +33040,817 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=template&id=2b712f66&scoped=true&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=template&id=2b712f66&scoped=true& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0, 0, 0, 0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Payment Planning"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-right"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v("\n                    " + _vm._s(_vm.modalTitle) + "\n                ")]), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body py-2",
+    staticStyle: {
+      "padding-top": "20px",
+      "margin-bottom": "80px"
+    }
+  }, [_c("div", {
+    staticClass: "container-fluid"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.supplier_name,
+      expression: "inputField.supplier_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "supplier",
+      autocomplete: "off",
+      placeholder: "Enter Supplier Name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.inputField.supplier_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "supplier_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier"
+    }
+  }, [_vm._v("Supplier")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.challan_no,
+      expression: "inputField.challan_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "challan_no",
+      autocomplete: "off",
+      placeholder: "Enter Challan No"
+    },
+    domProps: {
+      value: _vm.inputField.challan_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "challan_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "challan_no"
+    }
+  }, [_vm._v("Challan No")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "item",
+      options: [{
+        key: 1,
+        value: "Fabric"
+      }, {
+        key: 2,
+        value: "Accessories"
+      }],
+      label: "value",
+      reduce: function reduce(item) {
+        return item.key;
+      },
+      placeholder: "Choose Item..."
+    },
+    model: {
+      value: _vm.inputField.item,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "item", $$v);
+      },
+      expression: "inputField.item"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "item"
+    }
+  }, [_vm._v("Item")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.receive_date,
+      expression: "inputField.receive_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "receive_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.receive_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "receive_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "receive_date"
+    }
+  }, [_vm._v("Receive Date :")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-9 py-0"
+  }, [_c("div", {
+    staticClass: "table-responsive",
+    staticStyle: {
+      height: "calc(100vh - 200px)",
+      width: "auto"
+    }
+  }, [_c("table", {
+    staticClass: "table table-hover table-sm table-bordered",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-top",
+    staticStyle: {
+      background: "aliceblue"
+    }
+  }, [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [Object.keys(_vm.inputField.pi).length > 0 ? _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.check_all_pi,
+      expression: "check_all_pi"
+    }],
+    attrs: {
+      type: "checkbox",
+      id: "check"
+    },
+    domProps: {
+      value: false,
+      checked: Array.isArray(_vm.check_all_pi) ? _vm._i(_vm.check_all_pi, false) > -1 : _vm.check_all_pi
+    },
+    on: {
+      change: [function ($event) {
+        var $$a = _vm.check_all_pi,
+          $$el = $event.target,
+          $$c = $$el.checked ? true : false;
+        if (Array.isArray($$a)) {
+          var $$v = false,
+            $$i = _vm._i($$a, $$v);
+          if ($$el.checked) {
+            $$i < 0 && (_vm.check_all_pi = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.check_all_pi = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.check_all_pi = $$c;
+        }
+      }, function ($event) {
+        return _vm.check_all_pi_data();
+      }]
+    }
+  }) : _vm._e()]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_pi_no,
+      expression: "filter_pi_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_pi_no",
+      autocomplete: "off",
+      placeholder: "PI. No.",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_pi_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_pi_no = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_unit,
+      expression: "filter_unit"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_unit",
+      autocomplete: "off",
+      placeholder: "Unit",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_unit
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_unit = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_buyer,
+      expression: "filter_buyer"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_buyer",
+      autocomplete: "off",
+      placeholder: "Buyer",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_buyer
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_buyer = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_sup_name,
+      expression: "filter_sup_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_sup_name",
+      autocomplete: "off",
+      placeholder: "Supplier",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_sup_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_sup_name = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_booking_no,
+      expression: "filter_booking_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_booking_no",
+      autocomplete: "off",
+      placeholder: "Booking. No.",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_booking_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_booking_no = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_category,
+      expression: "filter_category"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_category",
+      autocomplete: "off",
+      placeholder: "Category",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_category
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_category = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_total_pi_qty,
+      expression: "filter_total_pi_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_total_pi_qty",
+      autocomplete: "off",
+      placeholder: "Total PI Qty",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_total_pi_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_total_pi_qty = $event.target.value;
+      }
+    }
+  })]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_send_by,
+      expression: "filter_send_by"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_send_by",
+      autocomplete: "off",
+      placeholder: "Send By",
+      readonly: Object.keys(_vm.inputField.pi).length == 0
+    },
+    domProps: {
+      value: _vm.filter_send_by
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_send_by = $event.target.value;
+      }
+    }
+  })])])]), _vm._v(" "), _c("tbody", [_vm.pi_loader ? _c("tr", [_vm._m(0)]) : _vm._l(_vm.filteredPiData, function (pi_data, index) {
+    return _c("tr", {
+      key: index
+    }, [_c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: pi_data.check,
+        expression: "pi_data.check"
+      }],
+      attrs: {
+        type: "checkbox",
+        id: "check"
+      },
+      domProps: {
+        value: true,
+        checked: Array.isArray(pi_data.check) ? _vm._i(pi_data.check, true) > -1 : pi_data.check
+      },
+      on: {
+        click: function click($event) {
+          return _vm.check_all_pi_data_are_select_or_not(pi_data.id, $event);
+        },
+        change: function change($event) {
+          var $$a = pi_data.check,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+          if (Array.isArray($$a)) {
+            var $$v = true,
+              $$i = _vm._i($$a, $$v);
+            if ($$el.checked) {
+              $$i < 0 && _vm.$set(pi_data, "check", $$a.concat([$$v]));
+            } else {
+              $$i > -1 && _vm.$set(pi_data, "check", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.$set(pi_data, "check", $$c);
+          }
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.id) + " - " + _vm._s(pi_data.pi_no) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.unit_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.buyer_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.sup_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.booking_no) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.pi_category) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.total_pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_data.sender) + "\n                                            ")])]);
+  })], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 py-0",
+    staticStyle: {
+      "border-left": "1px solid #eee"
+    }
+  }, [_c("div", {
+    staticClass: "photo-section text-center"
+  }, [_c("div", {
+    staticClass: "camera-button"
+  }, [_c("button", {
+    staticClass: "btn btn-sm- btn-outline-primary button is-rounded",
+    "class": {
+      "is-primary": !_vm.isCameraOpen,
+      "is-danger": _vm.isCameraOpen
+    },
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {}
+    }
+  }, [!_vm.isCameraOpen ? _c("span", [_vm._v("Open Camera")]) : _c("span", [_vm._v("Close Camera")])])]), _vm._v(" "), _c("div", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: _vm.isCameraOpen && _vm.isLoading,
+      expression: "isCameraOpen && isLoading"
+    }],
+    staticClass: "camera-loading"
+  }, [_vm._m(1)]), _vm._v(" "), _vm.isCameraOpen ? _c("div", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.isLoading,
+      expression: "!isLoading"
+    }],
+    staticClass: "camera-box mt-1",
+    "class": {
+      flash: _vm.isShotPhoto
+    }
+  }, [_c("div", {
+    staticClass: "camera-shutter",
+    "class": {
+      flash: _vm.isShotPhoto
+    }
+  }), _vm._v(" "), _c("video", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.isPhotoTaken,
+      expression: "!isPhotoTaken"
+    }],
+    ref: "camera",
+    attrs: {
+      width: "100%",
+      height: "100%",
+      autoplay: ""
+    }
+  })]) : _vm._e(), _vm._v(" "), _vm.isCameraOpen && !_vm.isLoading ? _c("div", {
+    staticClass: "camera-shoot"
+  }, [_c("button", {
+    staticClass: "button",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.takePhoto
+    }
+  }, [_c("img", {
+    attrs: {
+      src: _vm.url + "/assets/img/camera--v2.png"
+    }
+  })])]) : _vm._e(), _vm._v(" "), _c("canvas", {
+    ref: "canvas",
+    staticStyle: {
+      display: "none"
+    },
+    attrs: {
+      id: "photoTaken",
+      width: 450,
+      height: 375.7
+    }
+  })]), _vm._v(" "), _vm.imageData.length > 0 ? _c("div", {
+    staticClass: "show-photo"
+  }, [_c("div", {
+    staticClass: "row"
+  }, _vm._l(_vm.imageData, function (img, k) {
+    return _c("div", {
+      staticClass: "col-2 px-1 py-0"
+    }, [_c("a", {
+      staticClass: "fa fa-times",
+      staticStyle: {
+        "vertical-align": "1px !important",
+        border: "1px solid red",
+        "border-radius": "25px !important",
+        background: "red !important",
+        color: "#fff !important",
+        position: "relative",
+        top: "20px"
+      },
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.deleteFile(img, k);
+        }
+      }
+    }), _vm._v(" "), _c("img", {
+      staticStyle: {
+        width: "100%",
+        height: "50px",
+        margin: "5px"
+      },
+      attrs: {
+        src: img
+      }
+    })]);
+  }), 0)]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close\n                    ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: _vm.store
+    }
+  }, [_vm.btn_loader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "las la-check"
+  }), _vm._v(" \n                        Save\n                    ")])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    attrs: {
+      colspan: "9"
+    }
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Index.vue?vue&type=template&id=f72711b4&scoped=true&":
 /*!*******************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Index.vue?vue&type=template&id=f72711b4&scoped=true& ***!
@@ -33253,7 +34430,21 @@ var render = function render() {
         staticClass: "ace-icon fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])])])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("View")])]), _vm._v(" "), row.im_qty == null ? _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.edit(row.id);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-edit bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("Edit")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))
@@ -33459,6 +34650,17 @@ var render = function render() {
     on: {
       hideModal: function hideModal($event) {
         _vm.createModal = false;
+      },
+      tableReset: _vm.tableValue
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.editModal ? _c("EditModal", {
+    attrs: {
+      modalTitle: _vm.modalTitle,
+      edit_data: _vm.view_data
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.editModal = false;
       },
       tableReset: _vm.tableValue
     }
@@ -80557,6 +81759,44 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.modal-header[data-v-30d6b858] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-30d6b858] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-30d6b858] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-30d6b858] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-30d6b858] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-30d6b858] {\r\n    color: black !important;\n}\n.vs__search[data-v-30d6b858] {\r\n    height: 20px !important;\n}\r\n\r\n/* .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\r\n} */\n.select-data .vs__selected-options[data-v-30d6b858] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-30d6b858]::-webkit-outer-spin-button,\r\ninput[data-v-30d6b858]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-30d6b858] {\r\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-30d6b858] {\r\n    background: aliceblue;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 99;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\nul.vs__dropdown-menu {\r\n    z-index: 1111 !important;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-2b712f66] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-2b712f66] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2b712f66] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-2b712f66] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-2b712f66] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-2b712f66] {\r\n    color: black !important;\n}\n.vs__search[data-v-2b712f66] {\r\n    height: 20px !important;\n}\r\n\r\n/* .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\r\n} */\n.select-data .vs__selected-options[data-v-2b712f66] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-2b712f66]::-webkit-outer-spin-button,\r\ninput[data-v-2b712f66]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-2b712f66] {\r\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-2b712f66] {\r\n    background: aliceblue;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 99;\n}\r\n", ""]);
 
 // exports
 
@@ -135122,6 +136362,66 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Create.vue?vue&type=style&index=1&id=30d6b858&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Create.vue?vue&type=style&index=1&id=30d6b858&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -206100,6 +207400,111 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue":
+/*!***********************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue ***!
+  \***********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Edit_vue_vue_type_template_id_2b712f66_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Edit.vue?vue&type=template&id=2b712f66&scoped=true& */ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=template&id=2b712f66&scoped=true&");
+/* harmony import */ var _Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Edit.vue?vue&type=script&lang=js& */ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _Edit_vue_vue_type_style_index_0_id_2b712f66_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css& */ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css&");
+/* harmony import */ var _Edit_vue_vue_type_style_index_1_id_2b712f66_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css& */ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_4__["default"])(
+  _Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Edit_vue_vue_type_template_id_2b712f66_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Edit_vue_vue_type_template_id_2b712f66_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "2b712f66",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Store-Inventory/DirectGateIn/Edit.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css&":
+/*!********************************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css& ***!
+  \********************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_2b712f66_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=0&id=2b712f66&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_2b712f66_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_2b712f66_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_2b712f66_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_2b712f66_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css&":
+/*!********************************************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_1_id_2b712f66_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=style&index=1&id=2b712f66&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_1_id_2b712f66_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_1_id_2b712f66_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_1_id_2b712f66_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_1_id_2b712f66_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=template&id=2b712f66&scoped=true&":
+/*!******************************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=template&id=2b712f66&scoped=true& ***!
+  \******************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_template_id_2b712f66_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=template&id=2b712f66&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/DirectGateIn/Edit.vue?vue&type=template&id=2b712f66&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_template_id_2b712f66_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_template_id_2b712f66_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Store-Inventory/DirectGateIn/Index.vue":
 /*!************************************************************************!*\
   !*** ./resources/js/components/Store-Inventory/DirectGateIn/Index.vue ***!
@@ -213609,7 +215014,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

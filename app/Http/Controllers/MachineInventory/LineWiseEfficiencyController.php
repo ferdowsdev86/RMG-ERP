@@ -2,57 +2,26 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
-use App\Http\Controllers\Controller;
-use App\Exports\MachineInventory\ExportLineWiseEfficiency;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
-use DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\MachineInventory\ExportLineWiseEfficiency;
 
 class LineWiseEfficiencyController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory
      */
     public function index()
     {
         $data['units'] = unit_by_id();
         $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
+
         return view('machine_inventory/line_wise_efficiency/index', compact('data'));
-    }
-
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
     }
 
     /**
@@ -65,6 +34,7 @@ class LineWiseEfficiencyController extends Controller
     {
         $fields = json_decode($request->fields);
         $data = $this->line_target_data($fields);
+        
         return $data;
     }
 
@@ -109,7 +79,8 @@ class LineWiseEfficiencyController extends Controller
             ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->get();
         $line_target_data = $query->groupBy(['hr_floor_name', 'hr_line_name']);
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $monthYear = Carbon::parse($fields->production_date)->format('Y-m');
+        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
 
@@ -161,27 +132,6 @@ class LineWiseEfficiencyController extends Controller
 
         return $data;
     }
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
 
     public function line_wise_efficiency_excel_data($unit_id, $production_date)
     {
@@ -192,6 +142,7 @@ class LineWiseEfficiencyController extends Controller
         $data = $this->line_target_data($fields);
         $filename = 'Line_Wise_Efficiency' . $data['unit_name'] . $production_date;
         $filename .= '.xlsx';
+        
         return Excel::download(new ExportLineWiseEfficiency($data), $filename);
     }
 }

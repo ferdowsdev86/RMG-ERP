@@ -297,9 +297,10 @@ class BundleCutController extends Controller
         'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name",
         DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"))
         ->where('sp.bcm_id',$id)
-        ->orderBy('sp.bcss_id','asc')
-        // ->orderBy('csz.bundle_no','asc')
+        // ->orderBy('sp.bcss_id','asc')
+        ->orderBy('sp.id','asc')
         ->get();
+        // dd($slip_records);
         // dd(collect($slip_records)->groupBy('group_code')->map(function($q){
         //     return collect($q)->groupBy('bcss_id')->values()->chunk(4);
         // }));

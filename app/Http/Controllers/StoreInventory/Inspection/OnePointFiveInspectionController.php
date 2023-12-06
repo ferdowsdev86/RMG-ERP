@@ -28,6 +28,7 @@ class OnePointFiveInspectionController extends Controller
             }
             $from_date = $to_date = "";
             $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
+
             $acc_code = $request->has('acc_code') && !empty($request->acc_code) ? $request->acc_code : '';
             if($request->has('from_date') && $request->has('to_date'))
             {
@@ -47,7 +48,7 @@ class OnePointFiveInspectionController extends Controller
                 $join->on('a.inspection_id', 'm.id')->where('m.type', '<>', 1);
             })
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-            ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'a.gi_child_id', 'gid.id')
             ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
             ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
             ->leftJoin('mr_article as art', 'bomb.mr_article_id', 'art.id')
@@ -96,7 +97,7 @@ class OnePointFiveInspectionController extends Controller
             if ($request->has('po') && strlen($request->po) > 0) {
                 $query = $query->where('po.po_no','LIKE','%'.$request->po.'%');
             }
-            
+
             if ($request->has('art_name') && strlen($request->art_name) > 0) {
                 $query = $query->where('art.art_name','LIKE','%'.$request->art_name.'%');
             }
@@ -124,7 +125,7 @@ class OnePointFiveInspectionController extends Controller
             }
 
             $query = $query->get()->paginate($limit);
-            
+
             return AccessoriesListResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

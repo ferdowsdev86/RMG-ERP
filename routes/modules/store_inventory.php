@@ -29,6 +29,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/', DirectGateInController::class);
         Route::get('/list', 'DirectGateInController@list');
         Route::get('/show/{id}', 'DirectGateInController@show');
+        Route::post('/update/{id}', 'DirectGateInController@update');
         Route::get('/get_supplier_wise_pi', 'DirectGateInController@getSupplierWisePiData');
         Route::get('/get_item_wise_pi_data/{pi_id}', 'DirectGateInController@getItemWisePiData');
     });

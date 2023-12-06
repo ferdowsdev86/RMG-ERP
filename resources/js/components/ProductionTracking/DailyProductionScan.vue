@@ -188,7 +188,15 @@
                                             <div class="defect_section" v-if="defectFlag">
                                                 <div class="mb-2" style="overflow: auto;">
                                                     <a class="btn btn-sm btn-primary pull-left" @click="prevBtn"><i class="fa fa-angle-double-left"></i> Prev </a>
+                                                    <button @click="saveDefect" class="btn btn-success pull-right btn-sm" id="upload" type="button">
+                                                        <i class="fa fa-save"></i> Submit
+                                                    </button>
                                                 </div>
+                                                <!-- <div class="defect_action text-center pt-3">
+                                                    <button @click="saveDefect" class="btn btn-success" id="upload" type="button">
+                                                        <i class="fa fa-save"></i> Submit
+                                                    </button>
+                                                </div> -->
                                                 <hr>
                                                 <div class="defect_list" style="overflow: auto; height: calc(100vh - 350px);">
                                                     <div class="row" style="width:99%">
@@ -201,19 +209,15 @@
                                                               </div> -->
 
                                                             <div class="form-check list-group-item align-items-center pt-1 pb-1" style="padding-left: 30px;">
-                                                                <input class="form-check-input" type="checkbox" :id="'gridCheck'+k" style="width: 19px; height: 19px;" v-model="select_issue" :value="lis.id">
-                                                                <label class="form-check-label" :for="'gridCheck'+k" style="padding-left: 5px;font-size: 18px;">
-                                                                  <i class="las la-grip-lines-vertical" style="font-size: 20px;"></i>{{ lis.name }}
+                                                                <input class="form-check-input" type="checkbox" :id="'gridCheck'+k" style="width: 15px; height: 15px;" v-model="select_issue" :value="lis.id">
+                                                                <label class="form-check-label" :for="'gridCheck'+k" style="padding-left: 0px;font-size: 15px;">
+                                                                  <i class="las la-grip-lines-vertical" style="font-size: 16px;"></i>{{ lis.name }}
                                                                 </label>
                                                               </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="defect_action text-center pt-3">
-                                                    <button @click="saveDefect" class="btn btn-success" id="upload" type="button">
-                                                        <i class="fa fa-save"></i> Submit
-                                                    </button>
-                                                </div>
+                                                
                                             </div>
                                             
                                         </div>

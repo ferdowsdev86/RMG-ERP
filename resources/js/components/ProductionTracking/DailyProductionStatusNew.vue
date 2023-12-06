@@ -216,7 +216,13 @@
                                                                             <span v-if="poData.line_loading_plan!=null">{{ poData.line_loading_plan.plan_eff }}%</span>
                                                                         </td>
                                                                         <td style="vertical-align: middle; text-align: center;">{{ poData.average }}%</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.countDay == 0 ? 1 : poData.countDay }}</td>
+                                                                        <td style="vertical-align: middle; text-align: center;">
+                                                                            {{ poData.countDay == 0 ? 1 : poData.countDay }}
+                                                                            <div class="tooltip2">
+                                                                                <i class="las la-info-circle" style="font-size: 16px;"></i>
+                                                                                <span class="tooltiptext">Sewing In: {{ poData.first_sewing_in }} <br />Sewing Out: {{ poData.last_sewing_out }}</span>
+                                                                            </div>
+                                                                        </td>
                                                                         <td style="vertical-align: middle; text-align: center;"></td>
 
                                                                         <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">{{ poData.linePlan }}</td>
@@ -622,5 +628,29 @@
     }
     .total-sub-td{
         vertical-align: middle; text-align: center; background-color: rgb(247, 247, 247);color: blue; font-weight:bold
+    }
+
+    .tooltip2 {
+        position: relative;
+        display: inline-block;
+    }
+
+    .tooltip2 .tooltiptext {
+        visibility: hidden;
+        width: 200px;
+        background-color: black;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px 8px;
+        word-wrap: break-word;
+
+        /* Position the tooltip */
+        position: absolute;
+        z-index: 1;
+    }
+
+    .tooltip2:hover .tooltiptext {
+        visibility: visible;
     }
 </style>

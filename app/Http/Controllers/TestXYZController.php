@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        // return $this->bonusArea();
         return "";
     }
 
@@ -3886,12 +3886,12 @@ class TestXYZController extends Controller
         $month = '11';
         $year = '2023';
         // $data = array(
-        //     '16F075016L' => array('amount' => '11424'),
+        //     '16F075016L' => array('amount' => '11424'), // 19E000134A-mbm, 08E010046B- ceil
         // );
-        $ruleId = 31;
+        $ruleId = 35;
         $flag = 0;
         $associateId = [
-            '21F045052I'
+            '08E010046B'
         ];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')

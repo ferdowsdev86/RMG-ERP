@@ -50125,7 +50125,16 @@ var render = function render() {
                   "vertical-align": "middle",
                   "text-align": "center"
                 }
-              }, [_vm._v(_vm._s(poData.countDay == 0 ? 1 : poData.countDay))]), _vm._v(" "), _c("td", {
+              }, [_vm._v("\n                                                                        " + _vm._s(poData.countDay == 0 ? 1 : poData.countDay) + "\n                                                                        "), _c("div", {
+                staticClass: "tooltip2"
+              }, [_c("i", {
+                staticClass: "las la-info-circle",
+                staticStyle: {
+                  "font-size": "16px"
+                }
+              }), _vm._v(" "), _c("span", {
+                staticClass: "tooltiptext"
+              }, [_vm._v("Sewing In: " + _vm._s(poData.first_sewing_in) + " "), _c("br"), _vm._v("Sewing Out: " + _vm._s(poData.last_sewing_out))])])]), _vm._v(" "), _c("td", {
                 staticStyle: {
                   "vertical-align": "middle",
                   "text-align": "center"
@@ -63736,7 +63745,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.add-new-line[data-v-885c0640] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-885c0640] {\n    position: relative;\n}\n.prod-relative button[data-v-885c0640] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-885c0640] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-885c0640] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-885c0640] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-885c0640] {\n    white-space: nowrap !important;\n}\ntd[data-v-885c0640] {\n    white-space: nowrap !important;\n}\n.total-sub-td[data-v-885c0640]{\n    vertical-align: middle; text-align: center; background-color: rgb(247, 247, 247);color: blue; font-weight:bold\n}\n", ""]);
+exports.push([module.i, "\n.add-new-line[data-v-885c0640] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-885c0640] {\n    position: relative;\n}\n.prod-relative button[data-v-885c0640] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-885c0640] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-885c0640] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-885c0640] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-885c0640] {\n    white-space: nowrap !important;\n}\ntd[data-v-885c0640] {\n    white-space: nowrap !important;\n}\n.total-sub-td[data-v-885c0640]{\n    vertical-align: middle; text-align: center; background-color: rgb(247, 247, 247);color: blue; font-weight:bold\n}\n.tooltip2[data-v-885c0640] {\n    position: relative;\n    display: inline-block;\n}\n.tooltip2 .tooltiptext[data-v-885c0640] {\n    visibility: hidden;\n    width: 200px;\n    background-color: black;\n    color: #fff;\n    text-align: center;\n    border-radius: 6px;\n    padding: 5px 8px;\n    word-wrap: break-word;\n\n    /* Position the tooltip */\n    position: absolute;\n    z-index: 1;\n}\n.tooltip2:hover .tooltiptext[data-v-885c0640] {\n    visibility: visible;\n}\n", ""]);
 
 // exports
 

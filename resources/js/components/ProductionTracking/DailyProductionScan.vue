@@ -137,7 +137,7 @@
         <!-- modal -->
         <div class="modal fade apps-modal" id="file-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="min-height: 100px; width: 85%; left: 15%; top: -20px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+                <div class="modal-content" style="min-height: 100px; width: 90%; left: 8%; top: -5px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
                     
                     <div class="panel">
                         <div class="panel-heading">
@@ -192,13 +192,18 @@
                                                 <hr>
                                                 <div class="defect_list" style="overflow: auto; height: calc(100vh - 350px);">
                                                     <div class="row" style="width:99%">
-                                                        <div class="col-sm-6 pt-2 pb-0" v-for="(lis,k) in attributes.defect_list">
-                                                            
-
-                                                            <div class="form-check list-group-item align-items-center pt-1 pb-1" style="padding-left: 30px;">
+                                                        <div class="col-sm-3 pt-2 pb-0" v-for="(lis,k) in attributes.defect_list">
+                                                            <!-- <div class="form-check list-group-item align-items-center pt-1 pb-1" style="padding-left: 30px;">
                                                                 <input class="form-check-input" type="checkbox" :id="'gridCheck'+k" style="width: 27px; height: 27px;" v-model="select_issue" :value="lis.id">
                                                                 <label class="form-check-label" :for="'gridCheck'+k" style="padding-left: 5px;font-size: 25px;">
                                                                   <i class="las la-grip-lines-vertical" style="font-size: 30px;"></i>{{ lis.name }}
+                                                                </label>
+                                                              </div> -->
+
+                                                            <div class="form-check list-group-item align-items-center pt-1 pb-1" style="padding-left: 30px;">
+                                                                <input class="form-check-input" type="checkbox" :id="'gridCheck'+k" style="width: 19px; height: 19px;" v-model="select_issue" :value="lis.id">
+                                                                <label class="form-check-label" :for="'gridCheck'+k" style="padding-left: 5px;font-size: 18px;">
+                                                                  <i class="las la-grip-lines-vertical" style="font-size: 20px;"></i>{{ lis.name }}
                                                                 </label>
                                                               </div>
                                                         </div>
@@ -605,6 +610,9 @@ window.addEventListener('keydown', function(e) {
 </script>
 
 <style scoped>
+.modal-open .apps-modal .modal-dialog{
+    max-width:95%;
+}
 .qrcode-box{
     height:100px !important;
 }

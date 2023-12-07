@@ -48691,7 +48691,12 @@ var render = function render() {
       "font-size": "18px",
       "font-weight": "bold"
     }
-  }, [_vm._v("Finishing")]) : _vm._e(), _vm._v(" "), _vm.status == "Out" ? _c("em", {
+  }, [_vm._v("Finishing")]) : _vm._e(), _vm._v(" "), _vm.opr_id == "9" ? _c("em", {
+    staticStyle: {
+      "font-size": "18px",
+      "font-weight": "bold"
+    }
+  }, [_vm._v("Wash")]) : _vm._e(), _vm._v(" "), _vm.status == "Out" ? _c("em", {
     staticStyle: {
       "font-size": "18px",
       "font-weight": "bold"

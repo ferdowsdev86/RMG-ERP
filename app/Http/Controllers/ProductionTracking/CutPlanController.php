@@ -1860,18 +1860,22 @@ class CutPlanController extends Controller
                         // $q->total_po = count($q->po);
                         return $q;
                     });
-                // dd($request->cutting_id, $markerRecode);
                 $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
                 'order_id' => $style['order_id']])->orderByDesc('id')->first();
-                $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+                if($bundle_cut != null){
+                    $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+                }else{
+                    $bc_size_shade = null;
+                }
+                
                 $bundleNo = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
                 $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
 
 
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
-                // dd($markerRecode);
+                // dd($bundleNo, $startNo, $markerRecode);
 
                 $cutMarkerSizeIds = [];
 

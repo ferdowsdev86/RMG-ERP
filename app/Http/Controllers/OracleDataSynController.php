@@ -26,7 +26,7 @@ class OracleDataSynController extends Controller
     {
         $this->styleService->styleOrcSyn();
         $this->styleService->styleOrcSynUpdate();
-        $this->orderDataSyn();
+        // $this->orderDataSyn();
         return $this->orderDataSynUpdate();
     }
 
@@ -102,6 +102,7 @@ class OracleDataSynController extends Controller
 
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
+                ->where('order_year', '>', 2022)
                 ->get();
 
             $getOrcOrder = DB::connection('oracle')
@@ -119,6 +120,7 @@ class OracleDataSynController extends Controller
             // dd($getSty);
             $oracleDB = oracle_db();
             $update = [];
+            $insert = [];
             foreach ($getOrder as $key => $order) {
                 $stlId = $order->stl_id;
                 $getOrcSty = $getSty[$stlId]??null;
@@ -146,7 +148,7 @@ class OracleDataSynController extends Controller
                             $erp_data = DB::connection('oracle')
                                 ->table('mbm_order')->insert($order);
                         }*/
-                    
+                        $insert[] = (array) $order;
                     }elseif(isset($getOrcOrder[$order->ERP_ID])){
                         $oraOrd = $getOrcOrder[$order->ERP_ID];
                         
@@ -156,16 +158,25 @@ class OracleDataSynController extends Controller
                     }
                 }
             }
-            // dd($update);
-            $getUpdate = collect($update)->take(20);
-            // dd($getUpdate);
-            foreach ($getUpdate as $key => $value) {
-                $value = (array) $value;
-                $oracleDB
-                ->table('mbm_order')
-                ->where('erp_id', $value['ERP_ID'])
-                ->update($value);
+
+            if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(50);
+                foreach ($chunk as $key => $n) {        
+                    $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
+                }
             }
+            if(count($update) > 0){
+                $getUpdate = collect($update)->take(20);
+                // dd($getUpdate);
+                foreach ($getUpdate as $key => $value) {
+                    $value = (array) $value;
+                    $oracleDB
+                    ->table('mbm_order')
+                    ->where('erp_id', $value['ERP_ID'])
+                    ->update($value);
+                }
+            }
+            
             return "success";
         } catch (\Exception $e) {
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue '.$e->getMessage()]);

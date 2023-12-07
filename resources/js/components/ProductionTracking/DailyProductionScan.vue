@@ -7,6 +7,7 @@
                         <h4 class="card-title text-primary mb-1">
                             <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '2'">Sewing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '3'">Finishing</em>
+                            <em style="font-size: 18px; font-weight:bold" v-if="opr_id == '9'">Wash</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="status == 'Out'"> Production</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="status == 'In'"> In</em>
 

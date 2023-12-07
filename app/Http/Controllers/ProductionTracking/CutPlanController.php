@@ -81,7 +81,7 @@ class CutPlanController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+            // dd($request->markers);
             $dateTime = date('Y-m-d H:i:s');
             if(!empty($request->id)){
                 $master_collection =  collect($request->all())
@@ -116,7 +116,7 @@ class CutPlanController extends Controller
                     foreach ($request->markers as $marker) {
                         if(isset($marker['id']) && !empty($marker['id']))
                         {
-                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "sizes","remaining_plies","statements"])->all());
+                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "sizes","remaining_plies","statements", 'old_plies'])->all());
                             foreach ($marker['sizes'] as $value) {
                                 CutPlanMarkerSize::find($value['id'])->update(['cut_qty'=>$value['cut_qty']]);
                             }
@@ -286,6 +286,7 @@ class CutPlanController extends Controller
 
         $markers = collect(CutPlanMarker::with(['sizes','statements'])->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             $marker = (Object)[];
+            $marker->old_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
             $marker->remaining_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
             $marker->id =  $q->id;
             $marker->cpm_id =  $q->cpm_id;

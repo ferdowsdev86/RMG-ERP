@@ -585,7 +585,7 @@
                                                                         <input type="text" v-model="st.st_remarks" :id="`st_marker_remarks_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                 </tr>
-                                                                <tr :key="i+'_mark'" v-if="parseInt(item.remaining_plies) > 0" style="background:rgb(255, 186, 186);">
+                                                                <tr :key="i+'_mark'" v-if="parseInt(item.old_plies) > 0" style="background:rgb(255, 186, 186);">
 
                                                                     <td class="text-center p-0"  @click="fields.id ? markerEntryModal(item) : ''">{{item.cut_no}}</td>
                                                                     <td v-for="(size,j) in item.sizes" :key="i+'mark_'+j" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#fff;' : ''">
@@ -593,7 +593,8 @@
                                                                     </td>
                                                                     <td v-if="typeof fields.size_category !== 'undefined' && Object.values(fields.size_category).length > 1" class="text-center">{{ item.size_category }}</td>
                                                                     <td class="text-center">
-                                                                        {{ item.remaining_plies }}
+                                                                        <!-- {{ item.remaining_plies }} -->
+                                                                        <input type="number"  v-model="item.remaining_plies" @input="callRemainingRow(item,i)" min="0" :id="`marker_cut_qty_${i}`" class="text-center custom-input" />
                                                                     </td>
                                                                     <td class="text-center">{{ parseInt(item.total_item_qty) - parseInt(Object.values(item.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_item_qty || 0),0)) }}</td>
                                                                     <td class="text-center p-0">
@@ -2149,6 +2150,23 @@ export default {
             }
             return sizes;
         },
+        callRemainingRow(marker,index)
+        {
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                if(marker.remaining_plies !== ''){
+                    if(parseInt(marker.remaining_plies) > parseInt(marker.old_plies)){
+                        $.notify('Plies can not be exists Remaining plies', 'error');
+                        marker.remaining_plies = marker.old_plies;
+                    }else{
+                        let remainPlie = parseInt(marker.old_plies) - parseInt(marker.remaining_plies);
+                        marker.total_plies = marker.total_plies - remainPlie;
+                        marker.old_plies = marker.remaining_plies;
+                        this.callMarkerEachRow(marker,index);
+                    }
+                }
+            }, 800);
+        },
         callMarkerEachRow(marker,index)
         {
             clearTimeout(this.delayTimeout);
@@ -2296,7 +2314,7 @@ export default {
 
                         });
                         marker.net_yds = parseFloat(marker.yds) > 0 && parseFloat(marker.inches) > 0 ? parseInt(Math.round((parseFloat(marker.yds) + parseFloat(marker.inches)/36) * parseInt(marker.remaining_plies))) : 0;
-                        console.log(marker.net_yds,marker.yds,marker.inches,marker.remaining_plies);
+                        // console.log(marker.net_yds,marker.yds,marker.inches,marker.remaining_plies);
                         marker.net_yds_extra = parseInt(marker.net_yds) > 0 ? (parseInt(marker.net_yds) + parseInt(Math.round(parseInt(marker.net_yds) * 0.02))) : 0;
                         total_marker_cut_qty  += parseInt(marker.total_cut_qty);
                         total_marker_plies    += (parseInt(marker.remaining_plies || 0) + parseInt(Object.values(marker.statements).reduce((total,st) => parseInt(total) + parseInt(st.st_total_plies || 0),0)));

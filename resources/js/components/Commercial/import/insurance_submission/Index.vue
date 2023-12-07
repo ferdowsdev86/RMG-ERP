@@ -109,12 +109,14 @@
                                                                  <i class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row,options.responseData.indexOf(row))">
-                                                                        <i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
-                                                                    </a>
-
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="view(row)">
                                                                         <i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                                    </a>
+                                                                    <a v-if="row.sent_finance === '0'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row,options.responseData.indexOf(row))">
+                                                                        <i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
+                                                                    </a>
+                                                                    <a v-if="row.sent_finance === '0'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="sendToFinance(row)">
+                                                                        <i class="text-info fa fa-share-square-o bigger-120" aria-hidden="true"></i> <span class="text-black">Send To Finance</span>
                                                                     </a>
                                                                 </div>
                                                             </div>
@@ -188,12 +190,13 @@
                                         <div class="col">
                                             <div class="row mx-2" style="display: flex; justify-content: space-between;">
                                                 <div class="col-3 pb-0">
+                                                    <template v-if="modalType === 'Add'" >
                                                     <div class="form-group has-float-label">
                                                         <v-select
                                                             v-model="fields.insurance_company_id"
                                                             :filterable="false"
                                                             :options="insurance_company_data"
-                                                            label="company_name"
+                                                            label="company_name" @input="getInvoiceList"
                                                             :reduce="(insurance_company) => insurance_company.id"
                                                             id="insurance_company"
                                                             placeholder="Search Insurance Company. ... ..."
@@ -204,30 +207,8 @@
                                                         </v-select>
                                                         <label for="insurance_company">Insurance Company</label>
                                                     </div>
+                                                </template>
                                                 </div>
-
-                                                <div class="col-3 pb-0">
-                                                    <div class="form-group has-float-label">
-                                                        <v-select
-                                                            v-model="invoice_id"
-                                                            :filterable="false"
-                                                            @input="setInvoiceData"
-                                                            :options="invoices"
-                                                            label="marine_cover_no"
-                                                            :reduce="(invoice) => invoice.id"
-                                                            @search="onSearch"
-                                                            id="Marine_id"
-                                                            placeholder="Search Marine No. ... ..."
-                                                        >
-                                                            <template slot="no-options">
-                                                                Type to search Marine No. ...
-                                                            </template>
-                                                        </v-select>
-                                                        <label for="Marine_no">Marine No</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 pb-0"></div>
-
                                                 <div class="col-3 pb-0"></div>
                                             </div>
                                             <div class="row mt-0">
@@ -241,7 +222,7 @@
                                                                             <thead>
                                                                                 <tr class="sticky-top bg-primary">
                                                                                     <th scope="col" class="bg-primary text-center">SL</th>
-                                                                                    <th scope="col" class="bg-primary text-center">MC -ADN.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">MC - ADN.</th>
                                                                                     <th scope="col" class="bg-primary text-center">BTB No.</th>
                                                                                     <th scope="col" class="bg-primary text-center">Invoice Value</th>
                                                                                     <th scope="col" class="bg-primary text-center">Premium(BDT)</th>
@@ -254,31 +235,20 @@
                                                                                 <template v-if="fields.invoices.length > 0">
                                                                                     <tr v-for="(invoice,i) in fields.invoices" :key="i">
                                                                                         <td>{{i+1}}</td>
-                                                                                        <td class="text-center">{{invoice.marine_cover_no}}</td>
-                                                                                        <td class="text-center">{{invoice.lc_number}}</td>
+                                                                                        <td class="text-center">{{ invoice.marine_cover_no }}</td>
+                                                                                        <td class="text-center">{{ invoice.lc_number }}</td>
                                                                                         <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(invoice.total_amend_amount)}}</td>
-                                                                                        <td class="text-right">
-                                                                                            <input
-                                                                                                type="number"
-                                                                                                class="form-control"
-                                                                                                @input="setCalculationData"
-                                                                                                v-model="invoice.insurance_value"
-                                                                                                :id="'premium-amount-'+i"
-                                                                                                style="margin: 0 auto;"
-                                                                                                min="0"
-                                                                                            />
-                                                                                        </td>
-                                                                                        <td class="text-center">{{invoice.marine_cover_date}}</td>
-                                                                                        <td class="text-center"><input type="text" class="form-control" v-model="invoice.receipt_no" :id="'receipt-no-'+i" style="margin: 0 auto;" /></td>
+                                                                                        <td class="text-right">{{ invoice.insurance_value }}</td>
+                                                                                        <td class="text-center">{{ invoice.marine_cover_date }}</td>
+                                                                                        <td class="text-center">{{ invoice.receipt_no }}</td>
                                                                                         <td class="text-center">
-                                                                                            <button type="button" class="btn btn-danger btn-sm" @click="removeInvoice(i)"><i class="ace-icon fa fa-trash text-white fa-sm"></i></button>
+                                                                                            <button type="button" class="btn btn-danger btn-sm"  @click="removeInvoice(invoice,i)"><i class="ace-icon fa fa-trash text-white fa-sm"></i></button>
                                                                                         </td>
                                                                                     </tr>
                                                                                     <tr>
-                                                                                        <td></td>
-                                                                                        <td class="text-center" colspan="2"></td>
-                                                                                        <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(total_invoice_value)}}</td>
-                                                                                        <td class="text-right">TK&nbsp;{{new Intl.NumberFormat('en-IN').format(total_premium_amount)}}</td>
+                                                                                        <td class="text-right" colspan="3"><b>TOTAL</b></td>
+                                                                                        <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(fields.invoices.reduce((total,item) => parseFloat(total) + parseFloat(item.total_amend_amount),0)) }}</td>
+                                                                                        <td class="text-right">TK&nbsp;{{new Intl.NumberFormat('en-IN').format(fields.invoices.reduce((total,item) => parseFloat(total) + parseFloat(item.insurance_value),0))}}</td>
                                                                                         <td class="text-center" colspan="3"></td>
                                                                                     </tr>
                                                                                 </template>
@@ -291,6 +261,56 @@
                                                                         </table>
                                                                     </div>
                                                                 </div>
+
+                                                              <template  v-if="modalType !== 'Add'" >
+                                                                <br>
+                                                                <br>
+
+                                                                <div class="col-12" style="margin-bottom: -17px;">
+                                                                <i class="fa fa-plus-square" aria-hidden="true"></i> <b>Available Invoices</b>
+                                                            </div>
+                                                                <div class="col-12">
+                                                                    <div class="table-responsive" style="padding-bottom: 0px; margin-bottom: 0px;">
+                                                                        <table class="table table-sm table-bordered table-hover text-center">
+                                                                            <thead>
+                                                                                <tr class="sticky-top bg-primary">
+                                                                                    <th scope="col" class="bg-primary text-center">SL</th>
+                                                                                    <th scope="col" class="bg-primary text-center">MC - ADN.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">BTB No.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Invoice Value</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Premium(BDT)</th>
+                                                                                    <th scope="col" class="bg-primary text-center">COVER NO DT.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Receipt no.</th>
+                                                                                    <th scope="col" class="bg-primary text-center"></th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <template v-if="available.length > 0">
+                                                                                    <tr v-for="(invoice,i) in available" :key="i">
+                                                                                        <td>{{i+1}}</td>
+                                                                                        <td class="text-center">{{ invoice.marine_cover_no }}</td>
+                                                                                        <td class="text-center">{{ invoice.lc_number }}</td>
+                                                                                        <td class="text-right">$&nbsp;{{new Intl.NumberFormat('en-IN').format(invoice.total_amend_amount)}}</td>
+                                                                                        <td class="text-right">{{ invoice.insurance_value }}</td>
+                                                                                        <td class="text-center">{{ invoice.marine_cover_date }}</td>
+                                                                                        <td class="text-center">{{ invoice.receipt_no }}</td>
+                                                                                        <td class="text-center">
+                                                                                            <button :disabled="fields.invoices.map(item => item.id).includes(invoice.id)" type="button" class="btn btn-success btn-sm" @click="addInvoice(invoice)"><i class="fa fa-plus-square fa-sm text-white" aria-hidden="true"></i></button>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                
+                                                                                </template>
+                                                                                <template v-else>
+                                                                                    <tr>
+                                                                                        <td colspan="8" class="text-center text-danger">No Record Available</td>
+                                                                                    </tr>
+                                                                                </template>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                              </template>  
+                                            
                                                             </div>
                                                         </div>
                                                     </div>
@@ -436,6 +456,7 @@
                 errors: {},
                 invoice_id: "",
                 invoices: [],
+                available: [],
                 total_invoice_value: 0,
                 total_premium_amount: 0,
                 insurance_company_data: [],
@@ -464,17 +485,7 @@
             }
         },
         computed: {
-            filteredData() {
-                let conditions = [];
-                if (conditions.length > 0) {
-                    return this.tableData.filter((data) => {
-                        return conditions.every((condition) => {
-                            return condition(data);
-                        });
-                    });
-                }
-                return this.tableData;
-            },
+          
         },
         methods: {
             //Start::DataTable
@@ -571,47 +582,24 @@
             },
             //End::DataTable
             
-            onSearch(search, loading) {
-                this.invoices = [];
+            getInvoiceList() {
+                this.fields.invoices = [];
                 let insurance_company_id = this.fields.insurance_company_id;
-                if (search.length) {
-                    loading(true);
-                    axios
-                        .get(this.url + "/commercial/import/insurance_submission/invoice_list", {
+                if (insurance_company_id) {
+                    axios.get(this.url + "/commercial/import/insurance_submission/invoice_list", {
                             params: {
-                                search_text: search,
                                 insurance_company_id: insurance_company_id,
                             },
                         })
                         .then((response) => {
-                            this.invoices = response.data;
+                            this.fields.invoices = response.data;
                         })
                         .catch((error) => {
                             console.log(error);
-                            this.errors = true;
-                        })
-                        .finally(() => {
-                            loading(false);
                         });
                 }
             },
-            setInvoiceData() {
-                if (this.invoices.filter((invoice) => parseInt(invoice.id) === parseInt(this.invoice_id)).length > 0) {
-                    let invoice = this.invoices.filter((invoice) => {
-                        return parseInt(invoice.id) == parseInt(this.invoice_id);
-                    })[0];
-                    const found = this.fields.invoices.some((inv) => inv.id === this.invoice_id);
-                    if (found) {
-                        $.notify("This invoices is already enlisted", "error");
-                    }
-                    if (!found) {
-                        this.fields.invoices.push(invoice);
-                    }
 
-                    this.invoice_id = "";
-                    this.setCalculationData();
-                }
-            },
             setCalculationData() {
                 this.total_invoice_value = 0;
                 this.total_premium_amount = 0;
@@ -626,9 +614,32 @@
                 this.fields.total_invoice_value = this.total_invoice_value;
                 this.fields.total_premium_amount = this.total_premium_amount;
             },
-            removeInvoice(i) {
+            removeInvoice(invoice,i) {
                 this.fields.invoices.splice(i, 1);
-                this.setCalculationData();
+                if(this.fields.id)
+                {
+                    if(!this.available.find(item =>  parseInt(item.id) === parseInt(invoice.id)))
+                    {
+                        this.available.push(invoice);
+                    }
+                }
+            },
+         
+            addInvoice(data) 
+            {
+                    const found = this.fields.invoices.some(inv => inv.id === data.id);
+
+                    if(found)
+                    {
+                        $.notify('This invoices is already enlisted','error');
+                    }
+                    if(!found)
+                    {
+
+                        this.fields.invoices.push(data); 
+                    }
+                    this.setCalculationData();
+    
             },
             view(item) {
                 this.insuranceSubmissionReportData = {};
@@ -650,12 +661,14 @@
                     total_premium_amount: 0,
                 };
 
+                this.available= [],
+
                 this.save_btn_loading = false;
                 this.modalType = "Add";
                 this.modalTitle = `Add Insurance Submission`;
                 this.dialog = true;
             },
-            edit(data, k) {
+            edit(data) {
                 this.fields = {
                     id: data.id,
                     date: data.date,
@@ -664,11 +677,13 @@
                     invoices: [],
                 };
                 this.save_btn_loading = false;
-                this.fields.index = k;
+               
 
                 try {
                     axios.get("/commercial/import/insurance_submission/edit/" + data.id).then((response) => {
-                        this.fields.invoices = response.data;
+                        console.log(response.data);
+                        this.fields.invoices = response.data.edit;
+                        this.available = response.data.available;
                         this.setCalculationData();
                         this.modalType = "Update";
                         this.modalTitle = `Edit Insurance Submission`;
@@ -691,12 +706,7 @@
                             if (response.data.status === true) {
                                 this.dialog = false;
                                 this.save_btn_loading = false;
-                                var k = this.fields.index;
-                                // this.filteredData[k].code = response.data.value.code;
-                                // this.filteredData[k].total_invoice_value = response.data.value.total_invoice_value;
-                                // this.filteredData[k].total_premium_amount = response.data.value.total_premium_amount;
-                                // this.filteredData[k].invoice_no = response.data.value.invoice_no;
-                                // this.filteredData[k].date = response.data.value.date;
+                              
                                 this.getListData();
                             }
 
@@ -726,6 +736,24 @@
 
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
                     });
+                }
+            },
+
+            sendToFinance(data){
+
+                if (confirm("Are you sure?")) {
+                    try {
+                        axios.post("/commercial/import/insurance_submission_send", data).then((response) => {
+                            if (response.data.status === true) {
+                                
+                                this.getListData();
+                            }
+
+                            $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                        });
+                    } catch (e) {
+                        console.log(e);
+                    }
                 }
             },
         },

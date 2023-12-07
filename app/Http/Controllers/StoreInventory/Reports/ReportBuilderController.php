@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\StoreInventory\Reports;
 
 use App\User;
-use DB, Excel, PDF;
+use Excel, PDF;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
 use App\Models\BillTracking\Setup\BillType;
-use App\Exports\BillReceive\ReportBuilderExport;
+use App\Exceptions\UserDisplayableException;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
+use App\Exports\BillReceive\ReportBuilderExport;
 
 class ReportBuilderController extends Controller
 {
@@ -30,6 +32,33 @@ class ReportBuilderController extends Controller
         return view('store_inventory.reports.index', compact('data'));
     }
 
+    public function getColorByChallan(Request $request)
+    {
+        try {
+            if (!$request->has('gate_in_id')) {
+                throw new UserDisplayableException('Challan no required!');
+            }
+            DB::enableQueryLog();
+            $clrs = DB::table("mr_material_color as clr")
+                ->select(DB::raw("CONCAT(CONCAT(clr.clr_addt_name, ' (',clr.clr_name),'',')') as label"), 'clr.clr_id as value')
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'sif.clr_id', 'clr.clr_id')
+                ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', 'sif.inspection_id')
+                ->where('sim.gi_id', $request->gate_in_id)
+                ->distinct()
+                ->get();
+
+            // dd(DB::getQueryLog());
+            if ($clrs->count() == 0) {
+                throw new UserDisplayableException('No color found!');
+            }
+
+            return response()->json($clrs);
+        } catch (UserDisplayableException $ex) {
+            return response()->json(['message' => $ex->getMessage()], 400);
+        }
+        
+    }
+
     public function report_data(Request $request)
     {
         $result['type'] = 'success';
@@ -40,6 +69,7 @@ class ReportBuilderController extends Controller
             {
                 $bills = $this->four_point_inspection_report($input);
                 $result['data']     = $bills['report'];
+                $result['summary']  = $bills['summary'];
                 $result['date']     = $bills['date'];
                 $urldata = http_build_query($input) . "\n";
 
@@ -220,9 +250,12 @@ class ReportBuilderController extends Controller
         ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
             $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
         })
+        ->when(isset($input['clr_id']), function ($q) use ($input) {
+            $q->where('f.clr_id', $input['clr_id']);
+        })
         ->get();
 
-        
+        $data['summary'] = [];
 
         $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = $total_avg_width =  0;
         if(!$fabric_inspection->isEmpty())
@@ -306,22 +339,30 @@ class ReportBuilderController extends Controller
             }
             $inspection_master->inspection_result = $inspection_result;*/
 
+            // ;
+            $data['summary']['total_col_grp'] = count($fabric_inspection);
+            $data['summary']['total_yds'] = array_sum(array_column($fabric_inspection, 'inv_yds'));
+            $data['summary']['defect_point'] = array_sum(array_column($fabric_inspection, 'total_point'));
+            $data['summary']['shipment_point'] = array_sum(array_column($fabric_inspection, 'avg_point')) / count($fabric_inspection);
+            $data['summary']['avg_cut_width'] = (array_sum(array_column($fabric_inspection, 'fabric_width_first')) + array_sum(array_column($fabric_inspection, 'fabric_width_middle')) + array_sum(array_column($fabric_inspection, 'fabric_width_last'))) / (3 * count($fabric_inspection));
+
             $fabric_inspection = array_chunk($fabric_inspection,5);
+            // dd($total_yds, $defect_point, $shipment_point, $avg_cut_width);
 
-            collect($fabric_inspection)->each(function ($chunk) {
-                $total_yds = array_sum(array_column($chunk, 'inv_yds'));
-                $defect_point = array_sum(array_column($chunk, 'total_point'));
-                $shipment_point = array_sum(array_column($chunk, 'avg_point')) / count($chunk);
-                $avg_cut_width = (array_sum(array_column($chunk, 'fabric_width_first')) + array_sum(array_column($chunk, 'fabric_width_middle')) + array_sum(array_column($chunk, 'fabric_width_last'))) / (3 * count($chunk));
-                collect($chunk)->each(function ($row) use ($total_yds, $defect_point, $avg_cut_width, $shipment_point) {
-                    $row->total_yds = $total_yds??0;
-                    $row->defect_point = $defect_point??0;
-                    $row->avg_cut_width = $avg_cut_width??0;
-                    $row->shipment_point = $shipment_point??0;
-                });
-            });                      
+            // collect($fabric_inspection)->each(function ($chunk) {
+            //     $total_yds = array_sum(array_column($chunk, 'inv_yds'));
+            //     $defect_point = array_sum(array_column($chunk, 'total_point'));
+            //     $shipment_point = array_sum(array_column($chunk, 'avg_point')) / count($chunk);
+            //     $avg_cut_width = (array_sum(array_column($chunk, 'fabric_width_first')) + array_sum(array_column($chunk, 'fabric_width_middle')) + array_sum(array_column($chunk, 'fabric_width_last'))) / (3 * count($chunk));
+            //     collect($chunk)->each(function ($row) use ($total_yds, $defect_point, $avg_cut_width, $shipment_point) {
+            //         $row->total_yds = $total_yds??0;
+            //         $row->defect_point = $defect_point??0;
+            //         $row->avg_cut_width = $avg_cut_width??0;
+            //         $row->shipment_point = $shipment_point??0;
+            //     });
+            // });                      
 
-        }else{
+        } else {
             $fabric_inspection = [];
         }
         $inspection_master->fabric_inspection = $fabric_inspection;
@@ -338,6 +379,7 @@ class ReportBuilderController extends Controller
         }else{
             $data['date'] = date('d-M-Y');
         }
+        
         return $data;
     }
 

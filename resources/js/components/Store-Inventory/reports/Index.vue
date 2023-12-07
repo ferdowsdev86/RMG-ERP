@@ -48,6 +48,7 @@
                                     :options="challans"
                                     :filterable="false"
                                     @search="onSearchInvoice"
+                                    @input="getClrs()"
                                     label="challan_no"
                                     :reduce="(challan) => challan.id"
                                     placeholder="Type To Search Challan No. ...">
@@ -56,6 +57,20 @@
                                         ...</template>
                                 </v-select>
                                 <label for="challan_no">Challan No.</label>
+                            </div>
+
+                            <div v-if="fields.report_type === 'four_point_inspection'" class="form-group has-float-label select-search-group capitalize has-required">
+                                <v-select v-model="fields.clr_id"
+                                    :options="clrs"
+                                    :filterable="false"
+                                    label="label"
+                                    :reduce="(clr) => clr.value"
+                                    id="clr_no"
+                                    placeholder="Type To Search Color">
+                                    <template slot="no-options"
+                                        >Type to Search Color</template>
+                                </v-select>
+                                <label for="clr_no">Color no.</label>
                             </div>
 
                             <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
@@ -187,7 +202,6 @@
                 v-if="reportShow"
             >
             </router-view>
-
         </div>
     </div>
 </template>
@@ -224,14 +238,16 @@ export default {
             },
             challans: [],
             order_list: [],
+            clrs: [],
             po_list: [],
             dialog:false,
             fields: {
-                report_type: "four_point_inspection",
+                report_type: null,
                 challans: null,
                 unit: [],
                 from_date: "",
                 order_id: "",
+                clr_id: "",
                 po_id: "",
                 to_date: "",
                 // comment:"",
@@ -276,9 +292,42 @@ export default {
         },
     },
     created() {
+        // console.log()
+    },
+    mounted() {
+        if (window.location.search.split('?')[1] != undefined) {
+            if (window.location.search.split('?')[1].split("&")[0].split('=')[1] == 'four_point_inspection') {
+                this.fields.report_type = 'four_point_inspection';
+            }
+        }
+        if (
+            this.attributes.input.report_type !== undefined &&
+            this.attributes.input.report_type !== ""
+        ) {
+            this.reportChange();
+
+        } else {
+            this.fields.report_type = this.getType[0]["value"];
+            this.reportChange();
+        }
 
     },
     methods: {
+        getClrs() {
+            axios
+                .get(`/store_inventory/reports/get-color-by-challan`, {
+                    params: {
+                        "gate_in_id": this.fields.challans,
+                    }
+                })
+                .then((response) => {
+                    this.clrs = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+        },
         //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields
         openNav(type, category) {
             let flag = 0;
@@ -336,6 +385,11 @@ export default {
             //         message = "Challan No required!";
             //     }
             // }
+
+            if (this.fields.report_type == "four_point_inspection" && this.fields.clr_id == null || this.fields.clr_id == "") {
+                flag = false;
+                message = "Please select a color";
+            }
            
             if (flag) {
               
@@ -458,21 +512,6 @@ export default {
                 });
         },
 
-
-    },
-
-    mounted() {
-
-        if (
-            this.attributes.input.report_type !== undefined &&
-            this.attributes.input.report_type !== ""
-        ) {
-            this.reportChange();
-
-        } else {
-            this.fields.report_type = this.getType[0]["value"];
-            this.reportChange();
-        }
 
     },
 };

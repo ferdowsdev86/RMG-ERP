@@ -383,6 +383,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('insurance_submission/view/{id}', 'InsuranceSubmissionController@view');
     Route::get('insurance_submission/edit/{id}', 'InsuranceSubmissionController@edit');
     Route::get('insurance_submission_list','InsuranceSubmissionController@dataTable');
+    Route::post('insurance_submission_send','InsuranceSubmissionController@sendToFinance');
 });
 
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {

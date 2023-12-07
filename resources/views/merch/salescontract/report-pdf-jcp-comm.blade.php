@@ -64,11 +64,11 @@
   </style>
 <body>
   <div id="header">
-   <h1 style="margin-bottom:3px;text-align: center;">Great Synergy Limited</h1>
+   <h1 style="margin-bottom:3px;text-align: center; ">Great Synergy Limited</h1>
     {{-- <h4 style="text-align: center;margin-top:1px;"><u>6501 LEGACY DRIVE,PLANO, TX, U.S.A. 75024-3698</u></h4> --}}
   </div>
   <div id="footer">
-   
+    <p style="font-size:12px; text-align: center; border-top: 1px solid black;"><b>FLAT/RM – D, 8/F, MORRISON PLAZA, <br> 9 MORRISON HILL ROAD, WANCHAI, HONG KONG</b>
   </div>
   <div id="content">
     <h6 style="text-align: center; margin-top:3px; margin-bottom:3px;"><u>Sales & Purchase Contract</u></h6>

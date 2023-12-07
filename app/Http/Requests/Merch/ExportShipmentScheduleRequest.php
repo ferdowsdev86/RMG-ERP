@@ -25,12 +25,14 @@ class ExportShipmentScheduleRequest extends CustomFormRequest
                     $this->rules["po_data.$key.carton_qty"] = ['required','numeric','gt:0'];
                     $this->rules["po_data.$key.carton_size"] = ['required'];
                     $this->rules["po_data.$key.comments"] = ['required'];
+                    $this->rules["po_data.$key.lc_contract_no"] = ['required'];
 
-                    $this->messages['po_data.'.$key.'.carton_qty.required']          = 'Required';
+                    $this->messages['po_data.'.$key.'.carton_qty.required']          = 'Carton Qty of Order: '.$value['order_no'].' is Required';
                     $this->messages['po_data.'.$key.'.carton_qty.numeric']          = 'Must numeric value';
                     $this->messages['po_data.'.$key.'.carton_qty.gt']          = 'Must greater than 0';
-                    $this->messages['po_data.'.$key.'.carton_size.required']          = 'Required';
-                    $this->messages['po_data.'.$key.'.comments.required']          = 'Required';
+                    $this->messages['po_data.'.$key.'.carton_size.required']          = 'Carton Size of Order: '.$value['order_no'].' is Required';
+                    $this->messages['po_data.'.$key.'.comments.required']          = 'Comments of Order: '.$value['order_no'].' is Required';
+                    $this->messages['po_data.'.$key.'.lc_contract_no.required']          = 'Salec Contact No of Order: '.$value['order_no'].' is Required';
                 }
             }
         }

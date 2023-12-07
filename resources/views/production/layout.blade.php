@@ -30,11 +30,30 @@
             background: #e0ebeb !important;
         } */
       @media only screen and (max-width: 990px) {
-
          div#breadcrumbs {
             margin-top: -102px;
          }
-
+         .col-xs-6 {
+            width: 50%;
+         }
+         .main-content.floor-status {
+            margin-top: 10px;
+         }
+         .iq-search-bar {
+            margin: 5px 0 0;
+         }
+         .main-content.floor-status div#result-data th, .main-content.floor-status div#result-data td {
+            padding: 0px 5px;
+         }
+         .hide-mobile{
+            display: none;
+         }
+         .floor-status .col-sm-12 {
+            text-align: center;
+         }
+         .floor-status .col-md-4.col-sm-12.attn-title {
+            padding-bottom: 0;
+         }
       }
    </style>
 </head>

@@ -17473,7 +17473,7 @@ catch(e) {
             if (cat === 'modal') {
               _this8.modal_po = false;
             } else {
-              if (_this8.opr_id === '2' && type === 'machine') {
+              if (type === 'machine') {
                 _this8.increment('0');
               } else {
                 $('#file-details').modal('show');
@@ -48701,7 +48701,7 @@ var render = function render() {
       "font-size": "18px",
       "font-weight": "bold"
     }
-  }, [_vm._v(" In")]) : _vm._e()]), _vm._v(" "), _c("a", {
+  }, [_vm._v(" In")]) : _vm._e()]), _vm._v(" "), _vm.scan_category === "machine" ? _c("a", {
     staticClass: "btn btn-md btn-primary pull-right",
     on: {
       click: function click($event) {
@@ -48710,7 +48710,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-exclamation-circle"
-  }), _vm._v(" Defect / Reject ")])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Defect / Reject ")]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_vm.po_info !== null && _vm.po_info !== "" && _vm.scan_category === "camera" ? _c("table", {
     staticClass: "table table-bordered mb-0",

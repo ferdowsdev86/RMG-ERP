@@ -11,7 +11,7 @@
                             <em style="font-size: 18px; font-weight:bold" v-if="status == 'In'"> In</em>
 
                         </h4>
-                        <a class="btn btn-md btn-primary pull-right" @click="singleDefect()"><i class="fa fa-exclamation-circle"></i> Defect / Reject </a>
+                        <a v-if="scan_category === 'machine'" class="btn btn-md btn-primary pull-right" @click="singleDefect()"><i class="fa fa-exclamation-circle"></i> Defect / Reject </a>
                     </div> 
                     <div class="panel-body">
                         <table class="table table-bordered mb-0" style="width: 100%;" v-if="po_info !== null && po_info !== '' && scan_category === 'camera'">
@@ -679,7 +679,7 @@ export default {
                         if(cat === 'modal'){
                             this.modal_po = false;
                         }else{
-                            if(this.opr_id === '2' && type === 'machine'){
+                            if(type === 'machine'){
                                 this.increment('0');
                             }else{
                                 $('#file-details').modal('show');

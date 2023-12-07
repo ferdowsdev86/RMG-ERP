@@ -972,7 +972,7 @@ class DailyProductionController extends Controller
             $data['fields']['opr_id'] = 2;
             $data['fields']['status'] = 'Out';
         }
-        if(!in_array($request->opr_id, [2,3])){
+        if(!in_array($request->opr_id, [2,3,9])){
             $data['fields']['opr_id'] = 2;
         }
         if(!in_array($request->status, ['In', 'Out'])){

@@ -440,7 +440,6 @@ class FocController extends Controller
         return response()->json($data);
     }
 
-
     public function store(FocFormRequest $request)
     {
         $data['type'] = 'error';
@@ -862,62 +861,6 @@ class FocController extends Controller
         }
         return response()->json($data);
     }
-
-
-    public function show($id)
-    {
-        $import_foc = DB::table('mbmcomm.import_foc as fc')
-            ->leftJoin('cm_file AS f', 'fc.file_id', 'f.id')
-            ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
-            ->leftJoin('bank AS b', 'sc.lc_open_bank_id', 'b.id')
-            ->leftJoin('hr_unit AS u', 'fc.unit_id', 'u.hr_unit_id')
-            ->leftJoin('mr_supplier AS s', 'fc.supplier_sup_id', 's.sup_id')
-            ->leftJoin('currencies AS c', 'fc.currency_id', 'c.id')
-            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'fc.ship_mode_id', '=', 'ssm.id')
-            ->join('mr_material_category as i', 'fc.item_id', '=', 'i.mcat_id')
-            ->select(
-                'f.file_no',
-                'fc.file_id',
-                'fc.invoice_no',
-                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
-                'fc.value',
-                'u.hr_unit_name',
-                'u.hr_unit_logo',
-                'u.hr_unit_address',
-                'u.hr_unit_telephone',
-                's.sup_name',
-                'c.currency_name',
-                'c.currency_symbol',
-                'ssm.shipping_mode_name as ship_mode',
-                'i.mcat_name as item_name',
-                'fc.challan_no',
-                'fc.bl_no',
-                'fc.hbl_no',
-                'fc.weight',
-                'fc.value',
-                'fc.quantity',
-                'fc.package',
-                'fc.doc_type',
-                'sc.lc_contract_no',
-                DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_issue_date'),
-                DB::raw('DATE_FORMAT(fc.invoice_date,"%d-%m-%Y") as invoice_date'),
-                DB::raw('DATE_FORMAT(fc.bl_date,"%d-%m-%Y") as bl_date'),
-                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
-                DB::raw('DATE_FORMAT(fc.doc_dispatch_date,"%d-%m-%Y") as doc_dispatch_date'),
-                DB::raw('DATE_FORMAT(fc.berth_date,"%d-%m-%Y") as berth_date'),
-                DB::raw('DATE_FORMAT(fc.examine_date,"%d-%m-%Y") as examine_date'),
-                DB::raw('DATE_FORMAT(fc.delivery_date,"%d-%m-%Y") as delivery_date'),
-                DB::raw('DATE_FORMAT(fc.noting_date,"%d-%m-%Y") as noting_date'),
-                DB::raw('DATE_FORMAT(fc.assesment_date,"%d-%m-%Y") as assesment_date'),
-                DB::raw('DATE_FORMAT(fc.fac_arrive_date,"%d-%m-%Y") as fac_arrive_date'),
-            )
-            ->where('fc.id', $id)
-            ->first();
-
-        $import_foc->booking_data = json_decode($this->edit_file_wise_sales_contract_list($import_foc->file_id, $id)->getContent())->booking_list ?? null;
-        return response()->json($import_foc);
-    }
-
 
     public function foc_certificate(int $id)
     {

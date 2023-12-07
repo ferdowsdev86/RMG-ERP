@@ -20930,27 +20930,23 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         sortable: false,
         value: "index",
-        //   width: "7%",
         divider: true,
         "class": "custom-header"
       }, {
         text: "Size",
         value: "size_name",
         align: "center",
-        //   width: "20%",
         filterable: true,
         divider: true
       }, {
         text: "Category",
         value: "category_name",
         align: "center",
-        //   width: "25%",
         filterable: true,
         divider: true
       }, {
         text: "Actions",
         value: "actions",
-        //   width: "25%",
         align: "center",
         sortable: false,
         divider: true
@@ -21007,17 +21003,21 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save() {
       var _this = this;
-      axios.post("/production/setup/size_category", this.fields).then(function (response) {
-        if (response.data.success === true) {
-          _this.tableData = response.data.updatedData;
-          _this.dialog = false;
-        }
-        _this.fields = {
-          size_name: "",
-          category_name: ""
-        };
-        $.notify(response.data.message, response.data.status === true ? "success" : "error");
-      });
+      if (this.fields.size_name.trim() != '' && this.fields.category_name.trim() != '') {
+        axios.post("/production/setup/size_category", this.fields).then(function (response) {
+          if (response.data.success === true) {
+            _this.tableData = response.data.updatedData;
+            _this.dialog = false;
+          }
+          _this.fields = {
+            size_name: "",
+            category_name: ""
+          };
+          $.notify(response.data.message, response.data.success === true ? "success" : "error");
+        });
+      } else {
+        $.notify("Both Size and Category are Required!", "error");
+      }
     },
     deleteConfirm: function deleteConfirm() {
       var _this2 = this;
@@ -54478,6 +54478,12 @@ var render = function render() {
   })])]), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
+    },
+    on: {
+      submit: function submit($event) {
+        $event.preventDefault();
+        return _vm.save();
+      }
     }
   }, [_c("div", {
     staticClass: "modal-body",
@@ -54580,22 +54586,20 @@ var render = function render() {
     attrs: {
       "for": "percentage_id"
     }
-  }, [_vm._v("Category")])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Category")])])])])])])])]), _vm._v(" "), _vm._m(0)])])])]) : _vm._e()]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
     attrs: {
-      type: "button",
-      "data-dismiss": "modal"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.save();
-      }
+      type: "submit"
     }
-  }, [_vm._v("Submit")])])])])])]) : _vm._e()]);
-};
-var staticRenderFns = [];
+  }, [_vm._v("Submit")])]);
+}];
 render._withStripped = true;
 
 

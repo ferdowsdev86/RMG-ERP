@@ -45,7 +45,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">CUT#</td>
-                                                                <td class="td5 col2" style="text-align: right;"><b style="font-size: 6pt;">{{ part.cut_no }}</b></td>
+                                                                <td class="td5 col2" style="text-align: right;"><b style="font-size: 6pt;">{{ part.cut_no.replace("CUT#", "") }}</b></td>
                                                                 <td class="td5 col3" style="font-size: 6pt;padding-left:1px;">Size:</td>
                                                                 <td class="td5 col4" style="text-align: center;white-space: nowrap;padding-right: 2px;"><b style="font-size: 6pt;white-space: nowrap;">{{ part.size }} ({{ part.size_group }})</b></td>
                                                             </tr>

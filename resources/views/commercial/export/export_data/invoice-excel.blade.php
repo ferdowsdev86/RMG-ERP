@@ -2339,7 +2339,7 @@
                 </tr>
                 @else
                 <tr class="text-center">
-                    <td colspan="4" style="
+                    <td colspan="5" style="
                             text-align: right;
                             font-weight: bold;
                             border: 1px solid black;
@@ -2389,17 +2389,7 @@
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
                         "></td>
-                    <td style="
-                            text-align: center;
-                            font-weight: bold;
-                            border: 1px solid black;
-                            vertical-align: top;
-                            font-size: 9px;
-                            margin-top: 0px !important;
-                            margin-bottom: 0px !important;
-                            padding-top: 0px !important;
-                            padding-bottom: 0px !important;
-                        "></td>
+              
                     <td style="
                             text-align: right;
                             font-weight: bold;

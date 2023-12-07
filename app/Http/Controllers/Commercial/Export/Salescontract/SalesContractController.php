@@ -955,13 +955,13 @@ class SalesContractController extends Controller
 
         DB::beginTransaction();
         try {
-
-            if(!empty($request["contractInfo"]["sent_by"])){
-                $user = User::where('id',$request["contractInfo"]["sent_by"])->first();
+            if(!empty($request["contractInfo"]["last_locked_amend"]["sent_by"])){
+              
+                $user = User::where('id',$request["contractInfo"]["last_locked_amend"]["sent_by"])->first();
             }else{
-                $user = User::where('id',$request["contractInfo"]["created_by"])->first();
+             
+                $user = User::where('id',$request["contractInfo"]["last_locked_amend"]["created_by"])->first();
             }
-
 
             $sales_contract_id = $request["contractInfo"]["id"];
             DB::table('mbmcomm.return_history')->insert([
@@ -970,11 +970,11 @@ class SalesContractController extends Controller
                 'comment' => $request->commentAmendment,
                 'returned_by' => $user["id"],
             ]);
-            if($request["contractInfo"]["last_amend_no"] ==0){
+            if($request["contractInfo"]["last_locked_amend"]["amend_no"] ==0){
                 DB::table('cm_sales_contract')->where('id', $sales_contract_id)->update(['buyer_status' => 2]);
-                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_amend_id"])->update(['lock_status' => 2]);
+                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
             }else{
-                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_amend_id"])->update(['lock_status' => 2]);
+                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
             }
 
 
@@ -989,7 +989,7 @@ class SalesContractController extends Controller
             }
 
             DB::commit();
-            $data['amend_no'] = $request["contractInfo"]["amend_no"];
+            $data['amend_no'] = $request["contractInfo"]["last_locked_amend"]["amend_no"];
             $data['type'] = 'success';
             $data['message'] = 'Successfully Return to Merchandiser';
 
@@ -1343,6 +1343,7 @@ class SalesContractController extends Controller
         bb.bank_name as buyer_name,
         u.hr_unit_short_name as unit_name
         ")
+        ->whereHas('last_locked_amend')
         ->whereIn('cm_sales_contract.buyer_status', [1, 2])
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {

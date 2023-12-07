@@ -152,7 +152,7 @@
                                 <div class="col-md-12 px-1">
 
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
-                                        <table class="table table-bordered table-sm fabric-table mb-0" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
+                                        <table class="table table-bordered table-sm fabric-table mb-5" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
                                             <tbody>
                                                 <tr :key="i">
                                                     <template v-for="(roll,r) in fabric">
@@ -278,19 +278,19 @@
                                                 </tr>
                                             </tbody>
                                         </table>
+                                    </template>
+                                    <template v-if="summary">
                                         <table class="table table-sm" style="width:100%;margin-bottom:50px;">
                                             <tr>
                                                 <td class="font-weight-bold" colspan="2">TTL Fab. Insp:</td>
-                                                <td class="text-center">mtr/{{ fabric.length }}</td>
-                                                <td class="text-center">rolls ({{ fabric[0].total_yds }} yds) Found Fab.</td>
-                                                <td class="text-center">Defect Point: {{ fabric[0].defect_point }}</td>
-                                                <td class="text-center">Average Cut Width: {{ fabric[0].avg_cut_width.toFixed(2) }}</td>
-                                                <td class="text-center">Shipment Point: {{ fabric[0].shipment_point.toFixed(2) }} Per 100 sq. yds</td>
+                                                <td class="text-center">mtr/{{ summary.total_col_grp }}</td>
+                                                <td class="text-center">rolls ({{ summary.total_yds }} yds) Found Fab.</td>
+                                                <td class="text-center">Defect Point: {{ summary.defect_point }}</td>
+                                                <td class="text-center">Average Cut Width: {{ summary.avg_cut_width.toFixed(2) }}</td>
+                                                <td class="text-center">Shipment Point: {{ summary.shipment_point.toFixed(2) }} Per 100 sq. yds</td>
                                             </tr>
                                         </table>
                                     </template>
-
-
                                 </div>
 
                                 <div class="col-md-12 px-1">
@@ -571,7 +571,7 @@
                                                     :key="key2"
                                                 >
                                                     <p v-if="fields.report_type === 'bill_receive' && col.name == 'amount'" style="text-align:right;">
-                                                        {{ parseFloat(d[col.name]).toFixed(2) }}
+                                                        {{ parseFloat(d[col.name]) }}.toFixed(2)
                                                     </p>
                                                     <p v-else>{{ d[col.name] }}</p>
                                                 </td>
@@ -622,6 +622,7 @@ export default {
             loader: true,
             availableColumnSection: false,
             resultData: [],
+            summary: {},
             getData: [],
             sort: {
                 field: "",
@@ -768,6 +769,7 @@ export default {
                             self.availableColumnChagne();
                             self.getData = response.data;
                             self.resultData = response.data.data;
+                            self.summary = response.data.summary;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 

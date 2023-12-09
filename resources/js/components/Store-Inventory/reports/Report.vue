@@ -132,16 +132,20 @@
 
                                                 <td><b>Fabric Construction</b></td>
                                                 <td><b>: </b>{{ resultData.construction }}</td>
-                                                <td><b>Finishing Width</b></td>
-                                                <td><b>: </b>{{ resultData.width }}</td>
+                                                <!-- <td><b>Finishing Width</b></td>
+                                                <td><b>: </b>{{ resultData.width }}</td> -->
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
                                                 <td><b>Sample Roll</b></td>
                                                 <td><b>: </b>{{ resultData.total_inspected_rolls }} Rolls {{ resultData.total_inspected_yds }} Yds</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Fabric Content</b></td>
                                                 <td><b>: </b>{{ resultData.stl_description }}</td>
-                                                <td><b>Finishing Weight</b></td>
-                                                <td><b>: </b>{{ resultData.weight }}</td>
+                                                <!-- <td><b>Finishing Weight</b></td>
+                                                <td><b>: </b>{{ resultData.weight }}</td> -->
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
                                                 <td><b>Defect Point/100sq. yds</b></td>
                                                 <td><b>: </b>{{ resultData.total_point }}%</td>
                                             </tr>
@@ -152,7 +156,7 @@
                                 <div class="col-md-12 px-1">
 
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
-                                        <table class="table table-bordered table-sm fabric-table mb-0" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
+                                        <table class="table table-bordered table-sm fabric-table mb-5" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
                                             <tbody>
                                                 <tr :key="i">
                                                     <template v-for="(roll,r) in fabric">
@@ -161,7 +165,13 @@
                                                                 <tbody>
                                                                     <tr :key="`${i}_${r}_one`">
                                                                         <td style="font-weight:bold;border-top:1px solid white;" v-if="parseInt(r) === 0">Color</td>
-                                                                        <td colspan="4" style="border-top:1px solid white;">{{ roll.clr_name }} </td>
+                                                                        <td colspan="4" style="border-top:1px solid white;">
+                                                                            {{ roll.clr_name }} 
+                                                                            <span v-if="roll.clr_code">({{ roll.clr_code }})</span>
+                                                                            <template v-else>
+                                                                                <span v-if="roll.clr_addt_name">({{ roll.clr_addt_name }})</span>
+                                                                            </template>
+                                                                        </td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_two`">
                                                                         <td style="font-weight:bold;" v-if="parseInt(r) === 0">Lot No</td>
@@ -278,19 +288,19 @@
                                                 </tr>
                                             </tbody>
                                         </table>
+                                    </template>
+                                    <template v-if="summary">
                                         <table class="table table-sm" style="width:100%;margin-bottom:50px;">
                                             <tr>
                                                 <td class="font-weight-bold" colspan="2">TTL Fab. Insp:</td>
-                                                <td class="text-center">mtr/{{ fabric.length }}</td>
-                                                <td class="text-center">rolls ({{ fabric[0].total_yds }} yds) Found Fab.</td>
-                                                <td class="text-center">Defect Point: {{ fabric[0].defect_point }}</td>
-                                                <td class="text-center">Average Cut Width: {{ fabric[0].avg_cut_width.toFixed(2) }}</td>
-                                                <td class="text-center">Shipment Point: {{ fabric[0].shipment_point.toFixed(2) }} Per 100 sq. yds</td>
+                                                <td class="text-center" v-if="summary.total_col_grp">mtr/{{ summary.total_col_grp }}</td>
+                                                <td class="text-center" v-if="summary.total_yds">rolls ({{ summary.total_yds }} yds) Found Fab.</td>
+                                                <td class="text-center" v-if="summary.defect_point">Defect Point: {{ summary.defect_point }}</td>
+                                                <td class="text-center" v-if="summary.avg_cut_width">Average Cut Width: {{ summary.avg_cut_width.toFixed(2) }}</td>
+                                                <td class="text-center" v-if="summary.shipment_point">Shipment Point: {{ summary.shipment_point.toFixed(2) }} Per 100 sq. yds</td>
                                             </tr>
                                         </table>
                                     </template>
-
-
                                 </div>
 
                                 <div class="col-md-12 px-1">
@@ -571,7 +581,7 @@
                                                     :key="key2"
                                                 >
                                                     <p v-if="fields.report_type === 'bill_receive' && col.name == 'amount'" style="text-align:right;">
-                                                        {{ parseFloat(d[col.name]).toFixed(2) }}
+                                                        {{ parseFloat(d[col.name]) }}.toFixed(2)
                                                     </p>
                                                     <p v-else>{{ d[col.name] }}</p>
                                                 </td>
@@ -606,9 +616,6 @@ import Fabric_inspection_Report from "./Fabric_inspection";
 import Order_Status_Report from "./Order_status";
 import Accessories_status_Report from "./Accessories_status_Report";
 
-
-
-
 export default {
     name: "filterReport",
     components: {
@@ -622,6 +629,7 @@ export default {
             loader: true,
             availableColumnSection: false,
             resultData: [],
+            summary: {},
             getData: [],
             sort: {
                 field: "",
@@ -768,6 +776,7 @@ export default {
                             self.availableColumnChagne();
                             self.getData = response.data;
                             self.resultData = response.data.data;
+                            self.summary = response.data.summary;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 

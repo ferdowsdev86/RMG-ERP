@@ -20929,7 +20929,6 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
 /* harmony import */ var _Report__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Report */ "./resources/js/components/Store-Inventory/reports/Report.vue");
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -20962,13 +20961,16 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       },
       challans: [],
+      invoicese: [],
       order_list: [],
       clrs: [],
       po_list: [],
       dialog: false,
       fields: {
         report_type: null,
+        searchBy: 'challan',
         challans: null,
+        invoices: null,
         unit: [],
         from_date: "",
         order_id: "",
@@ -21028,9 +21030,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.reportChange();
     }
   },
-  methods: _defineProperty({
+  methods: {
     getClrs: function getClrs() {
       var _this2 = this;
+      this.clrs = [];
+      this.fields.clr_id = '';
       axios.get("/store_inventory/reports/get-color-by-challan", {
         params: {
           "gate_in_id": this.fields.challans
@@ -21038,6 +21042,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }).then(function (response) {
         _this2.clrs = response.data;
       })["catch"](function (error) {
+        if (error && error.response && error.response.data && error.response.data.message) {
+          $.notify(error.response.data.message, 'error');
+        }
         console.log(error);
         _this2.errors = true;
       });
@@ -21109,6 +21116,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
+      this.fields.searchBy = 'challan';
       this.reportShow = false;
       this.columnSection = false;
       this.challans = [];
@@ -21140,6 +21148,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     onSearchInvoice: function onSearchInvoice(search, loading) {
       var _this3 = this;
+      this.clrs = [];
+      this.fields.clr_id = '';
       loading(true);
       axios.get("/store_inventory/reports/invoices?search_text=".concat(search)).then(function (response) {
         _this3.challans = response.data;
@@ -21150,6 +21160,23 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         loading(false);
       });
     },
+    // onSearchInvoice2(search, loading) {
+    //     loading(true);
+    //     axios
+    //         .get(
+    //             `/store_inventory/reports/invoices2?search_text=${search}`
+    //         )
+    //         .then((response) => {
+    //             this.invoices = response.data;
+    //         })
+    //         .catch((error) => {
+    //             console.log(error);
+    //             this.errors = true;
+    //         })
+    //         .finally(() => {
+    //             loading(false);
+    //         });
+    // },
     onSearchPO: function onSearchPO(search, loading) {
       var _this4 = this;
       loading(true);
@@ -21173,19 +21200,24 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       })["finally"](function () {
         loading(false);
       });
-    }
-  }, "onSearchInvoice", function onSearchInvoice(search, loading) {
-    var _this6 = this;
-    loading(true);
-    axios.get("/store_inventory/reports/invoices?search_text=".concat(search)).then(function (response) {
-      _this6.challans = response.data;
-    })["catch"](function (error) {
-      console.log(error);
-      _this6.errors = true;
-    })["finally"](function () {
-      loading(false);
-    });
-  })
+    } // onSearchInvoice(search, loading) {
+    //     loading(true);
+    //     axios
+    //         .get(
+    //             `/store_inventory/reports/invoices?search_text=${search}`
+    //         )
+    //         .then((response) => {
+    //             this.challans = response.data;
+    //         })
+    //         .catch((error) => {
+    //             console.log(error);
+    //             this.errors = true;
+    //         })
+    //         .finally(() => {
+    //             loading(false);
+    //         });
+    // },
+  }
 });
 
 /***/ }),
@@ -64466,9 +64498,9 @@ var render = function render() {
     attrs: {
       options: _vm.challans,
       filterable: false,
-      label: "challan_no",
+      label: "label",
       reduce: function reduce(challan) {
-        return challan.id;
+        return challan.value;
       },
       placeholder: "Type To Search Challan No. ..."
     },
@@ -64487,7 +64519,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search Challan No.\n                                        ...")])], 2), _vm._v(" "), _c("label", {
+  }, [_vm._v("Type To Search Challan No.\n                                            ...")])], 2), _vm._v(" "), _c("label", {
     attrs: {
       "for": "challan_no"
     }
@@ -64988,7 +65020,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.challan_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.sup_name))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_rolls) + " Rolls")])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.b_shortname))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_yds) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.construction))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.width))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_inspected_rolls) + " Rolls " + _vm._s(_vm.resultData.total_inspected_yds) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_description))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.weight))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_point) + "%")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.challan_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.sup_name))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_rolls) + " Rolls")])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.b_shortname))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_yds) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.construction))]), _vm._v(" "), _c("td", [_vm._v(" ")]), _vm._v(" "), _c("td", [_vm._v(" ")]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_inspected_rolls) + " Rolls " + _vm._s(_vm.resultData.total_inspected_yds) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_description))]), _vm._v(" "), _c("td", [_vm._v(" ")]), _vm._v(" "), _c("td", [_vm._v(" ")]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_point) + "%")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 px-1"
   }, [_vm._l(_vm.resultData.fabric_inspection, function (fabric, i) {
     return [_c("table", {
@@ -65026,7 +65058,7 @@ var render = function render() {
         attrs: {
           colspan: "4"
         }
-      }, [_vm._v(_vm._s(roll.clr_name) + " ")])]), _vm._v(" "), _c("tr", {
+      }, [_vm._v("\n                                                                        " + _vm._s(roll.clr_name) + " \n                                                                        "), roll.clr_code ? _c("span", [_vm._v("(" + _vm._s(roll.clr_code) + ")")]) : [roll.clr_addt_name ? _c("span", [_vm._v("(" + _vm._s(roll.clr_addt_name) + ")")]) : _vm._e()]], 2)]), _vm._v(" "), _c("tr", {
         key: "".concat(i, "_").concat(r, "_two")
       }, [parseInt(r) === 0 ? _c("td", {
         staticStyle: {
@@ -65328,21 +65360,21 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("TTL Fab. Insp:")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("TTL Fab. Insp:")]), _vm._v(" "), _vm.summary.total_col_grp ? _c("td", {
     staticClass: "text-center"
-  }, [_vm._v("mtr/" + _vm._s(_vm.summary.total_col_grp))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("mtr/" + _vm._s(_vm.summary.total_col_grp))]) : _vm._e(), _vm._v(" "), _vm.summary.total_yds ? _c("td", {
     staticClass: "text-center"
-  }, [_vm._v("rolls (" + _vm._s(_vm.summary.total_yds) + " yds) Found Fab.")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("rolls (" + _vm._s(_vm.summary.total_yds) + " yds) Found Fab.")]) : _vm._e(), _vm._v(" "), _vm.summary.defect_point ? _c("td", {
     staticClass: "text-center"
-  }, [_vm._v("Defect Point: " + _vm._s(_vm.summary.defect_point))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Defect Point: " + _vm._s(_vm.summary.defect_point))]) : _vm._e(), _vm._v(" "), _vm.summary.avg_cut_width ? _c("td", {
     staticClass: "text-center"
-  }, [_vm._v("Average Cut Width: " + _vm._s(_vm.summary.avg_cut_width.toFixed(2)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Average Cut Width: " + _vm._s(_vm.summary.avg_cut_width.toFixed(2)))]) : _vm._e(), _vm._v(" "), _vm.summary.shipment_point ? _c("td", {
     staticClass: "text-center"
-  }, [_vm._v("Shipment Point: " + _vm._s(_vm.summary.shipment_point.toFixed(2)) + " Per 100 sq. yds")])])])] : _vm._e()], 2), _vm._v(" "), _c("div", {
+  }, [_vm._v("Shipment Point: " + _vm._s(_vm.summary.shipment_point.toFixed(2)) + " Per 100 sq. yds")]) : _vm._e()])])] : _vm._e()], 2), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 px-1"
   }, [_c("table", {
     staticClass: "table table-borderless footer-table"
-  }, [_c("tbody", [_c("tr", [_vm._m(14), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(12), _vm._v(" "), _c("td", {
     attrs: {
       width: "90%"
     }
@@ -65351,7 +65383,7 @@ var render = function render() {
       display: "flex",
       "justify-content": "space-between"
     }
-  }, [_vm._m(15), _vm._v(" "), _c("ul", {
+  }, [_vm._m(13), _vm._v(" "), _c("ul", {
     staticStyle: {
       "list-style": "none",
       width: "125px"
@@ -65413,7 +65445,7 @@ var render = function render() {
       border: "2px solid red",
       color: "red"
     }
-  }, [_vm._v("Fail")])]) : _vm._e()])])])]), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", {
+  }, [_vm._v("Fail")])]) : _vm._e()])])])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", {
     attrs: {
       width: "90%"
     }
@@ -65434,7 +65466,7 @@ var render = function render() {
     }
   })], 1) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(17)]) : _c("div", {
+  }, [_vm._m(15)]) : _c("div", {
     staticClass: "row"
   }, [_vm.availableColumnSection ? _c("div", {
     staticClass: "pr-0",
@@ -65448,7 +65480,7 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "form-group mb-2 report-section-fixed"
-  }, [_vm._m(18), _vm._v(" "), _c("hr", {
+  }, [_vm._m(16), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availcolumn, function (column) {
     return _c("div", {
@@ -65536,7 +65568,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _vm._m(19), _vm._v(" "), _c("a", {
+  })]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
       href: _vm.urldata,
@@ -65747,19 +65779,11 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Finishing Width")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("Sample Roll")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("Fabric Content")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("Finishing Weight")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -82670,7 +82694,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-38eda408] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-38eda408] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 20px;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-38eda408] {\r\n    height: 28px;\n}\n.custom-control[data-v-38eda408] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-38eda408] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-38eda408] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-38eda408] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-38eda408] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-38eda408] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-38eda408] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-38eda408] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-38eda408] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\n}\n.form-group.required label[data-v-38eda408]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-38eda408] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-38eda408] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 20px;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-38eda408] {\r\n    height: 28px;\n}\n.custom-control[data-v-38eda408] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-38eda408] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-38eda408] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-38eda408] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-38eda408] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-38eda408] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-38eda408] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-38eda408] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-38eda408] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\n}\n.form-group.required label[data-v-38eda408]::after {\r\n    content: \"*\";\r\n    color: red;\n}\n.form-check[data-v-38eda408] {\r\n    display: inline-block;\n}\r\n", ""]);
 
 // exports
 

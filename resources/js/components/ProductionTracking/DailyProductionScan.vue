@@ -12,7 +12,7 @@
                             <em style="font-size: 18px; font-weight:bold" v-if="status == 'In'"> In</em>
 
                         </h4>
-                        <a v-if="scan_category === 'machine'" class="btn btn-md btn-primary pull-right" @click="singleDefect()"><i class="fa fa-exclamation-circle"></i> Defect / Reject </a>
+                        <a v-if="scan_category === 'machine'" class="btn btn-sm btn-primary pull-right" @click="singleDefect()"><i class="fa fa-exclamation-circle"></i> Defect / Reject </a>
                     </div> 
                     <div class="panel-body">
                         <table class="table table-bordered mb-0" style="width: 100%;" v-if="po_info !== null && po_info !== '' && scan_category === 'camera'">
@@ -188,7 +188,7 @@
         <!-- modal -->
         <div class="modal fade apps-modal" id="file-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="min-height: 100px; width: 90%; left: 8%; top: -5px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+                <div class="modal-content" style="min-height: 100px; width: 99%; left: 2%; top: 0px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
                     
                     <div class="panel">
                         <div class="panel-heading">
@@ -284,19 +284,43 @@
         <!-- modal for defect -->
         <div class="modal fade apps-modal" id="defect-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="min-height: 100px; width: 90%; left: 8%; top: -5px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+                <div class="modal-content" style="min-height: 100px; width: 98%; left: 1%; top: 0px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;">
                     <div class="panel">
                         <div class="panel-heading">
                             <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button> -->
                             <!-- <h4 class="font-weight-bold text-left mt-2">PO Info</h4> -->
                             <div class="row">
-                                <div class="col-10">
+                                <div class="col-4 pr-0">
                                     <div class="form-group has-float-label mb-0">
                                         <input v-model="modalqrcodedata" id="qrcode-box-modal" @keyup.enter="onEnterQrcodeModal" class="form-control qrcode-box" autofocus ref="modalqrcodedata">
                                         <label for="qrcode-box-moal"> QrCode Input </label>
                                     </div>
                                 </div>
-                                <div class="col-2">
+                                <div class="col-7 pr-0">
+                                    <div class="po_section invoiceBody">
+                                        <div class="po_invoice-details mt25 row">
+                                            <div class="well col-6 pb-0">
+                                                <ul class="list-unstyled mb0">
+                                                    <li><h4><strong class="fz-12">Style :</strong> {{ po_info.stl_no }}</h4></li>
+                                                    <li><h4><strong class="fz-12">PO/Color :</strong> {{ po_info.po_no }}/{{ po_info.color_name }}</h4></li>
+                                                </ul>
+                                            </div>
+                                            <!-- <div class="well col-4 pb-0">
+                                                <ul class="list-unstyled mb0">
+                                                    <li><h4><strong class="fz-12">Color :</strong> {{ po_info.color_name }}</h4></li>
+                                                    <li><h4><strong class="fz-12">Ex-factory :</strong> {{ po_info.po_ex_fty }}</h4></li>
+                                                </ul>
+                                            </div> -->
+                                            <div class="col-6 pb-0">
+                                                <ul class="list-unstyled mb0 pull-right issue-right">
+                                                    <li><h4><strong class="fz-12">Order :</strong> {{ po_info.order_code }}</h4></li>
+                                                    <li><h4><strong class="fz-12">Qty :</strong> {{ po_info.prod_count }} / {{ po_info.po_qty }}</h4></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1">
                                     <button type="button" class="btn btn-sm btn-danger close text-black" data-dismiss="alert" aria-label="Close" @click="onClickClose" style="font-size: 15px; padding: 5px 10px;"><span aria-hidden="true">&times;</span></button>
                                 </div>
                             </div>
@@ -309,33 +333,40 @@
                                 <div class="row justify-content-center">
                                     <div class="col pb-0 pt-1 defect-section-part">
                                         <div class="non-scan-part">
-                                            <div class="po_section invoiceBody">
+                                            <!-- <div class="po_section invoiceBody">
                                                 <div class="po_invoice-details mt25 row">
-                                                    <div class="well col-6 pb-0">
+                                                    <div class="well col-4 pb-0">
                                                         <ul class="list-unstyled mb0">
-                                                            <li><h4><strong class="fz-20">Style :</strong> {{ po_info.stl_no }}</h4></li>
-                                                            <li><h4><strong class="fz-20">PO :</strong> {{ po_info.po_no }}</h4></li>
-                                                            <li><h4><strong class="fz-20">Color :</strong> {{ po_info.color_name }}</h4></li>
+                                                            <li><h4><strong class="fz-12">Style :</strong> {{ po_info.stl_no }}</h4></li>
+                                                            <li><h4><strong class="fz-12">PO :</strong> {{ po_info.po_no }}</h4></li>
                                                         </ul>
                                                     </div>
-                                                    <div class="col-6 pb-0">
+                                                    <div class="well col-4 pb-0">
+                                                        <ul class="list-unstyled mb0">
+                                                            <li><h4><strong class="fz-12">Color :</strong> {{ po_info.color_name }}</h4></li>
+                                                            <li><h4><strong class="fz-12">Ex-factory :</strong> {{ po_info.po_ex_fty }}</h4></li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-4 pb-0">
                                                         <ul class="list-unstyled mb0 pull-right issue-right">
-                                                            <li><h4><strong class="fz-20">Order :</strong> {{ po_info.order_code }}</h4></li>
-                                                            <li><h4><strong class="fz-20">Ex-factory :</strong> {{ po_info.po_ex_fty }}</h4></li>
-                                                            <li><h4><strong class="fz-20">Qty :</strong> {{ po_info.prod_count }} / {{ po_info.po_qty }}</h4></li>
+                                                            <li><h4><strong class="fz-12">Order :</strong> {{ po_info.order_code }}</h4></li>
+                                                            <li><h4><strong class="fz-12">Qty :</strong> {{ po_info.prod_count }} / {{ po_info.po_qty }}</h4></li>
                                                         </ul>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </div> -->
                                             <div class="other_defect_section">
                                                 <div class="mb-2" style="overflow: auto;">
-                                                    <a class="btn btn-md btn-primary pull-left ml-2" @click="saveDefect"><i class="fa fa-exclamation-circle"></i> Defect &nbsp; </a>
-                                                    <a class="btn btn-md btn-danger pull-right mr-2" @click="increment('2')"><i class="fa fa-times-circle"></i> Reject &nbsp; &nbsp;</a>
+                                                    <a class="btn btn-sm btn-success pull-left ml-2" @click="saveDefect"><i class="fa fa-exclamation-circle"></i> Defect &nbsp; </a>
+                                                    <button type="button" class="btn btn-sm ml-5 iq-bg-primary text-center pull-center">
+                                                       Defect Count <span class="badge badge-primary ms-2">{{ select_issue.length }}</span>
+                                                       </button>
+                                                    <a class="btn btn-sm btn-danger pull-right mr-2" @click="increment('2')"><i class="fa fa-times-circle"></i> Reject &nbsp; &nbsp;</a>
                                                 </div>
                                                 
                                                 <hr>
-                                                <div class="defect_list" style="overflow: auto; height: calc(100vh - 350px);">
-                                                    <div class="row" style="width:99%">
+                                                <div class="defect_list" style="overflow: auto; height: calc(100vh - 300px);">
+                                                    <!-- <div class="row" style="width:99%">
                                                         <div class="col-sm-3 pt-2 pb-0" v-for="(lis,k) in attributes.defect_list">
                                                             
                                                             <div class="form-check list-group-item align-items-center pt-1 pb-1" style="padding-left: 30px;">
@@ -345,12 +376,52 @@
                                                                 </label>
                                                               </div>
                                                         </div>
+                                                    </div> -->
+                                                    <!-- <table class="table table-bordered table-hover table-fixed table-head table-row-hightlight item-table-head table-quick">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width:2%">&nbsp;</th>
+                                                                <th v-for="(part,pk) in attributes.defect_parts"> <span class="fz-8" >{{ part.name }}</span></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="(lis,lk) in attributes.defect_process">
+                                                                <td><span class="fz-9">{{ lis.name }}</span></td>
+                                                                <td v-for="(p,lpk) in attributes.defect_parts">
+                                                                    <input class="" type="checkbox" :id="'grid'+lk+'_'+lpk" style="width: 15px; height: 15px;" v-model="select_issue" :value="lis.id+'-'+p.id">
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table> -->
+                                                    <div class="row" style="width:99%">
+                                                      <div class="col-2">
+                                                        <div class="list-group" id="list-tab" role="tablist" style="height: calc(100vh - 315px); overflow:auto;">
+                                                          <a v-for="(lis,lk) in attributes.defect_process" class="list-group-item list-group-item-action" :class="lk===0?'active':''" :id="'list-'+lk+'-list'" data-toggle="list" :href="'#list-'+lk" role="tab" :aria-controls="lk" style="padding: 4px;">{{ lis.name }}</a>
+                                                        </div>
+                                                      </div>
+                                                      <div class="col-10">
+                                                        <div class="tab-content" id="nav-tabContent">
+                                                            <div v-for="(lis,lk) in attributes.defect_process" class="tab-pane fade" :class="lk===0?'show active':''" :id="'list-'+lk" role="tabpanel" :aria-labelledby="'list-'+lk+'-list'">
+                                                                <div class="row">
+                                                                    <div class="col-3 mb-0 pb-0" v-for="(p,lpk) in attributes.defect_parts">
+                                                                        <ul class="list-group">
+                                                                            <li class="list-group-item" style="padding: 8px; padding-right: 0px;">
+                                                                                <div class="custom-control custom-checkbox">
+                                                                                    <input type="checkbox" class="custom-control-input" :id="'grid'+lk+'_'+lpk" v-model="select_issue" :value="lis.id+'-'+p.id">
+                                                                                    <label class="custom-control-label w-100" :for="'grid'+lk+'_'+lpk">{{ p.name }}</label>
+                                                                                </div>
+                                                                            </li>
+                                                                        </ul>
+                                                                    </div>
+                                                                </div>  
+                                                            </div>
+                                                        </div>
+                                                      </div>
                                                     </div>
                                                 </div>
-                                                
                                             </div>
                                         </div>
-                                         <div v-if="modal_po" class="overlay-defect"></div>
+                                        <div v-if="modal_po" class="overlay-defect"></div>
                                     </div>
                                 </div>
                             </form>
@@ -789,7 +860,15 @@ window.addEventListener('keydown', function(e) {
 </script>
 
 <style scoped>
-
+.table.item-table-head th {
+    background: #eaeaea;
+}
+.fz-9{
+    font-size:9px;
+}
+.fz-8{
+    font-size:8px;
+}
 .defect-section-part{
     position: relative;
 }
@@ -802,9 +881,10 @@ window.addEventListener('keydown', function(e) {
     opacity: .7;
     background: #767676;
     border-radius: 10px;
+    z-index: 2;
 }
 .modal-open .apps-modal .modal-dialog{
-    max-width:95%;
+    max-width:100%;
 }
 .qrcode-box{
     height:70px !important;

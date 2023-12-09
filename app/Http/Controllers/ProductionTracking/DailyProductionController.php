@@ -1055,7 +1055,8 @@ class DailyProductionController extends Controller
             return view('production.daily-production.scan-barcode-process', compact('data'));
         }
 
-        $data['defect_list'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get();
+        $data['defect_process'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->where('opr_type', $data['fields']['opr_id'])->orderBy('sl', 'asc')->get();
+        $data['defect_parts'] = DB::table('mbm_production.defect_parts')->select('id', 'name')->where('status', 1)->where('opr_type', $data['fields']['opr_id'])->orderBy('sl', 'asc')->get();
         return view('production.daily-production.scan-qrcode-process', compact('data'));
     }
 
@@ -1094,9 +1095,9 @@ class DailyProductionController extends Controller
                     if(strpos($value, 'style:') !== false){
                         $info['stl_no'] = $this->dataExplodeInfo($value, 'style:');
                     }
-                    if(strpos($value, 'stlid:') !== false){
-                        $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
-                    }
+                    // if(strpos($value, 'stlid:') !== false){
+                    //     $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
+                    // }
                     if(strpos($value, 'li:') !== false){
                         $info['line_id'] = $this->dataExplodeInfo($value, 'li:');
                     }
@@ -1125,7 +1126,7 @@ class DailyProductionController extends Controller
             }*/
             
             $purchase = DB::table('mr_purchase_order as p')
-                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 'p.po_no')
+                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 's.stl_id', 'p.po_no')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('p.po_id', $info['po_id'])->first();

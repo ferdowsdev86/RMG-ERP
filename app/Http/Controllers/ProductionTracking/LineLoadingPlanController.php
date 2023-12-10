@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\ProductionTracking;
 
 use App\Http\Controllers\Controller;
+use App\Imports\FileImportProcess;
 use App\Imports\Merch\PoFileImport;
 use App\Models\ProductionTracking\LineLoadingPlan;
 use App\Packages\QueryExtra\QueryExtra;
@@ -106,7 +107,7 @@ class LineLoadingPlanController extends Controller
             $getLine = collect(line_by_id())->where('hr_line_unit_id', $request->unit)->pluck('hr_line_id','hr_line_name');
             $fileDates = [];
             $values = [];
-            $importSheets = Excel::toArray(new PoFileImport, request()->file('file'));
+            $importSheets = Excel::toArray(new FileImportProcess, request()->file('file'));
             foreach ($importSheets as $pkey => $pages) {
                 $rowKey = 0;
                 $itemFlag = 0;

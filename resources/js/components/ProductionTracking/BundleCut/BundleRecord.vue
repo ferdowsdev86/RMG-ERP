@@ -282,7 +282,7 @@ export default {
                 let po_info = [];
                 let noRange = _.range(parseInt(row.qty));
                 let today = new Date();
-                let timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 let data = '';
 
                 // console.log(noRange)
@@ -339,7 +339,8 @@ export default {
             let noRange = _.range(parseInt(row.qty));
             // console.log(noRange);
             const today = new Date();
-            let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
             var data = '';
             noRange.forEach(i=>{
                 let d = [];

@@ -10868,7 +10868,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   var po_info = [];
                   var noRange = _.range(parseInt(row.qty));
                   var today = new Date();
-                  var timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                  var timekey = today.getMonth() + 1 + '' + today.getDate() + '' + today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                   var data = '';
 
                   // console.log(noRange)
@@ -10937,8 +10937,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this3.print_po = item;
                 _this3.po_info = [];
                 noRange = _.range(parseInt(row.qty)); // console.log(noRange);
-                today = new Date();
-                timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                today = new Date(); // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+                timekey = today.getMonth() + 1 + '' + today.getDate() + '' + today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 data = '';
                 noRange.forEach(function (i) {
                   var d = [];

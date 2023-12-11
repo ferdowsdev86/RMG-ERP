@@ -68,7 +68,7 @@
                                 <tr>
                                     <th> &nbsp; </th>
                                     <th style="font-size: 13px;">PO Info</th>
-                                    <th style="font-size: 13px;">Line Info ({{ attributes.fields.line_name }})</th>
+                                    <th style="font-size: 13px;"> {{ opr_id == '9'?'Wash':'Line'}} Info ({{ attributes.fields.line_name }})</th>
                                 </tr>
                             </thead>
                             <tbody>

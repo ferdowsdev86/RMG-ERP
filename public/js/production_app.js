@@ -48821,7 +48821,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "13px"
     }
-  }, [_vm._v("Line Info (" + _vm._s(_vm.attributes.fields.line_name) + ")")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+  }, [_vm._v(" " + _vm._s(_vm.opr_id == "9" ? "Wash" : "Line") + " Info (" + _vm._s(_vm.attributes.fields.line_name) + ")")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
       "font-size": "15px"
     }

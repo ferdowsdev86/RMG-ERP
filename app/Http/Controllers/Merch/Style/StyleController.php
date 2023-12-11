@@ -4376,8 +4376,7 @@ class StyleController extends Controller
                 $bomlist = BomCosting::where(
                     "mr_style_stl_id",
                     $request->style_id
-                )->get();
-
+                )->orderBy('sl', 'asc')->get();
                 if (!empty($bomlist)) {
                     foreach ($bomlist as $bom) {
                         BomCosting::insert([

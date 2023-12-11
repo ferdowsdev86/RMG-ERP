@@ -10917,7 +10917,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     printPo: function printPo(item, row) {
       var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var noRange, today, timekey, data;
+        var noRange, today, timekey, data, i, d;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
@@ -10940,8 +10940,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 today = new Date(); // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
                 timekey = today.getMonth() + 1 + '' + today.getDate() + '' + today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 data = '';
-                noRange.forEach(function (i) {
-                  var d = [];
+                for (i = 0; i < noRange.length; i++) {
+                  d = [];
                   d['master_id'] = item.id;
                   d['ssid'] = item.ssid;
                   d['po_no'] = row.po_no; //po.po_no;
@@ -10957,7 +10957,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
                   d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl=" + data + "&chs=70x70&choe=UTF-8&chld=L|2";
                   _this3.po_info.push(d);
-                });
+                }
+                /*noRange.forEach(i=>{
+                    let d = [];
+                    d['master_id'] = item.id;
+                    d['ssid'] = item.ssid;
+                    d['po_no'] = row.po_no; //po.po_no;
+                    d['code'] = item.code;
+                    d['clr_name'] = row.po_remarks; //item.clr_name;
+                    d['stl_no'] = row.stl_no;
+                    d['cut_no'] = item.cut_no;
+                    d['bundle_no'] = row.bundle_no;
+                    d['line_name'] = row.line_name;
+                    d['size'] = row.size;
+                    d['shade'] = row.shade;
+                    d['shrinkage'] = row.shrinkage;
+                    data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                    this.po_info.push(d)
+                });*/
                 row.printed = 'bg-printed';
                 // console.log(this.po_info)
                 if (_this3.po_info.length > 0) {
@@ -38655,14 +38673,7 @@ var render = function render() {
         staticStyle: {
           height: "28.56px"
         }
-      }), _vm._v(" "), _c("td", [_c("button", {
-        staticClass: "btn btn-sm btn-success pull-right",
-        on: {
-          click: function click($event) {
-            return _vm.printGrpPo(_vm.item, row);
-          }
-        }
-      }, [_vm._v("QR Generate Group Wise")])])])];
+      }), _vm._v(" "), _c("td")])];
     })];
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {

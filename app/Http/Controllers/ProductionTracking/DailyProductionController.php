@@ -1377,7 +1377,7 @@ class DailyProductionController extends Controller
                 ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
                 ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
                 //DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
-                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id', 'csz.id as ssid', 'bcs.size_no')
+                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id', 'csz.id as ssid', 'csz.input_status', 'bcs.size_no')
                 ->where('sp.barcode',$request->barcode)
                 ->orderBy('sp.id','asc')
                 ->first();
@@ -1448,9 +1448,14 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return $data;
             }
-
-            $dailyProduction->prod_qty += (int)$resultData['qty'];
-            $dailyProduction->save();
+            if($cutData->input_status == '0'){
+                // update size shade update
+                DB::table('mbm_production.bundle_cut_size_shade')->where('id', $cutData->ssid)->update(['input_status'=>1]);
+                // increment production qty
+                $dailyProduction->prod_qty += (int)$resultData['qty'];
+                $dailyProduction->save();
+            }
+            
             // save history
             ProductionOutputAction::create([
                 'production_date' => $dailyProduction->prod_date,

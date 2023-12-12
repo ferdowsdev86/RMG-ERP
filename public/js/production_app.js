@@ -15579,6 +15579,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     onClickShowQR: function onClickShowQR() {
       var _this = this;
       var line = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
+      return '';
       if (line === null) {
         line = this.line_info;
       }

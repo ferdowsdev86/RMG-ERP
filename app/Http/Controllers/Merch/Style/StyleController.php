@@ -2623,7 +2623,7 @@ class StyleController extends Controller
 
                 return redirect()
                     ->back()
-                    ->with("success", "Style Copied Successfuly!!");
+                    ->with("success", "Style Copied Successful!!");
             } else {
                 return back()
                     ->withInput()
@@ -4349,7 +4349,7 @@ class StyleController extends Controller
                         }
 
                         $this->logFileWrite(
-                            "Style Size Gruop Created",
+                            "Style Size Group Created",
                             DB::getPdo()->lastInsertId()
                         );
                     }

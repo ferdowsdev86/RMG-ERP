@@ -221,12 +221,12 @@ class RequisitionController extends Controller
             if ($requisition) {
                 $items = [];
                 foreach ($request->items as  $value) {
-                        $items[] = collect($value)->only([
-                            'item_id','uom_id','clr_id','garment_qty','unit_consumption','total_issue_qty','available_qty',
-                            'approved_consumption','cutting_percentage','final_require_qty',
-                            'size_id','tape_id','size_length','remarks','brand_id','shade_id','text_id','depend_type',
-                        ])->except('color_list')->merge(['requisition_id'=>$requisition->id, "total_require_qty" => $value['require_qty'],
-                        'qty'=>$value['requisition_qty'],'created_by' => auth()->user()->id,'created_at' => date('Y-m-d')])->all();
+                    $items[] = collect($value)->only([
+                        'item_id','uom_id','clr_id','garment_qty','unit_consumption','total_issue_qty','available_qty',
+                        'approved_consumption','cutting_percentage','final_require_qty',
+                        'size_id','tape_id','size_length','remarks','brand_id','shade_id','tex_id','depend_type',
+                    ])->except('color_list')->merge(['requisition_id'=>$requisition->id, "total_require_qty" => $value['require_qty'],
+                    'qty'=>$value['requisition_qty'],'created_by' => auth()->user()->id,'created_at' => date('Y-m-d')])->all();
                 }
                 if(count($items) > 0)
                 {

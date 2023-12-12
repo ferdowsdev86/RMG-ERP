@@ -85,6 +85,21 @@
             <td colspan="30"><b>No Data Found!</b></td>
         </tr>
         @endif
+        @php
+        $totalMP = 0;
+        $totalTarget = 0;
+        $totalManHr = 0;
+        $totalPlanSah = 0;
+        $totalInput = 0;
+        $totalOutput = 0;
+        $totalWip = 0;
+        $totalDayManHr = 0;
+        $totalSah = 0;
+        $totalCpm = 0;
+        $totalCostCpm = 0;
+        $totalEarnCpm = 0;
+        $totalProfitLoss = 0;
+        @endphp
         @foreach ($data as $line_index => $line_data)
         @php
             $avg_effeciency = collect($line_data)->flatten(1)->avg('efficiency_percentage');
@@ -102,7 +117,23 @@
             // $item['efficiency_percentage'] = $each_item_total_hours > 0 ? number_format(($sah / $each_item_total_hours) * 100,2,'.','') : 0;
             // $avg_effeciency += $item['efficiency_percentage'];
         @endphp
+        @php
+        $totalMP += $item['number_worker'];
+        $totalTarget += $item['plan_target'];
+        $totalManHr += ($item['number_worker']*$item['hour']);
+        $totalPlanSah += (float)(($item['stl_smv'] * $item['plan_target']) / 60);
+        $totalInput += $item['in_d_p_prod_qty'];
+        $totalOutput += $item['out_d_p_prod_qty'];
+        $totalWip += ($item['in_d_p_prod_qty'] - $item['out_d_p_prod_qty']);
+        $totalDayManHr += $item['total_man_hrs'];
+        $totalSah += (float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60);
+        $totalCpm += $item['cpm'];
+        $totalCostCpm += (float) $item['line_cost_as_per_cpm'];
+        $totalEarnCpm += ((float)($item['out_d_p_prod_qty']*$item['cm']));
+        $totalProfitLoss += (float) (($item['out_d_p_prod_qty'] * $item['cm']) - $item['line_cost_as_per_cpm']);
+        @endphp
         @if($order_index == 0 && $po_index == 0)
+        
         <tr>
             <td style="text-align: center;  border: solid;">{{ $item['hr_floor_name'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['hr_line_name'] }}</td>
@@ -195,6 +226,24 @@
         @endforeach
         @endforeach
         @endforeach
-
+        <tr>
+            <td colspan="10">&nbsp;</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalMP, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalTarget, 2, '.', ',') }}</td>
+            <td>&nbsp;</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalManHr, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalPlanSah, 2, '.', ',') }}</td>
+            <td colspan="8">&nbsp;</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalInput, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalOutput, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalWip, 2, '.', ',') }}</td>
+            <td colspan="2">&nbsp;</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalDayManHr, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalSah, 2, '.', ',') }}</td>
+            <td colspan="2">&nbsp;</td>
+            <td style="text-align: center;  border: solid;">{{ $totalCpm }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalCostCpm, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalEarnCpm, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($totalProfitLoss, 2, '.', ',') }}</td>
     </tbody>
 </table>

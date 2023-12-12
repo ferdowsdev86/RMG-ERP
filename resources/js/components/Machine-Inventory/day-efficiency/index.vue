@@ -187,6 +187,27 @@
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible">Profit/Loss</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">Remarks</th>
                             </tr>
+                            <tr>
+                                <td scope="row" class="t_body" style="width: 855px; display: inline-block;">&nbsp;</td>
+                                <td colspan="4">&nbsp;</td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalPlanManPower(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget(input_field.data)"></td>
+                                <td>&nbsp;</td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHour(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible" v-text="totalPlanSah(input_field.data)"></td>
+                                <td colspan="8">&nbsp;</td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible" v-text="totalInputQty(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible" v-text="totalOutputQty(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" v-text="totalWip(input_field.data)"></td>
+                                <td colspan="2"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(input_field.data)"></td>
+                                <td colspan="2"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible" v-text="totalCpm(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" v-text="totalLineCostPerCpm(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible" v-text="totalLineEarnPerCpm(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" v-text="totalProfitLoss(input_field.data)"></td>
+                            </tr>
                         </thead>
                         <tbody>
                             <tr v-if="input_field.data.length == 0">
@@ -416,249 +437,6 @@
                                             <td class="t_body" @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">{{
                                                 item.remarks }}</td>
                                         </tr>
-                                        <!-- <tr v-if="order_index == 0 && po_index == 0">
-                                            <th scope="row" :rowspan="total_line_span_count(line_data)">
-                                                {{ item.hr_floor_name }}
-                                            </th>
-                                            <td :rowspan="total_line_span_count(line_data)">
-                                                {{ item.hr_line_name }}
-                                            </td>
-                                            <td :rowspan="order_data.length">{{ item.buyer }}</td>
-                                            <td :rowspan="order_data.length">{{ item.stl_no }}</td>
-                                            <td :rowspan="order_data.length">{{ item.prd_type_name }}</td>
-                                            <td :rowspan="order_data.length">{{ item.order_code }}</td>
-                                            <td>{{ item.po_no }}</td>
-                                            <td>{{ item.color_name }}</td>
-                                            <td :rowspan="order_data.length">{{ item.stl_smv }}</td>
-                                            <td :rowspan="order_data.length">{{ item.production_smv }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)">{{ item.number_worker }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)">{{ item.plan_target }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)">{{ item.hour }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)">
-                                                {{
-                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td :rowspan="order_data.length">
-                                                {{
-                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                        parseFloat(item.stl_smv)) *
-                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td :rowspan="order_data.length">
-                                                {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                    parseFloat(item.stl_smv)) *
-                                                    (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                        parseFloat(item.plan_target))) / 60) /
-                                                    ((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour)))) * 100).toFixed(2)
-                                                }}%
-                                            </td>
-                                            <td :rowspan="order_data.length">${{ item.cm }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)">{{ item.mo }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)">{{ item.helper }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)">{{ item.iron_man }}</td>
-                                            <td :rowspan="total_line_span_count(line_data)"
-                                                @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
-                                                <b>
-                                                    {{
-                                                        (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
-                                                            parseFloat(item.total_man_power))
-
-                                                    }}
-                                                </b>
-                                            </td>
-                                            <td :rowspan="total_line_span_count(line_data)">
-                                                {{
-                                                    (item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) -
-                                                    (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
-                                                        parseFloat(item.total_man_power))
-                                                }}
-                                            </td>
-                                            <td :rowspan="total_line_span_count(line_data)"
-                                                @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;">
-                                                <b>
-                                                    {{ item.day_working_hour }}
-                                                </b>
-                                            </td>
-                                            <td>{{ item.in_d_p_prod_qty }}</td>
-                                            <td>{{ item.out_d_p_prod_qty }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
-                                                        : parseFloat(item.in_d_p_prod_qty)) -
-                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
-                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ item.sewing_start_date }}</td>
-                                            <td></td>
-                                            <td>{{ item.total_man_hrs }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
-                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
-                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
-                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                            parseFloat(item.stl_smv))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
-                                            <td>
-                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
-                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{
-                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
-                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
-                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td></td>
-                                        </tr>
-                                        <tr v-else-if="po_index == 0">
-                                            <td :rowspan="order_data.length">{{ item.buyer }}</td>
-                                            <td :rowspan="order_data.length">{{ item.stl_no }}</td>
-                                            <td :rowspan="order_data.length">{{ item.prd_type_name }}</td>
-                                            <td :rowspan="order_data.length">{{ item.order_code }}</td>
-                                            <td>{{ item.po_no }}</td>
-                                            <td>{{ item.color_name }}</td>
-                                            <td :rowspan="order_data.length">{{ item.stl_smv }}</td>
-                                            <td :rowspan="order_data.length">{{ item.production_smv }}</td>
-                                            <td :rowspan="order_data.length">
-                                                {{
-                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                        parseFloat(item.stl_smv)) *
-                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td :rowspan="order_data.length">
-                                                {{ parseFloat(((((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                    parseFloat(item.stl_smv)) *
-                                                    (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                        parseFloat(item.plan_target))) / 60) /
-                                                    ((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour)))) * 100).toFixed(2)
-                                                }}%
-                                            </td>
-                                            <td :rowspan="order_data.length">${{ item.cm }}</td>
-                                            <td>{{ item.in_d_p_prod_qty }}</td>
-                                            <td>{{ item.out_d_p_prod_qty }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
-                                                        : parseFloat(item.in_d_p_prod_qty)) -
-                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
-                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ item.sewing_start_date }}</td>
-                                            <td></td>
-                                            <td>{{ item.total_man_hrs }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
-                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
-                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
-                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                            parseFloat(item.stl_smv))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
-                                            <td>
-                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
-                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{
-                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
-                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
-                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td></td>
-                                        </tr>
-                                        <tr v-else>
-                                            <td>{{ item.po_no }}</td>
-                                            <td>{{ item.color_name }}</td>
-                                            <td>{{ item.in_d_p_prod_qty }}</td>
-                                            <td>{{ item.out_d_p_prod_qty }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
-                                                        : parseFloat(item.in_d_p_prod_qty)) -
-                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
-                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ item.sewing_start_date }}</td>
-                                            <td></td>
-                                            <td>{{ item.total_man_hrs }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ?
-                                                        0 : parseFloat(item.out_d_p_prod_qty)) *
-                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                            parseFloat(item.stl_smv))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
-                                                        (item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                            parseFloat(item.stl_smv))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
-                                            <td>
-                                                {{ parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
-                                                    ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                    * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{
-                                                    parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
-                                                        isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                        * (item.cm == null || isNaN(item.cm) ? 0 :
-                                                            parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td></td>
-                                        </tr> -->
                                     </template>
                                 </template>
                             </template>
@@ -932,6 +710,146 @@ export default {
         }
     },
     methods: {
+        totalPlanManPower(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        console.log(c)
+                        total += parseInt(c.number_worker);
+                    });
+                });
+            });
+
+            return total;
+        },
+        totalPlanTarget(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += parseInt(c.plan_target);
+                    });
+                });
+            });
+
+            return total;
+        },
+        totalPlanManHour(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += parseFloat((c.number_worker == null || isNaN(c.number_worker) ? 0 : parseFloat(c.number_worker)) * (c.hour == null || isNaN(c.hour) ? 0 : parseFloat(c.hour)))
+                        // parseInt(c.number_worker);
+                    });
+                });
+            });
+
+            return total.toFixed(2);
+        },
+        totalPlanSah(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += parseFloat(((c.stl_smv == null || isNaN(c.stl_smv) ? 0 : parseFloat(c.stl_smv)) * (c.plan_target == null || isNaN(c.plan_target) ? 0 : parseFloat(c.plan_target))) / 60);
+                    });
+                });
+            });
+
+            return total.toFixed(2);
+        },
+        totalInputQty(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += isNaN(parseInt(c.in_d_p_prod_qty)) ? 0 : parseInt(c.in_d_p_prod_qty);
+                    });
+                });
+            });
+
+            return total;
+        },
+        totalOutputQty(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += isNaN(parseInt(c.out_d_p_prod_qty)) ? 0 : parseInt(c.out_d_p_prod_qty);
+                    });
+                });
+            });
+
+            return total;
+        },
+        totalDayManHour(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += isNaN(parseFloat(c.total_man_hrs)) ? 0 : parseFloat(c.total_man_hrs);
+                    });
+                });
+            });
+
+            return total;
+        },
+        totalDaySah(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += parseFloat(((c.out_d_p_prod_qty == null || isNaN(c.out_d_p_prod_qty) ? 0 : parseFloat(c.out_d_p_prod_qty)) * (c.stl_smv == null || isNaN(c.stl_smv) ? 0 : parseFloat(c.stl_smv))) / 60);
+                    });
+                });
+            });
+
+            return total.toFixed(2);
+        },
+        totalCpm(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += isNaN(parseFloat(c.cpm)) ? 0 : parseFloat(c.cpm);
+                    });
+                });
+            });
+
+            return total;
+        },
+        totalLineCostPerCpm(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += isNaN(parseFloat(c.line_cost_as_per_cpm)) ? 0 : parseFloat(c.line_cost_as_per_cpm);
+                    });
+                });
+            });
+
+            return total.toFixed(2);
+        },
+        totalLineEarnPerCpm(data) {
+            let total = 0;
+            data.map(a => {
+                a.map(b => {
+                    b.map(c => {
+                        total += parseFloat((c.out_d_p_prod_qty == null || isNaN(c.out_d_p_prod_qty) ? 0 : parseFloat(c.out_d_p_prod_qty)) * (c.cm == null || isNaN(c.cm) ? 0 : parseFloat(c.cm)));
+                    });
+                });
+            });
+
+            return total.toFixed(2);
+        },
+        totalProfitLoss(data) {
+            return this.totalLineEarnPerCpm(data) - this.totalLineCostPerCpm(data);
+        },
+        totalWip(data) {
+            return this.totalInputQty(data) - this.totalOutputQty(data);
+        },
         resetColumnHide() {
             this.availableColumn.map(item => {
                 return item.isVisible = true

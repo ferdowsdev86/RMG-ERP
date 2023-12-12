@@ -49,7 +49,47 @@
             <td colspan="21" style="text-align: center; border: solid;">No Data Found!</td>
         </tr>
         @else
+        @php
+        $totalPresentMp = 0;
+        $totalDay = 0;
+        $totalMtd = 0;
+        $totalPlanTarget = 0;
+        $totalOutputQty = 0;
+        $totalDayDeviation = 0;
+        $totalMonthlyPlanTarget = 0;
+        $totalMonthlyOutputQty = 0;
+        $totalMonthlyDeviation = 0;
+        $totalDayPlanSah = 0;
+        $totalDayAchieveSah = 0;
+        $totalMonthlyPlanSah = 0;
+        $totalMonthlyAchieveSah = 0;
+        $totalDayHrs = 0;
+        $totalMtdHrs = 0;
+        $totalEarnMtd = 0;
+        $totalCostMtd = 0;
+        $totalPLMtd = 0;
+        @endphp
         @foreach ($export['value'] as $line_index => $item)
+        @php
+        $totalPresentMp += $item['present_mp'];
+        $totalDay += $item['day_working_hour'];
+        $totalMtd += $item['monthly_day_working_hour'];
+        $totalPlanTarget += $item['plan_target'];
+        $totalOutputQty += $item['output_qty'];
+        // $totalDayDeviation += $item['present_mp'];
+        $totalMonthlyPlanTarget += $item['monthly_plan_target'];
+        $totalMonthlyOutputQty += $item['monthly_output_qty'];
+        // $totalMonthlyDeviation += $item['present_mp'];
+        $totalDayPlanSah += $item['plan_day_sah'];
+        $totalDayAchieveSah += $item['day_achieve_sah'];
+        $totalMonthlyPlanSah += $item['monthly_plan_day_sah'];
+        $totalMonthlyAchieveSah += $item['monthly_day_achieve_sah'];
+        $totalDayHrs += $item['day_man_hrs'];
+        $totalMtdHrs += $item['monthly_day_man_hrs'];
+        $totalEarnMtd += $item['earn_mtd'];
+        $totalCostMtd += $item['cost_mtd'];
+        // $totalPLMtd += $item['cost_mtd'];
+        @endphp
         <tr>
             <th style="text-align: center; border: solid;" scope="row">{{ $item['hr_floor_name'] }}</th>
             <td style="text-align: center; border: solid;">{{ $item['present_mp'] }}</td>
@@ -74,12 +114,12 @@
             <td style="text-align: center; border: solid;">{{ $item['day_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">{{ $item['monthly_day_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">
-                {{ isset($item['without_minute_day_man_hrs'])&&$item['without_minute_day_man_hrs']!=0?
-                $item['day_achieve_sah']/$item['without_minute_day_man_hrs']* 100:0 }}%
+                {{ number_format((isset($item['without_minute_day_man_hrs'])&&$item['without_minute_day_man_hrs']!=0?
+                $item['day_achieve_sah']/$item['without_minute_day_man_hrs']* 100:0), 2, '.', ',') }}%
             </td>
             <td style="text-align: center; border: solid;">
-                {{ (isset($item['without_minute_monthly_day_man_hrs'])&&$item['without_minute_monthly_day_man_hrs']!=0
-                )?$item['monthly_day_achieve_sah']/$item['without_minute_monthly_day_man_hrs']* 100:0 }}%
+                {{ number_format(((isset($item['without_minute_monthly_day_man_hrs'])&&$item['without_minute_monthly_day_man_hrs']!=0
+                )?$item['monthly_day_achieve_sah']/$item['without_minute_monthly_day_man_hrs']* 100:0), 2, '.', ',') }}%
             </td>
             <td style="text-align: center; border: solid;">{{ $item['earn_mtd'] }}</td>
             <td style="text-align: center; border: solid;">{{ $item['cost_mtd'] }}</td>
@@ -89,11 +129,28 @@
             </td>
         </tr>
         @endforeach
+        <tr>
+            <td>&nbsp;</td>
+            <td style="text-align: center; border: solid;">{{ $totalPresentMp }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalDay }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalMtd }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalPlanTarget }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalOutputQty }}</td>
+            <td style="{{ ($totalOutputQty - $totalPlanTarget) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">{{ $totalOutputQty - $totalPlanTarget }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalMonthlyPlanTarget }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalMonthlyOutputQty }}</td>
+            <td style="{{ ($totalMonthlyOutputQty - $totalMonthlyPlanTarget) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">{{ $totalMonthlyOutputQty - $totalMonthlyPlanTarget }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalDayPlanSah }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalDayAchieveSah }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalMonthlyPlanSah }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalMonthlyAchieveSah }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalDayHrs }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalMtdHrs }}</td>
+            <td colspan="2">&nbsp;</td>
+            <td style="text-align: center; border: solid;">{{ $totalEarnMtd }}</td>
+            <td style="text-align: center; border: solid;">{{ $totalCostMtd }}</td>
+            <td style="{{ ($totalEarnMtd - $totalCostMtd) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">{{ $totalEarnMtd - $totalCostMtd }}</td>
+        </tr>
         @endif
     </tbody>
 </table>
-
-
-@php
-// dd('♡ ♥💕❤😘', $export);
-@endphp

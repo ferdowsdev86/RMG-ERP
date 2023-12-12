@@ -346,8 +346,6 @@
                 this.save_btn_loading = false;
                 this.fields.index = k;
 
-                parseInt;
-
                 try {
                     axios.get("/commercial/export/cif_cpt_certificate/edit/" + data.id).then((response) => {
                         this.fields.invoices = response.data;

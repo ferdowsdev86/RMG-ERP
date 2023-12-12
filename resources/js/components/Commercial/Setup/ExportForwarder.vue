@@ -129,7 +129,7 @@
                                             </div>
                                         </div>
                                         <div class="col-12">
-                                            <label for="address"><span style="color: red;">*</span> exportForwarderAddress</label>
+                                            <label for="address"><span style="color: red;">*</span> Export Forwarder Address</label>
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
                                                 <editor

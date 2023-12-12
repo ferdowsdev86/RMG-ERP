@@ -107,7 +107,7 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else class="w-100 table-responsive" style="height: calc(100vh - 150px); ">
+                    <div v-else class="w-100 table-responsive" style="max-height: calc(100vh - 150px);">
                         <form>
                             <table class="table table-sm table-bordered table-hover roll_table" style="display: table;">
                                 <thead class="sticky-top">

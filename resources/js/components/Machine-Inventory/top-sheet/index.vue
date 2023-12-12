@@ -101,7 +101,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
+                                                            style="font-size:15px;" :class="input_field.total_day_plan_target - input_field.total_day_output < 0 ? 'text-danger': 'text-success'">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
@@ -113,7 +113,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_avg_eff }}%</b>
+                                                            style="font-size:15px;">{{ parseFloat(input_field.total_day_avg_eff).toFixed(1) }}%</b>
                                                     </div>
                                                 </div>
                                             </div>
@@ -202,8 +202,8 @@
                                                                             :stroke-dasharray="circumference"
                                                                             :stroke-dashoffset="circumference * (1 - Math.round(item.eff_day)/100)">
                                                                         </circle>
-                                                                        <text :x="radius" :y="5" text-anchor="middle"
-                                                                            dy="2.1em" fill="#333"
+                                                                        <text :x="radius" :y="0" text-anchor="middle"
+                                                                            dy="-10" fill="#333"
                                                                             :style="{ fontSize: '16px' }"
                                                                             transform="rotate(90, 40, 40)">
                                                                             {{ Math.round(item.eff_day) }}%
@@ -401,11 +401,11 @@ export default {
                 total_cost_mtd:0,
                 total_day_avg_eff:0,
             },
-            width:100,
-            height:100,
+            width:200,
+            height:200,
             size: 80,
-            radius: 50,
-            strokeWidth: 15,
+            radius: 100,
+            strokeWidth: 30,
             color: '#089bab', // Green color, change as needed
             progress: 40, // Change this to update the progress
 

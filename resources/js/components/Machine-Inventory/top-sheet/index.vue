@@ -101,7 +101,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
+                                                            style="font-size:15px;" :class="input_field.total_day_plan_target - input_field.total_day_output < 0 ? 'text-danger': 'text-success'">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
@@ -113,7 +113,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_avg_eff }}%</b>
+                                                            style="font-size:15px;">{{ parseFloat(input_field.total_day_avg_eff).toFixed(1) }}%</b>
                                                     </div>
                                                 </div>
                                             </div>
@@ -202,8 +202,8 @@
                                                                             :stroke-dasharray="circumference"
                                                                             :stroke-dashoffset="circumference * (1 - Math.round(item.eff_day)/100)">
                                                                         </circle>
-                                                                        <text :x="radius" :y="5" text-anchor="middle"
-                                                                            dy="2.1em" fill="#333"
+                                                                        <text :x="radius" :y="0" text-anchor="middle"
+                                                                            dy="-10" fill="#333"
                                                                             :style="{ fontSize: '16px' }"
                                                                             transform="rotate(90, 40, 40)">
                                                                             {{ Math.round(item.eff_day) }}%
@@ -305,12 +305,11 @@
                                         <td>{{ item.monthly_day_man_hrs }}</td>
                                         <td>
                                             {{
+                                                isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) == 0 ? 0 : 
                                                 parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ?
                                                     0
                                                     : parseFloat(item.day_achieve_sah)) /
-                                                    parseFloat(item.without_minute_day_man_hrs == null ||
-                                                        isNaN(item.without_minute_day_man_hrs) ? 0
-                                                        : parseFloat(item.without_minute_day_man_hrs)) * 100).toFixed(2)
+                                                    isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) * 100).toFixed(2)
                                             }}%
                                         </td>
                                         <td>
@@ -339,6 +338,28 @@
                                     </tr>
 
                                 </template>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDay(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalPlanTarget(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalOutputQty(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-html="totalDayDeviation(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyPlanTarget(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyOutputQty(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-html="totalMonthlyDeviation(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDayPlanSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDayAchieveSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDayHrs(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
+                                    <td colspan="2"></td>
+                                    <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-html="totalPLMtd(input_field.data)"></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -380,11 +401,11 @@ export default {
                 total_cost_mtd:0,
                 total_day_avg_eff:0,
             },
-            width:100,
-            height:100,
+            width:200,
+            height:200,
             size: 80,
-            radius: 50,
-            strokeWidth: 15,
+            radius: 100,
+            strokeWidth: 30,
             color: '#089bab', // Green color, change as needed
             progress: 40, // Change this to update the progress
 
@@ -420,6 +441,103 @@ export default {
         },
     },
     methods: {
+        totalPresentManPower(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0), 0);
+        },
+        totalDay(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.day_working_hour) && value.day_working_hour != null && value.day_working_hour != "" ? value.day_working_hour : 0), 0);
+        },
+        totalMtd(data) {
+            return Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_working_hour) && value.monthly_day_working_hour != null && value.monthly_day_working_hour != "" ? value.monthly_day_working_hour : 0), 0);
+        },
+        totalPlanTarget(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.plan_target) && value.plan_target != null && value.plan_target != "" ? value.plan_target : 0), 0);
+        },
+        totalOutputQty(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.output_qty) && value.output_qty != null && value.output_qty != "" ? value.output_qty : 0), 0);
+        },
+        totalDayDeviation(data) {
+            let deviation = this.totalOutputQty(data) - this.totalPlanTarget(data);
+
+            if (deviation < 0) {
+                return `<span class="text-danger">${deviation}</span>`;
+            } else if (deviation > 0) {
+                return `<span class="text-success">${deviation}</span>`;
+            } else {
+                return deviation;
+            }
+        },
+        totalMonthlyPlanTarget(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.monthly_plan_target) && value.monthly_plan_target != null && value.monthly_plan_target != "" ? value.monthly_plan_target : 0), 0);
+        },
+        totalMonthlyOutputQty(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.monthly_output_qty) && value.monthly_output_qty != null && value.monthly_output_qty != "" ? value.monthly_output_qty : 0), 0);
+        },
+        totalMonthlyDeviation(data) {
+            let deviation = this.totalMonthlyOutputQty(data) - this.totalMonthlyPlanTarget(data);
+
+            if (deviation < 0) {
+                return `<span class="text-danger">${deviation}</span>`;
+            } else if (deviation > 0) {
+                return `<span class="text-success">${deviation}</span>`;
+            } else {
+                return deviation;
+            }
+        },
+        totalDayPlanSah(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.plan_day_sah) && value.plan_day_sah != null && value.plan_day_sah != "" ? value.plan_day_sah : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalDayAchieveSah(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.day_achieve_sah) && value.day_achieve_sah != null && value.day_achieve_sah != "" ? value.day_achieve_sah : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalMonthlyPlanSah(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_plan_day_sah) && value.monthly_plan_day_sah != null && value.monthly_plan_day_sah != "" ? value.monthly_plan_day_sah : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalMonthlyAchieveSah(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_achieve_sah) && value.monthly_day_achieve_sah != null && value.monthly_day_achieve_sah != "" ? value.monthly_day_achieve_sah : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalDayHrs(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.day_man_hrs) && value.day_man_hrs != null && value.day_man_hrs != "" ? value.day_man_hrs : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalMtdHrs(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_man_hrs) && value.monthly_day_man_hrs != null && value.monthly_day_man_hrs != "" ? value.monthly_day_man_hrs : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalEarnMtd(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.earn_mtd) && value.earn_mtd != null && value.earn_mtd != "" ? value.earn_mtd : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalCostMtd(data) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.cost_mtd) && value.cost_mtd != null && value.cost_mtd != "" ? value.cost_mtd : 0), 0);
+
+            return total.toFixed(2);
+        },
+        totalPLMtd(data) {
+            let deviation = this.totalEarnMtd(data) - this.totalCostMtd(data);
+
+            deviation = deviation.toFixed(2);
+
+            if (deviation < 0) {
+                return `<span class="text-danger">${deviation}</span>`;
+            } else if (deviation > 0) {
+                return `<span class="text-success">${deviation}</span>`;
+            } else {
+                return deviation;
+            }
+        },
+
         async getListData() {
             
             this.input_field.unit_name = null;

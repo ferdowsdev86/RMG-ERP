@@ -17226,7 +17226,7 @@ __webpack_require__.r(__webpack_exports__);
         var _item_data = item.color_list.filter(function (clr) {
           return clr.label_name == item.color;
         })[0];
-        console.log(_item_data.depends_on, _item_data.acc_type);
+        // console.log(item_data);
         item.garment_qty = _item_data.garment_qty;
         item.unit_consumption = _item_data.pi_consumption;
         item.clr_id = _item_data.clr_id;

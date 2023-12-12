@@ -1188,9 +1188,10 @@ class DailyProductionController extends Controller
             $washStatus = '';
             if($request->opr_id == 2 && $request->status == 'Out'){
                 $washStatus = 'In';
-            }elseif($request->opr_id == 3 && $request->status == 'In'){
-                $washStatus = 'Out';
             }
+            // elseif($request->opr_id == 3 && $request->status == 'In'){
+            //     $washStatus = 'Out';
+            // }
             if($washStatus != ''){
                 if($ptSewing->hr_unit_id == 1){
                     $lineId = 334;

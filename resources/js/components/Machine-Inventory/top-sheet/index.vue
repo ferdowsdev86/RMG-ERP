@@ -73,7 +73,7 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Plan Target Qty</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Plan Target Qty">Plan Target Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
@@ -85,7 +85,7 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Achievement Qty</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Achievement Qty">Achievement Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
@@ -97,7 +97,7 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Deviation Qty</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Deviation Qty">Deviation Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
@@ -109,7 +109,7 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Eff. Achievement</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Eff. Achievement">Eff. Achievement</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b

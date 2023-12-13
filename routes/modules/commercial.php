@@ -458,7 +458,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('list-data-get', 'ExportEntry\ExportEntryController@listDataGet');
         Route::get('list-data-report', 'ExportEntry\ExportEntryController@entryExportList');
 
-        Route::get('sc-balance-check/{id}', 'ExportEntry\ExportEntryController@sales_contract_balance_check');
+        Route::get('sc-balance-check/{id}/{type}', 'ExportEntry\ExportEntryController@sales_contract_balance_check');
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
@@ -470,7 +470,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
-        
+
     });
 
     Route::group(['namespace' => 'ExportShippingDocument'], function () {

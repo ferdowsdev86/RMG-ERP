@@ -87,7 +87,7 @@ class CutPlanController extends Controller
                 $master_collection =  collect($request->all())
                 ->except(['id','code','inseams','po_sizes','sizes','markers','order_qty','se_name',
                 'sup_name','created_by','updated_by','created_at','updated_at','stl_no','order_code',
-                'order_qty','clr_name','b_name','hr_unit_name','unit_id','remaining_plies','max_bundle_size','size_category','size_colspan'])->merge([
+                'order_qty','clr_name', 'clr_code_name','b_name','hr_unit_name','unit_id','remaining_plies','max_bundle_size','size_category','size_colspan'])->merge([
                 'updated_by' => auth()->user()->id])->all();
                 $master_data = CutPlanMaster::findOrFail($request->id);
                 $master_data->update($master_collection);
@@ -1864,7 +1864,7 @@ class CutPlanController extends Controller
                     });
                 $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
-                'order_id' => $style['order_id']])->orderByDesc('id')->first();
+                'order_id' => $style['order_id'], 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
                 if($bundle_cut != null){
                     $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
                 }else{

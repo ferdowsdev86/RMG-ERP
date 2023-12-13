@@ -2983,11 +2983,11 @@ export default {
         },
         sc_balance_check()
         {
-            if(this.checkedLC && parseInt(this.fields.lc_type) !== 2)
+            if(this.checkedLC)
             {
                 axios
                 .get(
-                    `/commercial/export/export-entry/sc-balance-check/${this.checkedLC}`
+                    `/commercial/export/export-entry/sc-balance-check/${this.checkedLC}/${this.fields.lc_type}`
                 )
                 .then((response) => {
                     this.sc_value = response.data.sc_value;

@@ -149,12 +149,12 @@
                                 >Profit Margin</th>
                             </tr>
                             <tr class="sticky-top sub_header">
-                                <th scope="col" class="t_head" style="width: 95px !important; display: inline-block;">Floor</th>
-                                <th scope="col" class="t_head" style="width: 105px !important; display: inline-block;">Sewing Line No</th>
+                                <th scope="col" class="t_head" style="width: 50px !important; display: inline-block;">Floor</th>
+                                <th scope="col" class="t_head" style="width: 50px !important; display: inline-block;">Line</th>
                                 <th scope="col" class="t_head" style="width: 250px !important; display: inline-block;">Order No/Style</th>
                                 <th scope="col" class="t_head" style="width: 105px !important; display: inline-block;">MBM Order No.</th>
-                                <th scope="col" class="t_head" style="width: 150px !important; display: inline-block;">PO NO</th>
-                                <th scope="col" class="t_head" style="width: 150px; display: inline-block;">Color</th>
+                                <th scope="col" class="t_head" style="width: 100px !important; display: inline-block;">PO NO</th>
+                                <th scope="col" class="t_head" style="width: 90px; display: inline-block;">Color</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">Buyer</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">Product Category</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">Sewing SMV</th>
@@ -187,8 +187,15 @@
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible">Profit/Loss</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">Remarks</th>
                             </tr>
-                            <tr>
-                                <td scope="row" class="t_body" style="width: 855px; display: inline-block;">&nbsp;</td>
+                        </thead>
+                        <tbody>
+                            <tr v-if="input_field.data.length == 0">
+                                <td colspan="36">No Data Found!</td>
+                            </tr>
+
+                            <tr v-else style="font-weight: 700; background: cornsilk; top: 32px;" class="body_part sticky-top sub_header">
+                                <th scope="row" style="width: 645px; display: inline-block; text-align: left;" class="t_body">Total</th>
+                                <!-- <td scope="row" class="t_head" style="width: 855px; display: inline-block;">Total</td> -->
                                 <td colspan="4">&nbsp;</td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalPlanManPower(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget(input_field.data)"></td>
@@ -208,25 +215,20 @@
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible" v-text="totalLineEarnPerCpm(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" v-text="totalProfitLoss(input_field.data)"></td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-if="input_field.data.length == 0">
-                                <td colspan="36">No Data Found!</td>
-                            </tr>
                             <template v-for="(line_data, line_index) in input_field.data">
                                 <template v-for="(order_data, order_index) in line_data">
                                     <template v-for="(item, po_index) in order_data">
                                         <tr v-if="order_index == 0 && po_index == 0" class="body_part">
-                                            <th scope="row" style="width: 95px; display: inline-block;" class="t_body">
-                                                {{ item.hr_floor_name }}
+                                            <th scope="row" style="width: 50px; display: inline-block;" class="t_body">
+                                                {{ item.hr_floor_name.split(" ")[0] }}
                                             </th>
-                                            <th style="width: 105px; display: inline-block;" class="t_body">
+                                            <th style="width: 50px; display: inline-block;" class="t_body">
                                                 {{ item.hr_line_name }}
                                             </th>
                                             <th style="width: 250px; display: inline-block;" class="t_body">{{ item.stl_no }}</th>
                                             <th style="width: 105px; display: inline-block;" class="t_body">{{ item.order_code }}</th>
-                                            <th style="width: 150px; display: inline-block; min-height: 32px;" class="t_body">{{ item.po_no }}</th>
-                                            <th style="width: 150px; display: inline-block;" class="t_body">{{ item.color_name }}</th>
+                                            <th style="width: 100px; display: inline-block; min-height: 32px;" class="t_body">{{ item.po_no }}</th>
+                                            <th style="width: 90px; display: inline-block;" class="t_body">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">{{ item.stl_smv }}</td>
@@ -282,12 +284,8 @@
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ item.in_d_p_prod_qty }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">{{ item.out_d_p_prod_qty }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
-                                                {{
-                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
-                                                        : parseFloat(item.in_d_p_prod_qty)) -
-                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
-                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
-                                                }}
+                                                <!-- {{ parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2) }} -->
+                                                {{ numberFormat(item.wip, 0, '.', ',') }}
                                             </td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
@@ -333,16 +331,16 @@
                                                 item.remarks }}</td>
                                         </tr>
                                         <tr v-else class="body_part">
-                                            <th class="t_body" scope="row" style="width: 95px; display: inline-block;">
-                                                {{ item.hr_floor_name }}
+                                            <th class="t_body" scope="row" style="width: 50px; display: inline-block;">
+                                                {{ item.hr_floor_name.split(" ")[0] }}
                                             </th>
-                                            <th class="t_body" style="width: 105px; display: inline-block;">
+                                            <th class="t_body" style="width: 50px; display: inline-block;">
                                                 {{ item.hr_line_name }}
                                             </th>
                                             <th class="t_body" style="width: 250px; display: inline-block;">{{ item.stl_no }}</th>
                                             <th class="t_body" style="width: 105px; display: inline-block;">{{ item.order_code }}</th>
-                                            <th class="t_body" style="width: 150px; display: inline-block; min-height: 32px;">{{ item.po_no }}</th>
-                                            <th class="t_body" style="width: 150px; display: inline-block;">{{ item.color_name }}</th>
+                                            <th class="t_body" style="width: 100px; display: inline-block; min-height: 32px;">{{ item.po_no }}</th>
+                                            <th class="t_body" style="width: 90px; display: inline-block;">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">{{ item.stl_smv }}</td>
@@ -389,12 +387,8 @@
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ item.in_d_p_prod_qty }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">{{ item.out_d_p_prod_qty }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
-                                                {{
-                                                    parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0
-                                                        : parseFloat(item.in_d_p_prod_qty)) -
-                                                        (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 :
-                                                            parseFloat(item.out_d_p_prod_qty))).toFixed(2)
-                                                }}
+                                                <!-- {{ parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2) }} -->
+                                                {{ numberFormat(item.wip, 0, '.', ',') }}
                                             </td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
@@ -595,6 +589,8 @@
 </template>
 
 <script>
+import { number } from 'echarts/core';
+
 
 
 export default {
@@ -710,57 +706,70 @@ export default {
         }
     },
     methods: {
-        totalPlanManPower(data) {
+        totalPlanManPower(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
-                a.map(b => {
-                    b.map(c => {
-                        console.log(c)
-                        total += parseInt(c.number_worker);
-                    });
-                });
+                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) : 0;
             });
+
+            if (isNumberFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
 
             return total;
         },
-        totalPlanTarget(data) {
+        totalPlanTarget(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
-                a.map(b => {
-                    b.map(c => {
-                        total += parseInt(c.plan_target);
-                    });
-                });
+                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].plan_target) : 0;
             });
+            
+            if (isNumberFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
 
             return total;
         },
-        totalPlanManHour(data) {
+        totalPlanManHour(data, isNumberFormat = true) {
             let total = 0;
+            data.map(a => {
+                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) * parseInt(a[0][0].hour) : 0;
+            });
+            
+            if (isNumberFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
+            return total;
+        },
+        totalPlanSah(data, isNumberFormat = true) {
+            let planSah = [];
             data.map(a => {
                 a.map(b => {
                     b.map(c => {
-                        total += parseFloat((c.number_worker == null || isNaN(c.number_worker) ? 0 : parseFloat(c.number_worker)) * (c.hour == null || isNaN(c.hour) ? 0 : parseFloat(c.hour)))
-                        // parseInt(c.number_worker);
+                        planSah[c.stl_id] = {
+                            'stl_smv': c.stl_smv,
+                            'plan_target': c.plan_target,
+                            'sah': (parseFloat(c.stl_smv) * parseFloat(c.plan_target)) / 60,
+                        };
                     });
                 });
             });
+            // planSah = planSah.map(plan => {
+            //     plan.sah = (parseFloat(plan.stl_smv) * parseFloat(plan.plan_target)) / 60;
+                
+            //     return plan;
+            // })
 
-            return total.toFixed(2);
-        },
-        totalPlanSah(data) {
-            let total = 0;
-            data.map(a => {
-                a.map(b => {
-                    b.map(c => {
-                        total += parseFloat(((c.stl_smv == null || isNaN(c.stl_smv) ? 0 : parseFloat(c.stl_smv)) * (c.plan_target == null || isNaN(c.plan_target) ? 0 : parseFloat(c.plan_target))) / 60);
-                    });
-                });
-            });
+            let total = planSah.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.sah); }, 0)
+            
+            if (isNumberFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
 
-            return total.toFixed(2);
+            return total;
         },
-        totalInputQty(data) {
+        totalInputQty(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
                 a.map(b => {
@@ -770,9 +779,13 @@ export default {
                 });
             });
 
+            if (isNumberFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
             return total;
         },
-        totalOutputQty(data) {
+        totalOutputQty(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
                 a.map(b => {
@@ -782,33 +795,73 @@ export default {
                 });
             });
 
+            if (isNumberFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
             return total;
         },
-        totalDayManHour(data) {
+
+        totalWip(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
                 a.map(b => {
                     b.map(c => {
-                        total += isNaN(parseFloat(c.total_man_hrs)) ? 0 : parseFloat(c.total_man_hrs);
+                        total += parseFloat(c.wip);
                     });
                 });
             });
+
+            if (isNumberFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
 
             return total;
         },
-        totalDaySah(data) {
+
+        totalDayManHour(data, isNumberFormat = true) {
             let total = 0;
+            data.map(a => {
+                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].total_man_hrs) : 0;
+            });
+
+            if (isNumberFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
+            return total;
+        },
+        totalDaySah(data, isNumberFormat = true) {
+            let daySah = [];
             data.map(a => {
                 a.map(b => {
                     b.map(c => {
-                        total += parseFloat(((c.out_d_p_prod_qty == null || isNaN(c.out_d_p_prod_qty) ? 0 : parseFloat(c.out_d_p_prod_qty)) * (c.stl_smv == null || isNaN(c.stl_smv) ? 0 : parseFloat(c.stl_smv))) / 60);
+                        if (c.out_d_p_prod_qty != null && parseInt(c.out_d_p_prod_qty) > 0) {
+                            daySah.push({
+                                'out_d_p_prod_qty': c.out_d_p_prod_qty,
+                                'stl_smv': c.stl_smv,
+                                'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.stl_smv)) / 60
+                            });
+                        }
                     });
                 });
             });
 
-            return total.toFixed(2);
+            // daySah.map(day => {
+            //     day.sah = (parseFloat(day.out_d_p_prod_qty) * parseFloat(day.stl_smv)) / 60;
+
+            //     return day;
+            // })
+
+            let total = daySah.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.sah); }, 0)
+
+            if (isNumberFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
         },
-        totalCpm(data) {
+        totalCpm(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
                 a.map(b => {
@@ -818,9 +871,13 @@ export default {
                 });
             });
 
+            if (isNumberFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
             return total;
         },
-        totalLineCostPerCpm(data) {
+        totalLineCostPerCpm(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
                 a.map(b => {
@@ -830,9 +887,13 @@ export default {
                 });
             });
 
-            return total.toFixed(2);
+            if (isNumberFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
         },
-        totalLineEarnPerCpm(data) {
+        totalLineEarnPerCpm(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
                 a.map(b => {
@@ -842,13 +903,20 @@ export default {
                 });
             });
 
-            return total.toFixed(2);
+            if (isNumberFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
         },
-        totalProfitLoss(data) {
-            return this.totalLineEarnPerCpm(data) - this.totalLineCostPerCpm(data);
-        },
-        totalWip(data) {
-            return this.totalInputQty(data) - this.totalOutputQty(data);
+        totalProfitLoss(data, isNumberFormat = true) {
+            let deviation = this.totalLineEarnPerCpm(data, false) - this.totalLineCostPerCpm(data, false);
+
+            if (isNumberFormat) {
+                return this.numberFormat(deviation, 2, '.', ',');
+            }
+
+            return deviation;
         },
         resetColumnHide() {
             this.availableColumn.map(item => {
@@ -1080,7 +1148,7 @@ export default {
 
 .sub_header>th:nth-child(2) {
     position: sticky;
-    left: 95px;
+    left: 50px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
@@ -1088,7 +1156,7 @@ export default {
 
 .sub_header>th:nth-child(3) {
     position: sticky;
-    left: 200px;
+    left: 100px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
@@ -1096,21 +1164,21 @@ export default {
 
 .sub_header>th:nth-child(4) {
     position: sticky;
-    left: 450px;
+    left: 350px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
 }
 .sub_header>th:nth-child(5) {
     position: sticky;
-    left: 555px;
+    left: 455px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
 }
 .sub_header>th:nth-child(6) {
     position: sticky;
-    left: 705px;
+    left: 555px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
@@ -1125,7 +1193,7 @@ export default {
 
  .body_part>th:nth-child(2) {
     position: sticky;
-    left: 95px;
+    left: 50px;
     z-index: 0;
     background: white;
     color: black;
@@ -1133,7 +1201,7 @@ export default {
 
  .body_part>th:nth-child(3) {
     position: sticky;
-    left: 200px;
+    left: 100px;
     z-index: 0;
     background: white;
     color: black;
@@ -1141,21 +1209,21 @@ export default {
 
  .body_part>th:nth-child(4) {
     position: sticky;
-    left: 450px;
+    left: 350px;
     z-index: 0;
     background: white;
     color: black;
 }
  .body_part>th:nth-child(5) {
     position: sticky;
-    left: 555px;
+    left: 455px;
     z-index: 0;
     background: white;
     color: black;
 }
  .body_part>th:nth-child(6) {
     position: sticky;
-    left: 705px;
+    left: 555px;
     z-index: 0;
     background: white;
     color: black;

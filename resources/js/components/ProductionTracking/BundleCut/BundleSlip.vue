@@ -57,7 +57,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Color</td>
-                                                                <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p5' : 'td5p5'" style="font-size: 4pt; padding-right:0">{{ (part.clr_addt_name.substr(0,10) || part.po_remarks)+'(PO:'+part.po_no+')'+part.cnt_name }}</td>
+                                                                <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p5' : 'td5p5'" style="font-size: 4pt; padding-right:0">{{ (part.clr_addt_name.substr(0,7) || part.po_remarks.substr(0,7))+'(PO:'+part.po_no+')'+part.cnt_name }}</td>
                                                                 <td class="td5 col3" style="font-size: 6pt;padding-left: 1px;">St. Ply</td>
                                                                 <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.start_ply }}</b></td>
                                                             </tr>

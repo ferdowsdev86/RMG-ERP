@@ -81,7 +81,9 @@
                                         <td style="height: 28.56px;" colspan="4"></td>
                                         <td style="height: 28.56px;"><strong>{{ row.reduce((a, b) =>  parseInt(a) + parseInt(b.qty), 0) }}</strong></td>
                                         <td style="height: 28.56px;"></td>
-                                        <td><button class="btn btn-sm btn-success pull-right" @click="printGrpPo(item, row)">QR Generate Group Wise</button></td>
+                                        <td>
+                                            <!-- <button class="btn btn-sm btn-success pull-right" @click="printGrpPo(item, row)">QR Generate Group Wise</button> -->
+                                        </td>
                                     </tr>
                                 </template>
                             </template>
@@ -282,7 +284,7 @@ export default {
                 let po_info = [];
                 let noRange = _.range(parseInt(row.qty));
                 let today = new Date();
-                let timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 let data = '';
 
                 // console.log(noRange)
@@ -339,9 +341,10 @@ export default {
             let noRange = _.range(parseInt(row.qty));
             // console.log(noRange);
             const today = new Date();
-            let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
             var data = '';
-            noRange.forEach(i=>{
+            for (let i = 0; i < noRange.length; i++) {
                 let d = [];
                 d['master_id'] = item.id;
                 d['ssid'] = item.ssid;
@@ -358,7 +361,25 @@ export default {
                 data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
-            });
+            }
+            /*noRange.forEach(i=>{
+                let d = [];
+                d['master_id'] = item.id;
+                d['ssid'] = item.ssid;
+                d['po_no'] = row.po_no; //po.po_no;
+                d['code'] = item.code;
+                d['clr_name'] = row.po_remarks; //item.clr_name;
+                d['stl_no'] = row.stl_no;
+                d['cut_no'] = item.cut_no;
+                d['bundle_no'] = row.bundle_no;
+                d['line_name'] = row.line_name;
+                d['size'] = row.size;
+                d['shade'] = row.shade;
+                d['shrinkage'] = row.shrinkage;
+                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                this.po_info.push(d)
+            });*/
             row.printed = 'bg-printed';
             // console.log(this.po_info)
             if(this.po_info.length > 0){
@@ -366,7 +387,7 @@ export default {
                setTimeout(() => {
                    $("#poPrintModal").modal('hide');
                    $("#printMe").click();
-                }, 1000);
+                }, 1500);
             }else{
                 $.notify('No Record Found!', 'error');
             }

@@ -14,7 +14,12 @@ use App\Exports\Merch\MerchShipmentScheduleExcel;
 use App\Http\Resources\Merchandise\ShipmentScheduleResource;
 
 class TransferShipmentScheduleController extends Controller
-{
+{   
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
+    }
     public function index()
     {
         $data['unitList']       = collect(unit_authorization_by_id())->whereNotIn('hr_unit_id', [4,5,9])->pluck('hr_unit_short_name', 'hr_unit_id');
@@ -81,6 +86,7 @@ class TransferShipmentScheduleController extends Controller
             $poQuery = DB::table('mr_purchase_order as a')
                 ->select('a.po_id',
                     'e.hr_unit_short_name as unit',
+                    'e.hr_unit_id',
                     'b.order_code as order_no',
                     'd.b_shortname as buyer','b.mr_buyer_b_id as b_id',
                     'c.stl_no as style',
@@ -101,6 +107,8 @@ class TransferShipmentScheduleController extends Controller
                     'g.cm',
                     'g.buyer_fob as fob',
                     'c.stl_smv as smv',
+                    'c.stl_id',
+                    'c.unit_wise_total_smv',
                     'wsh.unit_price as wash',
                     'a.carton_qty',
                     'a.carton_size',
@@ -417,6 +425,7 @@ class TransferShipmentScheduleController extends Controller
            $po_data = DB::table('mr_purchase_order as a')
            ->select('a.po_id',
                'e.hr_unit_short_name as unit',
+               'e.hr_unit_id',
                'b.order_code as order_no',
                'd.b_name as buyer','b.mr_buyer_b_id as b_id',
                'c.stl_no as style',
@@ -436,6 +445,8 @@ class TransferShipmentScheduleController extends Controller
                'g.cm',
                'g.buyer_fob as fob',
                'c.stl_smv as smv',
+               'c.stl_id',
+               'c.unit_wise_total_smv',
                'wsh.unit_price as wash',
                'a.carton_qty',
                'a.carton_size',
@@ -579,6 +590,7 @@ class TransferShipmentScheduleController extends Controller
         $data['type'] = 'success';
         $data['report'] = ShipmentScheduleResource::collection($po_data);
         $filename = date('ymd').'_Shipment_Schedule_Report.xlsx';
+        // dd($data);
         return Excel::download(new MerchShipmentScheduleExcel($data), $filename);
        
          

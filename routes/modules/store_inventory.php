@@ -13,6 +13,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('four-point-inspection/pass-this-challan', 'ReportBuilderController@passThisChallan');
         Route::post('store_receive_pi_goods', 'ReportBuilderController@store_receive_pi_goods');
 
+        Route::get('get-color-by-challan', 'ReportBuilderController@getColorByChallan');
     });
 
     // search

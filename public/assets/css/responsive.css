@@ -331,7 +331,7 @@
 		margin: 2px !important;
 	}
 	.iq-card-body {
-		width: 272px !important;
+		width: 100%;
 	}
 	.iq-top-navbar .iq-sub-dropdown {
 		width: 273px !important;

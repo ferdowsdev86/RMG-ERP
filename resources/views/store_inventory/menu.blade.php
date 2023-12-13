@@ -135,6 +135,11 @@
                     <a href="{{ url('store_inventory/inspection/four-point-inspection') }}"><i class="lab la-leanpub"></i>Four Point Inspection</a>
                 </li>
                 @endif
+                @if($user->can('Store Inventory Four Point Inspection Report'))
+                <li>
+                    <a href="{{ url('store_inventory/reports/builder?report_type=four_point_inspection') }}"><i class="lab la-leanpub"></i>Report Four Point Inspection</a>
+                </li>
+                @endif
                 @if($user->can('AQL One Point Five Inspection'))
                 <li class="@if($segment3 == 'aql-one-point-five-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/aql-one-point-five-inspection') }}"><i class="lab la-leanpub"></i>AQL 1.5 Inspection</a>

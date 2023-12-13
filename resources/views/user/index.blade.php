@@ -1139,9 +1139,23 @@
                                           </a>
                                         </div>
                                         @endif
+                                        @if($user->can('Production Scan Wash'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('/production/production-scan-process?opr_id=9&status=Out&scan_category=machine') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-qrcode"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Wash Receive</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
                                         @if($user->can('Production Scan Finishing'))
                                         <div class="col-sm-25 ml-4 mr-0">
-                                          <a href="{{ url('/production/production-scan-process?opr_id=3&status=In') }}">
+                                          <a href="{{ url('/production/production-scan-process?opr_id=3&status=In&scan_category=machine') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-primary d-block mauto">
                                                 <i class="las la-qrcode"></i>
@@ -1155,7 +1169,7 @@
                                         @endif
                                         @if($user->can('Production Scan Finishing'))
                                         <div class="col-sm-25 ml-4 mr-0">
-                                          <a href="{{ url('/production/production-scan-process?opr_id=3&status=Out') }}">
+                                          <a href="{{ url('/production/production-scan-process?opr_id=3&status=Out&scan_category=machine') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-success d-block mauto">
                                                 <i class="las la-qrcode"></i>

@@ -401,11 +401,12 @@
                                         <th class="capitalize cursor-pointer text-center">po ex fty</th>
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>
+                                        <th class="capitalize cursor-pointer text-center">smv</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Delay code</th>
                                         <!-- <th class="capitalize cursor-pointer text-center">Remarks</th> -->
                                         <th class="capitalize cursor-pointer text-center">
-                                            <v-select v-model="common_remarks" @input="change_remarks" :options="comments" class="form-control" label="value" :reduce="comment=>comment.value" id="comment_remarks" placeholder="Remarks" style="width:220px; padding: 0; height: 51px;"> </v-select>
+                                            <v-select v-model="common_remarks" @input="change_remarks" :options="comments" class="form-control" label="value" :reduce="comment=>comment.value" id="comment_remarks" placeholder="Remarks" style="width:220px; padding: 0; height: 31px; overflow: hidden;"> </v-select>
                                         </th>
                                         <th class="capitalize cursor-pointer text-center">
                                             <input v-model="common_carton_size" @input="change_carton_size" type="text" name="carton_size" id="carton_size" class="form-control" autocomplete="off"  placeholder="Carton Size" :readonly="tableData.length == 0" style="width: 100px;"/>
@@ -458,6 +459,7 @@
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
+                                            <td class="text-center">{{ getSmv(item) }}</td>
                                             <td class="text-center">{{item.unit_price_po }}</td>
                                             <td class="text-center">
                                                 <v-select v-model="item.priority_flag" :options="priority_flag" :class="errors[`po_data.${i}.priority_flag`] ? 'is-invalid' : ''" label="value" :reduce="pri=>pri.key" :id="'priority_flag_'+i" style="width:120px;" :disabled="item.checked === '1' ? false : true"> </v-select>
@@ -482,7 +484,7 @@
                                             <td class="text-center">{{ item.buyer_contract }}</td>
                                             <td class="text-center">{{item.season_code }}</td>
                                             <td class="text-center">{{ item.rfid_requirement }}</td>
-                                            <td class="text-center">{{item.lc_contract_no}}</td>
+                                            <td :class="item.lc_contract_no != '' ? 'text-center' : 'text-center bg-danger'">{{ item.lc_contract_no }}</td>
                                             <td class="text-center">{{item.file_no}}</td>
                                             <td class="text-center">{{item.ship_mode }}</td>
                                             <td class="text-center">{{item.inco_term }}</td>
@@ -682,6 +684,13 @@ export default {
     },
 
     methods: {
+        getSmv(item){
+            if(item.hr_unit_id && (parseInt(item.hr_unit_id) > 0) && item.unit_wise_total_smv) {
+                let unit_wise_total_smv = JSON.parse(item.unit_wise_total_smv);
+                return unit_wise_total_smv[item.hr_unit_id];
+            }
+            return item.smv;
+        },
         populateDate() {
             this.loader = true;
             if(this.search_params.order.length > 0 || this.search_params.po_no.length > 0) {
@@ -974,7 +983,21 @@ export default {
                         console.log(this.errors);
                         this.dialogConfirm = false;
                     }
-                    $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                    if (response.data.status === true) {
+                        $.notify(response.data.message, 'success');
+                    } else {
+                        const uniqueErrorMessages = new Set();
+
+                        Object.values(response.data.errors).forEach(function (errorArray) {
+                            errorArray.forEach(function (errorMsg) {
+                                uniqueErrorMessages.add(errorMsg);
+                            });
+                        });
+
+                        uniqueErrorMessages.forEach(function (uniqueErrorMsg) {
+                            $.notify(uniqueErrorMsg, 'error');
+                        });
+                    }
                 })
                 .catch(error => {
                     console.log(error);
@@ -1010,9 +1033,6 @@ tr>td:first-child {
 
 tr>th:first-child {
     background: #089eaf;
-}
-div#comment_remarks input.vs__search {
-    display: none !important;
 }
 .high-index {
     z-index: 9999;

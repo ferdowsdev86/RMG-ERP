@@ -972,7 +972,7 @@ class DailyProductionController extends Controller
             $data['fields']['opr_id'] = 2;
             $data['fields']['status'] = 'Out';
         }
-        if(!in_array($request->opr_id, [2,3])){
+        if(!in_array($request->opr_id, [2,3,9])){
             $data['fields']['opr_id'] = 2;
         }
         if(!in_array($request->status, ['In', 'Out'])){
@@ -1055,7 +1055,8 @@ class DailyProductionController extends Controller
             return view('production.daily-production.scan-barcode-process', compact('data'));
         }
 
-        $data['defect_list'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get();
+        $data['defect_process'] = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->where('opr_type', $data['fields']['opr_id'])->orderBy('sl', 'asc')->get();
+        $data['defect_parts'] = DB::table('mbm_production.defect_parts')->select('id', 'name')->where('status', 1)->where('opr_type', $data['fields']['opr_id'])->orderBy('sl', 'asc')->get();
         return view('production.daily-production.scan-qrcode-process', compact('data'));
     }
 
@@ -1094,9 +1095,9 @@ class DailyProductionController extends Controller
                     if(strpos($value, 'style:') !== false){
                         $info['stl_no'] = $this->dataExplodeInfo($value, 'style:');
                     }
-                    if(strpos($value, 'stlid:') !== false){
-                        $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
-                    }
+                    // if(strpos($value, 'stlid:') !== false){
+                    //     $info['stl_id'] = $this->dataExplodeInfo($value, 'stlid:');
+                    // }
                     if(strpos($value, 'li:') !== false){
                         $info['line_id'] = $this->dataExplodeInfo($value, 'li:');
                     }
@@ -1125,7 +1126,7 @@ class DailyProductionController extends Controller
             }*/
             
             $purchase = DB::table('mr_purchase_order as p')
-                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 'p.po_no')
+                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 's.stl_id', 'p.po_no')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('p.po_id', $info['po_id'])->first();
@@ -1187,9 +1188,10 @@ class DailyProductionController extends Controller
             $washStatus = '';
             if($request->opr_id == 2 && $request->status == 'Out'){
                 $washStatus = 'In';
-            }elseif($request->opr_id == 3 && $request->status == 'In'){
-                $washStatus = 'Out';
             }
+            // elseif($request->opr_id == 3 && $request->status == 'In'){
+            //     $washStatus = 'Out';
+            // }
             if($washStatus != ''){
                 if($ptSewing->hr_unit_id == 1){
                     $lineId = 334;
@@ -1376,7 +1378,7 @@ class DailyProductionController extends Controller
                 ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
                 ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
                 //DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
-                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id', 'csz.id as ssid', 'bcs.size_no')
+                'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id', 'csz.id as ssid', 'csz.input_status', 'bcs.size_no')
                 ->where('sp.barcode',$request->barcode)
                 ->orderBy('sp.id','asc')
                 ->first();
@@ -1447,9 +1449,14 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return $data;
             }
-
-            $dailyProduction->prod_qty += (int)$resultData['qty'];
-            $dailyProduction->save();
+            if($cutData->input_status == '0'){
+                // update size shade update
+                DB::table('mbm_production.bundle_cut_size_shade')->where('id', $cutData->ssid)->update(['input_status'=>1]);
+                // increment production qty
+                $dailyProduction->prod_qty += (int)$resultData['qty'];
+                $dailyProduction->save();
+            }
+            
             // save history
             ProductionOutputAction::create([
                 'production_date' => $dailyProduction->prod_date,

@@ -166,15 +166,14 @@
             <td style="text-align: center;  border: solid;">{{ $item['stl_smv'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['production_smv'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['number_worker'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['plan_target'] }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($item['plan_target'], 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['hour'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['number_worker']*$item['hour'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float)(($item['stl_smv'] *
-                $item['plan_target']) / 60), 2, '.', '') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format(($item['number_worker']*$item['hour']), 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float)(($item['stl_smv'] * $item['plan_target']) / 60), 2, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{
                 isset($item['plan_target_efficiency'])&&$item['plan_target_efficiency']!='' ?
                 $item['plan_target_efficiency'] . '%' : '' }} </td>
-            <td style="text-align: center;  border: solid;">${{number_format((float)$item['cm'], 2, '.', '')  }}</td>
+            <td style="text-align: center;  border: solid;">${{number_format((float)$item['cm'], 2, '.', ',')  }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['mo'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['helper'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['iron_man'] }}</td>
@@ -188,13 +187,13 @@
             <td style="text-align: center;  border: solid;">{{ $item['sewing_start_date'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['running_days'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['total_man_hrs'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', '')  }}</td>
-            <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', '')  }}%</td>
-            <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ number_format($avg_effeciency, 2, '.', '') ?? 0  }}%</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', ',')  }}</td>
+            <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', ',')  }}%</td>
+            <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ number_format($avg_effeciency, 2, '.', ',') ?? 0  }}%</td>
             <td style="text-align: center;  border: solid;">{{$item['cpm'] }}</td>
             <td style="text-align: center;  border: solid;">{{number_format((float) $item['line_cost_as_per_cpm'], 2, '.', '') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float) ($item['out_d_p_prod_qty']*$item['cm']), 2, '.', '')}}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float) (($item['out_d_p_prod_qty'] * $item['cm']) - $item['line_cost_as_per_cpm']), 2, '.', '')  }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float) ($item['out_d_p_prod_qty']*$item['cm']), 2, '.', ',')}}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float) (($item['out_d_p_prod_qty'] * $item['cm']) - $item['line_cost_as_per_cpm']), 2, '.', ',')  }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['remarks'] }}</td>
         </tr>
         @else
@@ -210,35 +209,34 @@
             <td style="text-align: center;  border: solid;">{{ $item['stl_smv'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['production_smv'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['number_worker'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['plan_target'] }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($item['plan_target'], 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['hour'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['number_worker']*$item['hour'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float)(($item['stl_smv'] *
-                $item['plan_target']) / 60), 2, '.', '') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format(($item['number_worker']*$item['hour']), 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float)(($item['stl_smv'] * $item['plan_target']) / 60), 2, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{
                 isset($item['plan_target_efficiency'])&&$item['plan_target_efficiency']!='' ?
                 $item['plan_target_efficiency'] . '%' : '' }} </td>
-            <td style="text-align: center;  border: solid;">${{number_format((float)$item['cm'], 2, '.', '')  }}</td>
+            <td style="text-align: center;  border: solid;">${{number_format((float)$item['cm'], 2, '.', ',')  }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['mo'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['helper'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['iron_man'] }}</td>
             {{-- <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ $item['total_man_power'] }}</td> --}}
             <td style="text-align: center;  border: solid;">{{$item['number_worker'] - $item['total_man_power']}}</td>
             <td style="text-align: center;  border: solid;">{{ $item['day_working_hour'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['in_d_p_prod_qty'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['out_d_p_prod_qty'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['wip'] }}
+            <td style="text-align: center;  border: solid;">{{ number_format($item['in_d_p_prod_qty'], 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($item['out_d_p_prod_qty'], 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($item['wip'], 0, '.', ',') }}
             </td>
             <td style="text-align: center;  border: solid;">{{ $item['sewing_start_date'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['running_days'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['total_man_hrs'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', '')  }}</td>
-            <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', '')  }}%</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', ',')  }}</td>
+            <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', ',')  }}%</td>
             {{-- <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ $total_child > 0 ? number_format((float)$avg_effeciency/$total_child, 2, '.', '') : 0  }}%</td> --}}
             <td style="text-align: center;  border: solid;">{{$item['cpm'] }}</td>
-            <td style="text-align: center;  border: solid;">{{number_format((float) $item['line_cost_as_per_cpm'], 2, '.', '') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float) ($item['out_d_p_prod_qty']*$item['cm']), 2, '.', '')}}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float) (($item['out_d_p_prod_qty'] * $item['cm']) - $item['line_cost_as_per_cpm']), 2, '.', '')  }}</td>
+            <td style="text-align: center;  border: solid;">{{number_format((float) $item['line_cost_as_per_cpm'], 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float) ($item['out_d_p_prod_qty']*$item['cm']), 2, '.', ',')}}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format((float) (($item['out_d_p_prod_qty'] * $item['cm']) - $item['line_cost_as_per_cpm']), 2, '.', ',')  }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['remarks'] }}</td>
         </tr>
         @endif
@@ -258,23 +256,24 @@
             $totalSah = collect($daySah)->sum('sah');
         @endphp
         <tr>
-            <td colspan="10">&nbsp;</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalMP, 0, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalTarget, 0, '.', ',') }}</td>
-            <td>&nbsp;</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalManHr, 2, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalPlanSah, 2, '.', ',') }}</td>
-            <td colspan="8">&nbsp;</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalInput, 0, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalOutput, 0, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalWip, 0, '.', ',') }}</td>
-            <td colspan="2">&nbsp;</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalDayManHr, 2, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalSah, 2, '.', ',') }}</td>
-            <td colspan="2">&nbsp;</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalCpm, 2, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalCostCpm, 2, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalEarnCpm, 2, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format($totalProfitLoss, 2, '.', ',') }}</td>
+            <td colspan="10" style="text-align: left; border: solid; font-weight: 700;">Total</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalMP, 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalTarget, 0, '.', ',') }}</td>
+            <td style="border: solid;">&nbsp;</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalManHr, 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalPlanSah, 2, '.', ',') }}</td>
+            <td colspan="8" style="border: solid;">&nbsp;</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalInput, 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalOutput, 0, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalWip, 0, '.', ',') }}</td>
+            <td colspan="2" style="border: solid;">&nbsp;</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalDayManHr, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalSah, 2, '.', ',') }}</td>
+            <td colspan="2" style="border: solid;">&nbsp;</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalCpm, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalCostCpm, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalEarnCpm, 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalProfitLoss, 2, '.', ',') }}</td>
+            <td style="border: solid;"></td>
     </tbody>
 </table>

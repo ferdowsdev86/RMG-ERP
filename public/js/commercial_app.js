@@ -18612,8 +18612,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     sc_balance_check: function sc_balance_check() {
       var _this16 = this;
-      if (this.checkedLC && parseInt(this.fields.lc_type) !== 2) {
-        axios.get("/commercial/export/export-entry/sc-balance-check/".concat(this.checkedLC)).then(function (response) {
+      if (this.checkedLC) {
+        axios.get("/commercial/export/export-entry/sc-balance-check/".concat(this.checkedLC, "/").concat(this.fields.lc_type)).then(function (response) {
           _this16.sc_value = response.data.sc_value;
           _this16.sc_export_value = response.data.sc_export_value;
           console.log(_this16.sc_value, _this16.sc_export_value);

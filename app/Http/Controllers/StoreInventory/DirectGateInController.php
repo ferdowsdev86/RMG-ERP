@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\StoreInventory\GateIn;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 use DB;
 use Image;
 use Validator;
@@ -99,6 +100,28 @@ class DirectGateInController extends Controller
             $per_page = 1;
         } else {
             $per_page = $request->per_page;
+        }
+
+        if($request->excel == true || $request->csv == true){
+            if($request->excel == 'true'){
+                $filename = 'direct-gate-in-report.xlsx';
+            }else if($request->csv == 'true'){
+                $filename = 'direct-gate-in-report.csv';
+            }
+            $exportedFilePath = (new FastExcel($data->get()))->export($filename, function($row) {
+                return [
+                    'Challan No.' => $row->challan_no,
+                    'Get In No.' => $row->gate_in_code,
+                    'Unit' => $row->unit_name,
+                    'Buyer' => $row->buyer_name,
+                    'Item' => $row->item_name,
+                    'Receive Date' => $row->receive_date,
+                    'Supplier' => $row->sup_name
+                ];
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
         }
 
         $data = $data->paginate($per_page);
@@ -364,14 +387,12 @@ class DirectGateInController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Direct Gate in Has Been Updated Successfully';
-    
-            return $data;
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
-            return $e;
         }
+        return $data;
     }
 
     /**

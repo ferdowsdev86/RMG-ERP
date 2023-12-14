@@ -28,7 +28,10 @@ require('./resources/billBooking');
 require('./resources/machineInventory');
 require('./resources/indentTracking');
 require('./resources/industrial-engineering');
+// require('./resources/finance');
+import mixin from "./plugins/mixin.js";
 
+Vue.mixin(mixin);
 // Datatable Core Component
 require('./resources/datatable');
 

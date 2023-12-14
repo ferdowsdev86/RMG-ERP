@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->buyerAttProcessWithSalary();
+        // return $this->ptSewingUpdate();
         return "";
     }
 
@@ -5931,7 +5931,7 @@ class TestXYZController extends Controller
 
     public function ptSewingUpdate($value='')
     {
-        $dates = ['2023-11-01','2023-11-02','2023-11-03','2023-11-04','2023-11-05','2023-11-06','2023-11-07','2023-11-08','2023-11-09','2023-11-10','2023-11-11','2023-11-12','2023-11-13','2023-11-14','2023-11-15','2023-11-16','2023-11-17','2023-11-18','2023-11-19','2023-11-20','2023-11-21','2023-11-22','2023-11-23','2023-11-24','2023-11-25','2023-11-26','2023-11-27'];
+        $dates = ['2023-12-02','2023-12-03','2023-12-04'];
         $ptUpdate = [];
         $getLine = line_by_id();
         $d = [];

@@ -18,7 +18,7 @@
             <b>G. Qty</b>
             <b>:</b> {{ $data['master']->order_qty }}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Color</b>
-            <b>:</b> {{ $data['master']->clr_name }}
+            <b>:</b> {{ $data['master']->clr_code_name??$data['master']->clr_name }}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Color Qty</b>
             <b>:</b> {{ $data['master']->clr_qty }}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Season</b>

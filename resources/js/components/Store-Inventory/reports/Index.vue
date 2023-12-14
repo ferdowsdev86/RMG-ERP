@@ -39,23 +39,70 @@
                         </div>
                         <!-- End :: Report Type Select Box -->
 
+                        <!-- <template v-if="fields.report_type === 'four_point_inspection'">
+                            <div>
+                                <div class="form-check">
+                                    <input id="by-challan" class="form-check-input" type="radio" name="customRadio" v-model="fields.searchBy" value="challan" checked>
+                                    <label for="by-challan" class="form-check-label active">By Challan</label>
+                                </div>
+                                <div class="form-check">
+                                    <input id="by-invoice" class="form-check-input" type="radio" name="customRadio" v-model="fields.searchBy" value="invoice">
+                                    <label for="by-invoice" class="form-check-label">By Invoice</label>
+                                </div>
+                            </div>
+                        </template> -->
+                        
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
 
-                            <div  v-if="fields.report_type != 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
-                                <v-select v-model="fields.challans"
-                                    :options="challans"
+                            <!-- <template v-if="fields.searchBy == 'challan'"> -->
+                                <div  v-if="fields.report_type != 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
+                                    <v-select v-model="fields.challans"
+                                        :options="challans"
+                                        :filterable="false"
+                                        @search="onSearchInvoice"
+                                        @input="getClrs()"
+                                        label="label"
+                                        :reduce="(challan) => challan.value"
+                                        placeholder="Type To Search Challan No. ...">
+                                        <template slot="no-options"
+                                            >Type To Search Challan No.
+                                            ...</template>
+                                    </v-select>
+                                    <label for="challan_no">Challan No.</label>
+                                </div>
+                            <!-- </template> -->
+                            <!-- <template v-if="fields.report_type === 'four_point_inspection' && fields.searchBy == 'invoice'">
+                                <div  v-if="fields.report_type != 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
+                                    <v-select v-model="fields.invoices"
+                                        :options="invoices"
+                                        :filterable="false"
+                                        @search="onSearchInvoice2"
+                                        @input="getClrs()"
+                                        label="invoice_no"
+                                        :reduce="(inv) => inv.id"
+                                        placeholder="Type To Search Invoice No. ...">
+                                        <template slot="no-options"
+                                            >Type To Search Invoice No.
+                                            ...</template>
+                                    </v-select>
+                                    <label for="invoice">Invoice No.</label>
+                                </div>
+                            </template> -->
+
+                            <div v-if="fields.report_type === 'four_point_inspection'" class="form-group has-float-label select-search-group capitalize has-required">
+                                <v-select v-model="fields.clr_id"
+                                    :options="clrs"
                                     :filterable="false"
-                                    @search="onSearchInvoice"
-                                    label="challan_no"
-                                    :reduce="(challan) => challan.id"
-                                    placeholder="Type To Search Challan No. ...">
+                                    label="label"
+                                    :reduce="(clr) => clr.value"
+                                    id="clr_no"
+                                    placeholder="Type To Search Color">
                                     <template slot="no-options"
-                                        >Type To Search Challan No.
-                                        ...</template>
+                                        >Type to Search Color</template>
                                 </v-select>
-                                <label for="challan_no">Challan No.</label>
+                                <label for="clr_no">Color no.</label>
                             </div>
 
                             <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
@@ -187,7 +234,6 @@
                 v-if="reportShow"
             >
             </router-view>
-
         </div>
     </div>
 </template>
@@ -223,15 +269,20 @@ export default {
                 unit:{'show':false},
             },
             challans: [],
+            invoicese: [],
             order_list: [],
+            clrs: [],
             po_list: [],
             dialog:false,
             fields: {
-                report_type: "four_point_inspection",
+                report_type: null,
+                searchBy: 'challan',
                 challans: null,
+                invoices: null,
                 unit: [],
                 from_date: "",
                 order_id: "",
+                clr_id: "",
                 po_id: "",
                 to_date: "",
                 // comment:"",
@@ -276,9 +327,47 @@ export default {
         },
     },
     created() {
+        // console.log()
+    },
+    mounted() {
+        if (window.location.search.split('?')[1] != undefined) {
+            if (window.location.search.split('?')[1].split("&")[0].split('=')[1] == 'four_point_inspection') {
+                this.fields.report_type = 'four_point_inspection';
+            }
+        }
+        if (
+            this.attributes.input.report_type !== undefined &&
+            this.attributes.input.report_type !== ""
+        ) {
+            this.reportChange();
+
+        } else {
+            this.fields.report_type = this.getType[0]["value"];
+            this.reportChange();
+        }
 
     },
     methods: {
+        getClrs() {
+            this.clrs = [];
+            this.fields.clr_id = ''
+            axios
+                .get(`/store_inventory/reports/get-color-by-challan`, {
+                    params: {
+                        "gate_in_id": this.fields.challans,
+                    }
+                })
+                .then((response) => {
+                    this.clrs = response.data;
+                })
+                .catch((error) => {
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error');
+                    }
+                    console.log(error);
+                    this.errors = true;
+                })
+        },
         //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields
         openNav(type, category) {
             let flag = 0;
@@ -336,6 +425,11 @@ export default {
             //         message = "Challan No required!";
             //     }
             // }
+
+            if (this.fields.report_type == "four_point_inspection" && this.fields.clr_id == null || this.fields.clr_id == "") {
+                flag = false;
+                message = "Please select a color";
+            }
            
             if (flag) {
               
@@ -351,6 +445,7 @@ export default {
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
         reportChange() {
+            this.fields.searchBy = 'challan';
             this.reportShow = false;
             this.columnSection = false;
             this.challans = [];
@@ -388,6 +483,8 @@ export default {
             return month + "/" + day + "/" + year;
         },
         onSearchInvoice(search, loading) {
+            this.clrs = [];
+            this.fields.clr_id = ''
             loading(true);
             axios
                 .get(
@@ -404,6 +501,23 @@ export default {
                     loading(false);
                 });
         },
+        // onSearchInvoice2(search, loading) {
+        //     loading(true);
+        //     axios
+        //         .get(
+        //             `/store_inventory/reports/invoices2?search_text=${search}`
+        //         )
+        //         .then((response) => {
+        //             this.invoices = response.data;
+        //         })
+        //         .catch((error) => {
+        //             console.log(error);
+        //             this.errors = true;
+        //         })
+        //         .finally(() => {
+        //             loading(false);
+        //         });
+        // },
         onSearchPO(search, loading) {
 
             loading(true);
@@ -440,39 +554,24 @@ export default {
                     loading(false);
                 });
         },
-        onSearchInvoice(search, loading) {
-            loading(true);
-            axios
-                .get(
-                    `/store_inventory/reports/invoices?search_text=${search}`
-                )
-                .then((response) => {
-                    this.challans = response.data;
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                })
-                .finally(() => {
-                    loading(false);
-                });
-        },
+        // onSearchInvoice(search, loading) {
+        //     loading(true);
+        //     axios
+        //         .get(
+        //             `/store_inventory/reports/invoices?search_text=${search}`
+        //         )
+        //         .then((response) => {
+        //             this.challans = response.data;
+        //         })
+        //         .catch((error) => {
+        //             console.log(error);
+        //             this.errors = true;
+        //         })
+        //         .finally(() => {
+        //             loading(false);
+        //         });
+        // },
 
-
-    },
-
-    mounted() {
-
-        if (
-            this.attributes.input.report_type !== undefined &&
-            this.attributes.input.report_type !== ""
-        ) {
-            this.reportChange();
-
-        } else {
-            this.fields.report_type = this.getType[0]["value"];
-            this.reportChange();
-        }
 
     },
 };
@@ -532,5 +631,9 @@ export default {
 .form-group.required label::after {
     content: "*";
     color: red;
+}
+
+.form-check {
+    display: inline-block;
 }
 </style>

@@ -25,6 +25,7 @@ use App\Models\Commercial\ExportChildPOSizeGroup;
 use App\Http\Requests\Commercial\ExportEntryRequest;
 use App\Http\Resources\Commercial\ExportEntryResources;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\ELC;
 
 class ExportEntryController extends Controller
 {
@@ -45,7 +46,6 @@ class ExportEntryController extends Controller
         $data['buyer'] = DB::table("mr_buyer")->get();
         $data['file'] = DB::table("cm_file")->get();
         $data['po_gender_list'] = DB::table("gender")->select('id','name')->get();
-
         $data['incoterms'] = DB::table("mbmcomm.setup_inco_term")->select('id', 'name')->get();
         $ports = DB::table('mr_port')->select('id', 'port_name as name')->where('cnt_id', 18)->get();
         $epzs = DB::table('mbmcomm.cm_epz')->select('id', 'name')->get();
@@ -68,7 +68,6 @@ class ExportEntryController extends Controller
         $warehouse_addresses = !$warehouse_addresses->isEmpty() ? collect($warehouse_addresses)->groupBy('country_id')->all() : collect([]);
         $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', DB::raw("STRIP_TAGS(documents_address) as documents_address"), 'country_id')->orderBy('country_id', 'asc')->get();
         $shipping_documents = !$shipping_documents->isEmpty() ? collect($shipping_documents)->groupBy('country_id')->all() : collect([]);
-
         $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')
         ->select('id', 'country_id', 'port_id', DB::raw("STRIP_TAGS(delivery_address) as delivery_address"))
         ->orderBy('country_id', 'asc')
@@ -91,18 +90,26 @@ class ExportEntryController extends Controller
         return view('commercial.export.export_data.index', compact('data'));
     }
 
-    public function sales_contract_balance_check(int $sc_id)
+    public function sales_contract_balance_check(int $id,int $type)
     {
-        $sales_contract = DB::table('cm_sales_contract as s')
-        ->select("s.lc_contract_no as sc_no","s.mr_buyer_b_id",
-        DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
-         sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"))
-        ->where('s.id',$sc_id)
-        ->first();
+        $data['sc_export_value'] = ExportMaster::where('cm_sales_contract_id',$id)->where('lc_type','<>',2)->sum('total_invoice_value') ?? 0;
+        if($type != 2)
+        {
+            $sales_contract = DB::table('cm_sales_contract as s')
+            ->select("s.lc_contract_no as sc_no","s.mr_buyer_b_id",
+            DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
+             sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"))
+            ->where('s.id',$id)
+            ->first();
 
-        $data['sc_export_value'] = ExportMaster::where('cm_sales_contract_id',$sc_id)->where('lc_type','<>',2)->sum('total_invoice_value') ?? 0;
-        $sc_value = $sales_contract ? $sales_contract->sc_value : 0;
-        $data['sc_value'] = $sales_contract->mr_buyer_b_id == 44 ? ($sc_value -  $sc_value*0.06) + ($sc_value*0.05) : ($sc_value + ($sc_value*0.05));
+            $sc_value = $sales_contract ? $sales_contract->sc_value : 0;
+            $data['sc_value'] = $sales_contract->mr_buyer_b_id == 44 ? ($sc_value -  $sc_value*0.06) + ($sc_value*0.05) : ($sc_value + ($sc_value*0.05));
+        }else{
+            $elc = ELC::find($id);
+            $elc_value = $elc ? $elc->total_value : 0;
+            $data['sc_value'] = $elc->buyer_id == 44 ? ($elc_value -  $elc_value*0.06) + ($elc_value*0.05) : ($elc_value + ($elc_value*0.05));
+        }
+
         // $sc_value_used_prcntg = $sc_value > 0 ? number_format((($sc_export_value ?? 0)/$sc_value) * 100,2,'.','') : 0;
         return response()->json($data);
     }
@@ -617,7 +624,7 @@ class ExportEntryController extends Controller
                                         'created_at' => date('Y-m-d H:i:s'),
                                     ])->all();
                                     $export_po = ExportChildPOInfo::create($po_collection);
-    
+
                                 }
 
                                 $purchase_order = PurchaseOrder::findOrFail($po['po_id']);

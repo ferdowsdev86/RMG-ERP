@@ -518,7 +518,7 @@
                     item.depend_type = item_data.depends_on;
                 }else{
                     let item_data = item.color_list.filter((clr) => clr.label_name == item.color)[0];
-                    console.log(item_data.depends_on,item_data.acc_type);
+                    // console.log(item_data);
                     item.garment_qty=item_data.garment_qty;
                     item.unit_consumption=item_data.pi_consumption;
                     item.clr_id=item_data.clr_id;

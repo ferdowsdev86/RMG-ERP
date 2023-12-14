@@ -34241,6 +34241,13 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    getSmv: function getSmv(item) {
+      if (item.hr_unit_id && parseInt(item.hr_unit_id) > 0 && item.unit_wise_total_smv) {
+        var unit_wise_total_smv = JSON.parse(item.unit_wise_total_smv);
+        return unit_wise_total_smv[item.hr_unit_id];
+      }
+      return item.smv;
+    },
     populateDate: function populateDate() {
       var _this2 = this;
       this.loader = true;
@@ -34522,7 +34529,19 @@ __webpack_require__.r(__webpack_exports__);
             console.log(_this10.errors);
             _this10.dialogConfirm = false;
           }
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          if (response.data.status === true) {
+            $.notify(response.data.message, 'success');
+          } else {
+            var uniqueErrorMessages = new Set();
+            Object.values(response.data.errors).forEach(function (errorArray) {
+              errorArray.forEach(function (errorMsg) {
+                uniqueErrorMessages.add(errorMsg);
+              });
+            });
+            uniqueErrorMessages.forEach(function (uniqueErrorMsg) {
+              $.notify(uniqueErrorMsg, 'error');
+            });
+          }
         })["catch"](function (error) {
           console.log(error);
           _this10.errors = true;
@@ -104419,6 +104438,8 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("cm")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("smv")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Delay code")]), _vm._v(" "), _c("th", {
@@ -104428,7 +104449,8 @@ var render = function render() {
     staticStyle: {
       width: "220px",
       padding: "0",
-      height: "51px"
+      height: "31px",
+      overflow: "hidden"
     },
     attrs: {
       options: _vm.comments,
@@ -104614,6 +104636,8 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.cm))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
+    }, [_vm._v(_vm._s(_vm.getSmv(item)))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
     }, [_vm._v(_vm._s(item.unit_price_po))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("v-select", {
@@ -104737,7 +104761,7 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.season_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.rfid_requirement))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      "class": item.lc_contract_no != "" ? "text-center" : "text-center bg-danger"
     }, [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.file_no))]), _vm._v(" "), _c("td", {
@@ -113895,7 +113919,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\r\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\r\n    max-width: 100%;\r\n    width: 100%;\r\n    left: 0;\r\n    top: 10px;\r\n    border-radius: 15px;\n}\ntr>th[data-v-c3148634]:first-child,\r\ntr>td[data-v-c3148634]:first-child {\r\n    position: sticky !important;\r\n    left: 0;\n}\ntr>td[data-v-c3148634]:first-child {\r\n    background: white;\n}\ntr>th[data-v-c3148634]:first-child {\r\n    background: #089eaf;\n}\ndiv#comment_remarks input.vs__search[data-v-c3148634] {\r\n    display: none !important;\n}\n.high-index[data-v-c3148634] {\r\n    z-index: 9999;\n}\n.high-index-1[data-v-c3148634] {\r\n    z-index: 99999;\n}\n.high-index-2[data-v-c3148634] {\r\n    z-index: 999999;\n}\n.high-index-3[data-v-c3148634] {\r\n    z-index: 9999999;\n}\n.custom-table th input[data-v-c3148634] {\r\n    border: none !important;\n}\ninput#carton_size[data-v-c3148634]::-moz-placeholder, input#carton_qty[data-v-c3148634]::-moz-placeholder {\r\n    color: white;\n}\ninput#carton_size[data-v-c3148634]::placeholder, input#carton_qty[data-v-c3148634]::placeholder {\r\n    color: white;\n}\ndiv#comment_remarks[data-v-c3148634] {\r\n    border: none;\n}\ndiv#splTrack-modal[data-v-c3148634], div#requestModal[data-v-c3148634] {\r\n    z-index: 999999999999;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\r\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\r\n    max-width: 100%;\r\n    width: 100%;\r\n    left: 0;\r\n    top: 10px;\r\n    border-radius: 15px;\n}\ntr>th[data-v-c3148634]:first-child,\r\ntr>td[data-v-c3148634]:first-child {\r\n    position: sticky !important;\r\n    left: 0;\n}\ntr>td[data-v-c3148634]:first-child {\r\n    background: white;\n}\ntr>th[data-v-c3148634]:first-child {\r\n    background: #089eaf;\n}\n.high-index[data-v-c3148634] {\r\n    z-index: 9999;\n}\n.high-index-1[data-v-c3148634] {\r\n    z-index: 99999;\n}\n.high-index-2[data-v-c3148634] {\r\n    z-index: 999999;\n}\n.high-index-3[data-v-c3148634] {\r\n    z-index: 9999999;\n}\n.custom-table th input[data-v-c3148634] {\r\n    border: none !important;\n}\ninput#carton_size[data-v-c3148634]::-moz-placeholder, input#carton_qty[data-v-c3148634]::-moz-placeholder {\r\n    color: white;\n}\ninput#carton_size[data-v-c3148634]::placeholder, input#carton_qty[data-v-c3148634]::placeholder {\r\n    color: white;\n}\ndiv#comment_remarks[data-v-c3148634] {\r\n    border: none;\n}\ndiv#splTrack-modal[data-v-c3148634], div#requestModal[data-v-c3148634] {\r\n    z-index: 999999999999;\n}\r\n", ""]);
 
 // exports
 

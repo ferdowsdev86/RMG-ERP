@@ -73,11 +73,11 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Plan Target Qty</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Plan Target Qty">Plan Target Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_plan_target }}</b>
+                                                            style="font-size:15px;">{{ numberFormat(input_field.total_day_plan_target, 2, '.', ',') }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
@@ -85,11 +85,11 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Achievement Qty</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Achievement Qty">Achievement Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_output }}</b>
+                                                            style="font-size:15px;">{{ numberFormat(input_field.total_day_output, 2, '.', ',') }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
@@ -97,11 +97,11 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Deviation Qty</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Deviation Qty">Deviation Qty</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_plan_target - input_field.total_day_output }}</b>
+                                                            style="font-size:15px;" :class="input_field.total_day_plan_target - input_field.total_day_output < 0 ? 'text-danger': 'text-success'">{{ numberFormat((input_field.total_day_plan_target - input_field.total_day_output), 2, '.', ',') }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
@@ -109,11 +109,11 @@
                                                     <div class="panel-heading  bg-primary text-center"
                                                         style="padding-top: 7px;height: 30px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white"
-                                                            style="font-size: 10px;color: black;">Eff. Achievement</h6>
+                                                            style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Eff. Achievement">Eff. Achievement</h6>
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ input_field.total_day_avg_eff }}%</b>
+                                                            style="font-size:15px;">{{ parseFloat(input_field.total_day_avg_eff).toFixed(1) }}%</b>
                                                     </div>
                                                 </div>
                                             </div>
@@ -139,9 +139,7 @@
                                                             style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                             <div class="panel-heading  bg-primary text-center"
                                                                 style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
-                                                                <h6 class="mb-3 font-weight-bold text-white"
-                                                                    style="font-size: 12px;color: black;">MTD Earn vs
-                                                                    Cost ({{ input_field.unit_name }})</h6>
+                                                                <h6 class="mb-3 font-weight-bold text-white" style="font-size: 12px;color: black;">MTD Earn vs Cost ({{ input_field.unit_name }})</h6>
                                                             </div>
                                                             <div class="panel-body">
                                                                 <div ref="pieChart" style="width: 100%; height: 257px;">
@@ -202,9 +200,9 @@
                                                                             :stroke-dasharray="circumference"
                                                                             :stroke-dashoffset="circumference * (1 - Math.round(item.eff_day)/100)">
                                                                         </circle>
-                                                                        <text :x="radius" :y="5" text-anchor="middle"
-                                                                            dy="2.1em" fill="#333"
-                                                                            :style="{ fontSize: '16px' }"
+                                                                        <text :x="radius" :y="0" text-anchor="middle"
+                                                                            dy="1.6em" fill="#333"
+                                                                            :style="{ fontSize: '24px' }"
                                                                             transform="rotate(90, 40, 40)">
                                                                             {{ Math.round(item.eff_day) }}%
                                                                         </text>
@@ -278,39 +276,38 @@
                                         <td>{{ item.present_mp }}</td>
                                         <td>{{ item.day_working_hour }}</td>
                                         <td>{{ item.monthly_day_working_hour }}</td>
-                                        <td>{{ item.plan_target }}</td>
-                                        <td>{{ item.output_qty }}</td>
+                                        <td>{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
                                         <td
                                             :class="(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) < 0 ? 'text-danger' : 'text-success'">
                                             {{
-                                                parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 :
+                                                numberFormat(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 :
                                                     parseFloat(item.output_qty)) -
                                                 parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                    parseFloat(item.plan_target))
+                                                    parseFloat(item.plan_target)), 0, '.', ',')
                                             }}
                                         </td>
-                                        <td>{{ item.monthly_plan_target }}</td>
-                                        <td>{{ item.monthly_output_qty }}</td>
+                                        <td>{{ numberFormat(item.monthly_plan_target, 0, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.monthly_output_qty, 0, '.', ',') }}</td>
                                         <td
                                             :class="(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target))) < 0 ? 'text-danger' : 'text-success'">
-                                            {{ parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0
+                                            {{ numberFormat(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0
                                                 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
-                                                    || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)) }}
+                                                    || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)), 0, '.', ',') }}
                                         </td>
-                                        <td>{{ item.plan_day_sah }}</td>
-                                        <td>{{ item.day_achieve_sah }}</td>
-                                        <td>{{ item.monthly_plan_day_sah }}</td>
-                                        <td>{{ item.monthly_day_achieve_sah }}</td>
-                                        <td>{{ item.day_man_hrs }}</td>
-                                        <td>{{ item.monthly_day_man_hrs }}</td>
+                                        <td>{{ numberFormat(item.plan_day_sah, 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.day_achieve_sah, 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.monthly_plan_day_sah, 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.monthly_day_achieve_sah, 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.day_man_hrs, 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                         <td>
                                             {{
+                                                isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) == 0 ? 0 : 
                                                 parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ?
                                                     0
                                                     : parseFloat(item.day_achieve_sah)) /
-                                                    parseFloat(item.without_minute_day_man_hrs == null ||
-                                                        isNaN(item.without_minute_day_man_hrs) ? 0
-                                                        : parseFloat(item.without_minute_day_man_hrs)) * 100).toFixed(2)
+                                                    isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) * 100).toFixed(2)
                                             }}%
                                         </td>
                                         <td>
@@ -324,21 +321,43 @@
                                                         : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)
                                             }}%
                                         </td>
-                                        <td>{{ item.earn_mtd }}</td>
-                                        <td>{{ item.cost_mtd }}</td>
+                                        <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
                                         <td
                                             :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
                                             {{
-                                                parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 :
+                                                numberFormat(parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 :
                                                     parseFloat(item.earn_mtd)) -
                                                     parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
-                                                        parseFloat(item.cost_mtd))).toFixed(2)
+                                                        parseFloat(item.cost_mtd))), 2, '.', ',')
                                             }}
                                         </td>
 
                                     </tr>
 
                                 </template>
+                                <tr>
+                                    <td style="font-weight: 700;">Total</td>
+                                    <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDay(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalPlanTarget(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalOutputQty(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-html="totalDayDeviation(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyPlanTarget(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyOutputQty(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-html="totalMonthlyDeviation(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDayPlanSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDayAchieveSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalDayHrs(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
+                                    <td colspan="2"></td>
+                                    <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-html="totalPLMtd(input_field.data)"></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -384,7 +403,7 @@ export default {
             height:100,
             size: 80,
             radius: 50,
-            strokeWidth: 15,
+            strokeWidth: 25,
             color: '#089bab', // Green color, change as needed
             progress: 40, // Change this to update the progress
 
@@ -420,6 +439,197 @@ export default {
         },
     },
     methods: {
+        totalPresentManPower(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0), 0);
+        },
+        totalDay(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.day_working_hour) && value.day_working_hour != null && value.day_working_hour != "" ? value.day_working_hour : 0), 0);
+        },
+        totalMtd(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_working_hour) && value.monthly_day_working_hour != null && value.monthly_day_working_hour != "" ? value.monthly_day_working_hour : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalPlanTarget(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.plan_target) && value.plan_target != null && value.plan_target != "" ? value.plan_target : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
+            return total;
+        },
+        totalOutputQty(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.output_qty) && value.output_qty != null && value.output_qty != "" ? value.output_qty : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
+            return total;
+        },
+        totalDayDeviation(data, isNumFormat = true) {
+            let deviation = this.totalOutputQty(data, false) - this.totalPlanTarget(data, false);
+
+            if (deviation < 0) {
+                if (isNumFormat) {
+                    return `<span class="text-danger">${this.numberFormat(deviation, 0, '.', ',')}</span>`;
+                }
+
+                return `<span class="text-danger">${deviation}</span>`;
+            } else if (deviation > 0) {
+                if (isNumFormat) {
+                    return `<span class="text-success">${this.numberFormat(deviation, 0, '.', ',')}</span>`;
+                }
+
+                return `<span class="text-success">${deviation}</span>`;
+            } else {
+                if (isNumFormat) {
+                    return this.numberFormat(deviation, 0, '.', ',');
+                }
+
+                return deviation;
+            }
+        },
+        totalMonthlyPlanTarget(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.monthly_plan_target) && value.monthly_plan_target != null && value.monthly_plan_target != "" ? value.monthly_plan_target : 0), 0);
+            if (isNumFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
+            return total;
+        },
+        totalMonthlyOutputQty(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.monthly_output_qty) && value.monthly_output_qty != null && value.monthly_output_qty != "" ? value.monthly_output_qty : 0), 0);
+            if (isNumFormat) {
+                return this.numberFormat(total, 0, '.', ',');
+            }
+
+            return total;
+        },
+        totalMonthlyDeviation(data, isNumFormat = true) {
+            let deviation = this.totalMonthlyOutputQty(data, false) - this.totalMonthlyPlanTarget(data, false);
+
+            if (deviation < 0) {
+                if (isNumFormat) {
+                    return `<span class="text-danger">${this.numberFormat(deviation, 0, '.', ',')}</span>`;
+                }
+
+                return `<span class="text-danger">${deviation}</span>`;
+            } else if (deviation > 0) {
+                if (isNumFormat) {
+                    return `<span class="text-success">${this.numberFormat(deviation, 0, '.', ',')}</span>`;
+                }
+
+                return `<span class="text-success">${deviation}</span>`;
+            } else {
+                if (isNumFormat) {
+                    return this.numberFormat(deviation, 0, '.', ',');
+                }
+
+                return deviation;
+            }
+        },
+        totalDayPlanSah(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.plan_day_sah) && value.plan_day_sah != null && value.plan_day_sah != "" ? value.plan_day_sah : 0), 0);
+            
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalDayAchieveSah(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.day_achieve_sah) && value.day_achieve_sah != null && value.day_achieve_sah != "" ? value.day_achieve_sah : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalMonthlyPlanSah(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_plan_day_sah) && value.monthly_plan_day_sah != null && value.monthly_plan_day_sah != "" ? value.monthly_plan_day_sah : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalMonthlyAchieveSah(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_achieve_sah) && value.monthly_day_achieve_sah != null && value.monthly_day_achieve_sah != "" ? value.monthly_day_achieve_sah : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalDayHrs(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.day_man_hrs) && value.day_man_hrs != null && value.day_man_hrs != "" ? value.day_man_hrs : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalMtdHrs(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_man_hrs) && value.monthly_day_man_hrs != null && value.monthly_day_man_hrs != "" ? value.monthly_day_man_hrs : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalEarnMtd(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.earn_mtd) && value.earn_mtd != null && value.earn_mtd != "" ? value.earn_mtd : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalCostMtd(data, isNumFormat = true) {
+            let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.cost_mtd) && value.cost_mtd != null && value.cost_mtd != "" ? value.cost_mtd : 0), 0);
+
+            if (isNumFormat) {
+                return this.numberFormat(total, 2, '.', ',');
+            }
+
+            return total;
+        },
+        totalPLMtd(data, isNumFormat = true) {
+            let deviation = this.totalEarnMtd(data, false) - this.totalCostMtd(data, false);
+
+            if (deviation < 0) {
+                if (isNumFormat) {
+                    return `<span class="text-danger">${this.numberFormat(deviation, 2, '.', ',')}</span>`;
+                }
+
+                return `<span class="text-danger">${deviation}</span>`;
+            } else if (deviation > 0) {
+                if (isNumFormat) {
+                    return `<span class="text-success">${this.numberFormat(deviation, 2, '.', ',')}</span>`;
+                }
+
+                return `<span class="text-success">${deviation}</span>`;
+            } else {
+                if (isNumFormat) {
+                    return this.numberFormat(deviation, 2, '.', ',');
+                }
+
+                return deviation;
+            }
+        },
+
         async getListData() {
             
             this.input_field.unit_name = null;
@@ -558,7 +768,7 @@ export default {
                 // },
                 tooltip: {
                     trigger: 'item',
-                    formatter: '{a} <br/>{b}: {c} ({d}%)',
+                    formatter: '{a} <br/>{b}: {c} <br />({d}%)',
                 },
 
                 series: [
@@ -574,7 +784,7 @@ export default {
                         })),
                         label: {
                             show: true,
-                            formatter: params => `${params.name} : ${params.data.formattedValue} (${params.percent}%)`,
+                            formatter: params => `${params.name} : ${params.data.formattedValue} \n (${params.percent}%)`,
                             position: 'inside', // Show labels inside the pie
                         },
                         itemStyle: {

@@ -59,7 +59,7 @@
                         <h4 class="modal-title text-primary">{{modalTitle}}</h4>
                         <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="dialog = false"><i class="fa fa-window-close text-white"></i></a>
                     </div>
-                    <form id="sampleModal">
+                    <form id="sampleModal" @submit.prevent="save()">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <div class="row">
@@ -84,7 +84,7 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="save()">Submit</button>
+                            <button type="submit" class="btn btn-success btn-sm text-white mr-2">Submit</button>
                         </div>
                     </form>
                 </div>
@@ -118,7 +118,6 @@
                         align: "center",
                         sortable: false,
                         value: "index",
-                        //   width: "7%",
                         divider: true,
                         class: "custom-header",
                     },
@@ -126,7 +125,6 @@
                         text: "Size",
                         value: "size_name",
                         align: "center",
-                        //   width: "20%",
                         filterable: true,
                         divider: true,
                     },
@@ -134,14 +132,12 @@
                         text: "Category",
                         value: "category_name",
                         align: "center",
-                        //   width: "25%",
                         filterable: true,
                         divider: true,
                     },
                     {
                         text: "Actions",
                         value: "actions",
-                        //   width: "25%",
                         align: "center",
                         sortable: false,
                         divider: true,
@@ -187,14 +183,18 @@
                 this.dialog = true;
             },
             save() {
-                axios.post("/production/setup/size_category", this.fields).then((response) => {
-                    if (response.data.success === true) {
-                        this.tableData = response.data.updatedData;
-                        this.dialog = false;
-                    }
-                    this.fields = { size_name: "", category_name: "" };
-                    $.notify(response.data.message, response.data.status === true ? "success" : "error");
-                });
+                if(this.fields.size_name.trim() != '' && this.fields.category_name.trim() != '') {
+                    axios.post("/production/setup/size_category", this.fields).then((response) => {
+                        if (response.data.success === true) {
+                            this.tableData = response.data.updatedData;
+                            this.dialog = false;
+                        }
+                        this.fields = { size_name: "", category_name: "" };
+                        $.notify(response.data.message, response.data.success === true ? "success" : "error");
+                    });
+                } else {
+                    $.notify("Both Size and Category are Required!", "error");
+                }
             },
             deleteConfirm() {
                 try {

@@ -306,6 +306,7 @@ class PiForwardingController extends Controller
         // ->leftJoin('mbmcomm.btb_child as btba', 'bpi.btb_child_id', 'btba.id')
         // ->leftJoin('mbmcomm.btb_master as btb', 'bpi.btb_master_id', 'btb.id')
         ->leftJoin('cm_sales_contract as sc', 'a.contract_id', 'sc.id')
+        ->leftJoin('mr_buyer as sbyr', 'sc.mr_buyer_b_id', 'sbyr.b_id')
         ->leftJoin('cm_file as f', 'sc.file_no_id', 'f.id')
         ->leftJoin('cm_file as fi', 'a.file_id', 'fi.id')
         ->select(
@@ -324,7 +325,8 @@ class PiForwardingController extends Controller
         DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT' WHEN a.tt_foc_type = '2' THEN 'TT' WHEN a.tt_foc_type = '3' THEN 'RTGS' ELSE 'Regular PI' END) as tt_payment"),
         'b.sup_name',
         // 'u.hr_unit_short_name',
-        'byr.b_shortname',
+        DB::raw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname ELSE byr.b_shortname END as b_shortname"),
+        // 'byr.b_shortname',
         // 'btb.lc_number',
         // 'btba.amend_no',
         DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
@@ -337,8 +339,7 @@ class PiForwardingController extends Controller
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")
-                ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
-                ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                ->orWhereRaw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname ELSE byr.b_shortname END like ?", "%{$request->search}%")
                 ->orWhere('b.sup_name', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('sc.lc_contract_no', 'like', "%{$request->search}%");
@@ -351,6 +352,8 @@ class PiForwardingController extends Controller
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('a.id');
         });
+
+     
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

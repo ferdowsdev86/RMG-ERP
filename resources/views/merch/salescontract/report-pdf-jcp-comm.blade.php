@@ -89,7 +89,10 @@
                      </td>
                   </tr>
 
-                  <tr>
+
+                  @if ($sales->amndment_no!=0)
+
+                   <tr>
                      <td class="text-left" style="height: 9px !important;"> 
                         <p style="font-size: 8px;"><b>Amendment #</b></p>
                      </td>
@@ -103,8 +106,10 @@
                         <p style="font-size:8px;"><b>{{$sales->amndment_date !=null ? date('d-M-Y',strtotime($sales->amndment_date)):'' }}</b>
                      </td>
                   </tr>
+                     
+                  @endif
 
-
+               
                   <tr>
                      <td class="text-left" style="height: 9px !important;"> 
                         <p style="font-size: 8px;"><b>BUYER:</b></p>

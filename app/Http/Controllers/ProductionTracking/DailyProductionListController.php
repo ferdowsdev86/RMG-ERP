@@ -247,6 +247,7 @@ class DailyProductionListController extends Controller
                     foreach ($h as $key => $d) {
                         $defectData = json_decode($d->defect_point);
                         foreach ($defectData as $key => $value) {
+                            $value = explode('-', $value)[0];
                             $hourDefe[]['category'] = $value;
                         }
                         /*dd($hourDefe);
@@ -265,7 +266,6 @@ class DailyProductionListController extends Controller
                     });
                     return $hour;
                 });
-
                 $defectMaxHour = array_keys($p->defect_hour->toArray());
                 $defectMaxHour = max($defectMaxHour);
                 $p->max_hour = $passMaxHour > $defectMaxHour?$passMaxHour:$defectMaxHour;

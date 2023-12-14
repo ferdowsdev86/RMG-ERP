@@ -232,6 +232,7 @@ export default {
     },
     methods: {
         onClickShowQR(line=null){
+            return '';
             if(line === null){
                 line = this.line_info;
             }

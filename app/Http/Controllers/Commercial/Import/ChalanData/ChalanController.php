@@ -1098,16 +1098,23 @@ class ChalanController extends Controller
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
                 ->select('a.*', 'b.mr_order_bom_costing_booking_id', 'c.pi_no', 'c.ref_pi_id', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name')
                 ->get();
+
             $mr_purchase_order_info = DB::table('mr_purchase_order as a')
                 ->leftJoin('cm_pi_size_details as b', 'a.po_id', 'b.po_id')
                 ->whereIn('b.id', $import_child_pi->pluck('cm_pi_size_details_id'))
                 ->select('a.*', 'b.id as cm_pi_size_details_id')
                 ->distinct()
-                ->get();
+                ->groupBy('cm_pi_size_details_id')
+                ->get()
+                ->keyBy('cm_pi_size_details_id');
+                
+
             $con_imp_pi_data = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
                 ->whereIn('a.cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))
-                ->select('a.*', 'b.mr_order_bom_costing_booking_id')
+                ->select(
+                'a.*','b.mr_order_bom_costing_booking_id'
+                )
                 ->get();
 
             $con_imp_pi_data_rev = DB::table('mbmcomm.import_child_pi as a')
@@ -1116,11 +1123,12 @@ class ChalanController extends Controller
                 ->select('a.*', 'b.mr_order_bom_costing_booking_id')
                 ->get();
 
+            $con_imp_pi_data_group = $con_imp_pi_data->groupBy(['cm_pi_master_id', 'cm_pi_details_id', 'cm_pi_size_details_id','cm_pi_zipper_details_id']);
 
             $con_imp_pi_data_rev_item_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_cat_item_id', 'mr_order_bom_costing_booking_id', 'clr_id']);
 
-            collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data, $con_imp_pi_data_rev_item_bom_clr, $getColor, $getCountry, $mr_purchase_order_info) {
-                $q->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $q->cm_pi_master_id)->where('cm_pi_details_id', $q->cm_pi_details_id)->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->where('cm_pi_zipper_details_id', $q->cm_pi_zipper_details_id)->sum('qty') - $q->qty ?? null;
+            collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data_group, $con_imp_pi_data_rev_item_bom_clr, $getColor, $getCountry, $mr_purchase_order_info) {
+               $q->pre_imp_qty =  isset($con_imp_pi_data_group[$q->cm_pi_master_id][$q->cm_pi_details_id][$q->cm_pi_size_details_id][$q->cm_pi_zipper_details_id]) ? $con_imp_pi_data_group[$q->cm_pi_master_id][$q->cm_pi_details_id][$q->cm_pi_size_details_id][$q->cm_pi_zipper_details_id]->sum('qty') : 0;
                 if ($con_imp_pi_data_rev_item_bom_clr->count() > 0) {
                     $q->pre_imp_qty += isset($con_imp_pi_data_rev_item_bom_clr[$q->mr_cat_item_id][$q->mr_order_bom_costing_booking_id][$q->clr_id]) ? $con_imp_pi_data_rev_item_bom_clr[$q->mr_cat_item_id][$q->mr_order_bom_costing_booking_id][$q->clr_id]->sum('qty') : 0;
                 }
@@ -1133,7 +1141,7 @@ class ChalanController extends Controller
                 $q->zipper_details_id = $q->cm_pi_zipper_details_id;
                 $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
                 $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
-                $q->clr_name .=  isset($mr_purchase_order_info->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->first()->remarks) ? '-(' . $mr_purchase_order_info->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->first()->remarks . ')' : '';
+                $q->clr_name .=  isset($mr_purchase_order_info[$q->cm_pi_size_details_id]->remarks) ? '-(' .$mr_purchase_order_info[$q->cm_pi_size_details_id]->remarks. ')' : '';
                 $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
                 return $q;
             });

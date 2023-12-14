@@ -35,7 +35,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
     {
         $styleService->styleOrcSyn();
         $styleService->styleOrcSynUpdate();
-        $this->orderDataSyn();
+        // $this->orderDataSyn();
         $this->orderDataSynUpdate();
     }
 
@@ -103,6 +103,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
             $oracleDB = oracle_db();
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
+                ->where('order_year', '>', 2022)
                 ->get();
 
             $getOrcOrder = $oracleDB
@@ -120,6 +121,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
             // dd($getSty);
             
             $update = [];
+            $insert = [];
             foreach ($getOrder as $key => $order) {
                 $stlId = $order->stl_id;
                 $getOrcSty = $getSty[$stlId]??null;
@@ -135,7 +137,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
                     unset($order->stl_id);
                 
                     if (!isset($getOrcOrder[$order->ERP_ID])) {
-                    
+                        $insert[] = (array) $order;
                     }elseif(isset($getOrcOrder[$order->ERP_ID])){
                         $oraOrd = $getOrcOrder[$order->ERP_ID];
                         
@@ -143,6 +145,12 @@ class ProcessOraSynStlOrd implements ShouldQueue
                             $update[] = $order;
                         }
                     }
+                }
+            }
+            if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(50);
+                foreach ($chunk as $key => $n) {        
+                    $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
                 }
             }
             $getUpdate = collect($update)->take(20);

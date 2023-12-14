@@ -47,7 +47,7 @@ class CutPlanController extends Controller
         ->leftJoin('mr_buyer as mb','moe.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
         ->selectRaw("cpm.*,ms.stl_no,
-        moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name,moe.unit_id")
+        moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name,moe.unit_id, CONCAT(mmc.clr_name, ' | ', mmc.clr_addt_name) as clr_code_name")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('ms.stl_no', 'like', "%{$request->search}%")
@@ -87,7 +87,7 @@ class CutPlanController extends Controller
                 $master_collection =  collect($request->all())
                 ->except(['id','code','inseams','po_sizes','sizes','markers','order_qty','se_name',
                 'sup_name','created_by','updated_by','created_at','updated_at','stl_no','order_code',
-                'order_qty','clr_name','b_name','hr_unit_name','unit_id','remaining_plies','max_bundle_size','size_category','size_colspan'])->merge([
+                'order_qty','clr_name', 'clr_code_name','b_name','hr_unit_name','unit_id','remaining_plies','max_bundle_size','size_category','size_colspan'])->merge([
                 'updated_by' => auth()->user()->id])->all();
                 $master_data = CutPlanMaster::findOrFail($request->id);
                 $master_data->update($master_collection);
@@ -222,7 +222,7 @@ class CutPlanController extends Controller
         ->leftJoin('mr_buyer as mb','moe.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
         ->selectRaw("cpm.*,ms.stl_no,
-        moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name,moe.unit_id")
+        moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name,moe.unit_id, CONCAT(mmc.clr_name, ' | ', mmc.clr_addt_name) as clr_code_name")
         ->where('id',$id)
         ->first();
         $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
@@ -833,7 +833,7 @@ class CutPlanController extends Controller
             ->leftJoin('mr_buyer as mb','moe.mr_buyer_b_id','mb.b_id')
             ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
             ->selectRaw("cpm.*,ms.stl_no,
-            moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name, moe.unit_id")
+            moe.order_code,moe.order_qty,mmc.clr_name,mb.b_name,mse.se_name,u.hr_unit_name, moe.unit_id, CONCAT(mmc.clr_name, ' | ', mmc.clr_addt_name) as clr_code_name")
             ->where('id',$id)
             ->first();
         $getLine = collect(line_by_id())->where('hr_line_unit_id', $master_data->unit_id)->where('opr_id', 2)->values();
@@ -1297,6 +1297,8 @@ class CutPlanController extends Controller
             $master_data->hr_unit_name = unit_by_id()[$master_data->unit_id]['hr_unit_name']??'';
             $master_data->b_name = buyer_by_id()[$master_data->b_id]->b_name??'';
             $master_data->clr_name = material_color_by_id()[$master_data->clr_id]->clr_name??'';
+            $addClrName = material_color_by_id()[$master_data->clr_id]->clr_addt_name??'';
+            $master_data->clr_code_name = $master_data->clr_name.' | '.$addClrName;
             $master_data->line_name = collect(line_by_id())[$master_data->line_id]['hr_line_name']??'';
             $id = $master_data->id;
             $cutMarkerIds = DB::table('mbm_production.cut_statement_generate_details')
@@ -1860,18 +1862,22 @@ class CutPlanController extends Controller
                         // $q->total_po = count($q->po);
                         return $q;
                     });
-                // dd($request->cutting_id, $markerRecode);
                 $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
                 $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
-                'order_id' => $style['order_id']])->orderByDesc('id')->first();
-                $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+                'order_id' => $style['order_id'], 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
+                if($bundle_cut != null){
+                    $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+                }else{
+                    $bc_size_shade = null;
+                }
+                
                 $bundleNo = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
                 $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
 
 
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
-                // dd($markerRecode);
+                // dd($bundleNo, $startNo, $markerRecode);
 
                 $cutMarkerSizeIds = [];
 

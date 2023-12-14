@@ -78,7 +78,7 @@
                                     <td><b>G. Qty</b></td>
                                     <td><b>:</b> {{ item.order_qty }}</td>
                                     <td><b>Color</b></td>
-                                    <td><b>:</b> {{ item.clr_name }}</td>
+                                    <td><b>:</b> {{ item.clr_code_name || item.clr_name }}</td>
                                     <td><b>Color Qty</b></td>
                                     <td><b>:</b> {{ item.clr_qty }}</td>
                                     <td><b>Season</b></td>

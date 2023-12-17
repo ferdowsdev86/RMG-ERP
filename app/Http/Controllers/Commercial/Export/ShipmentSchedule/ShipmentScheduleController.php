@@ -110,6 +110,7 @@ class ShipmentScheduleController extends Controller
                 'a.vendor_code as vendor_code',
                 'a.ship_mode as ship_mode',
                 'a.rfid_requirement',
+                'a.hanger_status',
                 'a.buyer_contract',
                 'a.inco_term as inco_term',
                 'a.po_ex_fty as final_inspection_date','c.stl_garment_description',

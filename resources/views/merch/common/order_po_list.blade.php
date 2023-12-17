@@ -16,6 +16,7 @@
                 <th>Pre Recycled</th>
                 @endif
                 <th>Rf Id</th>
+                <th>Hanger Status</th>
                 <th>Selling Fob</th>
                 <th>Ex-factory Date</th>
                 <th>Files</th>
@@ -79,13 +80,24 @@
                             
                         </td>
                         @endif
-                        {{-- //RFID --}}
-                        <td style="@if($po->rfid_requirement == 'Yes') background-color:#bce6cc @endif">
+                        {{-- // RFID --}}
+                        <td style="@if($po->rfid_requirement == 1) background-color:#bce6cc @endif">
                             @php
-                                $delayCode = $po->rfid_requirement == 'Yes'?'Yes':'No';
+                                $delayCode = $po->rfid_requirement == 1?'Yes':'No';
                             @endphp
                             @if($po->sent_commercial != 1)
                                 <a class="po-rfid" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-rfid-requirement="{{ $delayCode }}" data-toggle="tooltip" data-placement="top" title="RFID Requirement - {{ $delayCode }}">{{ $delayCode }}</a>
+                            @else
+                                <a data-toggle="tooltip" data-placement="top" title="Update Lock - Because shipment schedule already sent">{{ $delayCode }}</a>
+                            @endif
+                        </td>
+                        {{-- // Hanger Status --}}
+                        <td style="@if($po->hanger_status == 'Yes') background-color:#bce6cc @endif">
+                            @php
+                                $delayCode = $po->hanger_status == 1?'Yes':'No';
+                            @endphp
+                            @if($po->sent_commercial != 1)
+                                <a class="po-hanger-status" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-hanger-status="{{ $delayCode }}" data-toggle="tooltip" data-placement="top" title="Hanger Status - {{ $delayCode }}">{{ $delayCode }}</a>
                             @else
                                 <a data-toggle="tooltip" data-placement="top" title="Update Lock - Because shipment schedule already sent">{{ $delayCode }}</a>
                             @endif
@@ -214,12 +226,47 @@
                                 <form role="form" method="get" action="{{ url('merch/po-rfid-update')}}">
                                     <div class="form-group has-float-label has-required select-search-group">
                                         <select name="rfid_requirement" id="rfid-requirement">
-                                            <option value="Yes">Yes</option>
-                                            <option value="No">No</option>
+                                            <option value="1">Yes</option>
+                                            <option value="0">No</option>
                                         </select>
                                         <label for="rfid-requirement"> RF Id </label>
                                     </div>
                                     <input type="hidden" name="po_id" value="" id="rfid-po-id">
+                                    <button type="submit" class="btn btn-primary btn-sm "><i class="fa fa-save"></i> Update</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- modal Hanger Status --}}
+<div class="modal fade apps-modal" id="po-hanger-status-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:220px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">Hanger Status <b id="po-total-qty"></b></h4>
+                <h5 class="text-center">PO No: <b id="hanger-status-po-no"></b></h5>
+                <h5 class="text-center">Total Qty: <b id="hanger-status-po-total-qty"></b></h5>
+            </div>
+            <div id="po-priority" class="pb-1" style="overflow:auto">
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col">
+                                <form role="form" method="get" action="{{ url('merch/po-hanger-status-update')}}">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="hanger_status" id="hanger-status">
+                                            <option value="1">Yes</option>
+                                            <option value="0">No</option>
+                                        </select>
+                                        <label for="hanger-status"> Hanger Status </label>
+                                    </div>
+                                    <input type="hidden" name="po_id" value="" id="hanger-status-po-id">
                                     <button type="submit" class="btn btn-primary btn-sm "><i class="fa fa-save"></i> Update</button>
                                 </form>
                             </div>

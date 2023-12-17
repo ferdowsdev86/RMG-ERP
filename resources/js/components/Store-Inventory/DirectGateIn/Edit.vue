@@ -145,7 +145,7 @@
                                     </table>
                                 </div>
                             </div>
-                            <div class="col-3 py-0" style="border-left: 1px solid #eee">
+                            <div class="col-3" style="border-left: 1px solid #eee">
                                 <div class="photo-section text-center">
                                     <div class="camera-button">
                                         <button type="button" class="btn btn-sm- btn-outline-primary button is-rounded" :class="{'is-primary': !isCameraOpen, 'is-danger': isCameraOpen,}" @click="">

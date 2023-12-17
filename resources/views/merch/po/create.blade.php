@@ -311,12 +311,22 @@
                                         </div>
                                         <div class="col pr-0">
                                             <div class="form-group has-float-label mb-0 rfid">
-                                                <select type="text" name="rfid_requirement" id="rfid_requirement" placeholder="Enter RFID Requirement">
+                                                <select type="text" name="rfid_requirement" id="rfid_requirement" placeholder="Select RFID Requirement">
                                                     <option disabled>Select</option>
-                                                    <option value="No">No</option>
-                                                    <option value="Yes">Yes</option>
-                                                </select>	
+                                                    <option value="0">No</option>
+                                                    <option value="1">Yes</option>
+                                                </select>
                                                 <label for="rfid_requirement"> RFID Requirement </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label mb-0 rfid">
+                                                <select type="text" name="hanger_status" id="hanger_status" placeholder="Select Hanger Status">
+                                                    <option disabled>Select</option>
+                                                    <option value="0">No</option>
+                                                    <option value="1">Yes</option>
+                                                </select>
+                                                <label for="hanger_status"> Hanger Status </label>
                                             </div>
                                         </div>
                                     </div>

@@ -1631,7 +1631,6 @@ class ReportBuilderController extends Controller
         $erpOrderList = collect(DB::table('mr_purchase_order as a')
                 ->select(
                     'a.inco_term as inco_term',
-                    'a.rfid_requirement',
                     'a.ship_mode as ship_mode',
                     'a.vendor_code as vendor_code',
                     'a.season_code as season_code',
@@ -1666,6 +1665,14 @@ class ReportBuilderController extends Controller
                     WHEN d.b_id = "68" THEN a.others
                     ELSE ""
                     END) as dc_code_plant'),
+                    DB::raw('(CASE
+                    WHEN a.rfid_requirement = "1" THEN "Yes"
+                    ELSE "No"
+                    END) as rfid_requirement'),
+                    DB::raw('(CASE
+                    WHEN a.hanger_status = "1" THEN "Yes"
+                    ELSE "No"
+                    END) as hanger_status'),
                     // 'b.order_delivery_date as final_inspection_date',
                     // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
                     'a.po_ex_fty',

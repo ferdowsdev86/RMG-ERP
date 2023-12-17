@@ -145,6 +145,18 @@ $(document).on('click','.po-rfid', function(){
     $("#rfid-po-id").val(poId);
 });
 
+$(document).on('click','.po-hanger-status', function(){
+    $('#po-hanger-status-modal').modal('show');
+    var poId = $(this).data('po-id');
+    var poNo = $(this).data('po-no');
+    var poQty = $(this).data('po-qty');
+    var hangerStatus = $(this).data('hanger-status');
+    $("#hanger-status-po-no").html(poNo);
+    $("#hanger-status-po-total-qty").html(poQty);
+    $("#hanger-status").val(hangerStatus).change();
+    $("#hanger-status-po-id").val(poId);
+});
+
 function previewPO(){
     $(".right-modal-width").addClass('preview-small');
     $(".preview-small").removeClass('right-modal-width');

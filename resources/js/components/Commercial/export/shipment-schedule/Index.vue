@@ -357,7 +357,7 @@
                                             <td class="text-center">{{ item.stl_garment_description }}</td>
                                             <td class="text-center">{{ item.cnt_name }}</td>
                                             <td class="text-center">{{ item.season_code }}</td>
-                                            <td class="text-center">{{ item.rfid_requirement == 1 ? 'Yes' : 'No' }}</td>
+                                            <td class="text-center">{{ item.rfid_requirement == 1 ? 'Yes' : (item.rfid_requirement == 0 ? 'No' : item.rfid_requirement) }}</td>
                                             <td class="text-center">{{ item.hanger_status == 1 ? 'Yes' : 'No' }}</td>
                                             <td class="text-center">{{ item.lc_contract_no }}</td>
                                             <td class="text-center">{{ item.elc_no }}</td>

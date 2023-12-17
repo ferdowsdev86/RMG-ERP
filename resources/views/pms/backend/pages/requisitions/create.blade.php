@@ -112,6 +112,19 @@
                                     </div>
                                 </div>
 
+                                 <div class="col-md-2 col-sm-6">
+                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Approval By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="approval_by" id="approval_by"
+                                            style="width: 100%" class="form-control">
+                                            <option value="">Select Name</option>
+                                            @foreach($userList as $user)
+                                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                             @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+
                                 @if(!empty($task))
                                 <div class="col-md-2 col-sm-6">
                                     <p class="mb-1 font-weight-bold"><label for="project_task_id">{{ __('Project Information') }}:</label> </p>
@@ -361,6 +374,10 @@
                     toastr.error("Please write Product Quantity");
                 }
             });
+              if ($('#approval_by').val() == "") {
+                error_count++;
+                toastr.error("Please Choose Approval Name");
+            }
         }
 
 

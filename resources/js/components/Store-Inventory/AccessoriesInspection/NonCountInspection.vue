@@ -178,7 +178,7 @@
                                         <td class="text-center">{{ i+1 }}</td>
                                         <td class="text-center">{{ item.challan_no }}</td>
                                         <td class="text-center">{{ item.unit_name }}</td>
-                                        <td class="text-center"><a class="text-prumary" @click="showInspectionDetails(item)">{{ item.acc_code }}</a></td>
+                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{ item.acc_code }}</a></td>
                                         <td class="text-center">{{ item.buyer }}</td>
                                         <td class="text-center">{{ item.supplier }}</td>
                                         <td class="text-center">{{ item.item_name }}</td>

@@ -1667,7 +1667,8 @@ class ReportBuilderController extends Controller
                     END) as dc_code_plant'),
                     DB::raw('(CASE
                     WHEN a.rfid_requirement = "1" THEN "Yes"
-                    ELSE "No"
+                    WHEN a.rfid_requirement = "0" THEN "No"
+                    ELSE a.rfid_requirement
                     END) as rfid_requirement'),
                     DB::raw('(CASE
                     WHEN a.hanger_status = "1" THEN "Yes"

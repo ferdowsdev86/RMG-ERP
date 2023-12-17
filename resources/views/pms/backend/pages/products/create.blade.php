@@ -73,7 +73,7 @@
                                 <div class="col-md-4">
                                     <p class="mb-1 font-weight-bold"><label for="name"><strong>{{ __('Name') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('name')? '<span class="text-danger text-capitalize">'. $errors->first('name').'</span>':'' !!}</p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <input type="text" name="name" id="name" class="form-control rounded" aria-label="Large" placeholder="{{__('Item Name')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('name') }}"  maxlength="20">
+                                        <input type="text" name="name" id="name" class="form-control rounded" aria-label="Large" placeholder="{{__('Item Name')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('name') }}"  >
                                     </div>
                                 </div>
                                 <div class="col-md-3">

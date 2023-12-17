@@ -24,8 +24,8 @@
 
                             <tbody>
                                 <tr class="sticky-top" style="top:45px; height: 50px; z-index: 2;">
-                                    <th colspan="8" style="background: darkkhaki;">{{ order_code }}</th>
-                                    <th rowspan="1" style="background: darkkhaki;" class="text-center">
+                                    <th colspan="8" style="background: #198754;">{{ order_code }}</th>
+                                    <th rowspan="1" style="background: #198754;" class="text-center">
                                         <div class="form-check" style="z-index: 1; position: relative;">
                                             <input class="form-check-input" style="position: absolute; top: -10px; width: 25px; height: 25px;" type="checkbox" v-model="$parent.data.requisitionables[order_code].checked" :id="`checkbox_${order_code}`" @change="toggleCheckNestedAll(order_code)">
                                             <label class="form-check-label" :for="`checkbox_${order_code}`">
@@ -33,7 +33,7 @@
                                             </label>
                                         </div>
                                     </th>
-                                    <th style="background: darkkhaki;"></th>
+                                    <th style="background: #198754;"></th>
                                 </tr>
                                 <template v-for="(item, i) in order.details">
                                     <tr style="height: 42px;" :style='item.checked?"color: #212529;background-color: rgba(0, 0, 0, 0.075);":""'>

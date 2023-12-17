@@ -151,123 +151,91 @@
                                         <template v-for="(floorData, key1) in tableData">
                                             <tbody>
                                                 <template v-for="(lineData, key2) in floorData">
-                                                    <!-- <template v-if="parseInt(lineData.newValue.row_count) == 0">
-                                                        <tr>          
-                                                            <td style="vertical-align: middle; text-align: center;" rowspan="2">{{ lineData.floor_name }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" rowspan="2">{{ lineData.line_name }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;">Running</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.allocated_qty }}</td>
-                                                
-                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.plan_target }}</td>
+                                                    <template v-if="lineData.newValue.value.length > 0">
+                                                        <template v-if="parseInt(lineData.newValue.row_count) > 0" v-for="(buyerData, key4) in lineData.newValue.value">
+                                                            <template v-for="(styleData, key5) in buyerData.value">
+                                                                <template v-for="(orderData, key6) in styleData.value">
+                                                                    <template v-for="(poData, key7) in orderData.value">
+                                                                        <tr>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.floor_name }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.line_name }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">Running</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0" :rowspan="buyerData.row_count">{{ poData.b_shortname }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0" :rowspan="styleData.row_count">{{ poData.stl_no }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0" :rowspan="orderData.row_count">{{ poData.order_code }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.po_no }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.clr_name }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.clr_qty }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.allocated_qty }}</td>
+                                                                
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.plan_target }}</td>
 
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.target_qty }}</td>
-                                                            
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                        
-                                                            <td style="vertical-align: middle; text-align: center; font-weight:bold;">{{ Math.abs(lineData.short_qty) }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                            <td style="vertical-align: middle; text-align: center;">&nbsp;</td>
-                                                        </tr>
-                                                    </template> -->
-                                                    
-                                                    <template v-if="parseInt(lineData.newValue.row_count) > 0" v-for="(buyerData, key4) in lineData.newValue.value">
-                                                        <template v-for="(styleData, key5) in buyerData.value">
-                                                            <template v-for="(orderData, key6) in styleData.value">
-                                                                <template v-for="(poData, key7) in orderData.value">
-                                                                    <tr>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.in_qty }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.target_qty }}</td>
+                                                                            
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.hour}}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.out_qty }}</td>
                                                                         
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.floor_name }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.line_name }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">Running</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0" :rowspan="buyerData.row_count">{{ poData.b_shortname }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0" :rowspan="styleData.row_count">{{ poData.stl_no }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0" :rowspan="orderData.row_count">{{ poData.order_code }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.po_no }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.clr_name }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.clr_qty }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.allocated_qty }}</td>
-                                                            
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.plan_target }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center; font-weight:bold;" :style="lineData.short_qty > 0?'color:red;':'color:#25874e;'" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ Math.abs(lineData.short_qty) }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.stl_smv }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">
+                                                                                <span v-if="poData.line_loading_plan!=null">{{ poData.line_loading_plan.plan_eff }}%</span>
+                                                                            </td>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.average }}%</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">
+                                                                                {{ poData.countDay == 0 ? 1 : poData.countDay }}
+                                                                                <div class="tooltip2">
+                                                                                    <i class="las la-info-circle" style="font-size: 16px;"></i>
+                                                                                    <span class="tooltiptext">Sewing In: {{ poData.first_sewing_in }} <br />Sewing Out: {{ poData.last_sewing_out }}</span>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td style="vertical-align: middle; text-align: center;"></td>
 
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.in_qty }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ lineData.target_qty }}</td>
-                                                                        
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.hour}}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.out_qty }}</td>
-                                                                    
-                                                                        <td style="vertical-align: middle; text-align: center; font-weight:bold;" :style="lineData.short_qty > 0?'color:red;':'color:#25874e;'" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ Math.abs(lineData.short_qty) }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.stl_smv }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">
-                                                                            <span v-if="poData.line_loading_plan!=null">{{ poData.line_loading_plan.plan_eff }}%</span>
-                                                                        </td>
-                                                                        <td style="vertical-align: middle; text-align: center;">{{ poData.average }}%</td>
-                                                                        <td style="vertical-align: middle; text-align: center;">
-                                                                            {{ poData.countDay == 0 ? 1 : poData.countDay }}
-                                                                            <div class="tooltip2">
-                                                                                <i class="las la-info-circle" style="font-size: 16px;"></i>
-                                                                                <span class="tooltiptext">Sewing In: {{ poData.first_sewing_in }} <br />Sewing Out: {{ poData.last_sewing_out }}</span>
-                                                                            </div>
-                                                                        </td>
-                                                                        <td style="vertical-align: middle; text-align: center;"></td>
-
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">{{ poData.linePlan }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">{{ poData.lineProduction }}</td>
-                                                                        <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">{{ poData.lineVariation }}</td>
-                                                                    </tr>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">{{ poData.linePlan }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">{{ poData.lineProduction }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count">{{ poData.lineVariation }}</td>
+                                                                        </tr>
+                                                                    </template>
                                                                 </template>
                                                             </template>
                                                         </template>
+                                                        
+                                                        <tr>
+                                                            <td class="total-sub-td">Total</td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td class="total-sub-td">
+                                                                <!-- clr qty -->
+                                                                {{ lineData.clr_qty }}
+                                                            </td>
+                                                            <td class="total-sub-td">
+                                                                <!-- day input -->
+                                                                {{ lineData.in_qty }}
+                                                            </td>
+                                                            <td></td>
+                                                            <td class="total-sub-td">
+                                                                <!-- achieved qty -->
+                                                                {{ lineData.out_qty }}
+                                                            </td>
+                                                            <td class="total-sub-td" colspan="2">
+                                                                <!-- Target efficiency -->
+                                                                <!-- {{ lineData.plan_eff }} % -->
+                                                            </td>
+                                                            <td class="total-sub-td">
+                                                                <!-- Achieved efficiency -->
+                                                                {{ lineData.avg }} %
+                                                            </td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
                                                     </template>
                                                     
-                                                    <tr>
-                                                        <td class="total-sub-td">Total</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td class="total-sub-td">
-                                                            <!-- clr qty -->
-                                                            {{ lineData.clr_qty }}
-                                                        </td>
-                                                        <td class="total-sub-td">
-                                                            <!-- day input -->
-                                                            {{ lineData.in_qty }}
-                                                        </td>
-                                                        <td></td>
-                                                        <td class="total-sub-td">
-                                                            <!-- achieved qty -->
-                                                            {{ lineData.out_qty }}
-                                                        </td>
-                                                        <td class="total-sub-td" colspan="2">
-                                                            <!-- Target efficiency -->
-                                                            <!-- {{ lineData.plan_eff }} % -->
-                                                        </td>
-                                                        <td class="total-sub-td">
-                                                            <!-- Achieved efficiency -->
-                                                            {{ lineData.avg }} %
-                                                        </td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                    </tr>
                                                 </template>
                                                 <tr>
                                                     <td style="vertical-align: middle; background-color: #ceebee;" colspan="10"></td>

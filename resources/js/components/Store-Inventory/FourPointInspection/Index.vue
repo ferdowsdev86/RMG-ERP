@@ -180,7 +180,7 @@
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
                                         <td class="text-center">{{ item.sup_roll_no }}</td>
-                                        <td class="text-center"><a class="text-prumary" @click="showInspectionDetails(item)">{{ item.roll_no }}</a></td>
+                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{ item.roll_no }}</a></td>
                                         <td class="text-center">{{ item.act_yds }}</td>
                                         <td class="text-center">{{ item.inv_width }}</td>
                                         <td class="text-center">{{ item.act_width }}</td>

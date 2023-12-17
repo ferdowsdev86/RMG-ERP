@@ -356,7 +356,7 @@ class DailyProductionStatusController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response | \Symfony\Component\HttpFoundation\BinaryFileResponse
      */
     public function getDailyProductionDataNew(Request $request)
     {
@@ -386,7 +386,7 @@ class DailyProductionStatusController extends Controller
 
             // Monthly Line wise plan calculation
             $lineWiseMonthlyPlan = DB::table('pt_sewing_daily_line_targets as pt')
-                                        ->select('pt.hr_line_id', DB::raw("SUM(`plan_target`) as total_plan"))
+                                        ->select('pt.hr_line_id', 'l.hr_line_name', DB::raw("SUM(`plan_target`) as total_plan"))
                                         ->leftJoin('hr_line as l', 'l.hr_line_id', 'pt.hr_line_id')
                                         ->whereBetween('pt.production_date', [$startOfTheMonth, $productionDate->format('Y-m-d')])
                                         ->where('pt.hr_unit_id', $request->unit_id)
@@ -666,9 +666,15 @@ class DailyProductionStatusController extends Controller
 
                 $p->linePlan = isset($lineWiseMonthlyPlan[$p->hr_line_id]) && isset($lineWiseMonthlyPlan[$p->hr_line_id]->total_plan) ? $lineWiseMonthlyPlan[$p->hr_line_id]->total_plan : 0;
                 $p->lineVariation = $p->lineProduction - $p->linePlan;
-               
-                return $p;
-            });
+
+                // dd($lineWiseMonthlyPlan, $lineWiseMonthlyAchieve);
+                if ($p->linePlan == 0) {
+                    return false;
+                }
+                // if ($p->linePlan > 0) {
+                    return $p;
+                // }
+            })->filter()->values();
 
             $monthYear = Carbon::parse($request->production_date)->format('Y-m');
             $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
@@ -686,10 +692,18 @@ class DailyProductionStatusController extends Controller
             $style_row_count = 0;
             $buyer_row_count = 0;
 
+            // dd(collect($getTarget)->pluck('hr_line_id')->toArray());
+
+            // $linesGeneratedReport = array_unique(collect($getTarget)->pluck('hr_line_id')->toArray());
+            // $linesAlreadyHavePlan = collect($lineWiseMonthlyPlan)->pluck("hr_line_id")->toArray();
+            // dd($linesAlreadyHavePlan, $linesGeneratedReport));
+
             $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count, $lineWisePlan, $linesHavingMissingProduction) {
     
-                return collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count, $lineWisePlan, $linesHavingMissingProduction) {
-                    
+                $x = collect($f)->map(function($l)use($floor, $line,$detailsProData,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count, $lineWisePlan, $linesHavingMissingProduction) {
+                    $_line = $l->hr_line_id ?? null;
+
+
                     if (in_array((int)$l->hr_line_id, $linesHavingMissingProduction)) {
                         $l->value = collect($detailsProData)->where('hr_line_id', $l->hr_line_id)->values();
                     } else {
@@ -697,9 +711,9 @@ class DailyProductionStatusController extends Controller
                     }
                     
                     $l->plan_target = isset($lineWisePlan[$l->hr_line_id]) && (float)$lineWisePlan[$l->hr_line_id] > 0?$lineWisePlan[$l->hr_line_id]:$l->plan_target;
-                    if($l->plan_target == 0){
-                        return null;
-                    }
+                    // if($l->plan_target == 0){
+                    //     return null;
+                    // }
                     $line_row_count = 0;
                     $l->newValue = [
                         'value' => $l->value->groupBy('b_id')->values()->map(function($buyer) use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target, &$line_row_count, &$buyer_row_count, &$style_row_count, &$order_row_count) {
@@ -745,6 +759,7 @@ class DailyProductionStatusController extends Controller
                         }),
                         'row_count' => $line_row_count
                     ];
+                    // dd($_line);
 
                     
                     $l->value->map(function($a)use($l,$line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
@@ -784,10 +799,23 @@ class DailyProductionStatusController extends Controller
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
 
+                    // if ($l->hr_line_id = 461) {
+                    //     dd($l->hr_line_id);
+                    // }
+                    
                     return $l;
-                })->filter()->values();
+                })->values();
+
+                // dd ($x);
+                return $x;
                 
             })->values();
+
+            // $prodData = $prodData->map(function ($data) {
+            //     dd($data);
+            // });
+
+            // return $prodData;
             
             $summary['in_qty'] = 0;
             $summary['out_qty'] = 0;

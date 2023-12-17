@@ -35,7 +35,7 @@ class AccessoriesListResource extends JsonResource
             'inspection_date' => $this->inspection_date,
             'name' => $this->name,
             'barcode_status' => $this->barcode_status,
-            'po_no' => $this->po_no,
+            // 'po_no' => $this->po_no,
             'art_name' => $this->art_name,
         ];
     }

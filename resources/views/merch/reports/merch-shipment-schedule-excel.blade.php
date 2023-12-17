@@ -98,7 +98,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->buyer_contract }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->season_code }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement == 1 ? 'Yes' : 'No' }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement == 1 ? 'Yes' : ($item->rfid_requirement == 0 ? 'No' : $item->rfid_requirement) }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->hanger_status == 1 ? 'Yes' : 'No' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>

@@ -33,3 +33,5 @@ Vue.component('production-cutting-size', require('../components/ProductionTracki
 Vue.component('production-shade-shrinkage', require('../components/ProductionTracking/Setup/ShadeShrinkage.vue').default);
 Vue.component('cutting-plan-percentage', require('../components/ProductionTracking/Setup/CuttingPercentage.vue').default);
 Vue.component('size-category', require('../components/ProductionTracking/Setup/SizeCategory.vue').default);
+Vue.component('production-defect-setup', require('../components/ProductionTracking/Setup/ProductionDefectSetup.vue').default);
+Vue.component('defect-parts-setup', require('../components/ProductionTracking/Setup/DefectPartsSetup.vue').default);

@@ -4381,8 +4381,7 @@ class StyleController extends Controller
                     foreach ($bomlist as $bom) {
                         BomCosting::insert([
                             "mr_style_stl_id" => $stl_id,
-                            "mr_material_category_mcat_id" =>
-                            $bom->mr_material_category_mcat_id,
+                            "mr_material_category_mcat_id" => $bom->mr_material_category_mcat_id,
                             "mr_cat_item_id" => $bom->mr_cat_item_id,
                             "item_description" => $bom->item_description,
                             "clr_id" => $bom->clr_id,
@@ -4401,6 +4400,7 @@ class StyleController extends Controller
                             "precost_req_qty" => $bom->precost_req_qty,
                             "precost_unit_price" => $bom->precost_unit_price,
                             "precost_value" => $bom->precost_value,
+                            "depends_on" => $bom->depends_on,
                         ]);
                     }
                 }
@@ -4415,7 +4415,7 @@ class StyleController extends Controller
                                 "updated_by" => auth()->user()->id,
                                 "created_by" => auth()->user()->id,
                                 "updated_at" => date("Y-m-d H:i:s"),
-                            ]);
+                            ]);<
                         }
                     }
                 } else {

@@ -852,4 +852,7 @@ table.c-table thead th span {
     position: absolute;
     right: 0;
 }
+.align-center {
+    align-items: center;
+}
 </style>

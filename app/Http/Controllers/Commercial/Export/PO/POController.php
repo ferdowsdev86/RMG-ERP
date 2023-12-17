@@ -63,6 +63,8 @@ class POController extends Controller
                 // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
                 'a.po_ex_fty',
                 'a.selling_fob',
+                'a.rfid_requirement',
+                'a.hanger_status',
                 'a.carton_qty',
                 'a.carton_size',
                 'a.season_code',

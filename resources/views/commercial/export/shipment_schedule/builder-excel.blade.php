@@ -62,6 +62,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Country</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Season&nbsp;Code</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">RFID&nbsp;Requirement</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Hanger&nbsp;Status</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Inco&nbsp;Term</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Tier&nbsp;Position</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sent&nbsp;Date</th>
@@ -115,7 +116,8 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->stl_garment_description }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->season_code }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement??'' }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement == 1 ? 'Yes' : 'No' }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->hanger_status == 1 ? 'Yes' : 'No' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->inco_term }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;"></td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->sent_date}}</td>

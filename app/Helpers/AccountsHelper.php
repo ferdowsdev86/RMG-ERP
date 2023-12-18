@@ -1291,7 +1291,11 @@ function entryCompanies($entry){
 }
 
 
-function coa_info($code)
+function coa_info($value)
 {
-    return DB::table('pms.chart_of_accounts')->where('code',$code)->first();
+    return DB::table('pms.chart_of_accounts')
+    ->where(function($q) use ($value){
+        $q->where('code',$value)->orWhere('id',$value);
+    })
+    ->first();
 }

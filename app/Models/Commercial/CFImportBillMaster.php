@@ -2,6 +2,7 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\BillTracking\BillReceive;
 use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,13 @@ class CFImportBillMaster extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected $with = ['import_master'];
+
+    public function bill_types()
+    {
+        return $this->morphMany(BillReceive::class, 'subject');
+    }
 
     public function import_master()
     {

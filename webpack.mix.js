@@ -19,6 +19,7 @@ mix.js('resources/js/app.js', 'public/js')
     .js('resources/js/production_app.js', 'public/js')
     .js('resources/js/others_app.js', 'public/js')
     .js('resources/js/socket.js', 'public/js')
+    .js('resources/js/transport_app.js', 'public/js')
     .sass('resources/sass/app.scss', 'public/css');
 
 mix.styles([

@@ -477,6 +477,7 @@
                                                                                                 <thead>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
@@ -489,6 +490,7 @@
                                                                                                     <tr v-for="(item, l) in amend.foc_items" :key="l">
                                                                                                         <td>{{ item.lc_contract_no }}</td>
                                                                                                         <td>{{ item.invoice_no }}</td>
+                                                                                                        <td>{{ item.sup_name }}</td>
                                                                                                         <td>{{ item.item_name }}</td>
                                                                                                         <td class="text-center">{{ item.uom_name }}</td>
                                                                                                         <td class="text-center">{{item.garments_qty}}</td>
@@ -499,7 +501,7 @@
                                                                                                     </tr>
                                                                                                 </template>
                                                                                                 <template v-else>
-                                                                                                    <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                    <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
                                                                                                 </template>
                                                                                                 </tbody>
                                                                                             </table>
@@ -744,6 +746,7 @@
                                                                                                 <thead>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
@@ -756,6 +759,7 @@
                                                                                                     <tr v-for="(item, l) in amend.foc_items" :key="l">
                                                                                                         <td>{{ item.lc_contract_no }}</td>
                                                                                                         <td>{{ item.invoice_no }}</td>
+                                                                                                        <td>{{ item.sup_name }}</td>
                                                                                                         <td>{{ item.item_name }}</td>
                                                                                                         <td class="text-center">{{ item.uom_name }}</td>
                                                                                                         <td class="text-center">{{item.garments_qty}}</td>
@@ -765,7 +769,7 @@
                                                                                                     </tr>
                                                                                                 </template>
                                                                                                 <template v-else>
-                                                                                                    <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                    <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
                                                                                                 </template>
                                                                                                 </tbody>
                                                                                             </table>

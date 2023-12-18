@@ -132,9 +132,9 @@ class DiscountingController extends Controller
                         'discount_value' => $export_bill['discount_value'] ?? null,
                         'created_at' => date('Y-m-d H:i:s')
                     ];
+
                     // dd($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
                     $this->createJournal($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
-
                 }
                 DB::table('mbmcomm.cm_export_discounting_child')->insert($cm_export_discounting_child);
                 DB::table('mbmcomm.export_master')->whereIn('id',$export_master_id)->update(['discounting_status'=>1]);
@@ -160,8 +160,8 @@ class DiscountingController extends Controller
     {
         $data['type'] = 'success';
         try {
-            // dd($export_bill,$value,$request->all());
 
+            $default_coa = accountDefaultSettings();
             $fileName = $value['file_no'];
             $unit_id = $this->financeService->file_info($value['file_no_id'])->hr_unit;
 
@@ -180,7 +180,7 @@ class DiscountingController extends Controller
             $buyer = buyer_by_id();
             $dad_value = number_format(($export_bill['discount_value'] ?? 0) * $exchangeRate,2,'.','') ?? 0;//DAD
 
-            $journalInfo['credit_account_id'] = coa_info('302040501')->id??'';//Discount Loan
+            $journalInfo['credit_account_id'] = $default_coa['dis_loan_acc_id'];//Discount Loan
 
             $journalInfo['details_id'] = $mId;
             $journalInfo['name'] = 'Discount Loan';
@@ -229,6 +229,7 @@ class DiscountingController extends Controller
 
 
             $journalInfo['item_details'][] = ['key'=> 'TOTAL','value'=> number_format($total_amount,2,'.','')];
+            $journalInfo['item_details'][] = ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request['discount_date']))];
             $json_details = $journalInfo['item_details'];
 
             array_push($item_data, [
@@ -247,7 +248,8 @@ class DiscountingController extends Controller
                 'subject_id' => $mId,
                 'subject_type' => 'mbmcomm.cm_export_discounting_master',
             ];
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
+
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request['discount_date'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {
             $data['type'] = 'error';

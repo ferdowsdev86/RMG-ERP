@@ -74,8 +74,8 @@ class DirectIssueController extends Controller
                 return Str::of($data->style_no)->limit(22);
             })
             ->addColumn("action", function ($data) {
-                $action_buttons = 
-                '<div class="btn-group"> 
+                $action_buttons =
+                '<div class="btn-group">
                     <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
                         <i class="las la-cog action-icon-group"></i>
                     </a>
@@ -549,12 +549,13 @@ class DirectIssueController extends Controller
                 $dId = DB::table('st_dir_issue_details')->insertGetId($item_data);
                 if(in_array($request->type, [1,2])){
                     // account journal
+                    $default_coa = accountDefaultSettings();
                     $journalInfo = [];
                     $journalInfo['item_name'] = $value['item_name'];
                     $journalInfo['price'] = $item_data['item_price'];
                     // $journalInfo['debit_account_id'] = coa_info('102010301')->id??'';
-                    $journalInfo['debit_account_id'] = $request->type == 1?coa_info('102010301')->id:coa_info('102010302')->id;
-                    $journalInfo['credit_account_id'] = $request->type == 1?coa_info('102010201')->id:coa_info('102010202')->id;
+                    $journalInfo['debit_account_id'] = $request->type == 1? $default_coa['cutting_acc_id'] : $default_coa['sewing_acc_id'];
+                    $journalInfo['credit_account_id'] = $request->type == 1? $default_coa['fabrics_acc_id'] : $default_coa['ta_acc_id'];
                     $journalInfo['master_id'] = $issueId;
                     $journalInfo['details_id'] = $dId;
                     $journalInfo['name'] = 'Dir Issue';

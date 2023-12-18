@@ -168,7 +168,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('iou-update', 'Myaccounting\IOUController@update');
     Route::get('iou-approval-status/{id}', 'Myaccounting\IOUController@approval_iou');
 
-    Route::get('employee-ledger', 'Myaccounting\EmployeeLedgerController@index')->middleware('permission:employee-ledger');
+    Route::get('employee-ledger', 'Myaccounting\EmployeeLedgerController@index')->middleware('permission:Employee Ledger');
     Route::post('employee-ledger-data', 'Myaccounting\EmployeeLedgerController@report_data');
 
     Route::resource('iou-adjustment', 'Myaccounting\IOUAdjustmentController')

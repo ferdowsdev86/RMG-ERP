@@ -8,11 +8,12 @@ use Auth;
 use DataTables;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Suppliers;
-use App\Models\Inventory\MrSupplier;
 use App\Http\Controllers\Controller;
+use App\Models\Inventory\MrSupplier;
+use App\Models\Transport\TrSupplier;
 use App\Models\PmsModels\SupplierLedgers;
-use App\Models\PmsModels\SupplierPayment;
 // use Illuminate\Database\Eloquent\Builder;
+use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 
 class SupplierLedgerController extends Controller
@@ -68,14 +69,24 @@ class SupplierLedgerController extends Controller
                     ->selectRaw("null AS approved_by")
                     ->selectRaw("null AS deleted_at")
                     ->find($supplier_id);
+            } elseif ($supplier_type == "3") {
+                $selected_supplier = TrSupplier::select('id', 'code', 'name', 'email', 'phone', 'mobile as mobile_no', 'tin_no as tin', 'trade_no as trade', 'owner_name', 'owner_nid', 'owner_mobile as owner_contact_no', 'payable_account_id', 'status')
+                    ->selectRaw("null AS owner_email")
+                    ->selectRaw("null AS auth_person_letter")
+                    ->selectRaw("null AS payable_purchase_id")
+                    ->selectRaw("null AS payable_discount_id")
+                    ->selectRaw("null AS deletable")
+                    ->selectRaw("null AS approved_by")
+                    ->selectRaw("null AS deleted_at")
+                    ->find($supplier_id);
             } else {
                 $selected_supplier = Suppliers::find($supplier_id);
             }
 
             $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
-
-            $merch_supplier = MrSupplier::where('status', 1)->has('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
-            $suppliers = array_merge($pms_suppliers, $merch_supplier);
+            $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
+            $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
+            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier);
 
             $ledgers = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
                 ->whereBetween('date', [$from_date, $to_date]);

@@ -53,6 +53,10 @@ class BTBFormRequest extends CustomFormRequest
             "total_ic" => 'nullable|numeric',
             "total_lc_charge" => 'nullable|numeric',
         ];
+        if(request()->lc_status=='Foreign')
+        {
+            $this->rules['insurance_company_id'] = "required";
+        }
         if(request()->id)
         {
             $this->rules['lc_number'] = "required";//|unique:mysql_commercial.mbmcomm.btb_master,lc_number,".request()->id
@@ -73,6 +77,7 @@ class BTBFormRequest extends CustomFormRequest
             "lc_type_id.required" => "The l/c type is requried",
             "supplier_period.required" => "The supplier period is required",
             "total.required" => "The total amount is requried",
+            "insurance_company_id.required" => "The insurance company is requried",
         ];
         if(request()->has('btb_child'))
         {

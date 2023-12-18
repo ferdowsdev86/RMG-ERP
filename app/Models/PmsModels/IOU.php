@@ -82,27 +82,32 @@ class IOU extends BaseModel
     *******************************************/
     //custom search column property
     protected $_iou_code;
-    protected $_iou_date;
+    protected $_iou_from_date;
+    protected $_iou_to_date;
     protected $_status;
-    protected $_approved_status;
+    protected $_iou_approval_status;
+    protected $_approval_status;
 
     //methods to set custom search property value
     public function setIOUCode($iou_code)
     {
         $this->_iou_code = $iou_code;
     }
-    public function setIOUDate($iou_date)
+    public function setFromDate($iou_from_date)
     {
-        $this->_iou_date = $iou_date;
+        $this->_iou_from_date = $iou_from_date;
     }
-    public function setStatus($status)
+    public function setToDate($iou_to_date)
     {
-        $this->_status = $status;
+        $this->_iou_to_date = $iou_to_date;
     }
-
-    public function setApprovedStatus($approved_status)
+    public function setIOUApprovalStatus($iou_approval_status)
     {
-        $this->_approved_status = $approved_status;
+        $this->_iou_approval_status = $iou_approval_status;
+    }
+    public function setFinaneApprovalStatus($approval_status)
+    {
+        $this->_approval_status = $approval_status;
     }
 
 
@@ -127,15 +132,15 @@ class IOU extends BaseModel
         if (!empty($this->_iou_code)) {
             $query->where('iou_code', 'like', '%' . $this->_iou_code . '%');
         }
-        if (!empty($this->_iou_date)) {
-            $query->where('iou_date', $this->_iou_date);
+        if (!empty($this->_iou_from_date) && !empty($this->_iou_to_date)) {
+            $query->whereBetween('iou_date', [$this->_iou_from_date,$this->_iou_to_date]);
         }
 
-        if (!empty($this->_status)) {
-            $query->where('status', $this->_status);
+        if ($this->_iou_approval_status != '') {
+            $query->where('iou_approval_status', $this->_iou_approval_status);
         }
-        if (!empty($this->_approved_status)) {
-            $query->where('approved_status', $this->_approved_status);
+        if ($this->_approval_status != '') {
+            $query->where('approval_status', $this->_approval_status);
         }
 
 

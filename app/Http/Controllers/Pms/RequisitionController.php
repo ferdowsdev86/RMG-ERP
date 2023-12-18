@@ -182,12 +182,9 @@ class RequisitionController extends Controller
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></span></button>
                     <ul class="dropdown-menu">
                     <li><a href="javascript:void(0)" title="Tracking Requisition" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" class="showRequistionDetails"  onclick="requistionDetails($(this))"><i class="la la-eye"></i>View</a></li>';
-
-                    $actions.='<li><a href="'. route('pms.requisition.requisition.edit',$requisition->id) .'?redirect=requisition&editor=author" title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a>
-                    </li>';
-
                     if($requisition->status==3){
-
+                        $actions.='<li><a href="'. route('pms.requisition.requisition.edit',$requisition->id) .'?redirect=requisition&editor=author" title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a>
+                        </li>';
                         $actions.='<li><a href="javascript:void(0)"  onclick="sendRequisition($(this))" class="sendRequisition" data-id="'.$requisition->id.'" data-status="0" title="Click Here To Send"><i class="la la-paper-plane"></i>Send</a>
                         </li>';
                         $actions.='<li>
@@ -418,7 +415,14 @@ class RequisitionController extends Controller
 
             $unitId = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
 
-            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories', 'unitId', 'task', 'userList'));
+            $commercial_services = DB::table('mbmcomm.import_bill_category_types as ibct')
+            ->join('pms.chart_of_accounts as coa','ibct.coa_id','coa.id')
+            ->select('ibct.id','ibct.type_name as name','ibct.coa_id',DB::raw("null as amount"))
+            ->where('ibct.provision_status',1)
+            ->whereNotIn('ibct.id',[62,64])//62=Duty Amount,64=Terminal handling Except This Import External Charges
+            ->get();
+
+            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories', 'unitId', 'task','commercial_services','userList'));
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -530,7 +534,7 @@ class RequisitionController extends Controller
     public function store(Request $request, $edit = false)
     {
 
-        if($request->type != 1)
+        if(!in_array($request->type,[1,2]))
         {
             $request->validate([
                 'remarks' => 'required',
@@ -547,10 +551,11 @@ class RequisitionController extends Controller
 
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $refNo = $this->referenceNo($request->prefix);
 
             //Task Budget Validation
-            if($request->type != 1)
+            if(!in_array($request->type,[1,2]))
             {
                 $project_task_id = ($request->approval_qty=='true') ? $request->project_task_id : (isset($request->project_task_id) ? $request->project_task_id : null);
                 $projectTask = ProjectTask::find($project_task_id);
@@ -575,6 +580,15 @@ class RequisitionController extends Controller
                 }
             }
             //Task Budget Validation
+            $total_amount = 0;
+            if($request->type == 0)
+            {
+                $total_amount = $request->total_amount;
+            }elseif ($request->type == 1) {
+                $total_amount = $request->stotal_amount;
+            }elseif ($request->type == 2) {
+                $total_amount = $request->ctotal_amount;
+            }
 
             $requisition = Requisition::create([
                 'requisition'=>uniqueStringGenerator(),
@@ -586,10 +600,10 @@ class RequisitionController extends Controller
                 'deliverable_id' =>($request->approval_qty=='true')?$request->deliverable_id:(isset($request->deliverable_id)?$request->deliverable_id:null),
                 'project_task_id' =>($request->approval_qty=='true')?$request->project_task_id:(isset($request->project_task_id)?$request->project_task_id:null),
                 'type' => $request->type,
-                'total_amount' => $request->total_amount ?? 0,
+                'total_amount' => $total_amount,
                 'remarks'=>$request->remarks,
-              //  'status'=>($request->approval_qty=='true')?0:3,
-                'status'=>($request->approval_qty=='true')?0:1,
+             //  'status'=>($request->approval_qty=='true')?0:3,
+                 'status'=>($request->approval_qty=='true')?0:1,
                 'approved_id' => 1,
                 'is_send_to_rfp' => 'yes',
                 'delivery_status' => 'processing',
@@ -602,7 +616,7 @@ class RequisitionController extends Controller
                 $requisition->save();
             }
 
-            if($request->type != 1)
+            if(!in_array($request->type,[1,2]))
             {
                 foreach ($request->qty as $key=>$qty){
                     $requisitionItemInput[]=[
@@ -622,9 +636,10 @@ class RequisitionController extends Controller
                         'product_id'      => $service_product['service_product_id'],
                         'qty'             => 1,
                         'requisition_qty' => 1,
-                        'particulars'     => $value['particulars'],
-                        'amount'          => $value['amount'],
-                        'created_at'      => date('Y-m-d h:i'),
+                        'particulars'     => $request->type == 1 ? $value['sparticulars'] : $value['particulars'],
+                        'import_bill_tc_id' => isset($value['import_bill_tc_id']) ? $value['import_bill_tc_id'] : '',
+                        'amount'          => $request->type == 1 ? $value['samount'] : $value['amount'],
+                        'created_at'      => date('Y-m-d h:i:s'),
                         'created_by'      => ($request->approval_qty=='true') ? $request->author_id : Auth::user()->id,
                     ];
                 }
@@ -797,8 +812,13 @@ class RequisitionController extends Controller
                 if ($requisition->project_task_id) {
                     $task=ProjectTask::findOrFail($requisition->project_task_id);
                 }
-
-                return view('pms.backend.pages.requisitions.edit', compact('title', 'categories', 'fixedAssetCategories', 'cwipCategories', 'requisition','projects', 'deliverables', 'category_id','modifiedName','task'));
+                $commercial_services = DB::table('mbmcomm.import_bill_category_types as ibct')
+                ->join('pms.chart_of_accounts as coa','ibct.coa_id','coa.id')
+                ->select('ibct.id','ibct.type_name as name','ibct.coa_id',DB::raw("null as amount"))
+                ->where('ibct.provision_status',1)
+                ->whereNotIn('ibct.id',[62,64])//62=Duty Amount,64=Terminal handling Except This Import External Charges
+                ->get();
+                return view('pms.backend.pages.requisitions.edit', compact('title', 'categories', 'fixedAssetCategories', 'cwipCategories', 'requisition','projects', 'deliverables', 'category_id','modifiedName','task','commercial_services'));
             }catch (\Throwable $th){
                 return $this->backWithError($th->getMessage());
             }
@@ -832,6 +852,15 @@ class RequisitionController extends Controller
         DB::beginTransaction();
         try {
 
+            $total_amount = 0;
+            if($request->type == 0)
+            {
+                $requisition->total_amount = $request->total_amount;
+            }elseif ($request->type == 1) {
+                $requisition->total_amount = $request->stotal_amount;
+            }elseif ($request->type == 2) {
+                $requisition->total_amount = $request->ctotal_amount;
+            }
             if ($requisition->status==1) {
                 $requisition->remarks = $request->remarks;
                 if($request->hasFile('edit_file')){
@@ -856,15 +885,32 @@ class RequisitionController extends Controller
                 }
 
                 $requisition->save();
-
-                foreach ($request->product_id as $key => $product_id){
-                    $requisitionItemInput[]=[
-                        'requisition_id' => $requisition->id,
-                        'product_id' => $request->product_id[$key],
-                        'qty' => $request->qty[$key],
-                        'requisition_qty' => (request()->has('editor') && request()->get('editor') == "boss" ? $request->old_qty[$key] : $request->qty[$key]),
-                        'created_at' => date('Y-m-d h:i:s'),
-                    ];
+                if(!in_array($request->type,[1,2]))
+                {
+                    foreach ($request->product_id as $key => $product_id){
+                        $requisitionItemInput[]=[
+                            'requisition_id' => $requisition->id,
+                            'product_id' => $request->product_id[$key],
+                            'qty' => $request->qty[$key],
+                            'requisition_qty' => (request()->has('editor') && request()->get('editor') == "boss" ? $request->old_qty[$key] : $request->qty[$key]),
+                            'created_at' => date('Y-m-d h:i:s'),
+                        ];
+                    }
+                }else{
+                    $service_product = accountDefaultSettings();
+                    foreach($request->form_data as $key => $value){
+                        $requisitionItemInput[] = [
+                            'requisition_id'  => $requisition->id,
+                            'product_id'      => $service_product['service_product_id'],
+                            'qty'             => 1,
+                            'requisition_qty' => 1,
+                            'particulars'     => $request->type == 1 ? $value['sparticulars'] : $value['particulars'],
+                            'import_bill_tc_id' => isset($value['import_bill_tc_id']) ? $value['import_bill_tc_id'] : '',
+                            'amount'          => $request->type == 1 ? $value['samount'] : $value['amount'],
+                            'created_at'      => date('Y-m-d h:i:s'),
+                            'created_by'      => ($request->approval_qty=='true') ? $request->author_id : Auth::user()->id,
+                        ];
+                    }
                 }
 
                 RequisitionItem::insert($requisitionItemInput);
@@ -1196,8 +1242,8 @@ class RequisitionController extends Controller
                     'approved_id' => $newApproved,
                     'admin_remark' => $request->admin_remark,
                     'updated_at' => date('Y-m-d H:i:s'),
-                    'is_send_to_rfp' => $newStatus == 1 ? ($requisition->type != 1 ? 'no' : 'yes') : 'no',
-                    'delivery_status' =>  $newStatus == 1 ? ($requisition->type != 1 ? 'processing' : 'rfp') : 'processing',
+                    'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'no' : 'yes') : 'no',
+                    'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'processing' : 'rfp') : 'processing',
                     'updated_by' => Auth::user()->id,
                     'approved_by' => Auth::user()->id
                 ]);
@@ -1205,7 +1251,7 @@ class RequisitionController extends Controller
                 if($newStatus==1)
                 {
 
-                    if ($requisition->type != 1) {
+                    if (!in_array($requisition->type,[1,2])) {
 
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'approved');
                         $message= '<span class="notification-links" data-src="'.route('pms.store-manage.store.inventory.compare',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'.Watting for Procurement/Delivery.</span>';
@@ -1394,7 +1440,7 @@ class RequisitionController extends Controller
                             'created_by'  =>   $requisition->created_by,
                             'is_service'  => 1,
                         ]);
-
+                        PurchaseOrder::find($po_data->id)->update(['iou_id' => $iou->id]);
                         $iou_po = IOUPO::create([
                             'iou_id' => $iou->id,
                             'po_id' => $po_data->id,

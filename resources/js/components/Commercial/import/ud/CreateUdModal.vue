@@ -410,6 +410,7 @@
                                                         <thead>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">SC No</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">Invoice No</th>
+                                                            <th style="vertical-align: middle" class="sticky-head2 text-center">Supplier</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">Item</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">UOM</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">Garment Qty</th>
@@ -427,10 +428,11 @@
                                                                         </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select style="width:200px;" v-model="item.import_foc_id" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
+                                                                    <v-select style="width:200px;" v-model="item.import_foc_id" @input="focSupplier(item)" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
                                                                     :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
                                                                     </v-select>
                                                                 </td>
+                                                                <td>{{item.sup_name}}</td>
                                                                 <td>
                                                                     <v-select style="width:220px;" v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`foc_item_${k}`" label="item_name"
                                                                     :reduce="(cat_item) => cat_item.id" placeholder="Select Item">
@@ -458,10 +460,10 @@
                                                             </tr>
                                                         </template>
                                                         <template v-else>
-                                                            <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
+                                                            <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
                                                         </template>
                                                         <tr>
-                                                            <td colspan="8" class="text-center"></td>
+                                                            <td colspan="9" class="text-center"></td>
                                                             <td class="text-center">
                                                                 <button type="button"  data-toggle="tooltip" data-placement="top" title="Add"
                                                                         data-original-title="Add" class="btn btn-xs btn-success" @click="addAmendFoc('Fabric')">
@@ -758,6 +760,7 @@
                                                         <thead>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">SC No</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">Invoice No</th>
+                                                            <th style="vertical-align: middle" class="sticky-head2 text-center">Supplier</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">Item</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">UOM</th>
                                                             <th style="vertical-align: middle" class="sticky-head2 text-center">Garment Qty</th>
@@ -775,10 +778,11 @@
                                                                         </v-select>
                                                                 </td>
                                                                 <td>
-                                                                    <v-select style="width:200px;" v-model="item.import_foc_id" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
+                                                                    <v-select style="width:200px;" v-model="item.import_foc_id" @input="focSupplier(item)" :options="invoiceNo" :id="`foc_id_${k}`" label="invoice_no"
                                                                     :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
                                                                     </v-select>
                                                                 </td>
+                                                                <td>{{item.sup_name}}</td>
                                                                 <td>
                                                                     <v-select style="width:220px;" v-model="item.mr_cat_item_id" @input="setItemName(item)" :options="cat_items" :id="`foc_item_${k}`" label="item_name"
                                                                     :reduce="(cat_item) => cat_item.id" placeholder="Select Item">
@@ -806,10 +810,10 @@
                                                             </tr>
                                                         </template>
                                                         <template v-else>
-                                                            <tr><td colspan="9" class="text-center text-danger">No Data Found</td></tr>
+                                                            <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
                                                         </template>
                                                         <tr>
-                                                                    <td colspan="8" class="text-center"></td>
+                                                                    <td colspan="9" class="text-center"></td>
                                                                     <td class="text-center">
                                                                         <button type="button"  data-toggle="tooltip" data-placement="top" title="Add"
                                                                                 data-original-title="Add" class="btn btn-xs btn-success" @click="addAmendFoc('Accessories')">
@@ -1653,6 +1657,10 @@ export default {
     {
         item.sup_name =  item.btb_master_id ? this.btbMaster.find(btb => parseInt(btb.id) === parseInt(item.btb_master_id))?.sup_name : '';
     },
+    focSupplier(item)
+    {
+        item.sup_name =  item.import_foc_id ? this.invoiceNo.find(invoice => parseInt(invoice.id) === parseInt(item.import_foc_id))?.sup_name : '';
+    },
     consumptionCalculation(item)
     {
         item.consumption = parseFloat(item.imp_qty) > 0 && parseFloat(item.garments_qty) > 0 ? parseFloat(parseFloat(item.imp_qty) / parseFloat(item.garments_qty)).toFixed(2) : 0;
@@ -1780,6 +1788,7 @@ export default {
                 imp_value:'',
                 item_name:'',
                 uom_name:'',
+                sup_name:''
             });
         }else{
             this.fields.foc_items.Accessories.push({
@@ -1793,7 +1802,8 @@ export default {
                 imp_qty:'',
                 imp_value:'',
                 item_name:'',
-                uom_name:''
+                uom_name:'',
+                sup_name:''
             });
         }
     },

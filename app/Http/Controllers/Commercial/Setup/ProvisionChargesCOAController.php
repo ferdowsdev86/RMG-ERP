@@ -26,9 +26,10 @@ class ProvisionChargesCOAController extends Controller
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.import_bill_category_types as bct')
-        ->selectRaw("bct.*,ibc.cat_name,CONCAT(coa.name,' - ',coa.code) as coa")
+        ->selectRaw("bct.*,ibc.cat_name,CONCAT(coa.name,' - ',coa.code) as coa,CONCAT(pcoa.name,' - ',pcoa.code) as pcoa")
         ->leftJoin('mbmcomm.import_bill_categories as ibc','bct.imp_bill_cat_id','ibc.id')
         ->leftJoin('pms.chart_of_accounts as coa','bct.coa_id','coa.id')
+        ->leftJoin('pms.chart_of_accounts as pcoa','bct.payable_coa_id','pcoa.id')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('bct.type_name', 'like', "%{$request->search}%")
@@ -59,7 +60,7 @@ class ProvisionChargesCOAController extends Controller
     {
         $data['status']='error';
         try {
-   
+
             $result = ImportBillCategoryType::updateOrCreate(
                 ['id' => $request->id,'type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id],
                 collect($request->all())->merge([

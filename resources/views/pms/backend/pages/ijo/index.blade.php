@@ -8,7 +8,8 @@
         background: #fba144 !important;
         border: 1px solid #fba144 !important;
     }
-    .dt-buttons .buttons-csv {
+    .dt-buttons button{margin-right: 5px !important;}
+    /* .dt-buttons .buttons-csv {
         background: green !important;
         border: 1px solid green !important;
     }
@@ -23,7 +24,7 @@
     .dt-buttons .buttons-print {
         background: #555 !important;
         border: 1px solid #555 !important;
-    }
+    } */
 
     .dtable tr th {
         position: sticky;
@@ -49,6 +50,8 @@
         background: white !important;
         color: orange !important;
     }
+    .modal.left .modal-dialog, .modal.right .modal-dialog{width: 350px !important;}
+    .filter-btn{background: #089bab !important;color: white;}
 </style>
 @endsection
 
@@ -118,6 +121,62 @@
 		</div>
 	</div>
 </div>
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-md navbar-modal" role="document" >
+        <div class="modal-content">
+            <div class="modal-header fixed-head">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-right"></i>
+                </a>
+                <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> Filter Form</h5>
+            </div>
+            <form id="form-filter">
+                <div class="modal-body">
+                    @csrf
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="ijo_no" id="ijo_no" class="form-control">
+                                 <label for="buyer">IJO Ref. No</label>
+                             </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" name="ijo_from_date" id="ijo_from_date" class="form-control">
+                                        <label for="buyer">From IJO Date</label>
+                                     </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" name="ijo_to_date" id="ijo_to_date" class="form-control">
+                                        <label for="buyer">To IJO Date</label>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="quotation_no" id="quotation_no" class="form-control">
+                                 <label for="buyer">Quotation Ref. No</label>
+                             </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <div class="form-group">
+                        <button id="btn-reset" class="btn btn-danger btn-sm" type="button">
+                        <i class="fa fa-undo"></i> Reset</button>
+                      <button class="btn btn-primary btn-sm" id="btn-filter" type="button" ><i class="fa fa-filter"></i> Filter</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('page-script')
@@ -148,13 +207,10 @@ $(document).ready(function(){
             "url": "{{url('pms/internal-job-order-data')}}",
             "type": "POST",
             "data": function (data) {
-                // data.name = $("#form-filter #name").val();
-                // data.model = $("#form-filter #model").val();
-                // data.year = $("#form-filter #year").val();
-                // data.brand_id  = $("#form-filter #brand_id").val();
-                // data.sub_brand_id  = $("#form-filter #sub_brand_id").val();
-                // data.category_id  = $("#form-filter #category_id").val();
-                // data.status       = $("#form-filter #status").val();
+                data.ijo_no = $("#form-filter #ijo_no").val();
+                data.quotation_no = $("#form-filter #quotation_no").val();
+                data.ijo_from_date = $("#form-filter #ijo_from_date").val();
+                data.ijo_to_date = $("#form-filter #ijo_to_date").val();
                 data._token       = "{{csrf_token()}}";
             }
         },
@@ -178,6 +234,13 @@ $(document).ready(function(){
             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'<'float-right'p>>>",
 
         "buttons": [
+            {
+                'className':'btn btn-success btn-sm filter-btn text-white',
+                'text':'<i class="fa fa-filter"></i> Filter',
+                action:function(e,dt,node,config){
+                    $('#right_modal_navbar').modal('show');
+                }
+            },
             {
                 'extend':'colvis','className':'btn btn-secondary btn-sm text-white','text':'Column'
             },
@@ -239,7 +302,14 @@ $(document).ready(function(){
             },
         ],
     });
+    $('#btn-filter').click(function () {
+        table.ajax.reload();
+    });
 
+    $('#btn-reset').click(function () {
+        $('#form-filter')[0].reset();
+        table.ajax.reload();
+    });
 });
 
 </script>

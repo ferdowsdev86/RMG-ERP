@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Commercial\Export\BankSubmission;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use DB,Validator;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\ExportMaster;
 
 class BankSubmissionController extends Controller
 {
@@ -15,110 +17,74 @@ class BankSubmissionController extends Controller
      */
     public function index()
     {
-        $data['export'] = DB::table('mbmcomm.export_master as e')
+       return view('commercial.export.export_bank_submission.export_bank_submission');
+    }
+
+    public function dataTable(Request $request)
+    {
+        $query = DB::table('mbmcomm.export_master as e')
         ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
         ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
-        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
         ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
-        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
-        DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
-        DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
-        DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
-        DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
+        ->select('e.id','e.invoice_no','e.total_invoice_value',
+        'e.bank_sub_date','e.bank_bill_no','e.negotiation_date','e.courier_no','e.statement_date',
+        'e.description_date','e.payment_due_date','e.type','f.file_no', 'f.id as file_id',
+         DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+        DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),'byr.b_name')
         ->whereNotNull('e.payment_inv_sd_date')
-        ->orderByDesc('e.id')
-        ->get();
-       return view('commercial.export.export_bank_submission.export_bank_submission', compact('data'));
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('e.invoice_no', 'like', "%{$request->search}%")
+                ->orWhere('e.bank_bill_no', 'like', "%{$request->search}%")
+                ->orWhere('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
+                ->orWhereRaw("COALESCE(b.bank_name,leanb.bank_name) LIKE ?","%$request->search%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('e.id');
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+        $query = $query->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
-       $data['status'] = false;
-       DB::beginTransaction();
+       $data['status'] = 'error';
        try {
-           $bankSubmission = DB::table('mbmcomm.export_master')->where('id',$id)->update(collect($request->all())->except(['id','index'])->merge([
-               'updated_at'=>date('Y-m-d H:i:s'),
+           $bankSubmission = ExportMaster::find($id)->update(collect($request->all())->only([
+                "bank_sub_date","bank_bill_no","negotiation_date","courier_no",
+                "statement_date","description_date","payment_due_date","type"
+           ])->merge([
                'updated_by'=>auth()->user()->id,
-
            ])->all());
-           $data['status'] = true;
-           $data['message'] = 'Data Update Successfully';
-
-
-           $returnData = DB::table('mbmcomm.export_master')->where('id',$id)->first();
-           $data["value"] = $returnData;
-           DB::commit();
+           if($bankSubmission)
+           {
+                $data['status'] = 'success';
+                $data['message'] = 'Data Update Successfully';
+           }else{
+                $data['message'] = 'Failed To Update!';
+           }
        } catch (\Throwable $th) {
-           DB::rollback();
            $data['message'] = $th->getMessage();
        }
        return response()->json($data);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
+
 }

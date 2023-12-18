@@ -19,7 +19,7 @@
 
 
         @include('inc/message')
-        <export-bank-submission :attributes="{{ json_encode($data) }}" />
+        <export-bank-submission />
     </div>
 </div>
 

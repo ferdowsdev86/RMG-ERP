@@ -47,10 +47,24 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-3 col-sm-6">
+                            <div class="col-md-2 col-sm-6">
                                 <p class="mb-1 font-weight-bold"><label for="date">{{ __('Date') }}:</label> </p>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="requisition_date" id="date" class="form-control rounded air-datepicker" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ date('Y-m-d',strtotime($requisition->requisition_date)) }}" >
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 col-sm-6">
+                                <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Type') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <select id="type"
+                                        style="width: 100%" class="form-control"
+                                        onchange="setTypeData(this.value)" disabled>
+                                        <option value="0" {{$requisition->type == 0 ? 'selected' : ''}}>Product</option>
+                                        <option value="1" {{$requisition->type == 1 ? 'selected' : ''}}>Service</option>
+                                        <option value="2" {{$requisition->type == 2 ? 'selected' : ''}}>Commercial Service</option>
+                                    </select>
+                                    <input type="hidden" name="type" value="{{$requisition->type}}">
                                 </div>
                             </div>
 
@@ -60,7 +74,7 @@
                                     @if($requisition->status==1)
                                         <input type="text" name="category_id" value="{{isset($requisition->items[0]->product->category->category->name)?$requisition->items[0]->product->category->category->name:''}}" class="form-control" readonly>
                                     @else
-                                    
+
                                     <select name="category_id" id="category_id" class="form-control category" onchange="getSubCategories()">
                                         @if(isset($categories[0]))
                                         <optgroup label="Products">
@@ -108,9 +122,10 @@
                                     </ul>
                                     <input type="hidden" name="project_task_id" value="{{$task->id}}">
                                 </div>
-                            </div> 
+                            </div>
                             @endif
 
+                            @if ($requisition->type == 0)
                             <div class="col-md-12  table-responsive style-scroll">
 
                                 <table class="table table-striped table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
@@ -122,7 +137,7 @@
                                             <th width="10%">{{__('Qty')}}</th>
                                             @can('department-requisition-edit')
                                             <th width="10%">{{__('Approved Qty')}}</th>
-                                            @php 
+                                            @php
                                             $modifiedName=true;
                                             @endphp
                                             @endcan
@@ -153,7 +168,7 @@
                                                     <input type="text" name="category_id" value="{{isset($requisitionItem->product->name)?$requisitionItem->product->name:''}}" class="form-control" readonly>
                                                     @else
                                                     <select name="product_id[]" id="product_{{$key}}" class="form-control product existing-products requisition-products" data-selected-product="{{ $requisitionItem->product_id }}" data-selected-sub-category="{{ $requisitionItem->product->category_id }}" onchange="getUOM()" required>
-                                                        
+
                                                     </select>
                                                     @endif
                                                 </div>
@@ -199,6 +214,118 @@
                                     @endif
                                 @endif
                             </div>
+                            @elseif ($requisition->type == 1)
+
+                            <div class="col-md-12 table-responsive style-scroll service_data">
+                                <table class="table table-sm table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
+                                    <thead>
+                                        <tr class="text-center bg-primary">
+                                            <th class="text-center" width="60%">{{__('Particulars')}}</th>
+                                            <th class="text-center" width="20%">{{__('Amount (BDT)')}}</th>
+                                            <th class="text-center">{{__('Action')}}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($requisition->requisitionItems as $key=>$requisitionItem)
+
+                                        <tr>
+                                            <td>
+                                                <div class="input-group input-group-md mb-3 d-">
+                                                    <input type="text" name="form_data[{{$key+1}}][sparticulars]" value="{{$requisitionItem->particulars}}" id="form_data_{{$key+1}}_sparticulars"
+                                                        style="width: 100%" class="form-control bg-white particular" />
+                                                </div>
+                                            </td>
+                                            <td class="product-td">
+                                                <div class="input-group input-group-md mb-3 d-">
+                                                    <input type="number" min="0" name="form_data[{{$key+1}}][samount]" value="{{$requisitionItem->amount}}" id="form_data_{{$key+1}}_samount" onkeyup="calculateTotal()" onchange="calculateTotal()"
+                                                    style="width: 100%;" class="form-control text-right bg-white amount" />
+                                                </div>
+                                            </td>
+                                            <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td style="text-align: right;"><b>Total</b></td>
+                                            <td style="text-align: right;">
+                                                <b class="total_amount">{{$requisition->total_amount}}</b>
+                                                <input type="hidden" name="stotal_amount" id="stotal_amount" value="{{$requisition->total_amount}}">
+                                            </td>
+                                            <td class="text-center">
+                                                @if(auth::user()->id ==$requisition->author_id)
+                                                @if($requisition->status !=1)
+                                                <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
+                                                    <i class="las la-plus"></i>
+                                                </button>
+                                                @endif
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            @elseif ($requisition->type == 2)
+                            <div class="col-md-12 table-responsive style-scroll commercial_service_data">
+                                <table class="table table-sm table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
+                                    <thead>
+                                        <tr class="text-center bg-primary">
+                                            <th class="text-center" width="60%">{{__('Particulars')}}</th>
+                                            <th class="text-center" width="20%">{{__('Amount (BDT)')}}</th>
+                                            <th class="text-center">{{__('Action')}}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @foreach($requisition->requisitionItems as $key=>$requisitionItem)
+                                        <tr>
+                                            <td>
+                                                <div class="input-group input-group-md mb-3 d-">
+                                                    <select  name="form_data[{{$key+1}}][import_bill_tc_id]" id="form_data_{{$key+1}}_import_bill_tc_id"
+                                                        style="width: 100%" class="form-control select2" onchange="setBillName({{$key+1}})">
+                                                        <option value="">Select Please</option>
+                                                        @if (!$commercial_services->isEmpty())
+                                                            @foreach ($commercial_services as $service)
+                                                                <option value="{{$service->id}}" {{$requisitionItem->import_bill_tc_id == $service->id ? 'selected' : ''}} data-name="{{$service->name}}">{{$service->name}}</option>
+                                                            @endforeach
+                                                        @endif
+                                                    </select>
+                                                </div>
+                                                <input type="hidden" name="form_data[{{$key+1}}][particulars]" value="{{$requisitionItem->particulars}}" class="particular form_data_{{$key+1}}_particulars">
+                                                <input type="hidden" name="form_data[{{$key+1}}][id]" value="{{$requisitionItem->id}}" class="particular form_data_{{$key+1}}_id">
+                                            </td>
+                                            <td class="product-td">
+                                                <div class="input-group input-group-md mb-3">
+                                                    <input type="number" min="0" name="form_data[{{$key+1}}][amount]" value="{{$requisitionItem->amount}}" id="form_data_{{$key+1}}_amount" onkeyup="calculateTotal()" onchange="calculateTotal()"
+                                                    style="width: 100%;" class="form-control text-right bg-white amount" />
+                                                </div>
+                                            </td>
+                                            <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td style="text-align: right;"><b>Total</b></td>
+                                            <td style="text-align: right;">
+                                                <b class="total_amount">{{$requisition->total_amount}}</b>
+                                                <input type="hidden" name="ctotal_amount" id="ctotal_amount" value="{{$requisition->total_amount}}">
+                                            </td>
+                                            <td class="text-center">
+                                                @if(auth::user()->id ==$requisition->author_id)
+                                                @if($requisition->status !=1)
+                                                <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
+                                                    <i class="las la-plus"></i>
+                                                </button>
+                                                @endif
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+                            </div>
+                            @endif
 
                             <div class="col-md-12">
                                 <p class="mb-1 font-weight-bold"><label for="remarks">{{ __('Notes') }}:</label> {!! $errors->has('remarks')? '<span class="text-danger text-capitalize">'. $errors->first('remarks').'</span>':'' !!}</p>
@@ -225,7 +352,7 @@
                                     <label for="edit_file">{{ __('Attachment') }}:</label>
                                     @if(!empty($requisition->attachment) && file_exists(public_path($requisition->attachment)))
                                         <a class="text-primary" href="{{ url($requisition->attachment) }}" target="_blank">View Existing Attachment</a>
-                                    @endif 
+                                    @endif
                                     {!! $errors->has('edit_file')? '<span class="text-danger text-capitalize">'. $errors->first('edit_file').'</span>':'' !!}
                                 </p>
                                 <div class="form-group form-group-lg mb-3 d-">
@@ -238,7 +365,7 @@
                                 <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
                                     Notes History
                                 </button>
-                                
+
                             </div>
                             <div class="col-6">
                                 <button type="button" onclick="updateRequisition()" class="btn btn-danger rounded pull-right">{{ __('Update Requisition') }}</button>
@@ -276,8 +403,9 @@
 @section('page-script')
 <script type="text/javascript">
 
-
+    @if($requisition->type == 0)
     var selectedProductIds=["{{ implode(",",$oldProductIds) }}"];
+    @endif
 
     function changeSelectedProductIds() {
         selectedProductIds=[];
@@ -291,7 +419,7 @@
 
         var maxField = 500;
         var addButton = $('.add_button');
-        var x = parseInt("{{ $requisition->requisitionItems->count()+1 }}"); 
+        var x = parseInt("{{ $requisition->requisitionItems->count()+1 }}");
         var wrapper = $('.field_wrapper');
         $(addButton).click(function(){
             x++;
@@ -348,7 +476,69 @@
                     selectedProductIds.splice(index, 1);
                 }
                 $(this).parent('td').parent('tr').remove();
-                
+
+            });
+
+
+            let counter = "{{count($requisition->requisitionItems)}}";
+            function addMoreRow(count)
+            {
+                if($('#type').val() == 1)
+                {
+                    let trhtml = `<tr id="row_${count}">
+                        <td>
+                            <div class="input-group input-group-md mb-3 d-">
+                                <input type="text" name="form_data[${count}][sparticulars]" id="form_data_${count}_sparticulars"
+                                    style="width: 100%" class="form-control bg-white particular" />
+                            </div>
+                        </td>
+                        <td class="product-td">
+                            <div class="input-group input-group-md mb-3 d-">
+                                <input type="number" min="0" name="form_data[${count}][samount]" id="form_data_${count}_samount" onkeyup="calculateTotal()" onchange="calculateTotal()"
+                                style="width: 100%;" class="form-control text-right bg-white amount" />
+                            </div>
+                        </td>
+                        <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                    </tr>`;
+                    $('.service_data table tbody').append(trhtml);
+                }else if($('#type').val() == 2)
+                {
+                    let trhtml = `<tr id="row_${count}">
+                        <td>
+                            <div class="input-group input-group-md mb-3 d-">
+                                <select  name="form_data[${count}][import_bill_tc_id]" id="form_data_${count}_import_bill_tc_id"
+                                    style="width: 100%" class="form-control select2" onchange="setBillName(${count})">
+                                    <option value="">Select Please</option>
+                                    @if (!$commercial_services->isEmpty())
+                                        @foreach ($commercial_services as $service)
+                                            <option value="{{$service->id}}" data-name="{{$service->name}}">{{$service->name}}</option>
+                                        @endforeach
+                                    @endif
+                                </select>
+                            </div>
+                            <input type="hidden" name="form_data[${count}][particulars]" class="particular form_data_${count}_particulars">
+                        </td>
+                        <td class="product-td">
+                            <div class="input-group input-group-md mb-3 d-">
+                                <input type="number" min="0" name="form_data[${count}][amount]" id="form_data_${count}_amount" onkeyup="calculateTotal()" onchange="calculateTotal()"
+                                style="width: 100%;" class="form-control text-right bg-white amount" />
+                            </div>
+                        </td>
+                        <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                    </tr>`;
+                    $('.commercial_service_data table tbody').append(trhtml);
+                    $('.commercial_service_data .select2').select2();
+                }
+
+            }
+            $(document).on('click','#addMoreServiceBtn',function(){
+                counter++;
+                addMoreRow(counter);
+            });
+            $(document).on('click','.removeRow',function(){
+                $(this).closest('tr').remove();
+                count--;
+                calculateTotal();
             });
 
 
@@ -442,10 +632,10 @@
 
         function updateRequisition() {
             var error_count = 0;
-            if($('#remarks').val() == ""){
-                error_count++;
-                toastr.error("Please write a Remarks.");
-            }
+            // if($('#remarks').val() == ""){
+            //     error_count++;
+            //     toastr.error("Please write a Remarks.");
+            // }
 
             if($('#category_id').find(':selected').val() == ""){
                 error_count++;
@@ -469,6 +659,57 @@
             if(error_count == 0){
                 $('#editRequisitionForm').submit();
             }
+        }
+
+        function setTypeData(type) {
+
+            if (type == 1) {
+                $('.product_data').addClass('d-none');
+                $('.commercial_service_data').addClass('d-none');
+                $('.service_data').removeClass('d-none');
+            }else if(type == 2){
+                $('.service_data').addClass('d-none');
+                $('.product_data').addClass('d-none');
+                $('.commercial_service_data').removeClass('d-none');
+            }else {
+                $('.commercial_service_data').addClass('d-none');
+                $('.service_data').addClass('d-none');
+                $('.product_data').removeClass('d-none');
+            }
+        }
+
+        function calculateTotal()
+        {
+            let total_amount = 0;
+            if($('#type').val() == 1)
+            {
+                $('.service_data table tbody .amount').each(function() {
+                    if ($(this).val() == '') {
+                        total_amount += 0;
+                    } else {
+                        total_amount += parseFloat($(this).val());
+                    }
+                });
+                $('.service_data .total_amount').text(parseFloat(total_amount).toFixed(2));
+                $('.service_data #stotal_amount').val(parseFloat(total_amount).toFixed(2));
+            }else if($('#type').val() == 2){
+                $('.commercial_service_data table tbody .amount').each(function() {
+                    if ($(this).val() == '') {
+                        total_amount += 0;
+                    } else {
+                        total_amount += parseFloat($(this).val());
+                    }
+                });
+                $('.commercial_service_data .total_amount').text(parseFloat(total_amount).toFixed(2));
+                $('.commercial_service_data #ctotal_amount').val(parseFloat(total_amount).toFixed(2));
+            }
+
+        }
+
+        function setBillName(id)
+        {
+            const name = $(`#form_data_${id}_import_bill_tc_id option:selected`).data('name');
+            $(`.commercial_service_data  .form_data_${id}_particulars`).val(name);
         }
     </script>
     @endsection

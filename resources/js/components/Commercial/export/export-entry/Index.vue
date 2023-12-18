@@ -288,6 +288,11 @@
                                     <strong>{{sc_msg}}</strong>
                                 </div>
                             </div>
+                            <div class='col-md-8 pb-0' v-if="sc_warning_msg">
+                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <strong>{{sc_warning_msg}}</strong>
+                                </div>
+                            </div>
                         </div>
 
                     </div>
@@ -2628,6 +2633,7 @@ export default {
             sc_value:0,
             sc_export_value:0,
             sc_msg:'',
+            sc_warning_msg:'',
         };
     },
     props: ["attributes"],
@@ -2983,6 +2989,9 @@ export default {
         },
         sc_balance_check()
         {
+            this.sc_value = '';
+            this.sc_export_value = '';
+            this.sc_warning_msg = '';
             if(this.checkedLC)
             {
                 axios
@@ -2992,7 +3001,7 @@ export default {
                 .then((response) => {
                     this.sc_value = response.data.sc_value;
                     this.sc_export_value = response.data.sc_export_value;
-                    console.log(this.sc_value,this.sc_export_value);
+                    this.sc_warning_msg = response.data.warning_msg;
                 })
                 .catch((error) => {
                     console.log(error);
@@ -3001,6 +3010,10 @@ export default {
             }
         },
         addItem() {
+            this.sc_value=0;
+            this.sc_export_value=0;
+            this.sc_msg='';
+            this.sc_warning_msg='';
             this.btnloader = false;
             this.invoiceModal=false;
             this.ex_fty = '';
@@ -3350,6 +3363,10 @@ export default {
 
         },
         editItem(data, k) {
+            this.sc_value=0;
+            this.sc_export_value=0;
+            this.sc_msg='';
+            this.sc_warning_msg='';
             this.btnloader = false;
             this.invoiceModal=false;
             this.ex_fty = '';

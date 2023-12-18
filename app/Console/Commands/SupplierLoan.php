@@ -88,7 +88,7 @@ class SupplierLoan extends Command
                                 ['key'=> 'SUPPLIER PAYMENT & LOAN CREATION','value'=> 'YES'],
                             ],
                             'subject_id' => $loan->id,
-                            'subject_type' => 'supplier_loan_creation',
+                            'subject_type' => 'supplier_payment_loan_creation',
                         ];
 
                         $item_data = [];

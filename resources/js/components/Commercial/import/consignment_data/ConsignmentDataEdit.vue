@@ -351,7 +351,7 @@
                                                                         <label for="acc_uom">UOM</label>
                                                                     </div>
                                                                 </div>
-                                                            </div>                                
+                                                            </div>
                                                         </div> -->
                             <div class="form-group has-float-label">
                                 <input type="text" id="inv_no" v-model="inputField.inv_no" class="form-control"
@@ -1353,7 +1353,7 @@ export default {
                 // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
                 totalValue = parseFloat(totalValue).toFixed(2);
-                if (totalQty > this.total_inputed_qty) {
+                if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
                     $.notify(
                         "Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" +
                         this.total_inputed_qty,
@@ -1420,7 +1420,7 @@ export default {
                 // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
                 totalValue = parseFloat(totalValue).toFixed(2);
-                if (totalQty > this.total_inputed_qty) {
+                if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
                     $.notify(
                         "Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" +
                         this.total_inputed_qty,
@@ -1482,7 +1482,7 @@ export default {
                 // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
                 totalValue += val.value ? parseFloat(val.value) : 0;
             });
-            this.totalPiQuantity = totalQty;
+            this.totalPiQuantity = parseFloat(totalQty).toFixed(2);
             this.totalPiValue = totalValue.toFixed(2);
             this.checkPiQtyAndInputedQty();
             this.checkPiValueAndInputedValue();
@@ -1499,8 +1499,8 @@ export default {
         },
         checkPiQtyAndInputedQty() {
             if (
-                parseFloat(this.totalPiQuantity) >
-                parseFloat(this.total_inputed_qty)
+                parseFloat(this.totalPiQuantity).toFixed(2) >
+                parseFloat(this.total_inputed_qty).toFixed(2)
             ) {
                 this.totalPiInputedQtyCheck = true;
             } else {
@@ -1628,7 +1628,7 @@ export default {
             this.total_inputed_value = this.inputField.pkg_value
                 ? parseFloat(this.inputField.pkg_value)
                 : 0;
-                
+
             let total_imp_value = parseFloat(this.total_inputed_value) + parseFloat(this.inputField.pre_imp_con_value);
             total_imp_value = parseFloat(total_imp_value).toFixed(2);
             if (total_imp_value > total_amend_value) {

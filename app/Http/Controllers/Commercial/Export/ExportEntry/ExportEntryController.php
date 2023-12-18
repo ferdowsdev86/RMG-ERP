@@ -6,8 +6,10 @@ use Excel;
 use stdClass;
 use Validator;
 use ZipArchive;
+use Carbon\Carbon;
 use App\Traits\FileUpload;
 use Illuminate\Http\Request;
+use App\Models\Commercial\ELC;
 use App\Models\Commercial\CmDad;
 use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +27,6 @@ use App\Models\Commercial\ExportChildPOSizeGroup;
 use App\Http\Requests\Commercial\ExportEntryRequest;
 use App\Http\Resources\Commercial\ExportEntryResources;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Commercial\ELC;
 
 class ExportEntryController extends Controller
 {
@@ -93,10 +94,12 @@ class ExportEntryController extends Controller
     public function sales_contract_balance_check(int $id,int $type)
     {
         $data['sc_export_value'] = ExportMaster::where('cm_sales_contract_id',$id)->where('lc_type','<>',2)->sum('total_invoice_value') ?? 0;
+        $current_date = date('Y-m-d');
+        $data['warning_msg'] = '';
         if($type != 2)
         {
             $sales_contract = DB::table('cm_sales_contract as s')
-            ->select("s.lc_contract_no as sc_no","s.mr_buyer_b_id",
+            ->select("s.lc_contract_no as sc_no","s.mr_buyer_b_id","s.close_date","s.lsd",
             DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
              sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"))
             ->where('s.id',$id)
@@ -104,13 +107,48 @@ class ExportEntryController extends Controller
 
             $sc_value = $sales_contract ? $sales_contract->sc_value : 0;
             $data['sc_value'] = $sales_contract->mr_buyer_b_id == 44 ? ($sc_value -  $sc_value*0.06) + ($sc_value*0.05) : ($sc_value + ($sc_value*0.05));
+            $endDate = $sales_contract->lsd ? Carbon::parse($sales_contract->lsd) : null;
+            $startDate = Carbon::parse($current_date);
+            if($sales_contract->lsd)
+            {
+                $daysDifference = $startDate->diffInDays($endDate);
+            }else{
+                $daysDifference = 0;
+            }
+
+            if($sales_contract->close_date)
+            {
+                if($sales_contract->close_date <= $current_date)
+                {
+                    $data['warning_msg'] = 'This sales contract already expired!';
+                }elseif ($sales_contract->lsd <= $current_date)
+                {
+                    $data['warning_msg'] = 'This sales contract last shipment '.date('d-M-Y',strtotime($sales_contract->lsd)).' date already expired!';
+                }elseif($daysDifference <= 15)
+                {
+                    $data['warning_msg'] = 'This sales contract last shipment date is '.date('d-M-Y',strtotime($sales_contract->lsd)).'. Remaining only '.$daysDifference.' days';
+                }
+            }
         }else{
             $elc = ELC::find($id);
             $elc_value = $elc ? $elc->total_value : 0;
             $data['sc_value'] = $elc->buyer_id == 44 ? ($elc_value -  $elc_value*0.06) + ($elc_value*0.05) : ($elc_value + ($elc_value*0.05));
+            $endDate = $elc->expiry_date ? Carbon::parse($elc->expiry_date) : null;
+            $startDate = Carbon::parse($current_date);
+            if($elc->expiry_date)
+            {
+                $daysDifference = $startDate->diffInDays($endDate);
+            }else{
+                $daysDifference = 0;
+            }
+            if($elc->expiry_date <= $current_date)
+            {
+                $data['warning_msg'] = 'This elc already expired!';
+            }elseif($daysDifference <= 15)
+            {
+                $data['warning_msg'] = 'This elc last shipment date is '.date('d-M-Y',strtotime($elc->expiry_date)).'. Remaining only '.$daysDifference.' days';
+            }
         }
-
-        // $sc_value_used_prcntg = $sc_value > 0 ? number_format((($sc_export_value ?? 0)/$sc_value) * 100,2,'.','') : 0;
         return response()->json($data);
     }
 
@@ -944,7 +982,7 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
             ->select(
                 'a.id',
-                'a.mr_purchase_order_id as po_id',
+                'a.mr_purchase_order_id as po_id',DB::raw("(CASE WHEN d.hanger_status = 1 THEN 'Yes' ELSE 'No' END) as hanger_status"),
                 'd.po_no',
                 'b.order_code',
                 'c.stl_no','c.stl_id',
@@ -1928,7 +1966,7 @@ class ExportEntryController extends Controller
                 ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
                 ->select(
                     'a.id',
-                    'a.mr_purchase_order_id as po_id',
+                    'a.mr_purchase_order_id as po_id',DB::raw("(CASE WHEN d.hanger_status = 1 THEN 'Yes' ELSE 'No' END) as hanger_status"),
                     'd.po_no',
                     'b.order_code',
                     'c.stl_no','c.stl_id',
@@ -2619,17 +2657,43 @@ class ExportEntryController extends Controller
                     return collect($q)->first();
                 });
             }
+
+            if($buyer_id == 49)
+            {
+                $order_fabric_compistions = collect(DB::table('cm_pi_details as cpd')
+                ->leftJoin('mr_article as a','cpd.art_id','a.id')
+                ->whereIn('cpd.order_id',collect($file_data)->pluck('order_id')->all())
+                ->where('cpd.mr_cat_item_mcat_id',1)
+                ->select('cpd.order_id','a.composition')
+                ->orderByDesc('cpd.consumption')
+                ->get())->groupBy('order_id')->map(function($q){
+                    return collect($q)->first()->composition;
+                })->all();
+            }else{
+                $order_fabric_compistions = collect(DB::table('cm_pi_details as cpd')
+                ->leftJoin('mr_article as a','cpd.art_id','a.id')
+                ->whereIn('cpd.order_id',collect($file_data)->pluck('order_id')->all())
+                ->where([['cpd.mr_cat_item_mcat_id',1],['cpd.mr_cat_item_id',23]])
+                ->select('cpd.order_id','a.composition')
+                ->get())->groupBy('order_id')->map(function($q){
+                    return collect($q)->first()->composition;
+                })->all();
+            }
+
+
             $po_details = collect(DB::table('mr_order_bom_costing_booking as pd')
                     ->leftjoin('mr_style as s', 'pd.mr_style_stl_id', '=', 's.stl_id')
                     ->leftjoin('mr_garment_type as g', 's.gmt_id', '=', 'g.gmt_id')
                     ->leftJoin('mr_article as a', 'pd.mr_article_id', '=', 'a.id')
-                    ->select('pd.order_id','g.gmt_name as item', 's.stl_garment_description as garment_description', 's.gender',
-                        'a.composition as fabric_description',)
+                    ->select('pd.order_id','g.gmt_name as item', 's.stl_garment_description as garment_description', 's.gender', 'a.composition as fabric_description')
                     ->whereIn('pd.order_id', collect($file_data)->pluck('order_id')->all())
                     ->where('pd.mr_material_category_mcat_id', 1)
-                    ->get())->groupBy('order_id')->map(function($q){
-                        return collect($q)->first();
+                    ->get())->groupBy('order_id')->map(function($q,$order_id) use ($order_fabric_compistions){
+                        $order_data = collect($q)->first();
+                        $order_data->fabric_description = isset($order_fabric_compistions[$order_id]) ? $order_fabric_compistions[$order_id] : $order_data->fabric_description;
+                        return $order_data;
                     });
+
 
             $po_list = collect($file_data)->map(function ($p,$key) use ($po_sizes ,$packing_list,$export_po_list,$po_details){
                 $po_detail = isset($po_details[$p->order_id]) ? $po_details[$p->order_id] : [];

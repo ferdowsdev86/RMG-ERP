@@ -2,25 +2,22 @@
 
 namespace App\Http\Controllers\BillTracking\Setup;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\BillTracking\Setup\BillType;
-use App\Models\BillTracking\AccountHead;
 use Validator, DB;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\BillTracking\AccountHead;
+use App\Models\BillTracking\Setup\BillType;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
-
-class TransportNameController extends Controller
+class BillTypeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+
+    public function index(Request $request)
     {
         $department = $data['department'] = collect(department_by_id())->values();
         $data['billType'] = BillType::with('acc_head', 'costcenter')->orderByDesc('id')->get();
-
+        $getAllGroupAndLedgers = getAllGroupAndLedgers();
+        $data['chart_of_accounts'] = chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []);
         collect($data['billType'])->map(function ($q) use ($department) {
             $q->department_id = json_decode($q->department_id);
             $q->hr_department_name = $department->whereIn('hr_department_id', $q->department_id)->pluck('hr_department_name')->join(', ') ?? null;
@@ -31,32 +28,59 @@ class TransportNameController extends Controller
             ['key'=>'others', 'value'=>'Others']
         ];
         $data['accountHead'] = AccountHead::get();
-        return view('bill-tracking.setup.transport_setup', compact('data'));
+        return view('bill-tracking.setup.bill_type_setup', compact('data'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function dataTable(Request $request)
     {
-        //
+        $query = BillType::with(['acc_head','many_departments.department','costcenter'])
+
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('bill_type', 'like', "%{$request->search}%")
+                ->orWhere(function($s) use ($request){
+                    $s->whereHas('acc_head', function ($query) use ($request){
+                        $query->where('name', 'like', "%{$request->search}%");
+                    });
+                })
+                ->orWhere(function($s) use ($request){
+                    $s->whereHas('costcenter', function ($query) use ($request){
+                        $query->where('hr_department_name', 'like', "%{$request->search}%");
+                    });
+                })
+                ->orWhere(function($s) use ($request){
+                    $s->whereHas('many_departments.department', function ($query) use ($request){
+                        $query->where('hr_department_name', 'like', "%{$request->search}%");
+                    });
+                });
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('id');
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        //
         $data['status'] = false;
         $validator = Validator::make($request->all(), [
             "bill_type" => "required",
-            "department_id" => "required",
+            "department_id" => "required|array"
         ]);
 
         if ($validator->fails()) {
@@ -73,23 +97,21 @@ class TransportNameController extends Controller
 
         DB::beginTransaction();
         try {
-            $billType = new BillType();
-            $billType->bill_type = $request->bill_type;
-            $billType->department_id = json_encode($request->department_id) ?? null;
-            $billType->head_code = $request->head_code;
-            $billType->cost_center = $request->cost_center;
-            $billType->created_by = auth()->user()->id;
-            $billType->save();
-
-            $data['status'] = true;
-            $data['message'] = 'Data Saved Successfully';
-           
-
-            $billType->department = collect(department_by_id())->whereIn('hr_department_id', json_decode($billType->department_id));
-            $data["value"] =  BillType::with( 'acc_head', 'costcenter')->findOrFail($billType->id);
-            $data["value"]->department_id = json_decode($data["value"]->department_id);
-            $data["value"]->hr_department_name = $billType->department->pluck('hr_department_name')->join(', ') ?? null;
-
+            $billType = BillType::create(collect($request->all())->except(['id', 'department_id'])->merge([
+                'created_by' => auth()->user()->id
+            ])->all());
+            $billType = BillType::with('departments')->find($billType->id);
+            if($billType)
+            {
+                if(count($request->department_id) > 0)
+                {
+                    $billType->departments()->sync($request->department_id);
+                }
+                $data['status'] = true;
+                $data['message'] = 'Data saved successfully';
+            }else{
+                $data['message'] = 'Failed to save';
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -98,12 +120,7 @@ class TransportNameController extends Controller
         return response()->json($data);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function show($id)
     {
         //
@@ -129,14 +146,10 @@ class TransportNameController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
-        //
-        $input = $request->all();
         $data['status'] = false;
-
         $validator = Validator::make($request->all(), [
             "bill_type" => "required",
-
+            "department_id" => "required|array"
         ]);
 
         if ($validator->fails()) {
@@ -153,20 +166,21 @@ class TransportNameController extends Controller
 
         DB::beginTransaction();
         try {
-
-            $BillType = BillType::find($id);
-            $update_data = collect($request->all())->except(['id', 'index'])->merge([
+            $billType =BillType::with('departments')->find($id);
+            $billType->update(collect($request->all())->except(['id', 'department_id'])->merge([
                 'updated_by' => auth()->user()->id
-            ])->all();
-            $update_data['department_id'] = json_encode($update_data['department_id']);
-            $BillType->update($update_data);
-
-            $data['status'] = true;
-            $data['message'] = 'Data Update Successfully';
-            $BillType->department = collect(department_by_id())->whereIn('hr_department_id', json_decode($BillType->department_id));
-            $data["value"] =  BillType::with( 'acc_head', 'costcenter')->findOrFail($id);
-            $data["value"]->department_id = json_decode($data["value"]->department_id);
-            $data["value"]->hr_department_name = $BillType->department->pluck('hr_department_name')->join(', ') ?? null;
+            ])->all());
+            if($billType)
+            {
+                if(count($request->department_id) > 0)
+                {
+                    $billType->departments()->sync($request->department_id);
+                }
+                $data['status'] = true;
+                $data['message'] = 'Data updated successfully';
+            }else{
+                $data['message'] = 'Failed to update';
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

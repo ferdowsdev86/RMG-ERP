@@ -79,7 +79,8 @@
                                         <template v-for="(amend,amend_no) in report_data.master_data">
                                             <tr :key="amend_no">
                                                 <td colspan="7"><b>Amend No.: </b>{{ amend_no }}</td>
-                                                <td colspan="7" style="text-align:right;"><b>Amend Value: </b>${{ amend.total_value }}</td>
+                                                <td colspan="4" style="text-align:right;"><b>Amend Value: </b>${{ amend.total_value }}</td>
+                                                <td colspan="3" style="text-align:right;"><b>Amend Remaining Value: </b>${{ parseFloat(amend.total_value) - parseFloat(amend.export_value || 0) }}</td>
                                             </tr>
                                             <tr v-for="(po,i) in amend.po_list" :key="amend_no+'_'+i" :style="parseFloat(po.export_qty) > 0 ? 'background:rgb(197 255 192);' : ''">
                                                 <td style="text-align:center;">{{ i+1 }}</td>

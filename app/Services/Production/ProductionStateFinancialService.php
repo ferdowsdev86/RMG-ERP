@@ -54,51 +54,56 @@ class ProductionStateFinancialService extends BaseService
         ],
     ];
 
-    public $journalMap = [
-        'cutting' => [
-            'debit' => '102010302', // sewing
-            'credit' => '102010301' // cutting
-        ],
-        'sewing' => [
-            'debit' => '102010303', // wash
-            'credit' => '102010302', // sewing
-            'details' => [
-                'nonwash' => [
-                    'debit' => '102010304', // wash
-                    'credit' => '102010302', // sewing
-                ],
-                'wash' => [
-                    'debit' => '102010303', // wash
-                    'credit' => '102010302', // sewing
-                ],
-                // 'wash_cm' => [
-                //     'debit' => '102010303',
-                //     'credit' => '3020103',
-                // ]
-            ]
-        ],
-        'wash' => [
-            'debit' => '102010304', // finishing
-            'credit' => '102010303' // wash
-        ],
-        'wash_cm' => [
-            'debit' => '102010303',
-            'credit' => '3020103',
-        ],
-        'finishing' => [
-            'debit' => '102010305', // packing
-            'credit' => '102010304' // finishing
-        ],
-        'packing' => [
-            'debit' => '1020104', // faq Finish goods
-            'credit' => '102010305' // packing
-        ],
-    ];
 
     public function __construct(DailyProduction $dailyProduction, FinanceService $financeService)
     {
         $this->dailyProduction = $dailyProduction;
         $this->financeService = $financeService;
+    }
+
+    protected function journalMap()
+    {
+        $default_coa = accountDefaultSettings();
+        return [
+            'cutting' => [
+                'debit' => $default_coa['sewing_acc_id'], // sewing
+                'credit' => $default_coa['cutting_acc_id'] // cutting
+            ],
+            'sewing' => [
+                'debit' => $default_coa['wash_acc_id'], // wash
+                'credit' => $default_coa['sewing_acc_id'], // sewing
+                'details' => [
+                    'nonwash' => [
+                        'debit' => $default_coa['finishing_acc_id'], // finishing
+                        'credit' => $default_coa['sewing_acc_id'], // sewing
+                    ],
+                    'wash' => [
+                        'debit' => $default_coa['wash_acc_id'], // wash
+                        'credit' => $default_coa['sewing_acc_id'], // sewing
+                    ],
+                    // 'wash_cm' => [
+                    //     'debit' => $default_coa['wash_acc_id'],
+                    //     'credit' => '3020103',
+                    // ]
+                ]
+            ],
+            'wash' => [
+                'debit' => $default_coa['finishing_acc_id'], // finishing
+                'credit' => $default_coa['wash_acc_id'] // wash
+            ],
+            'wash_cm' => [
+                'debit' => $default_coa['wash_acc_id'],
+                'credit' => $default_coa['tpl_acc_id'],
+            ],
+            'finishing' => [
+                'debit' => $default_coa['packing_acc_id'], // packing
+                'credit' => $default_coa['finishing_acc_id'] // finishing
+            ],
+            'packing' => [
+                'debit' => '1020104', // faq Finish goods
+                'credit' => $default_coa['packing_acc_id'] // packing
+            ],
+        ];
     }
 
     /**
@@ -167,7 +172,7 @@ class ProductionStateFinancialService extends BaseService
 
         $cuttingInfo = collect($dailyProductions)->where('mr_operation_type_id', $cuttingOprId);
         $cuttingOrderId = array_unique(array_column($cuttingInfo->toArray(), 'order_id'));
-       
+
         $getFabric = DB::table('mr_order_bom_costing_booking as bcost')
                         ->select('bcost.order_id', 'bcost.mr_material_category_mcat_id', 'bcost.uom', 'bcost.consumption', 'bcost.extra_percent', 'bcost.precost_unit_price', 'mpo.po_id', 'mpo.po_no', 'dp.prod_qty', 'bcost.issue_price')
                         ->leftJoin('mr_purchase_order as mpo', 'mpo.mr_order_entry_order_id', 'bcost.order_id')
@@ -218,7 +223,7 @@ class ProductionStateFinancialService extends BaseService
                 'cost' => $cutting->cost
             ];
         });
-       
+
         $allowedOperationType = $allowedOperationType->toArray();
         $cuttingOrpKey = array_search($cuttingOprId, $allowedOperationType);
 
@@ -261,7 +266,7 @@ class ProductionStateFinancialService extends BaseService
             ->whereIn('mr_order_entry_order_id', $financialOrdIds)
             ->where('mr_operation_opr_id', get_operation_id_by_name('wash'))
             ->pluck('unit_price', 'mr_order_entry_order_id');
-        
+
         $financialBomData = collect($financialBomData)->groupBy('order_id', true);
         // dd($financialData);
         foreach ($financialData as $key => $fdata) {
@@ -288,7 +293,7 @@ class ProductionStateFinancialService extends BaseService
                     $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
                     $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                     $data['value'][$oprName]['details']['wash']['cost'] += $unitPrice * $fdata->prod_qty;
-                    
+
                     $data['value'][$oprName]['details']['wash']['meta']['details'][] = [
                         'po_id' => $fdata->po_id,
                         'po_no' => $fdata->po_no,
@@ -311,7 +316,7 @@ class ProductionStateFinancialService extends BaseService
                         'cost' => $unitPrice
                     ];
                 }
-                
+
             }else{
                 // wash info
                 if(in_array($oprName, ['wash', 'washing', 'finishing', 'packing']) && $washFlag == 1){
@@ -333,7 +338,7 @@ class ProductionStateFinancialService extends BaseService
                     'cost' => $unitPrice
                 ];
             }
-            
+
         }
         // dd($data['value']);
         $data['value'] = collect($data['value'])->map(function ($d) {
@@ -343,7 +348,7 @@ class ProductionStateFinancialService extends BaseService
         });
 
         $data['type'] = 'success';
-        
+
         return $data;
     }
 
@@ -423,7 +428,7 @@ class ProductionStateFinancialService extends BaseService
                 'value' => number_format($fabricLength, 2, '.', ',') . ' Yards',
             ]]);
         }
-        
+
 
         if (strlen($washInfo) > 0) {
             $journalInfo['item_details'][] = [
@@ -468,7 +473,7 @@ class ProductionStateFinancialService extends BaseService
                     $washDebitAccount = $this->journalMap[$formData['operation']]['details']['wash_cm']['debit'];
                     $washCreditAccount = $this->journalMap[$formData['operation']]['details']['wash_cm']['credit'];
                     $narrationWash = 'WIP :: Sewing to Wash CM';
-                    
+
                     $journalInfo = $this->_generateJournalInfo($sew_wash_cost, $washDebitAccount, $washCreditAccount, $unitName, $productionDate, $productionQty, $name, $washCmInfo, $washInfo);
                     // dd($journalInfo, $narrationWash, $meta);
                     // create journal
@@ -529,7 +534,7 @@ class ProductionStateFinancialService extends BaseService
                     }
                 }
             }
-            
+
             $fabricLength = 0.0;
             if ($formData['operation'] == 'cutting') {
                 $fabricLength = $formData['operation_data']['fabric_quantity'];
@@ -538,7 +543,7 @@ class ProductionStateFinancialService extends BaseService
             // create journal
             return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
         }
-        
+
     }
 
     /**
@@ -570,7 +575,7 @@ class ProductionStateFinancialService extends BaseService
             $systemExchangeRates = $financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->rate;
-            
+
             // $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
             $total_amount = number_format($journalInfo['price'], 2, '.', '');
             $json_details = $journalInfo['item_details'];
@@ -603,19 +608,19 @@ class ProductionStateFinancialService extends BaseService
                 'subject_id' => 'daily_productions',
                 'subject_type' => 'table',
             ]);
-        
+
             $source_point = $narration;
             // DB::connection()->enableQueryLog();
 
             // checking if there is any existing journal with unit id, production date, operation
             $allUnitJournalEntries = DB::table('pms.entries')->where('date', $productionDate)->where('notes', $operationOut)->where('source_point', $source_point)->get();
-            
+
             // $queries = DB::getQueryLog();
             // dd($queries);
             // dump($productionDate);dump($notes);
             // dd($allUnitJournalEntries);
 
-            
+
 
             $isUpdatable = false;
             $unitMatch = false; // unit wise cost center same
@@ -658,7 +663,7 @@ class ProductionStateFinancialService extends BaseService
                 $entry->meta = $meta;
                 $entry->updated_by = auth()->user()->id;
                 $entry->save();
-                
+
                 $entry->items->each(function($item) use ($total_amount) {
                     $item->amount = $total_amount;
                     $item->updated_by = auth()->user()->id;
@@ -686,6 +691,6 @@ class ProductionStateFinancialService extends BaseService
                 'message' => $e->getMessage()
             ];
         }
-        
+
     }
 }

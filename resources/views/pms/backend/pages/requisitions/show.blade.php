@@ -43,7 +43,7 @@
                 </tbody>
             </table>
             @endif
-            @if($requisition->type != 1)
+            @if(!in_array($requisition->type,[1,2]))
             <table class="table table-bordered table-hover">
                 <thead>
                     <tr class="text-center">

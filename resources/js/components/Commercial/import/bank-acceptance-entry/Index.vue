@@ -347,7 +347,7 @@
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group has-float-label">
                                                 <label for="acceptance_date">Acceptance Date</label>
-                                                <input type="date" :disabled="[1,9].includes(parseInt(fields.from_date_id)) ? false : true"
+                                                <input type="date" 
                                                     id="acceptance_date" class="form-control"
                                                     v-model="fields.acceptance_date" @change="dueDate"
                                                     autocomplete="off" />

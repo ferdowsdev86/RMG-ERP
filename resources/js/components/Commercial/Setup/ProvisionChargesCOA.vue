@@ -211,7 +211,17 @@
                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
                                                     placeholder="Select Account...">
                                                 </v-select>
-                                                <label for="coa_id">Ledger Account</label>
+                                                <label for="coa_id">Ledger Head</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12" v-if="fields.provision_status === 1">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.payable_coa_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="payable_coa_id">Payable Ledger Head</label>
                                             </div>
                                         </div>
                                     </div>
@@ -287,9 +297,17 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "COA",
+                        title: "Ledage Head",
                         type: "text",
                         key: "coa",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Payable Ledger head",
+                        type: "text",
+                        key: "pcoa",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -459,7 +477,8 @@ export default {
                 calculation:1,
                 imp_exp:"",
                 provision_status:0,
-                coa_id:''
+                coa_id:'',
+                payable_coa_id:''
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -474,7 +493,8 @@ export default {
                 calculation:parseInt(data.calculation),
                 imp_exp:parseInt(data.imp_exp),
                 provision_status:parseInt(data.provision_status),
-                coa_id: data.coa_id ? parseInt(data.coa_id) : null
+                coa_id: data.coa_id ? parseInt(data.coa_id) : null,
+                payable_coa_id: data.payable_coa_id ? parseInt(data.payable_coa_id) : null
             };
             this.dialog = true;
             this.modalType = 'Edit';

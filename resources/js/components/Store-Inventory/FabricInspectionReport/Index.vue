@@ -114,7 +114,7 @@
                                 <template v-if="tableData.length">
                                     <tr v-for="(item,i) in tableData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center"><a class="text-prumary" @click="showInspectionDetails(item)">{{item.challan_no }}</a></td>
+                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{item.challan_no }}</a></td>
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
                                         <td class="text-center">{{ item.act_yds }}</td>

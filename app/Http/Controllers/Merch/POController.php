@@ -392,6 +392,7 @@ class POController extends Controller
                     'priority_flag',
                     're_cycle_flag',
                     'rfid_requirement',
+                    'hanger_status',
                 ],
                 "desc"
             );
@@ -1652,6 +1653,24 @@ class POController extends Controller
             $po = PurchaseOrder::findOrFail($request->po_id);
             $po->update(['rfid_requirement'=>$request->rfid_requirement]);
             toastr()->success("Successfully update rfid requirement");
+            return back();
+        } catch (\Exception $e) {
+            toastr()->error($e->getMessage());
+            return back();
+        }
+    }
+    
+    public function poHangerStatusUpdate(Request $request)
+    {   
+        // return $request->all();
+        try {
+            if($request->hanger_status == ''){
+                toastr()->error('Something Wrong, Please try again!');
+                return back();
+            }
+            $po = PurchaseOrder::findOrFail($request->po_id);
+            $po->update(['hanger_status'=>$request->hanger_status]);
+            toastr()->success("Successfully update hanger status");
             return back();
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());

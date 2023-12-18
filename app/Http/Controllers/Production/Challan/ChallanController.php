@@ -59,7 +59,7 @@ class ChallanController extends Controller
             $data['delete'] = true;
         }
         $data['user_id'] = Auth::user()->id;
-        
+
         return view('production.challan.list', compact('data'));
     }
 
@@ -114,7 +114,7 @@ class ChallanController extends Controller
         $query = $query->paginate($per_page);
 
         return new QueryBuilderBaseDataTableCollection($query);
-    } 
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -148,7 +148,7 @@ class ChallanController extends Controller
             }
 
             $new_chalan_no = get_unit_shortname_by_id($request->unit_id) . $this->check_challan_no($new_chalan_no);
-            
+
             return response()->json(['challan_no' => $new_chalan_no]);
         } catch (\Exception $e) {
             return response(['message' => $e->getMessage()], 400);
@@ -158,7 +158,7 @@ class ChallanController extends Controller
     // public function create()
     // {
     //     try {
-            
+
     //         // $data['unit'] = unit_4_select();
     //         // $data['buyer'] = buyer_4_select();
     //         // $data['country'] = country_4_select();
@@ -240,7 +240,7 @@ class ChallanController extends Controller
                         ->where('mr_operation_opr_id', 9)
                         ->pluck('unit_price')
                         ->first()??0;
-          
+
                     $ordBomData = DB::table('mr_order_bom_costing_booking')
                         ->select('id', 'order_id', 'issue_price')
                         ->where('order_id', $order['mr_order_entry_order_id'])
@@ -293,7 +293,7 @@ class ChallanController extends Controller
                         'invoice' => $order['invoice'] ?? null,
                         'remarks' => $order['rmks'] ?? null,
                     ];
-                    
+
                     $pr_challan_child_general[] = $childInsert;
                 }
                 if (count($pr_challan_child_general) != 0) {
@@ -319,12 +319,12 @@ class ChallanController extends Controller
         try {
             // account journal
             $journalInfo = [];
-            
+            $default_coa = accountDefaultSettings();
             $unit = unit_by_id();
             $buyer = buyer_by_id();
             $journalInfo['price'] = $masterInsert['price'];
-            $journalInfo['debit_account_id'] = coa_info('1020105')->id??'';
-            $journalInfo['credit_account_id'] = coa_info('1020104')->id??'';
+            $journalInfo['debit_account_id'] = $default_coa['gite_acc_id'];
+            $journalInfo['credit_account_id'] = $default_coa['fg_acc_id'];
             $journalInfo['name'] = 'Challan Export';
             $journalInfo['des'] = 'FG to GITE';
             $costCenter = $this->financeService->cost_center_by_unit_dept($request->unit, 62); // 62 = store department
@@ -348,7 +348,7 @@ class ChallanController extends Controller
                     'value' => $request->challan_no
                 ],[
                     'key' => 'Challan Date',
-                    'value' => $request->challan_date
+                    'value' => date('d-M-y',strtotime($request->challan_date))
                 ],[
                     'key' => 'Challan Type',
                     'value' => $request->challan_type == 0?'Export':'General'
@@ -398,7 +398,7 @@ class ChallanController extends Controller
                 'type' => $masterInsert['pr_challan_master_id'],
                 'source' => 'mbm_production.pr_challan_master'
             ]);
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->challan_date)), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -479,7 +479,7 @@ class ChallanController extends Controller
             dd($e->getMessage());
             $data['value'] = [];
             $data['type'] = 'error';
-            
+
             return response()->json($data, 400);
         }
     }
@@ -525,7 +525,7 @@ class ChallanController extends Controller
                 }
             }
             if ($challanType) {
-                $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get(); 
+                $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get();
             }
             // $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get();
             // dd($this->getCatItem()['value']);
@@ -535,7 +535,7 @@ class ChallanController extends Controller
                 $x->id = $item->id;
                 return $x;
             }) ?? null;
-            
+
             // $data['value'] = $data;
             $data['type'] = 'success';
 
@@ -703,7 +703,7 @@ class ChallanController extends Controller
             } else {
                 $query->limit(15);
             }
-                
+
             $data['value'] = $query->select(
                     'a.*',
                     'b.order_code',
@@ -746,7 +746,7 @@ class ChallanController extends Controller
                 // ->where('a.sent_commercial', 1)
                 ->where('b.unit_id', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
-                
+
             $data['value'] = $query->select(
                     'a.*',
                     'b.order_code',
@@ -786,12 +786,12 @@ class ChallanController extends Controller
         try {
             $data['value'] = DB::table('tracking_booking')->where('truck_load_date', null)->where('export_unit_id', $unit_id)->where('booking_date', $date)->groupBy('transport_name')->get();
             $data['type'] = 'success';
-            
+
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
-            
+
             return $data;
         }
     }
@@ -959,5 +959,5 @@ class ChallanController extends Controller
         return response()->json($data);
     }
 
-    
+
 }

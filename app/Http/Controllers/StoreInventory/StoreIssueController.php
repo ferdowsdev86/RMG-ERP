@@ -46,7 +46,7 @@ class StoreIssueController extends Controller
 
     public function dataTable(Request $request)
     {
-       
+
         // $itemCat = item_category_by_id();
 
         $query = DB::table('mbm_store_inventory.st_issue as i')
@@ -118,7 +118,7 @@ class StoreIssueController extends Controller
         $query = $query->paginate($per_page);
 
         return new QueryBuilderBaseDataTableCollection($query);
-    } 
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -146,7 +146,7 @@ class StoreIssueController extends Controller
             foreach ($validator->errors()->all() as $message) {
                 $result['message'] = $message;
                 return $result;
-            } 
+            }
         }
         $getItem = item_by_id();
         DB::beginTransaction();
@@ -663,6 +663,7 @@ class StoreIssueController extends Controller
         $data['type'] = 'success';
         // dd($value);
         try {
+            $default_coa = accountDefaultSettings();
             $getItem = item_by_id();
             $currencies = DB::table('currencies')->pluck('id','currency_name');
             // account journal
@@ -680,11 +681,11 @@ class StoreIssueController extends Controller
             }
             $journalInfo['price'] = ($value['unit_price']*$value['issue_qty']);
             $debitAccount = $getItem[$value['item_id']]->debit_account??null;
-            $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
+            $debitAccountInfo = $debitAccount!=null?$debitAccount:$default_coa['cutting_acc_id'];
             $debitAcc = coa_info($debitAccountInfo);
             $issueOpr = strtolower($debitAcc->name)??'';
             $journalInfo['debit_account_id'] = $debitAcc->id??'';
-            $journalInfo['credit_account_id'] = $getItem[$value['item_id']]->mcat_id == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
+            $journalInfo['credit_account_id'] = $getItem[$value['item_id']]->mcat_id == 1? $default_coa['fabrics_acc_id'] : $default_coa['ta_acc_id'];
             $journalInfo['master_id'] = $issueId;
             $journalInfo['details_id'] = $issueId;
             $journalInfo['name'] = 'Issue';
@@ -776,7 +777,7 @@ class StoreIssueController extends Controller
                 'type' => 'mbm_store_inventory.st_issue_details',
                 'source' => $journalInfo['details_id']
             ]);
-            
+
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
             // update bom costing table
             $bomId = DB::table('cm_pi_details')->where('id', $value['pi_details_id'])->pluck('mr_order_bom_costing_booking_id')->first();
@@ -785,7 +786,7 @@ class StoreIssueController extends Controller
                 $u_price = $value['grn_per_price'];
             }
             DB::table('mr_order_bom_costing_booking')->where('id', $bomId)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr, 'issue_price'=>$u_price, 'currency_id'=>$currencyId]);
-            
+
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {
             $data['type'] = 'error';

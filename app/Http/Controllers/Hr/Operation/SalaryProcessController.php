@@ -441,6 +441,7 @@ class SalaryProcessController extends Controller
             $data['message'] = 'Something Wrong, please Reload The Page';
             return $data;
         }
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $aduit['month'] = date('m', strtotime($input['month_year'])); 
@@ -491,7 +492,10 @@ class SalaryProcessController extends Controller
             $aduitHistory['status'] = $input['status']; 
             $aduitHistory['comment'] = $input['comment'];
             SalaryAuditHistory::create($aduitHistory); 
-            
+            // create financial journal
+            if($input['status'] == 1 && $aduitHistory['stage'] == 3){
+                // dd($aduitHistory);
+            } 
             $data['type'] = 'success';
             $data['message'] = 'Audit Successfully Done';
             $unit = $input['unit'];

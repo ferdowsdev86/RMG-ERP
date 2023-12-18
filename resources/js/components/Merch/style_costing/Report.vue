@@ -266,8 +266,9 @@
                     			
                     			<div v-if="params.style.costing_status === '0' || params.style.costing_status === '3'" class="submit-invoice invoice-save-btn">
                                     <button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
-                                    <button v-if="parseFloat(params.style.stl_smv) > 0" type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button>
-                                    <span v-else class="text-danger pull-right f-16">IE Incomplete</span>
+                                    <!-- v-if="parseFloat(params.style.stl_smv) > 0" -->
+                                    <button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button>
+                                    <!-- <span v-else class="text-danger pull-right f-16">IE Incomplete</span> -->
                                 </div>
                                 <div v-else-if="params.style.costing_status === '2'">
                                 	<h5 class="text-yellow">Pending approval of this style costing, please contact {{ params.style.costing_history.notified_users }}.</h5>

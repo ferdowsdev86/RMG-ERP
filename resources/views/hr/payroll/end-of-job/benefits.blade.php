@@ -58,15 +58,14 @@
             <div class="panel-body">
                 {{Form::open(['url'=>'hr/payroll/benefits_save', 'class'=>'form-horizontal'])}}
                     <div class="row">
-                        <div class="col-sm-3">
+                        <div class="col-sm-2 pr-0">
                             <div class="form-group has-required has-float-label emp select-search-group">
                                 
                                 {{ Form::select('associate',  [Request::get('associate') => Request::get('associate')], Request::get('associate'), ['placeholder'=>'Select Associate\'s ID', 'id'=>'associate', 'class'=> 'allassociates form-control', 'data-validation'=>'required']) }}
                                 <label >Employee</label>
                             </div>
                         </div>
-                        <div class="col-sm-2 operation">
-                            
+                        <div class="col-sm-2 pr-0 operation">
                             <div class="form-group has-required has-float-label select-search-group operation">
                                 <select id="benefit_on" name="benefit_on" class="form-control operation" required="required">
                                    <option value="">Select Type</option>
@@ -80,7 +79,7 @@
                                 <label for="benefit_on">Benefit Type</label>
                             </div>
                         </div>
-                        <div  id="death_reason_div" class="col-sm-3 " style="display: none;">
+                        <div  id="death_reason_div" class="col-sm-2 pr-0" style="display: none;">
                             <div  class="form-group has-required has-float-label select-search-group operation" >
                                 
                                 <select id="death_reason"  name="death_reason" class="form-control death_reason "  required="required">
@@ -93,7 +92,7 @@
                         </div>
                         
                         
-                        <div id="suspension_days_div" class="col-sm-2" style="display: none;">
+                        <div id="suspension_days_div" class="col-sm-2  pr-0" style="display: none;">
                             <div class="form-group has-required has-float-label operation" >
                                 
                                 <input type="text" class="form-control " name="suspension_days" id="suspension_days" value="0" required="required">
@@ -101,7 +100,7 @@
                             </div>
                         </div>
                         
-                        <div class="col-sm-2">
+                        <div class="col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required operation" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee salary will be calculated based on this date! Date suggestion will be the last working day (If last leave date greater than attendance date then last leave date). If any holiday after last attendance date than that holiday will be last working day.">
                                 
                                 <input id="status_date" type="date" name="status_date" value="{{date('Y-m-d')}}" class="form-control operation" required  >
@@ -115,10 +114,10 @@
                                 <label for="salary_date operation">Salary Date</label>
                             </div>
                         </div>
-                        <div id="notice_pay_div" class="col-sm-1 p-0 pt-2" style="display: none;">
+                        <div id="notice_pay_div" class="col-sm-1 p-0 pt-2 pr-0" style="display: none;">
                             <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline operation">
                               <input type="checkbox" class="custom-control-input bg-primary pt-1" id="notice_pay" value="1">
-                              <label class="custom-control-label" style="font-size: 14px;" for="notice_pay"> Notice Pay</label>
+                              <label class="custom-control-label" style="font-size: 13px; line-height: 14px;" for="notice_pay"> Notice Pay</label>
                             </div>
                         </div>
                         <div class="col-sm-2 pull-right">

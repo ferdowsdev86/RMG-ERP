@@ -113,7 +113,7 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        
+
         $data["type"] = "error";
         $data["stl_size_group"] = "";
         $input["created_by"] = auth()->user()->id;
@@ -135,15 +135,27 @@ class OrderController extends Controller
             $data['message'] = 'Your PCD date must be at least or above '.$checkPcd.', based on the order month';
             return response()->json($data);
         }*/
-
+        // check season / gender
+        if(!isset($request->mr_season_se_id) || (int)$request->mr_season_se_id  == 0){
+            $data['message'] = 'This style season not found';
+            return response()->json($data);
+        }
         DB::beginTransaction();
         try {
+            $ordYearMonth = explode("-", $input["order_year_month"]);
+            $input["order_month"] = $ordYearMonth[1];
+            $input["order_year"] = $ordYearMonth[0];
             if($input["res_year_month"] == null || $input["res_year_month"] == ''){
                 $input["res_year_month"] = $input['order_year_month'];
             }
             $resYearMonth = explode("-", $input["res_year_month"]);
             $input["res_month"] = $resYearMonth[1];
             $input["res_year"] = $resYearMonth[0];
+            if(!is_numeric((int)$input["res_month"])){
+                $input["res_month"] = $input["order_month"];
+                $input["res_year"] = $input["order_year"];
+            }
+
             $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
             $orderQty = $order->sum ?? 0;
             if ($input['order_type'] != '2') {
@@ -163,6 +175,7 @@ class OrderController extends Controller
                     $input["res_id"] = Reservation::create($input)->id;
                 }
             }
+
             // check & create order base on mr_style_stl_id
             if (
                 $input["mr_style_stl_id"] == null ||
@@ -184,6 +197,7 @@ class OrderController extends Controller
                     }
                 }
             }
+
             // check order qty > reservation qty
             if ($input['order_type'] != '2') {
                 if ($input["mr_buyer_b_id"] != '140' && $input["order_qty"] > $input["res_quantity"]) {
@@ -193,17 +207,12 @@ class OrderController extends Controller
                     return response()->json($data);
                 }
             }
-            $ordYearMonth = explode("-", $input["order_year_month"]);
-            $input["order_month"] = $ordYearMonth[1];
-            $input["order_year"] = $ordYearMonth[0];
+
             $input["bom_status"] = 0;
             $input["costing_status"] = 0;
             // order entry
-            $input["order_code"] = make_order_number(
-                $input,
-                $input["order_year"]
-            );
-
+            $input["order_code"] = make_order_number($input, $input["order_year"]);
+            
             $checkOrder = OrderEntry::getCheckOrderExists($input);
 
             // dd($checkOrder);
@@ -313,8 +322,9 @@ class OrderController extends Controller
                     "stl_type" => "Bulk",
                 ]);
             }
+
             // order oracle store
-            if(config('app.env') != 'local'){
+            if(config('app.env') != 'local' && (float)$request->stl_sewing_smv > 0){
                 $this->orderOrcStore($request->mr_style_stl_id, $orderId);
             }
             if (isset($input['order_type']) && $input['order_type'] == '2') {
@@ -370,7 +380,7 @@ class OrderController extends Controller
 
                 }
             }
-            $this->logFileWrite("Order Data Saved", $orderId);
+            // $this->logFileWrite("Order Data Saved", $orderId);
             
             DB::commit();
             $data['message'] = "Order Entry Successfully.";
@@ -378,7 +388,8 @@ class OrderController extends Controller
             if ($input['order_type'] == '2') {
                 $data['url'] = url("/merch/order-tracking/create?order_id=$orderId&type=sample");
             }else{
-                $data['url'] = url("/merch/orders?view=$orderId");
+                // $data['url'] = url("/merch/orders?view=$orderId");
+                $data['url'] = url("/merch/order-costing/$orderId");
             }
             return response()->json($data);
         } catch (\Exception $e) {
@@ -643,7 +654,6 @@ class OrderController extends Controller
                 'res_year' => $input['order_year'],
                 'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-
             $ordId->update([
                 "order_month" => $input["order_month"],
                 "res_id" => $reservation->id,
@@ -660,7 +670,7 @@ class OrderController extends Controller
             ]);
             // dd($ordId);
             // dd($id);
-            $this->logFileWrite("Order Data Updated", $ordId->order_id);
+            // $this->logFileWrite("Order Data Updated", $ordId->order_id);
 
             if ($order_qty_changed = true) {
                 $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id' => $request->order_id])->get();
@@ -801,7 +811,7 @@ class OrderController extends Controller
                         "noor.plan@aql-bd.com",
                         "sium@cuttingedgebd.com",
                     ])->get();
-                    // $planning_users = User::whereIn('email',['mohammadarman.iiuc.cse@gmail.com','arman.ctgbd1394@gmail.com'])->get();
+
                     foreach ($planning_users as $user) {
                         $user->notify(
                             (new PlannerNotification(
@@ -836,7 +846,7 @@ class OrderController extends Controller
 
             $data["url"] = url()->previous();
 
-            if(config('app.env') != 'local'){
+            if(config('app.env') != 'local' && (float)$ordId->style->stl_smv > 0){
                 $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
             }
             if (isset($input['order_type']) && $input['order_type'] == '2') {

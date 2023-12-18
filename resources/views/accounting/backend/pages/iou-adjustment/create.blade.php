@@ -109,12 +109,20 @@
                                                         <input type="hidden" name="iou_po[{{$key}}][aj_amount]" id="iou_po_{{$key}}_aj_amount" value="{{$adjustment_amount}}">
                                                     </td>
                                                     <td class="text-center">
+                                                        @if($iou_data->is_service == 1)
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
+                                                            <input type="checkbox" class="custom-control-input" onclick="calculateTotal()" data-aj_amount="{{$adjustment_amount}}" id="iou_po_{{$key}}_po_check" name="iou_po[{{$key}}][po_check]" />
+                                                            <label class="custom-control-label" for="iou_po_{{$key}}_po_check"></label>
+                                                        </div>
+                                                        @else
                                                         @if($adjustment_amount > 0 && isset($poAttachment->first()->status) && $poAttachment->first()->status === 'approved')
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
                                                             <input type="checkbox" class="custom-control-input" onclick="calculateTotal()" data-aj_amount="{{$adjustment_amount}}" id="iou_po_{{$key}}_po_check" name="iou_po[{{$key}}][po_check]" />
                                                             <label class="custom-control-label" for="iou_po_{{$key}}_po_check"></label>
                                                         </div>
                                                         @endif
+                                                        @endif
+
                                                     </td>
                                                 </tr>
                                             @endforeach

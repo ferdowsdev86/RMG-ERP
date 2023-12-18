@@ -31,21 +31,22 @@ class IOUController extends BaseController
     {
         if($request->ajax()){
             // dd($request->all());
-            // if (!empty($request->buyer_id)) {
-            //     $this->model->setBuyerID($request->buyer_id);
-            // }
-            // if (!empty($request->stl_no)) {
-            //     $this->model->setStlNo($request->stl_no);
-            // }
-            // if (!empty($request->product)) {
-            //     $this->model->setProduct($request->product);
-            // }
-            // if (!empty($request->brand)) {
-            //     $this->model->setBrand($request->brand);
-            // }
-            // if (!empty($request->smv)) {
-            //     $this->model->setSMV($request->smv);
-            // }
+            if (!empty($request->iou_no)) {
+                $this->model->setIOUCode($request->iou_no);
+            }
+            if (!empty($request->iou_from_date)) {
+                $this->model->setFromDate($request->iou_from_date);
+            }
+            if (!empty($request->iou_to_date)) {
+                $this->model->setToDate($request->iou_to_date);
+            }
+            if ($request->iou_approval_status != '') {
+                $this->model->setIOUApprovalStatus($request->iou_approval_status);
+            }
+            if ($request->approval_status != '') {
+                $this->model->setFinaneApprovalStatus($request->approval_status);
+            }
+
             $this->set_datatable_default_properties($request);//set datatable default properties
             $list = $this->model->getDatatableList();//get table data
             $data = [];

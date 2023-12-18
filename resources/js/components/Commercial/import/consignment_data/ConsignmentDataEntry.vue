@@ -1187,7 +1187,8 @@ export default {
                 // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
                 totalValue = parseFloat(totalValue).toFixed(2);
-                if (totalQty > this.total_inputed_qty) {
+
+                if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
                     $.notify(
                         "Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" +
                         this.total_inputed_qty,
@@ -1259,7 +1260,7 @@ export default {
                 // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
                 totalValue = parseFloat(totalValue).toFixed(2);
-                if (totalQty > this.total_inputed_qty) {
+                if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
                     $.notify(
                         "Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" +
                         this.total_inputed_qty,
@@ -1321,7 +1322,7 @@ export default {
                 // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
                 totalValue += val.value ? parseFloat(val.value) : 0;
             });
-            this.totalPiQuantity = totalQty;
+            this.totalPiQuantity = parseFloat(totalQty).toFixed(2);
             this.totalPiValue = totalValue.toFixed(2);
             this.checkPiQtyAndInputedQty();
             this.checkPiValueAndInputedValue();
@@ -1338,8 +1339,8 @@ export default {
         },
         checkPiQtyAndInputedQty() {
             if (
-                parseFloat(this.totalPiQuantity) >
-                parseFloat(this.total_inputed_qty)
+                parseFloat(this.totalPiQuantity).toFixed(2) >
+                parseFloat(this.total_inputed_qty).toFixed(2)
             ) {
                 this.totalPiInputedQtyCheck = true;
             } else {
@@ -1778,7 +1779,7 @@ export default {
             this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
         },
         calculateTotalImpValue(pi_information, pi_info_data) {
-            
+
             // let value = (pi_info_data.qty * pi_info_data.pi_unit_price);
             // if (value < pi_info_data.imp_value) {
             //     $.notify('Imp Value must be less than or equal To PI Value', 'error');

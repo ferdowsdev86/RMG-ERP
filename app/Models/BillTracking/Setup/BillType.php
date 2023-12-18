@@ -4,6 +4,7 @@ namespace App\Models\BillTracking\Setup;
 
 use App\Models\Hr\Department;
 use App\Models\BillTracking\AccountHead;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -34,11 +35,17 @@ class BillType extends Model
         });
     }
 
-    
 
-    public function department()
+    public function departments()
     {
-        return $this->belongsTo(Department::class, 'department_id', 'hr_department_id');
+        return $this->belongsToMany(Department::class,'mbm_bt.bill_type_department', 'bill_type_id', 'department_id','id','hr_department_id')
+        ->withPivot('id')
+        ->withTimestamps();
+    }
+
+    public function many_departments()
+    {
+        return $this->hasMany(BillTypeDepartment::class, 'bill_type_id','id');
     }
 
     public function costcenter()
@@ -48,9 +55,13 @@ class BillType extends Model
 
     public function acc_head()
     {
-        return $this->belongsTo(AccountHead::class, 'head_code', 'head_code');
+        return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
     }
+    // public function acc_head()
+    // {
+    //     return $this->belongsTo(AccountHead::class, 'head_code', 'head_code');
+    // }
 
 
-    
+
 }

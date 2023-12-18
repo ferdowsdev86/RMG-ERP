@@ -28,21 +28,19 @@ class IJOController extends BaseController
     {
         if($request->ajax()){
             // dd($request->all());
-            // if (!empty($request->buyer_id)) {
-            //     $this->model->setBuyerID($request->buyer_id);
-            // }
-            // if (!empty($request->stl_no)) {
-            //     $this->model->setStlNo($request->stl_no);
-            // }
-            // if (!empty($request->product)) {
-            //     $this->model->setProduct($request->product);
-            // }
-            // if (!empty($request->brand)) {
-            //     $this->model->setBrand($request->brand);
-            // }
-            // if (!empty($request->smv)) {
-            //     $this->model->setSMV($request->smv);
-            // }
+            if (!empty($request->ijo_no)) {
+                $this->model->setReferenceNo($request->ijo_no);
+            }
+            if (!empty($request->quotation_no)) {
+                $this->model->setQuotationNo($request->quotation_no);
+            }
+            if (!empty($request->ijo_from_date)) {
+                $this->model->setIJOFromDate($request->ijo_from_date);
+            }
+            if (!empty($request->ijo_to_date)) {
+                $this->model->setIJOToDate($request->ijo_to_date);
+            }
+
             $this->set_datatable_default_properties($request);//set datatable default properties
             $list = $this->model->getDatatableList();//get table data
             $data = [];
@@ -50,7 +48,10 @@ class IJOController extends BaseController
             foreach ($list as $value) {
                 $action = '';
                 if(auth()->user()->canany(['Internal Job Order Edit']) && $value->is_service != 1){
-                    $action .= '<a class="btn btn-primary btn-sm" target="_blank" href="'.url("pms/internal-job-order-edit/$value->id").'"><i class="fa fa-edit"></i>Edit</a>';
+                    if($value->count_grn < 1){
+                        $action .= '<a class="btn btn-primary btn-sm" target="_blank" href="'.url("pms/internal-job-order-edit/$value->id").'"><i class="fa fa-edit"></i>Edit</a>';
+                    }
+
                 }
                 $no++;
                 $row = [];

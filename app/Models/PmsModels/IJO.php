@@ -5,6 +5,7 @@ use App\Models\BaseModel;
 use App\Models\PmsModels\IOU;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Quotations;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
 
 class IJO extends BaseModel
 {
@@ -26,6 +27,11 @@ class IJO extends BaseModel
         return $this->belongsTo(Quotations::class,'quotation_id','id');
     }
 
+    public function relGoodReceiveNote()
+    {
+        return $this->hasMany(GoodsReceivedNote::class, 'purchase_order_id', 'id');
+    }
+
 
      /******************************************
      * * * Begin :: Custom Datatable Code * * *
@@ -33,7 +39,9 @@ class IJO extends BaseModel
     //custom search column property
     protected $order = ['po.id' => 'desc'];
     protected $_reference_no;
-    protected $_po_date;
+    protected $_quotation_no;
+    protected $_po_from_date;
+    protected $_po_to_date;
 
 
     //methods to set custom search property value
@@ -41,9 +49,17 @@ class IJO extends BaseModel
     {
         $this->_reference_no = $reference_no;
     }
-    public function setIOUDate($po_date)
+    public function setQuotationNo($quotation_no)
     {
-        $this->_po_date = $po_date;
+        $this->_quotation_no = $quotation_no;
+    }
+    public function setIJOFromDate($po_from_date)
+    {
+        $this->_po_from_date = $po_from_date;
+    }
+    public function setIJOToDate($po_to_date)
+    {
+        $this->_po_to_date = $po_to_date;
     }
 
     private function get_datatable_query()
@@ -55,6 +71,7 @@ class IJO extends BaseModel
         ->leftJoin('pms.quotations as q','po.quotation_id','q.id')
         ->leftJoin('pms.suppliers as s','q.supplier_id','s.id')
         ->leftJoin('pms.iou as iou','po.iou_id','iou.id')
+        // ->leftJoin('pms.goods_received_notes as grn','po.id','grn.purchase_order_id')
         ->where('q.type','direct-purchase')
         ->where(function($q)  use ($includeUsers){
             if(!auth()->user()->hasRole('Super Admin'))
@@ -68,14 +85,18 @@ class IJO extends BaseModel
             }
 
         })
-        ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code');
+        ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code',
+    DB::raw("(SELECT COUNT(grn.id) FROM pms.goods_received_notes AS grn WHERE grn.purchase_order_id = po.id) AS count_grn"));
 
         //search query
         if (!empty($this->_reference_no)) {
             $query->where('po.reference_no', 'like', '%' . $this->_reference_no . '%');
         }
-        if (!empty($this->_po_date)) {
-            $query->where('po.po_date', $this->_po_date);
+        if (!empty($this->_quotation_no)) {
+            $query->where('q.reference_no', 'like', '%' . $this->_quotation_no . '%');
+        }
+        if (!empty($this->_po_from_date) && !empty($this->_po_to_date)) {
+            $query->whereBetween('po.po_date', [$this->_po_from_date.' 00:00:01',$this->_po_to_date.' 23:59:59']);
         }
 
         //order by data fetching code

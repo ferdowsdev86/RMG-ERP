@@ -100,10 +100,10 @@
                                                 style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
                                                 <b style="font-size: 16px;">Miscellaneous</b>
                                             </td>
-                                            <td class="text-left"
+                                            <!-- <td class="text-left"
                                                 style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
                                                 <b style="font-size: 16px;">Account</b>
-                                            </td>
+                                            </td> -->
                                             <td class="text-center"
                                                 style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
                                                 <b>Inc.&nbsp;(+)&nbsp;/&nbsp;Exc.&nbsp;(-)</b>
@@ -120,14 +120,14 @@
                                                 </tr>
                                                 <tr v-for="(type, k) in category.type_list" :key="i + '_' + j + '_' + k">
                                                     <td>{{ k + 1 }}. {{ type.type_name }}</td>
-                                                    <td>
+                                                    <!-- <td>
                                                         <v-select
                                                             v-if="type.type_id == 60 || type.type_id == 33 || type.type_id == 34 || type.type_id == 35 || type.type_id == 36"
                                                             v-model="type.account_id" :options="chart_of_accounts"
                                                             label="value" :reduce="(acc) => acc.id"
                                                             :selectable="acc => acc.selectable"
                                                             placeholder="Select Account..." :required="type.amount > 0 ? true : false" />
-                                                    </td>
+                                                    </td> -->
                                                     <td class="text-center">
                                                         <label class="switch">
                                                             <input type="checkbox" @click="toggleCheckbox(type)"
@@ -150,13 +150,13 @@
                                                         Miscellaneous Account
                                                     </b>
                                                 </td>
-                                                <td style="width: 450px;">
+                                                <!-- <td style="width: 450px;">
                                                     <v-select v-if="i === 0"
                                                         v-model="inputField.internal.miscellaneous_account_id"
                                                         :options="chart_of_accounts" label="value" :reduce="(acc) => acc.id"
                                                         :selectable="acc => acc.selectable"
                                                         placeholder="Select Account..." :required="inputField.internal.total_miscellaneous_cost > 0 ? true : false"/>
-                                                </td>
+                                                </td> -->
                                                 <td class="text-right">
                                                     <b style="font-size: 14px;">
                                                         SUB&nbsp;TOTAL
@@ -179,7 +179,7 @@
                                     </tbody>
                                     <tfoot>
                                         <tr class="bg-primary">
-                                            <td class="text-right" colspan="3"><b style="font-size: 14px;">GRAND TOTAL</b>
+                                            <td class="text-right" colspan="2"><b style="font-size: 14px;">GRAND TOTAL</b>
                                             </td>
                                             <td class="text-right" style="border-right:1px solid #089bab;">
                                                 <b style="font-size: 14px;">TK</b>
@@ -198,19 +198,18 @@
                                     <tbody>
 
                                         <tr v-for="(type, i) in inputField.external.category" :key="i">
-                                            <td style="font-weight:bold;"><span>{{
-                                                alphabets[i] }}) </span>{{ type.type_name }}
+                                            <td style="font-weight:bold;"><span>{{alphabets[i] }} </span>{{ type.type_name }}
                                             </td>
-                                            <td style="width: 450px;">
+                                            <!-- <td style="width: 450px;">
                                                 <v-select v-model="type.account_id" :options="chart_of_accounts"
                                                     label="value" :reduce="(acc) => acc.id"
                                                     :selectable="acc => acc.selectable" placeholder="Select Account..." />
-                                            </td>
+                                            </td> -->
                                             <td style="border-left:1px solid white;">
                                                 <input style="font-size:14px;" type="text" v-model="type.amount"
                                                     @input="calculateExtTotal()"
                                                     class="form-control text-right input_size bg-white"
-                                                    :id="`external_cost_${i}`"></input>
+                                                    :id="`external_cost_${i}`" />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -218,11 +217,8 @@
                                         <tr class="bg-primary">
                                             <td class="text-right"><b style="font-size: 14px;">GRAND TOTAL</b>
                                             </td>
-                                            <td class="text-right" style="border-right:1px solid #089bab;">
-                                                <b style="font-size: 14px;">TK</b>
-                                            </td>
                                             <td class="text-right" style="border-left:1px solid #089bab;">
-                                                <b style="font-size: 14px;">{{ inputField.external.grand_total }}</b>
+                                                <b style="font-size: 14px;">Tk {{ inputField.external.grand_total }}</b>
                                             </td>
                                         </tr>
                                     </tfoot>
@@ -437,9 +433,10 @@ export default {
                 }
                 formData.append("fields", JSON.stringify(this.inputField));
                 axios
-                    .post("/bill_tracking/bill_receive/cnf_bill_store", formData, config)
+                    .post("/bill_tracking/bill_receive/import_cnf_bill_store", formData, config)
                     .then((res) => {
                         if (res.data.type === 'success') {
+                            this.$emit('resoldTableData');
                             this.$emit('hideModal');
                         }
                         this.btn_loader = false;

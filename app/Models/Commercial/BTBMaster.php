@@ -16,6 +16,7 @@ use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\InsuranceCompany;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Models\Commercial\BTBChildInsurance;
 
 class BTBMaster extends Model
 {
@@ -54,6 +55,10 @@ class BTBMaster extends Model
     public function has_btb_child()
     {
         return $this->hasMany(BTBChild::class,'btb_master_id','id')->orderBy('amend_no','asc');
+    }
+    public function has_btb_child_insurance()
+    {
+        return $this->hasMany(BTBChildInsurance::class,'btb_master_id','id')->orderBy('id','asc');
     }
     public function has_btb_child_pi()
     {

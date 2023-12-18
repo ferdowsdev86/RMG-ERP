@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Models\Commercial\Bank\BillOfExchange;
+use App\Models\Commercial\Bank\CmFile;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -35,6 +36,11 @@ class ExportMaster extends Model
     public function export_po()
     {
         return $this->hasMany(ExportChildPOInfo::class, 'export_master_id', 'id');
+    }
+
+    public function file()
+    {
+        return $this->belongsTo(CmFile::class,'file_id','id');
     }
 
     public static function export_info(int $id)

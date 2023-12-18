@@ -54,6 +54,7 @@
                                             onchange="setTypeData(this.value)">
                                             <option value="0" selected>Product</option>
                                             <option value="1">Service</option>
+                                            <option value="2">Commercial Service</option>
                                         </select>
                                     </div>
                                 </div>
@@ -200,8 +201,8 @@
                                     <table class="table table-sm table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
                                         <thead>
                                             <tr class="text-center bg-primary">
-                                                <th class="service_data" width="60%">{{__('Particulars')}}</th>
-                                                <th class="service_data" width="20%">{{__('Amount (BDT)')}}</th>
+                                                <th class="text-center" width="60%">{{__('Particulars')}}</th>
+                                                <th class="text-center" width="20%">{{__('Amount (BDT)')}}</th>
                                                 <th class="text-center">{{__('Action')}}</th>
                                             </tr>
                                         </thead>
@@ -209,9 +210,62 @@
                                             <tr>
                                                 <td>
                                                     <div class="input-group input-group-md mb-3 d-">
-                                                        <input type="text" name="form_data[1][particulars]" id="form_data_1_particulars"
+                                                        <input type="text" name="form_data[1][sparticulars]" id="form_data_1_sparticulars"
                                                             style="width: 100%" class="form-control bg-white particular" />
                                                     </div>
+                                                </td>
+                                                <td class="product-td">
+                                                    <div class="input-group input-group-md mb-3 d-">
+                                                        <input type="number" min="0" name="form_data[1][samount]" id="form_data_1_samount" onkeyup="calculateTotal()" onchange="calculateTotal()"
+                                                        style="width: 100%;" class="form-control text-right bg-white amount" />
+                                                    </div>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td style="text-align: right;"><b>Total</b></td>
+                                                <td style="text-align: right;">
+                                                    <b class="total_amount">0.00</b>
+                                                    <input type="hidden" name="stotal_amount" id="stotal_amount">
+                                                </td>
+                                                <td class="text-center">
+                                                    <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
+                                                        <i class="las la-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+
+                                </div>
+                                <div class="col-md-12 table-responsive style-scroll commercial_service_data d-none">
+
+                                    <table class="table table-sm table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
+                                        <thead>
+                                            <tr class="text-center bg-primary">
+                                                <th class="text-center" width="60%">{{__('Particulars')}}</th>
+                                                <th class="text-center" width="20%">{{__('Amount (BDT)')}}</th>
+                                                <th class="text-center">{{__('Action')}}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <div class="input-group input-group-md mb-3 d-">
+                                                        <select  name="form_data[1][import_bill_tc_id]" id="form_data_1_import_bill_tc_id"
+                                                            style="width: 100%" class="form-control select2" onchange="setBillName(1)">
+                                                            <option value="">Select Please</option>
+                                                            @if (!$commercial_services->isEmpty())
+                                                                @foreach ($commercial_services as $service)
+                                                                    <option value="{{$service->id}}" data-name="{{$service->name}}">{{$service->name}}</option>
+                                                                @endforeach
+                                                            @endif
+                                                        </select>
+                                                    </div>
+                                                    <input type="hidden" name="form_data[1][particulars]" class="particular form_data_1_particulars">
                                                 </td>
                                                 <td class="product-td">
                                                     <div class="input-group input-group-md mb-3 d-">
@@ -228,7 +282,7 @@
                                                 <td style="text-align: right;"><b>Total</b></td>
                                                 <td style="text-align: right;">
                                                     <b class="total_amount">0.00</b>
-                                                    <input type="hidden" name="total_amount" id="total_amount">
+                                                    <input type="hidden" name="ctotal_amount" id="ctotal_amount">
                                                 </td>
                                                 <td class="text-center">
                                                     <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
@@ -238,7 +292,6 @@
                                             </tr>
                                         </tfoot>
                                     </table>
-
 
                                 </div>
 
@@ -325,13 +378,27 @@
         var error_count = 0;
         if($('#type option:selected').val() == 1)
         {
-            $.each($('.amount'), function (index, val) {
+            $.each($('.service_data .amount'), function (index, val) {
                 if ($(this).val() == "" || parseInt($(this).val()) <= 0) {
                     error_count++;
                     toastr.error("Please enter amount");
                 }
             });
-            $.each($('.particular'), function (index, val) {
+            $.each($('.service_data .particular'), function (index, val) {
+                if ($(this).val() == "") {
+                    error_count++;
+                    toastr.error("Please enter particular description");
+                }
+            });
+        }else if($('#type option:selected').val() == 2)
+        {
+            $.each($('.commercial_service_data .amount'), function (index, val) {
+                if ($(this).val() == "" || parseInt($(this).val()) <= 0) {
+                    error_count++;
+                    toastr.error("Please enter amount");
+                }
+            });
+            $.each($('.commercial_service_data .particular'), function (index, val) {
                 if ($(this).val() == "") {
                     error_count++;
                     toastr.error("Please enter particular description");
@@ -444,12 +511,40 @@
         let counter = 1;
         function addMoreRow(count)
         {
-            let trhtml = `<tr id="row_${count}">
+            if($('#type').val() == 1)
+            {
+                let trhtml = `<tr id="row_${count}">
                     <td>
                         <div class="input-group input-group-md mb-3 d-">
-                            <input type="text" name="form_data[${count}][particulars]" id="form_data_${count}_particulars"
+                            <input type="text" name="form_data[${count}][sparticulars]" id="form_data_${count}_sparticulars"
                                 style="width: 100%" class="form-control bg-white particular" />
                         </div>
+                    </td>
+                    <td class="product-td">
+                        <div class="input-group input-group-md mb-3 d-">
+                            <input type="number" min="0" name="form_data[${count}][samount]" id="form_data_${count}_samount" onkeyup="calculateTotal()" onchange="calculateTotal()"
+                            style="width: 100%;" class="form-control text-right bg-white amount" />
+                        </div>
+                    </td>
+                    <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                </tr>`;
+                $('.service_data table tbody').append(trhtml);
+            }else if($('#type').val() == 2)
+            {
+                let trhtml = `<tr id="row_${count}">
+                    <td>
+                        <div class="input-group input-group-md mb-3 d-">
+                            <select  name="form_data[${count}][import_bill_tc_id]" id="form_data_${count}_import_bill_tc_id"
+                                style="width: 100%" class="form-control select2" onchange="setBillName(${count})">
+                                <option value="">Select Please</option>
+                                @if (!$commercial_services->isEmpty())
+                                    @foreach ($commercial_services as $service)
+                                        <option value="{{$service->id}}" data-name="{{$service->name}}">{{$service->name}}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+                        <input type="hidden" name="form_data[${count}][particulars]" class="particular form_data_${count}_particulars">
                     </td>
                     <td class="product-td">
                         <div class="input-group input-group-md mb-3 d-">
@@ -459,7 +554,10 @@
                     </td>
                     <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
                 </tr>`;
-            $('.service_data table tbody').append(trhtml);
+                $('.commercial_service_data table tbody').append(trhtml);
+                $('.commercial_service_data .select2').select2();
+            }
+
         }
         $(document).on('click','#addMoreServiceBtn',function(){
             counter++;
@@ -552,8 +650,14 @@
 
         if (type == 1) {
             $('.product_data').addClass('d-none');
+            $('.commercial_service_data').addClass('d-none');
             $('.service_data').removeClass('d-none');
-        } else {
+        }else if(type == 2){
+            $('.service_data').addClass('d-none');
+            $('.product_data').addClass('d-none');
+            $('.commercial_service_data').removeClass('d-none');
+        }else {
+            $('.commercial_service_data').addClass('d-none');
             $('.service_data').addClass('d-none');
             $('.product_data').removeClass('d-none');
         }
@@ -562,15 +666,35 @@
     function calculateTotal()
     {
         let total_amount = 0;
-        $('.service_data table tbody .amount').each(function() {
-            if ($(this).val() == '') {
-                total_amount += 0;
-            } else {
-                total_amount += parseFloat($(this).val());
-            }
-        });
-        $('.total_amount').text(parseFloat(total_amount).toFixed(2));
-        $('#total_amount').val(parseFloat(total_amount).toFixed(2));
+        if($('#type').val() == 1)
+        {
+            $('.service_data table tbody .amount').each(function() {
+                if ($(this).val() == '') {
+                    total_amount += 0;
+                } else {
+                    total_amount += parseFloat($(this).val());
+                }
+            });
+            $('.service_data .total_amount').text(parseFloat(total_amount).toFixed(2));
+            $('.service_data #stotal_amount').val(parseFloat(total_amount).toFixed(2));
+        }else if($('#type').val() == 2){
+            $('.commercial_service_data table tbody .amount').each(function() {
+                if ($(this).val() == '') {
+                    total_amount += 0;
+                } else {
+                    total_amount += parseFloat($(this).val());
+                }
+            });
+            $('.commercial_service_data .total_amount').text(parseFloat(total_amount).toFixed(2));
+            $('.commercial_service_data #ctotal_amount').val(parseFloat(total_amount).toFixed(2));
+        }
+
+    }
+
+    function setBillName(id)
+    {
+        const name = $(`#form_data_${id}_import_bill_tc_id option:selected`).data('name');
+        $(`.commercial_service_data  .form_data_${id}_particulars`).val(name);
     }
 </script>
 @endsection

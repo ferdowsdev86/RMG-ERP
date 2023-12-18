@@ -21,6 +21,7 @@ class RequisitionItem extends Model
         'is_send',
         'po_generate',
         'particulars',
+        'import_bill_tc_id',
         'amount'
     ];
 

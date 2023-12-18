@@ -47,7 +47,7 @@ Route::get('call-sse', function(Request $request) {
 	$response = new \Symfony\Component\HttpFoundation\StreamedResponse(function() use ($request) {
 		$initial = 0;
 		while(true) {
-			
+
 			echo 'data: ' . json_encode(['serial' => $initial]) . "\n\n";
 			ob_flush();
 			flush();
@@ -66,7 +66,7 @@ Route::group(['middleware' => 'auth'], function(){
 
 	Route::get('receive-code', function() {
 		$receives = \App\Models\StoreInventory\StoreDirectMatetialReceive::get();
-	
+
 		foreach ($receives as $model) {
 			$model->save();
 		}
@@ -89,7 +89,7 @@ Route::group(['middleware' => 'auth'], function(){
 		$receives->map(function($receivesByUnit) use (&$mrr) {
 			$receivesByUnit->map(function($receive) use (&$mrr) {
 				$prefix = Unit::select('hr_unit_short_name')->where('hr_unit_id', $receive[0]->hr_unit_id)->first()->hr_unit_short_name;
-        
+
 				if (is_null($mrr[$prefix])) {
 					$mrr[$prefix] = $prefix. '-' . sprintf('%05d', 1);
 				} else {
@@ -204,6 +204,7 @@ Route::group(['middleware' => 'auth'], function(){
     include('modules/my_project.php');
     include('modules/accounting.php');
     include('modules/industrial_engineering.php');
+    include('modules/transport.php');
 
 
     Route::get('/department-sections', 'Hr\Adminstrator\UserController@departmentSections')->name('department-sections');

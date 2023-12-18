@@ -4,7 +4,9 @@ Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
 Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
 Route::get('bill_tracking/bill_receive/getCategories', 'BillTracking\BillReceiveController@getCategories');
-Route::post('bill_tracking/bill_receive/cnf_bill_store', 'BillTracking\BillReceiveController@cnf_bill_store');
+Route::get('bill_tracking/bill_receive/get-export-categories', 'BillTracking\BillReceiveController@getExportCategories');
+Route::post('bill_tracking/bill_receive/import_cnf_bill_store', 'BillTracking\BillReceiveController@import_cnf_bill_store');
+Route::post('bill_tracking/bill_receive/export_cnf_bill_store', 'BillTracking\BillReceiveController@export_cnf_bill_store');
 Route::get('transport-info', 'BillTracking\BillReceiveController@transportInfo');
 Route::resource('bill-tracking-approval', 'BillTracking\BillApprovalController');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');
@@ -26,7 +28,8 @@ Route::get('billReceive/jounal-report/{id}', 'BillTracking\BillReceiveController
 Route::get('billReceive/zipDownload/{id}', 'BillTracking\BillReceiveController@downloadZipFile');
 
 //setup
-Route::resource('bill_tracking/setup/bill_type', 'BillTracking\Setup\TransportNameController');
+Route::resource('bill_tracking/setup/bill_type', 'BillTracking\Setup\BillTypeController');
+Route::get('bill_tracking/setup/bill_type_datatable', 'BillTracking\Setup\BillTypeController@dataTable');
 
 Route::group(['prefix' => 'bill_tracking/reports'], function () {
     Route::get('builder', 'BillTracking\Reports\ReportBuilderController@index');
@@ -36,4 +39,5 @@ Route::group(['prefix' => 'bill_tracking/reports'], function () {
     Route::get('invoices', 'BillTracking\Reports\ReportBuilderController@invoice_list');
 });
 
+Route::get('bill-tracking-insurance-list/{insurance_company_id}', 'BillTracking\BillReceiveController@insurance_list');
 

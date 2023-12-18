@@ -32,4 +32,8 @@ class BTBChild extends Model
         ->withPivot('id', 'btb_master_id', 'btb_child_id', 'cm_pi_master_id','total_pi_qty', 'total_pi_value')
         ->withTimestamps();
     }
+    public function amend_insurance()
+    {
+        return $this->hasMany(BTBChildInsurance::class,'btb_child_id','id');
+    }
 }

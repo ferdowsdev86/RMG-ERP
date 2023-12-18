@@ -41,6 +41,8 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Ex Fty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">TOD</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">CM</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">SMV</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Month</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Year</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -50,6 +52,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Buyer&nbsp;Contract</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Season&nbsp;Code</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">RFID&nbsp;Requirement</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Hanger&nbsp;Status</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sales&nbsp;Contract</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">File&nbsp;Number</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ship&nbsp;Mode</th>
@@ -85,6 +88,8 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cm }}</td>
+                            <td style="border: 1px solid #ccc !important; text-align: center;">{{ optional(json_decode($item->unit_wise_total_smv))->{$item->hr_unit_id} ?? $item->smv }}</td>                      
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_year}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->dc_code_plant }}</td>
@@ -93,7 +98,8 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->buyer_contract }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->season_code }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement == 1 ? 'Yes' : ($item->rfid_requirement == 0 ? 'No' : $item->rfid_requirement) }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->hanger_status == 1 ? 'Yes' : 'No' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_mode }}</td>

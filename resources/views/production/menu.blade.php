@@ -294,17 +294,23 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
-
+        @if (auth()->user()->canany(['Production Scan Wash']))
+        <li class="{{ $segment2 == 'production-scan-process?opr_id=9&status=Out' ? 'active' : '' }}">
+            <a href="{{ url('production/production-scan-process?opr_id=9&status=Out&scan_category=machine') }}" class="iq-waves-effect">
+                <i class="las la-qrcode"></i><span>Wash Receive </span>
+            </a>
+        </li>
+        @endif
         @if (auth()->user()->canany(['Production Scan Finishing']))
         <li class="{{ $segment2 == 'production-scan-process?opr_id=3&status=In' ? 'active' : '' }}">
-            <a href="{{ url('production/production-scan-process?opr_id=3&status=In') }}" class="iq-waves-effect">
+            <a href="{{ url('production/production-scan-process?opr_id=3&status=In&scan_category=machine') }}" class="iq-waves-effect">
                 <i class="las la-qrcode"></i><span>Finishing In </span>
             </a>
         </li>
         @endif
         @if (auth()->user()->canany(['Production Scan Finishing']))
         <li class="{{ $segment2 == 'production-scan-process?opr_id=3&status=Out' ? 'active' : '' }}">
-            <a href="{{ url('production/production-scan-process?opr_id=3&status=Out') }}" class="iq-waves-effect">
+            <a href="{{ url('production/production-scan-process?opr_id=3&status=Out&scan_category=machine') }}" class="iq-waves-effect">
                 <i class="las la-qrcode"></i><span>Finishing Production </span>
             </a>
         </li>
@@ -324,9 +330,14 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('production/setup/shade_shrinkage') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Shade Shrinkage</a>
                 </li>
                 @endif
-                  @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Cutting Percentage']))
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Cutting Percentage']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'cutting_percentage') active @endif">
                     <a href="{{ url('production/setup/cutting_percentage') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Cutting Percentage</a>
+                </li>
+                @endif
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Production Size Category']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'size_category') active @endif">
+                    <a href="{{ url('production/setup/size_category') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Size Category</a>
                 </li>
                 @endif
                

@@ -59,6 +59,9 @@
 		top: 0;
 		left: 0;
 	}
+	.font-12 {
+		font-size: 12px;
+	}
 </style>
 @endpush
 <div class="main-content">
@@ -270,7 +273,7 @@
                             </div>
                             <div class="col pr-0">
                                 <div class="form-group has-float-label mb-0 rfid">
-                                    <select type="text" name="rfid_requirement" id="rfid_requirement" class="form-control" placeholder="Enter RFID Requirement">
+                                    <select type="text" name="rfid_requirement" id="rfid_requirement" class="form-control" placeholder="Select RFID Requirement">
 										<option disabled>Select</option>
 										<option value="Yes" @if($po->rfid_requirement == 'Yes') selected @endif>Yes</option>
 										<option value="No" @if($po->rfid_requirement == 'No') selected @endif>No</option>
@@ -279,9 +282,13 @@
                                 </div>
                             </div>
                             <div class="col pr-0">
-                                <div class="form-group has-float-label mb-0">
-                                    <input type="text" name="buyer_contract" id="buyer_contract" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->buyer_contract }}" placeholder="Enter Buyer Contract">
-                                    <label for="buyer_contract"> Buyer Contract </label>
+                                <div class="form-group has-float-label mb-0 rfid">
+                                    <select type="text" name="hanger_status" id="hanger_status" class="form-control" placeholder="Select Hanger Status">
+										<option disabled>Select</option>
+										<option value="Yes" @if($po->hanger_status == 'Yes') selected @endif>Yes</option>
+										<option value="No" @if($po->hanger_status == 'No') selected @endif>No</option>
+									</select>									
+									<label for="hanger_status"> Hanger Status </label>
                                 </div>
                             </div>
 						</div>
@@ -336,12 +343,18 @@
                         <div class="row">
                         	<div class="col-sm-12">
                         		<div class="row">
-                        			<div class="col-sm-3">
+                        			<div class="col-sm-2">
                         				@if($po->sent_commercial != 1)
-                        				<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
+                        				<button type="button" class="btn btn-primary btn-sm font-12" data-toggle="modal" data-target="#exampleModal">
 											Click To Show Respective Size
 										</button>
 										@endif
+									</div>
+									<div class="col-md-2 pr-0">
+										<div class="form-group has-float-label mb-0">
+											<input type="text" name="buyer_contract" id="buyer_contract" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->buyer_contract }}" placeholder="Enter Buyer Contract">
+                                    		<label for="buyer_contract"> Buyer Contract </label>
+										</div>
 									</div>
 									<div class="col-md-3 pr-0">
 										<div class="form-group has-float-label mb-0">
@@ -377,9 +390,9 @@
                                         @endforeach
                                         @endif
                                     </div>
-                        			<div class="col-sm-2">
+                        			<div class="col-sm-1">
                         				@if($po->sent_commercial != 1)
-                        				<button type="button" class="btn btn-outline-success btn-lg text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Update</button>
+                        				<button type="button" class="btn btn-outline-success btn-sm text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Update</button>
                         				&nbsp;
                         				{{-- <button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" onClick="previewPO()"><i class="fa fa-eye"></i> Preview</button> --}}
                         				@endif

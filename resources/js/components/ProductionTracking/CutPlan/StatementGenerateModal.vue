@@ -78,7 +78,7 @@
                                     <td><b>G. Qty</b></td>
                                     <td><b>:</b> {{ item.order_qty }}</td>
                                     <td><b>Color</b></td>
-                                    <td><b>:</b> {{ item.clr_name }}</td>
+                                    <td><b>:</b> {{ item.clr_code_name || item.clr_name }}</td>
                                     <td><b>Color Qty</b></td>
                                     <td><b>:</b> {{ item.clr_qty }}</td>
                                     <td><b>Season</b></td>
@@ -96,6 +96,11 @@
                     <div class="col-md-12 table-responsive" v-if="Object.values(item.sizes).length > 0">
                         <table class="table table-bordered table-sm" style="width:100%;">
                             <thead>
+                                <tr v-if="typeof item.size_category !== 'undefined' && Object.values(item.size_category).length > 1">
+                                    <th colspan="2" class="text-right sticky-head">&nbsp;</th>
+                                    <th class="text-center sticky-head" :colspan="cols" v-for="(cols,k) in item.size_colspan" :style="k=== 'REG'?'background:#fffbe6; border:1px solid #d7cc88':'background:#e6e8ff; border: 1px solid #a8ade3'">{{ k }}</th>
+                                    <th colspan="3" class="text-right sticky-head">&nbsp;</th>
+                                </tr>
                                 <tr v-if="Object.values(item.inseams).length > 0">
                                     <th colspan="2" class="text-right"><b>Inseam</b></th>
                                     <th v-for="(inseam,i) in item.inseams" :key="i" :colspan="inseam.colspan" class="text-center">{{ inseam.group_no }}</th>
@@ -276,6 +281,8 @@
                         this.item.markers = res.data.markers;
                         this.item.total_cut_qty = res.data.total_cut_qty;
                         this.line_list = res.data.line_list;
+                        this.item.size_category = res.data.size_category;
+                        this.item.size_colspan = res.data.size_colspan;
                         this.loading = false;
                         this.po_expand = false;
                     })

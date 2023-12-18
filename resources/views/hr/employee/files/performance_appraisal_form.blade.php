@@ -225,6 +225,7 @@
             $des['en'] = '';
             $des['grade'] = '';
             $un['name'] = '';
+            $un['short_name'] = '';
             $un['address'] = '';
             $un['signature'] = '';
             $dept = '';
@@ -235,6 +236,7 @@
             }
             if(isset($unit[$emp->as_unit_id])){
             $un['name'] = $unit[$emp->as_unit_id]['hr_unit_name'];
+            $un['short_name'] = $unit[$emp->as_unit_id]['hr_unit_short_name'];
             $un['address'] = $unit[$emp->as_unit_id]['hr_unit_address'];
             $un['signature'] = $unit[$emp->as_unit_id]['hr_unit_authorized_signature'];
 
@@ -440,6 +442,19 @@
                                         $workEx = $emp->emp_adv_info_work_exp;
                                         $currentEx = \Carbon\Carbon::createFromFormat('Y-m-d', $emp->as_doj)->diff(\Carbon\Carbon::now())->format('%y.%m');
                                         $workExp = (float)$workEx + (float)$currentEx;
+                                    @endphp
+                                    : {{ $workExp }}
+                                    @if($workExp != '')
+                                    {{ ($workExp == 1)?'year':'years' }}
+                                    @endif
+                                </span>
+                                <br>
+                                <p style="width: 45%; float:left"> Experience IN {{$un['short_name']}} </p>
+                                <span class="fbb-500">
+                                    @php
+                                        $workEx = $emp->emp_adv_info_work_exp;
+                                        $currentEx = \Carbon\Carbon::createFromFormat('Y-m-d', $emp->as_doj)->diff(\Carbon\Carbon::now())->format('%y.%m');
+                                        $workExp = (float)$currentEx;
                                     @endphp
                                     : {{ $workExp }}
                                     @if($workExp != '')

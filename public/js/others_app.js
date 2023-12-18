@@ -11317,10 +11317,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var echarts_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! echarts/core */ "./node_modules/echarts/core.js");
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
 function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "IE_Day_Efficiency_List",
   data: function data() {
@@ -11576,6 +11578,207 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     }
   },
   methods: {
+    totalPlanManPower: function totalPlanManPower(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) : 0;
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalPlanTarget: function totalPlanTarget(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].plan_target) : 0;
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalPlanManHour: function totalPlanManHour(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) * parseInt(a[0][0].hour) : 0;
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalPlanSah: function totalPlanSah(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var planSah = [];
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            planSah[c.stl_id] = {
+              'stl_smv': c.stl_smv,
+              'plan_target': c.plan_target,
+              'sah': parseFloat(c.stl_smv) * parseFloat(c.plan_target) / 60
+            };
+          });
+        });
+      });
+      // planSah = planSah.map(plan => {
+      //     plan.sah = (parseFloat(plan.stl_smv) * parseFloat(plan.plan_target)) / 60;
+
+      //     return plan;
+      // })
+
+      var total = planSah.reduce(function (accumulator, currentValue) {
+        return accumulator + parseFloat(currentValue.sah);
+      }, 0);
+      if (isNumberFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalInputQty: function totalInputQty(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            total += isNaN(parseInt(c.in_d_p_prod_qty)) ? 0 : parseInt(c.in_d_p_prod_qty);
+          });
+        });
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalOutputQty: function totalOutputQty(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            total += isNaN(parseInt(c.out_d_p_prod_qty)) ? 0 : parseInt(c.out_d_p_prod_qty);
+          });
+        });
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalWip: function totalWip(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            total += parseFloat(c.wip);
+          });
+        });
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalDayManHour: function totalDayManHour(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].total_man_hrs) : 0;
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalDaySah: function totalDaySah(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var daySah = [];
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            if (c.out_d_p_prod_qty != null && parseInt(c.out_d_p_prod_qty) > 0) {
+              daySah.push({
+                'out_d_p_prod_qty': c.out_d_p_prod_qty,
+                'stl_smv': c.stl_smv,
+                'sah': parseFloat(c.out_d_p_prod_qty) * parseFloat(c.stl_smv) / 60
+              });
+            }
+          });
+        });
+      });
+
+      // daySah.map(day => {
+      //     day.sah = (parseFloat(day.out_d_p_prod_qty) * parseFloat(day.stl_smv)) / 60;
+
+      //     return day;
+      // })
+
+      var total = daySah.reduce(function (accumulator, currentValue) {
+        return accumulator + parseFloat(currentValue.sah);
+      }, 0);
+      if (isNumberFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalCpm: function totalCpm(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            total += isNaN(parseFloat(c.cpm)) ? 0 : parseFloat(c.cpm);
+          });
+        });
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalLineCostPerCpm: function totalLineCostPerCpm(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            total += isNaN(parseFloat(c.line_cost_as_per_cpm)) ? 0 : parseFloat(c.line_cost_as_per_cpm);
+          });
+        });
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalLineEarnPerCpm: function totalLineEarnPerCpm(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = 0;
+      data.map(function (a) {
+        a.map(function (b) {
+          b.map(function (c) {
+            total += parseFloat((c.out_d_p_prod_qty == null || isNaN(c.out_d_p_prod_qty) ? 0 : parseFloat(c.out_d_p_prod_qty)) * (c.cm == null || isNaN(c.cm) ? 0 : parseFloat(c.cm)));
+          });
+        });
+      });
+      if (isNumberFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalProfitLoss: function totalProfitLoss(data) {
+      var isNumberFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var deviation = this.totalLineEarnPerCpm(data, false) - this.totalLineCostPerCpm(data, false);
+      if (isNumberFormat) {
+        return this.numberFormat(deviation, 2, '.', ',');
+      }
+      return deviation;
+    },
     resetColumnHide: function resetColumnHide() {
       this.availableColumn.map(function (item) {
         return item.isVisible = true;
@@ -12600,7 +12803,7 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
       height: 100,
       size: 80,
       radius: 50,
-      strokeWidth: 15,
+      strokeWidth: 25,
       color: '#089bab',
       // Green color, change as needed
       progress: 40 // Change this to update the progress
@@ -12632,6 +12835,206 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
     }
   },
   methods: {
+    totalPresentManPower: function totalPresentManPower(data) {
+      return Object.values(data).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0);
+      }, 0);
+    },
+    totalDay: function totalDay(data) {
+      return Object.values(data).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.day_working_hour) && value.day_working_hour != null && value.day_working_hour != "" ? value.day_working_hour : 0);
+      }, 0);
+    },
+    totalMtd: function totalMtd(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.monthly_day_working_hour) && value.monthly_day_working_hour != null && value.monthly_day_working_hour != "" ? value.monthly_day_working_hour : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalPlanTarget: function totalPlanTarget(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.plan_target) && value.plan_target != null && value.plan_target != "" ? value.plan_target : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalOutputQty: function totalOutputQty(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.output_qty) && value.output_qty != null && value.output_qty != "" ? value.output_qty : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalDayDeviation: function totalDayDeviation(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var deviation = this.totalOutputQty(data, false) - this.totalPlanTarget(data, false);
+      if (deviation < 0) {
+        if (isNumFormat) {
+          return "<span class=\"text-danger\">".concat(this.numberFormat(deviation, 0, '.', ','), "</span>");
+        }
+        return "<span class=\"text-danger\">".concat(deviation, "</span>");
+      } else if (deviation > 0) {
+        if (isNumFormat) {
+          return "<span class=\"text-success\">".concat(this.numberFormat(deviation, 0, '.', ','), "</span>");
+        }
+        return "<span class=\"text-success\">".concat(deviation, "</span>");
+      } else {
+        if (isNumFormat) {
+          return this.numberFormat(deviation, 0, '.', ',');
+        }
+        return deviation;
+      }
+    },
+    totalMonthlyPlanTarget: function totalMonthlyPlanTarget(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.monthly_plan_target) && value.monthly_plan_target != null && value.monthly_plan_target != "" ? value.monthly_plan_target : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalMonthlyOutputQty: function totalMonthlyOutputQty(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.monthly_output_qty) && value.monthly_output_qty != null && value.monthly_output_qty != "" ? value.monthly_output_qty : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 0, '.', ',');
+      }
+      return total;
+    },
+    totalMonthlyDeviation: function totalMonthlyDeviation(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var deviation = this.totalMonthlyOutputQty(data, false) - this.totalMonthlyPlanTarget(data, false);
+      if (deviation < 0) {
+        if (isNumFormat) {
+          return "<span class=\"text-danger\">".concat(this.numberFormat(deviation, 0, '.', ','), "</span>");
+        }
+        return "<span class=\"text-danger\">".concat(deviation, "</span>");
+      } else if (deviation > 0) {
+        if (isNumFormat) {
+          return "<span class=\"text-success\">".concat(this.numberFormat(deviation, 0, '.', ','), "</span>");
+        }
+        return "<span class=\"text-success\">".concat(deviation, "</span>");
+      } else {
+        if (isNumFormat) {
+          return this.numberFormat(deviation, 0, '.', ',');
+        }
+        return deviation;
+      }
+    },
+    totalDayPlanSah: function totalDayPlanSah(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.plan_day_sah) && value.plan_day_sah != null && value.plan_day_sah != "" ? value.plan_day_sah : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalDayAchieveSah: function totalDayAchieveSah(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.day_achieve_sah) && value.day_achieve_sah != null && value.day_achieve_sah != "" ? value.day_achieve_sah : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalMonthlyPlanSah: function totalMonthlyPlanSah(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.monthly_plan_day_sah) && value.monthly_plan_day_sah != null && value.monthly_plan_day_sah != "" ? value.monthly_plan_day_sah : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalMonthlyAchieveSah: function totalMonthlyAchieveSah(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.monthly_day_achieve_sah) && value.monthly_day_achieve_sah != null && value.monthly_day_achieve_sah != "" ? value.monthly_day_achieve_sah : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalDayHrs: function totalDayHrs(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.day_man_hrs) && value.day_man_hrs != null && value.day_man_hrs != "" ? value.day_man_hrs : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalMtdHrs: function totalMtdHrs(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.monthly_day_man_hrs) && value.monthly_day_man_hrs != null && value.monthly_day_man_hrs != "" ? value.monthly_day_man_hrs : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalEarnMtd: function totalEarnMtd(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.earn_mtd) && value.earn_mtd != null && value.earn_mtd != "" ? value.earn_mtd : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalCostMtd: function totalCostMtd(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var total = Object.values(data).reduce(function (total, value) {
+        return parseFloat(total) + parseFloat(!isNaN(value.cost_mtd) && value.cost_mtd != null && value.cost_mtd != "" ? value.cost_mtd : 0);
+      }, 0);
+      if (isNumFormat) {
+        return this.numberFormat(total, 2, '.', ',');
+      }
+      return total;
+    },
+    totalPLMtd: function totalPLMtd(data) {
+      var isNumFormat = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
+      var deviation = this.totalEarnMtd(data, false) - this.totalCostMtd(data, false);
+      if (deviation < 0) {
+        if (isNumFormat) {
+          return "<span class=\"text-danger\">".concat(this.numberFormat(deviation, 2, '.', ','), "</span>");
+        }
+        return "<span class=\"text-danger\">".concat(deviation, "</span>");
+      } else if (deviation > 0) {
+        if (isNumFormat) {
+          return "<span class=\"text-success\">".concat(this.numberFormat(deviation, 2, '.', ','), "</span>");
+        }
+        return "<span class=\"text-success\">".concat(deviation, "</span>");
+      } else {
+        if (isNumFormat) {
+          return this.numberFormat(deviation, 2, '.', ',');
+        }
+        return deviation;
+      }
+    },
     getListData: function getListData() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -12786,7 +13189,7 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
         // },
         tooltip: {
           trigger: 'item',
-          formatter: '{a} <br/>{b}: {c} ({d}%)'
+          formatter: '{a} <br/>{b}: {c} <br />({d}%)'
         },
         series: [{
           name: 'Data',
@@ -12804,7 +13207,7 @@ echarts_core__WEBPACK_IMPORTED_MODULE_0__["use"]([echarts_charts__WEBPACK_IMPORT
           label: {
             show: true,
             formatter: function formatter(params) {
-              return "".concat(params.name, " : ").concat(params.data.formattedValue, " (").concat(params.percent, "%)");
+              return "".concat(params.name, " : ").concat(params.data.formattedValue, " \n (").concat(params.percent, "%)");
             },
             position: 'inside' // Show labels inside the pie
           },
@@ -34721,7 +35124,7 @@ var render = function render() {
   }, [_c("th", {
     staticClass: "t_head",
     staticStyle: {
-      width: "95px !important",
+      width: "50px !important",
       display: "inline-block"
     },
     attrs: {
@@ -34730,13 +35133,13 @@ var render = function render() {
   }, [_vm._v("Floor")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     staticStyle: {
-      width: "105px !important",
+      width: "50px !important",
       display: "inline-block"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Sewing Line No")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     staticStyle: {
       width: "250px !important",
@@ -34757,7 +35160,7 @@ var render = function render() {
   }, [_vm._v("MBM Order No.")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     staticStyle: {
-      width: "150px !important",
+      width: "100px !important",
       display: "inline-block"
     },
     attrs: {
@@ -34766,7 +35169,7 @@ var render = function render() {
   }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
     staticClass: "t_head",
     staticStyle: {
-      width: "150px",
+      width: "90px",
       display: "inline-block"
     },
     attrs: {
@@ -35024,7 +35427,131 @@ var render = function render() {
     attrs: {
       colspan: "36"
     }
-  }, [_vm._v("No Data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.input_field.data, function (line_data, line_index) {
+  }, [_vm._v("No Data Found!")])]) : _c("tr", {
+    staticClass: "body_part sticky-top sub_header",
+    staticStyle: {
+      "font-weight": "700",
+      background: "cornsilk",
+      top: "32px"
+    }
+  }, [_c("th", {
+    staticClass: "t_body",
+    staticStyle: {
+      width: "645px",
+      display: "inline-block",
+      "text-align": "left"
+    },
+    attrs: {
+      scope: "row"
+    }
+  }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "4"
+    }
+  }, [_vm._v(" ")]), _vm._v(" "), _vm.availableColumn.find(function (_ref94) {
+    var name = _ref94.name;
+    return name === "Plan MP";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalPlanManPower(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref95) {
+    var name = _ref95.name;
+    return name === "Plan Target";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalPlanTarget(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(" ")]), _vm._v(" "), _vm.availableColumn.find(function (_ref96) {
+    var name = _ref96.name;
+    return name === "Plan Man Hour";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalPlanManHour(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref97) {
+    var name = _ref97.name;
+    return name === "Plan SAH";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalPlanSah(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "8"
+    }
+  }, [_vm._v(" ")]), _vm._v(" "), _vm.availableColumn.find(function (_ref98) {
+    var name = _ref98.name;
+    return name === "Input Qty (Pcs)";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalInputQty(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref99) {
+    var name = _ref99.name;
+    return name === "Total Output Qty (Pcs)";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalOutputQty(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref100) {
+    var name = _ref100.name;
+    return name === "WIP";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalWip(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }), _vm._v(" "), _vm.availableColumn.find(function (_ref101) {
+    var name = _ref101.name;
+    return name === "Day Man Hour";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalDayManHour(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref102) {
+    var name = _ref102.name;
+    return name === "Day SAH";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalDaySah(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }), _vm._v(" "), _vm.availableColumn.find(function (_ref103) {
+    var name = _ref103.name;
+    return name === "CPM ($)";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalCpm(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref104) {
+    var name = _ref104.name;
+    return name === "Line Cost as per CPM";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalLineCostPerCpm(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref105) {
+    var name = _ref105.name;
+    return name === "Line Earn as per CM";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalLineEarnPerCpm(_vm.input_field.data))
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref106) {
+    var name = _ref106.name;
+    return name === "Profit/Loss";
+  }).isVisible ? _c("td", {
+    domProps: {
+      textContent: _vm._s(_vm.totalProfitLoss(_vm.input_field.data))
+    }
+  }) : _vm._e()]), _vm._v(" "), _vm._l(_vm.input_field.data, function (line_data, line_index) {
     return [_vm._l(line_data, function (order_data, order_index) {
       return [_vm._l(order_data, function (item, po_index) {
         return [order_index == 0 && po_index == 0 ? _c("tr", {
@@ -35032,16 +35559,16 @@ var render = function render() {
         }, [_c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "95px",
+            width: "50px",
             display: "inline-block"
           },
           attrs: {
             scope: "row"
           }
-        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
+        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name.split(" ")[0]) + "\n                                        ")]), _vm._v(" "), _c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "105px",
+            width: "50px",
             display: "inline-block"
           }
         }, [_vm._v("\n                                            " + _vm._s(item.hr_line_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
@@ -35059,88 +35586,88 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "150px",
+            width: "100px",
             display: "inline-block",
             "min-height": "32px"
           }
         }, [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "150px",
+            width: "90px",
             display: "inline-block"
           }
-        }, [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _vm.availableColumn.find(function (_ref94) {
-          var name = _ref94.name;
+        }, [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _vm.availableColumn.find(function (_ref107) {
+          var name = _ref107.name;
           return name === "Buyer";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.buyer))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref95) {
-          var name = _ref95.name;
+        }, [_vm._v(_vm._s(item.buyer))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref108) {
+          var name = _ref108.name;
           return name === "Product Category";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.prd_type_name))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref96) {
-          var name = _ref96.name;
+        }, [_vm._v(_vm._s(item.prd_type_name))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref109) {
+          var name = _ref109.name;
           return name === "Sewing SMV";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.stl_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref97) {
-          var name = _ref97.name;
+        }, [_vm._v(_vm._s(item.stl_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref110) {
+          var name = _ref110.name;
           return name === "Costing SMV";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.production_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref98) {
-          var name = _ref98.name;
+        }, [_vm._v(_vm._s(item.production_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref111) {
+          var name = _ref111.name;
           return name === "Plan MP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.number_worker))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref99) {
-          var name = _ref99.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.number_worker, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref112) {
+          var name = _ref112.name;
           return name === "Plan Target";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.plan_target))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref100) {
-          var name = _ref100.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.plan_target, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref113) {
+          var name = _ref113.name;
           return name === "Plan WH";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.hour))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref101) {
-          var name = _ref101.name;
+        }, [_vm._v(_vm._s(item.hour))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref114) {
+          var name = _ref114.name;
           return name === "Plan Man Hour";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref102) {
-          var name = _ref102.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))), 0, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref115) {
+          var name = _ref115.name;
           return name === "Plan SAH";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref103) {
-          var name = _ref103.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60), 2, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref116) {
+          var name = _ref116.name;
           return name === "Plan Target Effi %";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref104) {
-          var name = _ref104.name;
+        }, [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref117) {
+          var name = _ref117.name;
           return name === "Product CM ($)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("$" + _vm._s(item.cm))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref105) {
-          var name = _ref105.name;
+        }, [_vm._v("$" + _vm._s(item.cm))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref118) {
+          var name = _ref118.name;
           return name === "MO";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.mo))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref106) {
-          var name = _ref106.name;
+        }, [_vm._v(_vm._s(item.mo))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref119) {
+          var name = _ref119.name;
           return name === "HP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.helper))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref107) {
-          var name = _ref107.name;
+        }, [_vm._v(_vm._s(item.helper))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref120) {
+          var name = _ref120.name;
           return name === "IM";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.iron_man))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref108) {
-          var name = _ref108.name;
+        }, [_vm._v(_vm._s(item.iron_man))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref121) {
+          var name = _ref121.name;
           return name === "Total Manpower";
         }).isVisible ? _c("td", {
           staticClass: "t_body",
@@ -35156,13 +35683,13 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power)) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref109) {
-          var name = _ref109.name;
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power)) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref122) {
+          var name = _ref122.name;
           return name === "Plan Vs Present MP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref110) {
-          var name = _ref110.name;
+        }, [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref123) {
+          var name = _ref123.name;
           return name === "Day Working Hour";
         }).isVisible ? _c("td", {
           staticClass: "t_body",
@@ -35175,76 +35702,76 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref111) {
-          var name = _ref111.name;
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref124) {
+          var name = _ref124.name;
           return name === "Input Qty (Pcs)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.in_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref112) {
-          var name = _ref112.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.in_d_p_prod_qty, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref125) {
+          var name = _ref125.name;
           return name === "Total Output Qty (Pcs)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.out_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref113) {
-          var name = _ref113.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.out_d_p_prod_qty, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref126) {
+          var name = _ref126.name;
           return name === "WIP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref114) {
-          var name = _ref114.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(item.wip, 0, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref127) {
+          var name = _ref127.name;
           return name === "Sewing Start Date";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.sewing_start_date))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref115) {
-          var name = _ref115.name;
+        }, [_vm._v(_vm._s(item.sewing_start_date))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref128) {
+          var name = _ref128.name;
           return name === "Running Days";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.running_days))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref116) {
-          var name = _ref116.name;
+        }, [_vm._v(_vm._s(item.running_days))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref129) {
+          var name = _ref129.name;
           return name === "Day Man Hour";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.total_man_hrs))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref117) {
-          var name = _ref117.name;
+        }, [_vm._v(_vm._s(item.total_man_hrs))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref130) {
+          var name = _ref130.name;
           return name === "Day SAH";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref118) {
-          var name = _ref118.name;
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref131) {
+          var name = _ref131.name;
           return name === "Efficiency %";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref119) {
-          var name = _ref119.name;
+        }, [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref132) {
+          var name = _ref132.name;
           return name === "Avg. Efficiency %";
         }).isVisible ? _c("td", {
           staticClass: "t_body",
           attrs: {
             rowspan: _vm.total_line_span_count(line_data)
           }
-        }, [_vm._v("\n                                            " + _vm._s(_vm.avgEffeciency(line_data)) + "%\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref120) {
-          var name = _ref120.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.avgEffeciency(line_data)) + "%\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref133) {
+          var name = _ref133.name;
           return name === "CPM ($)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref121) {
-          var name = _ref121.name;
+        }, [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref134) {
+          var name = _ref134.name;
           return name === "Line Cost as per CPM";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref122) {
-          var name = _ref122.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(parseFloat(item.line_cost_as_per_cpm), 2, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref135) {
+          var name = _ref135.name;
           return name === "Line Earn as per CM";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref123) {
-          var name = _ref123.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))), 2, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref136) {
+          var name = _ref136.name;
           return name === "Profit/Loss";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref124) {
-          var name = _ref124.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)), 2, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref137) {
+          var name = _ref137.name;
           return name === "Remarks";
         }).isVisible ? _c("td", {
           staticClass: "t_body",
@@ -35263,16 +35790,16 @@ var render = function render() {
         }, [_c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "95px",
+            width: "50px",
             display: "inline-block"
           },
           attrs: {
             scope: "row"
           }
-        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
+        }, [_vm._v("\n                                            " + _vm._s(item.hr_floor_name.split(" ")[0]) + "\n                                        ")]), _vm._v(" "), _c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "105px",
+            width: "50px",
             display: "inline-block"
           }
         }, [_vm._v("\n                                            " + _vm._s(item.hr_line_name) + "\n                                        ")]), _vm._v(" "), _c("th", {
@@ -35290,93 +35817,93 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "150px",
+            width: "100px",
             display: "inline-block",
             "min-height": "32px"
           }
         }, [_vm._v(_vm._s(item.po_no))]), _vm._v(" "), _c("th", {
           staticClass: "t_body",
           staticStyle: {
-            width: "150px",
+            width: "90px",
             display: "inline-block"
           }
-        }, [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _vm.availableColumn.find(function (_ref125) {
-          var name = _ref125.name;
+        }, [_vm._v(_vm._s(item.color_name))]), _vm._v(" "), _vm.availableColumn.find(function (_ref138) {
+          var name = _ref138.name;
           return name === "Buyer";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.buyer))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref126) {
-          var name = _ref126.name;
+        }, [_vm._v(_vm._s(item.buyer))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref139) {
+          var name = _ref139.name;
           return name === "Product Category";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.prd_type_name))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref127) {
-          var name = _ref127.name;
+        }, [_vm._v(_vm._s(item.prd_type_name))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref140) {
+          var name = _ref140.name;
           return name === "Sewing SMV";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.stl_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref128) {
-          var name = _ref128.name;
+        }, [_vm._v(_vm._s(item.stl_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref141) {
+          var name = _ref141.name;
           return name === "Costing SMV";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.production_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref129) {
-          var name = _ref129.name;
+        }, [_vm._v(_vm._s(item.production_smv))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref142) {
+          var name = _ref142.name;
           return name === "Plan MP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.number_worker))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref130) {
-          var name = _ref130.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.number_worker, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref143) {
+          var name = _ref143.name;
           return name === "Plan Target";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.plan_target))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref131) {
-          var name = _ref131.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.plan_target, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref144) {
+          var name = _ref144.name;
           return name === "Plan WH";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.hour))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref132) {
-          var name = _ref132.name;
+        }, [_vm._v(_vm._s(item.hour))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref145) {
+          var name = _ref145.name;
           return name === "Plan Man Hour";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref133) {
-          var name = _ref133.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) * (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour))), 0, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref146) {
+          var name = _ref146.name;
           return name === "Plan SAH";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref134) {
-          var name = _ref134.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat((item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) * (item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) / 60), 2, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref147) {
+          var name = _ref147.name;
           return name === "Plan Target Effi %";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref135) {
-          var name = _ref135.name;
+        }, [_vm._v("\n                                            " + _vm._s(item.plan_target_efficiency ? item.plan_target_efficiency + "%" : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref148) {
+          var name = _ref148.name;
           return name === "Product CM ($)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("$" + _vm._s(item.cm))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref136) {
-          var name = _ref136.name;
+        }, [_vm._v("$" + _vm._s(item.cm))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref149) {
+          var name = _ref149.name;
           return name === "MO";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.mo))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref137) {
-          var name = _ref137.name;
+        }, [_vm._v(_vm._s(item.mo))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref150) {
+          var name = _ref150.name;
           return name === "HP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.helper))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref138) {
-          var name = _ref138.name;
+        }, [_vm._v(_vm._s(item.helper))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref151) {
+          var name = _ref151.name;
           return name === "IM";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.iron_man))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref139) {
-          var name = _ref139.name;
+        }, [_vm._v(_vm._s(item.iron_man))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref152) {
+          var name = _ref152.name;
           return name === "Plan Vs Present MP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref140) {
-          var name = _ref140.name;
+        }, [_vm._v("\n                                            " + _vm._s((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) - (item.total_man_power == null || isNaN(item.total_man_power) ? 0 : parseFloat(item.total_man_power))) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref153) {
+          var name = _ref153.name;
           return name === "Day Working Hour";
         }).isVisible ? _c("td", {
           staticClass: "t_body",
@@ -35389,68 +35916,68 @@ var render = function render() {
               return _vm.worker_calculation(item);
             }
           }
-        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref141) {
-          var name = _ref141.name;
+        }, [_c("b", [_vm._v("\n                                                " + _vm._s(item.day_working_hour) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref154) {
+          var name = _ref154.name;
           return name === "Input Qty (Pcs)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.in_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref142) {
-          var name = _ref142.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.in_d_p_prod_qty, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref155) {
+          var name = _ref155.name;
           return name === "Total Output Qty (Pcs)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.out_d_p_prod_qty))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref143) {
-          var name = _ref143.name;
+        }, [_vm._v(_vm._s(_vm.numberFormat(item.out_d_p_prod_qty, 0, ".", ",")))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref156) {
+          var name = _ref156.name;
           return name === "WIP";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.in_d_p_prod_qty == null || isNaN(item.in_d_p_prod_qty) ? 0 : parseFloat(item.in_d_p_prod_qty)) - (item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref144) {
-          var name = _ref144.name;
+        }, [_vm._v("\n                                            \n                                            " + _vm._s(_vm.numberFormat(item.wip, 0, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref157) {
+          var name = _ref157.name;
           return name === "Sewing Start Date";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.sewing_start_date))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref145) {
-          var name = _ref145.name;
+        }, [_vm._v(_vm._s(item.sewing_start_date))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref158) {
+          var name = _ref158.name;
           return name === "Running Days";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.running_days))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref146) {
-          var name = _ref146.name;
+        }, [_vm._v(_vm._s(item.running_days))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref159) {
+          var name = _ref159.name;
           return name === "Day Man Hour";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(item.total_man_hrs))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref147) {
-          var name = _ref147.name;
+        }, [_vm._v(_vm._s(item.total_man_hrs))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref160) {
+          var name = _ref160.name;
           return name === "Day SAH";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref148) {
-          var name = _ref148.name;
+        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.stl_smv == null || isNaN(item.stl_smv) ? 0 : parseFloat(item.stl_smv)) / 60).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref161) {
+          var name = _ref161.name;
           return name === "Efficiency %";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref149) {
-          var name = _ref149.name;
+        }, [_vm._v(_vm._s(_vm.calculateEfficiency(line_data, item)) + "%")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref162) {
+          var name = _ref162.name;
           return name === "CPM ($)";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(item.cpm) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref150) {
-          var name = _ref150.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(item.cpm, 2, ".", ",")) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref163) {
+          var name = _ref163.name;
           return name === "Line Cost as per CPM";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref151) {
-          var name = _ref151.name;
+        }, [_vm._v(_vm._s(parseFloat(item.line_cost_as_per_cpm).toFixed(2)))]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref164) {
+          var name = _ref164.name;
           return name === "Line Earn as per CM";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref152) {
-          var name = _ref152.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))), 2, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref165) {
+          var name = _ref165.name;
           return name === "Profit/Loss";
         }).isVisible ? _c("td", {
           staticClass: "t_body"
-        }, [_vm._v("\n                                            " + _vm._s(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)).toFixed(2)) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref153) {
-          var name = _ref153.name;
+        }, [_vm._v("\n                                            " + _vm._s(_vm.numberFormat(parseFloat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty)) * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)), 2, ".", ",")) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _vm.availableColumn.find(function (_ref166) {
+          var name = _ref166.name;
           return name === "Remarks";
         }).isVisible ? _c("td", {
           staticClass: "t_body",
@@ -37940,7 +38467,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "15px"
     }
-  }, [_vm._v(_vm._s(_vm.input_field.total_day_plan_target))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.input_field.total_day_plan_target, 2, ".", ",")))])])]), _vm._v(" "), _c("div", {
     staticClass: "panel text-center",
     staticStyle: {
       width: "100%",
@@ -37957,7 +38484,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "15px"
     }
-  }, [_vm._v(_vm._s(_vm.input_field.total_day_output))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.input_field.total_day_output, 2, ".", ",")))])])]), _vm._v(" "), _c("div", {
     staticClass: "panel text-center",
     staticStyle: {
       width: "100%",
@@ -37971,10 +38498,11 @@ var render = function render() {
       height: "40px"
     }
   }, [_c("b", {
+    "class": _vm.input_field.total_day_plan_target - _vm.input_field.total_day_output < 0 ? "text-danger" : "text-success",
     staticStyle: {
       "font-size": "15px"
     }
-  }, [_vm._v(_vm._s(_vm.input_field.total_day_plan_target - _vm.input_field.total_day_output))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.input_field.total_day_plan_target - _vm.input_field.total_day_output, 2, ".", ",")))])])]), _vm._v(" "), _c("div", {
     staticClass: "panel text-center",
     staticStyle: {
       width: "100%",
@@ -37991,7 +38519,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "15px"
     }
-  }, [_vm._v(_vm._s(_vm.input_field.total_day_avg_eff) + "%")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(parseFloat(_vm.input_field.total_day_avg_eff).toFixed(1)) + "%")])])])]), _vm._v(" "), _c("div", {
     staticClass: "p-2",
     staticStyle: {
       width: "90%"
@@ -38041,7 +38569,7 @@ var render = function render() {
       "font-size": "12px",
       color: "black"
     }
-  }, [_vm._v("MTD Earn vs\n                                                                Cost (" + _vm._s(_vm.input_field.unit_name) + ")")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("MTD Earn vs Cost (" + _vm._s(_vm.input_field.unit_name) + ")")])]), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
     ref: "pieChart",
@@ -38137,13 +38665,13 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("text", {
       style: {
-        fontSize: "16px"
+        fontSize: "24px"
       },
       attrs: {
         x: _vm.radius,
-        y: 5,
+        y: 0,
         "text-anchor": "middle",
-        dy: "2.1em",
+        dy: "1.6em",
         fill: "#333",
         transform: "rotate(90, 40, 40)"
       }
@@ -38176,14 +38704,148 @@ var render = function render() {
       attrs: {
         scope: "row"
       }
-    }, [_vm._v(_vm._s(item.hr_floor_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.present_mp))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.day_working_hour))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.monthly_day_working_hour))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.plan_target))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.output_qty))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.hr_floor_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.present_mp))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.day_working_hour))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.monthly_day_working_hour))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.plan_target, 0, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.output_qty, 0, ".", ",")))]), _vm._v(" "), _c("td", {
       "class": parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)) < 0 ? "text-danger" : "text-success"
-    }, [_vm._v("\n                                        " + _vm._s(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.monthly_plan_target))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.monthly_output_qty))]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(_vm.numberFormat(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target)), 0, ".", ",")) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.monthly_plan_target, 0, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.monthly_output_qty, 0, ".", ",")))]), _vm._v(" "), _c("td", {
       "class": parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)) < 0 ? "text-danger" : "text-success"
-    }, [_vm._v("\n                                        " + _vm._s(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target))) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.plan_day_sah))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.day_achieve_sah))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.monthly_plan_day_sah))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.monthly_day_achieve_sah))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.day_man_hrs))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.monthly_day_man_hrs))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ? 0 : parseFloat(item.day_achieve_sah)) / parseFloat(item.without_minute_day_man_hrs == null || isNaN(item.without_minute_day_man_hrs) ? 0 : parseFloat(item.without_minute_day_man_hrs)) * 100).toFixed(2)) + "%\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(parseFloat(parseFloat(item.monthly_day_achieve_sah == null || isNaN(item.monthly_day_achieve_sah) ? 0 : parseFloat(item.monthly_day_achieve_sah)) / parseFloat(item.without_minute_monthly_day_man_hrs == null || isNaN(item.without_minute_monthly_day_man_hrs) ? 0 : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)) + "%\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.earn_mtd))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.cost_mtd))]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(_vm.numberFormat(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)), 0, ".", ",")) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.plan_day_sah, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.day_achieve_sah, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.monthly_plan_day_sah, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.monthly_day_achieve_sah, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.day_man_hrs, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.monthly_day_man_hrs, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) == 0 ? 0 : parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ? 0 : parseFloat(item.day_achieve_sah)) / isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) * 100).toFixed(2)) + "%\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(parseFloat(parseFloat(item.monthly_day_achieve_sah == null || isNaN(item.monthly_day_achieve_sah) ? 0 : parseFloat(item.monthly_day_achieve_sah)) / parseFloat(item.without_minute_monthly_day_man_hrs == null || isNaN(item.without_minute_monthly_day_man_hrs) ? 0 : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)) + "%\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.earn_mtd, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.numberFormat(item.cost_mtd, 2, ".", ",")))]), _vm._v(" "), _c("td", {
       "class": parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd)) < 0 ? "text-danger" : "text-success"
-    }, [_vm._v("\n                                        " + _vm._s(parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))).toFixed(2)) + "\n                                    ")])])];
-  })], 2)])])])])])]);
+    }, [_vm._v("\n                                        " + _vm._s(_vm.numberFormat(parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))), 2, ".", ",")) + "\n                                    ")])])];
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalPresentManPower(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalDay(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalMtd(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalPlanTarget(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalOutputQty(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.totalDayDeviation(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalMonthlyPlanTarget(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalMonthlyOutputQty(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.totalMonthlyDeviation(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalDayPlanSah(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalDayAchieveSah(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalMonthlyPlanSah(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalMonthlyAchieveSah(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalDayHrs(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalMtdHrs(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalEarnMtd(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      textContent: _vm._s(_vm.totalCostMtd(_vm.input_field.data))
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "700"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.totalPLMtd(_vm.input_field.data))
+    }
+  })])], 2)])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -38257,7 +38919,14 @@ var staticRenderFns = [function () {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
       "font-size": "10px",
-      color: "black"
+      color: "black",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    },
+    attrs: {
+      title: "Plan Target Qty"
     }
   }, [_vm._v("Plan Target Qty")])]);
 }, function () {
@@ -38274,7 +38943,14 @@ var staticRenderFns = [function () {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
       "font-size": "10px",
-      color: "black"
+      color: "black",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    },
+    attrs: {
+      title: "Achievement Qty"
     }
   }, [_vm._v("Achievement Qty")])]);
 }, function () {
@@ -38291,7 +38967,14 @@ var staticRenderFns = [function () {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
       "font-size": "10px",
-      color: "black"
+      color: "black",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    },
+    attrs: {
+      title: "Deviation Qty"
     }
   }, [_vm._v("Deviation Qty")])]);
 }, function () {
@@ -38308,7 +38991,14 @@ var staticRenderFns = [function () {
     staticClass: "mb-3 font-weight-bold text-white",
     staticStyle: {
       "font-size": "10px",
-      color: "black"
+      color: "black",
+      display: "-webkit-box",
+      "-webkit-line-clamp": "1",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden"
+    },
+    attrs: {
+      title: "Eff. Achievement"
     }
   }, [_vm._v("Eff. Achievement")])]);
 }, function () {
@@ -46607,7 +47297,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\r\n    height: calc(100vh - 375px);\r\n    text-align: center;\r\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\r\n    z-index: 1 !important;\n}\n.main_header_top>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(2) {\r\n    position: sticky;\r\n    left: 95px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(3) {\r\n    position: sticky;\r\n    left: 200px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(4) {\r\n    position: sticky;\r\n    left: 450px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(5) {\r\n    position: sticky;\r\n    left: 555px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(6) {\r\n    position: sticky;\r\n    left: 705px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.body_part>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(2) {\r\n    position: sticky;\r\n    left: 95px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(3) {\r\n    position: sticky;\r\n    left: 200px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(4) {\r\n    position: sticky;\r\n    left: 450px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(5) {\r\n    position: sticky;\r\n    left: 555px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(6) {\r\n    position: sticky;\r\n    left: 705px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:first-child,\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(2),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(3),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(4),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(5),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(6) {\r\n    background: #deefbc !important;\n}\n#per-page-dropdown[data-v-7f6f0421]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-7f6f0421] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-7f6f0421]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-7f6f0421]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-7f6f0421]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-7f6f0421]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-7f6f0421]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.table .t_head[data-v-7f6f0421]:last-child,.table .t_body[data-v-7f6f0421]:last-child {\r\n  width: 100%;\n}\r\n", ""]);
+exports.push([module.i, "\n.t_head[data-v-7f6f0421] {\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.table-responsive[data-v-7f6f0421] {\r\n    height: calc(100vh - 375px);\r\n    text-align: center;\r\n    white-space: nowrap;\n}\n.sticky-top[data-v-7f6f0421] {\r\n    z-index: 1 !important;\n}\n.main_header_top>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(2) {\r\n    position: sticky;\r\n    left: 50px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(3) {\r\n    position: sticky;\r\n    left: 100px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(4) {\r\n    position: sticky;\r\n    left: 350px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(5) {\r\n    position: sticky;\r\n    left: 455px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.sub_header>th[data-v-7f6f0421]:nth-child(6) {\r\n    position: sticky;\r\n    left: 555px;\r\n    z-index: 0;\r\n    background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);\r\n    color: white;\n}\n.body_part>th[data-v-7f6f0421]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(2) {\r\n    position: sticky;\r\n    left: 50px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(3) {\r\n    position: sticky;\r\n    left: 100px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(4) {\r\n    position: sticky;\r\n    left: 350px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(5) {\r\n    position: sticky;\r\n    left: 455px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.body_part>th[data-v-7f6f0421]:nth-child(6) {\r\n    position: sticky;\r\n    left: 555px;\r\n    z-index: 0;\r\n    background: white;\r\n    color: black;\n}\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:first-child,\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(2),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(3),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(4),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(5),\r\n.day_efficiency_table tr:hover td[data-v-7f6f0421]:nth-child(6) {\r\n    background: #deefbc !important;\n}\n#per-page-dropdown[data-v-7f6f0421]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-7f6f0421] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-7f6f0421]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-7f6f0421]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-7f6f0421]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-7f6f0421]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-7f6f0421]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.table .t_head[data-v-7f6f0421]:last-child,.table .t_body[data-v-7f6f0421]:last-child {\r\n  width: 100%;\n}\r\n", ""]);
 
 // exports
 
@@ -310199,6 +310889,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_5__);
 /* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! vuetify */ "./node_modules/vuetify/dist/vuetify.js");
 /* harmony import */ var vuetify__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(vuetify__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var _plugins_mixin_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./plugins/mixin.js */ "./resources/js/plugins/mixin.js");
 __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
 
@@ -310221,7 +310912,9 @@ __webpack_require__(/*! ./resources/billBooking */ "./resources/js/resources/bil
 __webpack_require__(/*! ./resources/machineInventory */ "./resources/js/resources/machineInventory.js");
 __webpack_require__(/*! ./resources/indentTracking */ "./resources/js/resources/indentTracking.js");
 __webpack_require__(/*! ./resources/industrial-engineering */ "./resources/js/resources/industrial-engineering.js");
+// require('./resources/finance');
 
+Vue.mixin(_plugins_mixin_js__WEBPACK_IMPORTED_MODULE_7__["default"]);
 // Datatable Core Component
 __webpack_require__(/*! ./resources/datatable */ "./resources/js/resources/datatable.js");
 var app = new Vue({
@@ -310232,6 +310925,136 @@ var app = new Vue({
     }
   },
   vuetify: new vuetify__WEBPACK_IMPORTED_MODULE_6___default.a()
+});
+
+/***/ }),
+
+/***/ "./resources/js/plugins/mixin.js":
+/*!***************************************!*\
+  !*** ./resources/js/plugins/mixin.js ***!
+  \***************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  methods: {
+    numberFormat: function numberFormat(number, decimals, decPoint, thousandsSep) {
+      // eslint-disable-line camelcase
+      //  discuss at: https://locutus.io/php/number_format/
+      // original by: Jonas Raoni Soares Silva (https://www.jsfromhell.com)
+      // improved by: Kevin van Zonneveld (https://kvz.io)
+      // improved by: davook
+      // improved by: Brett Zamir (https://brett-zamir.me)
+      // improved by: Brett Zamir (https://brett-zamir.me)
+      // improved by: Theriault (https://github.com/Theriault)
+      // improved by: Kevin van Zonneveld (https://kvz.io)
+      // bugfixed by: Michael White (https://getsprink.com)
+      // bugfixed by: Benjamin Lupton
+      // bugfixed by: Allan Jensen (https://www.winternet.no)
+      // bugfixed by: Howard Yeend
+      // bugfixed by: Diogo Resende
+      // bugfixed by: Rival
+      // bugfixed by: Brett Zamir (https://brett-zamir.me)
+      //  revised by: Jonas Raoni Soares Silva (https://www.jsfromhell.com)
+      //  revised by: Luke Smith (https://lucassmith.name)
+      //    input by: Kheang Hok Chin (https://www.distantia.ca/)
+      //    input by: Jay Klehr
+      //    input by: Amir Habibi (https://www.residence-mixte.com/)
+      //    input by: Amirouche
+      //   example 1: number_format(1234.56)
+      //   returns 1: '1,235'
+      //   example 2: number_format(1234.56, 2, ',', ' ')
+      //   returns 2: '1 234,56'
+      //   example 3: number_format(1234.5678, 2, '.', '')
+      //   returns 3: '1234.57'
+      //   example 4: number_format(67, 2, ',', '.')
+      //   returns 4: '67,00'
+      //   example 5: number_format(1000)
+      //   returns 5: '1,000'
+      //   example 6: number_format(67.311, 2)
+      //   returns 6: '67.31'
+      //   example 7: number_format(1000.55, 1)
+      //   returns 7: '1,000.6'
+      //   example 8: number_format(67000, 5, ',', '.')
+      //   returns 8: '67.000,00000'
+      //   example 9: number_format(0.9, 0)
+      //   returns 9: '1'
+      //  example 10: number_format('1.20', 2)
+      //  returns 10: '1.20'
+      //  example 11: number_format('1.20', 4)
+      //  returns 11: '1.2000'
+      //  example 12: number_format('1.2000', 3)
+      //  returns 12: '1.200'
+      //  example 13: number_format('1 000,50', 2, '.', ' ')
+      //  returns 13: '100 050.00'
+      //  example 14: number_format(1e-8, 8, '.', '')
+      //  returns 14: '0.00000001'
+      number = (number + '').replace(/[^0-9+\-Ee.]/g, '');
+      var n = !isFinite(+number) ? 0 : +number;
+      var prec = !isFinite(+decimals) ? 0 : Math.abs(decimals);
+      var sep = typeof thousandsSep === 'undefined' ? ',' : thousandsSep;
+      var dec = typeof decPoint === 'undefined' ? '.' : decPoint;
+      var s = '';
+      var toFixedFix = function toFixedFix(n, prec) {
+        if (('' + n).indexOf('e') === -1) {
+          return +(Math.round(n + 'e+' + prec) + 'e-' + prec);
+        } else {
+          var arr = ('' + n).split('e');
+          var sig = '';
+          if (+arr[1] + prec > 0) {
+            sig = '+';
+          }
+          return (+(Math.round(+arr[0] + 'e' + sig + (+arr[1] + prec)) + 'e-' + prec)).toFixed(prec);
+        }
+      };
+      // @todo: for IE parseFloat(0.55).toFixed(0) = 0;
+      s = (prec ? toFixedFix(n, prec).toString() : '' + Math.round(n)).split('.');
+      if (s[0].length > 3) {
+        s[0] = s[0].replace(/\B(?=(?:\d{3})+(?!\d))/g, sep);
+      }
+      if ((s[1] || '').length < prec) {
+        s[1] = s[1] || '';
+        s[1] += new Array(prec - s[1].length + 1).join('0');
+      }
+      return s.join(dec);
+    }
+  },
+  currencyFormat: function currencyFormat(number) {
+    var currency = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'USD';
+    var locale = arguments.length > 2 ? arguments[2] : undefined;
+    if (locale == undefined) {
+      switch (currency) {
+        case 'USD':
+          locale = 'en-US';
+          break;
+        case 'BDT':
+          locale = 'bn-BD';
+          break;
+        case 'EUR':
+          locale = 'en-GB';
+          break;
+        case 'CNY':
+          locale = 'zh-CN';
+          break;
+        case 'JPY':
+          locale = 'ja-JP';
+          break;
+        case 'HKD':
+          locale = 'zh-HK';
+          break;
+        default:
+          locale = 'en-US';
+          break;
+      }
+    }
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: currency,
+      currencySign: 'accounting'
+    }).format(number);
+  }
 });
 
 /***/ }),

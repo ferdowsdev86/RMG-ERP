@@ -2623,7 +2623,7 @@ class StyleController extends Controller
 
                 return redirect()
                     ->back()
-                    ->with("success", "Style Copied Successfuly!!");
+                    ->with("success", "Style Copied Successful!!");
             } else {
                 return back()
                     ->withInput()
@@ -4349,7 +4349,7 @@ class StyleController extends Controller
                         }
 
                         $this->logFileWrite(
-                            "Style Size Gruop Created",
+                            "Style Size Group Created",
                             DB::getPdo()->lastInsertId()
                         );
                     }
@@ -4376,14 +4376,12 @@ class StyleController extends Controller
                 $bomlist = BomCosting::where(
                     "mr_style_stl_id",
                     $request->style_id
-                )->get();
-
+                )->orderBy('sl', 'asc')->get();
                 if (!empty($bomlist)) {
                     foreach ($bomlist as $bom) {
                         BomCosting::insert([
                             "mr_style_stl_id" => $stl_id,
-                            "mr_material_category_mcat_id" =>
-                            $bom->mr_material_category_mcat_id,
+                            "mr_material_category_mcat_id" => $bom->mr_material_category_mcat_id,
                             "mr_cat_item_id" => $bom->mr_cat_item_id,
                             "item_description" => $bom->item_description,
                             "clr_id" => $bom->clr_id,
@@ -4402,6 +4400,7 @@ class StyleController extends Controller
                             "precost_req_qty" => $bom->precost_req_qty,
                             "precost_unit_price" => $bom->precost_unit_price,
                             "precost_value" => $bom->precost_value,
+                            "depends_on" => $bom->depends_on,
                         ]);
                     }
                 }

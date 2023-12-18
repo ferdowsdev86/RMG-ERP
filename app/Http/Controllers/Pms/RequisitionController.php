@@ -354,6 +354,8 @@ class RequisitionController extends Controller
             return redirect()->back();
         }
 
+        $userList=User::select('users.name','users.id')->get();
+
         try {
             $task = null;
             if(request()->has('task-id')){
@@ -597,11 +599,17 @@ class RequisitionController extends Controller
                 'project_id'=>($request->approval_qty=='true')?$request->project_id:(isset($request->project_id)?$request->project_id:null),
                 'deliverable_id' =>($request->approval_qty=='true')?$request->deliverable_id:(isset($request->deliverable_id)?$request->deliverable_id:null),
                 'project_task_id' =>($request->approval_qty=='true')?$request->project_task_id:(isset($request->project_task_id)?$request->project_task_id:null),
-                'status'=>($request->approval_qty=='true')?0:3,
                 'type' => $request->type,
                 'total_amount' => $total_amount,
                 'remarks'=>$request->remarks,
+              //  'status'=>($request->approval_qty=='true')?0:3,
+                'status'=>($request->approval_qty=='true')?0:1,
+                'approved_id' => 1,
+                'is_send_to_rfp' => 'yes',
+                'delivery_status' => 'processing',
+                'approval_by'=>$request->approval_by,
             ]);
+
 
             if($request->hasFile('file')){
                 $requisition->attachment = $this->fileUpload($request->file('file'), 'upload/requisition-attachments');
@@ -1222,7 +1230,7 @@ class RequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
-            // dd($request->all());
+            //  dd($request->all());
             $requisition = Requisition::with(['requisitionItems','relUsersList'])->where('id',$request->id)->first();
             if(isset($requisition->id)){
                 $newStatus = $request->status;

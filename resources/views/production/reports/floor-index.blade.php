@@ -1,16 +1,16 @@
 @extends('production.layout')
 @section('title', 'Floor Status')
 @section('main-content')
-    <div class="main-content">
+    <div class="main-content floor-status">
         <div class="main-content-inner">
             <div class="iq-card iq-accordion-block accordion-active">
             <div class="active-mat clearfix">
                 <div class="container-fluid">
-                    <div class="row">
-                        <div class="col pb-0">
+                    <div id="floor-status-row" class="row">
+                        <div class="col-md-12 pb-0">
                             <span class="header-title"> Floor Att Status</span>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-md-3 col-xs-6 pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <select name="unit" class="form-control capitalize select-search" id="unit"  >
                                     <option value=""> Select Unit</option>
@@ -21,7 +21,7 @@
                               <label for="unit">Unit</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-md-3 col-xs-6 pb-0">
                             <div class="form-group has-float-label select-search-group">
                                 <select name="floor_id" class="form-control capitalize select-search" id="floor_id" disabled >
                                     <option selected="" value="">Choose...</option>
@@ -30,17 +30,17 @@
                             </div>
                         </div>
 
-                        <div class="col pb-0">
+                        <div class="col-md-3 col-xs-6 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" class="report_date datepicker form-control" id="in_date" name="in_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                                 <label for="incentive-date">Date</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col-md-3 col-xs-6 pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" onclick="filter()"><i class="fa fa-search"></i> Generate</button>
                                 &nbsp;&nbsp; &nbsp;&nbsp; 
-                                <button type="button" class="btn btn-outline-primary" onclick="printMe('result-data')"><i class="fa fa-print"></i> </button>
+                                <button type="button" class="btn btn-outline-primary hide-mobile" onclick="printMe('result-data')"><i class="fa fa-print"></i> </button>
                             </div>
                         </div>
                     </div>

@@ -149,6 +149,7 @@ class StoreIssueController extends Controller
             }
         }
         $getItem = item_by_id();
+        $getTex = thread_tex_by_id();
         DB::beginTransaction();
         // dd($request->all());
         try {
@@ -226,27 +227,44 @@ class StoreIssueController extends Controller
 
                 $inv_segment = $qty_inv_seg;
                 $piDetailsIds = array_column($inv_segment, 'pi_details_id');
+                $singleInv = array_values($inv_segment)[0];
                 $grn_price = 0;
                 $grn_per_price = 0;
+                $item_per_price = 0;
                 if(count($piDetailsIds)>0){
+                    $grnFlag = 0;
                     $grnInfo = DB::table('mbm_store_inventory.gate_in_grn')->select(DB::raw('SUM(amount_bdt) as a'), DB::raw('SUM(qty) as q'))->whereIn('cm_pi_details_id', $piDetailsIds)->groupBy('cm_pi_details_id')->get()->first();
+                    // dd($piDetailsIds, $grnInfo, $qty_inv_seg);
                     if(isset($grnInfo->a) && $grnInfo->a > 0 && isset($grnInfo->q) && $grnInfo->q > 0){
                         $grn_price = number_format($grnInfo->a/$grnInfo->q, 3, '.', '');
-                        if(isset($value['approved_consumption']) && $value['approved_consumption'] > 0){
+                        $grnFlag = 1;
+                    }
+                    if(isset($value['approved_consumption']) && $value['approved_consumption'] > 0){
+                        if($grnFlag == 1){
                             $grn_per_price = number_format($grn_price * $value['approved_consumption'], 3, '.', '');
-                        }elseif($request->item_type != 1 && isset($value['uom_name']) && $value['uom_name'] != 'Piece'){
-                            $grn_per_price = number_format($grn_price * $value['unit_consumption'], 3, '.', '');
-                        }elseif($value['item_name'] == 'Thread'){
-                            $grn_per_price = number_format($grn_price / 8.33, 3, '.', '');
                         }
+                        $item_per_price = number_format($singleInv['unit_price'] * $value['approved_consumption'], 3, '.', '');
+                    }elseif($request->item_type != 1 && isset($value['uom_name']) && $value['uom_name'] != 'Piece'){
+                        if($grnFlag == 1){
+                            $grn_per_price = number_format($grn_price * $value['unit_consumption'], 3, '.', '');
+                        }
+                        $item_per_price = number_format($singleInv['unit_price'] * $value['unit_consumption'], 3, '.', '');
+                    }elseif($value['item_name'] == 'Thread'){
+                        // per price calculate
+                        $texLength = $getTex[$value['tex_id']]->length??1;
+                        $texPcs = round($texLength/$value['unit_consumption'])??1;
+                        if($grnFlag == 1){
+                            $grn_per_price = number_format($grn_price / $texPcs, 3, '.', '');
+                        }
+                        $item_per_price = number_format($singleInv['unit_price'] / $texPcs, 3, '.', '');
                     }
                 }
-                // dd($grn_price, $grn_per_price);
-                $singleInv = array_values($inv_segment)[0];
+                
                 $singleInv['group'] = $singleInv['order_id'].$singleInv['item_id'];
                 $singleInv['issue_qty'] = $value['qty'];
                 $singleInv['grn_price'] = $grn_price;
                 $singleInv['grn_per_price'] = $grn_per_price;
+                $singleInv['item_per_price'] = $item_per_price == 0?$singleInv['unit_price']:$item_per_price;
                 $inv_details[] = $singleInv;
                 // issue update
                 $issueDetails = [
@@ -781,7 +799,7 @@ class StoreIssueController extends Controller
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
             // update bom costing table
             $bomId = DB::table('cm_pi_details')->where('id', $value['pi_details_id'])->pluck('mr_order_bom_costing_booking_id')->first();
-            $u_price = $value['unit_price'];
+            $u_price = $value['item_per_price']??$value['unit_price'];
             if(isset($value['grn_per_price']) && $value['grn_per_price'] > 0){
                 $u_price = $value['grn_per_price'];
             }

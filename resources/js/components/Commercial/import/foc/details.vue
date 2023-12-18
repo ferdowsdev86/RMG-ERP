@@ -11,7 +11,7 @@
         </div>
 
         <div class="panel-body" id="printArea">
-            <h2 class="text-center">FOC Details</h2>
+            <u><h2 class="text-center">FOC Details</h2></u>
             <h5 class="text-center" style="width: auto;">FILE # {{ this.data.files[0].file_no }}</h5>
             <div class="row mt-2">
                 <div class="col-12">
@@ -19,20 +19,22 @@
                         <table class="table table-sm table-borderless table-hover">
                             <tbody>
                                 <tr style="height: 35px !important;">
-                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">
-                                        {{ data.foc_items[0].foc_no }}
+                                    <th style="text-align: left !important; width: 33.33%;padding:0px;">
+                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">
+                                            {{ data.import_foc.mcat_id == 1 ? "FAB" : data.import_foc.mcat_id == 2 ? "ACC" : "" }}
+                                        </span>
                                     </th>
-                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">
-                                        {{ 
-                                            data.import_foc.mcat_id == 1 ? "FAB" :
-                                            data.import_foc.mcat_id == 2 ? "ACC" : ""
-                                        }}
+                                    <th style="text-align: center; width: 33.33%;">
+                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">{{data.import_foc.ship_mode}}</span>
                                     </th>
-                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">
-                                        {{ data.import_foc.ship_mode }}
+                                    <th style="text-align: right !important; width: 33.33%;padding:0px;">
+                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">FREIGHT : {{ data.import_foc.freight }}</span>
                                     </th>
-                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">
-                                        {{data.sales_contract_wise_file[0].short_code}}</th>
+                                </tr>
+                                <tr>
+                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">{{data.sales_contract_wise_file[0].short_code}}</th>
+                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">{{data.foc_items[0].foc_no}}</th>
+                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">{{data.booking_id}}</th>
                                 </tr>
                             </tbody>
                         </table>
@@ -48,7 +50,9 @@
                             </tr>
                             <tr>
                                 <th style="border: 1px solid #b7b5b5 !important;">NAME&nbsp;OF&nbsp;SUPPLIER</th>
-                                <td style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{data.import_foc.sup_name}}</td>
+                                <td style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{data.import_foc.sup_name}}</td>
+                                <th style="border: 1px solid #b7b5b5 !important;">INVOICE&nbsp;NO</th>
+                                <td style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{data.import_foc.invoice_no}}</td>
                             </tr>
 
                             <tr>
@@ -72,20 +76,20 @@
                                 <td style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{data.import_foc.weight }}</td>
                             </tr>
                             <tr>
-                                <th style="border: 1px solid #b7b5b5 !important;">INVOICE&nbsp;NO</th>
-                                <td style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{data.import_foc.invoice_no}}</td>
+                                <th style="border: 1px solid #b7b5b5 !important;">PACKAGE&nbsp;QUANTITY</th>
+                                <td style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{data.import_foc.package}}</td>
                                 <th style="border: 1px solid #b7b5b5 !important;">CBM</th>
                                 <td style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{data.import_foc.cbm}}</td>
                             </tr>
                             <tr>
-                                <th style="border: 1px solid #b7b5b5 !important; width: 20%;">PACKAGE&nbsp;QUANTITY</th>
-                                <td style="text-align: left; border: 1px solid #b7b5b5 !important; width: 35%;">&nbsp;{{ data.import_foc.package }}</td>
+                                <th style="border: 1px solid #b7b5b5 !important; width: 20%;">INVOICE&nbsp;DATE</th>
+                                <td style="text-align: left; border: 1px solid #b7b5b5 !important; width: 35%;">&nbsp;{{ data.import_foc.invoice_date }}</td>
                                 <th style="border: 1px solid #b7b5b5 !important; width: 15%;">UOM</th>
                                 <td style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">&nbsp;{{data.foc_data[0].uom_name}}</td>
                             </tr>
                             <tr>
-                                <th style="border: 1px solid #b7b5b5 !important; width: 20%;">INVOICE&nbsp;DATE</th>
-                                <td style="text-align: left; border: 1px solid #b7b5b5 !important; width: 35%;">&nbsp;{{data.import_foc.invoice_date}}</td>
+                                <th style="border: 1px solid #b7b5b5 !important; width: 20%;">HBL&nbsp;NO</th>
+                                <td style="text-align: left; border: 1px solid #b7b5b5 !important; width: 35%;">&nbsp;{{data.import_foc.hbl_no}}</td>
                                 <th style="border: 1px solid #b7b5b5 !important; width: 15%;">MBL&nbsp;NO</th>
                                 <td style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">&nbsp;{{data.import_foc.bl_no}}</td>
                             </tr>
@@ -102,9 +106,11 @@
 
             <div class="row">
                 <div class="col-12">
-                    <h4 class="border-left-heading">
-                        ITEM DETAILS :
-                    </h4>
+                    <u>
+                        <h4 class="border-left-heading">
+                            ITEM DETAILS :
+                        </h4>
+                    </u>
                 </div>
 
                 <div class="col-12">
@@ -135,6 +141,46 @@
                                 <td style="border: 1px solid #b7b5b5;text-align:center;">{{ focItem.qty }}</td>
                                 <td style="border: 1px solid #b7b5b5;text-align:center;">{{ focItem.uom_name }}</td>
                                 <td style="border: 1px solid #b7b5b5;text-align:center;">{{ focItem.value }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <u>
+                        <h4 class="border-left-heading">
+                            VESSEL INFORMATION :
+                        </h4>
+                    </u>
+                </div>
+
+                <div class="col-12">
+                    <table class="table table-sm table-borderless table-hover">
+                        <tbody>
+                            <!-- <tr v-if="!epz_ship_mode"> -->
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="1">SHIPPING COMPANY</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{data.import_foc.ship_co || ''}}</th>
+                            </tr>
+
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="1">M.VESSEL & VOYAGE NO</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{data.import_foc.mother_vessel_name!=null?data.import_foc.mother_vessel_name:''}}&nbsp;{{data.import_foc.mother_voyage_no}}</th>
+                            </tr>
+
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="1">F.VESSEL & VOYAGE NO</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{data.import_foc.feeder_vessel_name!=null?data.import_foc.feeder_vessel_name:''}}&nbsp;{{data.import_foc.feeder_voyage_no}}
+                                </th>
+                            </tr>
+
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 24.66%;">ETA&nbsp;BANGLADESH</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 16.66%;">{{data.import_foc.eta_ctg || ''}}</th>
+                                <th style="text-align: center; border: 1px solid #b7b5b5 !important; width: 19.66%;">UNSTUFF</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 19.66%;">{{data.import_foc.container_unstuff_date || ''}}</th>
                             </tr>
                         </tbody>
                     </table>
@@ -237,13 +283,9 @@
         },
 
         props: ["data"],
-
         mounted() {},
-
-        created() {
-        },
-        computed: {
-        },
+        created() {},
+        computed: {},
         methods: {
             printFunction() {
                 var base_url = window.location.origin;

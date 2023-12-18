@@ -2,57 +2,26 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
-use App\Http\Controllers\Controller;
-use App\Exports\MachineInventory\ExportDayEfficiency;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
-use DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\MachineInventory\ExportDayEfficiency;
 
 class DayEfficiencyController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory
      */
     public function index()
     {
         $data['units'] = unit_by_id();
         $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
+        
         return view('machine_inventory/day_efficiency/index', compact('data'));
-    }
-
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
     }
 
     /**
@@ -76,6 +45,8 @@ class DayEfficiencyController extends Controller
         $year = date('Y',strtotime($startOfTheMonth));
         $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',$fields->unit_id],['res_month',$month],['res_year',$year]])->first();
         $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
+
+        $oprId = 2;
 
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
@@ -119,6 +90,56 @@ class DayEfficiencyController extends Controller
             ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             // ->orderBy('c.serial', 'asc')
             ->get();
+
+        // WIP Calculation        
+        $poIds = $query->pluck('po_id')->unique();
+        // DB::enableQueryLog();
+        $totalProductionsLineNStatusWise = DB::table('daily_productions as dp')
+                ->selectRaw("dp.prod_qty, dp.po_id, dp.status, dp.prod_date, pt.hr_line_id")
+                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                ->whereIn('dp.po_id', $poIds)
+                // ->where('dp.po_id', 21976)
+                ->where('pt.hr_unit_id', $fields->unit_id)
+                ->where('dp.mr_operation_type_id', $oprId)
+                ->where('pt.production_date', '<=', $fields->production_date)
+                // ->groupBy("pt.hr_line_id", "dp.po_id", "dp.status")
+                ->get()
+                ->groupBy(["hr_line_id", "po_id", "status"]);
+        // dd(DB::getQueryLog());
+        // dd($totalProductionsLineNStatusWise);
+
+        $totalInNOut = [];
+        $totalProductionsLineNStatusWise->map(function ($lines, $lk) use (&$totalInNOut) {
+            if (!isset($totalInNOut[$lk])) $totalInNOut[$lk] = [];
+            $lines->map(function ($pos, $pk) use (&$totalInNOut, $lk) {
+                if (!isset($totalInNOut[$lk][$pk])) $totalInNOut[$lk][$pk] = [];
+                $pos->map(function ($statuses, $statusk) use (&$totalInNOut, $lk, $pk) {
+                    $totalInNOut[$lk][$pk][$statusk] = $statuses->sum('prod_qty');
+                });
+            });
+        });
+
+        // dd($totalInNOut);
+
+        $wips = [];
+        collect($totalInNOut)->map(function ($lines, $lk) use (&$wips) {
+            collect($lines)->map(function ($pos, $pk) use (&$wips, $lk) {
+                $wip = 0;
+                if (isset($pos['In'])) {
+                    $wip += $pos['In'];
+                }
+                if (isset($pos['Out'])) {
+                    $wip -= $pos['Out'];
+                }
+                if (!isset($wips[$lk])) $wips[$lk] = [];
+                $wips[$lk][$pk] = $wip;
+            });
+        });
+
+
+        // dd($wips);
+        // end of wip calculation
+        
         $count_day = DB::table('daily_productions as dp')
             ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
             ->whereBetween('pt.production_date', [$startOfTheMonth, $endOfTheMonth])
@@ -133,8 +154,10 @@ class DayEfficiencyController extends Controller
             ->whereIn('dp.clr_id', $query->pluck('clr_id')->unique())
             ->where('dp.status', 'Out')
             ->get();
+        // dd($wips);
         $countDay = $count_day->groupBy(['hr_line_id', 'stl_id', 'order_id', 'po_id', 'clr_id']);
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $monthYear = Carbon::parse($fields->production_date)->format('Y-m');
+        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
         $buyers = buyer_by_id();
@@ -142,10 +165,13 @@ class DayEfficiencyController extends Controller
 
         $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm) {
-            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm) {
-                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm) {
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm, $wips) {
+            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm, $wips) {
+                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm, $wips) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
+                    $d['wip'] = $wips[$d['hr_line_id']][$d['po_id']];
+                    // if ($d['po_id'] == 21976) dd($d['wip']);
+                    // dd($d['po_id'], $d['hr_line_id'], $wips[$d['hr_line_id']][$d['po_id']]);
                     $status_wise_out_qty = $r->groupBy('d_p_status');
                     $d['buyer'] = isset($r[0]->mr_buyer_b_id) ? $buyers[$r[0]->mr_buyer_b_id]->b_shortname : null;
                     $d['color_name'] = isset($r[0]->clr_id) ? $color[$r[0]->clr_id]->clr_name : null;
@@ -224,25 +250,17 @@ class DayEfficiencyController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Update';
+            
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
+            
             return $data;
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
     public function get_sewing_daily_line_targets($id)
     {
         $data['value'] = DB::table('pt_sewing_daily_line_targets')->select('man_hrs', 'total_man_hrs', 'mo', 'helper', 'iron_man')->where('id', $id)->first();

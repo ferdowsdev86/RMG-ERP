@@ -66,7 +66,7 @@
                             <template v-for="size in item.records">
                                 <template v-for="row in size">
                                     <template v-for="(_row, _r) in row">
-                                        <tr>
+                                        <tr :class="_row.printed">
                                             <td>{{ _row.bundle_no }}</td>
                                             <td>{{ _row.size }} ({{ _row.size_group }}) ({{ _row.po_no }})</td>
                                             <td>{{ _row.start_ply }}</td>
@@ -81,7 +81,9 @@
                                         <td style="height: 28.56px;" colspan="4"></td>
                                         <td style="height: 28.56px;"><strong>{{ row.reduce((a, b) =>  parseInt(a) + parseInt(b.qty), 0) }}</strong></td>
                                         <td style="height: 28.56px;"></td>
-                                        <td><button class="btn btn-sm btn-success pull-right" @click="printGrpPo(item, row)">QR Generate Group Wise</button></td>
+                                        <td>
+                                            <!-- <button class="btn btn-sm btn-success pull-right" @click="printGrpPo(item, row)">QR Generate Group Wise</button> -->
+                                        </td>
                                     </tr>
                                 </template>
                             </template>
@@ -102,7 +104,7 @@
                     <div class="modal-header">
 
                         <a> Bundle Cut </a>
-                        <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
+                        <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')" id="printMe" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     </div>
@@ -135,42 +137,7 @@
                                         </div>
                                     </div>
                                 </template>
-                                <!-- <template v-else-if="isBlukPoProcess">
-                                    <template v-for="(_p_i, pk) in po_info">
-                                        <template v-for="(_po_info, pik) in _p_i">
-                                            <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000;padding-bottom:13px;">
-                                                <template v-if="p._cut_no != undefined">
-                                                    <p style="text-align:center; font-size:24px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
-                                                    <p style="text-align:center; font-size:20px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
-                                                    <p style="text-align:center; font-size:30px; font-weight:bold;"><strong>{{ p._bundle_no }}</strong></p>
-                                                    <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>{{ p._cut_no }}</strong></p>
-                                                    <p style="text-align:center; font-size:18px; font-weight:bold;"><strong>--- END HERE ---</strong></p>
-                                                </template>
-                                                <template v-else>
-                                                    <div class="text-center" style="width:120px;">
-                                                        <p style="font-size:13px; font-weight:bold;letter-spacing: 2px; letter-space padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">{{ p.po_no }}</p>
-                                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center">
-
-                                                            {{ p.clr_name.length >= 13 ? p.clr_name.substring(0,13) + ".." : p.clr_name }}
-                                                        </p>
-
-                                                        <p style="font-size:12px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;line-height:1">
-                                                            {{ p.stl_no.length >= 13 ? p.stl_no.substring(0,13) + ".." : p.stl_no }}
-                                                        </p>
-                                                        <p style="font-size:12px;font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;text-align:center;line-height:1">{{ p.size }}({{ k+1 }})</p>
-                                                        <p style="font-size:15px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;line-height:1">
-                                                            C#{{ p.cut_no }}-B#{{ p.bundle_no }}
-                                                        </p>
-                                                        <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 105px;text-align:center">
-                                                        <p style="font-size:18px; font-weight:bold; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0; font-weight:bold;margin-left:0px;text-align:center;text-transform:uppercase;">
-                                                            {{ p.shade }}-{{ p.shrinkage }}
-                                                        </p>
-                                                    </div>
-                                                </template>
-                                            </div>
-                                        </template>
-                                    </template>
-                                </template> -->
+                                
                                 <template v-else>
                                     <template v-for="(_po_info, pik) in po_info">
                                         <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000; width: 70px">
@@ -238,17 +205,9 @@ export default {
     },
     methods: {
         printReport(masterId) {
-            console.log('oops');
+            // console.log('oops');
             window.open(`${this.$parent.dataUrl}/${masterId}/records?action=print`, '_blank');
-            // console.log('invoke print');
-            // var base_url = window.location.origin;
-            // var print = new SimplePrint({
-            //     styles: [
-            //         // base_url + "/assets/css/bootstrap-5-2-0.css",
-            //         base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) === 49 ? "gstar-export-invoice.css" : "export-invoice.css"),
-            //     ],
-            // });
-            // print.render(document.getElementById("printArea"));
+            
         },
         saveNumOfItem(masterId) {
             axios.patch(`${this.$parent.dataUrl}/${masterId}/records`, { 'num_of_item': this.numberOfItem })
@@ -325,7 +284,7 @@ export default {
                 let po_info = [];
                 let noRange = _.range(parseInt(row.qty));
                 let today = new Date();
-                let timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                 let data = '';
 
                 // console.log(noRange)
@@ -382,9 +341,10 @@ export default {
             let noRange = _.range(parseInt(row.qty));
             // console.log(noRange);
             const today = new Date();
-            let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+            let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
             var data = '';
-            noRange.forEach(i=>{
+            for (let i = 0; i < noRange.length; i++) {
                 let d = [];
                 d['master_id'] = item.id;
                 d['ssid'] = item.ssid;
@@ -401,10 +361,33 @@ export default {
                 data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
-            });
+            }
+            /*noRange.forEach(i=>{
+                let d = [];
+                d['master_id'] = item.id;
+                d['ssid'] = item.ssid;
+                d['po_no'] = row.po_no; //po.po_no;
+                d['code'] = item.code;
+                d['clr_name'] = row.po_remarks; //item.clr_name;
+                d['stl_no'] = row.stl_no;
+                d['cut_no'] = item.cut_no;
+                d['bundle_no'] = row.bundle_no;
+                d['line_name'] = row.line_name;
+                d['size'] = row.size;
+                d['shade'] = row.shade;
+                d['shrinkage'] = row.shrinkage;
+                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                this.po_info.push(d)
+            });*/
+            row.printed = 'bg-printed';
             // console.log(this.po_info)
             if(this.po_info.length > 0){
                $("#poPrintModal").modal('show');
+               setTimeout(() => {
+                   $("#poPrintModal").modal('hide');
+                   $("#printMe").click();
+                }, 1500);
             }else{
                 $.notify('No Record Found!', 'error');
             }
@@ -421,5 +404,8 @@ export default {
     top: 0;
     background-color: inherit;
     z-index: 1055;
+}
+.bg-printed{
+    background: #dbfe9e;
 }
 </style>

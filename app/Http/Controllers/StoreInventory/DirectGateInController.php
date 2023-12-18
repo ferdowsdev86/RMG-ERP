@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\StoreInventory\GateIn;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 use DB;
 use Image;
 use Validator;
@@ -34,11 +35,14 @@ class DirectGateInController extends Controller
             ->leftJoin('mr_buyer as b', 'b.b_id', 'a.mr_buyer_b_id')
             ->leftJoin('mr_supplier as c', 'c.sup_id', 'a.mr_supplier_id')
             ->leftJoin('hr_unit as d', 'd.hr_unit_id', 'a.unit_id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.challan_no', 'a.challan_no')
+            ->leftJoin('mbm_store_inventory.st_inspection_master as im', 'gi.id', 'im.gi_id')
             ->select(
                 'a.*',
                 'b.b_shortname as buyer_name',
                 'c.sup_name',
                 'd.hr_unit_short_name as unit_name',
+                'im.qty as im_qty',
                 DB::raw("CASE WHEN a.item = '1' THEN 'Fabric' ELSE 'Accessories' END AS item_name")
             )
             ->when($request->filled('challan_no'), function ($q) use ($request) {
@@ -98,6 +102,28 @@ class DirectGateInController extends Controller
             $per_page = $request->per_page;
         }
 
+        if($request->excel == true || $request->csv == true){
+            if($request->excel == 'true'){
+                $filename = 'direct-gate-in-report.xlsx';
+            }else if($request->csv == 'true'){
+                $filename = 'direct-gate-in-report.csv';
+            }
+            $exportedFilePath = (new FastExcel($data->get()))->export($filename, function($row) {
+                return [
+                    'Challan No.' => $row->challan_no,
+                    'Get In No.' => $row->gate_in_code,
+                    'Unit' => $row->unit_name,
+                    'Buyer' => $row->buyer_name,
+                    'Item' => $row->item_name,
+                    'Receive Date' => $row->receive_date,
+                    'Supplier' => $row->sup_name
+                ];
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
+
         $data = $data->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($data);
     }
@@ -124,105 +150,99 @@ class DirectGateInController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'challan_no' => 'required | unique:mysql_store_inventory.mbm_store_inventory.direct_gate_in_master,challan_no| unique:mysql_store_inventory.mbm_store_inventory.gate_in,challan_no',
-        ]);
-        if ($validator->fails()) {
-            foreach ($validator->errors()->all() as $message) {
-                $data['message'][] = $message;
-            }
-            $data['type'] = 'error';
-            return $data;
-        }
-        DB::beginTransaction();
-        try {
-            $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
-            $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
-                'gate_in_code' => $gate_in_code,
-                'item' => $request->item,
-                'challan_no' => $request->challan_no,
-                'receive_date' => $request->receive_date ?? null,
-                'mr_supplier_id' => $request->supplier_id ?? null,
-                'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
-                'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                'created_by' => auth()->user()->id,
-            ]);
+    {   
+        $data['type'] = 'error';
+        if(DB::table('mbm_store_inventory.direct_gate_in_master')->where('challan_no',$request->challan_no)->exists())
+        {
+            $data['message'] = 'This challan number already exists!';
+        }else{
+            DB::beginTransaction();
+            try {
+                $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+                $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
+                    'gate_in_code' => $gate_in_code,
+                    'item' => $request->item,
+                    'challan_no' => $request->challan_no,
+                    'receive_date' => $request->receive_date ?? null,
+                    'mr_supplier_id' => $request->supplier_id ?? null,
+                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                    'created_by' => auth()->user()->id,
+                ]);
 
-            $gate_in = GateIn::create([
-                'challan_no' => $request->challan_no,
-                'gate_in_code' => $gate_in_code,
-                'd_gate_in_master_id' => $master_id,
-                'mr_cat_id' => $request->item,
-                'mr_supplier_id' => $request->supplier_id ?? null,
-                'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
-                'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                'receive_date' => $request->receive_date,
-                'status' => 1,
-                'direct_status' => 1,
-                'received_by' => auth()->user()->id,
-            ]);
+                $gate_in = GateIn::create([
+                    'challan_no' => $request->challan_no,
+                    'gate_in_code' => $gate_in_code,
+                    'd_gate_in_master_id' => $master_id,
+                    'mr_cat_id' => $request->item,
+                    'mr_supplier_id' => $request->supplier_id ?? null,
+                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                    'receive_date' => $request->receive_date,
+                    'status' => 1,
+                    'direct_status' => 1,
+                    'received_by' => auth()->user()->id,
+                ]);
 
-            if ($master_id) {
-                if (!empty($request->images)) {
-                    $folderPath = "assets/images/direct_gate_in/";
-                    foreach ($request->images as $key => $value) {
-                        $matches = explode(";base64,", $value);
-                        $imageData = base64_decode($matches[1]);
-                        $image = imagecreatefromstring($imageData);
-                        $img = Image::make($imageData);
-                        $filename = rand(1, 1000) . date('dmyhis') . ".jpg";
-                        $directory = $folderPath . date("Y") . '/' . date("m") . '/' . date("d") . '/';
-                        if (!is_dir($directory)) {
-                            mkdir($directory, 755, true);
+                if ($master_id) {
+                    if (!empty($request->images)) {
+                        $folderPath = "assets/images/direct_gate_in/";
+                        foreach ($request->images as $key => $value) {
+                            $matches = explode(";base64,", $value);
+                            $imageData = base64_decode($matches[1]);
+                            $image = imagecreatefromstring($imageData);
+                            $img = Image::make($imageData);
+                            $filename = rand(1, 1000) . date('dmyhis') . ".jpg";
+                            $directory = $folderPath . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                            if (!is_dir($directory)) {
+                                mkdir($directory, 755, true);
+                            }
+
+                            $as_pic = '/' . $directory . $filename;
+
+                            $img->save(public_path($as_pic));
+
+                            DB::table('mbm_store_inventory.st_file')
+                                ->insert([
+                                    'subject_id' => $gate_in->id,
+                                    'subject_type' => 'gate_in',
+                                    'file' => $as_pic,
+                                    'created_by' => auth()->user()->id,
+                                ]);
                         }
-
-                        $as_pic = '/' . $directory . $filename;
-
-                        $img->save(public_path($as_pic));
-
-                        DB::table('mbm_store_inventory.st_file')
-                            ->insert([
-                                'subject_id' => $gate_in->id,
-                                'subject_type' => 'gate_in',
-                                'file' => $as_pic,
-                                'created_by' => auth()->user()->id,
-                            ]);
+                    }
+                    foreach ($request->pi as $key => $pi) {
+                        if ($pi['check'] == false) {
+                            continue;
+                        }
+                        $child_id = DB::table('mbm_store_inventory.direct_gate_in_child')->insertGetId([
+                            'd_gate_in_master_id' => $master_id,
+                            'gate_in_id' => $gate_in->id,
+                            'pi_id' => $pi['id'],
+                            'unit_id' => $pi['unit_id'] ?? null,
+                            'mr_buyer_b_id' => $pi['mr_buyer_b_id'] ?? null,
+                            'mr_supplier_sup_id' => $pi['mr_supplier_sup_id'] ?? null,
+                            'booking_master_id' => $pi['booking_master_id'] ?? null,
+                            'ship_mode_id' => $pi['ship_mode'] ?? null,
+                        ]);
                     }
                 }
-                foreach ($request->pi as $key => $pi) {
-                    if ($pi['check'] == false) {
-                        continue;
-                    }
-                    $child_id = DB::table('mbm_store_inventory.direct_gate_in_child')->insertGetId([
-                        'd_gate_in_master_id' => $master_id,
-                        'gate_in_id' => $gate_in->id,
-                        'pi_id' => $pi['id'],
-                        'unit_id' => $pi['unit_id'] ?? null,
-                        'mr_buyer_b_id' => $pi['mr_buyer_b_id'] ?? null,
-                        'mr_supplier_sup_id' => $pi['mr_supplier_sup_id'] ?? null,
-                        'booking_master_id' => $pi['booking_master_id'] ?? null,
-                        'ship_mode_id' => $pi['ship_mode'] ?? null,
-                    ]);
-                }
+
+                DB::commit();
+                $data['type'] = 'success';
+                $data['message'] = 'Direct Gate in Has Been stored Successfully';
+
+                $data['value'] =  DB::table('mbm_store_inventory.direct_gate_in_master')->where('id', $master_id)->first();
+                $data['value']->buyer_name = collect($request->pi)->where('check', true)->first()['buyer_name'] ?? null;
+                $data['value']->sup_name = supplier_by_id()[$data['value']->mr_supplier_id]->sup_name ?? null;
+                $data['value']->unit_name = collect($request->pi)->where('check', true)->first()['unit_name']  ?? null;
+                $data['value']->item_name = $request->item == 1 ? "Fabric" : "Accessories";
+            } catch (\Exception $e) {
+                DB::rollback();
+                $data['message'] = $e->getMessage();
             }
-
-            DB::commit();
-            $data['type'] = 'success';
-            $data['message'] = 'Direct Gate in Has Been stored Successfully';
-
-            $data['value'] =  DB::table('mbm_store_inventory.direct_gate_in_master')->where('id', $master_id)->first();
-            $data['value']->buyer_name = collect($request->pi)->where('check', true)->first()['buyer_name'] ?? null;
-            $data['value']->sup_name = supplier_by_id()[$data['value']->mr_supplier_id]->sup_name ?? null;
-            $data['value']->unit_name = collect($request->pi)->where('check', true)->first()['unit_name']  ?? null;
-            $data['value']->item_name = $request->item == 1 ? "Fabric" : "Accessories";
-            return $data;
-        } catch (\Exception $e) {
-            DB::rollback();
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-            return $data;
         }
+        return $data;
     }
 
     /**
@@ -272,8 +292,107 @@ class DirectGateInController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {
-        //
+    {   
+        $validator = Validator::make($request->all(), [
+            'challan_no' => 'required',
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data['message'][] = $message;
+            }
+            $data['type'] = 'error';
+            return $data;
+        }
+    
+        DB::beginTransaction();
+        try {
+            DB::table('mbm_store_inventory.direct_gate_in_master')
+                ->where('id', $id)
+                ->update([
+                    'gate_in_code' => $request->gate_in_code,
+                    'item' => $request->item,
+                    'challan_no' => $request->challan_no,
+                    'receive_date' => $request->receive_date ?? null,
+                    'mr_supplier_id' => $request->supplier_id ?? null,
+                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                    'updated_by' => auth()->user()->id,
+                ]);
+
+    
+            $gate_in = DB::table('mbm_store_inventory.gate_in')->where('d_gate_in_master_id', $id)->first();
+
+
+            if (!empty($gate_in) && !empty($request->images)){
+                DB::table('mbm_store_inventory.gate_in')
+                ->where('id', $gate_in->id)
+                ->update([
+                    'challan_no' => $request->challan_no,
+                    'gate_in_code' => $request->gate_in_code,
+                    'mr_cat_id' => $request->item,
+                    'mr_supplier_id' => $request->supplier_id ?? null,
+                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
+                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                    'receive_date' => $request->receive_date,
+                    'status' => 1,
+                    'direct_status' => 1,
+                    'received_by' => auth()->user()->id,
+                ]);
+
+                //update image by gate in id
+
+                $folderPath = "assets/images/direct_gate_in/";
+                foreach ($request->images as $key => $value) {
+                    $matches = explode(";base64,", $value);
+                    $imageData = base64_decode($matches[1]);
+                    $image = imagecreatefromstring($imageData);
+                    $img = Image::make($imageData);
+                    $filename = rand(1, 1000) . date('dmyhis') . ".jpg";
+                    $directory = $folderPath . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 755, true);
+                    }
+
+                    $as_pic = '/' . $directory . $filename;
+
+                    $img->save(public_path($as_pic));
+
+                    DB::table('mbm_store_inventory.st_file')
+                        ->where('subject_id', $gate_in->id)
+                        ->update([
+                            'subject_type' => 'gate_in',
+                            'file' => $as_pic,
+                            'updated_by' => auth()->user()->id,
+                        ]);
+                }
+            }
+
+            DB::table('mbm_store_inventory.direct_gate_in_child')->where('d_gate_in_master_id', $id)->delete();
+            foreach ($request->pi as $key => $pi) {
+                if (!$pi['check'] || in_array($pi['id'], $request->unSelectedIds)) {
+                    continue;
+                }
+                DB::table('mbm_store_inventory.direct_gate_in_child')->insert([
+                    'd_gate_in_master_id' => $id,
+                    'gate_in_id' => $gate_in->id ?? 0,
+                    'pi_id' => $pi['id'],
+                    'unit_id' => $pi['unit_id'] ?? null,
+                    'mr_buyer_b_id' => $pi['mr_buyer_b_id'] ?? null,
+                    'mr_supplier_sup_id' => $pi['mr_supplier_sup_id'] ?? null,
+                    'booking_master_id' => $pi['booking_master_id'] ?? null,
+                    'ship_mode_id' => $pi['ship_mode'] ?? null,
+                ]);
+            }
+            
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Direct Gate in Has Been Updated Successfully';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
     }
 
     /**

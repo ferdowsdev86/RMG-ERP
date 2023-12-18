@@ -329,6 +329,7 @@
                                         <th class="capitalize cursor-pointer text-center">Mill&nbsp;Country</th>
                                         <th class="capitalize cursor-pointer text-center">Season&nbsp;Code</th>
                                         <th class="capitalize cursor-pointer text-center">RFID&nbsp;Requirement</th>
+                                        <th class="capitalize cursor-pointer text-center">Hanger&nbsp;Status</th>
                                         <th class="capitalize cursor-pointer text-center">Ship&nbsp;Mode</th>
                                         <th class="capitalize cursor-pointer text-center">Inco&nbsp;Term</th>
                                         <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
@@ -492,7 +493,8 @@
                                             <td class="text-center">{{item.article}}</td>
                                             <td class="text-center">{{item.cnt_name}}</td>
                                             <td class="text-center">{{item.season_code }}</td>
-                                            <td class="text-center"></td>
+                                            <td class="text-center">{{ item.rfid_requirement == 1 ? 'Yes' : (item.rfid_requirement == 0 ? 'No' : item.rfid_requirement) }}</td>
+                                            <td class="text-center">{{item.hanger_status == 1 ? 'Yes' : 'No' }}</td>
                                             <td class="text-center">{{item.ship_mode }}</td>
                                             <td class="text-center">{{item.inco_term }}</td>
                                             <td class="text-center"></td>

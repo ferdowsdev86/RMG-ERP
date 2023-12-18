@@ -422,7 +422,7 @@ class RequisitionController extends Controller
             ->whereNotIn('ibct.id',[62,64])//62=Duty Amount,64=Terminal handling Except This Import External Charges
             ->get();
 
-            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories', 'unitId', 'task','commercial_services'));
+            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories', 'unitId', 'task','commercial_services','userList'));
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -602,8 +602,8 @@ class RequisitionController extends Controller
                 'type' => $request->type,
                 'total_amount' => $total_amount,
                 'remarks'=>$request->remarks,
-              //  'status'=>($request->approval_qty=='true')?0:3,
-                'status'=>($request->approval_qty=='true')?0:1,
+             //  'status'=>($request->approval_qty=='true')?0:3,
+                 'status'=>($request->approval_qty=='true')?0:1,
                 'approved_id' => 1,
                 'is_send_to_rfp' => 'yes',
                 'delivery_status' => 'processing',

@@ -13,19 +13,27 @@ use Maatwebsite\Excel\Events\AfterSheet;
 class FinishingProductionExcel implements FromView, WithHeadingRow,ShouldAutoSize
 {
     use Exportable;
-    public function __construct($dailyProductionReportData,$headerData)
+    public function __construct($dailyProductionReportData, $headerData, $reportType, $byQr)
     {   
         $this->data = $dailyProductionReportData;
         $this->headerData= $headerData;
+        $this->reportType = $reportType;
+        $this->byQr = $byQr;
     }
 
     public function view(): View
     {
         $dailyProductionReportData = $this->data;
         $headerData = $this->headerData;
+        $byQr = $this->byQr;
 
-        return view('production.report.finishing-production-report', compact('dailyProductionReportData','headerData'));
+        if ($this->reportType == 'buyer-wise') {
+            return view('production.report.finishing-production-report', compact('dailyProductionReportData','headerData', 'byQr'));
+        }
 
+        if ($this->reportType == 'floor-wise') {
+            return view('production.report.finishing-production-report-floor-wise', compact('dailyProductionReportData','headerData', 'byQr'));
+        }
     }
 
     public function headingRow(): int

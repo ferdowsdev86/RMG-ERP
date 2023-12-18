@@ -378,10 +378,22 @@ class SewingWIPReportController extends Controller
         
         $heading =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName]; 
 
+        $byQr = DB::table('production_output_actions as pa')
+                    ->select('dp.po_id', 'pa.hr_line_id', DB::raw("count(`pa`.`id`) as total"))
+                    ->join('daily_productions as dp', 'dp.id', 'pa.daily_production_id')
+                    // ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->join('hr_line as l', 'l.hr_line_id', 'pa.hr_line_id')
+                    ->where('l.opr_id', $oprId)
+                    ->where('dp.prod_unit_id', $request->unit_id)
+                    ->where('pa.production_date', $request->production_date)->groupBy('dp.po_id')->get();
+
+        // dd($byQr);
+    
         $data = [
             'type' => 'success',
             'heading' => $heading,
-            'value' => $d
+            'value' => $d,
+            'by_qr' => $byQr->toArray()
         ];
 
         if (isset($action) && $action == 'excel') {

@@ -212,7 +212,7 @@
                                                               <th class="text-center">Action</th>
                                                               <th class="text-center">Amend No<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Amend Date<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Insurance Charge</th>
+                                                              <!-- <th class="text-center">Insurance Charge</th> -->
                                                               <th class="text-center">L/C Charge</th>
                                                               <th class="text-center">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
@@ -253,10 +253,9 @@
                                                                   <input type="date" v-model="btb_child.amend_date" class="form-control"  :class="errors[`btb_child.${i}.amend_date`] ? 'is-invalid' : ''" />
                                                                   <!-- <small v-if="errors[`btb_child.${i}.amend_date`]" class="text-danger">{{ errors[`btb_child.${i}.amend_date`][0] }}</small> -->
                                                               </td>
-                                                              <td>
+                                                              <!-- <td>
                                                                   <input type="text" v-model="btb_child.insurance_charge"  @input="calculateToalInsuranceCharge"  class="form-control text-right"  :class="errors[`btb_child.${i}.insurance_chrage`] ? 'is-invalid' : ''" />
-                                                                  <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
-                                                              </td>
+                                                                </td> -->
                                                               <td>
                                                                   <input type="text" v-model="btb_child.lc_charge"  @input="calculateToalLcCharge"  class="form-control text-right"  :class="errors[`btb_child.${i}.lc_chrage`] ? 'is-invalid' : ''" />
                                                                   <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
@@ -303,7 +302,7 @@
                                                               <td colspan="2" class="text-right"><b>Total</b></td>
                                                               <td class="text-right pr-4"><b>{{fields.total_ic}}</b></td>
                                                               <td class="text-right pr-4"><b>{{fields.total_lc_charge}}</b></td>
-                                                              <td colspan="2"></td>
+                                                              <td></td>
                                                               <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                               <!-- <td colspan="8"></td> -->
                                                           </tr>
@@ -375,7 +374,7 @@
           </div>
 
           <div id="splTrack-modal" v-if="editRowDataModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-              <div role="document" class="modal-dialog modal-lg" style="width: 800px;
+              <div role="document" class="modal-dialog modal-xl" style="width:75% !important;
                   margin: 50px auto;
                   left: 0;">
                   <div class="modal-content" style="height: auto !important;">
@@ -406,58 +405,79 @@
                                                   </tr>
                                               </tbody>
                                        </table>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                     <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-float-label">
                                               <input type="text" id="exchange_rate" class="form-control text-right" v-model="editRowData.exchange_rate" autocomplete="off" />
                                               <label for="exchange_rate">Exchange Rate</label>
                                           </div>
                                       </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                     <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-required has-float-label">
                                               <v-select v-model="editRowData.credit_report" :options="credit_report" ></v-select>
                                               <label for="credit_report">Credit Report</label>
                                           </div>
                                           <small v-if="errorsRow.credit_report" class="text-danger">{{ errorsRow.credit_report }}</small>
                                       </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                     <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-required has-float-label">
                                               <v-select id="currency_id" v-model="editRowData.currency_id" :options="amend_currencies" label="currency_name" :reduce="currency=>currency.id" placeholder="Select Currency"></v-select>
                                               <label for="currency_id">Currency</label>
                                           </div>
                                           <small v-if="errorsRow.currency_id" class="text-danger">{{ errorsRow.currency_id }}</small>
                                       </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
-                                          <div class="form-group has-float-label">
-                                              <input type="text" id="marine_cover_no" class="form-control" v-model="editRowData.marine_cover_no" autocomplete="off"  />
-                                              <label for="marine_cover_no">Marine Cover No.</label>
-                                          </div>
-                                      </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
-                                          <div class="form-group has-float-label">
-                                              <input type="date" id="marine_cover_date" class="form-control" v-model="editRowData.marine_cover_date" autocomplete="off"  />
-                                              <label for="marine_cover_date">Marine Cover Date</label>
-                                          </div>
-                                      </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                     <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-float-label">
                                               <input type="text" id="lca_no" class="form-control" v-model="editRowData.lca_no" autocomplete="off" />
                                               <label for="lca_no">LCA No.</label>
                                           </div>
                                       </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                     <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-required has-float-label">
                                               <input type="date" id="last_ship_date" class="form-control" v-model="editRowData.last_ship_date" autocomplete="off" />
                                               <label for="last_ship_date">Last Shipment Date</label>
                                           </div>
                                           <small v-if="errorsRow.last_ship_date" class="text-danger">{{ errorsRow.last_ship_date }}</small>
                                       </div>
-                                      <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                      <div class="col-md-2 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-required has-float-label">
                                               <input type="date" id="expiry_date" class="form-control" v-model="editRowData.expiry_date" autocomplete="off" />
                                               <label for="expiry_date">Expiry Date</label>
                                           </div>
                                           <small v-if="errorsRow.expiry_date" class="text-danger">{{ errorsRow.expiry_date }}</small>
                                       </div>
+                                      <table class="table table-sm table-bordered" id="amendment_section">
+                                        <thead class="bg-primary">
+                                            <tr>
+                                                <th class="text-center font-weight-bold">Action</th>
+                                                <th class="text-center font-weight-bold">Marine Cover No.</th>
+                                                <th class="text-center font-weight-bold">Marine Cover Date</th>
+                                                <th class="text-center font-weight-bold">Receipt No</th>
+                                                <th class="text-center font-weight-bold">Premium (BDT)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(value,i) in editRowData.insurance" :key="i">
+                                                <td class="text-center"><button @click="editRowData.insurance.splice(i,1)" type="button" class="btn btn-sm btn-danger text-center"><i class="fa fa-trash"></i></button></td>
+                                                <td class="text-center">
+                                                    <input type="text" :id="`marine_cover_no_${i}}`" class="form-control" v-model="value.marine_cover_no" autocomplete="off" />
+                                                </td>
+                                                <td class="text-center">
+                                                    <input type="date" :id="`marine_cover_date_${i}}`" class="form-control" v-model="value.marine_cover_date" autocomplete="off" />
+                                                </td>
+                                                <td class="text-center">
+                                                    <input type="text" :id="`receipt_no_${i}}`" class="form-control" v-model="value.receipt_no" autocomplete="off" />
+                                                </td>
+                                                <td class="text-right">
+                                                    <input type="number" :id="`insurance_charge_${i}}`" min="0" class="form-control text-right" v-model="value.insurance_charge" autocomplete="off" />
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center"><button @click="editRowData.insurance.push({id:'',marine_cover_no:'',marine_cover_date:'',receipt_no:'',insurance_charge:''})" type="button" class="btn btn-sm btn-success text-center"><i class="fa fa-plus-circle"></i></button></td>
+                                                <td class="text-right font-weight-bold" colspan="3">Total</td>
+                                                <td class="text-right font-weight-bold">{{ parseFloat(editRowData.insurance.reduce((total,mc) => parseFloat(total) + parseFloat(mc.insurance_charge || 0),0)).toFixed(2) }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                   </div>
                               </div>
                           </div>
@@ -991,7 +1011,7 @@
 
                 this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',lc_charge:'',amend_value:'',amend_reason:'',
                         amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
-                        marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
+                        marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:"",insurance:[]});
                 const amend_index = this.fields.btb_child.length - 1;
                 const params = {
                     file_id:this.fields.file_id,
@@ -1213,6 +1233,7 @@
                     this.fields.btb_child[index].lca_no = this.editRowData.lca_no;
                     this.fields.btb_child[index].last_ship_date = this.editRowData.last_ship_date;
                     this.fields.btb_child[index].expiry_date = this.editRowData.expiry_date;
+                    this.fields.btb_child[index].insurance = this.editRowData.insurance;
                     this.editRowDataModal = false;
                 }else{
                     $.notify('Fill up the required field!','error');

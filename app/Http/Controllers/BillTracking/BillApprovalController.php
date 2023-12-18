@@ -2,120 +2,52 @@
 
 namespace App\Http\Controllers\BillTracking;
 
-use App\Http\Controllers\Controller;
-use App\Models\BillTracking\BillReceive;
-use App\Models\BillTracking\BillReceiveHistory;
-use App\Models\BillTracking\Setup\BillType;
-use App\Models\BillTracking\Setup\TransportName;
+use DB;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\BTBMaster;
 use App\Models\BillTracking\AccountHead;
-use App\Models\BillTracking\ChildAccountHead;
+use App\Models\BillTracking\BillReceive;
+use App\Services\Finance\FinanceService;
 use App\Models\BillTracking\GRIRPassModel;
 use App\Models\BillTracking\accountJournal;
-use DB;
+use App\Models\BillTracking\Setup\BillType;
+use App\Models\Commercial\BTBChildInsurance;
+use App\Models\BillTracking\ChildAccountHead;
+use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\BillTracking\Setup\TransportName;
+use App\Services\BillTracking\BillTrackingService;
 
 
 class BillApprovalController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
+    protected $billTrackingService;
+    public function __construct(BillTrackingService $billTrackingService)
+    {
+        $this->billTrackingService = $billTrackingService;
+        ini_set('zlib.output_compression', 1);
+    }
+
     public function index()
     {
         // dd(collect(ChildAccountHead::get())->pluck('acc_typ')->filter()->unique()->all());
 
         /*$data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3,6])->orderBy('id', 'desc')->get();*/
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id:'';
-        $billType = BillType::select('id', 'bill_type', 'department_id');
-        if($departmentId != ''){
-            $billType->where('department_id', $departmentId);
+        $data['billType'] = [];
+        if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer')) {
+            $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id')->get();
+        } else {
+            $data['billType'] = BillType::with('many_departments')->where(function($q){
+                $q->whereHas('many_departments', function ($query){
+                    $query->where('department_id', auth()->user()->employee->as_department_id);
+                });
+            })->select('id', 'bill_type', 'supplier_type','coa_id')->get();
         }
-        $data['billType'] = $billType->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
-//        $transportSupplierData = [
-//            [
-//                "id" => "3274",
-//                "name" => "Perfect Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Perfect Transport Ltd",
-//            ],
-//            [
-//                "id" => "3275",
-//                "name" => "Oriental Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Oriental Transport Ltd",
-//            ],
-//            [
-//                "id" => "3276",
-//                "name" => "Jony Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Jony Transport Ltd",
-//            ],
-//            [
-//                "id" => "3277",
-//                "name" => "Sonali Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Sonali Transport Ltd",
-//            ],
-//            [
-//                "id" => "3278",
-//                "name" => "Shymoli Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Shymoli Transport Ltd",
-//            ],
-//            [
-//                "id" => "3279",
-//                "name" => "Driver Unnoyon Somiti",
-//                "cod" => "",
-//                "supplier" => "Driver Unnoyon Somiti",
-//            ],
-//            [
-//                "id" => "3280",
-//                "name" => "Arnisha Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Arnisha Transport Ltd",
-//            ],
-//            [
-//                "id" => "3281",
-//                "name" => "MBM Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "MBM Transport Ltd",
-//            ],
-//            [
-//                "id" => "3282",
-//                "name" => "Arafat Alim Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Arafat Alim Transport Ltd",
-//            ],
-//            [
-//                "id" => "3283",
-//                "name" => "APL Logistics Ltd",
-//                "cod" => "",
-//                "supplier" => "APL Logistics Ltd",
-//            ],
-//        ];
-//        $suppliers = DB::connection("oracle")
-//            ->table("comp_lb")
-//            ->select(
-//                "id",
-//                "name",
-//                "cod",
-//                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
-//            )
-//            ->get();
-//
-//        $collection = collect($suppliers)
-//            ->merge($transportSupplierData)
-//            ->all();
-//
-//         $data['transportNameView'] = collect($suppliers)
-//         ->merge($transportSupplierData)
-//         ->pluck('name', 'id')
-//         ->all();
-//        $data["transportName"] = $collection;
-        $data['billTypeView'] = $billType->pluck("bill_type", "id");
+
+        $data['billTypeView'] = collect($data['billType'])->pluck("bill_type", "id");
         $data['billReceive'] = [];
         return view('bill-tracking.bill_approval',compact('data'));
     }
@@ -187,6 +119,10 @@ class BillApprovalController extends Controller
            $billReceive->amount = $input->amount;
            $billReceive->save();
 
+           if($billReceive->bill_receive_type == 13){
+                BTBChildInsurance::whereIn('bill_rcv_id',$id)->update(['sent_finance'=>1]);
+           }
+
            $accountJournal =  new accountJournal();
            $accountJournal->bill_recieve_id = $id;
            $accountJournal->date = date('Y-m-d');
@@ -229,6 +165,15 @@ class BillApprovalController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            $billReceive = BillReceive::findOrFail($id);
+            // if(in_array($billReceive->bill_receive_type,[1,13]))//1= Transport and 13 =Commercial Insurance Charge Import
+            // {
+                $status = $request->status == 8 ? 2 : 7;
+            // }else{
+            //     $status = $request->status;
+            // }
+            $billReceive->update(['status'=>$status]);
+
             $billReceiveHistory =  new  BillReceiveHistory();
             $billReceiveHistory->bill_recieve_id = $id;
 
@@ -236,21 +181,30 @@ class BillApprovalController extends Controller
                 $billReceiveHistory->receive_status = 0;
                 $billReceiveHistory->status = $request->status;
                 $billReceiveHistory->comment = $request->comment;
-
             }
+
             if($request->status==8){
                 $billReceiveHistory->receive_status = 5;
-                $billReceiveHistory->status = $request->status;
-                $billReceiveHistory->comment = "Send To GRIR";
+                if(in_array($billReceive->bill_receive_type,[1,13]))
+                {
+                    $billReceiveHistory->status = 2;
+                    $billReceiveHistory->comment = "Send To Audit";
+                }else{
+                    $billReceiveHistory->status = $request->status;
+                    $billReceiveHistory->comment = "Send To GRIR";
+                }
             }
 
             $billReceiveHistory->date = date('Y-m-d');
             $billReceiveHistory->created_by = auth()->user()->id;
             $billReceiveHistory->created_at = date('Y-m-d H:i:s');
             $billReceiveHistory->save();
-            $billReceive = BillReceive::findOrFail($id);
-            $billReceive->status = $request->status;
-            $billReceive->save();
+
+            // if($billReceive->bill_receive_type == 13 && $billReceive->status == 2)
+            // {
+            //     $journal = $this->billTrackingService->insurance_journal($billReceive);
+
+            // }
 
             $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
             $data['type'] = 'success';

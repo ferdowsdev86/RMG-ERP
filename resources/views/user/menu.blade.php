@@ -110,6 +110,14 @@
           </li>
           @endif
 
+          @if(auth()->user()->module_permission('Transport'))
+          <li>
+              <a href="{{ url('/transport') }}" class="iq-waves-effect" data-toggle="tooltip"
+                 data-placement="top" title="Transport"
+                 data-original-title="Transport"><i class="las la-truck-pickup"></i><span>Transport</span></a>
+          </li>
+          @endif
+
 
          @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Setup'))
          <li class="menu-level @if($segment1 == 'bank-interest' || $segment1 == 'bank_account' || $segment1 == 'uom_convertion') active @endif">

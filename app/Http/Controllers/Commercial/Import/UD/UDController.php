@@ -505,8 +505,9 @@ class UDController extends Controller
             ->select('btb_master.id','btb_master.lc_number','s.sup_name')
             ->get()->toArray();
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc as ifc')
-            ->join('mr_foc as mfc','ifc.mr_foc_id','mfc.id')
-            ->where('ifc.file_id', $file_id)->select('ifc.id', DB::raw("CONCAT(ifc.invoice_no,' | ',mfc.foc_no) as invoice_no"))
+            ->leftJoin('mr_foc as mfc','ifc.mr_foc_id','mfc.id')
+            ->leftJoin('mr_supplier as sup', 'ifc.supplier_sup_id', 'sup.sup_id')
+            ->where('ifc.file_id', $file_id)->select('ifc.id', DB::raw("CONCAT(ifc.invoice_no,' | ',mfc.foc_no) as invoice_no"),'sup.sup_name')
                 ->get()->toArray();
 
             $sales_contract = SalesContract::with('mr_unit','mr_buyer','last_locked_amend')->where('file_no_id', $file_id)->get();

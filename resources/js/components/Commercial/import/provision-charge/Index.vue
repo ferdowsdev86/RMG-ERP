@@ -604,7 +604,7 @@ export default {
                 bill_date: this.attributes.date
             };
             Object.values(this.fields.bill_types).forEach((type) => {
-                type.amount = 0;
+                type.amount = '';
             });
             this.dialog = true;
             this.modalType = 'Add';

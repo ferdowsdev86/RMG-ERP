@@ -246,9 +246,10 @@ class ExportDocumentController extends Controller
 
             if($old_data->bl_no == null || $old_data->bl_no == ''){
                 // journal create
+                $default_coa = accountDefaultSettings();
                 $accountInfo = [];
-                $accountInfo['debit_account_id'] = coa_info('5010101')->id??'';//Direct materials consumed
-                $accountInfo['credit_account_id'] = coa_info('1020105')->id??'';//Goods in transit-Export
+                $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+                $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
                 $accountInfo['des'] = 'GITE to COGS';
                 $this->createChallanJournal($updated_data, $accountInfo, $request);
             }
@@ -820,6 +821,7 @@ class ExportDocumentController extends Controller
         $exchangeRate = $systemExchangeRates->rate;
         // dd($exchangeRate);
         if($accountInfo['des'] == 'GITE to COGS'){
+
             $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_order_entry_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
             $ordIds = array_column($getChildPo->toArray(), 'mr_order_entry_order_id');
             $washPrice = DB::table('mr_order_operation_n_cost')
@@ -832,6 +834,7 @@ class ExportDocumentController extends Controller
                 ->whereIn('order_id', $ordIds)
                 ->where('issue_flag', 1)
                 ->get();
+
             $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
                 ->map(function($q, $ordKey)use($washPrice, $exchangeRate){
                     $price = collect($q)->sum('issue_price')??0;
@@ -901,6 +904,12 @@ class ExportDocumentController extends Controller
             ],[
                 'key' => 'Item',
                 'value' => $data->item??''
+            ],[
+                'key' => 'BL No',
+                'value' => $data->bl_no??''
+            ],[
+                'key' => 'BL Date',
+                'value' => date('d-M-y',strtotime($data->bl_date))??''
             ]
         ];
 
@@ -944,14 +953,15 @@ class ExportDocumentController extends Controller
         }else{
             return 'error';
         }*/
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+        $result = $this->financeService->saveLedgerEntries(5, ($data->bl_date ? date('Y-m-d H:i:s',strtotime($data->bl_date)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
         if($accountInfo['des'] == 'GITE to COGS'){
-            $accountInfo['debit_account_id'] = coa_info('1020301')->id??'';
-            $accountInfo['credit_account_id'] = coa_info('40101')->id??'';
+            $default_coa = accountDefaultSettings();
+            $accountInfo['debit_account_id'] = $default_coa['tre_acc_id'];
+            $accountInfo['credit_account_id'] = $default_coa['re_acc_id'];
             $accountInfo['des'] = 'TRE to RE';
             $this->createChallanJournal($data, $accountInfo, $request);
         }
     }
 
-    
+
 }

@@ -112,7 +112,6 @@
                                     <div class="col-1 mt-1 ml-0 pl-0">
                                         <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
                                     </div>
-                                    <div class="col-5"></div>
 
                                     <div class="col-12" v-if="commentBox">
                                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
@@ -120,11 +119,20 @@
                                             <label for="comment">Comment</label>
                                         </div>
                                     </div>
+                                    <div class="col-12 pb-5" v-if="!([22,23]).includes(parseInt(fieldsConfirm.bill_receive_type))">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select  v-model="fieldsConfirm.coa_id"
+                                                        :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
+                                                        :selectable="acc => acc.selectable"
+                                                        placeholder="Select Account..."/>
+                                            <label :for="'coa_id'">Payment Head</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="statusChange">Confirm</a>
+                            <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</a>
                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
                         </div>
                     </form>
@@ -132,8 +140,8 @@
             </div>
         </div>
         <!-- End :: confirm Dialog Modal -->
-             <!-- Start :: Report Dialog Modal -->
-             <div id="splTrack-modal" v-if="reportDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+        <!-- Start :: Report Dialog Modal -->
+        <div id="splTrack-modal" v-if="reportDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content" style="width: 700px !important;">
                     <div class="modal-header">
@@ -356,6 +364,7 @@
                 expenseDialog: false,
                 reportDialog: false,
                 confirmDialog: false,
+                btnLoader: false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
@@ -393,6 +402,8 @@
                     status: "",
                     expense_head: "",
                     cost_center: "",
+                    coa_id:'',
+                    bill_receive_type:''
                 },
                 search_params: {
                     unit: [],
@@ -574,6 +585,8 @@
                         status: "",
                         expense_head: "",
                         cost_center: "",
+                        bill_receive_type:'',
+                        coa_id:''
                     };
                 });
             },
@@ -633,6 +646,7 @@
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.head_code = data.expense_head;
                 this.fieldsConfirm.cost_center = data.cost_center;
+                this.fieldsConfirm.bill_receive_type = data.bill_receive_type;
                 this.fieldsConfirm.amount = data.amount;
                 this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
                 this.fieldsConfirm.status = data.bill_receive_history.status;
@@ -644,9 +658,9 @@
                 this.itemID = item.id;
             },
             statusChange() {
-                this.confirmDialog = false;
+                this.btnLoader = true;
                 axios.patch("/bill-finace/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                    console.log(this.filteredData[this.fieldsConfirm.id]);
+                    this.btnLoader = false;
 
                     if (response.data.value.status == 5) {
                         this.filteredData.splice(this.fieldsConfirm.index, 1);

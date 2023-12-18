@@ -134,7 +134,25 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
-                                                            {{ row[column.key] }}
+                                                            <template v-if="column.key === 'bill_no'">
+                                                                <template v-if="parseInt(row.bill_receive_type) === 22">
+                                                                    {{ row.subject !== null ? row.subject?.import_master?.transp_doc_no1 : ''}}
+                                                                </template>
+                                                                <template v-else-if="parseInt(row.bill_receive_type) === 23">
+                                                                    {{ row.subject !== null ? row.subject?.export_master?.bl_no : ''}}
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ row.invoice.length > 0 ? row.invoice.map(item => item.invoice).join(', ') : row.code }}
+                                                                </template>
+
+                                                            </template>
+                                                            <template v-if="column.key === 'bill_of_date'">
+                                                                {{ dateFormat(row.bill_of_date) }}
+                                                            </template>
+                                                            <template v-else>
+                                                                {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -220,188 +238,7 @@
                 </div>
 
                 <v-app>
-                    <!--                    <v-main>-->
-                    <!--                        &lt;!&ndash; <v-container> &ndash;&gt;-->
-                    <!--                        <v-row>-->
-                    <!--                            <v-col>-->
-                    <!--                                &lt;!&ndash; <v-card> &ndash;&gt;-->
-                    <!--                                <div class="panel-heading">-->
-                    <!--                                    <v-card-title class="custom-header">-->
-                    <!--                                        Bill Receive List-->
-                    <!--                                        <v-spacer></v-spacer>-->
-                    <!--                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"-->
-                    <!--                                                      label="Search" single-line hide-details></v-text-field>-->
-                    <!--                                    </v-card-title>-->
-                    <!--                                </div>-->
-                    <!--                                <div class="panel-body">-->
-                    <!--                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options"-->
-                    <!--                                                  :items-per-page="10" :search="search"-->
-                    <!--                                                  :server-items-length="totalDesserts" :loading="loading"-->
-                    <!--                                                  class="elevation-2">-->
-                    <!--                                        <template #item.index="{ item }">-->
-                    <!--                                            {{ tableData.indexOf(item) + 1 }}-->
-                    <!--                                        </template>-->
 
-                    <!--                                        <template #item.status="{ item }">-->
-                    <!--                                            <a-->
-                    <!--                                                v-if="item.status == 0"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Initial Stage"-->
-                    <!--                                                data-original-title="Initial Stage"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
-                    <!--                                            </a>-->
-
-                    <!--                                            <a-->
-                    <!--                                                v-if="item.status == 6"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Pending For Approval"-->
-                    <!--                                                data-original-title="Pending For Approval"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-if="item.status == 7"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Approval Cancel"-->
-                    <!--                                                data-original-title="Approval Cancel"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-times-circle text-red f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-if="item.status == 8"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Pending for grir pass"-->
-                    <!--                                                data-original-title="Pending for grir pass"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-if="item.status == 9"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Grir pass Cancel"-->
-                    <!--                                                data-original-title="Grir pass Cancel"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-times-circle text-red f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-else-if="item.status==2"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Audit process pending"-->
-                    <!--                                                data-original-title="Audit pending"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-else-if="item.status==3"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Finance process pending"-->
-                    <!--                                                data-original-title="Finance pending"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-else-if="item.status == 4"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Audit Return Bill"-->
-                    <!--                                                data-original-title="Audit Return Bill"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="lar la-times-circle text-red f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-else-if="item.status == 5"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Finance Return Bill"-->
-                    <!--                                                data-original-title="Finance Return Bill"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="lar la-times-circle text-red f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a-->
-                    <!--                                                v-else-if="item.status == 1"-->
-                    <!--                                                class="iq-waves-effect"-->
-                    <!--                                                data-toggle="tooltip"-->
-                    <!--                                                data-placement="top"-->
-                    <!--                                                title="Completed"-->
-                    <!--                                                data-original-title="Completed"-->
-                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
-                    <!--                                            >-->
-                    <!--                                                <i class="las la-check-circle text-green f-25"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                        </template>-->
-
-                    <!--                                        <template v-slot:item.actions="{ item }">-->
-                    <!--                                            <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7 || item.status == 9)"-->
-                    <!--                                               class="btn btn-xs btn-primary text-white"-->
-                    <!--                                               @click="confirmBillReceive(item, tableData.indexOf(item))">-->
-                    <!--                                                <i class="fa fa-paper-plane-o bigger-120"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"-->
-                    <!--                                               class="btn btn-xs btn-info text-white"-->
-                    <!--                                               @click="editbillReceive(item, tableData.indexOf(item))">-->
-                    <!--                                                <i class="ace-icon fa fa-pencil bigger-120"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"-->
-                    <!--                                               class="btn btn-xs btn-danger text-white"-->
-                    <!--                                               @click="deletebillReceive(item, tableData.indexOf(item))">-->
-                    <!--                                                <i class="fa fa-trash"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            &lt;!&ndash; <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">-->
-                    <!--                                                <i class="fa fa-file-text"></i>-->
-                    <!--                                            </a> &ndash;&gt;-->
-                    <!--                                            <a-->
-                    <!--                                                v-if="item.file_path"-->
-                    <!--                                                type="button"-->
-                    <!--                                                class="btn btn-xs text-white article-update btn-success hidden-print"-->
-                    <!--                                                target="_blank"-->
-                    <!--                                                :href="-->
-                    <!--                                                        item.file_path-->
-                    <!--                                                            ? '/billReceive/zipDownload/' +-->
-                    <!--                                                              item.id-->
-                    <!--                                                            : '#'-->
-                    <!--                                                    "-->
-                    <!--                                            >-->
-                    <!--                                                <i class="ace-icon fa fa-download bigger-120"></i>-->
-                    <!--                                            </a>-->
-                    <!--                                            <a v-else type="button"-->
-                    <!--                                               class="btn btn-xs text-white article-update btn-secondary hidden-print"-->
-                    <!--                                               disabled><i class="ace-icon fa fa-download bigger-120"></i></a>-->
-                    <!--                                        </template>-->
-                    <!--                                    </v-data-table>-->
-                    <!--                                </div>-->
-                    <!--                                &lt;!&ndash; </v-card> &ndash;&gt;-->
-                    <!--                            </v-col>-->
-                    <!--                        </v-row>-->
-                    <!--                        &lt;!&ndash; </v-container> &ndash;&gt;-->
-                    <!--                    </v-main>-->
-
-                    <!-- delete modal -->
                     <v-dialog v-model="dialogDelete" max-width="500px">
                         <v-card>
                             <v-card-title class="font-weight-bold text-center">Are you sure you want to delete?
@@ -418,6 +255,9 @@
                 </v-app>
             </div>
         </div>
+
+
+
         <!--Start ::  bill Receive Edit Modal -->
         <div class="modal fade apps-modal" id="billReceiveDialog" tabindex="-1" role="dialog"
              aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
@@ -434,10 +274,17 @@
                             <div class="row">
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.bill_receive_type" :options="billTypeList" @input="set_bill_type()"
+                                        <v-select :disabled="fields.id ? true : false" v-model="fields.bill_receive_type" :options="billTypeList" @input="set_bill_type()"
                                                   label="bill_type" :reduce="(bill_type) => bill_type.id"
                                                   placeholder="Choose Bill Receive..."></v-select>
                                         <label :for="'bill_receive_type'">Bill Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 pb-0">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" class="form-control" v-model="fields.bill_of_date" id="bill_of_date"
+                                               multiple="multiple"/>
+                                        <label for="'bill_of_date'">Date</label>
                                     </div>
                                 </div>
 
@@ -465,80 +312,98 @@
                                         <label :for="'unit'">Unit</label>
                                     </div>
                                 </div>
-                                <template v-if="insuranceList">
-                                    <div class="col-6 pb-0">
-                                        <div class="form-group has-required has-float-label">
-                                            <v-select v-model="fields.btb_master_id" :filterable="false"
-                                               :options="lcList" label="lc_number"
-                                                :reduce="(lc) => lc.id" @search="onSearchLC" id="lc_number"
-                                                placeholder="Type to search ILC No ...">
-                                                <template slot="no-options">
-                                                    Type to search ILC No.
-                                                    ...
-                                                </template>
-                                            </v-select>
-                                            <label for="lc_number">ILC Number</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 pb-0">
+                                <template v-if="insurance">
+                                    <div class="col-6 pb-0" style="position:relative;">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select v-model="fields.insurance_company_id" :options="attributes.insurance_companies"
+                                            <v-select v-model="fields.insurance_company_id" @input="fetchInsuranceList" :options="attributes.insurance_companies"
                                             label="company_name" :reduce="company=>company.id" id="insurance_company_id">
                                             </v-select>
                                             <label :for="'supplier'">Insurance Company</label>
                                         </div>
+                                        <a @click="insuranceListModal = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Insurance List</a>
                                     </div>
-                                    <div class="col-6 pb-0">
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select  v-model="fields.coa_id"
-                                                        :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
-                                                        :selectable="acc => acc.selectable"
-                                                        placeholder="Select Account..."/>
-                                            <label :for="'coa_id'">Ledger Account</label>
-                                        </div>
-                                    </div>
+
                                 </template>
                                 <template v-else>
-                                    <div class="col-6 pb-0" >
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select v-model="fields.supplier_id" :options="transportNameList"
-                                                    label="supplier" :reduce="(transport) => transport.id"
-                                                    placeholder="Choose Supplier..."></v-select>
-                                            <label :for="'supplier'">Supplier</label>
-                                        </div>
-                                    </div>
+                                    <template v-if="fields.bill_receive_type">
+                                        <template v-if="custom_supplier">
+                                            <div class="col-md-6 pr-1">
+                                                <div class="form-group has-float-label has-required pr-0"
+                                                style="margin-bottom: 0px;">
+                                                    <input type="text" class="form-control" id="supplier_name"
+                                                        v-model="fields.supplier_name" placeholder="Supplier Name" autocomplete="off"
+                                                        style="border-radius: 5px;height:30px;"/>
+                                                    <label for="'supplier_name'">Supplier</label>
+                                                </div>
+                                                <a @click="custom_supplier = false;fields.supplier_name = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Regular</a>
+                                            </div>
+                                        </template>
+                                        <template v-else>
+                                            <div class="col-6 pb-0" style="position:relative;" v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).supplier_type) === 2">
+                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <v-select v-model="fields.supplier_id" :options="attributes.transport_suppliers"
+                                                            label="name" :reduce="(supplier) => supplier.id"
+                                                            placeholder="Choose Supplier..."></v-select>
+                                                    <label :for="'supplier'">Supplier</label>
+                                                </div>
+                                                <a @click="custom_supplier = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
+                                            </div>
+                                            <div class="col-6 pb-0" style="position:relative;" v-else>
+                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <v-select v-model="fields.supplier_id" :options="transportNameList"
+                                                            label="supplier" :reduce="(transport) => transport.id"
+                                                            placeholder="Choose Supplier..."></v-select>
+                                                    <label :for="'supplier'">Supplier</label>
+                                                </div>
+                                                <a @click="custom_supplier = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
+                                            </div>
+                                        </template>
+                                    </template>
                                 </template>
 
 
                                 <div class="col-6 pb-0 mt-2" style="margin-bottom: 0px;">
                                     <div class="row">
-                                        <div class="col-md-8 form-group has-float-label has-required pr-0"
+                                        <div class="col-md-8 pr-1 pt-1">
+                                            <div class="form-group has-float-label has-required pr-0"
                                              style="margin-bottom: 0px;">
-                                            <input type="text" class="form-control" :id="'amount'"
+                                            <input type="text" class="form-control" id="amount"
                                                    v-model="fields.amount" placeholder="Amount" autocomplete="off"
                                                    required
-                                                   style="border-right: 0 !important; border-radius: 5px 0 0 5px;"/>
-                                            <label :for="'amount'">Amount</label>
+                                                   style="border-radius: 5px;height:30px;"/>
+                                            <label for="'amount'">Amount</label>
+                                            </div>
                                         </div>
-                                        <div class="col-md-4 form-group has-float-label has-required pl-0"
-                                             style="margin-bottom: 0px;">
-                                            <v-select
-                                                v-model="fields.currency"
-                                                background-color="white"
-                                                :options="currencyList"
-                                                label="value"
-                                                :reduce="(currency) => currency.key"
-                                                style="border-radius: 0 5px 5px 0 !important; background-color: springgreen !important;"
-                                            ></v-select>
+                                        <div class="col-md-4 pl-0 pt-1">
+                                            <div class="form-group has-float-label has-required pl-0"
+                                                style="margin-bottom: 0px;">
+                                                <v-select
+                                                    v-model="fields.currency"
+                                                    background-color="white"
+                                                    :options="attributes.currencies"
+                                                    label="currency_name"
+                                                    :reduce="(currency) => parseInt(currency.id)"
+                                                ></v-select>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- <div class="col-6 pb-0">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <v-select  v-model="fields.coa_id"
+                                                    :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
+                                                    :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account..."/>
+                                        <label :for="'coa_id'">Payment Head</label>
+                                    </div>
+                                </div> -->
                                 <!--
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
 
                                 </div> -->
 
-                                <div class="col-6 pb-0 mt-2" style="margin-bottom: 0px;">
+                                <div class="col-6 pb-0" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label">
                                         <input type="file" class="form-control"
                                                style="line-height: 17px; margin-bottom: 0px;"
@@ -830,7 +695,96 @@
         </div>
         <!-- bill Receive history modal -->
 
-        <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" />
+        <div id="right_modal_item" v-if="insuranceListModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="insuranceListModal = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to Consignment List">
+                            <i class="las la-chevron-right"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Insurance Submission List</h5>
+                        <button type="button" class="close" @click="insuranceListModal = false" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-content-result content-result" id="body_result_section">
+
+                            <table class="table table-sm table-bordered w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Check</th>
+                                        <th>SL</th>
+                                        <th>LC NO.</th>
+                                        <th>MC - ADDN</th>
+                                        <th>INVOICE VALUE</th>
+                                        <th>PREMIUM (BDT)</th>
+                                        <th>COVER NO DATE</th>
+                                        <th>RECEIPT NO</th>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="checkbox" :checked="checkAll" @change="checkAllInsurance" /></td>
+                                        <td></td>
+                                        <td>
+                                            <input type="text" class="form-control" id="lc_number"
+                                                   v-model="insurance_search_params.lc_number" placeholder="Search.." autocomplete="off" />
+                                        </td>
+                                        <td>
+                                            <input type="text" placeholder="Search.." v-model="insurance_search_params.mc_prefix_code" class="form-control" />
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                            <input type="text" placeholder="Search.." v-model="insurance_search_params.receipt_no" class="form-control" />
+                                        </td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    <template v-if="insuranceListData.length">
+                                        <tr>
+                                            <td colspan="4"><b>Total</b></td>
+                                            <td class="text-right"><b>{{ insuranceListData.reduce((total,item) => parseFloat(total) + (fields.insurance_list.includes(item.id) ? parseFloat(item.amend_value || 0) : 0),0) }}</b></td>
+                                            <td class="text-right"><b>{{ insuranceListData.reduce((total,item) => parseFloat(total) + (fields.insurance_list.includes(item.id) ? parseFloat(item.insurance_charge || 0) : 0),0) }}</b></td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                        <tr v-for="(item,i) in insuranceListData" :key="i">
+                                            <td><input type="checkbox" :id="`bci_id_${item.id}`" :name="`bci_id_${item.id}`" v-model="fields.insurance_list" :value="item.id" @change="checkInsurance()" /></td>
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ item.lc_number }}</td>
+                                            <td class="text-center">{{ item.mc_prefix_code }}</td>
+                                            <td><span style="float:left;">{{ item.currency }}</span> <span style="float:right;">{{ item.amend_value }}</span></td>
+                                            <td class="text-right">{{ item.insurance_charge }}</td>
+                                            <td class="text-center">{{ item.mc_date }}</td>
+                                            <td class="text-center">{{ item.receipt_no }}</td>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr>
+                                            <td class="text-danger text-center">No Data Found</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal"
+                            @click="insuranceListModal = false"><i class="las la-times"></i> Close
+                        </button>
+                        <button class="btb btn-sm btn-success" @click="confirmInsurance()">
+                            <i class="fa fa-check-square" aria-hidden="true"></i>
+                            Confirm
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" @resoldTableData="getDataLoad" />
+        <CNFChargeExportModal v-if="CNFChargeExport"  :fields="fields" @hideModal="CNFChargeExport = false" @resoldTableData="getDataLoad" />
     </div>
 </template>
 <script>
@@ -838,21 +792,27 @@
 import StatusComponent from "./components/StatusComponent.vue";
 import ActionComponent from "./components/ActionComponent.vue";
 import CNFChargeImportModal from "./CNFChargeImportModal";
-
+import CNFChargeExportModal from "./CNFChargeExportModal";
+import VueTagsInput from '@johmun/vue-tags-input';
+import moment from "moment";
 export default {
     name: "billReceive",
-    components: {StatusComponent, ActionComponent, CNFChargeImportModal},
+    components: {StatusComponent, ActionComponent, CNFChargeImportModal,CNFChargeExportModal,VueTagsInput},
     data() {
         return {
             CNFChargeImport: false,
+            CNFChargeExport: false,
             confirmButton: false,
             commentBox: false,
             expenseDialog: false,
             confirmDialog: false,
             invoiceDialog: false,
-            insuranceList:false,
+            insurance:false,
+            insuranceListModal:false,
+            checkAll:false,
             url: window.location.origin,
             loading: true,
+            custom_supplier:false,
             totalDesserts: 0,
             // options: {},
             filterTypeInput: "",
@@ -868,6 +828,7 @@ export default {
             com_invoice: "",
             tags: [],
             supplierList: [],
+            insuranceList: [],
             dialogBranch: false,
             permission: false,
             modalType: "Add",
@@ -904,6 +865,10 @@ export default {
                 currency: "",
                 truck: "",
                 invoice_information: [{invoice: "", invoice_date: ""}],
+                insurance_list:[],
+                bill_of_date:'',
+                coa_id:'',
+                supplier_name:''
             },
             fieldsEdit: {
                 id: "",
@@ -918,6 +883,7 @@ export default {
                 currency: "",
                 truck: "",
                 invoice_information: [{invoice: "", invoice_date: ""}],
+                bill_of_date:''
             },
             fieldsConfirm: {
                 id: "",
@@ -963,13 +929,6 @@ export default {
                         orderable: true,
                     },
                     {
-                        title: 'GRN No',
-                        type: 'text',
-                        key: 'id',
-                        isVisible: true,
-                        orderable: true,
-                    },
-                    {
                         title: 'Bill Type',
                         type: 'object',
                         key: 'bill',
@@ -978,9 +937,24 @@ export default {
                         orderable: true
                     },
                     {
+                        title: 'BL No',
+                        type: 'text',
+                        key: 'bill_no',
+                        isVisible: true,
+                        orderable: true
+                    },
+                    {
                         title: 'Amount',
                         type: 'text',
                         key: 'amount',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: 'Date',
+                        type: 'text',
+                        key: 'bill_of_date',
                         isVisible: true,
                         orderable: true,
                     },
@@ -1018,7 +992,12 @@ export default {
                 filter: {},
             },
             timer: null,
-            lcList:[]
+            lcList:[],
+            insurance_search_params:{
+                lc_number:'',
+                mc_prefix_code:'',
+                receipt_no:''
+            }
         };
     },
 
@@ -1055,6 +1034,32 @@ export default {
             }, 400)
 
         }
+    },
+    computed:{
+        insuranceListData()
+        {
+
+            if (this.insuranceList.length > 0) {
+                const insuranceData = Array.from(this.insuranceList).filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.insurance_search_params).some(value => value.trim() !== '');
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.insurance_search_params).every(([key, conditionValue]) => {
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if (conditionValue.trim() === '') {
+                            return true;
+                        }
+                        return itemValue.includes(conditionValue.toLowerCase().trim());
+                    });
+                });
+                return insuranceData;
+            }
+            return [];
+        },
+
     },
     methods: {
         getDataLoad() {
@@ -1157,6 +1162,7 @@ export default {
         },
 
         addBillReceive() {
+            this.custom_supplier = false;
             this.fields = {
                 id: "",
                 invoice: "",
@@ -1166,10 +1172,14 @@ export default {
                 commercial_invoice: "",
                 truck_no: "",
                 supplier_id: "",
+                coa_id: "",
+                supplier_name:'',
                 unit_id: "",
-                currency: "",
+                currency: 2,
                 truck: "",
                 invoice_information: [{invoice: "", invoice_date: ""}],
+                insurance_list:[],
+                bill_of_date: this.attributes.current_date
             };
             this.truck_no = [];
             this.commercial_invoice = [];
@@ -1235,24 +1245,38 @@ export default {
                 }
             }
 
-
             this.fields.id = data.id;
+            this.fields.bill_of_date = data.bill_of_date;
             this.fields.bill_receive_type = parseInt(data.bill_receive_type);
             this.fields.unit_id = parseInt(data.unit_id);
+            this.fields.coa_id = parseInt(data.coa_id);
             this.fields.amount = data.amount;
             this.fields.invoice_information = [];
             this.fields.invoice_information = data.invoice;
             this.truck_no = edit_truck_no;
             this.fields.remarks = data.remarks;
+            this.fields.supplier_name = data.supplier_name;
             this.fields.currency = parseInt(data.currency);
             this.commercial_invoice = edit_commercial_invoice;
-            this.fields.supplier_id = data.supplier_id;
+            this.fields.supplier_id = data.supplier_id ? parseInt(data.supplier_id) : '';
             this.fields.bill_receive_file = data.bill_receive_file;
             this.fields.index = k;
             this.billReceiveDialog = true;
-            $("#billReceiveDialog").modal("show");
-            this.modalType = "Update";
-            this.modalTitle = `Edit Tracking Booking`;
+            this.custom_supplier = this.fields.supplier_name ? true : false;
+
+            if(parseInt(data.bill_receive_type) == 22){
+                $("#billReceiveDialog").modal("hide");
+                this.CNFChargeImport = true;
+            }else if(parseInt(data.bill_receive_type) == 23){
+                $("#billReceiveDialog").modal("hide");
+                this.CNFChargeExport = true;
+            }else if(parseInt(data.bill_receive_type) == 13){
+                this.insurance = true;
+            }else{
+                $("#billReceiveDialog").modal("show");
+                this.modalType = "Update";
+                this.modalTitle = `Edit Bill`;
+            }
         },
 
         update() {
@@ -1291,7 +1315,10 @@ export default {
                         this.options.responseData[k].unit = response.data.value.unit;
                         this.options.responseData[k].unit_id = response.data.value.unit_id;
                         this.options.responseData[k].supplier_id = response.data.value.supplier_id;
+                        this.options.responseData[k].coa_id = response.data.value.coa_id;
+                        this.options.responseData[k].bill_of_date = response.data.value.bill_of_date;
                         this.options.responseData[k].supplier = response.data.value.supplier;
+                        this.options.responseData[k].supplier_name = response.data.value.supplier_name;
                         this.options.responseData[k].bill = response.data.value.bill;
                         this.options.responseData[k].currency = response.data.value.currency;
                         this.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
@@ -1344,6 +1371,12 @@ export default {
                 }
             }
 
+            // if(this.fields.insurance_list.length > 0)
+            // {
+            //     const btb_insurance = this.insuranceList.filter(item => this.fields.insurance_list.includes(item.id));
+            //     formData.append("btb_insurance", JSON.stringify(btb_insurance));
+            // }
+
             formData.append("fields", JSON.stringify(this.fields));
             axios.post("bill-receive", formData, config).then((response) => {
                 if (response.data.status === true) {
@@ -1365,6 +1398,7 @@ export default {
                         currency: "",
                         truck: "",
                         invoice_information: [{invoice: "", invoice_date: ""}],
+                        insurance_list:[]
                     };
                     this.inputField = {
                         files: [],
@@ -1454,14 +1488,62 @@ export default {
             }
         },
         set_bill_type(){
+            this.insurance = false;
             this.insuranceList = false;
             if(this.fields.bill_receive_type=='22'){
                 $("#billReceiveDialog").modal("hide");
                 this.CNFChargeImport = true;
             }
-            if(this.fields.bill_receive_type=='13'){
-                this.insuranceList = true;
+            if(this.fields.bill_receive_type=='23'){
+                $("#billReceiveDialog").modal("hide");
+                this.CNFChargeExport = true;
             }
+            if(this.fields.bill_receive_type=='13'){
+                this.insurance = true;
+            }
+        },
+        fetchInsuranceList()
+        {
+            if(this.fields.insurance_company_id)
+            {
+                this.insuranceList = [];
+                this.fields.insurance_list = [];
+                axios.get(`bill-tracking-insurance-list/${this.fields.insurance_company_id}`)
+                    .then((response) => {
+                        this.insuranceList = response.data;
+                        $("#billReceiveDialog").modal("hide");
+                        this.insuranceListModal = true;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+            }
+        },
+        checkAllInsurance()
+        {
+            this.checkAll = !this.checkAll;
+            this.fields.insurance_list  = this.checkAll ? this.insuranceListData.map(item => item.id) : [];
+        },
+        checkInsurance()
+        {
+            this.checkAll = this.fields.insurance_list.length === this.insuranceListData.length ? true : false;
+        },
+        confirmInsurance()
+        {
+            if(this.fields.insurance_list.length > 0)
+            {
+               this.fields.amount = this.insuranceList.reduce((total,item) => parseFloat(total) + (this.fields.insurance_list.includes(item.id) ? parseFloat(item.insurance_charge || 0) : 0),0)
+               $("#billReceiveDialog").modal("show");
+               this.insuranceListModal = false;
+            }else{
+                $.notify('Please select at least one invoice','error');
+            }
+
+        },
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YY');
         }
     },
 };

@@ -44,6 +44,14 @@
                         </div>
 
                         <div class="col pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select required v-model="fields.report_type" :options="[{'label': 'Buyer Wise', 'value': 'buyer-wise'}, {'label': 'Floor Wise', 'value': 'floor-wise'}]" label="label" :reduce="type=>type.value" id="report_type" placeholder="Select a report type">
+                                </v-select>
+                                <label for="unit_floor">Report Type <span class="text-danger">*</span></label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i>Generate</button>
                             </div>
@@ -101,6 +109,7 @@
                     unit_id: null,
                     production_date: "",
                     floor_id: null,
+                    report_type: 'floor-wise'
                 },
                 tableData: [],
                 headerData: [],
@@ -128,6 +137,8 @@
                     $.notify("Please Select Unit", "error");
                 } else if (this.fields.floor_id === null) {
                     $.notify("Please Select Floor", "error");
+                } else if (this.fields.report_type == null) {
+                    $.notify("Please Select a Report Type", "error");
                 } else {
                     this.loading = true;
                     this.po_loading = false;
@@ -137,8 +148,11 @@
                         .then((response) => {
                             if (response.data.type === "success") {
                                 this.renderHtml = response.data.value;
-                                var query = $.param(this.fields);
-                                this.urldata = this.url+"/production-tracking/daily_finishing_excel_report?"+query;
+                                let fields = this.fields;
+                                // fields.export_type = 'excel';
+                                var query = $.param(fields);
+                                this.urldata = this.url+"/production-tracking/daily_finishing_excel_report?"+query+"&export_type=excel";
+                                // delete this.fields.export_type;
                                 this.loading = false;
                             } else {
                                 $.notify(response.data.message, response.data.type);

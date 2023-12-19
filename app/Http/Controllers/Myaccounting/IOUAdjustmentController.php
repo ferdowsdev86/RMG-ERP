@@ -63,10 +63,10 @@ class IOUAdjustmentController extends BaseController
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['finance-iou-edit']) &&  $value->aj_status != 2){
+                if(auth()->user()->canany(['IOU Adjustment Edit']) &&  $value->aj_status != 2){
                     $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("accounting/iou-adjustment/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
-                if(auth()->user()->canany(['finance-iou-view'])){
+                if(auth()->user()->canany(['IOU Adjustment View'])){
                     $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
                 }
 

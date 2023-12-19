@@ -139,6 +139,12 @@
                                 @endphp
 
                                 <tr class="text-center">
+                                    @php
+                                    $color = 'white';
+                                    if (isset($byQr[$colorWiseData->first()->first()->po_id])) {
+                                        $color = '#c7eed8';
+                                    }
+                                    @endphp
 
                                  @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
@@ -148,25 +154,26 @@
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
                                     @if($loop->index == 0)
-                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
+                                        
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
                                     @endif
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $colorWiseKey ?? '' }}</td>
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $itemName }}</td>
                                     @endif
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $countryName }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $deliveryDate }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cutQty }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cutQtyPercentage}} %</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendPrevDay}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendDay}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$sendDayTotal}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$washSendBalance}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$receivePrevDay}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$receiveDay}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$receiveDayTotal}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$washReceiveBalance}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $countryName }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $orderQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $deliveryDate }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQtyPercentage}} %</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$sendPrevDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$sendDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$sendDayTotal}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$washSendBalance}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$receivePrevDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$receiveDay}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$receiveDayTotal}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$washReceiveBalance}}</td>
                                    
                              </tr>
 

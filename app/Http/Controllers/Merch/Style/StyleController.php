@@ -1202,7 +1202,8 @@ class StyleController extends Controller
                 }
 
                 // process to order
-                if (($data->bom_status == 1) && ($data->costing_status == 1) && $place_to_order && isset($data->stl_smv) && $data->stl_smv != 0) {
+                // if (($data->bom_status == 1) && ($data->costing_status == 1) && $place_to_order && isset($data->stl_smv) && $data->stl_smv != 0) {
+                if (($data->bom_status == 1) && ($data->costing_status == 1) && $place_to_order) {
                     $return .=
                         '<a href="' .
                         url("merch/orders/create?stl_id=" . $data->stl_id) .

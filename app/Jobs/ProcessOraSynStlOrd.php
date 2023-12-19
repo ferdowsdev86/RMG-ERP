@@ -119,13 +119,19 @@ class ProcessOraSynStlOrd implements ShouldQueue
                     ->get()
                     ->keyBy('erp_id');
             // dd($getSty);
-            
+            if(count($getOrder) > 0){
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->whereIn('stl_id', array_unique(array_column($getOrder->toArray(), 'stl_id')))->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+                // $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }else{
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }
             $update = [];
             $insert = [];
             foreach ($getOrder as $key => $order) {
                 $stlId = $order->stl_id;
                 $getOrcSty = $getSty[$stlId]??null;
-                if ($getOrcSty != null) {
+                $getErpSty = $getStl[$stlId]??null;
+                if ($getOrcSty != null && $getErpSty != null) {
                     $order->MON = date('M', strtotime('2022-' . $order->MON . '-01'));
                     $order->YR = date('y', strtotime($order->YR . '-01-01'));
                     $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
@@ -147,6 +153,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
                     }
                 }
             }
+            // dd($insert);
             if(count($insert) > 0){
                 $chunk = collect($insert)->chunk(50);
                 foreach ($chunk as $key => $n) {        

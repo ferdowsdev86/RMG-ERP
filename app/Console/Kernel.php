@@ -8,6 +8,7 @@ use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\OraSynPo;
 use App\Console\Commands\OraSynStlOrd;
 use App\Console\Commands\OrderChangeLog;
+use App\Console\Commands\StlSmvIncomplete;
 use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessOraSynPo;
 use App\Jobs\ProcessOraSynStlOrd;
@@ -34,6 +35,7 @@ class Kernel extends ConsoleKernel
         // Commands\EmailTnaReport::class,
         Commands\DailyStockReport::class,
         Commands\OrderChangeLog::class,
+        Commands\StlSmvIncomplete::class,
         Commands\AttDeviceToDataSyn::class,
         Commands\OraSynPo::class,
         Commands\OraSynStlOrd::class,
@@ -116,6 +118,8 @@ class Kernel extends ConsoleKernel
         ->dailyAt('8:00');
         $schedule->command('command:order-log')
         ->dailyAt('7:55');
+        $schedule->command('stl:smv-null')
+        ->dailyAt('7:00');
         $schedule->command('supplier:loan')
         ->dailyAt(6, 23);
         $schedule->command('upas:interest')

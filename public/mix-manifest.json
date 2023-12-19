@@ -8,7 +8,6 @@
     "/js/production_app.js": "/js/production_app.js",
     "/js/socket.js": "/js/socket.js",
     "/js/store_app.js": "/js/store_app.js",
-    "/js/transport_app.js": "/js/transport_app.js",
     "/assets/css/all.css": "/assets/css/all.css",
     "/assets/js/all.js": "/assets/js/all.js"
 }

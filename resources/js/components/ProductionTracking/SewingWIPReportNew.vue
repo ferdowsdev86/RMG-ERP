@@ -89,6 +89,9 @@
                                                 Date : {{ headerData.production_date }}
                                             </h5>
                                         </div>
+                                        <div class="col-sm-3">
+                                            <span style="background-color: #25c825; width: 100px; height: 30px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> Production by Scanning
+                                        </div>
                                     </div>
                                 </div>
                                 <br />
@@ -114,21 +117,28 @@
                                             <template v-for="(data, key) in tableData">
                                                 <tr :style="data.type != 'regular' ? 'background: rgb(247, 247, 247);' : ''">
                                                     <template v-if="data.type == 'regular'">
-                                                        <td>{{ data.line }}</td>
-                                                        <td>{{ data.buyer }}</td>
-                                                        <td>{{ data.style }}</td>
-                                                        <td>{{ data.po }}</td>
-                                                        <td>{{ data.clr }}</td>
-                                                        <td>{{ data.clr_qty }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.line }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.buyer }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.style }}</td>
+                                                        <td :data-line-id="data.line_id" :data-po-id="data.po_id" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.po }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr_qty }}</td>
+
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.in }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_in }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.out }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
+                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
                                                     </template>
                                                     <template v-else>
                                                         <td colspan="6" style="font-weight: 700;">{{ data.type == 'line_total' ? 'Line Total' : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
+
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
                                                     </template>
-                                                    <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
-                                                    <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
-                                                    <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
-                                                    <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
-                                                    <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -161,6 +171,7 @@
                 },
                 tableData: [],
                 headerData: [],
+                by_qr: [],
                 floors: [],
                 urldata: "",
                 floorWiseTotalVariationSum: 0,
@@ -194,6 +205,7 @@
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;
+                                this.by_qr = response.data.by_qr;
                             //     // this.totalVariationSummary = 0;
                             //     // this.totalInSummary = 0;
                             //     // this.totalOutSummary = 0;

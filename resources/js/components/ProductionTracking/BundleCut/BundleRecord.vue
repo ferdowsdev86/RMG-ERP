@@ -128,7 +128,7 @@
                                                 {{ p.cut_no }}-B#{{ p.bundle_no }}
                                             </p>
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
-                                                Line: 21
+                                                Line: {{ p.line_name == ''?'21':p.line_name }}
                                             </p>
                                             <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
@@ -346,19 +346,19 @@ export default {
             var data = '';
             for (let i = 0; i < noRange.length; i++) {
                 let d = [];
-                d['master_id'] = item.id;
-                d['ssid'] = item.ssid;
+                d['master_id'] = row.id;
+                d['ssid'] = row.ssid;
                 d['po_no'] = row.po_no; //po.po_no;
-                d['code'] = item.code;
-                d['clr_name'] = row.po_remarks; //item.clr_name;
+                d['code'] = row.code;
+                d['clr_name'] = row.po_remarks; //row.clr_name;
                 d['stl_no'] = row.stl_no;
-                d['cut_no'] = item.cut_no;
+                d['cut_no'] = row.cut_no;
                 d['bundle_no'] = row.bundle_no;
                 d['line_name'] = row.line_name;
                 d['size'] = row.size;
                 d['shade'] = row.shade;
                 d['shrinkage'] = row.shrinkage;
-                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
+                data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
                 d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                 this.po_info.push(d)
             }

@@ -391,7 +391,6 @@ class DailyLineTargetSetupService extends BaseService
     public function updateTargetManPower($production_date, $unitId)
     {
         try {
-            
             $opr_id = 2;
             // dd($production_date);
             $getAtt = DB::table('hr_att_line_device as a')
@@ -414,10 +413,12 @@ class DailyLineTargetSetupService extends BaseService
                     ->get()
                     ->keyBy('as_id');
             }
+
             $getAtt = collect($getAtt)->map(function($q)use($designation, $attdata){
                 $empAtt = $attdata[$q->as_id]??'';
+                
                 $q->in_time = $empAtt->in_time??$q->in_time;
-                if($q->out_time != '' && $q->out_time != null){
+                if(!empty($q->out_time) && $empAtt){
                     $addOutTime = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->addMinutes(20);
                     if($addOutTime >= $q->out_time){
                         $q->out_time = $empAtt->out_time;
@@ -520,6 +521,7 @@ class DailyLineTargetSetupService extends BaseService
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg'=> 'auto production day eff not insert '.date('Y-m-d H:i:s').'-'.$e->getMessage()]);
             return 'error';
+            // return response()->json($e);
         }
     }
 

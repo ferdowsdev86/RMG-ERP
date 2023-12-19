@@ -390,7 +390,6 @@ class TransferShipmentScheduleController extends Controller
     }
     public function shipment_schedule_excel(Request $request)
     {
-      
        $data['type'] = 'error';
        try {
            
@@ -488,7 +487,10 @@ class TransferShipmentScheduleController extends Controller
                WHEN d.b_id = "68" THEN a.others 
                ELSE "" 
                END) as dc_code_plant'),
-               DB::raw('false as checked'))
+               DB::raw('false as checked'),
+               'u.name as sender_name',
+               'c.techpack',
+               'c.stl_garment_description')
            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
            ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -497,6 +499,7 @@ class TransferShipmentScheduleController extends Controller
            ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
            ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
            ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+           ->leftJoin('users as u', 'a.sent_by', 'u.id')
            ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
                    ->where('wsh.mr_operation_opr_id', 9)
@@ -571,9 +574,9 @@ class TransferShipmentScheduleController extends Controller
            ->orderBy('order_id', 'asc')
            ->first();
 
-           $q->article = $order_bom_costing_booking->art_name;
-           $q->sup_name = $order_bom_costing_booking->sup_name;
-           $q->cnt_name = $order_bom_costing_booking->cnt_name;
+           $q->article = $order_bom_costing_booking->art_name ?? '';
+           $q->sup_name = $order_bom_costing_booking->sup_name ?? '';
+           $q->cnt_name = $order_bom_costing_booking->cnt_name ?? '';
            
            $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
            $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';

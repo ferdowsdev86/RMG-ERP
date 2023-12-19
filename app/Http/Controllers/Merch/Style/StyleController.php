@@ -1304,7 +1304,7 @@ class StyleController extends Controller
                     $ordClass = "";
                     $ordDisble = "";
                 }
-                if ($place_to_order && isset($data->stl_smv) && $data->stl_smv != 0) {
+                if ($place_to_order) {
                     $return .=
                         '<a href="' .
                         url("merch/orders/create?stl_id=$data->stl_id") .

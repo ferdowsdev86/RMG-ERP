@@ -371,8 +371,8 @@ class AjaxSearchController extends Controller
                 ->where("s.stl_no", "LIKE", "%{$search}%")
                 ->where('s.bom_status', 1)
                 ->where('s.costing_status', 1)
-                ->where('s.stl_smv', '!=', 0)
-                ->take(20)
+                // ->where('s.stl_smv', '!=', 0)
+                ->take(30)
                 ->get();
         }
 

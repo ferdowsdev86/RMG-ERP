@@ -164,12 +164,13 @@ class FinishingProductionStatusController extends Controller
             });
 
             $byQr = DB::table('production_output_actions as pa')
-                    ->select('dp.po_id', 'pa.hr_line_id', DB::raw("count(`pa`.`id`) as total, CONCAT_WS('-', l.hr_line_id, dp.po_id) as line_po"))
+                    ->select('dp.po_id', 'pa.hr_line_id', DB::raw("count(`pa`.`id`) as total, CONCAT_WS('-', pa.hr_line_id, dp.po_id) as line_po"))
                     ->join('daily_productions as dp', 'dp.id', 'pa.daily_production_id')
                     // ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                     ->join('hr_line as l', 'l.hr_line_id', 'pa.hr_line_id')
                     ->where('l.opr_id', 3)
                     ->where('dp.prod_unit_id', $request->unit_id)
+                    ->where('dp.status', 'Out')
                     ->where('pa.production_date', $request->production_date)->groupBy('line_po')->get()->keyBy('line_po')->toArray();
                     // dd($byQr);
 

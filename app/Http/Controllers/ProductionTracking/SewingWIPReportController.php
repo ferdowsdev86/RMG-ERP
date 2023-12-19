@@ -385,6 +385,7 @@ class SewingWIPReportController extends Controller
                     ->join('hr_line as l', 'l.hr_line_id', 'pa.hr_line_id')
                     ->where('l.opr_id', $oprId)
                     ->where('dp.prod_unit_id', $request->unit_id)
+                    ->where('dp.status', 'Out')
                     ->where('pa.production_date', $request->production_date)->groupBy('dp.po_id')->get();
 
         // dd($byQr);

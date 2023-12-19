@@ -62,7 +62,7 @@ class StlSmvIncomplete extends Command
             return $q;
         });
         if(count($getStyle) > 0){
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'salahuddin@mbmdhaka.com', 'islam.mamun@mbmdhaka.com', 'shanto@mbmdhaka.com', 'shohel.rana@mbm.group', 'badrus.sayed@cuttingedgebd.com'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'salahuddin@mbmdhaka.com', 'islam.mamun@mbmdhaka.com', 'shanto@mbmdhaka.com', 'shohel.rana@mbm.group', 'badrus.sayed@cuttingedgebd.com', 'zobayear@mbmdhaka.com'])->get();
             // $users = User::whereIn('email',['ali.zinnah@mbm.group'])->get();
             if(!$users->isEmpty())
             {

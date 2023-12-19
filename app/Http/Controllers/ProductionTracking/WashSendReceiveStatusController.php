@@ -170,6 +170,7 @@ class WashSendReceiveStatusController extends Controller
                 ->join('hr_line as l', 'l.hr_line_id', 'pa.hr_line_id')
                 ->where('l.opr_id', 3)
                 ->where('dp.prod_unit_id', $request->unit_id)
+                ->where('dp.status', 'Out')
                 ->where('pa.production_date', $request->production_date)->groupBy('po_id')->get()->keyBy('po_id')->toArray();
 
             $washSendReceiveContentView = view('production.report.wash-send-receive-report', compact('dailyProductionReportData','headerData', 'byQr'))->render();

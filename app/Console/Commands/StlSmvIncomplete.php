@@ -58,7 +58,7 @@ class StlSmvIncomplete extends Command
             $q->unit_name = $getUnit[$q->ie_unit_id]??null;
             $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]??null;
             $q->created_by = $getUser[$q->created_by]??null;
-            $q->created_at = date('Y-m-d h:i A');
+            $q->created_at = date('Y-m-d h:i A', strtotime($q->created_at));
             return $q;
         });
         if(count($getStyle) > 0){

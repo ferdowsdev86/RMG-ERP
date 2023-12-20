@@ -5,11 +5,71 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-12 text-right">
-                                <a type="button" class="btn btn-success btn-sm" :href="'/commercial/export/sales_contract/excel/' + search.trim()" tabindex="0" style="color: white;">
-                                        <i class="fa fa-file-excel-o"></i> EXCEL
-                                </a>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="options.filter.file_id" :options="dbdata.files" label="file_no" :reduce="file => file.id" id="file_id" placeholder="file no ..." multiple> </v-select>
+                                    <label for="file_id">File No</label>
+                                </div>
                             </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="options.filter.unit_id" :options="dbdata.units" label="hr_unit_short_name" :reduce="unit => unit.hr_unit_id" id="unit_id" placeholder="unit ..." multiple> </v-select>
+                                    <label for="buyer_id">Unit</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="options.filter.buyer_id" :options="dbdata.buyers" label="b_name" :reduce="buyer => buyer.b_id" id="buyer_id" placeholder="buyer ..." multiple> </v-select>
+                                    <label for="buyer_id">Buyer</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" id="ex_factory_date_from" type="date" placeholder="Issue Date From..." v-model.lazy="options.filter.issue_date_from" />
+                                    <label for="ex_factory_date_from">Issue Date From</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" id="ex_factory_date_to" type="date" placeholder="Issue Date To..." v-model.lazy="options.filter.issue_date_to" />
+                                    <label for="ex_factory_date_to">Issue Date To</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" id="ex_factory_date_from" type="date" placeholder="Expiry Date From..." v-model.lazy="options.filter.expiry_date_from" />
+                                    <label for="ex_factory_date_from">Expiry Date From</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" id="ex_factory_date_to" type="date" placeholder="Expiry Date To..." v-model.lazy="options.filter.expiry_date_to" />
+                                    <label for="ex_factory_date_to">Expiry Date To</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" id="ex_factory_date_from" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.last_shipment_date_from" />
+                                    <label for="ex_factory_date_from">Last Shipment Date From</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2 px-1">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <input class="form-control float-right" id="ex_factory_date_to" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.last_shipment_date_to" />
+                                    <label for="ex_factory_date_to">Last Shipment Date To</label>
+                                </div>
+                            </div>
+
+
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -48,6 +108,10 @@
                                         </div>
                                     </div>
                                 </div>
+                                <template >
+                                <a :href="getListDataExcel" class="btn btn-success btn-sm mr-1" target="_blank"> <i class="fa fa-file-excel-o"></i>Excel</a>
+                              
+                            </template>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
 
@@ -364,6 +428,7 @@
         },
         data() {
             return {
+                urlData:'',
                 url: window.location.origin,
                 filterLcContractNo: "",
                 filterBuyer: "",
@@ -403,7 +468,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                showPerPage: [10, 20, 30, 50, 100, "All"],
+                showPerPage: [10, 15, 25, 50, 100, "All"],
                 dataUrl: window.location.origin + "/commercial/export/sales_contract/datatable",
                 options: {
                     loader: false,
@@ -552,10 +617,11 @@
                     meta: {},
                     links: {},
                     request: {
-                        per_page: 100,
+                        per_page: 15,
                         search: "",
                         orderBy: "",
                         orderDir: "",
+                        document:"",
                     },
                     exports: {
                         csv: "",
@@ -564,10 +630,18 @@
                         print: "",
                     },
                     filter: {
-                        file_no: "",
-                        b_name: "",
+                        file_id: [],
+                        buyer_id: [],
+                        unit_id: [],
                         invoice_no: "",
+                        last_shipment_date_from: "",
+                        last_shipment_date_to: "",
+                        expiry_date_from: "",
+                        expiry_date_to: "",
+                        issue_date_from: "",
+                        issue_date_to: "",
                     },
+                   
                 },
                 tableData: [],
                 fileList: []
@@ -583,11 +657,62 @@
             "options.request.search": function () {
                 this.getListData();
             },
-            "options.filter.file_no": function () {
+            "options.filter.file_id": function () {
                 this.getListData();
             },
-            "options.filter.b_name": function () {
+            "options.filter.buyer_id": function () {
                 this.getListData();
+            },
+            "options.filter.unit_id": function () {
+                this.getListData();
+            },
+
+            "options.filter.last_shipment_date_to": function () {
+                if (this.options.filter.last_shipment_date_from === "" || this.options.filter.last_shipment_date_from === null) {
+                    $.notify("Last Shipment date is required", "error");
+                    this.options.filter.last_shipment_date_to = null;
+                }
+
+                if (this.options.filter.last_shipment_date_from && this.options.filter.last_shipment_date_to) {
+                    if (Date.parse(this.options.filter.last_shipment_date_from) > Date.parse(this.options.filter.last_shipment_date_to)) {
+                        $.notify("To date must be greater than or equal from date", "error");
+                        this.options.filter.last_shipment_date_to = null;
+                    } else {
+                        this.getListData();
+                    }
+                }
+            },
+
+            "options.filter.expiry_date_to": function () {
+                if (this.options.filter.expiry_date_from === "" || this.options.filter.expiry_date_from === null) {
+                    $.notify("Expiry date is required", "error");
+                    this.options.filter.expiry_date_to = null;
+                }
+
+                if (this.options.filter.expiry_date_from && this.options.filter.expiry_date_to) {
+                    if (Date.parse(this.options.filter.expiry_date_from) > Date.parse(this.options.filter.expiry_date_to)) {
+                        $.notify("To date must be greater than or equal from date", "error");
+                        this.options.filter.expiry_date_to = null;
+                    } else {
+                        this.getListData();
+                    }
+                }
+            },
+
+            "options.filter.issue_date_to": function () {
+                if (this.options.filter.issue_date_from === "" || this.options.filter.issue_date_from === null) {
+                    $.notify("Issue date is required", "error");
+                    this.options.filter.issue_date_to = null;
+                }
+
+                if (this.options.filter.issue_date_from && this.options.filter.issue_date_to) {
+                    if (Date.parse(this.options.filter.issue_date_from) > Date.parse(this.options.filter.issue_date_to)) {
+                        $.notify("To date must be greater than or equal from date", "error");
+                        this.options.filter.issue_date_to = null;
+                    } else {
+                        this.getListData();
+                    }
+                }
             },
         },
 
@@ -603,28 +728,12 @@
         created() {
            //this.fileList = this.dbdata.salesContractFile; 
             //console.log(this.fileList[27].length);
-            
+
         },
         computed: {
-            filteredData() {
-                let conditions = [];
-
-                if (this.filterLcContractNo) {
-                    conditions.push(this.filterLcContractNoData);
-                }
-                if (this.filterBuyer) {
-                    conditions.push(this.filterBuyerData);
-                }
-
-                if (conditions.length > 0) {
-                    return this.tableData.filter((data) => {
-                        return conditions.every((condition) => {
-                            return condition(data);
-                        });
-                    });
-                }
-
-                return this.tableData;
+            getListDataExcel() {
+                var query = $.param(this.options.request)+$.param(this.options.filter);
+                return this.dataUrl+"?" + query +"&document=excel";
             },
         },
         methods: {
@@ -720,6 +829,7 @@
                     item.classList.remove("show");
                 }
             },
+            
             //End::DataTable
 
             filterLcContractNoData(item) {

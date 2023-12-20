@@ -54,10 +54,7 @@
     }
 
     .fixed-a4-height{
-    height:885px !important;
-    max-height:885px !important;
-    min-height:885px !important;
-    margin:5mm !important;
+    min-height:845px !important;
     /* border: 1px solid black; */
     }
     table{

@@ -236,7 +236,8 @@ class PurchaseController extends Controller
                 'relPurchaseOrderItems.relProduct.category.category',
                 'relPurchaseOrderItems.relProduct.productUnit',
                 'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
-                'purchaseOrderRequisitions'
+                'purchaseOrderRequisitions',
+                'creator'
             ])->findOrFail($id);
 
             $requisition = Requisition::with('requisitionItems')->find($modal->purchaseOrderRequisitions[0]['requisition_id']);

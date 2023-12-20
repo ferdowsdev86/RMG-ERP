@@ -63,10 +63,10 @@ class IOUController extends BaseController
                 $no++;
                 $row = [];
                 $row[] = $no;
-                $row[] = '<a class="view_item" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
+                $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = $value->iou_date;
                 $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
-                $row[] = $value->total_amount;
+                $row[] = number_format($value->total_amount,2,'.',',');
                 $row[] = $value->employee->name.' ('.$value->employee->associate_id.')';
 
                 if(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0){
@@ -81,6 +81,8 @@ class IOUController extends BaseController
 
                 $row[] = $value->status == 0 ? "<span class='btn btn-sm btn-danger'>Pending</span>" : "<span class='btn btn-sm btn-success'>Sent</span>";
                 $row[] = $value->status == 1 ? ( $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>")) : '';
+                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '') : '';
+                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->approved_date ? date('d-M-y h:i:s A',strtotime($value->approved_date)) : '') : '';
                 $row[] = action_button($action);//custom helper function for action button
                 $data[] = $row;
             }

@@ -198,7 +198,7 @@
                                     <tbody>
 
                                         <tr v-for="(type, i) in inputField.external.category" :key="i">
-                                            <td style="font-weight:bold;"><span>{{alphabets[i] }} </span>{{ type.type_name }}
+                                            <td style="font-weight:bold;"><span>{{alphabets[i] }}) </span>{{ type.type_name }}
                                             </td>
                                             <!-- <td style="width: 450px;">
                                                 <v-select v-model="type.account_id" :options="chart_of_accounts"

@@ -97,7 +97,7 @@ class ShippingController extends Controller
                 ->orWhere('e.ex_factory_date', 'like', "%{$request->search}%")
                 ->orWhere('e.bl_no', 'like', "%{$request->search}%")
                 ->orWhere('e.mbl_no', 'like', "%{$request->search}%")
-                ->orWhereRaw("COALESCE(ef.name,e.forwarder_name) ?", 'like', "%{$request->search}%")
+                ->orWhereRaw("COALESCE(ef.name,e.forwarder_name) LIKE ?",["%$request->search%"])
                 ->orWhere('sc.ship_company_name', 'like', "%{$request->search}%")
                 ->orWhere('e.vessel_sail', 'like', "%{$request->search}%")
                 ->orWhere('e.feeder_vessel', 'like', "%{$request->search}%")

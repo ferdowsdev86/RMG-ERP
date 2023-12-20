@@ -302,7 +302,6 @@ class SalaryReportController extends Controller
     {
         
         $getSalary = $this->processSalary($request);
-        dd($getSalary);
         $result = $this->salary->getSalaryReport($request, $getSalary);
         if(isset($request->export)){
             $filename = 'Salary Report - ';

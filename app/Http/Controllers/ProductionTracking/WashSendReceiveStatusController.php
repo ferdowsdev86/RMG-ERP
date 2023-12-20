@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use App\Models\Merch\Buyer;
 use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
-use Excel,DB;
-use App\Models\Merch\Buyer;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\DailyProduction\WashSendReceiveReportExcel;
 
 class WashSendReceiveStatusController extends Controller
@@ -162,7 +163,17 @@ class WashSendReceiveStatusController extends Controller
                         });
                 });
 
-           $washSendReceiveContentView = view('production.report.wash-send-receive-report', compact('dailyProductionReportData','headerData'))->render();
+            $byQr = DB::table('production_output_actions as pa')
+                ->select('dp.po_id', DB::raw("count(`pa`.`id`) as total"))
+                ->join('daily_productions as dp', 'dp.id', 'pa.daily_production_id')
+                // ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                ->join('hr_line as l', 'l.hr_line_id', 'pa.hr_line_id')
+                ->where('l.opr_id', 3)
+                ->where('dp.prod_unit_id', $request->unit_id)
+                ->where('dp.status', 'Out')
+                ->where('pa.production_date', $request->production_date)->groupBy('po_id')->get()->keyBy('po_id')->toArray();
+
+            $washSendReceiveContentView = view('production.report.wash-send-receive-report', compact('dailyProductionReportData','headerData', 'byQr'))->render();
 
             $data['value'] = $washSendReceiveContentView;
             $data['type'] = 'success';

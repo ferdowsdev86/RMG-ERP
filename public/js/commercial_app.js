@@ -22747,16 +22747,30 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: "center"
         }, {
-          title: "BL. No. Forwarder",
+          title: "BL No.",
           type: "text",
           key: "bl_no",
           isVisible: true,
           orderable: true,
           textAlign: "center"
         }, {
-          title: "BL. Data. Forwarder",
+          title: "BL Data",
           type: "text",
           key: "bl_date",
+          isVisible: true,
+          orderable: true,
+          textAlign: "center"
+        }, {
+          title: "MBL No. ",
+          type: "text",
+          key: "mbl_no",
+          isVisible: true,
+          orderable: true,
+          textAlign: "center"
+        }, {
+          title: "MBL Data",
+          type: "text",
+          key: "mbl_date",
           isVisible: true,
           orderable: true,
           textAlign: "center"
@@ -23213,7 +23227,10 @@ __webpack_require__.r(__webpack_exports__);
         feeder_dollar_amount: 0,
         insurance_charge: 0,
         insurance_exc_rate: 0,
-        insurance_dollar_amount: 0
+        insurance_dollar_amount: 0,
+        forwarder_id: '',
+        mbl_no: '',
+        mbl_date: ''
       },
       feeder_modes: ["Collect", "Prepaid"],
       import_fabric_from_epz: false
@@ -23242,7 +23259,8 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.mother_vessel = this.resultData.value.mother_vessel ? this.resultData.value.mother_vessel : "";
     this.inputField.feeder_vessel = this.resultData.value.feeder_vessel ? this.resultData.value.feeder_vessel : "";
     this.inputField.vessel_sail = this.resultData.value.vessel_sail;
-    this.inputField.forwarder_name = this.resultData.value.forwarder_name;
+    // this.inputField.forwarder_name = this.resultData.value.forwarder_name;
+    this.inputField.forwarder_id = this.resultData.value.forwarder_id ? parseInt(this.resultData.value.forwarder_id) : '';
     this.inputField.hub = this.resultData.value.hub_id ? this.resultData.value.hub_id : "";
     this.inputField.etd_hub = this.resultData.value.etd_hub_date;
     this.inputField.eta_dest = this.resultData.value.eta_destination_date;
@@ -23278,6 +23296,8 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.freight_rcv_usd = this.resultData.value.freight_rcv_usd;
     this.inputField.insurance_exc_rate = this.resultData.value.insurance_exc_rate;
     this.inputField.insurance_dollar_amount = this.resultData.value.insurance_dollar_amount;
+    this.inputField.mbl_no = this.resultData.value.mbl_no;
+    this.inputField.mbl_date = this.resultData.value.mbl_date;
     this.loader = false;
   },
   computed: {},
@@ -23332,6 +23352,7 @@ __webpack_require__.r(__webpack_exports__);
         axios.put("/commercial/export/shipping_info/" + this.inputField.export_master_id, this.inputField).then(function (response) {
           $.notify(response.data.message, response.data.type);
           if (response.data.type === "success") {
+            self.$emit("refreshTable");
             self.$emit("hideModal");
           }
         });
@@ -24692,11 +24713,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         key: 'Others',
         value: 6
       }],
+      epz_status: [{
+        key: 'Yes',
+        value: 1
+      }, {
+        key: 'No',
+        value: 2
+      }],
       fields: {
         id: "",
         file_id: "",
         file_no: "",
         lc_status: "Foreign",
+        epz_status: 2,
         bank: "",
         bank_id: "",
         branch_name: "",
@@ -24784,6 +24813,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.file_id = this.item.file_id;
     this.fields.file_no = this.item.file.file_no;
     this.fields.lc_status = this.item.lc_status;
+    this.fields.epz_status = parseInt(this.item.epz_status);
     this.fields.bank = this.item.bank.bank_name;
     this.fields.bank_id = this.item.bank_id;
     this.fields.branch_name = this.item.bank_branch ? this.item.bank_branch.branch_name : '';
@@ -24818,7 +24848,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.lc_clause_charge = this.item.lc_clause_charge;
     this.fields.dc_amendment_charge = this.item.dc_amendment_charge;
     this.fields.minimum_charge = this.item.minimum_charge;
-    this.fields.insurance_company_id = parseInt(this.item.insurance_company_id);
+    this.fields.insurance_company_id = this.item.insurance_company_id ? parseInt(this.item.insurance_company_id) : '';
     this.fields.from_port_id = this.item.from_port_id;
     this.fields.to_port_id = this.item.to_port_id;
     this.fields.btb_type = parseInt(this.item.btb_type);
@@ -25222,10 +25252,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         key: 'Others',
         value: 6
       }],
+      epz_status: [{
+        key: 'Yes',
+        value: 1
+      }, {
+        key: 'No',
+        value: 2
+      }],
       fields: {
         id: "",
         file_id: "",
         lc_status: "Foreign",
+        epz_status: 2,
         bank: "",
         bank_id: "",
         branch_name: "",
@@ -25640,6 +25678,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         id: "",
         file_id: "",
         lc_status: "Foreign",
+        epz_status: 2,
         bank: "",
         bank_id: "",
         branch_name: "",
@@ -81474,128 +81513,143 @@ var render = function render() {
       "margin-left": "5px"
     }
   }, [_vm._v("Issue the " + _vm._s(parseInt(_vm.item[0].type) == 1 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].type) == 2 ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(parseInt(_vm.item[0].type) == 1 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].type) == 2 ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered table-sm subject"
+    staticClass: "table table-bordered table-sm subject",
+    staticStyle: {
+      width: "100%"
+    }
   }, [_c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "8pt !important",
+      "font-size": "6.5pt !important",
       "text-align": "center",
       "white-space": "nowrap",
       padding: "5px !important",
       "font-weight": "bold !important"
     }
-  }, [_vm._v("Forwarder Name")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Exp No")]), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8pt !important",
+      "font-size": "6.5pt !important",
       "text-align": "center",
       "white-space": "nowrap",
       padding: "5px !important",
       "font-weight": "bold !important"
+    },
+    domProps: {
+      innerHTML: _vm._s(parseInt(_vm.item[0].type) == 1 ? "Name of <br>Shipping Line" : "Name of <br>Airline")
     }
-  }, [_vm._v("Forwarder License")]), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8pt !important",
+      "font-size": "6.5pt !important",
       "text-align": "center",
       "white-space": "nowrap",
       padding: "5px !important",
       "font-weight": "bold !important"
     }
-  }, [_vm._v("Invoice No.")]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "MBL No." : "MAW BL No."))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8pt !important",
+      "font-size": "6.5pt !important",
       "text-align": "center",
       "white-space": "nowrap",
       padding: "5px !important",
       "font-weight": "bold !important"
     }
-  }, [_vm._v("Exp No.")]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "MBL Date" : "MAW BL Date"))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8pt !important",
+      "font-size": "6.5pt !important",
       "text-align": "center",
       "white-space": "nowrap",
       padding: "5px !important",
       "font-weight": "bold !important"
     }
-  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "BL No." : "AWB No."))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "HBL No." : "HAW BL No."))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8pt !important",
+      "font-size": "6.5pt !important",
       "text-align": "center",
       "white-space": "nowrap",
       padding: "5px !important",
       "font-weight": "bold !important"
     }
-  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "BL Date" : "AWB Date"))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "HBL Date" : "HAW BL Date"))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8pt !important",
+      "font-size": "6.5pt !important",
       "text-align": "center",
       "white-space": "nowrap",
       padding: "5px !important",
       "font-weight": "bold !important"
     }
-  }, [_vm._v("Freight USD")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "8pt !important",
-      "text-align": "center",
-      "white-space": "nowrap",
-      padding: "5px !important",
-      "font-weight": "bold !important"
-    }
-  }, [_vm._v("Freight BDT")])]), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+  }, [_vm._v("Incoterm")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4)]), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
       staticStyle: {
-        "font-size": "8pt !important",
-        "text-align": "center",
-        "white-space": "nowrap",
-        padding: "5px !important"
-      }
-    }, [_vm._v(_vm._s(inv.forwarder_name))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "font-size": "8pt !important",
-        "text-align": "center",
-        "white-space": "nowrap",
-        padding: "5px !important"
-      }
-    }, [_vm._v(_vm._s(inv.license_no))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "font-size": "8pt !important",
-        "text-align": "center",
-        "white-space": "nowrap",
-        padding: "5px !important"
-      }
-    }, [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "font-size": "8pt !important",
+        "font-size": "6.5pt !important",
         "text-align": "center",
         "white-space": "nowrap",
         padding: "5px !important"
       }
     }, [_vm._v(_vm._s(inv.exp_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "8pt !important",
+        "font-size": "6.5pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.license_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "6.5pt !important",
+        "text-align": "center",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.forwarder_name))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "6.5pt !important",
+        "text-align": "center",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.ship_company_name))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "6.5pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.mbl_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "6.5pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(inv.mbl_date))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "6.5pt !important",
         "text-align": "center",
         "white-space": "nowrap",
         padding: "5px !important"
       }
     }, [_vm._v(_vm._s(inv.bl_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "8pt !important",
+        "font-size": "6.5pt !important",
         "text-align": "center",
         "white-space": "nowrap",
         padding: "5px !important"
       }
     }, [_vm._v(_vm._s(inv.bl_date))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "8pt !important",
-        "text-align": "right",
-        "padding-right": "5px !important",
+        "font-size": "6.5pt !important",
+        "text-align": "center",
+        "white-space": "nowrap",
+        padding: "5px !important"
+      }
+    }, [_vm._v(_vm._s(parseInt(_vm.item[0].type) == 1 ? "CIF" : "CPT"))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "6.5pt !important",
+        "text-align": "center",
         "white-space": "nowrap"
       }
     }, [_vm._v(_vm._s(inv.freight_charge_usd))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "8pt !important",
-        "text-align": "right",
-        "padding-right": "5px !important",
+        "font-size": "6.5pt !important",
+        "text-align": "center",
         "white-space": "nowrap"
       }
     }, [_vm._v(_vm._s(inv.freight_charge_bdt))])]);
@@ -81616,7 +81670,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(1)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(5)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -81654,6 +81708,54 @@ var staticRenderFns = [function () {
       width: "50px;padding:0;vertical-align: top;"
     }
   }, [_c("b", [_vm._v("Subject: ")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      "font-size": "6.5pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Freight Forwarder"), _c("br"), _vm._v(" License No.")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      "font-size": "6.5pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Freight Forwarder"), _c("br"), _vm._v(" Name")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      "font-size": "6.5pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Freight & Other"), _c("br"), _vm._v(" Charge FC")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      "font-size": "6.5pt !important",
+      "text-align": "center",
+      "white-space": "nowrap",
+      padding: "5px !important",
+      "font-weight": "bold !important"
+    }
+  }, [_vm._v("Freight & Other"), _c("br"), _vm._v(" Charge BDT")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -82066,7 +82168,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "10"
+      colspan: "14"
     }
   }, [_vm._v("No Record Inserted")])]);
 }];
@@ -108307,7 +108409,7 @@ var render = function render() {
           }
         }
       }, [_c("i", {
-        staticClass: "text-green fa fa-unlock-alt bigger-120"
+        staticClass: "text-danger fa fa-lock bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
       }, [_vm._v("Unlock Ex Factory Date")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
@@ -108405,7 +108507,8 @@ var render = function render() {
     on: {
       hideModal: function hideModal($event) {
         _vm.viewModalUpdate = false;
-      }
+      },
+      refreshTable: _vm.getListData
     }
   }) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {
@@ -108616,7 +108719,7 @@ var render = function render() {
     attrs: {
       "for": "ex_factory_date"
     }
-  }, [_vm._v("\n                                                    Ex-Factory Date \n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    Ex-Factory Date\n                                                ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -108945,34 +109048,30 @@ var render = function render() {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.forwarder_name,
-      expression: "\n                                                    inputField.forwarder_name\n                                                "
-    }],
-    staticClass: "form-control",
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
     attrs: {
-      type: "text",
-      id: "forwarder_name",
-      autocomplete: "off",
-      placeholder: "Enter Forwarder Name"
+      id: "exportForwarderId",
+      options: _vm.data.export_forwarder,
+      label: "name",
+      reduce: function reduce(forwarder) {
+        return forwarder.id;
+      },
+      placeholder: "Select Forwarder..."
     },
-    domProps: {
-      value: _vm.inputField.forwarder_name
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "forwarder_name", $event.target.value);
-      }
+    model: {
+      value: _vm.inputField.forwarder_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "forwarder_id", $$v);
+      },
+      expression: "inputField.forwarder_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "forwarder_name"
+      "for": "exportForwarderId"
     }
-  }, [_vm._v("Forwarder Name")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Forwarder Name")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -109551,6 +109650,70 @@ var render = function render() {
       "for": "bl_surrender_date"
     }
   }, [_vm._v("\n                                                    BL Surrender Date\n                                                ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mbl_no,
+      expression: "\n                                                        inputField.mbl_no\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "mbl_no",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.mbl_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "mbl_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mbl_no"
+    }
+  }, [_vm._v("\n                                                    MBL No\n                                                ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mbl_date,
+      expression: "\n                                                        inputField.mbl_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "mbl_date",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.mbl_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "mbl_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mbl_date"
+    }
+  }, [_vm._v("\n                                                    MBL Date\n                                                ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-3 py-0"
@@ -113858,7 +114021,34 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(parseInt(_vm.fields.lc_type_id) === 4 ? "TT" : "L/C") + " Status")]), _vm._v(" "), _vm.errors.lc_status ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.lc_status[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.lc_status[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.lc_status === "Foreign" ? _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      id: "epz_status",
+      options: _vm.epz_status,
+      label: "key",
+      reduce: function reduce(status) {
+        return status.value;
+      },
+      placeholder: "Select EPZ Status"
+    },
+    model: {
+      value: _vm.fields.epz_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "epz_status", $$v);
+      },
+      expression: "fields.epz_status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "epz_status"
+    }
+  }, [_vm._v("EPZ Status")]), _vm._v(" "), _vm.errors.epz_status ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.epz_status[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -114382,7 +114572,8 @@ var render = function render() {
   }, [_vm._v("File Close Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 px-1 py-0 pb-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-float-label",
+    "class": _vm.fields.lc_status === "Foreign" && _vm.fields.epz_status === 2 ? "has-required" : ""
   }, [_c("v-select", {
     attrs: {
       options: _vm.insurance_companies,
@@ -116745,7 +116936,34 @@ var render = function render() {
     }
   }, [_vm._v("Status")]), _vm._v(" "), _vm.errors.lc_status ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.lc_status[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.lc_status[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.lc_status === "Foreign" ? _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      id: "epz_status",
+      options: _vm.epz_status,
+      label: "key",
+      reduce: function reduce(status) {
+        return status.value;
+      },
+      placeholder: "Select EPZ Status"
+    },
+    model: {
+      value: _vm.fields.epz_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "epz_status", $$v);
+      },
+      expression: "fields.epz_status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "epz_status"
+    }
+  }, [_vm._v("EPZ Status")]), _vm._v(" "), _vm.errors.epz_status ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.epz_status[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -117273,7 +117491,8 @@ var render = function render() {
   }, [_vm._v("File Close Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 px-1 py-0 pb-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-float-label",
+    "class": _vm.fields.lc_status === "Foreign" && _vm.fields.epz_status === 2 ? "has-required" : ""
   }, [_c("v-select", {
     attrs: {
       options: _vm.attributes.insurance_companies,

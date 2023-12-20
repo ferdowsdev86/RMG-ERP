@@ -105,10 +105,12 @@
                                     {{-- <th style="width: 5%">Category</th> --}}
                                     <th style="width: 10%">Product</th>
                                     <th style="width: 5%">UOM</th>
-                                    <th style="width: 10%">Unit Price</th>
+                                    {{-- <th style="width: 10%">Unit Price</th> --}}
+                                    <th style="width: 10%">Estimate Unit Price</th>
                                     <th style="width: 5%">Requisition Qty</th>
                                     <th style="width: 10%">Estimate Qty</th>
-                                    <th style="width: 10%">Unit Total</th>
+                                    {{-- <th style="width: 10%">Unit Total</th> --}}
+                                    <th style="width: 10%">Estimate Unit Total</th>
                                     <th style="width: 7.5%">Discount (%)</th>
                                     <th style="width: 7.5%">Discount</th>
                                     <th style="width: 10%">Unit Total After Discount</th>
@@ -138,30 +140,35 @@
                                         {{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster($item->product) }}
                                         <input type="hidden" name="product_id[]" class="form-control mask-money" value="{{$item->product->id}}">
                                     </td>
-                                    <td>
+                                    <td class="text-center">
                                         {{isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:''}}
                                     </td>
-                                    <td>
+                                    {{-- <td>
                                         <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0" readonly>
-                                        {{-- <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="{{systemDoubleValue($item->product->unit_price, 2)}}" > --}}
-                                    </td>
+                                    </td> --}}
                                     <td>
+                                        <input type="hidden" name="unit_price[{{$item->product->id}}]" value="0" />
+                                        <input type="text" name="estimate_unit_price[{{$item->product->id}}]" required class="form-control estimate-mask-money text-right" onKeyPress="if(this.value.length==8) return false;"  min="0" step='any'  id="estimateUnitPrice{{$item->product->id}}" placeholder="0" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0">
+                                    </td>
+                                    <td class="text-center">
                                         {{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}
                                     </td>
                                     <td>
-                                        <input type="number" name="qty[{{$item->product->id}}]" required class="form-control" readonly  min="0" id="qty{{$item->product->id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" step='any' value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" >
+                                        <input type="number" name="qty[{{$item->product->id}}]" required class="form-control text-right" readonly  min="0" id="qty{{$item->product->id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" step='any' value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" >
 
                                         <input type="hidden" name="request_qty[{{$item->product->id}}]" min="1" max="99999999" value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" class="form-control rounded">
                                     </td>
                                     <td>
-                                        <input type="text" name="sub_total_price[{{$item->product->id}}]" required class="form-control calculateSumOfSubtotal" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" id="subTotalPrice_{{$item->product->id}}" placeholder="0.00" min="0.0" step='any'  >
+                                        <input type="text" name="estimate_sub_total_price[{{$item->product->id}}]" required class="form-control calculateEstimateSumOfSubtotal text-right" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" id="estimateSubTotalPrice_{{$item->product->id}}" placeholder="0.00" min="0.0" step='any'  >
+                                        <input type="hidden" name="sub_total_price[{{$item->product->id}}]" required class="form-control calculateSumOfSubtotal" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" id="subTotalPrice_{{$item->product->id}}" placeholder="0" min="0" value="0" step='any'  >
 
                                         <input type="hidden" name="sub_total_vat_price[{{$item->product->id}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{$item->product->id}}" placeholder="0.00"  >
                                     </td>
                                     <td>
-                                        <input type="text" step='any' name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white" id="itemDiscountPercent{{$item->product->id}}" placeholder="0" onKeyPress="if(this.value.length==5) return false;" onkeyup="calculateItemDiscount({{$item->product->id}})"  onchange="calculateItemDiscount({{$item->product->id}})" data-id="{{$item->product->id}}" >
+                                        <input type="text" step='any' name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white text-right" id="itemDiscountPercent{{$item->product->id}}" placeholder="0" onKeyPress="if(this.value.length==5) return false;" onkeyup="calculateItemDiscount({{$item->product->id}})"  onchange="calculateItemDiscount({{$item->product->id}})" data-id="{{$item->product->id}}" >
 
-                                        <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="{{systemDoubleValue($item->product->tax, 2)}}">
+                                        <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="0">
+                                        {{-- <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="{{systemDoubleValue($item->product->tax, 2)}}"> --}}
                                     </td>
                                     <td class="text-right" id="discount_amount_{{$item->product->id}}" style="padding-right: 2.25rem !important;">
                                         0.00
@@ -170,7 +177,7 @@
                                         0.00
                                     </td>
                                     <td class="text-right">
-                                        <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="{{systemDoubleValue($item->product->tax, 2)}}" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" >
+                                        <input type="text" min="0" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="{{systemDoubleValue($item->product->tax, 2)}}" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" >
                                     </td>
                                     <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">
                                         0.00
@@ -215,17 +222,17 @@
                                         <strong>Total: </strong>
                                     </td>
                                     <td class="text-right">
-                                        <input type="text" name="sum_of_subtoal" readonly class="form-control mask-money" id="sumOfSubtoal" placeholder="0.00" >
+                                        <input type="text" name="sum_of_subtoal" readonly class="form-control mask-money text-right" id="sumOfSubtoal" placeholder="0.00" >
                                     </td>
                                     <td class="text-right"></td>
                                     <td>
-                                        <input type="text" name="discount" class="form-control bg-white" step='any' id="discount" placeholder="0.00" value="0.00" >
+                                        <input type="text" name="discount" class="form-control bg-white text-right" step='any' id="discount" placeholder="0.00" value="0.00" >
                                         <input type="hidden" id="sub_total_with_discount" name="sub_total_with_discount"  min="0" placeholder="0.00">
                                     </td>
                                     <td class="text-right total_value_after_discount"></td>
                                     <td class="text-right"></td>
                                     <td>
-                                        <input type="text" step='any' name="vat" class="form-control bg-white mask-money" id="vat" placeholder="0.00" value="0.00" >
+                                        <input type="text" step='any' name="vat" class="form-control bg-white mask-money text-right" id="vat" placeholder="0.00" value="0.00" >
                                         <input type="hidden" name="gross_price" id="grossPrice">
                                     </td>
                                     <td class="text-right"></td>
@@ -256,21 +263,21 @@
     function calculateSubtotal(id) {
         //console.log('calculateSubtotal');
 
-        var unit_price = $('#unitPrice'+id).val();
+        var unit_price = $('#estimateUnitPrice'+id).val();
         var qty = $('#qty'+id).val();
-        // if(unit_price != '' && qty != ''){
-            // var sub_total = parseFloat(unit_price*qty).toFixed(2);
-            // $('#subTotalPrice_'+id).val(sub_total);
+        if(unit_price != '' && qty != ''){
+            var sub_total = parseFloat(unit_price*qty).toFixed(2);
+            $('#estimateSubTotalPrice_'+id).val(sub_total);
             var total=0
-            $(".calculateSumOfSubtotal").each(function(){
+            $(".calculateEstimateSumOfSubtotal").each(function(){
                 total += parseFloat($(this).val()||0);
             });
             $("#sumOfSubtoal").val(parseFloat(total).toFixed(2));
             calculateItemDiscount(id);
             calculateSumOfVatValue(id);
-        // }else{
-        //     notify('Please Enter Unit Price & Quentity!','error');
-        // }
+        }else{
+            notify('Please Enter Unit Price & Quentity!','error');
+        }
 
         summation();
         return false;
@@ -314,7 +321,7 @@
     function calculateItemDiscount(id, summ = false) {
         //console.log('calculateItemDiscount');
 
-        var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(2);
+        var sub_total_price = parseFloat($('#estimateSubTotalPrice_'+id).val() != '' ? $('#estimateSubTotalPrice_'+id).val() : 0).toFixed(2);
         var item_discount_percent = parseFloat($('#itemDiscountPercent'+id).val() != '' ? $('#itemDiscountPercent'+id).val() : 0).toFixed(2);
         var value = parseFloat(item_discount_percent > 0 ? (sub_total_price*(item_discount_percent/100)) : 0).toFixed(2);
         $('#itemWiseDiscount_'+id).val(parseFloat(value).toFixed(2));
@@ -337,7 +344,7 @@
     function calculateSumOfVatValue(id, summ = false) {
         //console.log('calculateSumOfVatValue');
 
-        var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(2);
+        var sub_total_price = parseFloat($('#estimateSubTotalPrice_'+id).val() != '' ? $('#estimateSubTotalPrice_'+id).val() : 0).toFixed(2);
         var discount_amount = parseFloat($('#itemWiseDiscount_'+id).val() != "" ? $('#itemWiseDiscount_'+id).val() : 0).toFixed(2);
 
         var discounted = parseFloat(parseFloat(sub_total_price)-parseFloat(discount_amount)).toFixed(2);
@@ -402,7 +409,7 @@
         Array.from(calculateDiscount).map(item => {
             var id = item.getAttribute('data-id');
 
-            var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(2);
+            var sub_total_price = parseFloat($('#estimateSubTotalPrice_'+id).val() != '' ? $('#estimateSubTotalPrice_'+id).val() : 0).toFixed(2);
             var item_discount_percent = parseFloat($('#itemDiscountPercent'+id).val() != '' ? $('#itemDiscountPercent'+id).val() : 0).toFixed(2);
             var value = parseFloat(item_discount_percent > 0 && sub_total_price > 0 ? (item_discount_percent*sub_total_price)/100 : 0).toFixed(2);
             $('#itemWiseDiscount_'+id).val(parseFloat(value).toFixed(2));

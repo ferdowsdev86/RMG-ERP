@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Commercial\Export\Shipping;
 
-use App\Http\Controllers\Controller;
 use DB;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\ExportMaster;
+use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Export\StuffingLocation;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Commercial\ExportMaster;
 
 class ShippingController extends Controller
 {
@@ -24,7 +25,7 @@ class ShippingController extends Controller
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();
         $data['country']= DB::table('mr_country')->get();
-        $data['export']=[];
+
 
         return view('commercial.export.shipping.index', compact('data'));
     }
@@ -48,10 +49,12 @@ class ShippingController extends Controller
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
-        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail',DB::raw("DATE_ADD(e.vessel_sail, INTERVAL 4 DAY) as vsl_sail_tolerance_dt"),'e.forwarder_name','e.vessel_berth','e.feeder_vessel',
+        ->leftJoin('mbmcomm.export_forwarder as ef', 'e.forwarder_id', '=', 'ef.id')
+        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail',DB::raw("DATE_ADD(e.vessel_sail, INTERVAL 4 DAY) as vsl_sail_tolerance_dt"),
+        DB::raw("COALESCE(ef.name,e.forwarder_name) as forwarder_name"),'e.forwarder_id','e.vessel_berth','e.feeder_vessel',
         'feeder_voyage_no','e.mother_vessel','e.mother_voyage_no','e.bl_no','e.bl_date','e.feeder_mode',
         'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
-        'f.file_no','byr.b_shortname as b_name','c.cnt_name',
+        'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date',
         'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status')
         ->when($request->filled('file_no'), function ($q) use ($request) {
             $q->where('f.file_no', $request->file_no);
@@ -86,13 +89,15 @@ class ShippingController extends Controller
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('e.invoice_no', 'like', "%{$request->search}%")
+                ->orWhere('e.exp_no', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('byr.b_name', 'like', "%{$request->search}%")
                 ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
                 ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
                 ->orWhere('e.ex_factory_date', 'like', "%{$request->search}%")
                 ->orWhere('e.bl_no', 'like', "%{$request->search}%")
-                ->orWhere('e.forwarder_name', 'like', "%{$request->search}%")
+                ->orWhere('e.mbl_no', 'like', "%{$request->search}%")
+                ->orWhereRaw("COALESCE(ef.name,e.forwarder_name) ?", 'like', "%{$request->search}%")
                 ->orWhere('sc.ship_company_name', 'like', "%{$request->search}%")
                 ->orWhere('e.vessel_sail', 'like', "%{$request->search}%")
                 ->orWhere('e.feeder_vessel', 'like', "%{$request->search}%")
@@ -129,14 +134,15 @@ class ShippingController extends Controller
             $data['value'] = DB::table('mbmcomm.export_master')
                 ->where('id', $id)
                 ->first();
-            $data['vsl_sail_edit'] = $data['value']->vessel_sail ? (date('Y-m-d') <= date('Y-m-d',strtotime($data['value']->vessel_sail . ' + 4 days')) ? false : true) : false;                 
-            $data['vsl_sail_dt'] = $data['value']->vessel_sail ? date('Y-m-d',strtotime($data['value']->vessel_sail . ' + 4 days')) : '';                 
+            $data['vsl_sail_edit'] = $data['value']->vessel_sail ? (date('Y-m-d') <= date('Y-m-d',strtotime($data['value']->vessel_sail . ' + 4 days')) ? false : true) : false;
+            $data['vsl_sail_dt'] = $data['value']->vessel_sail ? date('Y-m-d',strtotime($data['value']->vessel_sail . ' + 4 days')) : '';
             $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
             $data['shipping_company'] = DB::table('mbmcomm.setup_shipping_company_name')->get();
             $data['type'] = 'success';
             $data['hub'] = DB::table('mbmcomm.setup_export_hub_name')->get();
             $data['container'] = DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->select('container_no as container_number', 'size as container_size', 'container_sl', 'qty as container_qty')->get();
             $data['stuffing_location'] = StuffingLocation::get();
+            $data['export_forwarder']= ExportForwarder::select('id','name')->get();
             return $data;
         } catch (\Exception $e) {
             $data['message'][] = $e->getMessage();
@@ -188,7 +194,6 @@ class ShippingController extends Controller
 
         DB::beginTransaction();
         try {
-
             $export_master = ExportMaster::find($id)->update([
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
@@ -200,7 +205,8 @@ class ShippingController extends Controller
                 'mother_vessel' => $request->mother_vessel,
                 'feeder_vessel' => $request->feeder_vessel,
                 'vessel_sail' => $request->vessel_sail,
-                'forwarder_name' => $request->forwarder_name,
+                // 'forwarder_name' => $request->forwarder_name,
+                'forwarder_id' => $request->forwarder_id,
                 'hub_id' => $request->hub,
                 'etd_hub_date' => $request->etd_hub,
                 'eta_destination_date' => $request->eta_dest,
@@ -239,6 +245,8 @@ class ShippingController extends Controller
                 'feeder_voyage_no' => $request->feeder_voyage_no,
                 'mother_voyage_no' => $request->mother_voyage_no,
                 'freight_rcv_usd' => $request->freight_rcv_usd,
+                'mbl_no' => $request->mbl_no,
+                'mbl_date' => $request->mbl_date,
 
                 // 'etd_feeder' => $request->etd_feeder,
             ]);
@@ -323,7 +331,7 @@ class ShippingController extends Controller
                         'doc_info_status' => 1, //partial complete
                     ]);
             }
-            
+
 
             DB::commit();
             $this->logFileWrite("Export Shipping Info Updated", $id);

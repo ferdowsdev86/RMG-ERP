@@ -34,7 +34,9 @@ class PurchaseOrder extends Model
         'cash_note',
         'revise_count',
         'cost_centre_id',
-        'is_service'
+        'is_service',
+        'estimate_total_price',
+        'estimate_gross_price'
     ];
 
     public function relQuotation()

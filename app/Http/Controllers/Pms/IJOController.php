@@ -56,13 +56,14 @@ class IJOController extends BaseController
                 $no++;
                 $row = [];
                 $row[] = $no;
-                $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="'.route('pms.purchase.order-list.show',$value->id).'">'.$value->reference_no.'</a>';
+                $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold" data-src="'.route('pms.purchase.order-list.show',$value->id).'">'.$value->reference_no.'</a>';
                 $row[] = date('Y-m-d', strtotime($value->po_date));
                 $row[] = $value->name.' ('.$value->code.')';
                 $row[] = $value->quotation_no;
                 $row[] = $value->total_price;
                 $row[] = $value->vat;
                 $row[] = $value->gross_price;
+                $row[] = $value->name.' ('.$value->associate_id.')';
                 $row[] = $value->iou_code;
                 $row[] = $action;//custom helper function for action button
                 $data[] = $row;
@@ -78,7 +79,7 @@ class IJOController extends BaseController
         $data['purchaseOrder'] = PurchaseOrder::with([
             'relPurchaseOrderItems.relProduct.productUnit'
         ])->find($id);
-
+// dd($data['purchaseOrder']);
         return view('pms.backend.pages.ijo.edit',$data);
     }
 

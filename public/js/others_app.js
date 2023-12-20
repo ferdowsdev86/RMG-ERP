@@ -19061,7 +19061,7 @@ var render = function render() {
       staticStyle: {
         "font-weight": "bold"
       }
-    }, [_c("span", [_vm._v(_vm._s(_vm.alphabets[i]) + " ")]), _vm._v(_vm._s(type.type_name) + "\n                                        ")]), _vm._v(" "), _c("td", {
+    }, [_c("span", [_vm._v(_vm._s(_vm.alphabets[i]) + ") ")]), _vm._v(_vm._s(type.type_name) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "border-left": "1px solid white"
       }

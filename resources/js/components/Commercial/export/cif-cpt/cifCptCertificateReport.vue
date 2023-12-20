@@ -57,27 +57,33 @@
                                                 </p>
                                                 <br />
                                                 <br />
-                                                <table class="table table-bordered table-sm subject">
+                                                <table class="table table-bordered table-sm subject" style="width:100%;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Forwarder Name</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Forwarder License</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Invoice No.</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Exp No.</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">{{ parseInt(item[0].type) == 1 ? 'BL No.' : 'AWB No.' }}</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">{{ parseInt(item[0].type) == 1 ? 'BL Date' : 'AWB Date' }}</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Freight USD</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Freight BDT</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Exp No</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Freight Forwarder<br> License No.</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Freight Forwarder<br> Name</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;" v-html="parseInt(item[0].type) == 1 ? 'Name of <br>Shipping Line' : 'Name of <br>Airline'"></td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">{{ parseInt(item[0].type) == 1 ? 'MBL No.' : 'MAW BL No.' }}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">{{ parseInt(item[0].type) == 1 ? 'MBL Date' : 'MAW BL Date' }}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">{{ parseInt(item[0].type) == 1 ? 'HBL No.' : 'HAW BL No.' }}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">{{ parseInt(item[0].type) == 1 ? 'HBL Date' : 'HAW BL Date' }}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Incoterm</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Freight & Other<br> Charge FC</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;font-weight: bold !important;">Freight & Other<br> Charge BDT</td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.forwarder_name}}</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.license_no}}</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.invoice_no}}</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.exp_no}}</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.bl_no}}</td>
-                                                            <td style="font-size: 8pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.bl_date}}</td>
-                                                            <td style="font-size: 8pt !important;text-align:right;padding-right:5px !important;white-space: nowrap;">{{inv.freight_charge_usd}}</td>
-                                                            <td style="font-size: 8pt !important;text-align:right;padding-right:5px !important;white-space: nowrap;">{{inv.freight_charge_bdt}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.exp_no}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.license_no}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;padding:5px !important;">{{inv.forwarder_name}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;padding:5px !important;">{{inv.ship_company_name}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.mbl_no}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.mbl_date}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.bl_no}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{inv.bl_date}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;padding:5px !important;">{{parseInt(item[0].type) == 1 ? 'CIF':'CPT'}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;">{{inv.freight_charge_usd}}</td>
+                                                            <td style="font-size: 6.5pt !important;text-align:center;white-space: nowrap;">{{inv.freight_charge_bdt}}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>

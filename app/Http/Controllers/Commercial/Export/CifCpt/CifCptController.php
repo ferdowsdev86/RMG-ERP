@@ -226,6 +226,7 @@ class CifCptController extends Controller
             ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
             ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
             ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+            ->leftJoin('mbmcomm.export_forwarder as ef', 'a.forwarder_id', '=', 'ef.id')
             ->select(
                 'a.id',
                 'a.invoice_no',
@@ -261,7 +262,10 @@ class CifCptController extends Controller
                 'a.ship_mode',
                 'cm.type',
                 'a.eta_destination_date',
-                'a.bl_no','e.ship_company_name as forwarder_name','e.license_no',DB::raw("DATE_FORMAT(bl_date,'%d-%b-%y') as bl_date"),
+                DB::raw("COALESCE(ef.name,a.forwarder_name) as forwarder_name"),
+                'ef.license_no','e.ship_company_name',
+                'a.mbl_no',DB::raw("DATE_FORMAT(mbl_date,'%d-%b-%y') as mbl_date"),
+                'a.bl_no',DB::raw("DATE_FORMAT(bl_date,'%d-%b-%y') as bl_date"),
                 'a.feeder_dollar_amount as freight_charge_usd','a.feeder_amount as freight_charge_bdt'
             )
             ->where('a.cif_cpt_master_id', $id)

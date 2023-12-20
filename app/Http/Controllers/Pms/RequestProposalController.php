@@ -1137,6 +1137,7 @@ class RequestProposalController extends Controller
         // Transaction Start Here
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $prefix = $request->prefix;
             $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
             if(RequestProposal::where('reference_no',$refNo)->exists())
@@ -1193,10 +1194,13 @@ class RequestProposalController extends Controller
                 'hr_unit_id'      => $requisition->hr_unit_id,
                 'reference_no'    => $prefNo,
                 'po_date'         => date('Y-m-d h:i:s'),
+                'estimate_total_price' => $request->sum_of_subtoal,
                 'total_price'     => $request->sum_of_subtoal,
                 'discount'        => $request->discount==null?0:$request->discount,
                 'vat'             => $request->vat==null?0:$request->vat,
+                'estimate_gross_price' => $request->gross_price,
                 'gross_price'     => $request->gross_price,
+                'created_by'      => auth()->user()->id
             ]);
 
             $quotationItemsInput = [];
@@ -1206,27 +1210,31 @@ class RequestProposalController extends Controller
                 $quotationItemsInput[]=[
                     'quotation_id'=>$quotation->id,
                     'product_id'=>$product_id,
-                    'unit_price'=>$request->unit_price[$product_id],
+                    'unit_price'=>$request->estimate_unit_price[$product_id],
                     'qty'=>$request->qty[$product_id],
-                    'sub_total_price'=>$request->sub_total_price[$product_id],
+                    'sub_total_price'=>$request->estimate_sub_total_price[$product_id],
                     'discount'=>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
                     'discount_amount'=>isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
                     'vat_percentage'=>isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
                     'vat'=>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
-                    'total_price'=>($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                    'total_price'=>($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                     'created_at'=>date('Y-m-d h:i'),
                 ];
                 $purchaseItemsInput[] = [
                     'po_id' => $po_data->id,
                     'product_id' => $product_id,
-                    'unit_price' => $request->unit_price[$product_id],
+                    'estimate_unit_price' => $request->estimate_unit_price[$product_id],
+                    'unit_price' => $request->estimate_unit_price[$product_id],
+                    'estimate_qty' => $request->qty[$product_id],
                     'qty' => $request->qty[$product_id],
-                    'sub_total_price' => $request->sub_total_price[$product_id],
+                    'estimate_sub_total_price' => $request->estimate_sub_total_price[$product_id],
+                    'sub_total_price' => $request->estimate_sub_total_price[$product_id],
                     'discount_percentage' =>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
                     'discount' => isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
                     'vat_percentage' => isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
                     'vat' =>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
-                    'total_price' => ($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                    'estimate_total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                    'total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                     'created_at'=>date('Y-m-d h:i'),
                 ];
                 $collectProductId[] = $product_id;
@@ -1292,7 +1300,7 @@ class RequestProposalController extends Controller
 
             if($quotation->relSupplierPaymentTerm->type == 'paid'){
                 //Add Supplier Pyaments
-                $pay_amount = ($quotation->relSupplierPaymentTerm->payment_percent > 0 ? (($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id]*($quotation->relSupplierPaymentTerm->payment_percent/100)) : 0); 
+                $pay_amount = ($quotation->relSupplierPaymentTerm->payment_percent > 0 ? (($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id]*($quotation->relSupplierPaymentTerm->payment_percent/100)) : 0);
                 if($pay_amount > 0){
                     $duration_date = $quotation->relSupplierPaymentTerm->day_duration;
                     $pay_date=date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));

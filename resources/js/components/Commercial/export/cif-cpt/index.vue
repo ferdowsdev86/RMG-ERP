@@ -138,7 +138,7 @@
                                                                 </template>
                                                                 <template v-else>
                                                                     <tr>
-                                                                        <td colspan="10" class="text-center text-danger">No Record Inserted</td>
+                                                                        <td colspan="14" class="text-center text-danger">No Record Inserted</td>
                                                                     </tr>
                                                                 </template>
                                                             </tbody>

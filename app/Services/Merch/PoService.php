@@ -3577,7 +3577,7 @@ class PoService
             $data['subject'] = 'Oracle purchase order Create/Update issue';
             $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Create/Update problem is - '.$e->getMessage();
             $data['btn_link'] = url('/merch/po');
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'kalam.azad@mbm.group'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'kalam.azad@mbm.group', 'reyad@cuttingedgebd.com'])->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {

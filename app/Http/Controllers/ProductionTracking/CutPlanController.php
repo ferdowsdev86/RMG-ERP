@@ -680,20 +680,32 @@ class CutPlanController extends Controller
 
     public function marker_statement(int $id)
     {
+        // $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
+        // ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
+        // ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
+        // ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no")
+        // ->where('ms.cpm_id',$id)
+        // ->orderBy('ms.id')
+        // ->get()->groupBy('cp_marker_id');
         $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
         ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
         ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
         ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no")
         ->where('ms.cpm_id',$id)
         ->orderBy('ms.id')
-        ->get()->groupBy('cp_marker_id');
-        // dd($marker_statements);
+        ->get();
+        $getBundle = [];
+        if(count($marker_statements) > 0){
+            $getIds = array_column($marker_statements->toArray(), 'id');
+            $getBundle = DB::table('mbm_production.bundle_cut_master')->whereIn('st_marker_id', $getIds)->pluck('id', 'st_marker_id');
+        }
+        $marker_statements = $marker_statements->groupBy('cp_marker_id');
         $data = collect([]);
         if(count($marker_statements) > 0){
             $data = [
                 'cpm_id' => $id,
                 'max_bundle_size' => collect($marker_statements)->first()[0]->max_bundle_size,
-                'cuts'  => collect($marker_statements)->map(function($q){
+                'cuts'  => collect($marker_statements)->map(function($q)use($getBundle){
                     return [
                         'cp_marker_id'=> (int) $q[0]->cp_marker_id,
                         'total_plies' => (int) $q[0]->total_plies,
@@ -702,7 +714,7 @@ class CutPlanController extends Controller
                         'bg_lock_status' => (int) $q[0]->bg_lock_status,
                         'cut_no' => $q[0]->cut_no,
                         'total_cut' => count($q),
-                        'markers'=> collect($q)->map(function($m){
+                        'markers'=> collect($q)->map(function($m)use($getBundle){
                             return [
                                 'id'=>$m->id,
                                 'st_marker_no' => $m->st_marker_no,
@@ -711,6 +723,7 @@ class CutPlanController extends Controller
                                 'shrinkage' => $m->shrinkage,
                                 'cut_no' => $m->cut_no,
                                 'cp_marker_id' => $m->cp_marker_id,
+                                'bundle_id' => $getBundle[$m->id]??'',
                                 'shades' => json_decode($m->shades) ?? [["shade_no" => '',
                                 "shade_qty" => '',
                                 "shade_remarks" => '']]

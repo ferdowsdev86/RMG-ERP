@@ -172,3 +172,6 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('po-production-tracking', 'TrackingController@poProductionGet');
     Route::post('po-production-tracking', 'TrackingController@poProductionPost');
 });
+
+// qr code generate
+Route::get('production/setup/qr-code-generate', 'ProductionTracking\Setup\QrCodeGenerateController@index');

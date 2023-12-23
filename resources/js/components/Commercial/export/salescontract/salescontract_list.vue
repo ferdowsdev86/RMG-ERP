@@ -109,9 +109,8 @@
                                     </div>
                                 </div>
                                 <template >
-                                <a :href="getListDataExcel" class="btn btn-success btn-sm mr-1" target="_blank"> <i class="fa fa-file-excel-o"></i>Excel</a>
-                              
-                            </template>
+                                <a :href="getListDataExcel" class="btn btn-success btn-sm" target="_blank"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                               </template>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
 
@@ -174,6 +173,11 @@
 
                                                             <template v-else-if="column.key === 'amend_info'">
                                                                 <span class="label label-primary">{{  row.last_locked_amend ? row.last_locked_amend.amend_no :'' }} ({{ row.last_locked_amend ? row.last_locked_amend.elc_amend_date:'' }})</span>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'lsd'">
+                                                                <span class="label-danger" v-if="row.lsd>row.close_date">{{ row.lsd }}</span>
+                                                                <span class="label-warning" v-else-if="row.lsd_count<=15">{{ row.lsd }}</span>
+                                                                <span class="label" v-else>{{ row.lsd }}</span>
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -669,14 +673,18 @@
 
             "options.filter.last_shipment_date_to": function () {
                 if (this.options.filter.last_shipment_date_from === "" || this.options.filter.last_shipment_date_from === null) {
-                    $.notify("Last Shipment date is required", "error");
-                    this.options.filter.last_shipment_date_to = null;
+                    if( this.options.filter.last_shipment_date_to != null){
+                        $.notify("Last Shipment Date From is required", "error");
+                        this.options.filter.last_shipment_date_to = null;
+                    }
                 }
 
                 if (this.options.filter.last_shipment_date_from && this.options.filter.last_shipment_date_to) {
                     if (Date.parse(this.options.filter.last_shipment_date_from) > Date.parse(this.options.filter.last_shipment_date_to)) {
+                        if(this.options.filter.last_shipment_date_to != null){
                         $.notify("To date must be greater than or equal from date", "error");
                         this.options.filter.last_shipment_date_to = null;
+                        }
                     } else {
                         this.getListData();
                     }
@@ -685,14 +693,18 @@
 
             "options.filter.expiry_date_to": function () {
                 if (this.options.filter.expiry_date_from === "" || this.options.filter.expiry_date_from === null) {
-                    $.notify("Expiry date is required", "error");
+                    if( this.options.filter.expiry_date_to != null){
+                    $.notify("Expiry Date From is required", "error");
                     this.options.filter.expiry_date_to = null;
+                   }
                 }
 
                 if (this.options.filter.expiry_date_from && this.options.filter.expiry_date_to) {
                     if (Date.parse(this.options.filter.expiry_date_from) > Date.parse(this.options.filter.expiry_date_to)) {
+                        if( this.options.filter.expiry_date_to != null){
                         $.notify("To date must be greater than or equal from date", "error");
                         this.options.filter.expiry_date_to = null;
+                        }
                     } else {
                         this.getListData();
                     }
@@ -701,14 +713,18 @@
 
             "options.filter.issue_date_to": function () {
                 if (this.options.filter.issue_date_from === "" || this.options.filter.issue_date_from === null) {
-                    $.notify("Issue date is required", "error");
+                    if( this.options.filter.issue_date_to != null){
+                    $.notify("Issue Date From is required", "error");
                     this.options.filter.issue_date_to = null;
+                    }
                 }
 
                 if (this.options.filter.issue_date_from && this.options.filter.issue_date_to) {
                     if (Date.parse(this.options.filter.issue_date_from) > Date.parse(this.options.filter.issue_date_to)) {
+                        if( this.options.filter.issue_date_to != null){
                         $.notify("To date must be greater than or equal from date", "error");
                         this.options.filter.issue_date_to = null;
+                        }
                     } else {
                         this.getListData();
                     }
@@ -718,7 +734,6 @@
 
         mounted() {
             this.getListData();
-
             this.$nextTick(() => {
                 $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {
                     e.stopPropagation();
@@ -800,6 +815,7 @@
                         }
                     }
                 }
+                  this.getListData();
             },
             orderable(column) {
                 if (this.defaultOrder === "") {
@@ -1299,4 +1315,24 @@
     td {
         white-space: nowrap !important;
     }
+    .label-danger {
+    margin: 2px;
+    padding: 2px 5px;
+    background: #b40a0a;
+    color: #fff;
+    display: inline-block;
+    border-radius: 5px;
+    font-weight: bold;
+     }
+
+    .label-warning {
+    margin: 2px;
+    padding: 2px 5px;
+    background: #fcf565;
+    color: #000000;
+    display: inline-block;
+    border-radius: 5px;
+    font-weight: bold;
+     }
+    
 </style>

@@ -14,11 +14,11 @@
            @click="$parent.viewbillReceive(item)">
             <i class="ace-icon fa fa-file-text bigger-120"></i>
         </a>
-        <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"
+        <!-- <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"
            class="btn btn-xs btn-danger text-white"
            @click="$parent.deletebillReceive(item, index)">
             <i class="fa fa-trash"></i>
-        </a>
+        </a> -->
         <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
             <i class="fa fa-file-text"></i>
         </a> -->

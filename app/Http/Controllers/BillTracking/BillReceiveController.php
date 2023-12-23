@@ -258,16 +258,14 @@ class BillReceiveController extends Controller
                 'created_by' => auth()->user()->id,
             ];
 
-            // if($input->bill_receive_type == 1)//Transport
-            // {
-            //     if($input->supplier_id)
-            //     {
-            //         $billReceive['subject_type'] = 'App\Models\Transport\TrSupplier';
-            //         $billReceive['subject_id'] = $input->supplier_id;
-            //     }
-
-            //     $billReceive['coa_id'] = $input->coa_id;
-            // }
+            if($input->bill_receive_type == 1)//Transport
+            {
+                if($input->supplier_id)
+                {
+                    $billReceive['subject_type'] = 'App\Models\Transport\TrSupplier';
+                    $billReceive['subject_id'] = $input->supplier_id;
+                }
+            }
 
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {

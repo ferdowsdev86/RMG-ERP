@@ -799,7 +799,7 @@
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Bill Receive Details</h4>
+                        <h4 class="modal-title text-primary">{{ viewData.code }} - Bill Receive Details</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
@@ -818,36 +818,50 @@
                                         <tr>
                                             <td>{{ viewData.bill_receive_type ? billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type))?.bill_type : "" }}</td>
                                             <td v-if="parseInt(viewData.bill_receive_type) === 1">{{ viewData.truck_no.length > 0 ? viewData.truck_no.map(item => item.truck_no ).join(', ') : '' }}</td>
-                                            <td v-else>{{ viewData.commercial_invoice.length > 0 ? viewData.commercial_invoice.map(item => item.commercial_invoice).join(', ') : ''  }}</td>
-                                            <td>{{ viewData.supplier ? transportNameViewList[viewData.supplier]: "" }}</td>
-                                            <td>{{ viewData.amount }}</td>
+                                            <td v-else>{{ viewData.com_invoice.length > 0 ? viewData.com_invoice.map(item => item.commercial_invoice).join(', ') : ''  }}</td>
+                                            <td>
+                                                <template v-if="viewData.supplier_name">
+                                                    {{ viewData.supplier_name }}
+                                                </template>
+                                                <template v-else>
+                                                    <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type)).supplier_type) === 2">
+                                                        {{viewData.subject_id ? attributes.transport_suppliers.find(item => parseInt(item.id) === parseInt(viewData.subject_id)).name : ''}}
+                                                    </template>
+                                                    <template v-else>
+                                                        {{viewData.supplier_id ? attributes.supplier.find(item => parseInt(item.sup_id) === parseInt(viewData.supplier_id)).sup_name : ''}}
+                                                    </template>
+                                                </template>
+                                            </td>
+                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ viewData.amount }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
 
                                 <table class="table table-bordered table-sm ">
                                     <tbody>
-                                         <tr>
-                                            <th class="text-center">
-                                             Invoice
-                                            </th>
-                                            <th class="text-center">
-                                             Date
-                                            </th>
-                                        </tr>
-                                        <tr v-for="(invoiceInformation,i) in viewData.invoice" :key="i">
-                                            <td class="text-center">
-                                           {{invoiceInformation.invoice}}
-                                            </td>
-                                            <td class="text-center">
-                                           {{invoiceInformation.invoice_date}}
-                                            </td>
-                                        </tr>
+                                        <template v-if="viewData.invoice.length > 0">
+                                            <tr>
+                                                <th class="text-center">
+                                                Invoice
+                                                </th>
+                                                <th class="text-center">
+                                                Date
+                                                </th>
+                                            </tr>
+                                            <tr v-for="(invoiceInformation,i) in viewData.invoice" :key="i">
+                                                <td class="text-center">
+                                            {{invoiceInformation.invoice}}
+                                                </td>
+                                                <td class="text-center">
+                                            {{invoiceInformation.invoice_date}}
+                                                </td>
+                                            </tr>
+                                        </template>
                                         <tr>
-                                            <td colspan="3"><b>Remarks : </b> {{ viewData.remarks }}</td>
+                                            <td colspan="2"><b>Remarks : </b> {{ viewData.remarks }}</td>
                                         </tr>
-                                        <tr>
-                                            <td colspan="3">
+                                        <tr v-if="viewData.bill_receive_file.length > 0">
+                                            <td colspan="2">
                                                 <b>Files : </b>
                                                 <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
@@ -862,7 +876,7 @@
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-link btn-sm" @click="viewDialog=false">Close</a>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="viewDialog=false">Close</a>
                         </div>
                     </form>
                 </div>
@@ -871,6 +885,9 @@
         <!-- End :: Add  View Dialog Modal -->
         <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" @resoldTableData="getDataLoad" />
         <CNFChargeExportModal v-if="CNFChargeExport"  :fields="fields" @hideModal="CNFChargeExport = false" @resoldTableData="getDataLoad" />
+
+        <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
+        <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
     </div>
 </template>
 <script>
@@ -881,9 +898,11 @@ import CNFChargeImportModal from "./CNFChargeImportModal";
 import CNFChargeExportModal from "./CNFChargeExportModal";
 import VueTagsInput from '@johmun/vue-tags-input';
 import moment from "moment";
+import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
+import CNFChargeExportReport from "./CNFChargeExportReport.vue";
 export default {
     name: "billReceive",
-    components: {StatusComponent, ActionComponent, CNFChargeImportModal,CNFChargeExportModal,VueTagsInput},
+    components: {StatusComponent, ActionComponent, CNFChargeImportModal,CNFChargeExportModal,VueTagsInput,InsuranceSubmissionReport,CNFChargeExportReport},
     data() {
         return {
             CNFChargeImport: false,
@@ -896,6 +915,9 @@ export default {
             insurance:false,
             insuranceListModal:false,
             checkAll:false,
+            insuranceView:false,
+            CNFChargeImportView:false,
+            CNFChargeExportView:false,
             url: window.location.origin,
             loading: true,
             custom_supplier:false,
@@ -1381,21 +1403,23 @@ export default {
 
         viewbillReceive(data)
         {
-            this.viewData = {...data};
-            this.viewDialog = true;
-            // if(parseInt(data.bill_receive_type) == 22){
-            //     $("#billReceiveDialog").modal("hide");
-            //     this.CNFChargeImport = true;
-            // }else if(parseInt(data.bill_receive_type) == 23){
-            //     $("#billReceiveDialog").modal("hide");
-            //     this.CNFChargeExport = true;
-            // }else if(parseInt(data.bill_receive_type) == 13){
-            //     this.insurance = true;
-            // }else{
-            //     $("#billReceiveDialog").modal("show");
-            //     this.modalType = "Update";
-            //     this.modalTitle = `Edit Bill`;
-            // }
+            this.viewData = {...data,billData:{}};
+            if(parseInt(data.bill_receive_type) == 22){
+                 this.CNFChargeImportView = true;
+            }else if(parseInt(data.bill_receive_type) == 23){
+                alert('ok');
+                axios
+                    .get("/commercial/export/cf_export_bill_show/" + data.subject_id)
+                    .then((response) => {
+                        this.viewData.billData = response.data.bill;
+                        this.CNFChargeExportView = true;
+                    });
+
+             }else if(parseInt(data.bill_receive_type) == 13){
+                 this.insuranceView = true;
+             }else{
+                this.viewDialog = true;
+             }
         },
 
         update() {

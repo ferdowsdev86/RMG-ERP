@@ -9282,6 +9282,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       defaultOrder: "",
       checkPerPage: "",
       oldRowIndex: "",
+      challan_types: [{
+        key: 'Export',
+        value: 0
+      }, {
+        key: 'General',
+        value: 1
+      }],
       showPerPage: [10, 20, 30, 50, 100, "All"],
       dataUrl: window.location.origin + "/production/challan/challan_list",
       options: {
@@ -9375,7 +9382,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         },
         filter: {
           challan_no: "",
-          shipping_mode_name: ""
+          unit_name: "",
+          buyer_name: "",
+          shipping_mode_name: "",
+          challan_type_name: ""
         }
       },
       tableData: [],
@@ -9400,6 +9410,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     "options.filter.challan_no": function optionsFilterChallan_no() {
       this.getListData();
     },
+    "options.filter.unit_name": function optionsFilterUnit_name() {
+      this.getListData();
+    },
+    "options.filter.buyer_name": function optionsFilterBuyer_name() {
+      this.getListData();
+    },
     "options.filter.shipping_mode_name": function optionsFilterShipping_mode_name() {
       this.getListData();
     }
@@ -9407,6 +9423,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   created: function created() {},
   computed: {},
   methods: {
+    challanTypeChange: function challanTypeChange() {
+      this.getListData();
+    },
     //Start::DataTable
     getListData: function getListData(url) {
       var _this = this;
@@ -9421,7 +9440,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this.options.links = {};
                 _context.next = 6;
                 return axios.get(url !== null && url !== void 0 ? url : _this.dataUrl, {
-                  params: Object.assign(_this.options.request, _this.options.filter)
+                  params: Object.assign(_this.options.request, _this.options.filter, _this.options.exports)
                 }).then(function (res) {
                   _this.options.responseData = res.data.data;
                   _this.options.links = res.data.links;
@@ -9452,24 +9471,30 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         return item.isVisible = true;
       });
     },
-    exportData: function exportData(url, type) {
+    exportData: function exportData(type) {
       var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var params;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
               case 0:
-                params = {
-                  columns: _this2.options.columns,
-                  filter: Object.assign(_this2.options.filter, _this2.options.request)
-                };
-                if (type === "print") {
-                  _this2.printFunction(url + "&q=" + JSON.stringify(params));
-                } else {
-                  window.open(url + "&q=" + JSON.stringify(params), "_blank");
-                }
-              case 2:
+                _this2.options.exports.excel = type === 'excel';
+                _this2.options.exports.csv = type === 'csv';
+                _context2.next = 4;
+                return axios.get("/production/challan/challan_list", {
+                  params: Object.assign(_this2.options.request, _this2.options.filter, _this2.options.exports)
+                }).then(function (response) {
+                  if (response.data.download) {
+                    window.open(response.data.download, '_blank');
+                    _this2.options.exports.excel = "";
+                    _this2.options.exports.csv = "";
+                  }
+                })["catch"](function (error) {
+                  $(".app-loader").hide();
+                  $.notify("Something wrong, please try again!", "error");
+                  console.log(error);
+                });
+              case 4:
               case "end":
                 return _context2.stop();
             }
@@ -34268,8 +34293,32 @@ var render = function render() {
     on: {
       click: _vm.resetColumnHide
     }
-  }, [_vm._v("Clear")])])])]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-primary btn-sm ml-2",
+  }, [_vm._v("Clear")])])])]), _vm._v(" "), _vm._l(Object.keys(_vm.options.exports), function (export_info, export_index) {
+    return [export_info === "csv" ? _c("a", {
+      staticClass: "btn btn-outline-success btn-sm mr-1",
+      attrs: {
+        href: "javascript:void(0)"
+      },
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.exportData("csv");
+        }
+      }
+    }, [_vm._v(_vm._s(export_info.toUpperCase()))]) : export_info === "excel" ? _c("a", {
+      staticClass: "btn btn-outline-warning btn-sm",
+      attrs: {
+        href: "javascript:void(0)"
+      },
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.exportData("excel");
+        }
+      }
+    }, [_vm._v(_vm._s(export_info.toUpperCase()))]) : _vm._e()];
+  }), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-primary btn-sm",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -34288,7 +34337,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add New ")])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Add New ")])], 2), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-search"
@@ -34337,7 +34386,34 @@ var render = function render() {
     return column.isVisible ? _c("th", {
       key: index,
       staticClass: "text-center table-title"
-    }, [_vm._v("\n                                                    " + _vm._s(column.title) + "\n\n                                                    "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [column.orderable && index == 1 ? [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.challan_no,
+        expression: "options.filter.challan_no"
+      }],
+      staticClass: "form-control",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.challan_no
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "challan_no", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -34361,7 +34437,237 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : _vm._e()], 2) : _vm._e();
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : column.orderable && index == 2 ? [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.unit_name,
+        expression: "options.filter.unit_name"
+      }],
+      staticClass: "form-control",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.unit_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "unit_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : column.orderable && index == 3 ? [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.buyer_name,
+        expression: "options.filter.buyer_name"
+      }],
+      staticClass: "form-control",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.buyer_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "buyer_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : column.orderable && index == 4 ? [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.options.filter.shipping_mode_name,
+        expression: "options.filter.shipping_mode_name"
+      }],
+      staticClass: "form-control",
+      staticStyle: {
+        background: "white"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_category",
+        autocomplete: "off",
+        placeholder: column.title
+      },
+      domProps: {
+        value: _vm.options.filter.shipping_mode_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.options.filter, "shipping_mode_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : column.orderable && index == 5 ? [_c("v-select", {
+      staticStyle: {
+        "font-weight": "normal",
+        color: "#758489",
+        width: "150px",
+        height: "39px",
+        padding: "0"
+      },
+      attrs: {
+        options: _vm.challan_types,
+        label: "key",
+        reduce: function reduce(ct) {
+          return ct.value;
+        },
+        id: "challan_type_name",
+        placeholder: "Select Challan Type"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.challanTypeChange();
+        }
+      },
+      model: {
+        value: _vm.options.filter.challan_type_name,
+        callback: function callback($$v) {
+          _vm.$set(_vm.options.filter, "challan_type_name", $$v);
+        },
+        expression: "options.filter.challan_type_name"
+      }
+    }), _vm._v(" "), _vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : column.orderable ? [_vm._v("\n                                                        " + _vm._s(column.title) + "\n                                                        "), _vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : [_vm._v("\n                                                        " + _vm._s(column.title) + "\n                                                    ")]], 2) : _vm._e();
   }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
     attrs: {
       columns: _vm.options.columns
@@ -65908,7 +66214,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-0b4a40e1] {\n    display: none;\n}\n.wd100[data-v-0b4a40e1] {\n    width: 100px !important;\n}\n.form-control[data-v-0b4a40e1] {\n    height: 35px !important;\n}\n.form-group label[data-v-0b4a40e1] {\n    color: black !important;\n}\n.vs__search[data-v-0b4a40e1] {\n    height: 16px !important;\n}\n.modal-header[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-0b4a40e1] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0b4a40e1] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-0b4a40e1] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-0b4a40e1] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0b4a40e1],\n#amendment_section td[data-v-0b4a40e1] {\n    font-size: 11px;\n}\n#amendment_section th[data-v-0b4a40e1],\n#charge_section td[data-v-0b4a40e1] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0b4a40e1] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-0b4a40e1] {\n    cursor: pointer;\n}\n.font12[data-v-0b4a40e1] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0b4a40e1],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0b4a40e1],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0b4a40e1] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-0b4a40e1] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-0b4a40e1]::after {\n    display: none !important;\n}\n.card[data-v-0b4a40e1] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0b4a40e1] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0b4a40e1] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0b4a40e1] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-0b4a40e1] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-0b4a40e1] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-0b4a40e1] {\n    width: 80px !important;\n}\n.icon-input[data-v-0b4a40e1] {\n    position: relative;\n}\n.icon-input i[data-v-0b4a40e1] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-0b4a40e1] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-0b4a40e1] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-0b4a40e1] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-0b4a40e1]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-0b4a40e1]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-0b4a40e1] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-0b4a40e1] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.c-table td[data-v-0b4a40e1] {\n    white-space: nowrap;\n}\n.custom-input-div[data-v-0b4a40e1] {\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-0b4a40e1] {\n    position: relative;\n}\n.icon-input i[data-v-0b4a40e1] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.table-title[data-v-0b4a40e1] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-0b4a40e1] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0b4a40e1] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0b4a40e1] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0b4a40e1] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-0b4a40e1] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0b4a40e1]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-0b4a40e1] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-0b4a40e1]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-0b4a40e1]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-0b4a40e1]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-0b4a40e1]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-0b4a40e1]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-0b4a40e1] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0b4a40e1] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-0b4a40e1] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-0b4a40e1],\ntable#app-table td[data-v-0b4a40e1] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0b4a40e1]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0b4a40e1]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-0b4a40e1] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-0b4a40e1] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n.c-table[data-v-0b4a40e1] {\n}\ntable.c-table thead th[data-v-0b4a40e1] {\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-0b4a40e1] {\n    position: absolute;\n    right: 0;\n}\nth[data-v-0b4a40e1] {\n    white-space: nowrap !important;\n}\ntd[data-v-0b4a40e1] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-0b4a40e1] {\n    display: none;\n}\n.wd100[data-v-0b4a40e1] {\n    width: 100px !important;\n}\n.form-control[data-v-0b4a40e1] {\n    height: 35px !important;\n}\n.form-group label[data-v-0b4a40e1] {\n    color: black !important;\n}\n.vs__search[data-v-0b4a40e1] {\n    height: 16px !important;\n}\n.modal-header[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-0b4a40e1] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0b4a40e1] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-0b4a40e1] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-0b4a40e1] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0b4a40e1],\n#amendment_section td[data-v-0b4a40e1] {\n    font-size: 11px;\n}\n#amendment_section th[data-v-0b4a40e1],\n#charge_section td[data-v-0b4a40e1] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0b4a40e1] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-0b4a40e1] {\n    cursor: pointer;\n}\n.font12[data-v-0b4a40e1] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0b4a40e1],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0b4a40e1],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0b4a40e1] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-0b4a40e1] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-0b4a40e1]::after {\n    display: none !important;\n}\n.card[data-v-0b4a40e1] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0b4a40e1] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0b4a40e1] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0b4a40e1] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-0b4a40e1] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-0b4a40e1] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-0b4a40e1] {\n    width: 80px !important;\n}\n.icon-input[data-v-0b4a40e1] {\n    position: relative;\n}\n.icon-input i[data-v-0b4a40e1] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-0b4a40e1] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-0b4a40e1] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-0b4a40e1] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-0b4a40e1]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-0b4a40e1]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-0b4a40e1] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-0b4a40e1] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.c-table td[data-v-0b4a40e1] {\n    white-space: nowrap;\n}\n.custom-input-div[data-v-0b4a40e1] {\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-0b4a40e1] {\n    position: relative;\n}\n.icon-input i[data-v-0b4a40e1] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    background: #fff;\n}\n.table-title[data-v-0b4a40e1] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-0b4a40e1] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0b4a40e1] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0b4a40e1] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0b4a40e1] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-0b4a40e1] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0b4a40e1]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-0b4a40e1] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-0b4a40e1]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-0b4a40e1]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-0b4a40e1]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-0b4a40e1]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-0b4a40e1]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-0b4a40e1] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0b4a40e1] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-0b4a40e1] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-0b4a40e1],\ntable#app-table td[data-v-0b4a40e1] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0b4a40e1]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0b4a40e1]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-0b4a40e1] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-0b4a40e1] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-0b4a40e1] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n.c-table[data-v-0b4a40e1] {\n}\ntable.c-table thead th[data-v-0b4a40e1] {\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-0b4a40e1] {\n    position: absolute;\n    right: 0;\n}\nth[data-v-0b4a40e1] {\n    white-space: nowrap !important;\n}\ntd[data-v-0b4a40e1] {\n    white-space: nowrap !important;\n}\nspan.pull-right.cursor-pointer[data-v-0b4a40e1] {\n    position: absolute;\n    right: 0;\n}\nth.text-center.table-title[data-v-0b4a40e1] {\n    vertical-align: middle;\n}\ntable th input[data-v-0b4a40e1] {\n    width: 100%;\n}\ndiv#challan_type_name div#vs1__combobox[data-v-0b4a40e1] {\n    padding: 0px !important;\n}\n", ""]);
 
 // exports
 

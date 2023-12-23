@@ -104,6 +104,7 @@
                                                             <option selected="" value="">Choose...</option>
                                                             <option value="0" selected="">Salary Sheet</option>
                                                             <option value="1">Payslip</option>
+                                                            <option value="100">Payslip New Gazette</option>
                                                         </select>
                                                         <label for="emp-sheet">Sheet</label>
                                                     </div>
@@ -278,6 +279,7 @@
                                                         <option selected="" value="">Choose...</option>
                                                         <option value="0" selected="">Salary Sheet</option>
                                                         <option value="1">Payslip</option>
+                                                        <option value="100">Payslip New Gazette</option>
                                                     </select>
                                                     <label for="sheet">Sheet</label>
                                                 </div>

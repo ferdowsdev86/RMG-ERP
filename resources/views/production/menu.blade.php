@@ -340,7 +340,11 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('production/setup/size_category') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Size Category</a>
                 </li>
                 @endif
-               
+                @if (auth()->user()->canany(['QR Code Generate']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'qr-code-generate') active @endif">
+                    <a href="{{ url('production/setup/qr-code-generate') }}"><i class="fa fa-yelp" aria-hidden="true"></i>QR Generate</a>
+                </li>
+                @endif
             </ul>
         </li>
         @endif

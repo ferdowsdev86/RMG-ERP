@@ -71,14 +71,14 @@
                     </tr>
                 </table>
 
-                <div class="row">
+                <div class="row" style="margin-bottom:25px;">
                     <div class="col" style="width:47%; float:left; border-right: 1px solid #ccc; padding-right:15px; margin-right:5px">
                         <div class="old_slip">
                             <p>
                                 @if(isset($designation[$emp->as_designation_id]))
                                     @if($designation[$emp->as_designation_id]['hr_designation_grade'] > 0 || $designation[$emp->as_designation_id]['hr_designation_grade'] != null)
                                     
-                                    <p style="">পুরাতন পদবীঃ <span style="color:hotpink;">{{ $designation[$emp->as_designation_id]['hr_designation_name_bn']}}</span>, পুরাতন গ্রেডঃ <span style="color:hotpink;">{{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</span></p>
+                                    <p style="">পূর্বের পদবীঃ <span style="color:hotpink;">{{ $designation[$emp->as_designation_id]['hr_designation_name_bn']}}</span>, পূর্বের গ্রেডঃ <span style="color:hotpink;">{{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</span></p>
                                     @endif
                                 @endif
                             </p>
@@ -137,7 +137,7 @@
 
                         <div class="new_slip">
                             <p>
-                                <p style="">নতুন পদবীঃ <span style="color:hotpink;">
+                                <p style="">বর্তমান পদবীঃ <span style="color:hotpink;">
                                     @php
                                         if($newSalary != ''){
                                             $newDe = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $newSalary->new_designation));
@@ -145,7 +145,7 @@
                                         }
                                     @endphp
                                 </span>, 
-                                নতুন গ্রেডঃ <span style="color:hotpink;">{{ $newSalary != ''?eng_to_bn($newSalary->new_grade):'--' }}</span></p>
+                                বর্তমান গ্রেডঃ <span style="color:hotpink;">{{ $newSalary != ''?eng_to_bn($newSalary->new_grade):'--' }}</span></p>
 
                             </p>
                             <hr style="margin-top: 0px;">

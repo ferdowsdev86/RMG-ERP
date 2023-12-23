@@ -44,7 +44,22 @@
                                         </div>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                                <template v-for="(export_info, export_index) in Object.keys(options.exports)">
+                                    <a href="javascript:void(0)"
+                                        v-if="export_info === 'csv'"
+                                        @click.prevent="exportData('csv')"
+                                        class="btn btn-outline-success btn-sm mr-1">{{
+                                            export_info.toUpperCase()
+                                        }}</a>
+
+                                    <a href="javascript:void(0)"
+                                        v-else-if="export_info === 'excel'"
+                                        @click.prevent="exportData('excel')"
+                                        class="btn btn-outline-warning btn-sm">{{
+                                            export_info.toUpperCase()
+                                        }}</a>
+                                </template>
+                                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
                                 <a class="btn btn-success btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div>
                             <!-- <div class="col-md-12 text-right">
@@ -68,9 +83,8 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
-
-                                                        <template v-if="column.orderable">
+                                                        <template v-if="column.orderable && index == 1">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.challan_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -80,6 +94,76 @@
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
                                                             </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 2">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.unit_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 3">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.buyer_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 4">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.shipping_mode_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 5">
+                                                            <v-select v-model="options.filter.challan_type_name" 
+                                                                :options="challan_types" 
+                                                                label="key" 
+                                                                :reduce="(ct) => ct.value" id="challan_type_name" 
+                                                                placeholder="Select Challan Type"
+                                                                @input="challanTypeChange()"
+                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                            </v-select>
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable">
+                                                            {{ column.title }}
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ column.title }}
                                                         </template>
                                                     </th>
                                                 </tr>
@@ -212,6 +296,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
+                challan_types:[{key:'Export', value:0},{key:'General',value:1}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/challan_list",
 
@@ -318,7 +403,10 @@
                     },
                     filter: {
                         challan_no: "",
+                        unit_name: "",
+                        buyer_name: "",
                         shipping_mode_name: "",
+                        challan_type_name: "",
                     },
                 },
                 tableData: [],
@@ -346,19 +434,23 @@
             "options.filter.challan_no": function () {
                 this.getListData();
             },
+            "options.filter.unit_name": function () {
+                this.getListData();
+            },
+            "options.filter.buyer_name": function () {
+                this.getListData();
+            },
             "options.filter.shipping_mode_name": function () {
                 this.getListData();
             },
-           
         },
 
-        created() {
-          
-        },
-        computed: {
-           
-        },
+        created() {},
+        computed: {},
         methods: {
+            challanTypeChange(){
+                this.getListData();
+            },
             //Start::DataTable
             async getListData(url) {
                 this.options.loader = true;
@@ -366,7 +458,7 @@
                 this.options.meta = {};
                 this.options.links = {};
                 await axios
-                    .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                    .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
                     .then((res) => {
                         this.options.responseData = res.data.data;
                         this.options.links = res.data.links;
@@ -391,17 +483,22 @@
                     return (item.isVisible = true);
                 });
             },
-            async exportData(url, type) {
-                let params = {
-                    columns: this.options.columns,
-                    filter: Object.assign(this.options.filter, this.options.request),
-                };
-
-                if (type === "print") {
-                    this.printFunction(url + "&q=" + JSON.stringify(params));
-                } else {
-                    window.open(url + "&q=" + JSON.stringify(params), "_blank");
-                }
+            async exportData(type) {
+                this.options.exports.excel = type === 'excel';
+                this.options.exports.csv = type === 'csv';
+                await axios.get("/production/challan/challan_list", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+                    .then((response) => {
+                        if (response.data.download) {
+                            window.open(response.data.download, '_blank');
+                            this.options.exports.excel = "";
+                            this.options.exports.csv = "";
+                        }
+                    })
+                    .catch((error) => {
+                        $(".app-loader").hide();
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
             },
             printFunction(url) {
                 window.open(url, "_blank", "height=600,width=800");
@@ -885,5 +982,18 @@
     }
     td {
         white-space: nowrap !important;
+    }
+    span.pull-right.cursor-pointer {
+        position: absolute;
+        right: 0;
+    }
+    th.text-center.table-title {
+        vertical-align: middle;
+    }
+    table th input {
+        width: 100%;
+    }
+    div#challan_type_name div#vs1__combobox {
+        padding: 0px !important;
     }
 </style>

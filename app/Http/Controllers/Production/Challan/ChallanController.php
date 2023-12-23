@@ -11,6 +11,7 @@ use App\Services\Finance\FinanceService;
 use App\Exceptions\UserDisplayableException;
 use App\Models\BillTracking\TrackingBooking;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class ChallanController extends Controller
 {
@@ -70,6 +71,21 @@ class ChallanController extends Controller
             ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name')
+            ->when($request->filled('challan_no'), function ($q) use ($request) {
+                $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
+            })
+            ->when($request->filled('unit_name'), function ($q) use ($request) {
+                $q->where('u.hr_unit_short_name', 'like', "%{$request->unit_name}%");
+            })
+            ->when($request->filled('buyer_name'), function ($q) use ($request) {
+                $q->where('b.b_shortname', 'like', "%{$request->buyer_name}%");
+            })
+            ->when($request->filled('shipping_mode_name'), function ($q) use ($request) {
+                $q->where('ssm.shipping_mode_name', 'like', "%{$request->shipping_mode_name}%");
+            })
+            ->when($request->filled('challan_type_name'), function ($q) use ($request) {
+                $q->where('pcm.challan_type', $request->challan_type_name);
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('pcm.challan_no', 'like', "%{$request->search}%")
@@ -102,6 +118,29 @@ class ChallanController extends Controller
             }
             return $q;
         });
+
+        if($request->excel == true || $request->csv == true){
+            if($request->excel == 'true'){
+                $filename = 'challan-report.xlsx';
+            }else if($request->csv == 'true'){
+                $filename = 'challan-report.csv';
+            }
+            $exportedFilePath = (new FastExcel($query))->export($filename, function($row) {
+                return [
+                    'Challan No.' => $row->challan_no,
+                    'Unit' => $row->hr_unit_short_name,
+                    'Buyer' => $row->b_name,
+                    'Ship Mode' => $row->shipping_mode_name,
+                    'Challan Type' => $row->challan_type_name,
+                    'Destination' => $row->destination,
+                    'Total Shipped Qty' => $row->total_shift_qty,
+                    'Total Carton Qty' => $row->total_carton_qty
+                ];
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

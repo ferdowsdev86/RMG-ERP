@@ -159,6 +159,26 @@
         </div>
     </div>
 </div>
+<div class="modal" id="POdetailsModel">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header">
+				<h4 class="modal-title">Internal Job Order</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body" id="body">
+
+			</div>
+			<!-- Modal footer -->
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+			</div>
+
+		</div>
+	</div>
+</div>
 <!-- END :: Modal -->
 @endsection
 
@@ -311,7 +331,7 @@ $(document).ready(function(){
                             let po_date = date.getDate()+'-'+month_text[date.getMonth()]+'-'+date.getFullYear();
 
                             trhtml += `<tr>
-                                    <td class="text-center">${po.reference_no}</td>
+                                    <td class="text-center"><a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="{{url('pms/purchase/order-list/${po.id}/show')}}">${po.reference_no}</a></td>
                                     <td class="text-center">${po_date}</td>
                                     <td class="text-right">${po.pivot.qty}</td>
                                     <td class="text-right">${po.pivot.amount}</td>
@@ -338,7 +358,24 @@ $(document).ready(function(){
     });
 
 });
-
+function purchaseOrderDetails(element) {
+        $.ajax({
+            url: element.attr('data-src'),
+            type: 'get',
+            dataType: 'json',
+            data: '',
+        })
+        .done(function(response) {
+            if (response.result=='success') {
+                $('#POdetailsModel').find('#body').html(response.body);
+                $('#POdetailsModel').find('.modal-title').html(`Purchase Order Details`);
+                $('#POdetailsModel').modal('show');
+            }
+        })
+        .fail(function(response){
+            notify('Something went wrong!','error');
+        });
+    }
 </script>
 @endsection
 

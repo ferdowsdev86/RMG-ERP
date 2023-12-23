@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
 use App\Models\Merch\Reservation;
+use App\Notifications\Merch\StlSmvNotify;
 use App\Packages\QueryExtra\QueryExtra;
+use App\User;
 use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -19,8 +21,8 @@ class TestController extends Controller
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
-        $data = $this->check_res_id_and_update();
-
+        // $data = $this->stlSmvIncomplete();
+        // dd($data);
         // $data = $this->update_sales_id_in_order_table();
         //  $this->garment_qty_update();
         // dd($data);
@@ -1062,5 +1064,39 @@ class TestController extends Controller
             DB::table('mbm_store_inventory.st_shrinkage_group')->insert($value);
         }
         return "HI";
+    }
+
+    public function stlSmvIncomplete($value='')
+    {
+        $getStyle = DB::table('mr_style')
+            ->select('stl_id', 'mr_buyer_b_id', 'stl_no', 'ie_unit_id', 'created_by', 'created_at')
+            ->where(function($q) {
+                $q->where('stl_smv', 0)->orWhereNull('stl_smv');
+            })
+            ->whereNotNull('ie_unit_id')
+            ->get();
+        $getUser = DB::table('users')->pluck('name', 'id');
+        $getUnit = unit_by_id();
+        $getBuyer = buyer_by_id();
+        $getStyle = collect($getStyle)->map(function($q)use($getUser, $getUnit, $getBuyer){
+            $q->unit_name = $getUnit[$q->ie_unit_id]['hr_unit_short_name']??null;
+            $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]->b_shortname??null;
+            $q->created_by = $getUser[$q->created_by]??null;
+            $q->created_at = date('Y-m-d h:i A');
+            return $q;
+        });
+        if(count($getStyle) > 0){
+            // $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group'])->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    // ProcessStlSmv::dispatch($user,$getStyle);
+                    $user->notify((new StlSmvNotify($getStyle))->delay(now()->addSeconds(2)));  
+                }
+            }
+        }
+        
+        dd($getStyle);
     }
 }

@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}" media='screen,print'>
     
 </head>
-<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval' || request()->segment(3) =='increment-on-approved' || request()->segment(3) =='assessment-approval' || request()->segment(3) =='assessment' || request()->segment(2) =='employee-search' || request()->segment(3) =='attendance-operation' || request()->segment(3) =='monthly-salary-adjustment' || request()->segment(3) =='monthly-salary-adjustment-list' || request()->segment(3) =='recruit' || request()->segment(2) =='reports')) sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval' || request()->segment(3) =='increment-on-approved' || request()->segment(3) =='assessment-approval' || request()->segment(3) =='assessment' || request()->segment(2) =='employee-search' || request()->segment(3) =='attendance-operation' || request()->segment(3) =='monthly-salary-adjustment' || request()->segment(3) =='monthly-salary-adjustment-list' || request()->segment(3) =='recruit' || request()->segment(2) =='reports' || request()->segment(2) =='monthly-salary-audit')) sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">

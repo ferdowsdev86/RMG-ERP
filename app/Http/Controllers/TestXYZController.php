@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ptSewingUpdate();
+        // return $this->gazetteUpload();
         return "";
     }
 
@@ -3365,7 +3365,7 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2023-11-01';
         // $end_date = '2023-09-30';
@@ -3443,7 +3443,7 @@ class TestXYZController extends Controller
                     $out_time = null;
                 }
                 if($value['hr_shift_code'] == ''){
-                    $value['hr_shift_code'] = $shift_code??'THREEDA';  // 2=C1, 3=THREEDA, 8=D
+                    $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
                 $insert[] = [
@@ -6021,6 +6021,47 @@ class TestXYZController extends Controller
         }
         
         return 'hi';
+    }
+
+    public function gazetteUpload($value='')
+    {
+        $data = [];
+        $insert = [];
+        foreach ($data as $key => $value) {
+            $d = [
+                'unit_id' => $value['unit'],
+                'associate_id' => $value['id'],
+                'yr_mon' => '2023-12',
+                'old_designation' => $value['designation'],
+                'old_grade' => $value['grade_name'],
+                'old_basic' => $value['Basic Salary'],
+                'old_house_rent' => $value['House Rent'],
+                'old_medical' => $value['Medical'],
+                'old_transport' => $value['Transportation'],
+                'old_food' => $value['Food'],
+                'old_salary' => $value['salary'],
+                'new_grade' => $value['New Grade'],
+                'new_designation' => $value['New Designation'],
+                'new_basic' => $value['NewBasic Salary'],
+                'new_house_rent' => $value['NewHouse Rent'],
+                'new_medical' => $value['NewMedical'],
+                'new_transport' => $value['NewTransportation'],
+                'new_food' => $value['NewFood'],
+                'new_salary' => $value['Total'],
+                'created_at' => date('Y-m-d H:i:s'),
+            ];
+
+            $insert[] = $d;
+        }
+        // dd($insert[0]);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_salary_gazette')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
+
     }
 } 
 

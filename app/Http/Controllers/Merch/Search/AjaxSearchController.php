@@ -231,7 +231,7 @@ class AjaxSearchController extends Controller
 
             $search = $request->keyword;
             $data = DB::table('mr_order_entry as o')
-                ->select("o.order_id", DB::raw('CONCAT_WS(" - ", order_code, stl_no) AS order_stl'))
+                ->select("o.order_id", DB::raw('CONCAT_WS(" - ", order_code, stl_no) AS order_stl'), 'stl.stl_no')
                 ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions())
                 ->join(DB::raw('(' . $styleSqlData . ') AS stl'), function ($join) use ($styleData) {
                     $join->on('stl.stl_id', "o.mr_style_stl_id")->addBinding($styleData->getBindings());
@@ -267,6 +267,18 @@ class AjaxSearchController extends Controller
                 ->get();
         }
         return response()->json($data);
+    }
+
+    public function poColorList($order_id=null)
+    {
+
+        $po_color = DB::table('mr_purchase_order as po')
+            ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
+            ->where('po.mr_order_entry_order_id',$order_id)
+            ->select('po.po_id', 'po.po_no', 'mmc.clr_name',DB::raw("CONCAT_WS(' | ',po.po_no,mmc.clr_name,mmc.clr_addt_name) as po_clr"))
+            ->orderBy('po.po_no', 'asc')
+            ->get();
+        return response()->json($po_color);
     }
 
     public function groupPoNo(Request $request)
@@ -371,8 +383,8 @@ class AjaxSearchController extends Controller
                 ->where("s.stl_no", "LIKE", "%{$search}%")
                 ->where('s.bom_status', 1)
                 ->where('s.costing_status', 1)
-                ->where('s.stl_smv', '!=', 0)
-                ->take(20)
+                // ->where('s.stl_smv', '!=', 0)
+                ->take(30)
                 ->get();
         }
 

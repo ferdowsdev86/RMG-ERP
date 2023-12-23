@@ -19,6 +19,7 @@ class BTBFormRequest extends CustomFormRequest
         $this->rules = [
             "file_id" => 'required',
             "lc_status" => 'required',
+            "epz_status" => 'required',
             "bank_id" => 'required',
             "bank_branch_id" => 'nullable',
             "lc_number" => 'required', //|unique:mysql_commercial.mbmcomm.btb_master,lc_number
@@ -53,7 +54,7 @@ class BTBFormRequest extends CustomFormRequest
             "total_ic" => 'nullable|numeric',
             "total_lc_charge" => 'nullable|numeric',
         ];
-        if(request()->lc_status=='Foreign')
+        if(request()->lc_status=='Foreign' && request()->epz_status==2)
         {
             $this->rules['insurance_company_id'] = "required";
         }

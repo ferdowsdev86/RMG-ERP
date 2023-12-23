@@ -131,6 +131,7 @@ class ExportDocumentController extends Controller
                     $o->where('e.invoice_no', 'like', "%{$request->search}%")
                     ->orWhere('e.exp_no', 'like', "%{$request->search}%")
                     ->orWhere('e.elc_no', 'like', "%{$request->search}%")
+                    ->orWhere('e.bl_no', 'like', "%{$request->search}%")
                     ->orWhere('f.file_no', 'like', "%{$request->search}%")
                     ->orWhere('byr.b_name', 'like', "%{$request->search}%")
                     ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")

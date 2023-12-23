@@ -13,11 +13,14 @@ class PurchaseOrderItem extends Model
     protected $fillable = [
         'po_id',
         'product_id',
+        'estimate_unit_price',
         'unit_price',
         'qty',
+        'estimate_sub_total_price',
         'sub_total_price',
         'discount',
         'vat',
+        'estimate_total_price',
         'total_price'
     ];
 

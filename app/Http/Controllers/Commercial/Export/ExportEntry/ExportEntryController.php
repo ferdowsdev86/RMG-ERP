@@ -135,19 +135,26 @@ class ExportEntryController extends Controller
             $data['sc_value'] = $elc->buyer_id == 44 ? ($elc_value -  $elc_value*0.06) + ($elc_value*0.05) : ($elc_value + ($elc_value*0.05));
             $endDate = $elc->expiry_date ? Carbon::parse($elc->expiry_date) : null;
             $startDate = Carbon::parse($current_date);
-            if($elc->expiry_date)
+            if($elc->lsd)
             {
                 $daysDifference = $startDate->diffInDays($endDate);
             }else{
                 $daysDifference = 0;
             }
-            if($elc->expiry_date <= $current_date)
+            if($elc->expiry_date)
             {
-                $data['warning_msg'] = 'This elc already expired!';
-            }elseif($daysDifference <= 15)
-            {
-                $data['warning_msg'] = 'This elc last shipment date is '.date('d-M-Y',strtotime($elc->expiry_date)).'. Remaining only '.$daysDifference.' days';
+                if($elc->expiry_date <= $current_date)
+                {
+                    $data['warning_msg'] = 'This elc already expired!';
+                }elseif ($elc->lsd <= $current_date)
+                {
+                    $data['warning_msg'] = 'This elc last shipment '.date('d-M-Y',strtotime($elc->lsd)).' date already expired!';
+                }elseif($daysDifference <= 15)
+                {
+                    $data['warning_msg'] = 'This elc last shipment date is '.date('d-M-Y',strtotime($elc->expiry_date)).'. Remaining only '.$daysDifference.' days';
+                }
             }
+
         }
         return response()->json($data);
     }

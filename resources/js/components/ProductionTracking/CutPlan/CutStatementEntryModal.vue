@@ -267,11 +267,17 @@
             Object.values(JSON.parse(JSON.stringify(this.marker_statements.cuts))).forEach(cut => {
                 Object.values(cut.markers).forEach(marker => {
                     marker.st_total_plies = marker.shades.reduce((total,shade) => parseInt(total) + parseInt(shade.shade_qty || 0),0);
-                    console.log(marker.st_total_plies);
+                    // console.log(marker.st_total_plies);
                     if(parseInt(marker.st_total_plies) === 0)
                     {
                         counter++;
                     }
+                    Object.values(marker.shades).forEach(sh => {
+                        if(parseInt(sh.shade_qty) > 0 && sh.shade_no == ''){
+                            counter++;
+                        }
+                    });
+
                 });
             });
             if(counter > 0)
@@ -288,7 +294,8 @@
                         if(res.data.status === 'success')
                         {
                             this.$emit('hideModal');
-                            location.reload();
+                            // location.reload();
+                            this.$parent.getListData();
                         }
 
                     })
@@ -435,8 +442,8 @@
                         $.notify(res.data.message,res.data.status);
                         if(res.data.status === 'success')
                         {
-                            // this.$emit('hideModal');
-                            window.location.replace('bundle-cut');
+                            this.$parent.getListData();
+                            this.$emit('hideModal');
                         }
 
                     })

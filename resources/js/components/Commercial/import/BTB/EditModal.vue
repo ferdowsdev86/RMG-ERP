@@ -56,6 +56,15 @@
                                                             <small v-if="errors.lc_status" class="text-danger">{{ errors.lc_status[0] }}</small>
                                                         </div>
                                                     </div>
+                                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3" v-if="fields.lc_status === 'Foreign'">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.epz_status" id="epz_status" :options="epz_status" label="key" :reduce="status=>status.value" placeholder="Select EPZ Status">
+
+                                                                </v-select>
+                                                                <label for="epz_status" >EPZ Status</label>
+                                                                <small v-if="errors.epz_status" class="text-danger">{{ errors.epz_status[0] }}</small>
+                                                            </div>
+                                                        </div>
                                                   <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
                                                           <input type="text" id="bank" class="form-control" v-model="fields.bank" autocomplete="off" readonly />
@@ -174,7 +183,7 @@
                                                       </div>
                                                   </div>
                                                   <div class="col-md-4 px-1 py-0 pb-3">
-                                                        <div class="form-group has-float-label">
+                                                        <div class="form-group has-float-label" :class="fields.lc_status === 'Foreign' && fields.epz_status === 2 ? 'has-required' : ''">
                                                             <v-select v-model="fields.insurance_company_id" :options="insurance_companies" label="company_name" :reduce="company=>company.id" id="insurance_company_id">
                                                             </v-select>
                                                             <label for="insurance_company_id" >Insurance Company</label>
@@ -799,11 +808,13 @@
                     {key:'RTGS',value:5},
                     {key:'Others',value:6},
                 ],
+                epz_status:[{key:'Yes',value:1},{key:'No',value:2}],
                 fields:{
                     id:"",
                     file_id:"",
                     file_no:"",
                     lc_status:"Foreign",
+                    epz_status:2,
                     bank:"",
                     bank_id:"",
                     branch_name:"",
@@ -865,6 +876,7 @@
             this.fields.file_id= this.item.file_id;
             this.fields.file_no= this.item.file.file_no;
             this.fields.lc_status= this.item.lc_status;
+            this.fields.epz_status= parseInt(this.item.epz_status);
             this.fields.bank= this.item.bank.bank_name;
             this.fields.bank_id= this.item.bank_id;
             this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.branch_name : '';
@@ -899,7 +911,7 @@
             this.fields.lc_clause_charge= this.item.lc_clause_charge;
             this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
             this.fields.minimum_charge = this.item.minimum_charge;
-            this.fields.insurance_company_id=parseInt(this.item.insurance_company_id);
+            this.fields.insurance_company_id= this.item.insurance_company_id ? parseInt(this.item.insurance_company_id) : '';
             this.fields.from_port_id=this.item.from_port_id;
             this.fields.to_port_id=this.item.to_port_id;
             this.fields.btb_type=parseInt(this.item.btb_type);

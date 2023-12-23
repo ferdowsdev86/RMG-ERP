@@ -202,6 +202,7 @@ class SalaryReportController extends Controller
     public function disburseSheet(Request $request)
     {
         try {
+            // dd($request->all());
             $getSalary = $this->processSalary($request);
             $getSalary = collect($getSalary)->sortBy('serial');
 
@@ -216,46 +217,56 @@ class SalaryReportController extends Controller
                                 });
                             })
                             ->all();
-            $com['sum'] = $this->salary->makeSummarySalary($getSalary);
-
             // employee bangla name
             $com['empBangla'] = DB::table('hr_employee_bengali')
-            ->whereIn('hr_bn_associate_id', $getEmpIds)
-            ->pluck('hr_bn_associate_name', 'hr_bn_associate_id');
+                ->whereIn('hr_bn_associate_id', $getEmpIds)
+                ->pluck('hr_bn_associate_name', 'hr_bn_associate_id');
+            if(!in_array($request->sheet, [100])){
+                $com['sum'] = $this->salary->makeSummarySalary($getSalary);
+                
 
-            // salary adjust
-            $com['salaryAddDeduct'] = DB::table('hr_salary_add_deduct')
-                ->where('year', date('Y', strtotime($request->year_month)))
-                ->where('month', date('m', strtotime($request->year_month)))
-                ->get()->keyBy('associate_id')->toArray();
+                // salary adjust
+                $com['salaryAddDeduct'] = DB::table('hr_salary_add_deduct')
+                    ->where('year', date('Y', strtotime($request->year_month)))
+                    ->where('month', date('m', strtotime($request->year_month)))
+                    ->get()->keyBy('associate_id')->toArray();
 
-            $firstDateMonth = date('Y-m-d', strtotime($request->year_month.'-01'));
-            $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
+                $firstDateMonth = date('Y-m-d', strtotime($request->year_month.'-01'));
+                $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
 
-            $com['salaryIncrement'] = DB::table('hr_increment')
-                ->select('associate_id','increment_amount')
-                ->where('effective_date','>=',$firstDateMonth)
-                ->where('effective_date','<=', $lastDateMonth)
-                ->get()->keyBy('associate_id')->toArray();
+                $com['salaryIncrement'] = DB::table('hr_increment')
+                    ->select('associate_id','increment_amount')
+                    ->where('effective_date','>=',$firstDateMonth)
+                    ->where('effective_date','<=', $lastDateMonth)
+                    ->get()->keyBy('associate_id')->toArray();
 
-            // salary adjustment 
-            $com['salaryAdjust'] = DB::table('hr_salary_adjust_master AS m')
-            ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
-            ->where('m.month', date('m', strtotime($request->year_month)))
-            ->where('m.year', date('Y', strtotime($request->year_month)))
-            ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
-            ->get()
-            ->groupBy('associate_id', true)
-            ->map(function($q){
-                return collect($q)->groupBy('type')
-                    ->map(function($p){
-                        $s = (object) array();
-                        $s->sum = collect($p)->sum('amount');
-                        $s->days = implode(',', collect($p)->pluck('data')->toArray());
-                        return $s;
-                    });
-            });
-
+                // salary adjustment 
+                $com['salaryAdjust'] = DB::table('hr_salary_adjust_master AS m')
+                ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
+                ->where('m.month', date('m', strtotime($request->year_month)))
+                ->where('m.year', date('Y', strtotime($request->year_month)))
+                ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
+                ->get()
+                ->groupBy('associate_id', true)
+                ->map(function($q){
+                    return collect($q)->groupBy('type')
+                        ->map(function($p){
+                            $s = (object) array();
+                            $s->sum = collect($p)->sum('amount');
+                            $s->days = implode(',', collect($p)->pluck('data')->toArray());
+                            return $s;
+                        });
+                });
+            }else{
+                $com['gazette_salary'] = DB::table('hr_salary_gazette')
+                    ->select('associate_id', 'new_grade', 'new_basic', 'new_house_rent', 'new_medical', 'new_transport', 'new_food', 'new_salary', 'new_designation', 'new_grade_section')
+                    ->get()->keyBy('associate_id');
+                $designa = collect(designation_by_id())->pluck('hr_designation_name', 'hr_designation_name_bn')->toArray();
+                $designa = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $designa);
+                $com['designation_name'] = array_flip($designa);
+                // dd($com['designation_name']);
+            }
+            
             $com['input']       = $request->all();
             $com['unit']        = unit_by_id();
             $com['location']    = location_by_id();
@@ -263,10 +274,14 @@ class SalaryReportController extends Controller
             $com['floor']       = floor_by_id();
             $com['department']  = department_by_id();
             $com['designation'] = designation_by_id();
+            
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
-
+            if(isset($request->sheet) && $request->sheet == '100'){
+                $view = view('hr.operation.salary.payslip_gazette', $com)->render();
+                return response(['view' => $view]);
+            }
             if(isset($request->sheet) && $request->sheet == '1'){
                 $view = view('hr.operation.salary.payslip', $com)->render();
             }else{
@@ -302,7 +317,6 @@ class SalaryReportController extends Controller
     {
         
         $getSalary = $this->processSalary($request);
-        dd($getSalary);
         $result = $this->salary->getSalaryReport($request, $getSalary);
         if(isset($request->export)){
             $filename = 'Salary Report - ';

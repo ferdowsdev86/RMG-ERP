@@ -142,12 +142,23 @@
                                                                     {{ row.subject !== null ? row.subject?.export_master?.bl_no : ''}}
                                                                 </template>
                                                                 <template v-else>
-                                                                    {{ row.invoice.length > 0 ? row.invoice.map(item => item.invoice).join(', ') : row.code }}
+                                                                    <template v-if="row.invoice.length > 0">
+                                                                        {{ row.invoice.map(item => item.invoice).join(', ') }}
+                                                                    </template>
+                                                                    <template v-if="row.com_invoice.length > 0">
+                                                                        {{ row.com_invoice.map(item => item.commercial_invoice).join(', ') }}
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        {{ row.code }}
+                                                                    </template>
                                                                 </template>
 
                                                             </template>
-                                                            <template v-if="column.key === 'bill_of_date'">
+                                                            <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'created_by'">
+                                                                {{ row.submitted_by.name }}
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -350,8 +361,8 @@
                                             </div>
                                             <div class="col-6 pb-0" style="position:relative;" v-else>
                                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                    <v-select v-model="fields.supplier_id" :options="transportNameList"
-                                                            label="supplier" :reduce="(transport) => transport.id"
+                                                    <v-select v-model="fields.supplier_id" :options="attributes.supplier"
+                                                            label="sup_name" :reduce="(sup) => parseInt(sup.sup_id)"
                                                             placeholder="Choose Supplier..."></v-select>
                                                     <label :for="'supplier'">Supplier</label>
                                                 </div>
@@ -422,7 +433,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-6 border border-dark mb-2" v-if="modalType=='Update'"
+                                <div class="col-6 border border-dark mb-2" v-if="modalType=='Update' && fields.bill_receive_file.length > 0"
                                      style="margin-top: 0px;">
                                     <li v-for="(file,i) in fields.bill_receive_file" :key="i">
                                         <a :href="file.file_path" class="link-success"
@@ -783,8 +794,100 @@
             </div>
         </div>
 
+        <!-- Start :: View Dialog Modal -->
+        <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">{{ viewData.code }} - Bill Receive Details</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <table class="table table-bordered table-sm text-center border border-dark">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Bill Type</th>
+                                            <th scope="col" v-if="viewData.bill_receive_type == 1">Truck No</th>
+                                            <th scope="col" v-else>Commercial Invoice</th>
+                                            <th scope="col">Supplier</th>
+                                            <th scope="col">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ viewData.bill_receive_type ? billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type))?.bill_type : "" }}</td>
+                                            <td v-if="parseInt(viewData.bill_receive_type) === 1">{{ viewData.truck_no.length > 0 ? viewData.truck_no.map(item => item.truck_no ).join(', ') : '' }}</td>
+                                            <td v-else>{{ viewData.com_invoice.length > 0 ? viewData.com_invoice.map(item => item.commercial_invoice).join(', ') : ''  }}</td>
+                                            <td>
+                                                <template v-if="viewData.supplier_name">
+                                                    {{ viewData.supplier_name }}
+                                                </template>
+                                                <template v-else>
+                                                    <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type)).supplier_type) === 2">
+                                                        {{viewData.subject_id ? attributes.transport_suppliers.find(item => parseInt(item.id) === parseInt(viewData.subject_id)).name : ''}}
+                                                    </template>
+                                                    <template v-else>
+                                                        {{viewData.supplier_id ? attributes.supplier.find(item => parseInt(item.sup_id) === parseInt(viewData.supplier_id)).sup_name : ''}}
+                                                    </template>
+                                                </template>
+                                            </td>
+                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ viewData.amount }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-bordered table-sm ">
+                                    <tbody>
+                                        <template v-if="viewData.invoice.length > 0">
+                                            <tr>
+                                                <th class="text-center">
+                                                Invoice
+                                                </th>
+                                                <th class="text-center">
+                                                Date
+                                                </th>
+                                            </tr>
+                                            <tr v-for="(invoiceInformation,i) in viewData.invoice" :key="i">
+                                                <td class="text-center">
+                                            {{invoiceInformation.invoice}}
+                                                </td>
+                                                <td class="text-center">
+                                            {{invoiceInformation.invoice_date}}
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <tr>
+                                            <td colspan="2"><b>Remarks : </b> {{ viewData.remarks }}</td>
+                                        </tr>
+                                        <tr v-if="viewData.bill_receive_file.length > 0">
+                                            <td colspan="2">
+                                                <b>Files : </b>
+                                                <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
+                                                    <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
+                                                    <br />
+                                                </li>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="viewDialog=false">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Add  View Dialog Modal -->
         <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" @resoldTableData="getDataLoad" />
         <CNFChargeExportModal v-if="CNFChargeExport"  :fields="fields" @hideModal="CNFChargeExport = false" @resoldTableData="getDataLoad" />
+
+        <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
+        <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
     </div>
 </template>
 <script>
@@ -795,9 +898,11 @@ import CNFChargeImportModal from "./CNFChargeImportModal";
 import CNFChargeExportModal from "./CNFChargeExportModal";
 import VueTagsInput from '@johmun/vue-tags-input';
 import moment from "moment";
+import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
+import CNFChargeExportReport from "./CNFChargeExportReport.vue";
 export default {
     name: "billReceive",
-    components: {StatusComponent, ActionComponent, CNFChargeImportModal,CNFChargeExportModal,VueTagsInput},
+    components: {StatusComponent, ActionComponent, CNFChargeImportModal,CNFChargeExportModal,VueTagsInput,InsuranceSubmissionReport,CNFChargeExportReport},
     data() {
         return {
             CNFChargeImport: false,
@@ -810,9 +915,13 @@ export default {
             insurance:false,
             insuranceListModal:false,
             checkAll:false,
+            insuranceView:false,
+            CNFChargeImportView:false,
+            CNFChargeExportView:false,
             url: window.location.origin,
             loading: true,
             custom_supplier:false,
+            viewDialog:false,
             totalDesserts: 0,
             // options: {},
             filterTypeInput: "",
@@ -829,6 +938,7 @@ export default {
             tags: [],
             supplierList: [],
             insuranceList: [],
+            viewData:{},
             dialogBranch: false,
             permission: false,
             modalType: "Add",
@@ -963,6 +1073,13 @@ export default {
                         type: 'component',
                         key: 'status',
                         componentName: 'StatusComponent',
+                        isVisible: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Generated By',
+                        type: 'text',
+                        key: 'created_by',
                         isVisible: true,
                         orderable: false
                     },
@@ -1252,13 +1369,15 @@ export default {
             this.fields.coa_id = parseInt(data.coa_id);
             this.fields.amount = data.amount;
             this.fields.invoice_information = [];
-            this.fields.invoice_information = data.invoice;
+            this.fields.insurance_list = [];
+            this.fields.invoice_information = data.invoice.length > 0 ? data.invoice : [{invoice: "", invoice_date: ""}];
             this.truck_no = edit_truck_no;
             this.fields.remarks = data.remarks;
             this.fields.supplier_name = data.supplier_name;
             this.fields.currency = parseInt(data.currency);
             this.commercial_invoice = edit_commercial_invoice;
             this.fields.supplier_id = data.supplier_id ? parseInt(data.supplier_id) : '';
+            this.fields.subject_id = data.subject_id;
             this.fields.bill_receive_file = data.bill_receive_file;
             this.fields.index = k;
             this.billReceiveDialog = true;
@@ -1272,11 +1391,35 @@ export default {
                 this.CNFChargeExport = true;
             }else if(parseInt(data.bill_receive_type) == 13){
                 this.insurance = true;
+                this.fields.insurance_company_id = data.subject_id ? parseInt(data.subject_id) : '';
+                this.fetchInsuranceList();
+                this.fields.insurance_list = data.insurance_list.length > 0 ? data.insurance_list.map(item => item.id.toString()) : [];
             }else{
                 $("#billReceiveDialog").modal("show");
                 this.modalType = "Update";
                 this.modalTitle = `Edit Bill`;
             }
+        },
+
+        viewbillReceive(data)
+        {
+            this.viewData = {...data,billData:{}};
+            if(parseInt(data.bill_receive_type) == 22){
+                 this.CNFChargeImportView = true;
+            }else if(parseInt(data.bill_receive_type) == 23){
+                alert('ok');
+                axios
+                    .get("/commercial/export/cf_export_bill_show/" + data.subject_id)
+                    .then((response) => {
+                        this.viewData.billData = response.data.bill;
+                        this.CNFChargeExportView = true;
+                    });
+
+             }else if(parseInt(data.bill_receive_type) == 13){
+                 this.insuranceView = true;
+             }else{
+                this.viewDialog = true;
+             }
         },
 
         update() {
@@ -1304,49 +1447,49 @@ export default {
                 formData.append("fields", JSON.stringify(this.fields));
                 axios.post("/bill-receive/" + this.fields.id, formData, config).then((response) => {
                     if (response.data.status === true) {
-                        const k = this.fields.index;
-                        this.options.responseData[k].invoice = response.data.value.invoice;
-                        this.options.responseData[k].bill_receive_type = response.data.value.bill_receive_type;
-                        this.options.responseData[k].amount = response.data.value.amount;
-                        this.options.responseData[k].remarks = response.data.value.remarks;
-                        this.options.responseData[k].file_path = response.data.value.file_path;
-                        this.options.responseData[k].truck_no = response.data.value.truck_no;
-                        this.options.responseData[k].com_invoice = response.data.value.com_invoice;
-                        this.options.responseData[k].unit = response.data.value.unit;
-                        this.options.responseData[k].unit_id = response.data.value.unit_id;
-                        this.options.responseData[k].supplier_id = response.data.value.supplier_id;
-                        this.options.responseData[k].coa_id = response.data.value.coa_id;
-                        this.options.responseData[k].bill_of_date = response.data.value.bill_of_date;
-                        this.options.responseData[k].supplier = response.data.value.supplier;
-                        this.options.responseData[k].supplier_name = response.data.value.supplier_name;
-                        this.options.responseData[k].bill = response.data.value.bill;
-                        this.options.responseData[k].currency = response.data.value.currency;
-                        this.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
+                        // const k = this.fields.index;
+                        // this.options.responseData[k].invoice = response.data.value.invoice;
+                        // this.options.responseData[k].bill_receive_type = response.data.value.bill_receive_type;
+                        // this.options.responseData[k].amount = response.data.value.amount;
+                        // this.options.responseData[k].remarks = response.data.value.remarks;
+                        // this.options.responseData[k].file_path = response.data.value.file_path;
+                        // this.options.responseData[k].truck_no = response.data.value.truck_no;
+                        // this.options.responseData[k].com_invoice = response.data.value.com_invoice;
+                        // this.options.responseData[k].unit = response.data.value.unit;
+                        // this.options.responseData[k].unit_id = response.data.value.unit_id;
+                        // this.options.responseData[k].supplier_id = response.data.value.supplier_id;
+                        // this.options.responseData[k].coa_id = response.data.value.coa_id;
+                        // this.options.responseData[k].bill_of_date = response.data.value.bill_of_date;
+                        // this.options.responseData[k].supplier = response.data.value.supplier;
+                        // this.options.responseData[k].supplier_name = response.data.value.supplier_name;
+                        // this.options.responseData[k].bill = response.data.value.bill;
+                        // this.options.responseData[k].currency = response.data.value.currency;
+                        // this.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
 
-                        this.fields = {
-                            id: "",
-                            invoice: "",
-                            bill_receive_type: "",
-                            amount: "",
-                            remarks: "",
-                            commercial_invoice: "",
-                            truck_no: "",
-                            supplier_id: "",
-                            unit_id: "",
-                            currency: "",
-                            truck: "",
-                            invoice_information: [{invoice: "", invoice_date: ""}],
-                        };
-                        this.inputField = {
-                            files: [],
-                        };
+                        // this.fields = {
+                        //     id: "",
+                        //     invoice: "",
+                        //     bill_receive_type: "",
+                        //     amount: "",
+                        //     remarks: "",
+                        //     commercial_invoice: "",
+                        //     truck_no: "",
+                        //     supplier_id: "",
+                        //     unit_id: "",
+                        //     currency: "",
+                        //     truck: "",
+                        //     invoice_information: [{invoice: "", invoice_date: ""}],
+                        // };
+                        // this.inputField = {
+                        //     files: [],
+                        // };
 
-                        this.truck_no = [];
-                        this.commercial_invoice = [];
-
+                        // this.truck_no = [];
+                        // this.commercial_invoice = [];
+                        this.getDataLoad();
                         this.billReceiveDialog = false;
                         $(".close").click();
-                        this.getDataLoad();
+
                     }
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
                 });
@@ -1508,7 +1651,7 @@ export default {
             {
                 this.insuranceList = [];
                 this.fields.insurance_list = [];
-                axios.get(`bill-tracking-insurance-list/${this.fields.insurance_company_id}`)
+                axios.get(`bill-tracking-insurance-list?insurance_company_id=${this.fields.insurance_company_id}&bill_rcv_id=${this.fields.id}`)
                     .then((response) => {
                         this.insuranceList = response.data;
                         $("#billReceiveDialog").modal("hide");
@@ -1535,6 +1678,10 @@ export default {
             {
                this.fields.amount = this.insuranceList.reduce((total,item) => parseFloat(total) + (this.fields.insurance_list.includes(item.id) ? parseFloat(item.insurance_charge || 0) : 0),0)
                $("#billReceiveDialog").modal("show");
+               if(this.fields.id){
+                this.modalType = "Update";
+                this.modalTitle = `Edit Bill`;
+               }
                this.insuranceListModal = false;
             }else{
                 $.notify('Please select at least one invoice','error');

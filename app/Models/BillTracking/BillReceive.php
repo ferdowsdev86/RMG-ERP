@@ -8,7 +8,9 @@ use App\Models\BillTracking\Setup\BillType;
 use App\Models\Merch\Supplier;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Models\Commercial\BTBChildInsurance;
 use App\Models\Hr\Unit;
+use App\User;
 
 class BillReceive extends Model
 {
@@ -37,6 +39,10 @@ class BillReceive extends Model
     public function bill_receive_history()
     {
         return $this->hasMany(BillReceiveHistory::class,'bill_recieve_id','id');
+    }
+    public function insurance_list()
+    {
+        return $this->hasMany(BTBChildInsurance::class,'bill_rcv_id','id');
     }
 
     public function supplier()
@@ -74,6 +80,10 @@ class BillReceive extends Model
     public function unit()
     {
         return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
+    }
+    public function submitted_by()
+    {
+        return $this->belongsTo(User::class,'created_by','id');
     }
 
 }

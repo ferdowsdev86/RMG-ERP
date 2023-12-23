@@ -69,7 +69,7 @@
                                                             inputField.ex_factory_date
                                                         " autocomplete="off" required />
                                                     <label for="ex_factory_date">
-                                                        Ex-Factory Date 
+                                                        Ex-Factory Date
                                                     </label>
                                                 </div>
                                                 <div class="form-group has-float-label">
@@ -190,11 +190,25 @@
                                             <!--1-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="text" id="forwarder_name" v-model="
+                                                    <!-- <input type="text" id="forwarder_name" v-model="
                                                         inputField.forwarder_name
                                                     " class="form-control" autocomplete="off"
                                                         placeholder="Enter Forwarder Name" />
-                                                    <label for="forwarder_name">Forwarder Name</label>
+                                                    <label for="forwarder_name">Forwarder Name</label> -->
+                                                    <div class="form-group has-float-label">
+                                                        <v-select
+                                                            id="exportForwarderId"
+                                                            v-model="inputField.forwarder_id"
+                                                            :options="data.export_forwarder"
+                                                            label="name"
+                                                            :reduce="
+                                                            (forwarder) =>
+                                                            forwarder.id"
+                                                            placeholder="Select Forwarder..."
+
+                                                        ></v-select>
+                                                        <label for="exportForwarderId">Forwarder Name</label>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <!--6-->
@@ -417,10 +431,30 @@
                                                     </label>
                                                 </div>
                                             </div>
-
-
-
-
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-3 py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" id="mbl_no"
+                                                        class="form-control" v-model="
+                                                            inputField.mbl_no
+                                                        " autocomplete="off" required />
+                                                    <label for="mbl_no">
+                                                        MBL No
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input type="date" id="mbl_date"
+                                                        class="form-control" v-model="
+                                                            inputField.mbl_date
+                                                        " autocomplete="off" required />
+                                                    <label for="mbl_date">
+                                                        MBL Date
+                                                    </label>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-3 py-0">
@@ -703,6 +737,9 @@ export default {
                 insurance_charge :0,
                 insurance_exc_rate :0,
                 insurance_dollar_amount :0,
+                forwarder_id:'',
+                mbl_no:'',
+                mbl_date:''
             },
             feeder_modes: ["Collect", "Prepaid"],
             import_fabric_from_epz: false,
@@ -738,7 +775,8 @@ export default {
             ? this.resultData.value.feeder_vessel
             : "";
         this.inputField.vessel_sail = this.resultData.value.vessel_sail;
-        this.inputField.forwarder_name = this.resultData.value.forwarder_name;
+        // this.inputField.forwarder_name = this.resultData.value.forwarder_name;
+        this.inputField.forwarder_id = this.resultData.value.forwarder_id ? parseInt(this.resultData.value.forwarder_id) : '';
         this.inputField.hub = this.resultData.value.hub_id
             ? this.resultData.value.hub_id
             : "";
@@ -784,6 +822,8 @@ export default {
         this.inputField.freight_rcv_usd = this.resultData.value.freight_rcv_usd;
         this.inputField.insurance_exc_rate = this.resultData.value.insurance_exc_rate;
         this.inputField.insurance_dollar_amount = this.resultData.value.insurance_dollar_amount;
+        this.inputField.mbl_no = this.resultData.value.mbl_no;
+        this.inputField.mbl_date = this.resultData.value.mbl_date;
         this.loader = false;
     },
     computed: {},
@@ -851,6 +891,7 @@ export default {
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);
                         if (response.data.type === "success") {
+                            self.$emit("refreshTable");
                             self.$emit("hideModal");
                         }
                     });

@@ -7,7 +7,7 @@
                 <th colspan="11" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 26px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
             </tr>
             <tr class="text-center">
-                <th colspan="11" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 18px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DAILY FINISHING &amp;SEWING  PRODUCTION STATUS</th>
+                <th colspan="9" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 18px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DAILY FINISHING &amp;SEWING  PRODUCTION STATUS</th>
             </tr>
              <tr class="text-center">
                 <th colspan="11" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 14px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Production Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
@@ -22,7 +22,7 @@
             <tr class="text-center">
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" >BUYER</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" >STYLE</th>
-                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" >ORDERNO/PO</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" >ORDER/ PO NO</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" >COLOUR</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" >OR.QTY</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" >CUT/QTY</th>
@@ -104,6 +104,7 @@
                     @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
                         @foreach ($orderWiseData as $poWiseKey => $poWiseData)
                             @foreach ($poWiseData as $colorWiseKey => $colorWiseData)
+                                
                                 @php
                                     $noOfItem++;
                                     $itemName = $colorWiseData->first()->first()->stl_garment_description ?? '';
@@ -135,7 +136,12 @@
                                 @endphp
 
                                 <tr class="text-center">
-
+                                    @php
+                                    $color = 'white';
+                                    if (isset($byQr[$colorWiseData->first()->first()->hr_line_id.'-'.$colorWiseData->first()->first()->po_id])) {
+                                        $color = '#c7eed8';
+                                    }
+                                    @endphp
                                  @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
                                     @endif
@@ -144,16 +150,16 @@
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
                                     @if($loop->index == 0)
-                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{$poNo }}</td>
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
                                     @endif
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cutQty }}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$daySewingQty}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalSewingQty}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$dayFinishingQty}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalFinishingQty}}</td>
-                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$wp}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{ $colorWiseKey ?? '' }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{ $orderQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{ $cutQty }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{$daySewingQty}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{$totalSewingQty}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{$dayFinishingQty}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{$totalFinishingQty}}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}">{{$wp}}</td>
                              </tr>
                             @endforeach
                         @endforeach

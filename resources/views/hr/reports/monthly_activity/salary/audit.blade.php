@@ -62,7 +62,7 @@
         <div class="page-content"> 
             <div class="row">
                 <div class="col-12">
-                    <form class="" role="form" id="activityReport" > 
+                    <form class="" role="form" id="filterForm" > 
                         <div class="panel">
                             <div class="panel-heading">
                                 <h6>
@@ -168,7 +168,7 @@
                                     <div class="col-3">
                                         
                                         <div class="form-group has-float-label has-required">
-                                          <input type="month" class="report_date form-control" id="report-date" name="month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($input['month'])) }}"autocomplete="off" readonly>
+                                          <input type="month" class="report_date form-control" id="report-date" name="year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($input['month'])) }}"autocomplete="off" readonly>
                                           <label for="report-date">Month</label>
                                         </div>
                                         <div class="form-group has-float-label has-required select-search-group">
@@ -309,126 +309,150 @@
         </div><!-- /.page-content -->
     </div>
 </div>
+<div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
+  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+    <div class="modal-content">
+      <div class="modal-header">
+        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+      <i class="las la-chevron-left"></i>
+    </a>
+        <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group"> &nbsp; </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-content-result content-result" id="content-result-group">
+          
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
 @include('common.right-modal')
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script type="text/javascript">
    
-  $(document).ready(function(){   
-      @if($input['month'] != null && $input['unit'] != null)
-        salaryProcess();
-      @endif 
-      var loader = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:100px;"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
-      var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
-      $('#activityReport').on('submit', function(e) {
-        e.preventDefault();
-        salaryProcess();
-      });
-      $(".grid_view, .list_view").click(function() {
-          var value = $(this).attr('id');
-          // console.log(value);
-          $("#reportformat").val(value);
-          $('input[name="employee"]').val('');
-          salaryProcess();
+    $(document).ready(function(){   
+        @if($input['month'] != null && $input['unit'] != null)
+            salaryProcess();
+        @endif 
+        var loader = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:100px;"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
+        var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
+        $('#filterForm').on('submit', function(e) {
+            e.preventDefault();
+            salaryProcess();
+        });
+        $(".grid_view, .list_view").click(function() {
+            var value = $(this).attr('id');
+            // console.log(value);
+            $("#reportformat").val(value);
+            $('input[name="employee"]').val('');
+            salaryProcess();
         });
           
         $("#reportGroupHead").on("change", function(){
-          var group = $(this).val();
-          $("#reportGroup").val(group);
-          salaryProcess();
+            var group = $(this).val();
+            $("#reportGroup").val(group);
+            salaryProcess();
         });
-      function salaryProcess(){
-        // console.log(loader)
-        $("#result-data").html(loaderContent);
-        $("#single-employee-search").hide();
-        var unit = $('select[name="unit"]').val();
-        var area = $('select[name="area"]').val();
-        var month = $('input[name="month"]').val();
-        var stauts = $('input[name="employee_status"]').val();
-        var format = $('input[name="report_format"]').val();
-        var form = $("#activityReport");
-        var flag = 0;
-        if(month === '' || stauts === ''){
-          flag = 1;
+        function salaryProcess(){
+            // console.log(loader)
+            $("#result-data").html(loaderContent);
+            $("#single-employee-search").hide();
+            var unit = $('select[name="unit"]').val();
+            var area = $('select[name="area"]').val();
+            var month = $('input[name="year_month"]').val();
+            var stauts = $('input[name="employee_status"]').val();
+            var format = $('input[name="report_format"]').val();
+            var form = $("#filterForm");
+            var flag = 0;
+            if(month === '' || stauts === ''){
+                flag = 1;
+            }
+            if(unit === '' && location === ''){
+                flag = 1;
+                $.notify('Select One Unit Or Location', 'error');
+            }
+            var data_save = form.serializeArray(); // serializes the form's elements.
+            // data_save.push({ name: "year_month", value: month });
+            if(flag === 0){
+                $("#result-section-btn").show();
+                $('html, body').animate({
+                    scrollTop: $("#result-data").offset().top
+                }, 2000);
+                $.ajax({
+                    type: "GET",
+                    // url: '{{ url("hr/reports/monthly-salary-report") }}',
+                    url: '{{ url("hr/reports/monthly-salary-audit-report") }}',
+                    data: data_save,
+                    success: function(response)
+                    {
+                        // console.log(response);
+                        if(response !== 'error'){
+                            $("#result-data").html(response);
+                        }else{
+                            // console.log(response);
+                            $("#result-data").html('');
+                        }
+                        if(format == 0 && response !== 'error'){
+                          $("#single-employee-search").show();
+                          $('.list_view').addClass('active').attr('disabled', true);
+                          $('.grid_view').removeClass('active').attr('disabled', false);
+                        }else{
+                          $("#single-employee-search").hide();
+                          $('.grid_view').addClass('active').attr('disabled', true);
+                          $('.list_view').removeClass('active').attr('disabled', false);
+                        }
+                    },
+                    error: function (reject) {
+                        console.log(reject);
+                    }
+                });
+            }else{
+              console.log('required');
+              $("#result-data").html('');
+            }
         }
-        if(unit === '' && location === ''){
-          flag = 1;
-          $.notify('Select One Unit Or Location', 'error');
-        }
-        if(flag === 0){
-          $("#result-section-btn").show();
-          $('html, body').animate({
-              scrollTop: $("#result-data").offset().top
-          }, 2000);
-          $.ajax({
-              type: "GET",
-              url: '{{ url("hr/reports/monthly-salary-report") }}',
-              data: form.serialize(), // serializes the form's elements.
-              success: function(response)
-              {
-                // console.log(response);
-                if(response !== 'error'){
-                  $("#result-data").html(response);
-                }else{
-                  // console.log(response);
-                  $("#result-data").html('');
-                }
-                if(format == 0 && response !== 'error'){
-                  $("#single-employee-search").show();
-                  $('.list_view').addClass('active').attr('disabled', true);
-                  $('.grid_view').removeClass('active').attr('disabled', false);
-                }else{
-                  $("#single-employee-search").hide();
-                  $('.grid_view').addClass('active').attr('disabled', true);
-                  $('.list_view').removeClass('active').attr('disabled', false);
-                }
-              },
-              error: function (reject) {
-                  console.log(reject);
-              }
-          });
-        }else{
-          console.log('required');
-          $("#result-data").html('');
-        }
-      }
       
-      // change unit
-      $('#unit').on("change", function(){
-          $.ajax({
-              url : "{{ url('hr/attendance/floor_by_unit') }}",
-              type: 'get',
-              data: {unit : $(this).val()},
-              success: function(data)
-              {
-                  $('#floor_id').removeAttr('disabled');
-                  
-                  $("#floor_id").html(data);
-              },
-              error: function(reject)
-              {
-                 console.log(reject);
-              }
-          });
+        // change unit
+        $('#unit').on("change", function(){
+            $.ajax({
+                url : "{{ url('hr/attendance/floor_by_unit') }}",
+                type: 'get',
+                data: {unit : $(this).val()},
+                success: function(data)
+                {
+                    $('#floor_id').removeAttr('disabled');
+                    
+                    $("#floor_id").html(data);
+                },
+                error: function(reject)
+                {
+                   console.log(reject);
+                }
+            });
 
-          //Load Line List By Unit ID
-          $.ajax({
-             url : "{{ url('hr/reports/line_by_unit') }}",
-             type: 'get',
-             data: {unit : $(this).val()},
-             success: function(data)
-             {
+            //Load Line List By Unit ID
+            $.ajax({
+                url : "{{ url('hr/reports/line_by_unit') }}",
+                type: 'get',
+                data: {unit : $(this).val()},
+                success: function(data)
+                {
                   $('#line_id').removeAttr('disabled');
                   $("#line_id").html(data);
-             },
-             error: function(reject)
-             {
-               console.log(reject);
-             }
-          });
-      });
-      //Load Department List By Area ID
-      $('#area').on("change", function(){
+                },
+                error: function(reject)
+                {
+                    console.log(reject);
+                }
+            });
+        });
+        //Load Department List By Area ID
+        $('#area').on("change", function(){
           $.ajax({
              url : "{{ url('hr/setup/getDepartmentListByAreaID') }}",
              type: 'get',
@@ -444,10 +468,10 @@
                console.log(reject);
              }
           });
-      });
+        });
 
-      //Load Section List By department ID
-      $('#department').on("change", function(){
+        //Load Section List By department ID
+        $('#department').on("change", function(){
           $.ajax({
              url : "{{ url('hr/setup/getSectionListByDepartmentID') }}",
              type: 'get',
@@ -463,9 +487,9 @@
                console.log(reject);
              }
           });
-      });
-      //Load Sub Section List by Section
-      $('#section').on("change", function(){
+        });
+        //Load Sub Section List by Section
+        $('#section').on("change", function(){
          $.ajax({
            url : "{{ url('hr/setup/getSubSectionListBySectionID') }}",
            type: 'get',
@@ -485,20 +509,20 @@
              console.log(reject);
            }
          });
-      });
+        });
 
-      // $('#reportFormat').on("change", function(){
-      //   $('input[name="employee"]').val('');
-      // });
+        // $('#reportFormat').on("change", function(){
+        //   $('input[name="employee"]').val('');
+        // });
 
-      $('#auditSalary').on("click", function(){
+        $('#auditSalary').on("click", function(){
 
           var status = 0;
           if ($("#status").is(":checked")) { 
               status = 1;
           }
           var comment = $('input[name="comment"]').val();
-          var month = $('input[name="month"]').val();
+          var month = $('input[name="year_month"]').val();
           var unitId = $('input[name="unitId"]').val();
           // console.log(month);
           if(status == 0 && comment == ''){
@@ -534,16 +558,47 @@
            });
           }
          
-      });
+        });
 
-      $('#excel').click(function(){
-        var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#report_section').html())
-        location.href=url;
-        return false;
-      });
+        $('#excel').click(function(){
+            var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#report_section').html())
+            location.href=url;
+            return false;
+        });
      
-  });
-  $(document).on('click', '.audit-pass, .audit-fail', function(event) {
+    });
+    $(document).on('click', '.yearly-activity', function() {
+      let id = $(this).data('id');
+      let associateId = $(this).data('eaid');
+      let name = $(this).data('ename');
+      let designation = $(this).data('edesign');
+      let yearMonth = $(this).data('yearmonth');
+      $("#modal-title-right").html(' '+name+' Salary Details');
+      $('#right_modal_jobcard').modal('show');
+      $("#content-result-jobcard").html(loaderContent);
+      $.ajax({
+          url: '/hr/operation/unit-wise-salary-sheet',
+          type: "GET",
+          data: {
+              as_id: [associateId],
+              year_month: yearMonth,
+              sheet:0,
+              perpage:1
+          },
+          type: "GET",
+          dataType: "json",
+          success: function(response){
+              if(response !== 'error'){
+                setTimeout(function(){
+                  $("#content-result-jobcard").html(response.view);
+                }, 1000);
+              }else{
+                console.log(response.view);
+              }
+          }
+      });
+    });
+    $(document).on('click', '.audit-pass, .audit-fail', function(event) {
       let id = $(this).data('ids');
       let associateId = $(this).data('eaids');
       let name = $(this).data('enames');
@@ -590,7 +645,7 @@
            $.notify(data.message, data.type);
          }
       });
-  });
+    });
   
     $(document).on("click", ".associate-right", function(e) {
         $(".auditpopover").hide();

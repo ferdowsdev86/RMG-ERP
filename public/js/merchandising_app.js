@@ -93589,7 +93589,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save for Draft")]), _vm._v(" "), parseFloat(_vm.params.style.stl_smv) > 0 ? _c("button", {
+  }), _vm._v(" Save for Draft")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-outline-success pull-right",
     attrs: {
       type: "button"
@@ -93599,9 +93599,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save For Approval")]) : _c("span", {
-    staticClass: "text-danger pull-right f-16"
-  }, [_vm._v("IE Incomplete")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
+  }), _vm._v(" Save For Approval")])]) : _vm.params.style.costing_status === "2" ? _c("div", [_c("h5", {
     staticClass: "text-yellow"
   }, [_vm._v("Pending approval of this style costing, please contact " + _vm._s(_vm.params.style.costing_history.notified_users) + ".")])]) : _vm._e(), _vm._v(" "), _vm.params.style.costing_status === "3" ? _c("div", [_c("br"), _vm._v(" "), _c("h5", {
     staticClass: "text-danger"

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB;
 use App\Models\Hr\Floor;
+use App\Services\ProductionTracking\DailyLineTargetSetupService;
+use DateTime;
 
 class HRController extends Controller
 {
@@ -15,11 +17,11 @@ class HRController extends Controller
         $limit = $request->input('limit', 10);
 
         $query = DB::table('cuttingedgedb.hr_att_line_device as m')
-            ->select('m.id', 'b.as_pic as image', 'b.as_name as name', 'b.as_gender as gender', 'l.hr_line_name as line', 'm.out_time', 'm.updated_by', 'm.in_date')
+            ->select('m.id', 'b.as_pic as image', 'b.as_name as name', 'b.as_gender as gender', 'l.hr_line_name as line', 'm.in_time', 'm.out_time', 'm.updated_by', 'm.in_date')
             ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
             ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'b.as_line_id')
             ->where('m.in_date', $request->date)
-            ->orderBy('m.out_time');
+            ->whereNull('m.out_time');
     
         $totalCount = $query->count();
     
@@ -38,29 +40,48 @@ class HRController extends Controller
     }
 
     public function lineChangeUpdate(Request $request) {
-        $data = DB::table('cuttingedgedb.hr_att_line_device')->find($request->update_id);
-    
-        if ($data && $data->out_time !== null) {
+        // return response()->json($request->all());
+        $requestData = json_decode($request->getContent(), true);
+        $allData = $requestData['allData'];
+        $date = $requestData['date'];
+        foreach ($allData as $data) {
+            $dbData = DB::table('cuttingedgedb.hr_att_line_device')->find($data['update_id']);
+        
             $update = [
-                'out_time' => $request->out_time,
-                'updated_by' => auth()->user()->id
+                'updated_by' => auth()->user()->id,
             ];
-        } else {
-            $update = [
-                'out_time' => $request->out_time
-            ];
+        
+            if ($dbData && $dbData->out_time !== null) {
+                $inTime = !empty($dbData->in_time) ? new DateTime($dbData->in_time) : null;
+                $outTime = !empty($dbData->out_time) ? new DateTime($dbData->out_time) : null;
+
+                if ($inTime !== null && $outTime !== null && $inTime->format('H:i') === $outTime->format('H:i')) {
+                    // Update in_time with the existing date and '08:00:00' as the time
+                    $update['in_time'] = $inTime->format('Y-m-d') . ' 08:00:00';
+                }
+                $update['out_time'] = $data['out_time'];
+            } else {
+                $update['out_time'] = $data['out_time'];
+            }
+        
+            $result = DB::table('cuttingedgedb.hr_att_line_device')
+                ->where('id', $data['update_id'])
+                ->update($update);
         }
-    
-        $result = DB::table('cuttingedgedb.hr_att_line_device')
-            ->where('id', $request->update_id)
-            ->update($update);
-    
         if ($result !== false) {
-            return response()->json("success");
+            $output = app()->call('App\Services\ProductionTracking\DailyLineTargetSetupService@updateTargetManPower', [
+                'production_date' => $date,
+                'unitId' => 1,
+            ]);
+            if($output == 'done'){
+                return response()->json("success");
+            }else{
+                return response()->json("failed");
+            }
         } else {
             return response()->json("failed");
-        }
-    }
+        }        
+    }    
 
     public function floorAttendance() {
         $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')

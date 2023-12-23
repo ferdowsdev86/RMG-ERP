@@ -298,6 +298,7 @@ Route::get('commercial/export/sales_contract/amend_list/{id}', 'Commercial\Expor
 Route::post('commercial/export/sales_contract/lc_amendment_forwarding', 'Commercial\Export\Salescontract\SalesContractController@lc_amendment_forwarding');
 
 Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
+Route::get('commercial/export/bank_submission_datatable', 'Commercial\Export\BankSubmission\BankSubmissionController@dataTable');
 
 //--EXPORT-LC Entry
 

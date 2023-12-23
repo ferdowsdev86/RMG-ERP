@@ -21865,6 +21865,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   data: function data() {
     return {
+      urlData: '',
       url: window.location.origin,
       filterLcContractNo: "",
       filterBuyer: "",
@@ -21903,7 +21904,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       defaultOrder: "",
       checkPerPage: "",
       oldRowIndex: "",
-      showPerPage: [10, 20, 30, 50, 100, "All"],
+      showPerPage: [10, 15, 25, 50, 100, "All"],
       dataUrl: window.location.origin + "/commercial/export/sales_contract/datatable",
       options: {
         loader: false,
@@ -22035,10 +22036,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 100,
+          per_page: 15,
           search: "",
           orderBy: "",
-          orderDir: ""
+          orderDir: "",
+          document: ""
         },
         exports: {
           csv: "",
@@ -22047,9 +22049,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           print: ""
         },
         filter: {
-          file_no: "",
-          b_name: "",
-          invoice_no: ""
+          file_id: [],
+          buyer_id: [],
+          unit_id: [],
+          invoice_no: "",
+          last_shipment_date_from: "",
+          last_shipment_date_to: "",
+          expiry_date_from: "",
+          expiry_date_to: "",
+          issue_date_from: "",
+          issue_date_to: ""
         }
       },
       tableData: [],
@@ -22064,11 +22073,56 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     "options.request.search": function optionsRequestSearch() {
       this.getListData();
     },
-    "options.filter.file_no": function optionsFilterFile_no() {
+    "options.filter.file_id": function optionsFilterFile_id() {
       this.getListData();
     },
-    "options.filter.b_name": function optionsFilterB_name() {
+    "options.filter.buyer_id": function optionsFilterBuyer_id() {
       this.getListData();
+    },
+    "options.filter.unit_id": function optionsFilterUnit_id() {
+      this.getListData();
+    },
+    "options.filter.last_shipment_date_to": function optionsFilterLast_shipment_date_to() {
+      if (this.options.filter.last_shipment_date_from === "" || this.options.filter.last_shipment_date_from === null) {
+        $.notify("Last Shipment date is required", "error");
+        this.options.filter.last_shipment_date_to = null;
+      }
+      if (this.options.filter.last_shipment_date_from && this.options.filter.last_shipment_date_to) {
+        if (Date.parse(this.options.filter.last_shipment_date_from) > Date.parse(this.options.filter.last_shipment_date_to)) {
+          $.notify("To date must be greater than or equal from date", "error");
+          this.options.filter.last_shipment_date_to = null;
+        } else {
+          this.getListData();
+        }
+      }
+    },
+    "options.filter.expiry_date_to": function optionsFilterExpiry_date_to() {
+      if (this.options.filter.expiry_date_from === "" || this.options.filter.expiry_date_from === null) {
+        $.notify("Expiry date is required", "error");
+        this.options.filter.expiry_date_to = null;
+      }
+      if (this.options.filter.expiry_date_from && this.options.filter.expiry_date_to) {
+        if (Date.parse(this.options.filter.expiry_date_from) > Date.parse(this.options.filter.expiry_date_to)) {
+          $.notify("To date must be greater than or equal from date", "error");
+          this.options.filter.expiry_date_to = null;
+        } else {
+          this.getListData();
+        }
+      }
+    },
+    "options.filter.issue_date_to": function optionsFilterIssue_date_to() {
+      if (this.options.filter.issue_date_from === "" || this.options.filter.issue_date_from === null) {
+        $.notify("Issue date is required", "error");
+        this.options.filter.issue_date_to = null;
+      }
+      if (this.options.filter.issue_date_from && this.options.filter.issue_date_to) {
+        if (Date.parse(this.options.filter.issue_date_from) > Date.parse(this.options.filter.issue_date_to)) {
+          $.notify("To date must be greater than or equal from date", "error");
+          this.options.filter.issue_date_to = null;
+        } else {
+          this.getListData();
+        }
+      }
     }
   },
   mounted: function mounted() {
@@ -22084,22 +22138,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     //console.log(this.fileList[27].length);
   },
   computed: {
-    filteredData: function filteredData() {
-      var conditions = [];
-      if (this.filterLcContractNo) {
-        conditions.push(this.filterLcContractNoData);
-      }
-      if (this.filterBuyer) {
-        conditions.push(this.filterBuyerData);
-      }
-      if (conditions.length > 0) {
-        return this.tableData.filter(function (data) {
-          return conditions.every(function (condition) {
-            return condition(data);
-          });
-        });
-      }
-      return this.tableData;
+    getListDataExcel: function getListDataExcel() {
+      var query = $.param(this.options.request) + $.param(this.options.filter);
+      return this.dataUrl + "?" + query + "&document=excel";
     }
   },
   methods: {
@@ -105238,20 +105279,276 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12 text-right"
-  }, [_c("a", {
-    staticClass: "btn btn-success btn-sm",
-    staticStyle: {
-      color: "white"
-    },
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
     attrs: {
-      type: "button",
-      href: "/commercial/export/sales_contract/excel/" + _vm.search.trim(),
-      tabindex: "0"
+      options: _vm.dbdata.files,
+      label: "file_no",
+      reduce: function reduce(file) {
+        return file.id;
+      },
+      id: "file_id",
+      placeholder: "file no ...",
+      multiple: ""
+    },
+    model: {
+      value: _vm.options.filter.file_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.options.filter, "file_id", $$v);
+      },
+      expression: "options.filter.file_id"
     }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  }), _vm._v(" EXCEL\n                            ")])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file_id"
+    }
+  }, [_vm._v("File No")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.dbdata.units,
+      label: "hr_unit_short_name",
+      reduce: function reduce(unit) {
+        return unit.hr_unit_id;
+      },
+      id: "unit_id",
+      placeholder: "unit ...",
+      multiple: ""
+    },
+    model: {
+      value: _vm.options.filter.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.options.filter, "unit_id", $$v);
+      },
+      expression: "options.filter.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer_id"
+    }
+  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.dbdata.buyers,
+      label: "b_name",
+      reduce: function reduce(buyer) {
+        return buyer.b_id;
+      },
+      id: "buyer_id",
+      placeholder: "buyer ...",
+      multiple: ""
+    },
+    model: {
+      value: _vm.options.filter.buyer_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.options.filter, "buyer_id", $$v);
+      },
+      expression: "options.filter.buyer_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer_id"
+    }
+  }, [_vm._v("Buyer")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.issue_date_from,
+      expression: "options.filter.issue_date_from",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      id: "ex_factory_date_from",
+      type: "date",
+      placeholder: "Issue Date From..."
+    },
+    domProps: {
+      value: _vm.options.filter.issue_date_from
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "issue_date_from", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_date_from"
+    }
+  }, [_vm._v("Issue Date From")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.issue_date_to,
+      expression: "options.filter.issue_date_to",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      id: "ex_factory_date_to",
+      type: "date",
+      placeholder: "Issue Date To..."
+    },
+    domProps: {
+      value: _vm.options.filter.issue_date_to
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "issue_date_to", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_date_to"
+    }
+  }, [_vm._v("Issue Date To")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.expiry_date_from,
+      expression: "options.filter.expiry_date_from",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      id: "ex_factory_date_from",
+      type: "date",
+      placeholder: "Expiry Date From..."
+    },
+    domProps: {
+      value: _vm.options.filter.expiry_date_from
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "expiry_date_from", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_date_from"
+    }
+  }, [_vm._v("Expiry Date From")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.expiry_date_to,
+      expression: "options.filter.expiry_date_to",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      id: "ex_factory_date_to",
+      type: "date",
+      placeholder: "Expiry Date To..."
+    },
+    domProps: {
+      value: _vm.options.filter.expiry_date_to
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "expiry_date_to", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_date_to"
+    }
+  }, [_vm._v("Expiry Date To")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.last_shipment_date_from,
+      expression: "options.filter.last_shipment_date_from",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      id: "ex_factory_date_from",
+      type: "date",
+      placeholder: "Last Shipment Date From..."
+    },
+    domProps: {
+      value: _vm.options.filter.last_shipment_date_from
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "last_shipment_date_from", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_date_from"
+    }
+  }, [_vm._v("Last Shipment Date From")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.last_shipment_date_to,
+      expression: "options.filter.last_shipment_date_to",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      id: "ex_factory_date_to",
+      type: "date",
+      placeholder: "Last Shipment Date To..."
+    },
+    domProps: {
+      value: _vm.options.filter.last_shipment_date_to
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "last_shipment_date_to", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_date_to"
+    }
+  }, [_vm._v("Last Shipment Date To")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-10"
   }, [_c("div", {
     staticClass: "btn-group",
@@ -105355,7 +105652,15 @@ var render = function render() {
     on: {
       click: _vm.resetColumnHide
     }
-  }, [_vm._v("Clear")])])])])]), _vm._v(" "), _c("a", {
+  }, [_vm._v("Clear")])])])])]), _vm._v(" "), [_c("a", {
+    staticClass: "btn btn-success btn-sm mr-1",
+    attrs: {
+      href: _vm.getListDataExcel,
+      target: "_blank"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  }), _vm._v("Excel")])], _vm._v(" "), _c("a", {
     staticClass: "btn btn-primary btn-sm ml-2",
     attrs: {
       href: "javascript:void(0)"
@@ -105368,7 +105673,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "la la-refresh"
-  }), _vm._v(" Refresh ")])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Refresh ")])], 2), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-search"

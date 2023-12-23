@@ -2,7 +2,6 @@
 
 namespace App\Models\Hr;
 
-use App\Models\Hr\Benefits;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 use DB;

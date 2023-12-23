@@ -39,5 +39,5 @@ Route::group(['prefix' => 'bill_tracking/reports'], function () {
     Route::get('invoices', 'BillTracking\Reports\ReportBuilderController@invoice_list');
 });
 
-Route::get('bill-tracking-insurance-list/{insurance_company_id}', 'BillTracking\BillReceiveController@insurance_list');
+Route::get('bill-tracking-insurance-list', 'BillTracking\BillReceiveController@insurance_list');
 

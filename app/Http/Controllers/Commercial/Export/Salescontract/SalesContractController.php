@@ -1,27 +1,28 @@
 <?php
 namespace App\Http\Controllers\Commercial\Export\Salescontract;
 
+use DB;
+use Auth;
+use App\User;
+use Validator;
+use DataTables;
+use ZipArchive;
+use Carbon\Carbon;
+use App\Models\Hr\Unit;
+use App\Models\Currency;
+use App\Models\Merch\Buyer;
+use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\GlobalSetting\Bank;
 use App\Http\Controllers\Controller;
+use App\Models\GlobalSetting\Branch;
+use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Commercial\SalesContract;
 use App\Models\Commercial\SalesContractAmend;
 use App\Models\Commercial\SalesContractOrder;
-use App\Models\Currency;
-use App\Models\GlobalSetting\Bank;
-use App\Models\GlobalSetting\Branch;
-use App\Models\Hr\Unit;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\Country;
-use App\Notifications\Commercial\SalesContactReturn;
-use App\User;
-use Auth;
-use DataTables;
-use DB;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use Validator;
-use ZipArchive;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Commercial\SalesContractExport;
+use App\Notifications\Commercial\SalesContactReturn;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class SalesContractController extends Controller
@@ -305,6 +306,7 @@ class SalesContractController extends Controller
      $data['files']= DB::table('cm_file')->where('status',1)->get();
      $data['buyers']= DB::table('mr_buyer')->get();
      $data['units']= DB::table('hr_unit')->get();
+ 
  
         return view('commercial.export.salescontract.salescontract_list', compact('data'));
     }
@@ -1341,7 +1343,8 @@ class SalesContractController extends Controller
         b.b_name,
         lb.bank_name as lien_bank,
         bb.bank_name as buyer_name,
-        u.hr_unit_short_name as unit_name
+        u.hr_unit_short_name as unit_name,
+        DATEDIFF(cm_sales_contract.lsd,CURRENT_DATE) as lsd_count
         ")
         ->whereHas('last_locked_amend')
         ->whereIn('cm_sales_contract.buyer_status', [1, 2])
@@ -1380,7 +1383,6 @@ class SalesContractController extends Controller
             $q->orderByDesc('cm_sales_contract.id');
         });
         
-
         if($request->document=='excel')
         {
             $query = $query->get();

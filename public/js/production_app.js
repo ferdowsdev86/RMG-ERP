@@ -12358,6 +12358,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YY');
     },
     bundleGenerate: function bundleGenerate(cut) {
+      var _this7 = this;
       if (confirm("Are you sure to generate bundle records?")) {
         $('.app-loader').show();
         var value = {};
@@ -12383,8 +12384,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           $('.app-loader').hide();
           $.notify(res.data.message, res.data.status);
           if (res.data.status === 'success') {
-            // this.$emit('hideModal');
-            window.location.replace('bundle-cut');
+            _this7.$parent.getListData();
+            _this7.$emit('hideModal');
           }
         })["catch"](function (err) {
           console.log(err);
@@ -210808,7 +210809,7 @@ Vue.component('prod-qr-generate', __webpack_require__(/*! ../components/Producti
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

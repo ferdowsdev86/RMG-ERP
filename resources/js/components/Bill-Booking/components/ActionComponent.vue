@@ -10,6 +10,10 @@
            @click="$parent.editbillReceive(item, index)">
             <i class="ace-icon fa fa-pencil bigger-120"></i>
         </a>
+        <a  class="btn btn-xs btn-warning text-white"
+           @click="$parent.viewbillReceive(item)">
+            <i class="ace-icon fa fa-file-text bigger-120"></i>
+        </a>
         <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"
            class="btn btn-xs btn-danger text-white"
            @click="$parent.deletebillReceive(item, index)">

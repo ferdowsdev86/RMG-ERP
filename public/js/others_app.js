@@ -3310,6 +3310,9 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
 function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
@@ -3346,6 +3349,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       url: window.location.origin,
       loading: true,
       custom_supplier: false,
+      viewDialog: false,
       totalDesserts: 0,
       // options: {},
       filterTypeInput: "",
@@ -3361,6 +3365,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       tags: [],
       supplierList: [],
       insuranceList: [],
+      viewData: {},
       dialogBranch: false,
       permission: false,
       modalType: "Add",
@@ -3500,6 +3505,12 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           type: 'component',
           key: 'status',
           componentName: 'StatusComponent',
+          isVisible: true,
+          orderable: false
+        }, {
+          title: 'Generated By',
+          type: 'text',
+          key: 'created_by',
           isVisible: true,
           orderable: false
         }, {
@@ -3790,13 +3801,18 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.fields.coa_id = parseInt(data.coa_id);
       this.fields.amount = data.amount;
       this.fields.invoice_information = [];
-      this.fields.invoice_information = data.invoice;
+      this.fields.insurance_list = [];
+      this.fields.invoice_information = data.invoice.length > 0 ? data.invoice : [{
+        invoice: "",
+        invoice_date: ""
+      }];
       this.truck_no = edit_truck_no;
       this.fields.remarks = data.remarks;
       this.fields.supplier_name = data.supplier_name;
       this.fields.currency = parseInt(data.currency);
       this.commercial_invoice = edit_commercial_invoice;
       this.fields.supplier_id = data.supplier_id ? parseInt(data.supplier_id) : '';
+      this.fields.subject_id = data.subject_id;
       this.fields.bill_receive_file = data.bill_receive_file;
       this.fields.index = k;
       this.billReceiveDialog = true;
@@ -3809,11 +3825,33 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         this.CNFChargeExport = true;
       } else if (parseInt(data.bill_receive_type) == 13) {
         this.insurance = true;
+        this.fields.insurance_company_id = data.subject_id ? parseInt(data.subject_id) : '';
+        this.fetchInsuranceList();
+        this.fields.insurance_list = data.insurance_list.length > 0 ? data.insurance_list.map(function (item) {
+          return item.id.toString();
+        }) : [];
       } else {
         $("#billReceiveDialog").modal("show");
         this.modalType = "Update";
         this.modalTitle = "Edit Bill";
       }
+    },
+    viewbillReceive: function viewbillReceive(data) {
+      this.viewData = _objectSpread({}, data);
+      this.viewDialog = true;
+      // if(parseInt(data.bill_receive_type) == 22){
+      //     $("#billReceiveDialog").modal("hide");
+      //     this.CNFChargeImport = true;
+      // }else if(parseInt(data.bill_receive_type) == 23){
+      //     $("#billReceiveDialog").modal("hide");
+      //     this.CNFChargeExport = true;
+      // }else if(parseInt(data.bill_receive_type) == 13){
+      //     this.insurance = true;
+      // }else{
+      //     $("#billReceiveDialog").modal("show");
+      //     this.modalType = "Update";
+      //     this.modalTitle = `Edit Bill`;
+      // }
     },
     update: function update() {
       var _this7 = this;
@@ -3837,49 +3875,48 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("/bill-receive/" + this.fields.id, formData, config).then(function (response) {
           if (response.data.status === true) {
-            var k = _this7.fields.index;
-            _this7.options.responseData[k].invoice = response.data.value.invoice;
-            _this7.options.responseData[k].bill_receive_type = response.data.value.bill_receive_type;
-            _this7.options.responseData[k].amount = response.data.value.amount;
-            _this7.options.responseData[k].remarks = response.data.value.remarks;
-            _this7.options.responseData[k].file_path = response.data.value.file_path;
-            _this7.options.responseData[k].truck_no = response.data.value.truck_no;
-            _this7.options.responseData[k].com_invoice = response.data.value.com_invoice;
-            _this7.options.responseData[k].unit = response.data.value.unit;
-            _this7.options.responseData[k].unit_id = response.data.value.unit_id;
-            _this7.options.responseData[k].supplier_id = response.data.value.supplier_id;
-            _this7.options.responseData[k].coa_id = response.data.value.coa_id;
-            _this7.options.responseData[k].bill_of_date = response.data.value.bill_of_date;
-            _this7.options.responseData[k].supplier = response.data.value.supplier;
-            _this7.options.responseData[k].supplier_name = response.data.value.supplier_name;
-            _this7.options.responseData[k].bill = response.data.value.bill;
-            _this7.options.responseData[k].currency = response.data.value.currency;
-            _this7.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
-            _this7.fields = {
-              id: "",
-              invoice: "",
-              bill_receive_type: "",
-              amount: "",
-              remarks: "",
-              commercial_invoice: "",
-              truck_no: "",
-              supplier_id: "",
-              unit_id: "",
-              currency: "",
-              truck: "",
-              invoice_information: [{
-                invoice: "",
-                invoice_date: ""
-              }]
-            };
-            _this7.inputField = {
-              files: []
-            };
-            _this7.truck_no = [];
-            _this7.commercial_invoice = [];
+            // const k = this.fields.index;
+            // this.options.responseData[k].invoice = response.data.value.invoice;
+            // this.options.responseData[k].bill_receive_type = response.data.value.bill_receive_type;
+            // this.options.responseData[k].amount = response.data.value.amount;
+            // this.options.responseData[k].remarks = response.data.value.remarks;
+            // this.options.responseData[k].file_path = response.data.value.file_path;
+            // this.options.responseData[k].truck_no = response.data.value.truck_no;
+            // this.options.responseData[k].com_invoice = response.data.value.com_invoice;
+            // this.options.responseData[k].unit = response.data.value.unit;
+            // this.options.responseData[k].unit_id = response.data.value.unit_id;
+            // this.options.responseData[k].supplier_id = response.data.value.supplier_id;
+            // this.options.responseData[k].coa_id = response.data.value.coa_id;
+            // this.options.responseData[k].bill_of_date = response.data.value.bill_of_date;
+            // this.options.responseData[k].supplier = response.data.value.supplier;
+            // this.options.responseData[k].supplier_name = response.data.value.supplier_name;
+            // this.options.responseData[k].bill = response.data.value.bill;
+            // this.options.responseData[k].currency = response.data.value.currency;
+            // this.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
+
+            // this.fields = {
+            //     id: "",
+            //     invoice: "",
+            //     bill_receive_type: "",
+            //     amount: "",
+            //     remarks: "",
+            //     commercial_invoice: "",
+            //     truck_no: "",
+            //     supplier_id: "",
+            //     unit_id: "",
+            //     currency: "",
+            //     truck: "",
+            //     invoice_information: [{invoice: "", invoice_date: ""}],
+            // };
+            // this.inputField = {
+            //     files: [],
+            // };
+
+            // this.truck_no = [];
+            // this.commercial_invoice = [];
+            _this7.getDataLoad();
             _this7.billReceiveDialog = false;
             $(".close").click();
-            _this7.getDataLoad();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -4050,7 +4087,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       if (this.fields.insurance_company_id) {
         this.insuranceList = [];
         this.fields.insurance_list = [];
-        axios.get("bill-tracking-insurance-list/".concat(this.fields.insurance_company_id)).then(function (response) {
+        axios.get("bill-tracking-insurance-list?insurance_company_id=".concat(this.fields.insurance_company_id, "&bill_rcv_id=").concat(this.fields.id)).then(function (response) {
           _this12.insuranceList = response.data;
           $("#billReceiveDialog").modal("hide");
           _this12.insuranceListModal = true;
@@ -4076,6 +4113,10 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           return parseFloat(total) + (_this13.fields.insurance_list.includes(item.id) ? parseFloat(item.insurance_charge || 0) : 0);
         }, 0);
         $("#billReceiveDialog").modal("show");
+        if (this.fields.id) {
+          this.modalType = "Update";
+          this.modalTitle = "Edit Bill";
+        }
         this.insuranceListModal = false;
       } else {
         $.notify('Please select at least one invoice', 'error');
@@ -4129,6 +4170,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   created: function created() {
     this.getCategories();
     _.merge(this.inputField, this.fields);
+    if (this.fields.id) {
+      this.editItem();
+    }
   },
   computed: {},
   methods: {
@@ -4161,29 +4205,78 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, _callee);
       }))();
     },
-    onSearch: function onSearch(search, loading) {
+    editItem: function editItem() {
       var _this2 = this;
+      axios.get("/commercial/export/cf_export_bill_show/".concat(this.fields.subject_id)).then(function (response) {
+        if (response.data.type === 'success') {
+          var bill = response.data.bill;
+          _this2.inputField.subject_id = bill.id;
+          _this2.inputField.export_master_id = bill.export_master_id;
+          _this2.inputField.invoice_no = bill.invoice_no;
+          _this2.inputField.bl_no = bill.bl_no;
+          _this2.inputField.bl_date = bill.bl_date;
+          _this2.inputField.total_invoice_qty = bill.total_invoice_qty;
+          _this2.inputField.total_invoice_value = bill.total_invoice_value;
+          _this2.inputField.total_micellaneous_cost = bill.total_micellaneous_cost;
+          _this2.inputField.total_charge = bill.total_charge;
+          _this2.inputField.grand_total = bill.grand_total;
+          var total_micellaneous_cost = 0;
+          var total_charge = 0;
+          var grand_total = 0;
+          Object.values(_this2.inputField.category_groups).forEach(function (group, key) {
+            Object.values(group).forEach(function (category) {
+              Object.values(category.type_list).forEach(function (type) {
+                var bill_child = bill.childs[type.type_id];
+                type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
+                type.calculation = bill_child ? bill_child.calculation : type.calculation;
+                if (parseFloat(type.amount) > 0) {
+                  if (key === 0) {
+                    total_micellaneous_cost += parseFloat(type.amount);
+                  } else {
+                    total_charge += parseFloat(type.amount);
+                  }
+                  grand_total += parseFloat(type.amount);
+                  if (parseInt(type.calculation) === 2) {
+                    grand_total -= parseFloat(type.amount);
+                  }
+                }
+              });
+            });
+          });
+          _this2.inputField.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
+          _this2.inputField.total_charge = parseFloat(total_charge).toFixed(2);
+          _this2.inputField.grand_total = parseFloat(grand_total).toFixed(2);
+          _this2.errors = {};
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        _this2.errors = true;
+      });
+    },
+    onSearch: function onSearch(search, loading) {
+      var _this3 = this;
       if (search.length) {
         this.invoices = [];
         loading(true);
         axios.get("/commercial/export/cf_export_bill/invoice_list/".concat(search)).then(function (response) {
-          _this2.invoices = response.data;
+          _this3.invoices = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this2.errors = true;
+          _this3.errors = true;
         })["finally"](function () {
           loading(false);
         });
       }
     },
     setExportData: function setExportData() {
-      var _this3 = this;
+      var _this4 = this;
       this.inputField.total_invoice_qty = "";
       this.inputField.total_invoice_value = "";
       this.inputField.bl_no = "";
       this.inputField.bl_date = "";
       var invoice = this.invoices.filter(function (invoice) {
-        return parseInt(invoice.id) == parseInt(_this3.inputField.export_master_id);
+        return parseInt(invoice.id) == parseInt(_this4.inputField.export_master_id);
       })[0];
       this.inputField.total_invoice_qty = invoice.total_invoice_qty;
       this.inputField.total_invoice_value = invoice.total_invoice_value;
@@ -4220,7 +4313,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.grand_total = parseFloat(grand_total).toFixed(2);
     },
     save: function save() {
-      var _this4 = this;
+      var _this5 = this;
       this.btn_loader = true;
       if (!this.inputField.export_master_id) {
         $.notify('Invoice No. is required', 'error');
@@ -4246,10 +4339,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         formData.append("fields", JSON.stringify(this.inputField));
         axios.post("/bill_tracking/bill_receive/export_cnf_bill_store", formData, config).then(function (res) {
           if (res.data.type === 'success') {
-            _this4.$emit('resoldTableData');
-            _this4.$emit('hideModal');
+            _this5.$emit('resoldTableData');
+            _this5.$emit('hideModal');
           }
-          _this4.btn_loader = false;
+          _this5.btn_loader = false;
           $.notify(res.data.message, res.data.type);
         })["catch"](function (err) {
           console.log(err);
@@ -16443,6 +16536,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
+  var _vm$billTypeList$find;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -16651,9 +16745,11 @@ var render = function render() {
       return column.isVisible ? _c("td", {
         key: column_index,
         staticClass: "text-center"
-      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "bill_no" ? [parseInt(row.bill_receive_type) === 22 ? [_vm._v("\n                                                                " + _vm._s(row.subject !== null ? (_row$subject = row.subject) === null || _row$subject === void 0 ? void 0 : (_row$subject$import_m = _row$subject.import_master) === null || _row$subject$import_m === void 0 ? void 0 : _row$subject$import_m.transp_doc_no1 : "") + "\n                                                            ")] : parseInt(row.bill_receive_type) === 23 ? [_vm._v("\n                                                                " + _vm._s(row.subject !== null ? (_row$subject2 = row.subject) === null || _row$subject2 === void 0 ? void 0 : (_row$subject2$export_ = _row$subject2.export_master) === null || _row$subject2$export_ === void 0 ? void 0 : _row$subject2$export_.bl_no : "") + "\n                                                            ")] : [_vm._v("\n                                                                " + _vm._s(row.invoice.length > 0 ? row.invoice.map(function (item) {
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "bill_no" ? [parseInt(row.bill_receive_type) === 22 ? [_vm._v("\n                                                                " + _vm._s(row.subject !== null ? (_row$subject = row.subject) === null || _row$subject === void 0 ? void 0 : (_row$subject$import_m = _row$subject.import_master) === null || _row$subject$import_m === void 0 ? void 0 : _row$subject$import_m.transp_doc_no1 : "") + "\n                                                            ")] : parseInt(row.bill_receive_type) === 23 ? [_vm._v("\n                                                                " + _vm._s(row.subject !== null ? (_row$subject2 = row.subject) === null || _row$subject2 === void 0 ? void 0 : (_row$subject2$export_ = _row$subject2.export_master) === null || _row$subject2$export_ === void 0 ? void 0 : _row$subject2$export_.bl_no : "") + "\n                                                            ")] : [row.invoice.length > 0 ? [_vm._v("\n                                                                    " + _vm._s(row.invoice.map(function (item) {
         return item.invoice;
-      }).join(", ") : row.code) + "\n                                                            ")]] : _vm._e(), _vm._v(" "), column.key === "bill_of_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.bill_of_date)) + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
+      }).join(", ")) + "\n                                                                ")] : _vm._e(), _vm._v(" "), row.com_invoice.length > 0 ? [_vm._v("\n                                                                    " + _vm._s(row.com_invoice.map(function (item) {
+        return item.commercial_invoice;
+      }).join(", ")) + "\n                                                                ")] : [_vm._v("\n                                                                    " + _vm._s(row.code) + "\n                                                                ")]]] : column.key === "bill_of_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.bill_of_date)) + "\n                                                        ")] : column.key === "created_by" ? [_vm._v("\n                                                            " + _vm._s(row.submitted_by.name) + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
@@ -17109,10 +17205,10 @@ var render = function render() {
     }
   }, [_c("v-select", {
     attrs: {
-      options: _vm.transportNameList,
-      label: "supplier",
-      reduce: function reduce(transport) {
-        return transport.id;
+      options: _vm.attributes.supplier,
+      label: "sup_name",
+      reduce: function reduce(sup) {
+        return parseInt(sup.sup_id);
       },
       placeholder: "Choose Supplier..."
     },
@@ -17276,7 +17372,7 @@ var render = function render() {
     attrs: {
       "for": "remarks"
     }
-  }, [_vm._v("Remarks")])])])]), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
+  }, [_vm._v("Remarks")])])])]), _vm._v(" "), _vm.modalType == "Update" && _vm.fields.bill_receive_file.length > 0 ? _c("div", {
     staticClass: "col-6 border border-dark mb-2",
     staticStyle: {
       "margin-top": "0px"
@@ -18045,7 +18141,111 @@ var render = function render() {
     attrs: {
       "aria-hidden": "true"
     }
-  }), _vm._v("\n                        Confirm\n                    ")])])])])]) : _vm._e(), _vm._v(" "), _vm.CNFChargeImport ? _c("CNFChargeImportModal", {
+  }), _vm._v("\n                        Confirm\n                    ")])])])])]) : _vm._e(), _vm._v(" "), _vm.viewDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(9), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm text-center border border-dark"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bill Type")]), _vm._v(" "), _vm.viewData.bill_receive_type == 1 ? _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Truck No")]) : _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Commercial Invoice")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.viewData.bill_receive_type ? (_vm$billTypeList$find = _vm.billTypeList.find(function (item) {
+    return parseInt(item.id) === parseInt(_vm.viewData.bill_receive_type);
+  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), parseInt(_vm.viewData.bill_receive_type) === 1 ? _c("td", [_vm._v(_vm._s(_vm.viewData.truck_no.length > 0 ? _vm.viewData.truck_no.map(function (item) {
+    return item.truck_no;
+  }).join(", ") : ""))]) : _c("td", [_vm._v(_vm._s(_vm.viewData.commercial_invoice.length > 0 ? _vm.viewData.commercial_invoice.map(function (item) {
+    return item.commercial_invoice;
+  }).join(", ") : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.supplier ? _vm.transportNameViewList[_vm.viewData.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.amount))])])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered table-sm"
+  }, [_c("tbody", [_vm._m(10), _vm._v(" "), _vm._l(_vm.viewData.invoice, function (invoiceInformation, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice_date) + "\n                                        ")])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Remarks : ")]), _vm._v(" " + _vm._s(_vm.viewData.remarks))])]), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("b", [_vm._v("Files : ")]), _vm._v(" "), _vm._l(_vm.viewData.bill_receive_file, function (file, i) {
+    return _c("li", {
+      key: i
+    }, [_c("a", {
+      staticClass: "link-success",
+      attrs: {
+        href: file.file_path,
+        target: "_blank"
+      }
+    }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
+  })], 2)])], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-link btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: function click($event) {
+        _vm.viewDialog = false;
+      }
+    }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.CNFChargeImport ? _c("CNFChargeImportModal", {
     attrs: {
       fields: _vm.fields
     },
@@ -18143,6 +18343,22 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-danger text-center"
   }, [_vm._v("No Data Found")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Bill Receive Details")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Invoice\n                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Date\n                                        ")])]);
 }];
 render._withStripped = true;
 
@@ -18190,7 +18406,7 @@ var render = function render() {
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to Consignment List"
+      "data-original-title": "Back"
     },
     on: {
       click: function click($event) {
@@ -18204,7 +18420,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("C&F Import\n                    Charge")]), _vm._v(" "), _c("button", {
+  }, [_vm._v("C&F Export Bill")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -18235,7 +18451,37 @@ var render = function render() {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "row"
+  }, [_vm.fields.id ? _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
   }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.invoice_no,
+      expression: "inputField.invoice_no"
+    }],
+    staticClass: "form-control text-left",
+    attrs: {
+      type: "text",
+      id: "package_qty",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.inputField.invoice_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "invoice_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "import_master_id"
+    }
+  }, [_vm._v("Invoice No.")])])]) : _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -22103,7 +22349,16 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-pencil bigger-120"
-  })]) : _vm._e(), _vm._v(" "), _vm.item.status != 1 && _vm.item.status != 2 && _vm.item.status != 3 && _vm.item.status != 6 && _vm.item.status != 8 ? _c("a", {
+  })]) : _vm._e(), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-xs btn-warning text-white",
+    on: {
+      click: function click($event) {
+        return _vm.$parent.viewbillReceive(_vm.item);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-file-text bigger-120"
+  })]), _vm._v(" "), _vm.item.status != 1 && _vm.item.status != 2 && _vm.item.status != 3 && _vm.item.status != 6 && _vm.item.status != 8 ? _c("a", {
     staticClass: "btn btn-xs btn-danger text-white",
     on: {
       click: function click($event) {
@@ -46784,7 +47039,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\r\n.vs__search[data-v-71ec8703]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\r\n    height: 238px;\r\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n\n", ""]);
 
 // exports
 
@@ -46803,7 +47058,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-9a97176a] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-9a97176a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-9a97176a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-9a97176a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\r\n\r\n\r\n\r\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-9a97176a] {\r\n    font-size: 10px;\n}\n#invoice_table th[data-v-9a97176a],\r\n#invoice_table th[data-v-9a97176a] {\r\n    white-space: nowrap;\n}\n.input_size[data-v-9a97176a] {\r\n    font-size: 10px;\r\n    height: 30px !important;\n}\n.switch[data-v-9a97176a] {\r\n    position: relative;\r\n    display: inline-block;\r\n    width: 50px;\r\n    height: 25px;\r\n    margin: 0;\r\n    vertical-align: middle;\n}\n.switch input[data-v-9a97176a] {\r\n    display: none;\n}\n.slider[data-v-9a97176a] {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    background-color: #101010;\r\n    transition: 0.4s;\n}\n.slider[data-v-9a97176a]:before {\r\n    position: absolute;\r\n    content: \"\";\r\n    height: 20px;\r\n    width: 20px;\r\n    left: 3px;\r\n    bottom: 3px;\r\n    background-color: white;\r\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-9a97176a] {\r\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-9a97176a] {\r\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-9a97176a]:before {\r\n    transform: translateX(24px);\n}\n.slider.round[data-v-9a97176a] {\r\n    border-radius: 34px;\n}\n.slider.round[data-v-9a97176a]:before {\r\n    border-radius: 50%;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-9a97176a] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-9a97176a] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-9a97176a] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-9a97176a] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n\n\n\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-9a97176a] {\n    font-size: 10px;\n}\n#invoice_table th[data-v-9a97176a],\n#invoice_table th[data-v-9a97176a] {\n    white-space: nowrap;\n}\n.input_size[data-v-9a97176a] {\n    font-size: 10px;\n    height: 30px !important;\n}\n.switch[data-v-9a97176a] {\n    position: relative;\n    display: inline-block;\n    width: 50px;\n    height: 25px;\n    margin: 0;\n    vertical-align: middle;\n}\n.switch input[data-v-9a97176a] {\n    display: none;\n}\n.slider[data-v-9a97176a] {\n    position: absolute;\n    cursor: pointer;\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    background-color: #101010;\n    transition: 0.4s;\n}\n.slider[data-v-9a97176a]:before {\n    position: absolute;\n    content: \"\";\n    height: 20px;\n    width: 20px;\n    left: 3px;\n    bottom: 3px;\n    background-color: white;\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-9a97176a] {\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-9a97176a] {\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-9a97176a]:before {\n    transform: translateX(24px);\n}\n.slider.round[data-v-9a97176a] {\n    border-radius: 34px;\n}\n.slider.round[data-v-9a97176a]:before {\n    border-radius: 50%;\n}\n", ""]);
 
 // exports
 
@@ -46822,7 +47077,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-659a737a] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\r\n\r\n\r\n\r\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\r\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\r\n#invoice_table th[data-v-659a737a] {\r\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\r\n    font-size: 10px;\r\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\r\n    position: relative;\r\n    display: inline-block;\r\n    width: 50px;\r\n    height: 25px;\r\n    margin: 0;\r\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\r\n    display: none;\n}\n.slider[data-v-659a737a] {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    background-color: #101010;\r\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\r\n    position: absolute;\r\n    content: \"\";\r\n    height: 20px;\r\n    width: 20px;\r\n    left: 3px;\r\n    bottom: 3px;\r\n    background-color: white;\r\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\r\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\r\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\r\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\r\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\r\n    border-radius: 50%;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-659a737a] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-659a737a] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-659a737a] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-659a737a] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n\n\n\n/* CSS Triangles - see Trevor's post */\n#invoice_table td b[data-v-659a737a] {\n    font-size: 10px;\n}\n#invoice_table th[data-v-659a737a],\n#invoice_table th[data-v-659a737a] {\n    white-space: nowrap;\n}\n.input_size[data-v-659a737a] {\n    font-size: 10px;\n    height: 30px !important;\n}\n.switch[data-v-659a737a] {\n    position: relative;\n    display: inline-block;\n    width: 50px;\n    height: 25px;\n    margin: 0;\n    vertical-align: middle;\n}\n.switch input[data-v-659a737a] {\n    display: none;\n}\n.slider[data-v-659a737a] {\n    position: absolute;\n    cursor: pointer;\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    background-color: #101010;\n    transition: 0.4s;\n}\n.slider[data-v-659a737a]:before {\n    position: absolute;\n    content: \"\";\n    height: 20px;\n    width: 20px;\n    left: 3px;\n    bottom: 3px;\n    background-color: white;\n    transition: 0.4s;\n}\ninput:checked+.slider[data-v-659a737a] {\n    background-color: #089bab;\n}\ninput:focus+.slider[data-v-659a737a] {\n    box-shadow: 0 0 1px #101010;\n}\ninput:checked+.slider[data-v-659a737a]:before {\n    transform: translateX(24px);\n}\n.slider.round[data-v-659a737a] {\n    border-radius: 34px;\n}\n.slider.round[data-v-659a737a]:before {\n    border-radius: 50%;\n}\n", ""]);
 
 // exports
 
@@ -46860,7 +47115,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-599016ce] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-599016ce],\r\n.vs__search[data-v-599016ce]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.table-title[data-v-599016ce] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-599016ce] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-599016ce] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-599016ce] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-599016ce] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-599016ce] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-599016ce]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-599016ce] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-599016ce]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-599016ce]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-599016ce]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-599016ce]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-599016ce]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-599016ce] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-599016ce] {\r\n    left: -60px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-599016ce] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable th[data-v-599016ce],\r\ntable td[data-v-599016ce] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-599016ce]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable td[data-v-599016ce]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-599016ce] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-599016ce] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-599016ce] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-599016ce] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-599016ce],\n.vs__search[data-v-599016ce]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.table-title[data-v-599016ce] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-599016ce] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-599016ce] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-599016ce] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-599016ce] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-599016ce] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-599016ce]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-599016ce] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-599016ce]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-599016ce]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-599016ce]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-599016ce]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-599016ce]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-599016ce] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-599016ce] {\n    left: -60px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-599016ce] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable th[data-v-599016ce],\ntable td[data-v-599016ce] {\n    white-space: nowrap;\n}\ntable tr th[data-v-599016ce]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable td[data-v-599016ce]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-599016ce] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-599016ce] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-599016ce] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
 
 // exports
 
@@ -311164,7 +311419,7 @@ Vue.component('line-wise-efficiency-list', __webpack_require__(/*! ../components
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
 
 
 /***/ })

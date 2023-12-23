@@ -12293,6 +12293,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YY');
     },
     bundleGenerate: function bundleGenerate(cut) {
+      var _this7 = this;
       if (confirm("Are you sure to generate bundle records?")) {
         $('.app-loader').show();
         var value = {};
@@ -12318,8 +12319,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           $('.app-loader').hide();
           $.notify(res.data.message, res.data.status);
           if (res.data.status === 'success') {
-            // this.$emit('hideModal');
-            window.location.replace('bundle-cut');
+            _this7.$parent.getListData();
+            _this7.$emit('hideModal');
           }
         })["catch"](function (err) {
           console.log(err);

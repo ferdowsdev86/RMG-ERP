@@ -116,6 +116,13 @@
                               </div>
                           </div>
                       </div>
+                      <div class="col-sm-3 mt-5">
+                        <div class="form-group has-float-label">
+                            <label  for="iou_limit"> IOU Limit Amount (BDT)</label>
+                            <input type="text" id="iou_limit" name="iou_limit"   value="{{ old('iou_limit') }}" class="form-control text-right" placeholder="0" min="0" />
+
+                         </div>
+                      </div>
                   </div>
                </div>
                <div class="col-md-12 pt-3">

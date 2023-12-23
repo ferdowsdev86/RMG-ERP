@@ -3,7 +3,6 @@
 namespace App\Models\Hr;
 
 use App\Models\Employee;
-use App\Models\Hr\Shift;
 use App\Models\Hr\ShiftBill;
 use App\Models\Hr\ShiftCustomBreak;
 use App\Models\Hr\ShiftExtraBreak;
@@ -15,7 +14,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Carbon\Carbon;
 
 class Shift extends Model
-{ 
+{
     protected $table= 'hr_shift';
 
     protected $primaryKey = 'hr_shift_id';
@@ -57,7 +56,7 @@ class Shift extends Model
                 "end_date" => null,
                 "has_default_value" => false
             ];
-    } 
+    }
 
     public static function getShiftIdWise($id)
     {
@@ -88,7 +87,7 @@ class Shift extends Model
         ->toArray();
     }
 
-    
+
 
     public static function checkExistsShiftCode($unit, $code)
     {

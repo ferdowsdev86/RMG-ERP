@@ -40,7 +40,7 @@ class PiForwardingController extends Controller
                 ->where('a.c_n_b_approval', 1)
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
-            //local pi which consignment delivery date in not given 
+            //local pi which consignment delivery date in not given
             $data2 = DB::table('cm_pi_master as a')
                 ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
                 ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
@@ -245,7 +245,6 @@ class PiForwardingController extends Controller
                     $return_to->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));
                 }
             }
-
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Return to Merchandiser';

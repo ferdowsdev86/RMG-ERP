@@ -49,6 +49,9 @@
         background: white !important;
         color: orange !important;
     }
+    .custom-tbl tr td:nth-child(2){
+        white-space:nowrap !important;
+    }
 </style>
 @endsection
 
@@ -74,7 +77,7 @@
         <div class="page-content">
             <div class="panel panel-info">
                 <div class="panel-body table-responsive">
-                    <table id="dataTable" class="table table-bordered table-sm dtable">
+                    <table id="dataTable" class="table table-bordered table-sm dtable custom-tbl" style="width:100%;">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white text-center">SL.</th>
@@ -87,6 +90,7 @@
                                 <th class="bg-primary text-white text-center">Approved Date</th>
                                 <th class="bg-primary text-white text-center">Status</th>
                                 <th class="bg-primary text-white text-center">Payment Type</th>
+                                <th class="bg-primary text-white text-center">Payment Date</th>
                                 <th class="bg-primary text-white text-center">Action</th>
                             </tr>
                         </thead>
@@ -160,6 +164,26 @@
         </div>
     </div>
 </div>
+<div class="modal" id="POdetailsModel">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header">
+				<h4 class="modal-title">Internal Job Order</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body" id="body">
+
+			</div>
+			<!-- Modal footer -->
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+			</div>
+
+		</div>
+	</div>
+</div>
 <!-- END :: Modal -->
 @endsection
 
@@ -201,12 +225,12 @@ $(document).ready(function(){
             }
         },
         "columnDefs": [{
-                "targets": [3,9],
+                "targets": [3,10],
                 "orderable": false,
                 "className": "text-center"
             },
             {
-                "targets": [0,1,2,5,6,7,8],
+                "targets": [0,1,2,5,6,7,8,9],
                 "className": "text-center"
             },
             {
@@ -231,7 +255,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(10))'
                 },
                 customize: function (win) {
                     $(win.document.body).addClass('bg-white');
@@ -249,7 +273,7 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(10))'
                 }
             },
             {
@@ -259,7 +283,7 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(10))'
                 },
             },
             {
@@ -271,7 +295,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(10))'
                 },
                 customize: function(doc) {
                     doc.defaultStyle.fontSize = 7; //<-- set fontsize to 16 instead of 10
@@ -352,7 +376,7 @@ $(document).ready(function(){
                             let po_date = date.getDate()+'-'+month_text[date.getMonth()]+'-'+date.getFullYear();
 
                             trhtml += `<tr>
-                                    <td class="text-center">${po.reference_no}</td>
+                                    <td class="text-center"><a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="{{url('pms/purchase/order-list/${po.id}/show')}}">${po.reference_no}</a></td>
                                     <td class="text-center">${po_date}</td>
                                     <td class="text-right">${po.pivot.qty}</td>
                                     <td class="text-right">${po.pivot.amount}</td>
@@ -417,6 +441,25 @@ function ChangeApprovalStatus(value,id,code) {
         }
     });
 }
+
+function purchaseOrderDetails(element) {
+        $.ajax({
+            url: element.attr('data-src'),
+            type: 'get',
+            dataType: 'json',
+            data: '',
+        })
+        .done(function(response) {
+            if (response.result=='success') {
+                $('#POdetailsModel').find('#body').html(response.body);
+                $('#POdetailsModel').find('.modal-title').html(`Purchase Order Details`);
+                $('#POdetailsModel').modal('show');
+            }
+        })
+        .fail(function(response){
+            notify('Something went wrong!','error');
+        });
+    }
 </script>
 @endsection
 

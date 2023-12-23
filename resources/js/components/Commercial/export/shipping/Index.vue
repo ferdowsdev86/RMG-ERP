@@ -226,7 +226,7 @@
                                                                         <i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                     </a>
                                                                     <a type="button" v-if="parseInt(row.ex_fty_dt_status) === 1 && attributes.ex_fty_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockExFty(row)">
-                                                                        <i class="text-green fa fa-unlock-alt bigger-120"></i> <span class="text-black">Unlock Ex Factory Date</span>
+                                                                        <i class="text-danger fa fa-lock bigger-120"></i> <span class="text-black">Unlock Ex Factory Date</span>
                                                                     </a>
                                                                 </div>
                                                             </div>
@@ -279,7 +279,7 @@
                         </template>
                     </div>
                 </div>
-                <UpdateModal v-if="viewModalUpdate" :data="shippingInfoData" @hideModal="viewModalUpdate = false" />
+                <UpdateModal v-if="viewModalUpdate" :data="shippingInfoData" @hideModal="viewModalUpdate = false" @refreshTable="getListData" />
                 <ViewModal v-if="viewModal" :data="shippingInfoData" @hideModalview="viewModal = false" />
                 <BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
 
@@ -445,7 +445,7 @@
                         },
 
                         {
-                            title: "BL. No. Forwarder",
+                            title: "BL No.",
                             type: "text",
                             key: "bl_no",
                             isVisible: true,
@@ -453,9 +453,25 @@
                             textAlign: "center",
                         },
                         {
-                            title: "BL. Data. Forwarder",
+                            title: "BL Data",
                             type: "text",
                             key: "bl_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "MBL No. ",
+                            type: "text",
+                            key: "mbl_no",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "MBL Data",
+                            type: "text",
+                            key: "mbl_date",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",

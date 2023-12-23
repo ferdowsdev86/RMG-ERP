@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use DB;
 use App\Models\Hr\Floor;
 use App\Services\ProductionTracking\DailyLineTargetSetupService;
+use DateTime;
 
 class HRController extends Controller
 {
@@ -45,18 +46,24 @@ class HRController extends Controller
         $date = $requestData['date'];
         foreach ($allData as $data) {
             $dbData = DB::table('cuttingedgedb.hr_att_line_device')->find($data['update_id']);
-    
+        
+            $update = [
+                'updated_by' => auth()->user()->id,
+            ];
+        
             if ($dbData && $dbData->out_time !== null) {
-                $update = [
-                    'out_time' => $data['out_time'],
-                    'updated_by' => auth()->user()->id
-                ];
+                $inTime = !empty($dbData->in_time) ? new DateTime($dbData->in_time) : null;
+                $outTime = !empty($dbData->out_time) ? new DateTime($dbData->out_time) : null;
+
+                if ($inTime !== null && $outTime !== null && $inTime->format('H:i') === $outTime->format('H:i')) {
+                    // Update in_time with the existing date and '08:00:00' as the time
+                    $update['in_time'] = $inTime->format('Y-m-d') . ' 08:00:00';
+                }
+                $update['out_time'] = $data['out_time'];
             } else {
-                $update = [
-                    'out_time' => $data['out_time']
-                ];
+                $update['out_time'] = $data['out_time'];
             }
-    
+        
             $result = DB::table('cuttingedgedb.hr_att_line_device')
                 ->where('id', $data['update_id'])
                 ->update($update);
@@ -66,7 +73,6 @@ class HRController extends Controller
                 'production_date' => $date,
                 'unitId' => 1,
             ]);
-            // return response()->json($output);
             if($output == 'done'){
                 return response()->json("success");
             }else{

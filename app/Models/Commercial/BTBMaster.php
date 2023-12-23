@@ -29,7 +29,7 @@ class BTBMaster extends Model
         'credit_report_charge', 'vat_on_credit_report_charge', 'lc_clause_charge', 'dc_amendment_charge',
         'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by','deleted_at','total_ic','total_lc_charge',
         // 'bl_date','airway_bl_date',
-        'lc_opening_amount','bank_branch_id','insurance_company','insurance_company_address','insurance_company_id','from_port_id', 'to_port_id','btb_type','erq_status'
+        'lc_opening_amount','bank_branch_id','insurance_company','insurance_company_address','insurance_company_id','from_port_id', 'to_port_id','btb_type','erq_status','epz_status'
 
     ];
     protected $appends = ['interest_text'];

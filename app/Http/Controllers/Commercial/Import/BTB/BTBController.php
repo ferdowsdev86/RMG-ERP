@@ -368,7 +368,7 @@ class BTBController extends Controller
                     "lc_currency","lc_period","from_date_id","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id",
-                    "from_port_id", "to_port_id","total_ic","total_lc_charge"
+                    "from_port_id", "to_port_id","total_ic","total_lc_charge","epz_status"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
                 $btb_master = BTBMaster::with('has_btb_child','supplier','ins_comp')->find($request->id);
@@ -1140,8 +1140,6 @@ class BTBController extends Controller
         return response()->json($pi);
     }
 
-
-
     public function update_supplier_code()
     {
         try {
@@ -1164,6 +1162,7 @@ class BTBController extends Controller
         }
 
     }
+    
     public function original_doc_collection_from_bank($id)
     {
 

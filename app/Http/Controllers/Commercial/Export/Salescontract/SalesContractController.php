@@ -302,8 +302,9 @@ class SalesContractController extends Controller
     public function salesContractList()
     {
      // $data['salesContractFile'] = DB::table('mr_file')->where('subject_type', 'sales_contract')->get()->keyBy('subject_id');
-
-     $data = [];
+     $data['files']= DB::table('cm_file')->where('status',1)->get();
+     $data['buyers']= DB::table('mr_buyer')->get();
+     $data['units']= DB::table('hr_unit')->get();
  
         return view('commercial.export.salescontract.salescontract_list', compact('data'));
     }
@@ -1314,7 +1315,6 @@ class SalesContractController extends Controller
 
     public function dataTable(Request $request)
     {
-
         $query = SalesContract::with(['last_locked_amend','sc_files'])
         ->leftJoin('cm_file as f','cm_sales_contract.file_no_id','f.id')
         ->leftJoin('bank as lb','cm_sales_contract.lc_open_bank_id','lb.id')
@@ -1345,6 +1345,24 @@ class SalesContractController extends Controller
         ")
         ->whereHas('last_locked_amend')
         ->whereIn('cm_sales_contract.buyer_status', [1, 2])
+        ->when($request->filled('file_id'), function ($q) use ($request) {
+            $q->whereIn('f.id', $request->file_id);
+        })
+        ->when($request->filled('buyer_id'), function ($q) use ($request) {
+            $q->whereIn('cm_sales_contract.mr_buyer_b_id', $request->buyer_id);
+        })
+        ->when($request->filled('unit_id'), function ($q) use ($request) {
+            $q->whereIn('u.hr_unit_id', $request->unit_id);
+        })
+        ->when($request->filled('issue_date_from') && $request->filled('issue_date_to'), function ($q) use ($request) {
+            $q->whereBetween('cm_sales_contract.contract_issue_date', [$request->issue_date_from, $request->issue_date_to]);
+        })
+        ->when($request->filled('expiry_date_from') && $request->filled('expiry_date_to'), function ($q) use ($request) {
+            $q->whereBetween('cm_sales_contract.close_date', [$request->expiry_date_from, $request->expiry_date_to]);
+        })
+        ->when($request->filled('last_shipment_date_from') && $request->filled('last_shipment_date_to'), function ($q) use ($request) {
+            $q->whereBetween('cm_sales_contract.lsd', [$request->last_shipment_date_from, $request->last_shipment_date_to]);
+        })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('f.file_no', 'like', "%{$request->search}%")
@@ -1360,8 +1378,16 @@ class SalesContractController extends Controller
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('cm_sales_contract.id');
-        })->get();
+        });
+        
 
+        if($request->document=='excel')
+        {
+            $query = $query->get();
+            $filename = 'Sales-Contract';
+            $filename .= '.xlsx';
+            return Excel::download(new SalesContractExport($query), $filename);
+        }
       
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

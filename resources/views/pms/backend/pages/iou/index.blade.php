@@ -80,7 +80,7 @@
         <div class="page-content">
             <div class="panel panel-info">
                 <div class="panel-body table-responsive">
-                    <table id="dataTable" class="table table-bordered table-sm dtable">
+                    <table id="dataTable" class="table table-bordered table-sm dtable" style="width:100%;">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white">SL.</th>
@@ -92,6 +92,8 @@
                                 <th class="bg-primary text-white">Approve Status</th>
                                 <th class="bg-primary text-white">Send Status</th>
                                 <th class="bg-primary text-white">Finance Status</th>
+                                <th class="bg-primary text-white">Payment Received</th>
+                                <th class="bg-primary text-white">Payment Received Date</th>
                                 <th class="bg-primary text-white">Action</th>
                             </tr>
                         </thead>
@@ -295,6 +297,26 @@
         </div>
     </div>
 </div>
+<div class="modal" id="POdetailsModel">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header">
+				<h4 class="modal-title">Internal Job Order</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body" id="body">
+
+			</div>
+			<!-- Modal footer -->
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+			</div>
+
+		</div>
+	</div>
+</div>
 <!-- END :: Modal -->
 @endsection
 
@@ -336,12 +358,12 @@ $(document).ready(function(){
             }
         },
         "columnDefs": [{
-                "targets": [3,9],
+                "targets": [3,11],
                 "orderable": false,
                 "className": "text-center"
             },
             {
-                "targets": [0,1,2,5,6,7,8],
+                "targets": [0,1,2,5,6,7,8,9,10],
                 "className": "text-center"
             },
             {
@@ -373,7 +395,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(11))'
                 },
                 customize: function (win) {
                     $(win.document.body).addClass('bg-white');
@@ -391,7 +413,7 @@ $(document).ready(function(){
                 "title": "{{ $title }} List",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}-list",
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(11))'
                 }
             },
             {
@@ -401,7 +423,7 @@ $(document).ready(function(){
                 "title": "{{ $title }} List",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}-list",
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(11))'
                 },
             },
             {
@@ -413,7 +435,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    columns: ':visible:not(:eq(9))'
+                    columns: ':visible:not(:eq(11))'
                 },
                 customize: function(doc) {
                     doc.defaultStyle.fontSize = 7; //<-- set fontsize to 16 instead of 10
@@ -463,18 +485,23 @@ $(document).ready(function(){
 
                     let thtml = `<tr id="row_1">
                             <td style="width:200px;">
-                                <select id="form_data_po_id_1" name="form_data[1][po_id]" onchange="setPoData(1)" class="form-control po_id select2" required>
-                                    <option value="">Select Please</option>
-                                    ${options}
-                                </select>
+                                <div class="input-group input-group-md">\
+                                    <select id="form_data_po_id_1" name="form_data[1][po_id]" onchange="setPoData(1)" class="form-control po_id select2" required>
+                                        <option value="">Select Please</option>
+                                        ${options}
+                                    </select>
+                                </div>
                             </td>
                             <td><input type="text" readonly  id="form_data_po_date_1" name="form_data[1][po_date]" class="form-control text-right"/></td>
                             <td><input type="text" readonly  id="form_data_qty_1" name="form_data[1][qty]" class="form-control text-center qty"/></td>
-                            <td><input type="text"  onkeyup="calculateTotal()"  id="form_data_amount_1" name="form_data[1][amount]" class="form-control text-right amount"/></td>
+                            <td><input type="text" onkeyup="calculateTotal()"  id="form_data_amount_1" name="form_data[1][amount]" class="form-control text-right amount"/></td>
                             <td></td>
                         </tr>`;
                     $('#store_or_update_form #po_table tbody').empty().html(thtml);
-                    $('.select2').select2();
+                    $('.select2').select2({
+      placeholder: 'Search for an option',
+      allowClear: true // Optional: Adds a clear button
+    });
                 }
             },
             error: function (xhr, ajaxOption, thrownError) {
@@ -500,7 +527,10 @@ $(document).ready(function(){
                 <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
             </tr>`;
         $('#store_or_update_form #po_table tbody').append(trhtml);
-        $('.select2').select2();
+        $('.select2').select2({
+      placeholder: 'Search for an option',
+      allowClear: true // Optional: Adds a clear button
+    });
     }
     $(document).on('click','#addMoreRow',function(){
         count++;
@@ -564,7 +594,10 @@ $(document).ready(function(){
                                             }
                                             trhtml += `</tr>`;
                                             $('#store_or_update_form #po_table tbody').append(trhtml);
-                                            $('.select2').select2();
+                                            $('.select2').select2({
+      placeholder: 'Search for an option',
+      allowClear: true // Optional: Adds a clear button
+    });
                                             $(`#form_data_po_id_${row}`).val(po.id).trigger("change");
 
                                         });
@@ -619,7 +652,7 @@ $(document).ready(function(){
                             let po_date = date.getDate()+'-'+month_text[date.getMonth()]+'-'+date.getFullYear();
 
                             trhtml += `<tr>
-                                    <td class="text-center">${po.reference_no}</td>
+                                    <td class="text-center"><a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="{{url('pms/purchase/order-list/${po.id}/show')}}">${po.reference_no}</a></td>
                                     <td class="text-center">${po_date}</td>
                                     <td class="text-right">${po.pivot.qty}</td>
                                     <td class="text-right">${po.pivot.amount}</td>

@@ -71,7 +71,7 @@ class IJO extends BaseModel
         ->leftJoin('pms.quotations as q','po.quotation_id','q.id')
         ->leftJoin('pms.suppliers as s','q.supplier_id','s.id')
         ->leftJoin('pms.iou as iou','po.iou_id','iou.id')
-        // ->leftJoin('pms.goods_received_notes as grn','po.id','grn.purchase_order_id')
+        ->leftJoin('users as u','po.created_by','u.id')
         ->where('q.type','direct-purchase')
         ->where(function($q)  use ($includeUsers){
             if(!auth()->user()->hasRole('Super Admin'))
@@ -85,7 +85,7 @@ class IJO extends BaseModel
             }
 
         })
-        ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code',
+        ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code','u.name','u.associate_id',
     DB::raw("(SELECT COUNT(grn.id) FROM pms.goods_received_notes AS grn WHERE grn.purchase_order_id = po.id) AS count_grn"));
 
         //search query

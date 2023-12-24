@@ -48,8 +48,8 @@
                             <!-- <p >যোগদানের তারিখঃ <span style="color:hotpink;">{{ eng_to_bn($emp->as_doj) }}</span></p> -->
                         </td>
                         <td colspan="3" style="padding:5px;color:hotpink;text-align:center">
-                            <h2 style="margin:0;text-align:center;font-weight:600;font-size:16px;">{{ $unit[$emp->as_unit_id]['hr_unit_name_bn']}}</h2>
-                            <h3 style="font-size: 14px;margin: 0">পে-স্লিপঃ <strong>{{ $salmonth }}</strong> </h3>
+                            <h2 style="margin:5px;text-align:center;font-weight:600;font-size:16px;">{{ $unit[$emp->as_unit_id]['hr_unit_name_bn']}}</h2>
+                            <h3 style="font-size: 14px;margin:5px">পে-স্লিপঃ <strong>{{ $salmonth }}</strong> </h3>
                            <p style="color:black;">
                                 <font style="font-size: 12px;">আইডি  <strong>{{ $emp->as_id }}</strong>  
                                 </font> (পূর্বের আইডি: {{ $emp->as_oracle_code }} )
@@ -71,8 +71,8 @@
                     </tr>
                 </table>
 
-                <div class="row" style="margin-bottom:25px;">
-                    <div class="col" style="width:47%; float:left; border-right: 1px solid #ccc; padding-right:15px; margin-right:5px">
+                <div class="row" style="">
+                    <div class="col" style="width:47%; float:left; border-right: 1px solid #ccc; padding-right:15px; margin-right:5px; margin-bottom:25px;">
                         <div class="old_slip">
                             <p>
                                 @if(isset($designation[$emp->as_designation_id]))
@@ -130,7 +130,7 @@
                             </table>
                         </div>
                     </div>
-                    <div class="col" style="width:48%; float:left;">
+                    <div class="col" style="width:48%; float:left; margin-bottom:25px;">
                         @php
                             $newSalary = $gazette_salary[$emp->as_id]??'';
                         @endphp

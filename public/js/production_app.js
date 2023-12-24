@@ -12131,23 +12131,30 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   methods: {
     save: function save() {
       var _this = this;
+      var totalPlies = 0;
       var counter = 0;
       Object.values(JSON.parse(JSON.stringify(this.marker_statements.cuts))).forEach(function (cut) {
         Object.values(cut.markers).forEach(function (marker) {
           marker.st_total_plies = marker.shades.reduce(function (total, shade) {
             return parseInt(total) + parseInt(shade.shade_qty || 0);
           }, 0);
-          // console.log(marker.st_total_plies);
-          if (parseInt(marker.st_total_plies) === 0) {
-            counter++;
-          }
+          // console.log(marker.shades);
+          totalPlies += parseInt(marker.st_total_plies);
+          // if(parseInt(marker.st_total_plies) === 0)
+          // {
+          //     counter++;
+          // }
           Object.values(marker.shades).forEach(function (sh) {
-            if (parseInt(sh.shade_qty) > 0 && sh.shade_no == '') {
+            if ((parseInt(sh.shade_qty) > 0 || sh.shade_qty == null) && sh.shade_no == '') {
+              console.log(sh);
               counter++;
             }
           });
         });
       });
+      if (totalPlies === 0) {
+        counter++;
+      }
       if (counter > 0) {
         $.notify('Please fill up marker shade information', 'error');
       } else {
@@ -42234,9 +42241,39 @@ var render = function render() {
         staticClass: "las la-check-circle text-green f-25"
       })])]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }), _vm._v(" "), _c("td", {
+      }, [marker.lock_status === 1 && typeof marker.bundle_id !== "undefined" && marker.bundle_id !== "" ? _c("a", {
+        staticClass: "btn btn-sm btn-outline-secondary p-0",
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Bundle Recode",
+          "data-original-title": "Bundle Recode"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.bundleRecord(marker);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "las la-file-alt row_icon"
+      })]) : _c("a", [_vm._v("-")])]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      })]);
+      }, [marker.lock_status === 1 && typeof marker.bundle_id !== "undefined" && marker.bundle_id !== "" ? _c("a", {
+        staticClass: "btn btn-sm btn-outline-success p-0",
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Bundle Slip",
+          "data-original-title": "Bundle Slip"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.bundleSlip(marker);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "las la-file-contract row_icon"
+      })]) : _c("a", [_vm._v("-")])])]);
     });
   }), _vm._v(" "), _vm.marker_statements.cuts.length === 0 ? _c("tr", [_vm._m(2)]) : _vm._e()], 2)])])])])])])])]), _vm._v(" "), _vm.bundleRecordModal ? _c("BundleRecord", {
     attrs: {

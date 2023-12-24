@@ -74,12 +74,12 @@
                                                     <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
                                                 </td>
                                                 <td class="text-center">
-                                                    <!-- <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleRecord(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Recode" data-original-title="Bundle Recode" class="btn btn-sm btn-outline-secondary p-0"><i class="las la-file-alt row_icon"></i></a>
-                                                    <a v-else>-</a> -->
+                                                    <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleRecord(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Recode" data-original-title="Bundle Recode" class="btn btn-sm btn-outline-secondary p-0"><i class="las la-file-alt row_icon"></i></a>
+                                                    <a v-else>-</a>
                                                 </td>
                                                 <td class="text-center">
-                                                    <!-- <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleSlip(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
-                                                    <a v-else>-</a> -->
+                                                    <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleSlip(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
+                                                    <a v-else>-</a>
                                                 </td>
                                             </tr>
                                         </template>

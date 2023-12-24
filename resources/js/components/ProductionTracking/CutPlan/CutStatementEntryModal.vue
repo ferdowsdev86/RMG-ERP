@@ -263,23 +263,29 @@
       methods: {
         save()
         {
+            let totalPlies = 0;
             let counter = 0;
             Object.values(JSON.parse(JSON.stringify(this.marker_statements.cuts))).forEach(cut => {
                 Object.values(cut.markers).forEach(marker => {
                     marker.st_total_plies = marker.shades.reduce((total,shade) => parseInt(total) + parseInt(shade.shade_qty || 0),0);
-                    // console.log(marker.st_total_plies);
-                    if(parseInt(marker.st_total_plies) === 0)
-                    {
-                        counter++;
-                    }
+                    // console.log(marker.shades);
+                    totalPlies += parseInt(marker.st_total_plies);
+                    // if(parseInt(marker.st_total_plies) === 0)
+                    // {
+                    //     counter++;
+                    // }
                     Object.values(marker.shades).forEach(sh => {
-                        if(parseInt(sh.shade_qty) > 0 && sh.shade_no == ''){
+                        if((parseInt(sh.shade_qty) > 0 || sh.shade_qty == null) && sh.shade_no == ''){
+                            console.log(sh)
                             counter++;
                         }
                     });
 
                 });
             });
+            if(totalPlies === 0){
+                counter++;
+            }
             if(counter > 0)
             {
                 $.notify('Please fill up marker shade information','error');

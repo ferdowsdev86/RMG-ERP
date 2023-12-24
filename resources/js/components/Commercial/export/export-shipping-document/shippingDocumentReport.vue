@@ -34,8 +34,7 @@
                                                 <p><b>To</b></p>
                                                 <p><b>{{item[0]?item[0].forwarder_name:''}}</b></p>
                                                 <p><b v-html="item[0].forwarder_address"></b></p>
-                                                <br>
-                                                <div style="width:100%;text-align: center;"><p v-if="item[0].attention">Attention: <b>{{item[0]?item[0].attention:''}}</b></p><br></div>
+                                                <div style="width:100%;text-align: center;"><p v-if="item[0].attention">Attention: <b>{{item[0]?item[0].attention:''}}</b></p></div>
                                                 <p>Documentation</p>
                                                 <table class="table table-borderless subject">
                                                     <tbody>
@@ -55,20 +54,20 @@
                                                 <table class="table table-bordered subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>S/L No</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>Invoiec No</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>Destination:</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>BL No.</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>BL Date</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>Export Qty(Ctns)</b></td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>S/L No</b></td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>Invoiec No</b></td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>Destination:</b></td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>BL No.</b></td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>BL Date</b></td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>Export Qty(Ctns)</b></td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{ i+1 }}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.invoice_no}}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.destination }}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_no }}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_date }}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.export_qty}}</td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{ i+1 }}</td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.invoice_no}}</td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.destination }}</td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.bl_no }}</td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.bl_date }}</td>
+                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.export_qty}}</td>
                                                         </tr>
 
                                                     </tbody>

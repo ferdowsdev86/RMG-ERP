@@ -102328,45 +102328,51 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarder_address)
     }
-  })]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  })]), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "100%",
       "text-align": "center"
     }
-  }, [_vm.item[0].attention ? _c("p", [_vm._v("Attention: "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].attention : ""))])]) : _vm._e(), _c("br")]), _vm._v(" "), _c("p", [_vm._v("Documentation")]), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_vm.item[0].attention ? _c("p", [_vm._v("Attention: "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].attention : ""))])]) : _vm._e()]), _vm._v(" "), _c("p", [_vm._v("Documentation")]), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject"
   }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
       staticStyle: {
-        "font-size": "12px !important",
-        "text-align": "center !important"
+        "font-size": "11px !important",
+        "text-align": "center !important",
+        padding: "0px !important"
       }
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "12px !important",
-        "text-align": "center !important"
+        "font-size": "11px !important",
+        "text-align": "center !important",
+        padding: "0px !important"
       }
     }, [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "12px !important",
-        "text-align": "center !important"
+        "font-size": "11px !important",
+        "text-align": "center !important",
+        padding: "0px !important"
       }
     }, [_vm._v(_vm._s(inv.destination))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "12px !important",
-        "text-align": "center !important"
+        "font-size": "11px !important",
+        "text-align": "center !important",
+        padding: "0px !important"
       }
     }, [_vm._v(_vm._s(inv.bl_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "12px !important",
-        "text-align": "center !important"
+        "font-size": "11px !important",
+        "text-align": "center !important",
+        padding: "0px !important"
       }
     }, [_vm._v(_vm._s(inv.bl_date))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        "font-size": "12px !important",
-        "text-align": "center !important"
+        "font-size": "11px !important",
+        "text-align": "center !important",
+        padding: "0px !important"
       }
     }, [_vm._v(_vm._s(inv.export_qty))])]);
   })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Related export documents are furnished as below:")]), _vm._v(" "), _vm._l(_vm.item[0].documents_heading, function (heading, k) {
@@ -102444,33 +102450,39 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "12px !important",
-      "text-align": "center !important"
+      "font-size": "11px !important",
+      "text-align": "center !important",
+      padding: "0px !important"
     }
   }, [_c("b", [_vm._v("S/L No")])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "12px !important",
-      "text-align": "center !important"
+      "font-size": "11px !important",
+      "text-align": "center !important",
+      padding: "0px !important"
     }
   }, [_c("b", [_vm._v("Invoiec No")])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "12px !important",
-      "text-align": "center !important"
+      "font-size": "11px !important",
+      "text-align": "center !important",
+      padding: "0px !important"
     }
   }, [_c("b", [_vm._v("Destination:")])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "12px !important",
-      "text-align": "center !important"
+      "font-size": "11px !important",
+      "text-align": "center !important",
+      padding: "0px !important"
     }
   }, [_c("b", [_vm._v("BL No.")])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "12px !important",
-      "text-align": "center !important"
+      "font-size": "11px !important",
+      "text-align": "center !important",
+      padding: "0px !important"
     }
   }, [_c("b", [_vm._v("BL Date")])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "12px !important",
-      "text-align": "center !important"
+      "font-size": "11px !important",
+      "text-align": "center !important",
+      padding: "0px !important"
     }
   }, [_c("b", [_vm._v("Export Qty(Ctns)")])])]);
 }, function () {

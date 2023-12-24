@@ -2,10 +2,13 @@
 namespace App\Services\BillTracking;
 
 use DB;
+use App\Models\Inventory\MrSupplier;
 use App\Models\Transport\TrSupplier;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
 use App\Models\BillTracking\Setup\BillType;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
 
 class BillTrackingService
 {
@@ -47,7 +50,7 @@ class BillTrackingService
             $default_coa = accountDefaultSettings();
             $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
-                $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             if($billReceive->bill_receive_type == 1)
             {
                 if($billReceive->supplier_id)
@@ -323,17 +326,212 @@ class BillTrackingService
 
     public function expense_create_journal($billReceive)
     {
-
         $data['status'] = false;
         DB::beginTransaction();
         try {
+            $default_coa = accountDefaultSettings();
+            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+            $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
+            if($default_coa['expense_acc_id'] && $default_coa['grir_account'])
+            {
 
+                $supplier = $this->supplier_info($billReceive);
+                $comm_invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->com_invoice)->pluck('commercial_invoice')->all()) : '';
+                $invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->invoice)->pluck('invoice')->all()) : '';
+                $trucks = !$billReceive->truck_no->isEmpty() ? implode(', ',collect($billReceive->truck_no)->pluck('truck_no')->all()) : '';
+
+                $json_details = [];
+                $json_details[] =  ['key'=> 'Bill No.','value'=> $billReceive->code];
+
+                if($comm_invoice)
+                {
+                    $json_details[] =  ['key'=> 'Invoice No.','value'=> $comm_invoice];
+                }
+                if($invoice)
+                {
+                    $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
+                }
+                if($trucks)
+                {
+                    $json_details[] =  ['key'=> 'Truck No.','value'=> $trucks];
+                }
+                if($supplier['supplier_name'])
+                {
+                    $json_details[] =  ['key'=> $supplier['supplier_type'],'value'=> $supplier['supplier_name']];
+                }
+                $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
+                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
+                $json_data = (object)[
+                    'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
+                    'show_json_data' => 1,
+                    'details' => $json_details,
+                    'subject_id' => $billReceive->id,
+                    'subject_type' => 'Bill Provision',
+                ];
+
+                $item_data = [];
+
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $default_coa['expense_acc_id'],
+                    'debit' => $billReceive->amount,
+                    'credit' => 0,
+                    'narration' => $billReceive->bill->bill_type." provision :: [Bill No. $billReceive->code]",
+                    'type' => 'Bill Provision',
+                    'source' => $billReceive->id
+                ]);
+
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' =>  $default_coa['grir_account'],
+                    'debit' => 0,
+                    'credit' => $billReceive->amount,
+                    'narration' => "GRIR :: [Bill No. $billReceive->code]",
+                    'type' => 'Bill Provision',
+                    'source' => $billReceive->id,
+                ]);
+
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+
+                if($journal['success'] == true)
+                {
+                    $data['status'] = true;
+                }else{
+                    $data['message'] = 'Failed!';
+                }
+            }else{
+                $data['message'] = 'Failed! No Ledger Account Found';
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
         }
         return $data;
+    }
+
+    public function payable_create_journal($billReceive)
+    {
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            $default_coa = accountDefaultSettings();
+            $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
+            $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            $supplier = $this->supplier_info($billReceive);
+            if($supplier['payable_account_id'] && $default_coa['grir_account'])
+            {
+                $comm_invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->com_invoice)->pluck('commercial_invoice')->all()) : '';
+                $invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->invoice)->pluck('invoice')->all()) : '';
+                $trucks = !$billReceive->truck_no->isEmpty() ? implode(', ',collect($billReceive->truck_no)->pluck('truck_no')->all()) : '';
+
+                $json_details = [];
+                $json_details[] =  ['key'=> 'Bill No.','value'=> $billReceive->code];
+                if($comm_invoice)
+                {
+                    $json_details[] =  ['key'=> 'Invoice No.','value'=> $comm_invoice];
+                }
+                if($invoice)
+                {
+                    $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
+                }
+                if($trucks)
+                {
+                    $json_details[] =  ['key'=> 'Truck No.','value'=> $trucks];
+                }
+                if($supplier['supplier_name'])
+                {
+                    $json_details[] =  ['key'=> $supplier['supplier_type'],'value'=> $supplier['supplier_name']];
+                }
+                $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
+                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
+                $json_data = (object)[
+                    'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
+                    'show_json_data' => 1,
+                    'details' => $json_details,
+                    'subject_id' => $billReceive->id,
+                    'subject_type' => 'Bill Payable',
+                ];
+
+                $item_data = [];
+
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $default_coa['grir_account'],
+                    'debit' => $billReceive->amount,
+                    'credit' => 0,
+                    'narration' => "GRIR payable:: [Bill No. $billReceive->code]",
+                    'type' => 'Bill Payable',
+                    'source' => $billReceive->id
+                ]);
+
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' =>  $supplier['payable_account_id'],
+                    'debit' => 0,
+                    'credit' => $billReceive->amount,
+                    'narration' => $supplier['supplier_name']." payable :: [Bill No. $billReceive->code]",
+                    'type' => 'Bill Payable',
+                    'source' => $billReceive->id,
+                ]);
+
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+
+                if($journal['success'] == true)
+                {
+                    $data['status'] = true;
+                }else{
+                    $data['message'] = 'Failed!';
+                }
+            }else{
+                $data['message'] = 'Failed! No Ledger Account Found';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return $data;
+    }
+
+    protected function supplier_info($billReceive)
+    {
+        $supplier_type = 'Supplier';
+        $supplier_name = '';
+        $billType = BillType::find($billReceive->bill_receive_type);
+        if($billReceive->supplier_id)
+        {
+            if($billType->supplier_type == 1)
+            {
+                $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
+                $supplier_name = $supplier->sup_name." ($supplier->sup_code)";
+                $payable_account_id = $supplier->payable_account_id;
+            }elseif ($billType->supplier_type == 2) {
+                $transport_supplier = TrSupplier::findOrFail($billReceive->supplier_id);
+                $supplier_name = $transport_supplier->name." ($transport_supplier->code)";
+                $payable_account_id = $transport_supplier->payable_account_id;
+            }elseif ($billType->supplier_type == 3) {
+                $forwarder = ShippingCompany::findOrFail($billReceive->supplier_id);
+                $supplier_name = $forwarder->ship_company_name;
+                $supplier_type = 'Forwarder';
+                $payable_account_id = $billType->coa_id;
+            }elseif ($billType->supplier_type == 4) {
+                $forwarder = ExportForwarder::findOrFail($billReceive->supplier_id);
+                $supplier_name = $forwarder->name;
+                $supplier_type = 'Forwarder';
+                $payable_account_id = $billType->coa_id;
+            }
+        }else{
+            $supplier_name = $billReceive->supplier_name;
+            $payable_account_id = $billType->coa_id;
+        }
+        return [
+            'supplier_type'=>$supplier_type,
+            'supplier_name'=>$supplier_name,
+            'payable_account_id'=>$payable_account_id,
+        ];
     }
 }

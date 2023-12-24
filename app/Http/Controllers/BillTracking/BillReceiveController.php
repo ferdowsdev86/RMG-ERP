@@ -64,6 +64,22 @@ class BillReceiveController extends Controller
      */
     public function index()
     {
+        $query = DB::table('mbmcomm.btb_child as btc')
+    ->select(
+        'iis.*',
+        DB::raw("GROUP_CONCAT(CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(btc.mc_code, '/', 4), '/', -1),'-',btc.marine_cover_no) SEPARATOR ', ') AS marine_cover_no")
+    )
+    ->leftJoin('mbmcomm.import_insurance_submission as iis', 'iis.id', '=', 'btc.insurance_submit_id')
+    ->when($request->filled('search'), function ($q) use ($request) {
+        $q->where(function ($o) use ($request) {
+            $o->where('iis.code', 'like', "%{$request->search}%")
+                ->orWhere('iis.date', 'like', "%{$request->search}%")
+                ->orWhere('iis.total_invoice_value', 'like', "%{$request->search}%")
+                ->orWhere('iis.total_premium_amount', 'like', "%{$request->search}%")
+                ->orWhereRaw("GROUP_CONCAT(CONCAT(SUBSTRING_INDEX(SUBSTRING_INDEX(btc.mc_code, '/', 4), '/', -1),'-',btc.marine_cover_no) SEPARATOR ', ') LIKE ?", ["%$request->search%"]);
+        });
+    })
+    ->groupBy('iis.id');
         // dd(BillReceive::with('subject')->find(34)->subject->import_master);
         $data['billType'] = [];
         if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer')) {
@@ -435,7 +451,7 @@ class BillReceiveController extends Controller
                 if($notify_user)
                 {
                     $notification_data = [];
-                    $notification_data['url'] = url('/bill-receive');
+                    $notification_data['url'] = url('/bill-tracking-approval');
                     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill submitted for approval. Bill tracking code is #$billReceive->code";
                     $notify_user->notify(new BillSubmissionNotification($notification_data));
                 }

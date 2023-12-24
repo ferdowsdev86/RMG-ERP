@@ -293,7 +293,7 @@ class BillTrackingService
                                 'source' => $import_bill_master->import_master->id,
                             ]);
                         }
-                        dd($item_data);
+                        // dd($item_data);
                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
                         // EmployeeLedger::create([
@@ -311,10 +311,24 @@ class BillTrackingService
                         // ]);
                     }
                 }
-
-                dd($import_bill_master,$bill_types,$import_bill_child);
             }
-dd('ok');
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return $data;
+    }
+
+    public function expense_create_journal($billReceive)
+    {
+
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

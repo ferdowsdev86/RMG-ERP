@@ -3780,9 +3780,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       var _this6 = this;
       this.confirmDialog = false;
       axios.patch("/bill-receive/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        _this6.options.responseData[_this6.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
-        _this6.options.responseData[_this6.fieldsConfirm.index].status = response.data.value.status;
-        $.notify("Bill Send To Approval Successfully", "success");
+        if (response.data.status === 'success') {
+          _this6.options.responseData[_this6.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
+          _this6.options.responseData[_this6.fieldsConfirm.index].status = response.data.value.status;
+        }
+        $.notify(response.data.message, response.data.status);
       });
     },
     editbillReceive: function editbillReceive(data, k) {
@@ -16939,7 +16941,7 @@ var render = function render() {
         staticClass: "text-center"
       }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "bill_no" ? [parseInt(row.bill_receive_type) === 22 ? [_vm._v("\n                                                                " + _vm._s(row.subject !== null ? (_row$subject = row.subject) === null || _row$subject === void 0 ? void 0 : (_row$subject$import_m = _row$subject.import_master) === null || _row$subject$import_m === void 0 ? void 0 : _row$subject$import_m.transp_doc_no1 : "") + "\n                                                            ")] : parseInt(row.bill_receive_type) === 23 ? [_vm._v("\n                                                                " + _vm._s(row.subject !== null ? (_row$subject2 = row.subject) === null || _row$subject2 === void 0 ? void 0 : (_row$subject2$export_ = _row$subject2.export_master) === null || _row$subject2$export_ === void 0 ? void 0 : _row$subject2$export_.bl_no : "") + "\n                                                            ")] : [row.invoice.length > 0 ? [_vm._v("\n                                                                    " + _vm._s(row.invoice.map(function (item) {
         return item.invoice;
-      }).join(", ")) + "\n                                                                ")] : _vm._e(), _vm._v(" "), row.com_invoice.length > 0 ? [_vm._v("\n                                                                    " + _vm._s(row.com_invoice.map(function (item) {
+      }).join(", ")) + "\n                                                                ")] : row.com_invoice.length > 0 ? [_vm._v("\n                                                                    " + _vm._s(row.com_invoice.map(function (item) {
         return item.commercial_invoice;
       }).join(", ")) + "\n                                                                ")] : [_vm._v("\n                                                                    " + _vm._s(row.code) + "\n                                                                ")]]] : column.key === "bill_of_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.bill_of_date)) + "\n                                                        ")] : column.key === "created_by" ? [_vm._v("\n                                                            " + _vm._s(row.submitted_by.name) + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {
@@ -312538,7 +312540,7 @@ Vue.component('line-wise-efficiency-list', __webpack_require__(/*! ../components
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\others_app.js */"./resources/js/others_app.js");
 
 
 /***/ })

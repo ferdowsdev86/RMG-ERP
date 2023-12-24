@@ -200,11 +200,11 @@ class BillApprovalController extends Controller
             $billReceiveHistory->created_at = date('Y-m-d H:i:s');
             $billReceiveHistory->save();
 
-            // if($billReceive->bill_receive_type == 13 && $billReceive->status == 2)
-            // {
-            //     $journal = $this->billTrackingService->insurance_journal($billReceive);
+            if(!in_array($billReceive->bill_receive_type,[13,22]) && $billReceive->status == 2)
+            {
+                $journal = $this->billTrackingService->expense_create_journal($billReceive);
 
-            // }
+            }
 
             $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
             $data['type'] = 'success';

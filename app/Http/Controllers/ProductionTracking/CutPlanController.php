@@ -1109,7 +1109,7 @@ class CutPlanController extends Controller
                         $q->po[] = $poz;
                     }
                 }
-                $q->total_po = count($q->po);
+                $q->total_po = isset($q->po)?count($q->po):1;
                 // $q->total_po = 1;
                 return $q;
             });

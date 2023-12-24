@@ -16,18 +16,27 @@ class BillTrackingService
         ini_set('zlib.output_compression', 1);
     }
 
-    public function insurance_list(int $insurance_company_id)
+    public function insurance_list(int $insurance_company_id,int $bill_rcv_id = null)
     {
-        return DB::table('mbmcomm.btb_child_insurance as bci')
+        $query =  DB::table('mbmcomm.btb_child_insurance as bci')
         ->leftJoin('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
         ->leftJoin('mbmcomm.btb_child as bc','bci.btb_child_id','bc.id')
         ->leftJoin('currencies as c','b.lc_currency','c.id')
         ->selectRaw("bci.id,b.lc_number,bci.mc_prefix_code,DATE_FORMAT(bci.marine_cover_date,'%d-%b-%y') as mc_date,
         bc.amend_value,bci.insurance_charge,bci.receipt_no,c.currency_symbol as currency")
-        ->where([['b.insurance_company_id',$insurance_company_id],['bci.sent_finance','<>',1],['bci.audit_status','<>',1]])
-        ->orderBy('bci.id','asc')
+        ->where([['b.insurance_company_id',$insurance_company_id]]);
+        if($bill_rcv_id)
+        {
+            $query->where(function($q) use ($bill_rcv_id){
+                $q->where('bci.bill_rcv_id',$bill_rcv_id)->orWhereNull('bci.bill_rcv_id');
+            });
+        }else{
+            $query->whereNull('bci.bill_rcv_id');
+        }
+        $query = $query->orderBy('bci.id','asc')
         ->orderBy('bci.marine_cover_date','asc')
         ->get();
+        return $query;
     }
 
     public function journal($billReceive)
@@ -284,7 +293,7 @@ class BillTrackingService
                                 'source' => $import_bill_master->import_master->id,
                             ]);
                         }
-                        dd($item_data);
+                        // dd($item_data);
                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
                         // EmployeeLedger::create([
@@ -302,10 +311,24 @@ class BillTrackingService
                         // ]);
                     }
                 }
-
-                dd($import_bill_master,$bill_types,$import_bill_child);
             }
-dd('ok');
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return $data;
+    }
+
+    public function expense_create_journal($billReceive)
+    {
+
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

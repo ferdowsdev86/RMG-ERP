@@ -10,7 +10,7 @@
                     </div>
                     <div class="row">
 
-                        <div class="col-sm-4 col-md-2 px-1">
+                        <div class="col-sm-2 col-md-2 px-1 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select v-model="options.filter.file_id" :filterable="false" :options="files" label="file_no"
                                  :reduce="(file) => file.id" @search="onSearchFile" id="file_no" placeholder="Search File No. ... ...">
@@ -25,20 +25,38 @@
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-2 px-1">
+                        <div class="col-sm-2 col-md-2 px-1 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select v-model="options.filter.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_name" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
                                 <label for="buyer_id">Buyer</label>
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-2 px-1">
+                        <div class="col-sm-2 col-md-2 px-1 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control" id="lc_code" type="text" v-model.lazy="options.filter.lc_code" />
                                 <label for="lc_code">ELC No.</label>
                             </div>
                         </div>
 
+                        <div class="col-md-3 pb-0 px-1">
+                            <div class="form-group has-required has-float-label">
+                                <label>Expiry Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="ex_factory_date_from" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.expiry_date_from" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="ex_factory_date_to" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.expiry_date_to" style="height: 28px !important;margin-top: 5px;"  />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0 px-1">
+                            <div class="form-group has-required has-float-label">
+                                <label>Last Shipment Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="ex_factory_date_from" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.last_shipment_date_from" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="ex_factory_date_to" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.last_shipment_date_to" style="height: 28px !important;margin-top: 5px;"  />
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -49,7 +67,7 @@
                 <div class="row">
                     <div class="col-sm-12 col-md-10">
                         <div class="btn-group" role="group">
-                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
                             </button>
                             <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
@@ -76,7 +94,7 @@
 
                             <a href="javascript:void(0)" v-else @click="exportData(options.exports[export_info], export_info)" class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase() }}</a>
                         </template> -->
-                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm rounded-pill mr-1"> <i class="la la-refresh"></i> Refresh </a>
+                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm mr-1"> <i class="la la-refresh"></i> Refresh </a>
                     </div>
 
                     <div class="col-sm-12 col-md-2">
@@ -146,16 +164,16 @@
                                                                 title="Original Document Latter"
                                                                 @click="editItem(row, options.responseData.indexOf(row))"
                                                             >
-                                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                                <i class="ace-icon fa fa-pencil text-primary bigger-120"></i>
                                                                 <span class="text-black">{{ row[column.key].edit.name }}</span>
                                                             </a>
-                                                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View" @click="viewItem(row)">
-                                                                <i class="ace-icon fa fa-file-text bigger-120"></i>
+                                                            <a type="button" class="dropdown-item btn btn-sm  btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View" @click="viewItem(row)">
+                                                                <i class="ace-icon fa fa-file-text text-warning bigger-120"></i>
                                                                 <span class="text-black">{{ row[column.key].view.name }}</span>
                                                             </a>
                                                             <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View"
                                                              @click="elcForwardingReport(row)">
-                                                                <i class="ace-icon fa fa-file-text bigger-120"></i>
+                                                                <i class="ace-icon fa fa-file-text text-success bigger-120"></i>
                                                                 <span class="text-black">ELC Forwarding</span>
                                                             </a>
 
@@ -303,7 +321,14 @@
                                                                         <label for="expiry">Expiry Date</label>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-md-12 col-sm-4 px-1 pt-0 pb-3">
+                                                                <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <input type="date" id="expiry" class="form-control"
+                                                                            v-model="fields.lsd" autocomplete="off" />
+                                                                        <label for="expiry">Last Shipment Date</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-10 col-sm-4 px-1 pt-0 pb-3">
                                                                     <div class="form-group has-required m-0 has-float-label select-search-group">
                                                                         <v-select v-model="fields.sc_id" multiple id="sc_id" :options="sc_list" label="sc_no" :reduce="(sc) => sc.sc_id" placeholder="Choose S/C ..."></v-select>
                                                                         <label for="sc_id">Sales Contract</label>
@@ -975,7 +1000,7 @@ export default {
             defaultOrder: "",
             checkPerPage: "",
             oldRowIndex: "",
-            showPerPage: [10, 20, 30, 50, 100, "All"],
+            showPerPage: [10, 15, 25, 50, 100, "All"],
             dataUrl: window.location.origin + "/commercial/export/elc-list",
             options: {
                 loader: false,
@@ -1023,6 +1048,13 @@ export default {
                         isVisible: true,
                         orderable: true,
                     },
+                    {
+                        title: "Last Shipment Date",
+                        type: "text",
+                        key: "lsd",
+                        isVisible: true,
+                        orderable: true,
+                    },
 
                     {
                         title: "ELC Value",
@@ -1059,7 +1091,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 10,
+                    per_page: 15,
                     search: "",
                     orderBy: "",
                     orderDir: "",
@@ -1076,6 +1108,10 @@ export default {
                     code: "",
                     lc_code: "",
                     sc_id: "",
+                    last_shipment_date_from: "",
+                    last_shipment_date_to: "",
+                    expiry_date_from: "",
+                    expiry_date_to: "",
                 },
             },
             elcData:{}
@@ -1123,6 +1159,29 @@ export default {
         },
         "options.filter.buyer_id": function () {
             this.getListData();
+        },
+
+        "options.filter.last_shipment_date_to": function () {
+
+            if (this.options.filter.last_shipment_date_from && this.options.filter.last_shipment_date_to) {
+                if (Date.parse(this.options.filter.last_shipment_date_from) > Date.parse(this.options.filter.last_shipment_date_to)) {
+                    $.notify("The last shipment to date must be greater than or equal from date", "error");
+                    this.options.filter.last_shipment_date_to = this.options.filter.last_shipment_date_from;
+                } else {
+                    this.getListData();
+                }
+            }
+        },
+
+        "options.filter.expiry_date_to": function () {
+            if (this.options.filter.expiry_date_from && this.options.filter.expiry_date_to) {
+                if (Date.parse(this.options.filter.expiry_date_from) > Date.parse(this.options.filter.expiry_date_to)) {
+                    $.notify("The expiry to date must be greater than or equal from date", "error");
+                    this.options.filter.expiry_date_to = this.options.filter.expiry_date_from;
+                } else {
+                    this.getListData();
+                }
+            }
         },
     },
 
@@ -1223,6 +1282,7 @@ export default {
                     }
                 }
             }
+            this.getListData();
         },
         orderable(column) {
             if (this.defaultOrder === "") {
@@ -1474,6 +1534,7 @@ export default {
                 elc_no:'',
                 elc_date:'',
                 expiry_date:'',
+                lsd:'',
                 total_value:0,
                 amends:[{
                     id:"",
@@ -1532,6 +1593,7 @@ export default {
                 elc_no:data.elc_no,
                 elc_date:data.elc_date,
                 expiry_date:data.expiry_date,
+                lsd:data.lsd,
                 total_value:data.total_value,
                 sc_id: [],
                 amends:[],
@@ -1655,6 +1717,12 @@ export default {
             }else if(!this.fields.lean_bank_branch_id)
             {
                 $.notify('Lean bank branch is requried!','error');
+            }else if(!this.fields.expiry_date)
+            {
+                $.notify('ELC expiry date is requried!','error');
+            }else if(!this.fields.lsd)
+            {
+                $.notify('ELC last shipment date is requried!','error');
             }else if(!this.fields.total_value)
             {
                 $.notify('ELC total value is requried!','error');
@@ -1983,7 +2051,7 @@ export default {
     }
 
     .search-input {
-        border-radius: 20px !important;
+        border-radius: 5px !important;
         padding-left: 30px !important;
     }
 
@@ -2088,5 +2156,13 @@ export default {
         top: 63px;
         z-index: 15;
         background:#fff;
+    }
+    .custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
     }
 </style>

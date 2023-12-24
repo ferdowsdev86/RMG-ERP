@@ -52,6 +52,7 @@
     }
     .modal.left .modal-dialog, .modal.right .modal-dialog{width: 350px !important;}
     .filter-btn{background: #089bab !important;color: white;}
+    .custom-tbl tr td:nth-child(2){white-space: nowrap !important;}
 </style>
 @endsection
 
@@ -80,7 +81,7 @@
         <div class="page-content">
             <div class="panel panel-info">
                 <div class="panel-body table-responsive">
-                    <table id="dataTable" class="table table-bordered table-sm dtable" style="width:100%;">
+                    <table id="dataTable" class="table table-bordered table-sm dtable custom-tbl" style="width:100%;">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white">SL.</th>
@@ -326,12 +327,14 @@ var table;
 var po_list = [];
 var options = '';
 $(document).ready(function(){
-
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
     table = $('#dataTable').DataTable({
         "processing": true, //Feature control the processing indicator
         "serverSide": true, //Feature control DataTable server side processing mode
         "order": [], //Initial no order
-        "responsive": false, //Make table responsive in mobile device
+        "responsive": true, //Make table responsive in mobile device
         "bInfo": true, //TO show the total number of data
         "bFilter": false, //For datatable default search box show/hide
         "lengthMenu": [

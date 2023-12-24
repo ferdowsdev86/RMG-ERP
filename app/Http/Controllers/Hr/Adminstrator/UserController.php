@@ -95,6 +95,7 @@ class UserController extends Controller
             }
             $input['created_by'] = auth()->user()->id;
             $input['cost_centre_id'] = $request->cost_center;
+            $input['iou_limit'] = $request->iou_limit;
 
             $user = User::create($input);
             if($request->has('team_data') && count($request->team_data) > 0)
@@ -461,6 +462,9 @@ class UserController extends Controller
             }
             if (isset($request->cost_center)){
                 $input['cost_centre_id'] = $request->cost_center;
+            }
+            if (isset($request->iou_limit)){
+                $input['iou_limit'] = $request->iou_limit;
             }
 
             $user->update($input);
@@ -959,7 +963,7 @@ class UserController extends Controller
                   $data['message'] = $th->getMessage();
               }
 
-            
+
               return response()->json($data);
         }
 
@@ -989,9 +993,9 @@ class UserController extends Controller
             } else {
                 $per_page = $request->per_page;
             }
-    
+
             $query = $query->paginate($per_page);
-    
+
             return new QueryBuilderBaseDataTableCollection($query);
         }
 }

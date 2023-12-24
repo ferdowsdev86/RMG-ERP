@@ -1,11 +1,11 @@
 <?php
 
 namespace App\Models;
-use App\Models\Hr\Benefits;
+use DB;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
+use App\Models\Hr\Benefits;
 use Awobaz\Compoships\Compoships;
-use DB;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 

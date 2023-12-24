@@ -448,8 +448,8 @@
                         $.notify(res.data.message,res.data.status);
                         if(res.data.status === 'success')
                         {
-                            // this.$emit('hideModal');
-                            window.location.replace('bundle-cut');
+                            this.$parent.getListData();
+                            this.$emit('hideModal');
                         }
 
                     })

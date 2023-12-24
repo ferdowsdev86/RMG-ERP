@@ -43,6 +43,12 @@ class ElcController extends Controller
             ->when($request->filled('buyer_id'), function ($q) use ($request) {
                 $q->where('a.buyer_id', $request->buyer_id);
             })
+            ->when($request->filled('expiry_date_from') && $request->filled('expiry_date_to'), function ($q) use ($request) {
+                $q->whereBetween('a.expiry_date', [$request->expiry_date_from, $request->expiry_date_to]);
+            })
+            ->when($request->filled('last_shipment_date_from') && $request->filled('last_shipment_date_to'), function ($q) use ($request) {
+                $q->whereBetween('a.lsd', [$request->last_shipment_date_from, $request->last_shipment_date_to]);
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('a.elc_no', 'like', "%{$request->search}%")
                     ->orWhere('f.file_no', 'like', "%{$request->search}%")
@@ -104,7 +110,7 @@ class ElcController extends Controller
                 $data['message'] = 'This ELC No, is already exist!';
             }else{
                 $collection = collect($request->all())->only(["file_id","buyer_id","buyer_bank_id","buyer_bank_branch_id",
-                "lean_bank_id","lean_bank_branch_id","elc_no","elc_date","expiry_date","total_value"])->merge([
+                "lean_bank_id","lean_bank_branch_id","elc_no","elc_date","expiry_date","total_value","lsd"])->merge([
                     'sc_id' => implode(',',$request->sc_id),
                     'created_by'=>auth()->user()->id
                 ])->all();
@@ -153,7 +159,8 @@ class ElcController extends Controller
             {
                 $data['message'] = 'This ELC No, is already exist!';
             }else{
-                $collection = collect($request->all())->only(["file_id","buyer_id","buyer_bank_id","buyer_bank_branch_id","lean_bank_id","lean_bank_branch_id","elc_no","elc_date","expiry_date","total_value"])->merge([
+                $collection = collect($request->all())->only(["file_id","buyer_id","buyer_bank_id","buyer_bank_branch_id","lean_bank_id",
+                "lean_bank_branch_id","elc_no","elc_date","expiry_date","total_value","lsd"])->merge([
                     'updated_by'=>auth()->user()->id,
                     'sc_id' => implode(',',$request->sc_id)
                 ])->all();

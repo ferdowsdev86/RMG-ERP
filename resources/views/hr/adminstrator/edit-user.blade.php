@@ -151,9 +151,7 @@
                                                 Please select a Departments!
                                             </div>
                                         </div>
-                                        
-                                    </div>
-                                    <div class="col-sm-4">
+
                                     	<div class="form-group has-float-label select-search-group">
                                             {!! Form::select('warehouses[]', $warehouses, $user_assign_warehouse, ['class' => 'form-control warehouses', 'multiple']) !!}
                                             <label  for="warehouses"> Warehouses</label>
@@ -168,8 +166,12 @@
                                                 Please select a Sections!
                                             </div>
                                         </div>
-                                        
-                                        
+
+                                        <div class="form-group has-float-label">
+                                            <label  for="iou_limit"> IOU Limit Amount (BDT)</label>
+                                            <input type="text" id="iou_limit" name="iou_limit"   value="{{ $user->iou_limit }}" class="form-control text-right" placeholder="0" min="0" />
+
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="row">
@@ -213,7 +215,7 @@
 				</div>
 
 				<!-- <div class="col-sm-3 " style="margin-top: 85px;">
-					
+
 				</div> -->
 			</div>
 		</div>

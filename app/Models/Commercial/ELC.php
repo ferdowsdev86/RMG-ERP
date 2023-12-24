@@ -11,7 +11,7 @@ class ELC extends Model
 	protected $primaryKey = 'id';
     protected $fillable = [
         'elc_no','elc_date','file_id','buyer_id','buyer_bank_id','buyer_bank_branch_id','lean_bank_id','lean_bank_branch_id',
-        'total_qty','total_value','created_by','updated_by','expiry_date','sc_id'
+        'total_qty','total_value','created_by','updated_by','expiry_date','sc_id','lsd'
     ];
 
     protected $dates = [

@@ -5,11 +5,10 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
-                        data-placement="top" title="" data-original-title="Back to Consignment List">
+                        data-placement="top" title="" data-original-title="Back">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">C&F Import
-                        Charge</h5>
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">C&F Export Bill</h5>
                     <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -19,7 +18,13 @@
                         <div class="modal-content-result content-result" id="body_result_section">
                             <div class="col-md-12">
                                 <div class="row">
-                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3" v-if="fields.id">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control text-left" id="package_qty" v-model="inputField.invoice_no" readonly>
+                                            <label for="import_master_id" >Invoice No.</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3" v-else>
                                         <div class="form-group has-required has-float-label">
                                             <v-select v-model="inputField.export_master_id" :filterable="false" @input="setExportData()" :options="invoices" label="invoice_no"
                                                 :reduce="invoice=>invoice.id" @search="onSearch" id="file_no" placeholder="Type to search Invoice No. ...">
@@ -31,12 +36,7 @@
                                             <small v-if="errors.export_master_id" class="text-danger">{{ errors.export_master_id[0] }}</small>
                                         </div>
                                     </div>
-                                    <!-- <div class="col-md-2 col-sm-4 px-1 py-0 pb-3" v-else>
-                                        <div class="form-group has-required has-float-label">
-                                            <input type="text" class="form-control text-left" id="package_qty" v-model="inputField.invoice_no" readonly>
-                                            <label for="import_master_id" >Invoice No.</label>
-                                        </div>
-                                    </div> -->
+
 
                                     <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                         <div class="form-group has-required has-float-label">
@@ -165,6 +165,10 @@ export default {
     created() {
         this.getCategories();
         _.merge(this.inputField, this.fields);
+        if(this.fields.id)
+        {
+            this.editItem();
+        }
     },
     computed: {
 
@@ -185,6 +189,67 @@ export default {
                 .catch(error => {
                     console.log(error)
                     this.errors = true
+                });
+        },
+        editItem()
+        {
+            axios
+                .get(`/commercial/export/cf_export_bill_show/${this.fields.subject_id}`)
+                .then((response) => {
+                    if(response.data.type === 'success')
+                    {
+                        const bill = response.data.bill;
+
+
+                            this.inputField.subject_id= bill.id;
+                            this.inputField.export_master_id=bill.export_master_id;
+                            this.inputField.invoice_no=bill.invoice_no;
+                            this.inputField.bl_no=bill.bl_no;
+                            this.inputField.bl_date=bill.bl_date;
+                            this.inputField.total_invoice_qty= bill.total_invoice_qty;
+                            this.inputField.total_invoice_value= bill.total_invoice_value;
+                            this.inputField.total_micellaneous_cost= bill.total_micellaneous_cost;
+                            this.inputField.total_charge= bill.total_charge;
+                            this.inputField.grand_total= bill.grand_total;
+
+                        let total_micellaneous_cost = 0;
+                        let total_charge = 0;
+                        let grand_total = 0;
+
+                        Object.values(this.inputField.category_groups).forEach((group,key) => {
+                            Object.values(group).forEach((category) => {
+                                Object.values(category.type_list).forEach((type) => {
+                                    let bill_child = bill.childs[type.type_id];
+                                    type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
+                                    type.calculation = bill_child ? bill_child.calculation : type.calculation;
+                                    if(parseFloat(type.amount) > 0)
+                                    {
+                                        if(key === 0)
+                                        {
+                                            total_micellaneous_cost += parseFloat(type.amount);
+                                        }else{
+                                            total_charge += parseFloat(type.amount);
+                                        }
+                                        grand_total += parseFloat(type.amount);
+                                        if(parseInt(type.calculation) === 2)
+                                        {
+                                            grand_total -= parseFloat(type.amount);
+                                        }
+                                    }
+
+                                });
+                            });
+                        });
+                        this.inputField.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
+                        this.inputField.total_charge = parseFloat(total_charge).toFixed(2);
+                        this.inputField.grand_total = parseFloat(grand_total).toFixed(2);
+                        this.errors = {};
+                    }else{
+                        $.notify(response.data.message,response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    this.errors = true;
                 });
         },
         onSearch(search, loading){

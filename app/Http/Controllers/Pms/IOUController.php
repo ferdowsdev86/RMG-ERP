@@ -153,11 +153,13 @@ class IOUController extends BaseController
                 }
                 if(empty($request->update_id))
                 {
-                    $users = User::permission('IOU Approve')->get();
-                    if(!$users->isEmpty())
+                    $reportingID = auth()->user()->emploee->reporting_to;
+                    if($reportingID)
                     {
-                        $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="IOU Details">IOU No:'.$iou_data->iou_code.'.Waiting for Approval.</span>';
-                        foreach ($users as $user) {
+                        $user = User::where('associate_id',$reportingID)->first();
+                        if($user)
+                        {
+                            $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="IOU Details">IOU No:'.$iou_data->iou_code.'.Waiting for Approval.</span>';
                             CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
                         }
                     }

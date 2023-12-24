@@ -12138,15 +12138,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           marker.st_total_plies = marker.shades.reduce(function (total, shade) {
             return parseInt(total) + parseInt(shade.shade_qty || 0);
           }, 0);
-          // console.log(marker.shades);
-          totalPlies += parseInt(marker.st_total_plies);
+          // console.log(marker);
+          if (marker.lock_status === 0) {
+            totalPlies += parseInt(marker.st_total_plies);
+          }
           // if(parseInt(marker.st_total_plies) === 0)
           // {
           //     counter++;
           // }
           Object.values(marker.shades).forEach(function (sh) {
-            if ((parseInt(sh.shade_qty) > 0 || sh.shade_qty == null) && sh.shade_no == '') {
-              console.log(sh);
+            // console.log(sh)
+            if (parseInt(sh.shade_qty) > 0 && (sh.shade_no == '' || sh.shade_no == null)) {
               counter++;
             }
           });

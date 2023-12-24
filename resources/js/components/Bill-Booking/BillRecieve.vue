@@ -145,7 +145,7 @@
                                                                     <template v-if="row.invoice.length > 0">
                                                                         {{ row.invoice.map(item => item.invoice).join(', ') }}
                                                                     </template>
-                                                                    <template v-if="row.com_invoice.length > 0">
+                                                                    <template v-else-if="row.com_invoice.length > 0">
                                                                         {{ row.com_invoice.map(item => item.commercial_invoice).join(', ') }}
                                                                     </template>
                                                                     <template v-else>
@@ -1339,9 +1339,12 @@ export default {
         statusChange() {
             this.confirmDialog = false;
             axios.patch("/bill-receive/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                this.options.responseData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
-                this.options.responseData[this.fieldsConfirm.index].status = response.data.value.status;
-                $.notify("Bill Send To Approval Successfully", "success");
+                if(response.data.status === 'success')
+                {
+                    this.options.responseData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
+                    this.options.responseData[this.fieldsConfirm.index].status = response.data.value.status;
+                }
+                $.notify(response.data.message, response.data.status);
             });
         },
 

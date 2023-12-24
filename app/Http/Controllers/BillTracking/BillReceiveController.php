@@ -4,6 +4,7 @@ namespace App\Http\Controllers\BillTracking;
 
 use App\User;
 use App\Models\Hr\Unit;
+use App\Models\Employee;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use Validator, Excel, ZipArchive;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\File;
 use App\Models\BillTracking\BtInvoice;
 use App\Models\Commercial\Bank\CmFile;
 use App\Services\Common\CommonService;
+use App\Models\Commercial\ExportMaster;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
@@ -40,8 +42,8 @@ use App\Services\BillTracking\BillTrackingService;
 use App\Exports\BillReceive\BillReceiveReportExport;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
-use App\Models\Commercial\ExportMaster;
 
 class BillReceiveController extends Controller
 {
@@ -86,7 +88,6 @@ class BillReceiveController extends Controller
         $data['unitList'] = Unit::get();
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
-
         return view('bill-tracking.bill_recieve', compact('data'));
     }
 
@@ -171,11 +172,13 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-        $departmentId = auth()->user()->employee->as_department_id;
+        $users = DB::table('hr_as_basic_info as e')->join('users as u','e.associate_id','u.associate_id')->where('e.reporting_to',auth()->user()->id)->pluck('u.id')->toArray();
+        $users = array_push($users,auth()->user()->id);
+        // $departmentId = auth()->user()->employee->as_department_id;
         $query = BillReceive::query()->with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'transport_name', 'invoice', 'com_invoice','insurance_list');
 
         if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer')) {
-            $query->where('department_id', $departmentId);
+            $query->where('created_by', $users);
         }
         if ($request->has('status')) {
             $query->whereIn('status', $request->get('status'));
@@ -184,16 +187,46 @@ class BillReceiveController extends Controller
         if ($request->has('search') && trim($request->get('search')) != '') {
             $searchKey = trim($request->get('search'));
 
-            $accountHead = AccountHead::query()->where('head_name', 'LIKE', "%{$searchKey}%")->pluck('head_code');
+            // $accountHead = AccountHead::query()->where('head_name', 'LIKE', "%{$searchKey}%")->pluck('head_code');
             $query = $query->orWhere('amount', $searchKey)
+                ->orWhere('code','LIKE',"%{$searchKey}%")
                 ->orWhereHas('unit', function (Builder $unit_builder) use ($searchKey) {
                     $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
-                })->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
+                })
+                ->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
                     $builder->where('bill_type', 'LIKE', "%{$searchKey}%");
                 })
                 // ->orWhereIn('expense_head', $accountHead)
                 ->orWhereHas('costcenter', function (Builder $builder) use ($searchKey) {
                     $builder->where('hr_department_name', 'LIKE', "%{$searchKey}%");
+                })
+                ->orWhereHas('invoice', function (Builder $builder) use ($searchKey) {
+                    $builder->where('invoice', 'LIKE', "%{$searchKey}%");
+                })
+                ->orWhereHas('com_invoice', function (Builder $builder) use ($searchKey) {
+                    $builder->where('commercial_invoice', 'LIKE', "%{$searchKey}%");
+                })
+                ->orwhereHasMorph('subject',
+                [
+                    CFImportBillMaster::class,
+                    CFExportBillMaster::class,
+                    InsuranceCompany::class,
+                ],
+                function ($query, $type) use($searchKey) {
+                    if($type == "App\Models\Commercial\CFImportBillMaster")
+                    {
+                        $query->where('bill_no','like' ,'%' . $searchKey. '%')
+                        ->orWhereHas('import_master', function($query) use($searchKey) {
+                            $query->where('transp_doc_no1','like' ,'%' . $searchKey. '%');
+                        });
+                    }elseif ($type == "App\Models\Commercial\CFExportBillMaster") {
+                        $query->whereHas('export_master', function($query) use($searchKey) {
+                            $query->where('bl_no','like' ,'%' . $searchKey. '%')
+                            ->orWhere('invoice_no','like' ,'%' . $searchKey. '%');
+                        });
+                    }elseif ($type == "App\Models\Commercial\InsuranceCompany") {
+                        $query->where('company_name','like' ,'%' . $searchKey. '%');
+                    }
                 });
         }
 
@@ -379,25 +412,45 @@ class BillReceiveController extends Controller
 
     public function statusChange(Request $request, $id)
     {
-        // dd($request->all());
-        $billReceiveHistory = new  BillReceiveHistory();
-        $billReceiveHistory->bill_recieve_id = $id;
-        $billReceiveHistory->status = 6;
-        $billReceiveHistory->receive_status = 4;
-        $billReceiveHistory->comment = 'Send To Approval';
-        $billReceiveHistory->date = date('Y-m-d');
-        $billReceiveHistory->created_by = auth()->user()->id;
-        $billReceiveHistory->created_at = date('Y-m-d H:i:s');
-        $billReceiveHistory->save();
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $billReceiveHistory = new  BillReceiveHistory();
+            $billReceiveHistory->bill_recieve_id = $id;
+            $billReceiveHistory->status = 6;
+            $billReceiveHistory->receive_status = 4;
+            $billReceiveHistory->comment = 'Send To Approval';
+            $billReceiveHistory->date = date('Y-m-d');
+            $billReceiveHistory->created_by = auth()->user()->id;
+            $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+            $billReceiveHistory->save();
 
-        $billReceive = BillReceive::findOrFail($id);
-        $billReceive->status = 6;
-        $billReceive->save();
+            $billReceive = BillReceive::with('bill')->findOrFail($id);
+            $billReceive->status = 6;
+            $billReceive->save();
+            DB::commit();
+            if($billReceive)
+            {
+                $notify_user = User::where('associate_id',auth()->user()->employee->reporting_to)->first();
+                if($notify_user)
+                {
+                    $notification_data = [];
+                    $notification_data['url'] = url('/bill-receive');
+                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill submitted for approval. Bill tracking code is #$billReceive->code";
+                    $notify_user->notify(new BillSubmissionNotification($notification_data));
+                }
 
-
-
-        $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')->findOrFail($id);
-        return response()->json($data);
+                $data['status'] = 'success';
+                $data['message'] = 'Sent for approval.';
+                $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')->findOrFail($id);
+            }else{
+                $data['message'] = 'Failed to send!';
+            }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+       return response()->json($data);
     }
 
     public function expenseCostChange(Request $request, $id)

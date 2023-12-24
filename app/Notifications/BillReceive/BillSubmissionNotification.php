@@ -7,9 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class BillSubmissionNotification extends Notification implements ShouldQueue
+class BillSubmissionNotification extends Notification
 {
-    use Queueable;
+    // use Queueable;
     private $data;
     /**
      * Create a new notification instance.
@@ -18,7 +18,7 @@ class BillSubmissionNotification extends Notification implements ShouldQueue
      */
     public function __construct($data)
     {
-        $this->data = $data
+        $this->data = $data;
     }
 
     /**
@@ -55,8 +55,8 @@ class BillSubmissionNotification extends Notification implements ShouldQueue
     public function toArray($notifiable)
     {
         return [
-            'url' => $this->details['url'],
-            'title' => $this->details['title'],
+            'url' => $this->data['url'],
+            'title' => $this->data['title'],
         ];
     }
 }

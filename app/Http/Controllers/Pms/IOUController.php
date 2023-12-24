@@ -156,17 +156,15 @@ class IOUController extends BaseController
                     $reportingID = auth()->user()->emploee->reporting_to;
                     if($reportingID)
                     {
-                        $user = User::permission('IOU Approve')->where('associate_id',$reportingID)->first();
-                        dd($user);
+                        $user = User::where('associate_id',$reportingID)->first();
                         if($user)
                         {
                             $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="IOU Details">IOU No:'.$iou_data->iou_code.'.Waiting for Approval.</span>';
                             CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
                         }
                     }
-
                 }
-dd('ok');
+
                 $data['status'] = 'success';
                 $data['message'] = 'Data Has Been Saved';
             }else{

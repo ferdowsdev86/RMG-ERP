@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->gazetteUpload();
+        return $this->gazetteUpload();
         return "";
     }
 

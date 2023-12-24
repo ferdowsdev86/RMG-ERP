@@ -258,7 +258,7 @@ class StyleController extends Controller
             $q->b_shortname = $getBuyer[$q->mr_buyer_b_id]->b_shortname ?? null;
             $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? null;
             $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? null;
-            $q->se_name = $getSeason[$q->mr_season_se_id]->se_name . '-' . $q->stl_year ?? null;
+            $q->se_name = $getSeason[$q->mr_season_se_id]->se_name??null . '-' . $q->stl_year ?? null;
             $q->order_exist = isset($order[$q->stl_id]) ? true : false;
 
             if (substr($q->stl_img_link, 0, 1) != '/') {

@@ -224,7 +224,6 @@ class SalaryReportController extends Controller
             if(!in_array($request->sheet, [100])){
                 $com['sum'] = $this->salary->makeSummarySalary($getSalary);
                 
-
                 // salary adjust
                 $com['salaryAddDeduct'] = DB::table('hr_salary_add_deduct')
                     ->where('year', date('Y', strtotime($request->year_month)))
@@ -258,9 +257,12 @@ class SalaryReportController extends Controller
                         });
                 });
             }else{
-                $com['gazette_salary'] = DB::table('hr_salary_gazette')
-                    ->select('associate_id', 'new_grade', 'new_basic', 'new_house_rent', 'new_medical', 'new_transport', 'new_food', 'new_salary', 'new_designation', 'new_grade_section')
-                    ->get()->keyBy('associate_id');
+                $gazetteQuery = DB::table('hr_salary_gazette')
+                    ->select('associate_id', 'new_grade', 'new_basic', 'new_house_rent', 'new_medical', 'new_transport', 'new_food', 'new_salary', 'new_designation', 'new_grade_section');
+                if(isset($request->unit) && count($request->unit) > 0){
+                    $gazetteQuery->whereIn('unit_id', $request->unit);
+                }
+                $com['gazette_salary'] = $gazetteQuery->get()->keyBy('associate_id');
                 $designa = collect(designation_by_id())->pluck('hr_designation_name', 'hr_designation_name_bn')->toArray();
                 $designa = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $designa);
                 $com['designation_name'] = array_flip($designa);

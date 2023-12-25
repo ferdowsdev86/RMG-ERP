@@ -123,6 +123,8 @@ class BillFinaceController extends Controller
             $billReceive = BillReceive::with(['truck_no','invoice'])->findOrFail($id);
             $billReceive->status = $request->status;
             $billReceive->coa_id = $request->coa_id;
+            $billReceive->payment_method = $request->payment_method;
+            $billReceive->iou_id = $request->iou_id;
             $billReceive->save();
 
 
@@ -179,7 +181,7 @@ class BillFinaceController extends Controller
                 $data['message'] = 'Failed to update!';
             }
             $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
-dd('locked');
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

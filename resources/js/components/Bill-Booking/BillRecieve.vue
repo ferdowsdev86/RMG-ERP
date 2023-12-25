@@ -157,6 +157,9 @@
                                                             <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'amount'">
+                                                                {{ new Intl.NumberFormat('en-IN').format(row.amount) }}
+                                                            </template>
                                                             <template v-else-if="column.key === 'created_by'">
                                                                 {{ row.submitted_by.name }}
                                                             </template>
@@ -472,7 +475,7 @@
                  class="modal fade show"
                  style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
                  aria-modal="true">
-                <div role="document" class="modal-dialog modal-lg">
+                <div role="document" class="modal-dialog modal-xl">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h4 class="modal-title text-primary">Invoice</h4>
@@ -482,7 +485,7 @@
                                 <div class="container">
                                     <div class="row" v-for="(invoice_information,i) in fields.invoice_information"
                                          :key="i">
-                                        <div class="col">
+                                        <div class="col-md-2">
                                             <div class="form-group has-float-label has-required"
                                                  style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" :id="'invoice-'+i"
@@ -492,7 +495,7 @@
                                                 <label :for="'invoice-'+i">Invoice</label>
                                             </div>
                                         </div>
-                                        <div class="col">
+                                        <div class="col-md-2">
                                             <div class="form-group has-float-label has-required"
                                                  style="margin-bottom: 0px;">
                                                 <input type="date" class="form-control" :id="'invoice_date-'+i"
@@ -501,7 +504,25 @@
                                                 <label :for="'invoice_date-'+i">Invoice Date</label>
                                             </div>
                                         </div>
-                                        <div class="col-1">
+                                        <div class="col-md-5">
+                                            <div class="form-group has-float-label has-required"
+                                                 style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" :id="'description-'+i"
+                                                       v-model="invoice_information.description"
+                                                       placeholder="Invoice Date" autocomplete="off" required/>
+                                                <label :for="'description-'+i">Description</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group has-float-label has-required"
+                                                 style="margin-bottom: 0px;">
+                                                <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
+                                                       v-model="invoice_information.amount"
+                                                       placeholder="Invoice Date" autocomplete="off" required/>
+                                                <label :for="'amount-'+i">Amount</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-1">
                                             <button v-if="i !== 0" type="button"
                                                     class="btn btn-xs btn-danger text-white"
                                                     @click="removeBillRecieveRow(i)">
@@ -518,6 +539,7 @@
                                 </div>
                             </div>
                             <div class="modal-footer text-right">
+                                <b>Total: {{ fields.invoice_information.reduce((total,invoice) => parseFloat(total) + parseFloat(invoice.amount||0),0) }}</b>
                                 <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
                                    data-original-title="Back" class="btn btn-danger btn-sm"
                                    @click="closeButton">Close</a>
@@ -832,7 +854,7 @@
                                                     </template>
                                                 </template>
                                             </td>
-                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ viewData.amount }}</td>
+                                            <td class="text-right">{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -847,21 +869,25 @@
                                                 <th class="text-center">
                                                 Date
                                                 </th>
+                                                <th class="text-center">
+                                                Description
+                                                </th>
+                                                <th class="text-center">
+                                                Amount ({{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }})
+                                                </th>
                                             </tr>
                                             <tr v-for="(invoiceInformation,i) in viewData.invoice" :key="i">
-                                                <td class="text-center">
-                                            {{invoiceInformation.invoice}}
-                                                </td>
-                                                <td class="text-center">
-                                            {{invoiceInformation.invoice_date}}
-                                                </td>
+                                                <td class="text-center">{{invoiceInformation.invoice}}</td>
+                                                <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                                <td class="text-center">{{invoiceInformation.description}}</td>
+                                                <td class="text-right">{{invoiceInformation.amount ? new Intl.NumberFormat('en-IN').format(invoiceInformation.amount) : ''}}</td>
                                             </tr>
                                         </template>
                                         <tr>
-                                            <td colspan="2"><b>Remarks : </b> {{ viewData.remarks }}</td>
+                                            <td colspan="4"><b>Remarks : </b> {{ viewData.remarks }}</td>
                                         </tr>
                                         <tr v-if="viewData.bill_receive_file.length > 0">
-                                            <td colspan="2">
+                                            <td colspan="4">
                                                 <b>Files : </b>
                                                 <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
@@ -888,6 +914,7 @@
 
         <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
+        <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
     </div>
 </template>
 <script>
@@ -900,9 +927,10 @@ import VueTagsInput from '@johmun/vue-tags-input';
 import moment from "moment";
 import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
 import CNFChargeExportReport from "./CNFChargeExportReport.vue";
+import CNFChargeImportReport from "./CNFChargeImportReport.vue";
 export default {
     name: "billReceive",
-    components: {StatusComponent, ActionComponent, CNFChargeImportModal,CNFChargeExportModal,VueTagsInput,InsuranceSubmissionReport,CNFChargeExportReport},
+    components: {StatusComponent, ActionComponent, CNFChargeImportModal,CNFChargeExportModal,VueTagsInput,InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport},
     data() {
         return {
             CNFChargeImport: false,
@@ -974,7 +1002,7 @@ export default {
                 unit_id: "",
                 currency: "",
                 truck: "",
-                invoice_information: [{invoice: "", invoice_date: ""}],
+                invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
                 insurance_list:[],
                 bill_of_date:'',
                 coa_id:'',
@@ -992,7 +1020,7 @@ export default {
                 unit_id: "",
                 currency: "",
                 truck: "",
-                invoice_information: [{invoice: "", invoice_date: ""}],
+                invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
                 bill_of_date:''
             },
             fieldsConfirm: {
@@ -1035,6 +1063,13 @@ export default {
                         type: 'object',
                         key: 'unit',
                         modifier: (item) => item?.hr_unit_short_name,
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'Bill Tracking No.',
+                        type: 'text',
+                        key: 'code',
                         isVisible: true,
                         orderable: true,
                     },
@@ -1221,7 +1256,7 @@ export default {
             this.invoiceDialog = true;
         },
         addBillRecieveRow() {
-            this.fields.invoice_information.push({invoice: "", invoice_date: ""});
+            this.fields.invoice_information.push({invoice: "", invoice_date: "",description:"",amount:""});
         },
         removeBillRecieveRow(index) {
             if (this.fields.invoice_information.length !== 1) {
@@ -1251,6 +1286,14 @@ export default {
             this.confirmDialog = false;
             this.expenseDialog = false;
             this.invoiceDialog = false;
+            if(this.fields.invoice_information.length > 0)
+            {
+                const invoice_amount = this.fields.invoice_information.reduce((total,invoice) => parseFloat(total) + parseFloat(invoice.amount||0),0);
+                if(parseFloat(invoice_amount) > 0)
+                {
+                    this.fields.amount = parseFloat(invoice_amount).toFixed(2);
+                }
+            }
             $("#billReceiveDialog").modal("show");
         },
         expenseCostChange() {
@@ -1294,7 +1337,7 @@ export default {
                 unit_id: "",
                 currency: 2,
                 truck: "",
-                invoice_information: [{invoice: "", invoice_date: ""}],
+                invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
                 insurance_list:[],
                 bill_of_date: this.attributes.current_date
             };
@@ -1373,7 +1416,7 @@ export default {
             this.fields.amount = data.amount;
             this.fields.invoice_information = [];
             this.fields.insurance_list = [];
-            this.fields.invoice_information = data.invoice.length > 0 ? data.invoice : [{invoice: "", invoice_date: ""}];
+            this.fields.invoice_information = data.invoice.length > 0 ? data.invoice : [{invoice: "", invoice_date: "",description:"",amount:""}];
             this.truck_no = edit_truck_no;
             this.fields.remarks = data.remarks;
             this.fields.supplier_name = data.supplier_name;
@@ -1408,9 +1451,14 @@ export default {
         {
             this.viewData = {...data,billData:{}};
             if(parseInt(data.bill_receive_type) == 22){
-                 this.CNFChargeImportView = true;
+
+                 axios
+                    .get("/commercial/import/cf_import_bill_show/" + data.subject_id)
+                    .then((response) => {
+                        this.viewData.billData = response.data.bill;
+                        this.CNFChargeImportView = true;
+                    });
             }else if(parseInt(data.bill_receive_type) == 23){
-                alert('ok');
                 axios
                     .get("/commercial/export/cf_export_bill_show/" + data.subject_id)
                     .then((response) => {
@@ -1543,7 +1591,7 @@ export default {
                         unit_id: "",
                         currency: "",
                         truck: "",
-                        invoice_information: [{invoice: "", invoice_date: ""}],
+                        invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
                         insurance_list:[]
                     };
                     this.inputField = {

@@ -1,6 +1,6 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
-        aria-modal="true" style="display: block">
+        aria-modal="true" style="display: block;background: rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -200,17 +200,16 @@ export default {
                     {
                         const bill = response.data.bill;
 
-
-                            this.inputField.subject_id= bill.id;
-                            this.inputField.export_master_id=bill.export_master_id;
-                            this.inputField.invoice_no=bill.invoice_no;
-                            this.inputField.bl_no=bill.bl_no;
-                            this.inputField.bl_date=bill.bl_date;
-                            this.inputField.total_invoice_qty= bill.total_invoice_qty;
-                            this.inputField.total_invoice_value= bill.total_invoice_value;
-                            this.inputField.total_micellaneous_cost= bill.total_micellaneous_cost;
-                            this.inputField.total_charge= bill.total_charge;
-                            this.inputField.grand_total= bill.grand_total;
+                        this.inputField.subject_id= bill.id;
+                        this.inputField.export_master_id=bill.export_master_id;
+                        this.inputField.invoice_no=bill.invoice_no;
+                        this.inputField.bl_no=bill.bl_no;
+                        this.inputField.bl_date=bill.bl_date;
+                        this.inputField.total_invoice_qty= bill.total_invoice_qty;
+                        this.inputField.total_invoice_value= bill.total_invoice_value;
+                        this.inputField.total_micellaneous_cost= bill.total_micellaneous_cost;
+                        this.inputField.total_charge= bill.total_charge;
+                        this.inputField.grand_total= bill.grand_total;
 
                         let total_micellaneous_cost = 0;
                         let total_charge = 0;

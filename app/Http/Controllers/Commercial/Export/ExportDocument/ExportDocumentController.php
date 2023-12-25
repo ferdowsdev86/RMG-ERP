@@ -308,7 +308,7 @@ class ExportDocumentController extends Controller
                 ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
                 ->leftJoin('mbmcomm.stuffing_location as sl', 'a.staffing_location', '=', 'sl.id')
                 ->select(
-                    'a.id',
+                    'a.id','a.buyer_id','a.country_id',
                     'a.cm_sales_contract_id',
                     'a.invoice_no',
                     'a.invoice_date',
@@ -516,7 +516,7 @@ class ExportDocumentController extends Controller
                 ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
                 ->leftJoin('mbmcomm.setup_inco_term as itm', 'a.inco_term_id', '=', 'itm.id')
                 ->select(
-                    'a.id',
+                    'a.id','a.buyer_id','a.country_id',
                     'a.cm_sales_contract_id',
                     'a.total_invoice_value',
                     'a.invoice_no',

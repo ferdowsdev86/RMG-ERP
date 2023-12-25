@@ -376,7 +376,12 @@
                 <p>Stuffing Location:</p>
                 <p>{{$export['export']->staffing_location??''}}</p>
                 <p></p>
+
+                @if($export['export']->buyer_id == 68 && $export['export']->country_id == 30)
+                <p>NCM CODE:{{$export['export']->hs_code??''}}</p>
+                @else
                 <p>HS CODE:{{$export['export']->hs_code??''}}</p>
+                @endif
                 <p></p>
                 <p>CUSTOM CODE: {{$export['export']->custom_code??''}}</p>
                 <p></p>

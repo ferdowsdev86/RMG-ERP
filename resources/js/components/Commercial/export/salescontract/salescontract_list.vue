@@ -160,15 +160,29 @@
                                                             </template>
 
                                                             <template v-else-if="column.key === 'contract_qty'">
-                                                                <span>{{ row.last_locked_amend ? row.last_locked_amend.contract_qty:'' }}</span>
+                                                                <span>{{ row.last_locked_amend ? row.last_locked_amend.contract_qty :'' }}</span>
                                                             </template>
-
-                                                            <template v-else-if="column.key === 'contract_value' && row.mr_buyer_b_id === '44'">
-                                                                <span>{{row.last_locked_amend ? ((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value))).toFixed(2):''}}</span>
+                                                            <template v-else-if="column.key === 'shipped_qty'">
+                                                                <span>{{ row.total_invoice_qty ? row.total_invoice_qty : 0 }}</span>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'remaining_qty'">
+                                                                <span>{{ row.last_locked_amend ? ((row.last_locked_amend.contract_qty - (row.total_invoice_qty ? row.total_invoice_qty : 0)) > 0 ? (row.last_locked_amend.contract_qty - (row.total_invoice_qty ? row.total_invoice_qty : 0)) : 0) : 0 }}</span>
                                                             </template>
 
                                                             <template v-else-if="column.key === 'contract_value'">
-                                                                <span>{{  row.last_locked_amend ? row.last_locked_amend.contract_value:'' }}</span>
+                                                                <template v-if="row.mr_buyer_b_id === '44'">
+                                                                    <span>{{row.last_locked_amend ? ((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value))).toFixed(2):''}}</span>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <span>{{  row.last_locked_amend ? row.last_locked_amend.contract_value:'' }}</span>
+                                                                </template>
+                                                            </template>
+
+                                                            <template v-else-if="column.key === 'shipped_value'">
+                                                                <span>{{ row.total_invoice_value ? row.total_invoice_value : 0 }}</span>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'remaining_value'">
+                                                                <span>{{row.last_locked_amend ? ((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value)) - (row.total_invoice_value ? row.total_invoice_value : 0)).toFixed(2) : (row.last_locked_amend.contract_value - (row.total_invoice_value ? row.total_invoice_value : 0)).toFixed(2)}}</span>
                                                             </template>
 
                                                             <template v-else-if="column.key === 'amend_info'">
@@ -210,14 +224,14 @@
                                                                     <a :href="'/commercial/export/sales_contract/sales_contract_download/' +row.id" class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                         <i class="fa fa-download" :class="'text-success'"></i><span class="text-black">Download</span>
                                                                     </a>
-                                                                       
+
                                                                     </template>
 
                                                                 <template v-if="row.last_locked_amend">
 
                                                                     <a
                                                                         @click="returnAmendmentModal(row,row_index)"
-                                                                        
+
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     >
                                                                         <i class="fa fa-arrow-circle-left"></i>
@@ -246,7 +260,7 @@
                                                                         <i class="text-warning fa fa-file bigger-120"></i>
                                                                         <span class="text-black">Sales Contract Bank Guarantee</span>
                                                                     </a>
-                                                                    <a 
+                                                                    <a
                                                                             v-if="row.mr_buyer_b_id ==44 "
                                                                             :href="url+'/merch/sales_contract/report_pdf_download/'+row.id+'?type=comm_sales_contract'"
                                                                             type="button"
@@ -261,7 +275,7 @@
                                                                             <span class="text-black">Sales Contract (Merchandising)</span>
                                                                         </a>
                                                                         <template v-if="row.last_locked_amend">
-                                                                        <a 
+                                                                        <a
                                                                             v-if="row.mr_buyer_b_id ==47  && row.last_locked_amend?.last_amend_no != 0"
                                                                             :href="url+'/merch/sales_contract/report_amend_pdf_download/'+row.id"
                                                                             type="button"
@@ -371,7 +385,7 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h4 class="modal-title text-primary">Sales Contract Bank Guarantee</h4>
-                               
+
                             </div>
                             <form id="sampleModal">
                                 <div class="modal-body" style="padding: 0px 15px;">
@@ -410,7 +424,7 @@
                 <LCForwarding v-if="lcForwardingModal" :item="lcForwardingData" @hideModal="lcForwardingModal = false" />
                 <LCAmendmentForwarding v-if="lcAmendmentForwardingModal" :item="lcAmendmentForwardingData" @hideModal="lcAmendmentForwardingModal = false" />
                 <SalesContractBankGuaranteeModal v-if="ScbgModal" :item="ScbgData" :scbgInput="scbgInput" @hideModal="ScbgModal = false" />
-               
+
             </div>
         </div>
         <!-- /.page-content -->
@@ -527,9 +541,41 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Shipped Qty",
+                            type: "text",
+                            key: "shipped_qty",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Remaining Qty",
+                            type: "text",
+                            key: "remaining_qty",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Contract Value",
                             type: "text",
                             key: "contract_value",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Shipped Value",
+                            type: "text",
+                            key: "shipped_value",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Remaining Value",
+                            type: "text",
+                            key: "remaining_value",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -645,7 +691,7 @@
                         issue_date_from: "",
                         issue_date_to: "",
                     },
-                   
+
                 },
                 tableData: [],
                 fileList: []
@@ -741,7 +787,7 @@
             });
         },
         created() {
-           //this.fileList = this.dbdata.salesContractFile; 
+           //this.fileList = this.dbdata.salesContractFile;
             //console.log(this.fileList[27].length);
 
         },
@@ -845,7 +891,7 @@
                     item.classList.remove("show");
                 }
             },
-            
+
             //End::DataTable
 
             filterLcContractNoData(item) {
@@ -1334,5 +1380,5 @@
     border-radius: 5px;
     font-weight: bold;
      }
-    
+
 </style>

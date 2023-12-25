@@ -306,8 +306,8 @@ class SalesContractController extends Controller
      $data['files']= DB::table('cm_file')->where('status',1)->get();
      $data['buyers']= DB::table('mr_buyer')->get();
      $data['units']= DB::table('hr_unit')->get();
- 
- 
+
+
         return view('commercial.export.salescontract.salescontract_list', compact('data'));
     }
 
@@ -952,17 +952,17 @@ class SalesContractController extends Controller
         toastr()->error('File not Found');
         return back();
     }
-   
+
     public function returnAmendToMerch(Request $request)
     {
 
         DB::beginTransaction();
         try {
             if(!empty($request["contractInfo"]["last_locked_amend"]["sent_by"])){
-              
+
                 $user = User::where('id',$request["contractInfo"]["last_locked_amend"]["sent_by"])->first();
             }else{
-             
+
                 $user = User::where('id',$request["contractInfo"]["last_locked_amend"]["created_by"])->first();
             }
 
@@ -1323,6 +1323,7 @@ class SalesContractController extends Controller
         ->leftJoin('bank as bb','cm_sales_contract.btb_bank_id','bb.id')
         ->leftJoin('mr_buyer as b','cm_sales_contract.mr_buyer_b_id','b.b_id')
         ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->leftJoin('mbmcomm.export_master as e','cm_sales_contract.id','e.cm_sales_contract_id')
         ->selectRaw("
         cm_sales_contract.id,
         cm_sales_contract.file_no_id,
@@ -1344,7 +1345,8 @@ class SalesContractController extends Controller
         lb.bank_name as lien_bank,
         bb.bank_name as buyer_name,
         u.hr_unit_short_name as unit_name,
-        DATEDIFF(cm_sales_contract.lsd,CURRENT_DATE) as lsd_count
+        DATEDIFF(cm_sales_contract.lsd,CURRENT_DATE) as lsd_count,
+        e.total_invoice_qty,e.total_invoice_value
         ")
         ->whereHas('last_locked_amend')
         ->whereIn('cm_sales_contract.buyer_status', [1, 2])
@@ -1382,7 +1384,7 @@ class SalesContractController extends Controller
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('cm_sales_contract.id');
         });
-        
+
         if($request->document=='excel')
         {
             $query = $query->get();
@@ -1390,7 +1392,7 @@ class SalesContractController extends Controller
             $filename .= '.xlsx';
             return Excel::download(new SalesContractExport($query), $filename);
         }
-      
+
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
         } else if ($request->per_page == 'All' && $query->count() == 0) {

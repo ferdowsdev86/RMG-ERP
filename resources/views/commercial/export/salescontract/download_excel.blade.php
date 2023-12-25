@@ -28,7 +28,21 @@
                 Contract Qty
             </td>
             <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
+                Shipped Qty
+            </td>
+            <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
+                Remaining Qty
+            </td>
+            <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
                 Contract Value
+            </td>
+
+            <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
+                Shipped Value
+            </td>
+
+            <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
+                Remaining Value
             </td>
             <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
                 Contract Issue Date
@@ -52,8 +66,22 @@
                 Amend Status
             </td>
         </tr>
-       
+
         @foreach ($export as $key=>$exp)
+        @php
+            $lc_value = $lc_qty = 0;
+            if($exp->mr_buyer_b_id == '44')
+            {
+                $lc_value = $exp->last_locked_amend ? number_format((($exp->last_locked_amend->contract_value)-((6/100)*($exp->last_locked_amend->contract_value))),2,'.', ""):0;
+            }else {
+                $lc_value = $exp->last_locked_amend ? $exp->last_locked_amend->contract_value:0;
+            }
+            $lc_qty = $exp->last_locked_amend ? $exp->last_locked_amend->contract_qty:0;
+            $export_qty = $exp->total_invoice_qty ?? 0;
+            $export_value = $exp->total_invoice_value ?? 0;
+            $remaining_qty = ($lc_qty -  $export_qty) > 0 ? ($lc_qty -  $export_qty) : 0;
+            $remaining_value = number_format($lc_value - $export_value,2,'.',',');
+        @endphp
         <tr valign="middle">
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{ ($key + 1) }}
@@ -71,23 +99,29 @@
                 {{ $exp->b_name }}
             </td>
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
-                {{$exp->last_locked_amend ? $exp->last_locked_amend->contract_qty:'' }}
+                {{$lc_qty }}
             </td>
-            @if($exp->mr_buyer_b_id == '44')
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
-                {{ $exp->last_locked_amend ? number_format((($exp->last_locked_amend->contract_value)-((6/100)*($exp->last_locked_amend->contract_value))),2,'.', ""):'' }}
-               
+                {{$export_qty }}
             </td>
-            @else
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
-                {{ $exp->last_locked_amend ? $exp->last_locked_amend->contract_value:'' }}
-               
+                {{$remaining_qty }}
             </td>
-            @endif
+            <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
+                {{ number_format($lc_value,2,'.',',') }}
+            </td>
+
+            <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
+                {{ number_format($export_value,2,'.',',') }}
+            </td>
+
+            <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
+                {{ $remaining_value }}
+            </td>
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{ $exp->contract_issue_date }}
             </td>
-            
+
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{ $exp->lc_contract_type }}
             </td>
@@ -108,7 +142,7 @@
             </td>
         </tr>
         @endforeach
-        
+
     </tbody>
 </table>
 

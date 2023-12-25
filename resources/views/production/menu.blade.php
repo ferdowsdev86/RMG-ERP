@@ -220,6 +220,13 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Finishing WIP Report']))
+                <li class="{{ $segment2 == 'finishing_wip_report' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/finishing_wip_report') }}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Finishing WIP Report</span>
+                    </a>
+                </li>
+                @endif
                 @if (auth()->user()->canany(['Defect Production Report']))
                 <li class="{{ $segment3 == 'defect-production' ? 'active' : '' }}">
                     <a href="{{ url('/production-tracking/reports/defect-production')}}" class="iq-waves-effect">

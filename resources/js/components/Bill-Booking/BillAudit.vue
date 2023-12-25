@@ -705,7 +705,7 @@
                 this.confirmDialog = true;
             },
             statusChange() {
-                this.confirmDialog = false;
+                
                 axios.patch("/bill-audit/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
                     console.log(this.filteredData[this.fieldsConfirm.id]);
 

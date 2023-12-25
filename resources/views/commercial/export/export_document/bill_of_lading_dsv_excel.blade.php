@@ -246,8 +246,11 @@
         <tr valign="middle">
             <td colspan="3" style=" font-size:12px;">
             </td>
-            <td colspan="9" style=" font-size:12px;">HS CODE : {{$export['export']->hs_code??''}}
-            </td>
+            @if($export['export']->buyer_id == 68 && $export['export']->country_id == 30)
+            <td colspan="9" style=" font-size:12px;">NCM CODE : {{$export['export']->hs_code??''}}</td>
+            @else
+            <td colspan="9" style=" font-size:12px;">HS CODE : {{$export['export']->hs_code??''}}</td>
+            @endif
             <td colspan="2" style=" font-size:12px;">
             </td>
         </tr>

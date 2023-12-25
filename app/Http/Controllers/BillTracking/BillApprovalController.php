@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\BillTracking;
 
 use DB;
+use App\User;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
@@ -17,6 +18,7 @@ use App\Models\BillTracking\ChildAccountHead;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Services\BillTracking\BillTrackingService;
+use App\Notifications\BillReceive\BillSubmissionNotification;
 
 
 class BillApprovalController extends Controller
@@ -165,7 +167,7 @@ class BillApprovalController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $billReceive = BillReceive::findOrFail($id);
+            $billReceive = BillReceive::with('bill','subject')->findOrFail($id);
             // if(in_array($billReceive->bill_receive_type,[1,13]))//1= Transport and 13 =Commercial Insurance Charge Import
             // {
                 $status = $request->status == 8 ? 2 : 7;
@@ -188,10 +190,10 @@ class BillApprovalController extends Controller
                 if(in_array($billReceive->bill_receive_type,[1,13]))
                 {
                     $billReceiveHistory->status = 2;
-                    $billReceiveHistory->comment = "Send To Audit";
+                    $billReceiveHistory->comment = "Sent To Audit";
                 }else{
                     $billReceiveHistory->status = $request->status;
-                    $billReceiveHistory->comment = "Send To GRIR";
+                    $billReceiveHistory->comment = "Sent To GRIR";
                 }
             }
 
@@ -203,12 +205,26 @@ class BillApprovalController extends Controller
             if(!in_array($billReceive->bill_receive_type,[13,22]) && $billReceive->status == 2)
             {
                 $journal = $this->billTrackingService->expense_create_journal($billReceive);
-
+                $notify_users = User::permission('Bill Audit')->get();
+                if(!$notify_users->isEmpty())
+                {
+                    $notification_data = [];
+                    $notification_data['url'] = url('/bill-audit');
+                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for audit. Bill tracking code is #$billReceive->code";
+                    foreach ($notify_users as $user) {
+                        $user->notify(new BillSubmissionNotification($notification_data));
+                    }
+                }
             }
-
             $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
             $data['type'] = 'success';
-            $data['message'] = "Approved Successfully";
+            if($billReceive->status == 2)
+            {
+                $data['message'] = "Approved and sent to audit";
+            }else{
+                $data['message'] = "Rejected";
+            }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

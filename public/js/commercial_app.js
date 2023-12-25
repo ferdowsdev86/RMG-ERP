@@ -87179,7 +87179,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
-  var _vm$item$bl_no, _vm$item$hr_unit_name, _vm$item$hr_unit_addr, _vm$item$invoice_no, _vm$item$lc_contract_, _vm$item$shipping_bil, _vm$item$feeder_vesse, _vm$item$port_of_load, _vm$item$fcr_no, _vm$item$forwarder_na, _vm$item$mother_vesse, _vm$item$port_of_load2, _vm$item$port_name, _vm$item$port_name2, _vm$item$total_carton, _vm$item$staffing_loc, _vm$item$hs_code, _vm$item$custom_code, _vm$item$container_no, _vm$item$container_si, _vm$item$container_sl, _vm$item$total_po_qty, _vm$item$feeder_mode;
+  var _vm$item$bl_no, _vm$item$hr_unit_name, _vm$item$hr_unit_addr, _vm$item$invoice_no, _vm$item$lc_contract_, _vm$item$shipping_bil, _vm$item$feeder_vesse, _vm$item$port_of_load, _vm$item$fcr_no, _vm$item$forwarder_na, _vm$item$mother_vesse, _vm$item$port_of_load2, _vm$item$port_name, _vm$item$port_name2, _vm$item$total_carton, _vm$item$staffing_loc, _vm$item$hs_code, _vm$item$hs_code2, _vm$item$custom_code, _vm$item$container_no, _vm$item$container_si, _vm$item$container_sl, _vm$item$total_po_qty, _vm$item$feeder_mode;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -88161,7 +88161,7 @@ var render = function render() {
       colspan: "5",
       rowspan: "1"
     }
-  }, [_c("p", [_vm._v("Stuffing Location:")]), _vm._v(" "), _c("p", [_vm._v(_vm._s((_vm$item$staffing_loc = _vm.item.staffing_location) !== null && _vm$item$staffing_loc !== void 0 ? _vm$item$staffing_loc : ""))]), _vm._v(" "), _c("p"), _vm._v(" "), _c("p", [_vm._v("HS CODE:" + _vm._s((_vm$item$hs_code = _vm.item.hs_code) !== null && _vm$item$hs_code !== void 0 ? _vm$item$hs_code : ""))]), _vm._v(" "), _c("p"), _vm._v(" "), _c("p", [_vm._v("CUSTOM CODE: " + _vm._s((_vm$item$custom_code = _vm.item.custom_code) !== null && _vm$item$custom_code !== void 0 ? _vm$item$custom_code : ""))]), _vm._v(" "), _c("p")]), _vm._v(" "), _c("td", {
+  }, [_c("p", [_vm._v("Stuffing Location:")]), _vm._v(" "), _c("p", [_vm._v(_vm._s((_vm$item$staffing_loc = _vm.item.staffing_location) !== null && _vm$item$staffing_loc !== void 0 ? _vm$item$staffing_loc : ""))]), _vm._v(" "), _c("p"), _vm._v(" "), parseInt(_vm.item.buyer_id) === 68 && parseInt(_vm.item.country_id) === 30 ? _c("p", [_vm._v("NCM CODE:" + _vm._s((_vm$item$hs_code = _vm.item.hs_code) !== null && _vm$item$hs_code !== void 0 ? _vm$item$hs_code : ""))]) : _c("p", [_vm._v("HS CODE:" + _vm._s((_vm$item$hs_code2 = _vm.item.hs_code) !== null && _vm$item$hs_code2 !== void 0 ? _vm$item$hs_code2 : ""))]), _vm._v(" "), _c("p"), _vm._v(" "), _c("p", [_vm._v("CUSTOM CODE: " + _vm._s((_vm$item$custom_code = _vm.item.custom_code) !== null && _vm$item$custom_code !== void 0 ? _vm$item$custom_code : ""))]), _vm._v(" "), _c("p")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "11px",
       "border-right": "1px solid black",

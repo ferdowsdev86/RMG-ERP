@@ -7006,7 +7006,7 @@ class ReportBuilderController extends Controller
                 'f.zip',
                 'f.address',
                 'j.port_name',
-                'k.dc_code',
+                'k.dc_code','l.name as notify_party',
                 'l.address as notify_address',
                 'm.hr_unit_name',
                 'm.hr_unit_address',

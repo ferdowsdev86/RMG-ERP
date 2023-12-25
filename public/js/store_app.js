@@ -34518,7 +34518,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])]), _vm._v(" "), row.im_qty == null ? _c("a", {
+      }, [_vm._v("View")])]), _vm._v(" "), row.im_qty == null || row.im_qty == 0 ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button"

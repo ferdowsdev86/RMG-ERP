@@ -26,6 +26,12 @@ xhrReq.interceptors.response.use(
             }, 3000);
 
         }
+        if (error.response && error.response.status == 419) {
+            $.notify("Reloading in 3 sec.", "error");
+            setTimeout(function () {
+                window.location.reload();
+            }, 3000);
+        }
         return Promise.reject(error);
     }
 );

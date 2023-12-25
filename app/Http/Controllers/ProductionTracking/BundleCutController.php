@@ -401,6 +401,78 @@ class BundleCutController extends Controller
         return response()->json($data);
     }
 
+    public function multiRecords(Request $request)
+    {
+        $markerSl = array_flip($request->marker);
+        // dd($markerSl, $request->all());
+        try {
+            $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
+                ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no',
+                'csz.po_id', 'm.body', 'm.start_no',
+                 'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
+                  'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 's.shade_remarks',
+                   'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'csgd.line_id')
+                ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
+                ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+                ->join('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
+                ->join('mr_style AS ms', 'ms.stl_id', 'm.stl_id')
+                ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'm.st_marker_id', 'cpms.id')
+                ->leftJoin('mbm_production.cut_statement_generate_details as csgd', 'cpms.id', 'csgd.cpms_id')
+                ->whereIn('m.id', $request->marker)
+                ->get();
+            
+            $getLine = line_by_id();
+            $data = collect($records)->groupBy('id', true)
+            ->map(function($rec, $key)use($getLine, $markerSl){
+                $gr = [];
+                $record = $rec->map(function($q)use($getLine){
+                    $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
+                    $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
+                    preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
+                    if(!isset($match[0]) || $match[0] == ''){
+                        $match[0] = $q->body;
+                    }
+                    $q->shrinkage = $match[0]??'';
+                    return $q;
+                });
+                $gr['serial'] = $markerSl[$key]??1;
+                $gr['cut_no'] = $record->first()->cut_no;
+                $gr['id'] = $record->first()->id;
+                $gr['sg'] = $record->first()->body;
+                $gr['po_remarks'] = $record->first()->po_remarks;
+                $gr['stl_remark'] = $record->first()->stl_remarks;
+                $gr['total_qty'] = $record->sum('qty');
+                $gr['records'] = $record->groupby(['size', 'size_group']);
+                return $gr;
+            })->sortBy('serial')->values();
+            // odd even convert
+            $odd = [];
+            $even = [];
+            $view_mode = $request->view_mode;
+            if(count($data) == 1){
+                $view_mode = '1';
+            }
+            if($view_mode == '1'){
+                $data_records[] = $data;
+            }else{
+                for ($i=0; $i < count($data); $i++) { 
+                    if($i % 2 == 0){
+                        $even[] = $data[$i];
+                    }else{
+                        $odd[] = $data[$i];
+                    }
+                }
+                $data_records[0] = $even??[];
+                $data_records[1] = $odd??[];
+            }
+              
+            return view('production.bundle-cut.multi_recode', compact('data_records', 'view_mode'));
+        } catch (\Exception $e) {
+            return 'error';
+        }
+    }
+
     public function style_list(Request $request)
     {
         $search_text = $request->search_text;

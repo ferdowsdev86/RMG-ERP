@@ -2040,16 +2040,7 @@ class TestXYZController extends Controller
 
     public function bonusUploadExcel()
     {
-        $getData = array(
-            '16K101440N' => 21715,
-            '16D101397N' => 10215,
-            '15J075019L' => 18500,
-            '15J075024L' => 12786,
-            '16E075022L' => 12429,
-            '16K065037K' => 12786,
-            '17L000121A' => 8858,
-            '18K000107A' => 7786,
-        );
+        $getData = [];
 
         $getId = array_keys($getData);
         $getEmployee = DB::table('hr_as_basic_info AS b')

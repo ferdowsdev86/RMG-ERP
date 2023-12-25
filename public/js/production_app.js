@@ -11961,10 +11961,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       dataUrl: window.location.origin + "/production/bundle-cut-data-list",
       bundleRecordModal: false,
       bundleSlipModal: false,
+      list_view: true,
+      grid_view: false,
+      view_mode: '1',
       btnLoader: false,
       loading: true,
       marker_statements: {},
-      viewData: []
+      viewData: [],
+      cut_marker: [],
+      select_marker: [],
+      serial_marker: []
     };
   },
   created: function created() {
@@ -12083,6 +12089,59 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       })["catch"](function (err) {
         return console.log(err);
       });
+    },
+    onClickCut: function onClickCut() {
+      var _this6 = this;
+      this.cut_marker = [];
+      this.serial_marker = [];
+      Object.values(this.select_marker).forEach(function (val) {
+        _this6.cut_marker.push(val.bundle_id);
+        _this6.serial_marker.push(val.cut_no);
+      });
+    },
+    onClickView: function onClickView(value) {
+      this.view_mode = value;
+      if (value === '1') {
+        this.list_view = true;
+        this.grid_view = false;
+      } else {
+        this.list_view = false;
+        this.grid_view = true;
+      }
+    },
+    multipleRecord: function multipleRecord() {
+      var _this7 = this;
+      // console.log(this.cut_marker)
+      $('.app-loader').show();
+      axios.get(this.base_url + '/production/bundle-cut-multi-records', {
+        params: {
+          marker: this.cut_marker,
+          view_mode: this.view_mode
+        }
+      }).then(function (response) {
+        // console.log(response.data)
+        if (response.data !== 'error') {
+          $("#multi_print").html(response.data);
+          // this.printReport('multi_print');
+          setTimeout(function () {
+            $("#printMeMulti").click();
+            $('.app-loader').hide();
+          }, 700);
+        } else {
+          $.notify('Something wrong, please try again!', 'error');
+          $('.app-loader').hide();
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        _this7.errors = true;
+      });
+    },
+    printReport: function printReport(printArea) {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/print/production/cut-plan.css"]
+      });
+      print.render(document.getElementById(printArea));
     }
   },
   mounted: function mounted() {
@@ -42157,7 +42216,12 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(_vm._s(_vm.item.order_code) + " - " + _vm._s(_vm.item.clr_code_name) + " - Bundle info")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.item.order_code) + " - " + _vm._s(_vm.item.clr_code_name) + " - Bundle info")]), _vm._v(" "), _c("button", {
+    attrs: {
+      onclick: "printMe('multi_print')",
+      id: "printMeMulti"
+    }
+  }, [_vm._v(" ")])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 text-right",
     staticStyle: {
       display: "flex",
@@ -42203,7 +42267,48 @@ var render = function render() {
         attrs: {
           rowspan: cut.total_cut
         }
-      }, [_vm._v("\n                                                " + _vm._s(cut.cut_no) + "\n                                            ")]) : _vm._e(), _vm._v(" "), _c("td", {
+      }, [marker.lock_status === 1 ? _c("div", {
+        staticClass: "form-check form-check-inline"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.select_marker,
+          expression: "select_marker"
+        }],
+        staticClass: "form-check-input",
+        attrs: {
+          type: "checkbox",
+          id: i + "mark_" + j
+        },
+        domProps: {
+          value: marker,
+          checked: Array.isArray(_vm.select_marker) ? _vm._i(_vm.select_marker, marker) > -1 : _vm.select_marker
+        },
+        on: {
+          change: [function ($event) {
+            var $$a = _vm.select_marker,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+            if (Array.isArray($$a)) {
+              var $$v = marker,
+                $$i = _vm._i($$a, $$v);
+              if ($$el.checked) {
+                $$i < 0 && (_vm.select_marker = $$a.concat([$$v]));
+              } else {
+                $$i > -1 && (_vm.select_marker = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+              }
+            } else {
+              _vm.select_marker = $$c;
+            }
+          }, _vm.onClickCut]
+        }
+      }), _vm._v(" "), _c("label", {
+        staticClass: "form-check-label",
+        attrs: {
+          "for": i + "mark_" + j
+        }
+      }, [_c("strong", [_vm._v(_vm._s(cut.cut_no))])])]) : _c("strong", [_vm._v(_vm._s(cut.cut_no))])]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                " + _vm._s(marker.st_marker_no) + "\n                                            ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
@@ -42278,7 +42383,98 @@ var render = function render() {
         staticClass: "las la-file-contract row_icon"
       })]) : _c("a", [_vm._v("-")])])]);
     });
-  }), _vm._v(" "), _vm.marker_statements.cuts.length === 0 ? _c("tr", [_vm._m(2)]) : _vm._e()], 2)])])])])])])])]), _vm._v(" "), _vm.bundleRecordModal ? _c("BundleRecord", {
+  }), _vm._v(" "), _vm.marker_statements.cuts.length === 0 ? _c("tr", [_vm._m(2)]) : _vm._e()], 2)]), _vm._v(" "), _vm.cut_marker.length > 0 ? _c("div", {}, [_c("br"), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4 p-2"
+  }, [_c("h4", {
+    staticClass: "text-center"
+  }, [_vm._v("Print Preview")]), _vm._v(" "), _vm.view_mode === "2" ? _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      border: "1px solid #ccc",
+      "margin-top": "5px",
+      "padding-left": "5px"
+    }
+  }, _vm._l(_vm.serial_marker, function (m) {
+    return _c("div", {
+      staticClass: "col-6"
+    }, [_c("p", {
+      staticClass: "text-center",
+      staticStyle: {
+        border: "1px solid #ccc"
+      }
+    }, [_vm._v(" " + _vm._s(m))])]);
+  }), 0) : _c("div", _vm._l(_vm.serial_marker, function (m) {
+    return _c("p", {
+      staticClass: "text-center",
+      staticStyle: {
+        border: "1px solid #ccc"
+      }
+    }, [_vm._v(" " + _vm._s(m))]);
+  }), 0)]), _vm._v(" "), _c("div", {
+    staticClass: "col-8"
+  })])]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "hide",
+    attrs: {
+      id: "multi_print"
+    }
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer p-0"
+  }, [_vm.cut_marker.length > 0 ? _c("div", {
+    staticClass: "row m-0"
+  }, [_c("div", {
+    staticClass: "col-sm-8 pr-0"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 pl-0 text-right"
+  }, [_c("a", {
+    staticClass: "btn view list_view no-padding",
+    "class": _vm.list_view ? "active" : "",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Summary Report View",
+      id: "1"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.onClickView("1");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-database"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn view grid_view no-padding",
+    "class": _vm.grid_view ? "active" : "",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Details Report View",
+      id: "0"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.onClickView("2");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "lab la-microsoft"
+  })]), _vm._v("\n                                    \n                                "), _c("button", {
+    staticClass: "btn btn-success btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.multipleRecord();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-print"
+  }), _vm._v(" Record")])])]) : _vm._e()])])])])])]), _vm._v(" "), _vm.bundleRecordModal ? _c("BundleRecord", {
     attrs: {
       item: _vm.viewData
     },
@@ -67110,7 +67306,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.right-modal-sm-width[data-v-45fb0bbe] {\r\n    width: 80% !important;\n}\n.btn-outline-secondary:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.btn-outline-success:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.row_icon[data-v-45fb0bbe]{\r\n    font-size: 27px;\r\n    color: #000;\n}\n.modal-header[data-v-45fb0bbe] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-btn[data-v-45fb0bbe]{\r\n    width:30px !important;\r\n    height:30px !important;\r\n    padding: 0.25rem !important;\r\n    margin-top: 2px !important;\n}\n.va-top[data-v-45fb0bbe]{\r\n    vertical-align: top;\n}\r\n", ""]);
+exports.push([module.i, "\n.view.active i[data-v-45fb0bbe] {\r\n    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);\r\n    color: #fff;\r\n    border-color: #089bab;\n}\n.right-modal-sm-width[data-v-45fb0bbe] {\r\n    width: 80% !important;\n}\n.btn-outline-secondary:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.btn-outline-success:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.row_icon[data-v-45fb0bbe]{\r\n    font-size: 27px;\r\n    color: #000;\n}\n.modal-header[data-v-45fb0bbe] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-btn[data-v-45fb0bbe]{\r\n    width:30px !important;\r\n    height:30px !important;\r\n    padding: 0.25rem !important;\r\n    margin-top: 2px !important;\n}\n.va-top[data-v-45fb0bbe]{\r\n    vertical-align: top;\n}\r\n", ""]);
 
 // exports
 

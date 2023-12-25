@@ -210,7 +210,7 @@
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                         <span class="text-black">View</span>
                                                                     </a>
-                                                                    <a v-if="row.im_qty == null" @click="edit(row.id)" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <a v-if="row.im_qty == null || row.im_qty == 0" @click="edit(row.id)" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                         <i class="ace-icon fa fa-edit bigger-120"></i>
                                                                         <span class="text-black">Edit</span>
                                                                     </a>

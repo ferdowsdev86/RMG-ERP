@@ -13,6 +13,7 @@ use App\Models\Commercial\Setup\ShippingCompany;
 class BillTrackingService
 {
     protected $financeService;
+    protected const PAYMENT_TYPE = [1 => 'cash',2=>'bank-transfer',3=>'others-gl'];
     public function __construct(FinanceService $financeService)
     {
         $this->financeService = $financeService;
@@ -53,43 +54,50 @@ class BillTrackingService
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             if($billReceive->bill_receive_type == 1)
             {
-                if($billReceive->supplier_id)
+                $supplier = $this->supplier_info($billReceive);
+                if($supplier['payable_account_id'] && $billReceive->coa_id)
                 {
-                    $transport_supplier = TrSupplier::findOrFail($billReceive->supplier_id);
-                    $supplier_name = $transport_supplier->name." ($transport_supplier->code)";
-                    $payable_account_id = $transport_supplier->payable_account_id;
-                }else{
-                    $billType = BillType::find($billReceive->bill_receive_type);
-                    $supplier_name = $billReceive->supplier_name;
-                    $payable_account_id = $billType->coa_id;
-                }
-                if($payable_account_id && $billReceive->coa_id)
-                {
+                    $comm_invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->com_invoice)->pluck('commercial_invoice')->all()) : '';
                     $invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->invoice)->pluck('invoice')->all()) : '';
                     $trucks = !$billReceive->truck_no->isEmpty() ? implode(', ',collect($billReceive->truck_no)->pluck('truck_no')->all()) : '';
+
+                    $json_details = [];
+                    $json_details[] =  ['key'=> 'Bill No.','value'=> $billReceive->code];
+                    if($comm_invoice)
+                    {
+                        $json_details[] =  ['key'=> 'Invoice No.','value'=> $comm_invoice];
+                    }
+                    if($invoice)
+                    {
+                        $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
+                    }
+                    if($trucks)
+                    {
+                        $json_details[] =  ['key'=> 'Truck No.','value'=> $trucks];
+                    }
+                    if($supplier['supplier_name'])
+                    {
+                        $json_details[] =  ['key'=> $supplier['supplier_type'],'value'=> $supplier['supplier_name']];
+                    }
+                    $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
+                    $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
                     $json_data = (object)[
-                        'source_point' => 'TRANSPORT BILL SETTLEMENT',
+                        'source_point' => 'BILL SETTLEMENT',
                         'show_json_data' => 1,
-                        'details' => [
-                            ['key'=> 'INVOICE NO.','value'=> $invoice],
-                            ['key'=> 'TRANSPORT SUPPLIER','value'=> $supplier_name],
-                            ['key'=> 'TRUCK NO.','value'=> $trucks],
-                            ['key'=> 'AMOUNT','value'=> $billReceive->amount],
-                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))],
-                        ],
+                        'details' => $json_details,
                         'subject_id' => $billReceive->id,
-                        'subject_type' => 'tbs',
+                        'subject_type' => 'bill_settlement',
                     ];
 
                     $item_data = [];
 
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $payable_account_id,
+                        'chart_of_account_id' => $supplier['payable_account_id'],
                         'debit' => $billReceive->amount,
                         'credit' => 0,
-                        'narration' => "Transport Bill Settlement :: ".$supplier_name,
-                        'type' => 'tbs',
+                        'narration' => "Transport Bill Settlement :: ".$supplier['supplier_name'],
+                        'type' => 'bill_settlement',
                         'source' => $billReceive->id
                     ]);
 
@@ -99,25 +107,25 @@ class BillTrackingService
                         'debit' => 0,
                         'credit' => $billReceive->amount,
                         'narration' => "Transport Bill Settlement :: [INV NO:: ".$invoice."]",
-                        'type' => 'tbs',
+                        'type' => 'bill_settlement',
                         'source' => $billReceive->id,
                     ]);
 
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'TBS', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     if($billReceive->supplier_id)
                     {
                         $supplier_ledger = (object)[
                             'supplier_id' => $billReceive->supplier_id,
-                            'date' => $billReceive->bill_of_date,
+                            'date' => date('Y-m-d'),
                             'debit' => $billReceive->amount,
                             'credit' => 0,
-                            'payment_type' => 'bank-transfer',
-                            'payment_details' => 'Transport Bill Settlement',
-                            'notes' => "Transport Bill Settlement :: [INV NO:: ".$invoice."]",
+                            'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                            'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
+                            'notes' => $billReceive->bill->bill_type." Bill Settlement :: [INV NO:: ".$invoice."]",
                             'bank_account_id' => 0,
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchangeRateId,
-                            'supplier_type'=>3
+                            'supplier_type'=> $supplier['supplier_type']
                         ];
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
                     }
@@ -154,7 +162,7 @@ class BillTrackingService
                                 ['key'=> 'MC NO','value'=> $item->mc_prefix_code],
                                 ['key'=> 'MC DATE','value'=> date('d-M-y',strtotime($item->marine_cover_date))],
                                 ['key'=> 'AMOUNT','value'=> $item->insurance_charge],
-                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($$billReceive->bill_of_date))],
+                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))],
                                 ['key'=> 'PROVISION CHARGE SETTLEMENT','value'=> 'YES'],
                             ],
                             'subject_id' => $item->btb_master_id,
@@ -240,7 +248,7 @@ class BillTrackingService
                     if($type->amount > 0 && (isset($type->coa_id) && !empty($type->payable_coa_id)))
                     {
                         $provision_cost = isset($import_provision_journal[$type->coa_id]) ? $import_provision_journal[$type->coa_id] : 0;
-                        $misc_cost_diff = $type->amount - $provision_cost;
+                        $misc_cost_diff = $provision_cost - $type->amount;
                         $total_amount = number_format($type->amount,2,'.','');
                         $json_data = (object)[
                             'source_point' => "C&F Import Charge (".$type->name.") Settlement",
@@ -259,7 +267,7 @@ class BillTrackingService
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                            'debit' => $total_amount,
+                            'debit' => $provision_cost,
                             'credit' => 0,
                             'narration' => "Provision Charge Settlement :: [B/L NO.: ".$import_bill_master->import_master->transp_doc_no1."] ".$type->name,
                             'type' => 'pcs',
@@ -278,7 +286,7 @@ class BillTrackingService
                         {
                             array_push($item_data, [
                                 'cost_centre_id' => 2,
-                                'chart_of_account_id' => $default_coa['cogs_mc_acc_id'],
+                                'chart_of_account_id' => $default_coa['expense_acc_id'],
                                 'debit' => number_format(str_replace('-','',$misc_cost_diff),2,'.',''),
                                 'credit' => 0,
                                 'narration' => "COGS Manual Charge :: [B/L NO.: ".$import_bill_master->import_master->transp_doc_no1."] ".$type->name,
@@ -288,7 +296,7 @@ class BillTrackingService
                         }elseif ($misc_cost_diff > 0) {
                             array_push($item_data, [
                                 'cost_centre_id' => 2,
-                                'chart_of_account_id' => $default_coa['cogs_mc_acc_id'],
+                                'chart_of_account_id' => $default_coa['expense_acc_id'],
                                 'debit' => 0,
                                 'credit' => number_format($misc_cost_diff,2,'.',''),
                                 'narration' => "COGS Manual Charge :: [B/L NO.: ".$import_bill_master->import_master->transp_doc_no1."] ".$type->name,
@@ -296,7 +304,7 @@ class BillTrackingService
                                 'source' => $import_bill_master->import_master->id,
                             ]);
                         }
-                        // dd($item_data);
+
                         $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'PCS', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 
                         // EmployeeLedger::create([
@@ -336,7 +344,6 @@ class BillTrackingService
 
             if($default_coa['expense_acc_id'] && $default_coa['grir_account'])
             {
-
                 $supplier = $this->supplier_info($billReceive);
                 $comm_invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->com_invoice)->pluck('commercial_invoice')->all()) : '';
                 $invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->invoice)->pluck('invoice')->all()) : '';
@@ -447,7 +454,8 @@ class BillTrackingService
                     $json_details[] =  ['key'=> $supplier['supplier_type'],'value'=> $supplier['supplier_name']];
                 }
                 $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
-                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
+                // $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
+                $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
                 $json_data = (object)[
                     'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
                     'show_json_data' => 1,
@@ -478,8 +486,24 @@ class BillTrackingService
                     'source' => $billReceive->id,
                 ]);
 
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Provision', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                if($billReceive->supplier_id)
+                {
+                    $supplier_ledger = (object)[
+                        'supplier_id' => $billReceive->supplier_id,
+                        'date' => date('Y-m-d'),
+                        'debit' => 0,
+                        'credit' => $billReceive->amount,
+                        'payment_type' => 'bank-transfer',
+                        'payment_details' => $billReceive->bill->bill_type.' Bill Payable',
+                        'notes' => $billReceive->bill->bill_type." Bill Payable :: [INV NO:: ".$invoice."]",
+                        'bank_account_id' => 0,
+                        'supplier_payment_id' => 0,
+                        'exchange_rate_id' =>  $exchangeRateId,
+                        'supplier_type'=> $supplier['supplier_type']
+                    ];
+                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                }
                 if($journal['success'] == true)
                 {
                     $data['status'] = true;
@@ -502,6 +526,7 @@ class BillTrackingService
         $supplier_type = 'Supplier';
         $supplier_name = '';
         $billType = BillType::find($billReceive->bill_receive_type);
+        $stype = '';//supplier type for finance supplier ledger
         if($billReceive->supplier_id)
         {
             if($billType->supplier_type == 1)
@@ -509,20 +534,24 @@ class BillTrackingService
                 $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $supplier->sup_name." ($supplier->sup_code)";
                 $payable_account_id = $supplier->payable_account_id;
+                $stype = 1;
             }elseif ($billType->supplier_type == 2) {
                 $transport_supplier = TrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $transport_supplier->name." ($transport_supplier->code)";
                 $payable_account_id = $transport_supplier->payable_account_id;
+                $stype = 3;
             }elseif ($billType->supplier_type == 3) {
                 $forwarder = ShippingCompany::findOrFail($billReceive->supplier_id);
                 $supplier_name = $forwarder->ship_company_name;
                 $supplier_type = 'Forwarder';
                 $payable_account_id = $billType->coa_id;
+                $stype = 4;
             }elseif ($billType->supplier_type == 4) {
                 $forwarder = ExportForwarder::findOrFail($billReceive->supplier_id);
                 $supplier_name = $forwarder->name;
                 $supplier_type = 'Forwarder';
                 $payable_account_id = $billType->coa_id;
+                $stype = 5;
             }
         }else{
             $supplier_name = $billReceive->supplier_name;
@@ -532,6 +561,7 @@ class BillTrackingService
             'supplier_type'=>$supplier_type,
             'supplier_name'=>$supplier_name,
             'payable_account_id'=>$payable_account_id,
+            'supplier_type'=>$stype,
         ];
     }
 }

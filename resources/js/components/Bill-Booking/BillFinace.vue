@@ -119,13 +119,30 @@
                                             <label for="comment">Comment</label>
                                         </div>
                                     </div>
-                                    <div class="col-12 pb-5" v-if="!([22,23]).includes(parseInt(fieldsConfirm.bill_receive_type))">
+                                    <div class="col-12" v-if="confirmButton && !commentBox">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select  v-model="fieldsConfirm.payment_method"
+                                                        :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
+                                                        placeholder="Select Please..."/>
+                                            <label :for="'payment_method'">Payment Method</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12" v-if="[1,2].includes(fieldsConfirm.payment_method)">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <v-select  v-model="fieldsConfirm.coa_id"
                                                         :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
                                                         :selectable="acc => acc.selectable"
                                                         placeholder="Select Account..."/>
                                             <label :for="'coa_id'">Payment Head</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12" v-if="fieldsConfirm.payment_method === 3">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select  v-model="fieldsConfirm.iou_id"
+                                                        :options="attributes.chart_of_accounts" label="value" id="iou_id" :reduce="(acc) => acc.id"
+                                                        :selectable="acc => acc.selectable"
+                                                        placeholder="Select Account..."/>
+                                            <label :for="'iou_id'">IOU</label>
                                         </div>
                                     </div>
                                 </div>
@@ -376,7 +393,7 @@
                 viewDialog: false,
                 dialogView: true,
                 dialog: false,
-
+                payments_types:[{key:'Cash',value:1},{key:'Bank',value:2},{key:'IOU Adjustment',value:3}],
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
@@ -403,7 +420,9 @@
                     expense_head: "",
                     cost_center: "",
                     coa_id:'',
-                    bill_receive_type:''
+                    bill_receive_type:'',
+                    payment_method:'',
+                    iou_id:''
                 },
                 search_params: {
                     unit: [],
@@ -423,6 +442,15 @@
                     {
                         text: "Unit",
                         value: "unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
+                        text: "Bill Tracking No.",
+                        value: "code",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -586,7 +614,9 @@
                         expense_head: "",
                         cost_center: "",
                         bill_receive_type:'',
-                        coa_id:''
+                        coa_id:'',
+                        payment_method:'',
+                        iou_id:''
                     };
                 });
             },

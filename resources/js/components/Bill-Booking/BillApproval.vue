@@ -629,7 +629,7 @@
             },
 
             statusChange() {
-                this.confirmDialog = false;
+
                 axios.patch("/bill-tracking-approval/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
                     $.notify(response.data.message,response.data.type);
                     if (response.data.value.status == 9) {

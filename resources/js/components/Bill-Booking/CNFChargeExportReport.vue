@@ -56,7 +56,7 @@
                                       <tr>
                                           <td style="text-transform:uppercase;text-align:center;padding-bottom:10px;">
                                               <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 18px;border: 2px solid black;width: 190px;margin: 0 auto;">C&F Export Bill</h5>
-                                              <!-- <p><b style="font-size: 13px;">Date : </b>{{ dateFormat(item.bl_date) }}</p> -->
+                                              <p><b style="font-size: 13px;">Date : </b>{{ $parent.dateFormat(item.bill_of_date) }}</p>
                                           </td>
                                       </tr>
                                   </tbody>

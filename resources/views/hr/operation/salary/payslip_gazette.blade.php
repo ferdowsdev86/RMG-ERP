@@ -70,17 +70,28 @@
                         </td>
                     </tr>
                 </table>
-
+                @php
+                    $newSalary = $gazette_salary[$emp->as_id]??'';
+                @endphp
                 <div class="row" style="">
                     <div class="col" style="width:47%; float:left; border-right: 1px solid #ccc; padding-right:15px; margin-right:5px; margin-bottom:25px;">
                         <div class="old_slip">
                             <p>
-                                @if(isset($designation[$emp->as_designation_id]))
+                                <p style="">পূর্বের পদবীঃ <span style="color:hotpink;">
+                                    @php
+                                        if($newSalary != ''){
+                                            $oldDe = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $newSalary->old_designation));
+                                            echo $designation_name[$oldDe]??'';
+                                        }
+                                    @endphp
+                                </span>, 
+                                পূর্বের গ্রেডঃ <span style="color:hotpink;">{{ $newSalary != ''?eng_to_bn($newSalary->old_grade):'--' }}</span></p>
+                                <!-- @if(isset($designation[$emp->as_designation_id]))
                                     @if($designation[$emp->as_designation_id]['hr_designation_grade'] > 0 || $designation[$emp->as_designation_id]['hr_designation_grade'] != null)
                                     
                                     <p style="">পূর্বের পদবীঃ <span style="color:hotpink;">{{ $designation[$emp->as_designation_id]['hr_designation_name_bn']}}</span>, পূর্বের গ্রেডঃ <span style="color:hotpink;">{{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</span></p>
                                     @endif
-                                @endif
+                                @endif -->
                             </p>
                             <hr style="margin-top: 0px;">
                             <table style="width:100%;">
@@ -96,44 +107,45 @@
                                         @if($emp->ot_status>0)
                                         <p>অতিরিক্ত কাজের মজুরী হার </p>
                                         @endif
-                                        @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
-                                           <p><b>বর্ধিত বেতন </b></p>
-                                        @endif
+                                        
                                     </td>
                                     <td style="text-align: right;color:hotpink;">
                                         <p></p>
                                         <p>
-                                           {{ eng_to_bn($emp->basic) }}
+                                           {{ $newSalary != ''?eng_to_bn(ceil($newSalary->old_basic)):'--' }}
                                        </p>
                                         <p>
-                                            {{ eng_to_bn($emp->house) }}
+                                            {{ $newSalary != ''?eng_to_bn((int)$newSalary->old_house_rent):'--' }}
                                         </p>
                                         <p>
-                                        {{ eng_to_bn($emp->medical) }}
+                                            {{ $newSalary != ''?eng_to_bn((int)$newSalary->old_medical):'--' }}
                                         </p>
-                                        <p> {{ eng_to_bn($emp->transport) }}
+                                        <p> 
+                                            {{ $newSalary != ''?eng_to_bn((int)$newSalary->old_transport):'--' }}
                                         </p>
-                                        <p> {{ eng_to_bn($emp->food) }}
+                                        <p> 
+                                            {{ $newSalary != ''?eng_to_bn((int)$newSalary->old_food):'--' }}
                                         </p>
-                                        <p style="border-top:1px solid #999"> {{ eng_to_bn($emp->basic+$emp->house+$emp->medical+$emp->transport+$emp->food) }}
+                                        <p style="border-top:1px solid #999"> 
+                                            {{ $newSalary != ''?eng_to_bn((int)$newSalary->old_salary):'--' }}
                                         </p>
                                         @if($emp->ot_status>0)
-                                        <p > {{ eng_to_bn($emp->ot_rate) }} </p>
+                                        <p > 
+                                            @if($newSalary != '' && (float)$newSalary->old_basic > 0)
+                                            {{ eng_to_bn(number_format(ceil($newSalary->old_basic)/104, 2, '.', ''))??'--' }}
+                                            @else
+                                            --
+                                            @endif
+                                        </p>
                                         @endif
-                                        @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
-                                            <p>
-                                                <b>{{ eng_to_bn($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}</b>
-                                            </p>
-                                        @endif
+                                        
                                     </td>
                                 </tr>
                             </table>
                         </div>
                     </div>
                     <div class="col" style="width:48%; float:left; margin-bottom:25px;">
-                        @php
-                            $newSalary = $gazette_salary[$emp->as_id]??'';
-                        @endphp
+                        
 
                         <div class="new_slip">
                             <p>

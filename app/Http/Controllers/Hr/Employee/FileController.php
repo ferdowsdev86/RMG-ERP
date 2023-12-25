@@ -31,6 +31,9 @@ class FileController extends Controller
 	            'rocket_requisition'=> 'Rocket Account Requisition',
 	            'performance_appraisal_form'=> 'Performance Appraisal'
 	        ];
+	    if(auth()->user()->can('Increment List')){
+        	$type['wages_adjustment'] = 'Wages Adjustment';
+        }
         $data['files'] = $type;
         if(auth()->user()->can('Increment List')){
         	$data['files']['increment'] = 'Increment';
@@ -43,7 +46,7 @@ class FileController extends Controller
 	public function getFile(Request $request)
 	{
 		$input = $request->all();
-		//  dd($input);
+		 // dd($input);
 		$input['area'] = isset($request['area'])?$request['area']:'';
 		$input['unit'] = isset($request['unit'])?$request['unit']:'';
 		$input['location'] = isset($request['location'])?$request['location']:'';
@@ -60,7 +63,7 @@ class FileController extends Controller
         	ini_set('zlib.output_compression', 1);
         	// employee basic sql binding
             $emp = DB::table('hr_as_basic_info as b');
-        	if($input['files'] == 'increment'){
+        	if(in_array($input['files'], ['increment', 'wages_adjustment'])){
         		$emp->select(
             		'b.as_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_doj', 'b.associate_id', 'b.temp_id', 'b.as_name', 'b.as_gender', 'b.as_ot', 'b.as_oracle_code', 'b.as_oracle_sl',
             		'bn.hr_bn_associate_name',
@@ -124,7 +127,7 @@ class FileController extends Controller
 	            })
 	            ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', '=', 'b.associate_id')
 	            ->leftJoin('hr_benefits AS be', 'be.ben_as_id', '=' , 'b.associate_id');
-	        if($input['files'] != 'increment'){
+	        if(!in_array($input['files'], ['increment', 'wages_adjustment'])){
 	            $emp->leftJoin("hr_as_adv_info AS a", "a.emp_adv_info_as_id", "=", "b.associate_id")
 	            #permanent district & upazilla
 	            ->leftJoin('hr_dist AS per_dist', 'per_dist.dis_id', '=', 'a.emp_adv_info_per_dist')
@@ -144,7 +147,6 @@ class FileController extends Controller
 		    if($input['files'] == 'night_concern'){
 		    	$emp->where('as_gender','Female');
 		    }
-
 
 		    $data['employees'] = $emp->get();
 		    // dd($data);
@@ -221,6 +223,21 @@ class FileController extends Controller
 	            ->select('education_degree_title', 'id')
 	            ->pluck('education_degree_title', 'id');
 		        $view = view('hr.employee.files.performance_appraisal_form', $data)->render();
+		    }else if($input['files'] == 'wages_adjustment'){
+		    	$gazetteQuery = DB::table('hr_salary_gazette')
+                    ->select('associate_id', 'old_grade', 'old_basic', 'old_house_rent', 'old_medical', 'old_transport', 'old_food', 'old_salary', 'old_designation', 'new_grade', 'new_basic', 'new_house_rent', 'new_medical', 'new_transport', 'new_food', 'new_salary', 'new_designation', 'new_grade_section');
+                if(isset($input['unit']) && $input['unit'] != ''){
+                    $gazetteQuery->where('unit_id', $input['unit']);
+                }else if(isset($input['as_id']) && count($input['as_id']) > 0){
+                	$gazetteQuery->whereIn('associate_id', $input['as_id']);
+                }
+                $data['gazette_data'] = $gazetteQuery->get()->keyBy('associate_id');
+                $designa = collect($data['designation'])->pluck('hr_designation_name', 'hr_designation_name_bn')->toArray();
+                $designa = array_map(function($val) { return strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $val)); }, $designa);
+                $data['designation_name'] = array_flip($designa);
+                $data['print_date'] = isset($input['report_print_date'])?date('Y-m-d', strtotime($input['report_print_date'])):date('Y-m-d');
+                // dd($data['employees']);
+                $view = view('hr.common.wages_adjustment', $data)->render();
 		    }
 
 	        return response([

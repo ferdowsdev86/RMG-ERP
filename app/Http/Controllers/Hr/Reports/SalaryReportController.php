@@ -258,7 +258,7 @@ class SalaryReportController extends Controller
                 });
             }else{
                 $gazetteQuery = DB::table('hr_salary_gazette')
-                    ->select('associate_id', 'new_grade', 'new_basic', 'new_house_rent', 'new_medical', 'new_transport', 'new_food', 'new_salary', 'new_designation', 'new_grade_section');
+                    ->select('associate_id', 'old_grade', 'old_basic', 'old_house_rent', 'old_medical', 'old_transport', 'old_food', 'old_salary', 'old_designation', 'new_grade', 'new_basic', 'new_house_rent', 'new_medical', 'new_transport', 'new_food', 'new_salary', 'new_designation', 'new_grade_section');
                 if(isset($request->unit) && count($request->unit) > 0){
                     $gazetteQuery->whereIn('unit_id', $request->unit);
                 }

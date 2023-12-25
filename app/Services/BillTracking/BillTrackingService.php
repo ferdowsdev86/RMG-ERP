@@ -127,7 +127,7 @@ class BillTrackingService
                             'exchange_rate_id' =>  $exchangeRateId,
                             'supplier_type'=> $supplier['supplier_type']
                         ];
-                        $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                        $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
                     }
 
                     if($journal['success'] == true)
@@ -502,7 +502,7 @@ class BillTrackingService
                         'exchange_rate_id' =>  $exchangeRateId,
                         'supplier_type'=> $supplier['supplier_type']
                     ];
-                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
                 }
                 if($journal['success'] == true)
                 {

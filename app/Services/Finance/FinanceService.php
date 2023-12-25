@@ -96,8 +96,8 @@ class FinanceService
         ];
     }
 
-    public function saveSupplierLedger($supplier_ledger){
-        $opening_balance = $this->supplierOpeningBalance($supplier_ledger->supplier_id);
+    public function saveSupplierLedger($supplier_ledger,$supplier_type=null){
+        $opening_balance = $this->supplierOpeningBalance($supplier_ledger->supplier_id,$supplier_type);
         $closing_balance = ((($supplier_ledger->debit*-1)+$supplier_ledger->credit))+$opening_balance['balance'];
 
         return SupplierLedgers::create([
@@ -113,12 +113,12 @@ class FinanceService
             'payment_details' => $supplier_ledger->payment_details,
             'notes' => $supplier_ledger->notes,
             'bank_account_id' => $supplier_ledger->bank_account_id,
-            'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : 1
+            'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : 2
         ]);
     }
 
-    public function supplierOpeningBalance($supplier_id){
-        $query = SupplierLedgers::where([['supplier_id', $supplier_id],['supplier_type',1]]);
+    public function supplierOpeningBalance($supplier_id,$supplier_type=null){
+        $query = SupplierLedgers::where([['supplier_id', $supplier_id],['supplier_type', $supplier_type ? $supplier_type : 2]]);
 
         return [
             'debit' => $query->sum('debit'),

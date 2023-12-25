@@ -94,7 +94,7 @@
                                                     
                                                 </div>
                                                 <div class="col-sm-2">
-                                                    <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-save"></i> Generate</button>
+                                                    <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-search"></i> Generate</button>
                                                     
                                                 </div>
                                             </div>
@@ -226,7 +226,7 @@
                                                   <label for="report_print_date">Report Print Date</label>
                                                 </div>
                                                 <div class="form-group">
-                                                  <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Preview</button>
+                                                  <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-search"></i> Preview</button>
                                                 </div>
                                             </div>   
                                         </div>

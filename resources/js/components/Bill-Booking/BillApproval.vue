@@ -629,19 +629,13 @@
             },
 
             statusChange() {
-                this.confirmDialog = false;
+
                 axios.patch("/bill-tracking-approval/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                    console.log(this.filteredData[this.fieldsConfirm.id]);
-                    console.log("first", response.data.value.status);
+                    $.notify(response.data.message,response.data.type);
                     if (response.data.value.status == 9) {
                         this.filteredData.splice(this.fieldsConfirm.index, 1);
-                        $.notify("Bill Approval Fail !", "error");
-                        console.log("fail", response.data.value.status);
                     } else {
                         this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
-                        $.notify("Bill Approval Successfully Complete!", "success");
-
-                        console.log("pass", response.data.value.status);
                     }
                     this.commentBox = false;
                     this.confirmButton = false;

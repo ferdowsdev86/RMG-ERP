@@ -186,9 +186,10 @@ class SupplierLoan extends Command
                             'notes' =>  'Supplier Payment & Loan Creation ILC NO.::'.$loan->lc_number.' B/L NO :: '. $import_master,
                             'bank_account_id' => $bank_coa_account,
                             'supplier_payment_id' => 0,
-                            'exchange_rate_id' =>  $exchange_rate->id
+                            'exchange_rate_id' =>  $exchange_rate->id,
+                            'supplier_type'=>1,
                         ];
-                        $this->financeService->saveSupplierLedger($supplier_ledger);
+                        $this->financeService->saveSupplierLedger($supplier_ledger,1);
                     }
 
 

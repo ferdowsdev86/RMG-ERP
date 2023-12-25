@@ -421,7 +421,9 @@
                             <p>Stuffing Location:</p>
                             <p>{{ item.staffing_location ?? '' }}</p>
                             <p></p>
-                            <p>HS CODE:{{ item.hs_code ?? '' }}</p>
+
+                            <p v-if="parseInt(item.buyer_id) === 68 && parseInt(item.country_id) === 30">NCM CODE:{{ item.hs_code ?? '' }}</p>
+                            <p v-else>HS CODE:{{ item.hs_code ?? '' }}</p>
                             <p></p>
                             <p>CUSTOM CODE: {{ item.custom_code ?? '' }}</p>
                             <p></p>

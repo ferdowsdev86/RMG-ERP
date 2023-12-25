@@ -1,6 +1,6 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
-        aria-modal="true" style="display: block">
+        aria-modal="true" style="display: block;background: rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -35,7 +35,13 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-2 col-sm-4">
+                            <div class="col-md-2 col-sm-4" v-if="fields.id">
+                                <div class="form-group has-required has-float-label">
+                                    <input type="text" class="form-control text-right" id="package_qty" v-model="inputField.file_no" readonly>
+                                    <label for="import_master_id" >File No.</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4" v-else>
                                 <div class="form-group has-required has-float-label">
                                     <v-select v-model="inputField.file_id" :filterable="false" @input="setFileData()"
                                         :options="files" label="file_no" :reduce="file => file.file_id" @search="onSearch"
@@ -47,7 +53,13 @@
                                     <label for="file_no">File No.</label>
                                 </div>
                             </div>
-                            <div class="col-md-2 col-sm-4">
+                            <div class="col-md-2 col-sm-4" v-if="fields.id">
+                                <div class="form-group has-required has-float-label">
+                                    <input type="text" class="form-control text-right" id="bl_no" v-model="inputField.bl_no" readonly>
+                                    <label for="bl_no" >BL No.</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4" v-else>
                                 <div class="form-group has-required has-float-label">
                                     <v-select v-model="inputField.import_master_id" @input="setConsignmentData()"
                                         :options="consignments" label="bl_no"
@@ -289,7 +301,10 @@ export default {
     created() {
         this.getCategories();
         _.merge(this.inputField, this.fields);
-        console.log(this.inputField);
+        if(this.fields.id)
+        {
+            this.editItem();
+        }
     },
     computed: {
 
@@ -307,6 +322,74 @@ export default {
                     this.errors = true
                 });
         },
+        editItem()
+        {
+            this.loader = true;
+            axios
+                .get(`/commercial/import/cf_import_bill_show/${this.fields.subject_id}`)
+                .then((response) => {
+                    if(response.data.type === 'success')
+                    {
+                        const bill = response.data.bill;
+
+                        this.inputField.subject_id= bill.id;
+                        this.inputField.file_id=bill.file_id;
+                        this.inputField.file_no=bill.file_no;
+                        this.inputField.import_master_id=bill.import_master_id;
+                        this.inputField.bill_no= bill.bill_no;
+                        this.inputField.bl_no= bill.bl_no;
+                        this.inputField.bl_date= bill.bl_date;
+                        this.inputField.package= bill.package;
+                        this.inputField.pkg_value= bill.pkg_value;
+                        this.inputField.bill_type= bill.bill_type;
+                            // category_groups= this.attributes.categories;
+                        this.inputField.internal.total_miscellaneous_cost= bill.total_micellaneous_cost;
+                        this.inputField.internal.total_charge= bill.total_charge;
+                        this.inputField.internal.grand_total= bill.grand_total;
+
+                        let total_micellaneous_cost = 0;
+                        let total_charge = 0;
+                        let grand_total = 0;
+                        // console.log(this.inputField.internal.category_groups);
+                        Object.values(this.inputField.internal.category_groups).forEach((group,key) => {
+                            Object.values(group).forEach((category) => {
+                                Object.values(category.type_list).forEach((type) => {
+                                    // console.log(type.type_id);
+                                    let bill_child = bill.childs[type.type_id];
+                                    type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
+                                    type.calculation = bill_child ? bill_child.calculation : type.calculation;
+                                    if(parseFloat(type.amount) > 0)
+                                    {
+                                        if(key === 0)
+                                        {
+                                            total_micellaneous_cost += parseFloat(type.amount);
+                                        }else{
+                                            total_charge += parseFloat(type.amount);
+                                        }
+                                        grand_total += parseFloat(type.amount);
+                                        if(parseInt(type.calculation) === 2)
+                                        {
+                                            grand_total -= parseFloat(type.amount);
+                                        }
+                                    }
+
+                                });
+                            });
+                        });
+                        this.inputField.internal.total_miscellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
+                        this.inputField.internal.total_charge = parseFloat(total_charge).toFixed(2);
+                        this.inputField.internal.grand_total = parseFloat(grand_total).toFixed(2);
+                        this.errors = {};
+                        // this.loader = false;
+                    }else{
+                        $.notify(response.data.message,response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    this.errors = true;
+                });
+        },
+
         onSearch(search, loading) {
             if (search.length) {
                 this.files = [];

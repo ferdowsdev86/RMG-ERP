@@ -153,7 +153,7 @@ class IOUController extends BaseController
                 }
                 if(empty($request->update_id))
                 {
-                    $reportingID = auth()->user()->emploee->reporting_to;
+                    $reportingID = auth()->user()->employee->reporting_to;
                     if($reportingID)
                     {
                         $user = User::where('associate_id',$reportingID)->first();

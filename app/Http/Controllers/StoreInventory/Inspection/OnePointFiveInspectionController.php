@@ -51,6 +51,7 @@ class OnePointFiveInspectionController extends Controller
             // ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'a.gi_child_id', 'gid.id')
             ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gd.cm_pi_details_id')
             ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
+            ->leftJoin('mr_material_color as mmc', 'cpd.clr_id', 'mmc.clr_id')
             ->leftJoin('mr_article as art', 'bomb.mr_article_id', 'art.id')
             ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
             ->leftJoin('mr_tape_color AS t', 'a.tape_id', 't.id')
@@ -93,6 +94,12 @@ class OnePointFiveInspectionController extends Controller
             if ($request->has('style') && strlen($request->style) > 0) {
                 $query = $query->where('s.stl_no','LIKE','%'.$request->style.'%');
             }
+            
+            if ($request->has('color') && strlen($request->color) > 0) {
+                $query = $query->where('mmc.clr_name','LIKE','%'.$request->color.'%')
+                ->orWhere('mmc.clr_code','LIKE','%'.$request->color.'%')
+                ->orWhere('mmc.clr_addt_name','LIKE','%'.$request->color.'%');
+            }
 
             // if ($request->has('po') && strlen($request->po) > 0) {
             //     $query = $query->where('po.po_no','LIKE','%'.$request->po.'%');
@@ -113,7 +120,7 @@ class OnePointFiveInspectionController extends Controller
             $query = $query->distinct();
             $query = $query->select(
                 // 'po.po_no', 
-                'art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status', 'o.order_id', 'o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
+                'art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status', 'o.order_id', 'o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name',
 
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
@@ -129,7 +136,7 @@ class OnePointFiveInspectionController extends Controller
             // dd($query->get()->first());
 
             $query = $query->get()->paginate($limit);
-
+            
             return AccessoriesListResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

@@ -2707,7 +2707,7 @@
                                                 </div>
                                                 <div class="col-6">
                                                     <h6 class="text-left text-uppercase">2. CONSIGNEE:</h6>
-                                                    <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
+                                                    <h6 class="text-left text-uppercase" v-html="resultData.notify_party"></h6>
                                                 </div>
                                             </div>
                                             <br />
@@ -3031,7 +3031,7 @@
                                                                 CONSIGNEE:
                                                             </h6>
 
-                                                            <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
+                                                            <h6 class="text-left text-uppercase" v-html="resultData.notify_party"></h6>
                                                         </div>
                                                     </div>
                                                 </div>

@@ -91,7 +91,12 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     //daily finishing report
     $router->resource('daily_finishing_report','FinishingProductionStatusController');
-    $router->get('daily_finishing_excel_report','FinishingProductionStatusController@excelReport');
+    $router->get('daily_finishing_excel_report','FinishingProductionStatusController@store');
+
+    // finishing wip report
+    $router->get('finishing_wip_report', 'FinishingWIPReportController@index');
+    $router->post('finishing_wip_report', 'FinishingWIPReportController@report');
+    $router->get('finishing_wip_report_download', 'FinishingWIPReportController@download');
 
     // line loading plan
     $router->resource('line-loading-plan', 'LineLoadingPlanController');
@@ -136,6 +141,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::resource('bundle-cut','BundleCutController');
     Route::get('bundle-cut-data-list','BundleCutController@dataTable');
     Route::get('bundle-cut-data-list/{id}/records','BundleCutController@getRecords');
+    Route::get('bundle-cut-multi-records','BundleCutController@multiRecords');
     Route::patch('bundle-cut-data-list/{id}/records','BundleCutController@updateNumberOfItem');
     Route::get('bundle-cut-data-list/{id}/slips','BundleCutController@getSlips');
     Route::get('bundle-cut-style-list','BundleCutController@style_list');

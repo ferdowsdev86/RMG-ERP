@@ -175,6 +175,9 @@
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'style')].value" @keyup.enter="searchByFilter" placeholder="Style" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'color')].value" @keyup.enter="searchByFilter" placeholder="Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <!-- <td class="sticky_head text-center">
@@ -208,11 +211,12 @@
                                         <td class="text-center">{{ i+1 }}</td>
                                         <td class="text-center">{{ item.challan_no }}</td>
                                         <td class="text-center">{{ item.unit_name }}</td>
-                                        <td class="text-center"><a class="text-prumary" @click="showInspectionDetails(item)">{{ item.acc_code }}</a></td>
+                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{ item.acc_code }}</a></td>
                                         <td class="text-center">{{ item.buyer }}</td>
                                         <td class="text-center">{{ item.supplier }}</td>
                                         <td class="text-center">{{ item.item_name }}</td>
                                         <td class="text-center">{{ item.stl_no }}</td>
+                                        <td class="text-center">{{ item.clr_name ?? item.clr_code ?? item.clr_addt_name }}</td>
                                         <td class="text-center">{{ item.order_code }}</td>
                                         <!-- <td class="text-center">{{ item.po_no }}</td> -->
                                         <td class="text-center">{{ item.art_name }}</td>
@@ -789,6 +793,7 @@ export default {
                 { 'key': 'supplier', 'title': 'Supplier', 'value': null },
                 { 'key': 'item', 'title': 'Item', 'value': null },
                 { 'key': 'style', 'title': 'Style', 'value': null },
+                { 'key': 'color', 'title': 'Color', 'value': null },
                 { 'key': 'order', 'title': 'Order', 'value': null },
                 { 'key': 'po', 'title': 'PO', 'value': null },
                 { 'key': 'art_name', 'title': 'Article', 'value': null },
@@ -1259,5 +1264,7 @@ export default {
 th.sticky_head, td.sticky_head {
     z-index: 11 !important;
 }
-
+tr.bg-primary a.text-primary {
+    color: white !important;
+}
 </style>

@@ -15303,7 +15303,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-           } else if (column == '4') {
+            } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -34518,7 +34518,7 @@ var render = function render() {
         staticClass: "ace-icon fa fa-eye bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("View")])]), _vm._v(" "), row.im_qty == null ? _c("a", {
+      }, [_vm._v("View")])]), _vm._v(" "), row.im_qty == null || row.im_qty == 0 ? _c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
           type: "button"
@@ -82566,7 +82566,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\n        white-space: pre;\n}\n}\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
 
 // exports
 
@@ -82604,7 +82604,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\r\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\r\n", ""]);
 
 // exports
 
@@ -82623,7 +82623,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\n    vertical-align: middle;\n}\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\r\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\r\n    vertical-align: middle;\n}\r\n", ""]);
 
 // exports
 
@@ -82642,7 +82642,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
 
 // exports
 
@@ -82661,7 +82661,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\n        white-space: pre;\n}\n}\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
 
 // exports
 
@@ -215442,7 +215442,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

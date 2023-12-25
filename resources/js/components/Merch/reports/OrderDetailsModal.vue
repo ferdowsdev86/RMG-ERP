@@ -429,7 +429,9 @@ export default {
             // { sl: 4, name: "month" },
             // { sl: 5, name: "year" },
             // { sl: 6, name: "buyer" },
-            { sl: 7, name: "brand" },
+            { sl: 5, name: "brand" },
+            { sl: 6, name: "product" },
+            { sl: 7, name: "garment" },
             { sl: 8, name: "style" },
             { sl: 9, name: "season" },
             { sl: 10, name: "order_qty" },
@@ -444,9 +446,7 @@ export default {
             { sl: 20, name: "wash_cm" },
             { sl: 21, name: "wash_type" },
             { sl: 22, name: "lead_time" },
-            { sl: 23, name: "pcd_date" },
-            { sl: 24, name: "product" },
-            { sl: 25, name: "garment" }]
+            { sl: 23, name: "pcd_date" }]
     };
   },
   computed: {

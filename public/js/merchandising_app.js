@@ -22432,8 +22432,14 @@ __webpack_require__.r(__webpack_exports__);
       // { sl: 5, name: "year" },
       // { sl: 6, name: "buyer" },
       {
-        sl: 7,
+        sl: 5,
         name: "brand"
+      }, {
+        sl: 6,
+        name: "product"
+      }, {
+        sl: 7,
+        name: "garment"
       }, {
         sl: 8,
         name: "style"
@@ -22479,12 +22485,6 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         sl: 23,
         name: "pcd_date"
-      }, {
-        sl: 24,
-        name: "product"
-      }, {
-        sl: 25,
-        name: "garment"
       }]
     };
   },

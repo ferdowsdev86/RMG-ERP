@@ -10,6 +10,7 @@
                               <i class="las la-chevron-left"></i>
                           </a>
                           <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ item.order_code }} - {{ item.clr_code_name }} - Bundle info</h5>
+                          <button onclick="printMe('multi_print')" id="printMeMulti">&nbsp;</button>
                       </div>
                       <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;"></div>
                   </div>
@@ -47,7 +48,13 @@
                                         <template v-for="(cut,i) in marker_statements.cuts">
                                             <tr v-for="(marker,j) in cut.markers">
                                                 <td v-if="j===0" :rowspan="cut.total_cut" class="text-center">
-                                                    {{ cut.cut_no }}
+                                                    <div class="form-check form-check-inline" v-if="marker.lock_status === 1">
+                                                        <input type="checkbox" :id="i+'mark_'+j" class="form-check-input" v-model="select_marker" :value="marker" @change="onClickCut"> 
+                                                        <label :for="i+'mark_'+j" class="form-check-label"> 
+                                                            <strong>{{ cut.cut_no }}</strong>
+                                                        </label>
+                                                    </div>
+                                                    <strong v-else>{{ cut.cut_no }}</strong>
                                                 </td>
                                                 <td class="text-center">
                                                     {{ marker.st_marker_no }}
@@ -88,15 +95,56 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                                <div class="" v-if="cut_marker.length > 0">
+                                    <br>
+                                    <div class="row ">
+                                        <div class="col-4 p-2">
+                                            <h4 class="text-center">Print Preview</h4>
+                                            <div class="row" v-if="view_mode === '2'" style="border:1px solid #ccc; margin-top:5px; padding-left:5px;">
+                                                <div class="col-6" v-for="m in serial_marker">
+                                                    <p style="border: 1px solid #ccc;" class="text-center"> {{ m }}</p>
+                                                </div>
+                                            </div>
+                                            <div v-else>
+                                                <p style="border: 1px solid #ccc;" class="text-center" v-for="m in serial_marker"> {{ m }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-8"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="multi_print" class="hide"></div>
+                        </div>
+                        <div class="modal-footer p-0">
+                            <div class="row m-0" v-if="cut_marker.length > 0">
+                                <div class="col-sm-8 pr-0">
+                                    <!-- <span class="" v-for="m in serial_marker"> {{ m }}, </span> -->
+                                </div>
+                                
+                                <div class="col-md-4 pl-0 text-right">
+                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1" class="btn view list_view no-padding" :class="list_view?'active':''" @click="onClickView('1')">
+                                        <i class="las la-database"></i>
+                                    </a>
+                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0" class="btn view grid_view no-padding" :class="grid_view?'active':''" @click="onClickView('2')">
+                                        <!-- <i class="las la-columns"></i> -->
+                                        <!-- <i class="lab la-readme"></i> -->
+                                        <i class="lab la-microsoft"></i>
+                                    </a>
+                                    &nbsp; &nbsp; 
+                                    <button type="button" id="splTrackDone" class="btn btn-success btn-sm text-white" @click="multipleRecord()"><i class="fa fa-print"></i> Record</button>
+                                </div>
                             </div>
                             
                         </div>
-                        
+
                     </div>
               </div>
           </div>
           </div>
         </div>
+        <!-- multi print -->
+        
+        <!-- end multi -->
         <BundleRecord  v-if="bundleRecordModal" :item="viewData" @hideModal="bundleRecordModal = false" />
         <BundleSlip v-if="bundleSlipModal" :item="viewData" @hideModal="bundleSlipModal = false" />
     </div>
@@ -118,10 +166,16 @@
                 dataUrl: window.location.origin + "/production/bundle-cut-data-list",
                 bundleRecordModal: false,
                 bundleSlipModal: false,
+                list_view: true,
+                grid_view: false,
+                view_mode:'1',
                 btnLoader:false,
                 loading:true,
                 marker_statements:{},
                 viewData:[],
+                cut_marker:[],
+                select_marker:[],
+                serial_marker:[],
             }
         },
         created(){
@@ -210,6 +264,59 @@
                     })
                     .catch(err => console.log(err));
             },
+            onClickCut(){
+                this.cut_marker = [];
+                this.serial_marker = [];
+                Object.values(this.select_marker).forEach((val) => {
+                    this.cut_marker.push(val.bundle_id)
+                    this.serial_marker.push(val.cut_no)
+                });
+            },
+            onClickView(value){
+                this.view_mode = value;
+                if(value === '1'){
+                    this.list_view = true;
+                    this.grid_view = false;
+                }else{
+                    this.list_view = false;
+                    this.grid_view = true;
+                }
+            },
+            multipleRecord(){
+                // console.log(this.cut_marker)
+                $('.app-loader').show();
+                axios.get(this.base_url+'/production/bundle-cut-multi-records', {
+                    params: {marker: this.cut_marker, view_mode: this.view_mode},
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    if(response.data !== 'error'){
+                        $("#multi_print").html(response.data);
+                        // this.printReport('multi_print');
+                        setTimeout(() => {
+                           $("#printMeMulti").click();
+                           $('.app-loader').hide();
+                        }, 700);
+                    }else{
+                        $.notify('Something wrong, please try again!', 'error');
+                        $('.app-loader').hide();
+                    }
+                    
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true;
+                })
+            },
+            printReport(printArea){
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [
+                        base_url + "/assets/css/print/production/cut-plan.css",
+                    ],
+                });
+                print.render(document.getElementById(printArea));
+            },
         },
         mounted() {
             $('[data-toggle="tooltip"]').tooltip();
@@ -219,6 +326,11 @@
   </script>
 
 <style scoped>
+.view.active i {
+    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);
+    color: #fff;
+    border-color: #089bab;
+}
 .right-modal-sm-width {
     width: 80% !important;
 }

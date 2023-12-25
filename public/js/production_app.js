@@ -18223,6 +18223,193 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "SewingWIPReportNew",
+  props: ["attributes"],
+  data: function data() {
+    return {
+      url: window.location.origin,
+      loading: false,
+      po_loading: false,
+      fields: {
+        unit_id: null,
+        production_date: "",
+        floor_id: null
+      },
+      tableData: [],
+      headerData: [],
+      by_qr: [],
+      floors: [],
+      urldata: "",
+      floorWiseTotalVariationSum: 0,
+      grandTotalVariationSummary: 0,
+      grandTotalInSummary: 0,
+      grandtotalOutSummary: 0,
+      grandTotalTillTodayInSummary: 0,
+      grandTotalTillTodayOutSummary: 0
+    };
+  },
+  computed: {},
+  created: function created() {
+    this.fields.production_date = this.attributes.current_date;
+  },
+  methods: {
+    filter: function filter() {
+      var _this = this;
+      var query = $.param(this.fields);
+      if (this.fields.unit_id === null) {
+        $.notify("Please Select Unit", "error");
+      } else if (this.fields.floor_id === null) {
+        $.notify("Please Select Floor", "error");
+      } else {
+        this.loading = true;
+        this.po_loading = false;
+        axios.post(this.url + "/production-tracking/finishing_wip_report", this.fields).then(function (response) {
+          // console.table(response.data.value)
+          if (response.data.type === "success") {
+            _this.tableData = response.data.value;
+            _this.headerData = response.data.heading;
+            _this.by_qr = response.data.by_qr;
+            //     // this.totalVariationSummary = 0;
+            //     // this.totalInSummary = 0;
+            //     // this.totalOutSummary = 0;
+            //     // this.totalTillTodayInSummary = 0;
+            //     // this.totalTillTodayOutSummary = 0;
+            //     this.grandTotalVariationSummary= 0;
+            //     this.grandTotalInSummary= 0;
+            //     this.grandtotalOutSummary= 0;
+            //     this.grandTotalTillTodayInSummary= 0;
+            //     this.grandTotalTillTodayOutSummary= 0;
+
+            //     if (Object.values(this.tableData).length > 0) {
+            //        this.floorWiseTotalDataCalculation(this.tableData);
+            //     } else {
+            //         $.notify("No Data Found", "error");
+            //         this.po_loading = true;
+            //     }
+
+            _this.loading = false;
+            //     this.urldata = this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
+          } else {
+            $.notify(response.data.message, response.data.type);
+          }
+        })["catch"](function (error) {
+          console.log(error);
+          _this.errors = true;
+        });
+      }
+    },
+    downloadExcel: function downloadExcel() {
+      var _this2 = this;
+      var query = $.param(this.fields);
+      if (this.fields.unit_id === null) {
+        $.notify("Please Select Unit", "error");
+      } else if (this.fields.floor_id === null) {
+        $.notify("Please Select Floor", "error");
+      } else {
+        // this.loading = true;
+        // this.po_loading = false;
+        this.fields.action = 'excel';
+        axios.post(this.url + "/production-tracking/finishing_wip_report", this.fields).then(function (response) {
+          window.open(_this2.url + "/production-tracking/finishing_wip_report_download", "_blank");
+        })["catch"](function (error) {
+          console.log(error);
+          _this2.errors = true;
+        });
+      }
+    },
+    getFloors: function getFloors() {
+      var _this3 = this;
+      this.floors = [];
+      this.fields.floor_id = null;
+      var unit_id = this.fields.unit_id;
+      var production_date = this.fields.production_date;
+      this.floors = [];
+      if (unit_id !== null) {
+        axios.get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date + "&operation=2").then(function (response) {
+          _this3.floors = response.data;
+          if (_this3.floors.length == 0) {
+            $.notify("Floor Data Empty", "error");
+          }
+        })["catch"](function (err) {
+          console.error(err);
+        });
+      }
+    },
+    getFloorsData: function getFloorsData() {
+      if (this.fields.unit_id) {
+        this.getFloors();
+      }
+    },
+    totalInSummary: function totalInSummary(floorData) {
+      var totalInSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
+      }, 0);
+      return totalInSummarySum;
+    },
+    totalOutSummary: function totalOutSummary(floorData) {
+      var totalOutSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
+      }, 0);
+      return totalOutSummarySum;
+    },
+    totalTillTodayInSummary: function totalTillTodayInSummary(floorData) {
+      var totalTillTodayInSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
+      }, 0);
+      return totalTillTodayInSummarySum;
+    },
+    totalTillTodayOutSummary: function totalTillTodayOutSummary(floorData) {
+      var totalTillTodayOutSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0);
+      }, 0);
+      return totalTillTodayOutSummarySum;
+    },
+    totalVariationSummary: function totalVariationSummary(floorData) {
+      var totalVariationSummarySum = Object.values(floorData).reduce(function (total, value) {
+        return parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0);
+      }, 0);
+      return totalVariationSummarySum;
+    },
+    floorWiseTotalDataCalculation: function floorWiseTotalDataCalculation(tableData) {
+      var _this4 = this;
+      Object.values(tableData).forEach(function (item) {
+        var grandTotalInSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
+        }, 0);
+        var grandTotalOutSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
+        }, 0);
+        var grandTotalTillTodayInSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
+        }, 0);
+        var grandTotalTillTodayOutSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0);
+        }, 0);
+        var grandTotalVariationSummarySum = Object.values(item).reduce(function (total, value) {
+          return parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0);
+        }, 0);
+        _this4.grandTotalVariationSummary = _this4.grandTotalVariationSummary + grandTotalVariationSummarySum;
+        _this4.grandTotalInSummary = _this4.grandTotalInSummary + grandTotalInSummarySum;
+        _this4.grandtotalOutSummary = _this4.grandtotalOutSummary + grandTotalOutSummarySum;
+        _this4.grandTotalTillTodayInSummary = _this4.grandTotalTillTodayInSummary + grandTotalTillTodayInSummarySum;
+        _this4.grandTotalTillTodayOutSummary = _this4.grandTotalTillTodayOutSummary + grandTotalTillTodayOutSummarySum;
+      });
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/HourlyProductionManage.vue?vue&type=script&lang=js&":
 /*!****************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/HourlyProductionManage.vue?vue&type=script&lang=js& ***!
@@ -52901,6 +53088,453 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("div", {
+    staticClass: "iq-card iq-accordion-block accordion-active"
+  }, [_c("div", {
+    staticClass: "active-mat clearfix"
+  }, [_c("div", {
+    staticClass: "container-fluid"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.production_date,
+      expression: "fields.production_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "incentive-date",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.production_date
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "production_date", $event.target.value);
+      }, _vm.getFloorsData]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "incentive-date"
+    }
+  }, [_vm._v("Production Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      label: "hr_unit_short_name",
+      reduce: function reduce(hr_unit_short_name) {
+        return hr_unit_short_name.hr_unit_id;
+      },
+      filterable: false,
+      options: _vm.attributes.units,
+      id: "unit",
+      placeholder: "Type to search unit ..."
+    },
+    on: {
+      input: _vm.getFloors
+    },
+    model: {
+      value: _vm.fields.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "unit_id", $$v);
+      },
+      expression: "fields.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v(" Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      required: "",
+      options: _vm.floors,
+      label: "hr_floor_name",
+      reduce: function reduce(floor) {
+        return floor.hr_floor_id;
+      },
+      id: "unit_floor",
+      placeholder: "Type to search unit floor ..."
+    },
+    model: {
+      value: _vm.fields.floor_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "floor_id", $$v);
+      },
+      expression: "fields.floor_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search unit floor ...\n                                ")])], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
+    staticClass: "form-group text-center pull-right"
+  }, [_c("button", {
+    staticClass: "btn btn-success",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.filter();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-search"
+  }), _vm._v(" Generate")])])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "accordion-details"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body"
+  }, [_vm.fields.unit_id === null || _vm.fields.floor_id === null ? _c("div", [_vm.fields.unit_id === null ? _c("h4", {
+    staticClass: "text-center text-red"
+  }, [_vm._v("Please Select Unit")]) : _vm._e(), _vm._v(" "), _vm.fields.floor_id === null ? _c("h4", {
+    staticClass: "text-center text-red"
+  }, [_vm._v("Please Select Floor")]) : _vm._e()]) : _vm.po_loading ? _c("div", [_c("h4", {
+    staticClass: "text-center text-red"
+  }, [_vm._v("No Data Found")])]) : _c("div", [_vm.loading ? _c("div", {
+    staticClass: "animationLoading",
+    attrs: {
+      id: "report"
+    }
+  }, [_vm._m(2), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]) : _c("div", {}, [_c("div", {
+    staticClass: "headline"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-success hidden-print",
+    attrs: {
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    },
+    on: {
+      click: _vm.downloadExcel
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("h4", {
+    staticStyle: {
+      margin: "4px 10px",
+      "font-weight": "bold",
+      "text-align": "center",
+      "text-transform": "capitalize"
+    }
+  }, [_vm._v(_vm._s(_vm.headerData.unit_name) + " (" + _vm._s(_vm.headerData.floor_name) + ") "), _c("br")]), _vm._v(" "), _c("h5", {
+    staticStyle: {
+      "text-align": "center",
+      margin: "4px 10px",
+      "font-weight": "500"
+    }
+  }, [_vm._v("\n                                            Daily Finishing Line Input Output Status "), _c("br"), _vm._v("\n                                            Date : " + _vm._s(_vm.headerData.production_date) + "\n                                        ")])]), _vm._v(" "), _vm._m(3)])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "cost_making"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
+  }, [_vm._m(4), _vm._v(" "), _c("tbody", [_vm._l(_vm.tableData, function (data, key) {
+    return [_c("tr", {
+      style: data.type != "regular" ? "background: rgb(247, 247, 247);" : ""
+    }, [data.type == "regular" ? [_c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.line))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.buyer))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.style))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white",
+      attrs: {
+        "data-line-id": data.line_id,
+        "data-po-id": data.po_id
+      }
+    }, [_vm._v(_vm._s(data.po))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.clr))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.clr_qty))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data["in"]))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.total_in))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.out))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.total_out))]), _vm._v(" "), _c("td", {
+      style: _vm.by_qr.findIndex(function (qr) {
+        return qr.po_id == data.po_id || qr.hr_line_id == data.line_id;
+      }) != -1 ? "background-color: #c7eed8" : "background-color: white"
+    }, [_vm._v(_vm._s(data.wip))])] : [_c("td", {
+      staticStyle: {
+        "font-weight": "700"
+      },
+      attrs: {
+        colspan: "6"
+      }
+    }, [_vm._v(_vm._s(data.type == "line_total" ? "Line Total" : data.type == "floor_total" ? "Floor Total" : "Grand Total"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right",
+      style: data.type != "regular" ? "font-weight: 700" : ""
+    }, [_vm._v(_vm._s(data["in"]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right",
+      style: data.type != "regular" ? "font-weight: 700" : ""
+    }, [_vm._v(_vm._s(data.total_in))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right",
+      style: data.type != "regular" ? "font-weight: 700" : ""
+    }, [_vm._v(_vm._s(data.out))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right",
+      style: data.type != "regular" ? "font-weight: 700" : ""
+    }, [_vm._v(_vm._s(data.total_out))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right",
+      style: data.type != "regular" ? "font-weight: 700" : ""
+    }, [_vm._v(_vm._s(data.wip))])]], 2)];
+  })], 2)])]), _vm._v(" "), _c("hr")])])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("span", {
+    staticClass: "header-title"
+  }, [_vm._v("Finishing WIP Report")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "unit_floor"
+    }
+  }, [_vm._v("Unit Floors "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col-sm-3"
+  }, [_c("span", {
+    staticStyle: {
+      "background-color": "#25c825",
+      width: "100px",
+      height: "30px"
+    }
+  }, [_vm._v("     ")]), _vm._v(" Production by Scanning\n                                    ")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("PO NO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("OR/Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("D/INPUT")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("T/INPUT")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("D/OUTPUT")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("T/OUTPUT")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center",
+      background: "linear-gradient(to right,#089bab 0,#0db5c8 100%)",
+      color: "#ffffff"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("WIP")])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/HourlyProductionManage.vue?vue&type=template&id=3ac429b3&scoped=true&":
 /*!**************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/HourlyProductionManage.vue?vue&type=template&id=3ac429b3&scoped=true& ***!
@@ -67287,7 +67921,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\n    display: none !important;\n}\n.card[data-v-632b535d] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\ntable#app-table td[data-v-632b535d] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\r\n    display: none !important;\n}\n.card[data-v-632b535d] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\r\ntable#app-table td[data-v-632b535d] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
 
 // exports
 
@@ -67592,6 +68226,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 // module
 exports.push([module.i, "\n.add-new-line[data-v-19987b30] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-19987b30] {\n    position: relative;\n}\n.prod-relative button[data-v-19987b30] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-19987b30] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-19987b30] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-19987b30] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-19987b30] {\n    white-space: nowrap !important;\n}\ntd[data-v-19987b30] {\n    white-space: nowrap !important;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.add-new-line[data-v-0ee472b2] {\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-0ee472b2] {\n    position: relative;\n}\n.prod-relative button[data-v-0ee472b2] {\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor: pointer;\n}\n.table-quick thead tr th[data-v-0ee472b2] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-0ee472b2] {\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-0ee472b2] {\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-0ee472b2] {\n    white-space: nowrap !important;\n}\ntd[data-v-0ee472b2] {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 
@@ -126802,6 +127455,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./FinishingProductionReport.vue?vue&type=style&index=0&id=19987b30&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingProductionReport.vue?vue&type=style&index=0&id=19987b30&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -208873,6 +209556,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue":
+/*!***************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/FinishingWIPReport.vue ***!
+  \***************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _FinishingWIPReport_vue_vue_type_template_id_0ee472b2_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true& */ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true&");
+/* harmony import */ var _FinishingWIPReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FinishingWIPReport.vue?vue&type=script&lang=js& */ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _FinishingWIPReport_vue_vue_type_style_index_0_id_0ee472b2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css& */ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _FinishingWIPReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _FinishingWIPReport_vue_vue_type_template_id_0ee472b2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _FinishingWIPReport_vue_vue_type_template_id_0ee472b2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "0ee472b2",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/ProductionTracking/FinishingWIPReport.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=script&lang=js&":
+/*!****************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=script&lang=js& ***!
+  \****************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./FinishingWIPReport.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css&":
+/*!************************************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_style_index_0_id_0ee472b2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=style&index=0&id=0ee472b2&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_style_index_0_id_0ee472b2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_style_index_0_id_0ee472b2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_style_index_0_id_0ee472b2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_style_index_0_id_0ee472b2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true&":
+/*!**********************************************************************************************************************!*\
+  !*** ./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true& ***!
+  \**********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_template_id_0ee472b2_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ProductionTracking/FinishingWIPReport.vue?vue&type=template&id=0ee472b2&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_template_id_0ee472b2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FinishingWIPReport_vue_vue_type_template_id_0ee472b2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/ProductionTracking/HourlyProductionManage.vue":
 /*!*******************************************************************************!*\
   !*** ./resources/js/components/ProductionTracking/HourlyProductionManage.vue ***!
@@ -211020,6 +211790,7 @@ Vue.component('cut-plan-statement', __webpack_require__(/*! ../components/Produc
 Vue.component('wash-production-report', __webpack_require__(/*! ../components/ProductionTracking/WashProductionReport.vue */ "./resources/js/components/ProductionTracking/WashProductionReport.vue")["default"]);
 Vue.component('wash-send-receive-report', __webpack_require__(/*! ../components/ProductionTracking/WashSendReceiveReport.vue */ "./resources/js/components/ProductionTracking/WashSendReceiveReport.vue")["default"]);
 Vue.component('finishing-production-report', __webpack_require__(/*! ../components/ProductionTracking/FinishingProductionReport.vue */ "./resources/js/components/ProductionTracking/FinishingProductionReport.vue")["default"]);
+Vue.component('finishing-wip-report', __webpack_require__(/*! ../components/ProductionTracking/FinishingWIPReport.vue */ "./resources/js/components/ProductionTracking/FinishingWIPReport.vue")["default"]);
 Vue.component('daily-production-scan-qrcode', __webpack_require__(/*! ../components/ProductionTracking/DailyProductionScan.vue */ "./resources/js/components/ProductionTracking/DailyProductionScan.vue")["default"]);
 Vue.component('daily-production-scan-barcode', __webpack_require__(/*! ../components/ProductionTracking/DailyProductionBarcodeScan.vue */ "./resources/js/components/ProductionTracking/DailyProductionBarcodeScan.vue")["default"]);
 
@@ -211044,7 +211815,7 @@ Vue.component('prod-qr-generate', __webpack_require__(/*! ../components/Producti
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

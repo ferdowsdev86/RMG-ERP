@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\Commercial\BTBChildInsurance;
 use App\Models\Hr\Unit;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\User;
 
 class BillReceive extends Model
@@ -65,7 +66,7 @@ class BillReceive extends Model
 
     public function acc_head()
     {
-        return $this->belongsTo(AccountHead::class, 'expense_head', 'head_code');
+        return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
     }
 
     public function invoice()

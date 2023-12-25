@@ -948,6 +948,7 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
         'payment_details' => $payment_details,
         'notes' => $notes,
         'bank_account_id' => $bank_account_id,
+        'supplier_type' => 2,
     ]);
 }
 

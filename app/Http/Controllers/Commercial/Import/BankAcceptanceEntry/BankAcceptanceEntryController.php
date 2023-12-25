@@ -547,10 +547,11 @@ class BankAcceptanceEntryController extends Controller
                     'notes' => "GIT :: [B/L NO.:$import_master->transp_doc_no1] Trade Payable",
                     'bank_account_id' => 0,
                     'supplier_payment_id' => 0,
-                    'exchange_rate_id' =>  $exchange_rate->id
+                    'exchange_rate_id' =>  $exchange_rate->id,
+                    'supplier_type' => 1
                 ];
 
-                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
                 return $supplier_ledger_data ? true : false;
             }else{
                 return false;
@@ -633,9 +634,10 @@ class BankAcceptanceEntryController extends Controller
                         'notes' =>  'Supplier Payment & Loan Creation ILC NO.::'.$loan->lc_number.' B/L NO :: '. $import_masters->transp_doc_no1,
                         'bank_account_id' => $bank_coa_account,
                         'supplier_payment_id' => 0,
-                        'exchange_rate_id' =>  $exchange_rate->id
+                        'exchange_rate_id' =>  $exchange_rate->id,
+                        'supplier_type' => 1
                     ];
-                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
                     return $supplier_ledger_data ? true : false;
                 }
             } catch (\Throwable $th) {

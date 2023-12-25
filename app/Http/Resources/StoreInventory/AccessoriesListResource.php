@@ -37,6 +37,9 @@ class AccessoriesListResource extends JsonResource
             'barcode_status' => $this->barcode_status,
             // 'po_no' => $this->po_no,
             'art_name' => $this->art_name,
+            'clr_name' => $this->clr_name,
+            'clr_code' => $this->clr_code,
+            'clr_addt_name' => $this->clr_addt_name,
         ];
     }
 }

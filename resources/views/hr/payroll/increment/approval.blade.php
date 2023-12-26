@@ -580,9 +580,9 @@
         
         if(per){
             $('.increment-amount').each(function( index ) {
-                console.log($(this));
+                // console.log($(this).data('other-benefit'));
                 if($(this).data('checked') == 1){
-                    var t = Math.ceil(($(this).data('salary') - 1850)*(per/100));
+                    var t = Math.ceil(($(this).data('salary') - $(this).data('other-benefit'))*(per/100));
                     $(this).val(t);
                     var sal = $(this).data('salary'),
                     nes = parseInt(sal) + parseInt(t);
@@ -634,8 +634,9 @@
     });
     $(document).on('keyup','.increment-amount',function(){
         // calculate %
+        // console.log($(this).data('other-benefit'));
         var sal = $(this).data('salary'),
-            bsal= parseInt(sal) - 1850,
+            bsal= parseInt(sal) - $(this).data('other-benefit'),
             val = $(this).val(),
             per = parseFloat((val / bsal)*100).toFixed(2),
             nes = parseInt(sal) + parseInt(val);

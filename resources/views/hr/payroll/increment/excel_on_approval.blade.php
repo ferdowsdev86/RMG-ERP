@@ -1,7 +1,7 @@
 <div id="bill-print" >
     <div class="hide" style="text-align: center;">
         <h1 style="font-size: 25pt!important;font-weight: bold;">{{$un}}</h1>
-        <h3 style="font-size: 13pt!important;font-weight:bold;">Increment on Approval </h3>
+        <h3 style="font-size: 13pt!important;font-weight:bold;">Increment on Approval</h3>
     </div>
     <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
         <thead>
@@ -94,7 +94,7 @@
                             $percent = '';
                             if($proposed){
 
-                                $percent  = round(($proposed/($list->current_salary - 1850))*100,2);
+                                $percent  = round(($proposed/($list->current_salary - $salary_structure->other_benefit))*100,2);
                             }
                         @endphp
                         {{ $proposed }}

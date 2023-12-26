@@ -309,7 +309,7 @@
                                         @if(!isset($input['process']))
                                         <td style="text-align: center;">
                                             <input type="hidden" name="increment['{{ $list->associate_id }}']['salary']" value="{{ $list->ben_current_salary }}">
-                                            <input id="inc_{{$list->associate_id}}" type="text" name="increment['{{ $list->associate_id }}']['amount']" class="form-control text-center increment-amount " style="width:60px;margin:auto;height:25px;font-size: 11px;" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  data-salary="{{ $list->ben_current_salary }}" value="" data-checked="1">
+                                            <input id="inc_{{$list->associate_id}}" type="text" name="increment['{{ $list->associate_id }}']['amount']" class="form-control text-center increment-amount " style="width:60px;margin:auto;height:25px;font-size: 11px;" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  data-salary="{{ $list->ben_current_salary }}" value="" data-checked="1" data-other-benefit="{{ $list->ben_other_benefit??0 }}">
                                         </td>
 
                                         <td style="text-align: center;">

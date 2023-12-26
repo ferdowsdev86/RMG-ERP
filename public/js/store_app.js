@@ -13558,7 +13558,9 @@ __webpack_require__.r(__webpack_exports__);
     });
     print.render(document.getElementById("printArea2"));
   },
-  created: function created() {},
+  created: function created() {
+    console.log("this.item", this.item);
+  },
   computed: {},
   methods: {}
 });
@@ -15307,7 +15309,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-           } else if (column == '4') {
+            } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -50540,37 +50542,76 @@ var render = function render() {
         "font-size": "14px"
       }
     }, [_vm._v(" " + _vm._s(_vm.gate_in_data.hr_unit_short_name) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
-      staticClass: "text-left",
       attrs: {
         colspan: "2"
       }
-    }, [_c("b", [_vm._v("Supplier: " + _vm._s(_vm.gate_in_data.sup_name))])])]), _vm._v(" "), _c("tr", [_c("td", {
-      staticClass: "text-left",
+    }, [_c("b", {
+      staticStyle: {
+        display: "-webkit-box",
+        "-webkit-box-orient": "vertical",
+        overflow: "hidden",
+        "-webkit-line-clamp": "1"
+      }
+    }, [_vm._v("\n                                Supplier: " + _vm._s(_vm.gate_in_data.sup_name) + "\n                            ")])])]), _vm._v(" "), _c("tr", [_c("td", {
       attrs: {
         colspan: "2"
       }
-    }, [_c("b", [_vm._v("Invoice: " + _vm._s(_vm.gate_in_data.inv_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
+    }, [_c("b", {
+      staticStyle: {
+        display: "-webkit-box",
+        "-webkit-box-orient": "vertical",
+        overflow: "hidden",
+        "-webkit-line-clamp": "1"
+      }
+    }, [_vm._v("Composition: " + _vm._s(roll.composition))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticClass: "w-50"
-    }, [_c("b", [_vm._v("Package QTY: " + _vm._s(_vm.gate_in_data["package"]))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v("Invoice: " + _vm._s(_vm.gate_in_data.inv_no))])]), _vm._v(" "), _c("td", {
       staticClass: "w-50"
-    }, [_c("b", [_vm._v("LOT NO:\n                                " + _vm._s(roll.lot_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
-      staticClass: "text-left",
+    }, [_c("b", [_vm._v("Package: " + _vm._s(_vm.gate_in_data["package"]))])])]), _vm._v(" "), _c("tr", [_c("td", {
       attrs: {
         colspan: "2"
       }
-    }, [_c("b", [_vm._v("Style/Color: " + _vm._s(roll.stl_no) + "/\n                                "), parseInt(_vm.gi_type) === 2 ? _c("span", [_vm._v("\n                                    " + _vm._s(_vm.item.reference_clr_name ? _vm.item.reference_clr_name : "" + _vm.item.clr_name ? _vm.item.clr_name : "") + "\n                                ")]) : _c("span", [_vm._v("\n                                    " + _vm._s(_vm.item.color.reference_clr_name ? _vm.item.color.reference_clr_name : "" + _vm.item.color.clr_name ? _vm.item.color.clr_name : "") + "\n                                ")])])])]), _vm._v(" "), _c("tr", [_c("td", {
+    }, [_c("b", {
+      staticStyle: {
+        display: "-webkit-box",
+        "-webkit-box-orient": "vertical",
+        overflow: "hidden",
+        "-webkit-line-clamp": "2"
+      }
+    }, [_vm._v("\n                                Style/Color: " + _vm._s(roll.stl_no) + " " + _vm._s(roll.stl_no && _vm.item.clr_name ? "/" : "") + " " + _vm._s(_vm.item.clr_name) + " "), _vm.item.clr_code || _vm.item.color.clr_addt_name ? _c("span", [_vm._v("(" + _vm._s(_vm.item.clr_code || _vm.item.color.clr_addt_name) + ")")]) : _vm._e()])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticClass: "w-50"
-    }, [_c("b", [_vm._v("Order No:\n                                " + _vm._s(roll.order_code))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v("Actual Width:\n                            " + _vm._s(roll.act_width))])]), _vm._v(" "), _c("td", {
       staticClass: "w-50"
-    }, [_c("b", [_vm._v("Order QTY:\n                                " + _vm._s(roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
-      staticClass: "w-50"
-    }, [_c("b", [_vm._v("Actual Width:\n                                " + _vm._s(roll.act_width))])]), _vm._v(" "), _c("td", {
-      staticClass: "w-50"
-    }, [_c("b", [_vm._v("Article:\n                                "), parseInt(_vm.gi_type) === 2 ? _c("span", [_vm._v("\n                                    " + _vm._s(_vm.item.art_name ? _vm.item.art_name : "") + "\n                                ")]) : _c("span", [_vm._v("\n                                    " + _vm._s(_vm.item.color.article_name) + "\n                                ")])])])]), _vm._v(" "), _c("tr", [_c("td", {
+    }, [_c("b", {
+      staticStyle: {
+        display: "-webkit-box",
+        "-webkit-box-orient": "vertical",
+        overflow: "hidden",
+        "-webkit-line-clamp": "1"
+      }
+    }, [_vm._v("Article:\n                            " + _vm._s(roll.article))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticClass: "w-50"
     }, [_c("b", [_vm._v("Supp. Roll: " + _vm._s(roll.sup_roll_no))])]), _vm._v(" "), _c("td", {
       staticClass: "w-50"
-    }, [_c("b", [_vm._v("Roll QTY:\n                                " + _vm._s(roll.inv_yds))])])]), _vm._v(" "), _c("tr", [_c("td", {
+    }, [_c("b", {
+      staticStyle: {
+        display: "-webkit-box",
+        "-webkit-box-orient": "vertical",
+        overflow: "hidden",
+        "-webkit-line-clamp": "1"
+      }
+    }, [_vm._v("Roll Qty:\n                                " + _vm._s(roll.inv_yds ? roll.inv_yds : 0) + " " + _vm._s(roll.uom))])])]), _vm._v(" "), _c("tr", [_c("td", {
+      staticClass: "w-50"
+    }, [_c("b", {
+      staticStyle: {
+        display: "-webkit-box",
+        "-webkit-box-orient": "vertical",
+        overflow: "hidden",
+        "-webkit-line-clamp": "1"
+      }
+    }, [_vm._v("Order No:\n                                " + _vm._s(roll.order_code))])]), _vm._v(" "), _c("td", {
+      staticClass: "w-50"
+    }, [_c("b", [_vm._v("Order Qty:\n                                " + _vm._s(roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticClass: "text-center",
       attrs: {
         colspan: "2"
@@ -54469,7 +54510,9 @@ var render = function render() {
       border: "1px solid #000"
     }
   }, [_c("tr", [_c("td", {
-    staticClass: "text-center",
+    staticStyle: {
+      "text-align": "center"
+    },
     attrs: {
       colspan: "2"
     }
@@ -54478,38 +54521,58 @@ var render = function render() {
       "font-size": "14px"
     }
   }, [_vm._v(_vm._s(_vm.data.gate_in_data.hr_unit_short_name) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticClass: "text-left",
     attrs: {
       colspan: "2"
     }
-  }, [_c("b", [_vm._v("Supplier: " + _vm._s(_vm.data.gate_in_data.sup_name))])])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticClass: "text-left",
+  }, [_c("b", {
+    staticStyle: {
+      display: "-webkit-box",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden",
+      "-webkit-line-clamp": "1"
+    }
+  }, [_vm._v("\n                        Supplier: " + _vm._s(_vm.data.gate_in_data.sup_name) + "\n                    ")])])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
     }
-  }, [_c("b", [_vm._v("Invoice: " + _vm._s(_vm.data.gate_in_data.inv_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", {
+    staticStyle: {
+      display: "-webkit-box",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden",
+      "-webkit-line-clamp": "1"
+    }
+  }, [_vm._v("\n                        Composition: " + _vm._s(_vm.data.roll.composition) + "\n                    ")])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
-  }, [_c("b", [_vm._v("Package QTY: " + _vm._s(_vm.data.gate_in_data["package"]))])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Invoice: " + _vm._s(_vm.data.gate_in_data.inv_no))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_c("b", [_vm._v("LOT NO:\n                    " + _vm._s(_vm.data.roll.lot_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticClass: "text-left",
+  }, [_c("b", [_vm._v("Package: " + _vm._s(_vm.data.gate_in_data["package"]))])])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
     }
-  }, [_vm.data.roll.stl_no && _vm.data.color ? _c("b", [_vm._v("Style/Color: " + _vm._s(_vm.data.roll.stl_no) + "/" + _vm._s(_vm.data.color))]) : _vm.data.roll.stl_no && !_vm.data.color ? _c("b", [_vm._v("Style: " + _vm._s(_vm.data.roll.stl_no))]) : _c("b", [_vm._v("Color: " + _vm._s(_vm.data.color))])])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticClass: "w-50"
-  }, [_c("b", [_vm._v("Order No:\n                    " + _vm._s(_vm.data.roll.order_code))])]), _vm._v(" "), _c("td", {
-    staticClass: "w-50"
-  }, [_c("b", [_vm._v("Order QTY:\n                    " + _vm._s(_vm.data.roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", {
+    staticStyle: {
+      display: "-webkit-box",
+      "-webkit-box-orient": "vertical",
+      overflow: "hidden",
+      "-webkit-line-clamp": "2"
+    }
+  }, [_vm._v("\n                        Style/Color: " + _vm._s(_vm.data.roll.stl_no) + " " + _vm._s(_vm.data.roll.stl_no && _vm.data.color ? "/" : "") + " " + _vm._s(_vm.data.color) + " "), _vm.data.roll.clr_code || _vm.data.roll.clr_addt_name ? _c("span", [_vm._v("(" + _vm._s(_vm.data.roll.clr_code || _vm.data.roll.clr_addt_name) + ")")]) : _vm._e()])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
   }, [_c("b", [_vm._v("Actual Width:\n                    " + _vm._s(_vm.data.roll.act_width))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_c("b", [_vm._v("Article:\n                    " + _vm._s(_vm.data.article))])])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Article:\n                    " + _vm._s(_vm.data.roll.article))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
   }, [_c("b", [_vm._v("Supp. Roll:\n                    " + _vm._s(_vm.data.sup_roll_no))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_c("b", [_vm._v("Roll QTY:\n                    " + _vm._s(_vm.data.roll.inv_yds) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticClass: "text-center",
+  }, [_c("b", [_vm._v("Roll Qty:\n                    " + _vm._s(_vm.data.roll.inv_yds ? _vm.data.roll.inv_yds : 0) + " " + _vm._s(_vm.data.roll.uom))])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticClass: "w-50"
+  }, [_c("b", [_vm._v("Order No:\n                    " + _vm._s(_vm.data.roll.order_code))])]), _vm._v(" "), _c("td", {
+    staticClass: "w-50"
+  }, [_c("b", [_vm._v("Order Qty:\n                    " + _vm._s(_vm.data.roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
     attrs: {
       colspan: "2"
     }
@@ -82609,7 +82672,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\n        white-space: pre;\n}\n}\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-174c5bee] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-174c5bee] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-174c5bee] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
 
 // exports
 
@@ -82647,7 +82710,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-30f273bd] {\r\n    position: relative;\n}\n.icon-input i[data-v-30f273bd] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-30f273bd]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-30f273bd]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-30f273bd]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\r\n", ""]);
 
 // exports
 
@@ -82666,7 +82729,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\n    color: red;\n    background: white;\n    padding: 4px 5px;\n    border-radius: 50%;\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\n    position:sticky;\n    top:0;\n    background: #fff;\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\n    vertical-align: middle;\n}\n", ""]);
+exports.push([module.i, "\n.icon-input[data-v-42a2cd4f] {\r\n    position: relative;\n}\n.icon-input i[data-v-42a2cd4f] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.refresh-btn[data-v-42a2cd4f]{\r\n    color: red;\r\n    background: white;\r\n    padding: 4px 5px;\r\n    border-radius: 50%;\r\n    box-shadow: 0 2px 3px rgba(0,0,0,0.5);\n}\n.refresh-btn[data-v-42a2cd4f]:active{\r\n    box-shadow: none;\n}\n.sticky-head[data-v-42a2cd4f]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\r\n    z-index: 9999999;\n}\n.vam[data-v-42a2cd4f]{\r\n    vertical-align: middle;\n}\r\n", ""]);
 
 // exports
 
@@ -82685,7 +82748,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
 
 // exports
 
@@ -82704,7 +82767,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\n        white-space: pre;\n}\n}\n", ""]);
+exports.push([module.i, "\n.pre-formatted[data-v-69a95ac0] {\r\n    white-space: pre;\n}\n@media print {\n.pagebreak[data-v-69a95ac0] {\r\n        page-break-before: always !important;\n}\n.pre-formatted[data-v-69a95ac0] {\r\n        white-space: pre;\n}\n}\r\n", ""]);
 
 // exports
 
@@ -215485,7 +215548,7 @@ var app = new Vue({
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\store_app.js */"./resources/js/store_app.js");
 
 
 /***/ })

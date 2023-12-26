@@ -7,6 +7,7 @@ use App\Models\Transport\TrSupplier;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
 use App\Models\BillTracking\Setup\BillType;
+use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
 
@@ -48,11 +49,12 @@ class BillTrackingService
         $data['status'] = false;
         DB::beginTransaction();
         try {
+
             $default_coa = accountDefaultSettings();
             $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-            if($billReceive->bill_receive_type == 1)
+            if(in_array($billReceive->bill_receive_type,[1,12,13]))
             {
                 $supplier = $this->supplier_info($billReceive);
                 if($supplier['payable_account_id'] && $billReceive->coa_id)
@@ -77,12 +79,12 @@ class BillTrackingService
                     }
                     if($supplier['supplier_name'])
                     {
-                        $json_details[] =  ['key'=> $supplier['supplier_type'],'value'=> $supplier['supplier_name']];
+                        $json_details[] =  ['key'=> $supplier['supplier_category'],'value'=> $supplier['supplier_name']];
                     }
                     $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
                     $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
                     $json_data = (object)[
-                        'source_point' => 'BILL SETTLEMENT',
+                        'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
                         'show_json_data' => 1,
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
@@ -96,7 +98,7 @@ class BillTrackingService
                         'chart_of_account_id' => $supplier['payable_account_id'],
                         'debit' => $billReceive->amount,
                         'credit' => 0,
-                        'narration' => "Transport Bill Settlement :: ".$supplier['supplier_name'],
+                        'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill settlement :: ",
                         'type' => 'bill_settlement',
                         'source' => $billReceive->id
                     ]);
@@ -106,7 +108,7 @@ class BillTrackingService
                         'chart_of_account_id' =>  $billReceive->coa_id,
                         'debit' => 0,
                         'credit' => $billReceive->amount,
-                        'narration' => "Transport Bill Settlement :: [INV NO:: ".$invoice."]",
+                        'narration' => $billReceive->bill->bill_type." bill settlement Settlement :: ".$billReceive->acc_head->name." [INV NO:: ".$invoice."]",
                         'type' => 'bill_settlement',
                         'source' => $billReceive->id,
                     ]);
@@ -141,72 +143,72 @@ class BillTrackingService
                 }
 
             }elseif ($billReceive->bill_receive_type == 13) {
-                $btb_insurances = DB::table('mbmcomm.btb_child_insurance as bci')
-                ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
-                ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
-                ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
-                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name")
-                ->where('bci.bill_rcv_id',$billReceive->id)
-                ->get();
-                $total_mc = collect($btb_insurances)->count();
-                $counter = 0;
-                if(!$btb_insurances->isEmpty())
-                {
-                    foreach ($btb_insurances as $item) {
-                        $json_data = (object)[
-                            'source_point' => 'INSURANCE CHARGE SETTLEMENT',
-                            'show_json_data' => 1,
-                            'details' => [
-                                ['key'=> 'ILC NO.','value'=> $item->lc_number],
-                                ['key'=> 'INSURANCE COMPANY','value'=> $item->company_name],
-                                ['key'=> 'MC NO','value'=> $item->mc_prefix_code],
-                                ['key'=> 'MC DATE','value'=> date('d-M-y',strtotime($item->marine_cover_date))],
-                                ['key'=> 'AMOUNT','value'=> $item->insurance_charge],
-                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))],
-                                ['key'=> 'PROVISION CHARGE SETTLEMENT','value'=> 'YES'],
-                            ],
-                            'subject_id' => $item->btb_master_id,
-                            'subject_type' => 'ics',
-                        ];
+                // $btb_insurances = DB::table('mbmcomm.btb_child_insurance as bci')
+                // ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
+                // ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
+                // ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
+                // bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name")
+                // ->where('bci.bill_rcv_id',$billReceive->id)
+                // ->get();
+                // $total_mc = collect($btb_insurances)->count();
+                // $counter = 0;
+                // if(!$btb_insurances->isEmpty())
+                // {
+                //     foreach ($btb_insurances as $item) {
+                //         $json_data = (object)[
+                //             'source_point' => 'INSURANCE CHARGE SETTLEMENT',
+                //             'show_json_data' => 1,
+                //             'details' => [
+                //                 ['key'=> 'ILC NO.','value'=> $item->lc_number],
+                //                 ['key'=> 'INSURANCE COMPANY','value'=> $item->company_name],
+                //                 ['key'=> 'MC NO','value'=> $item->mc_prefix_code],
+                //                 ['key'=> 'MC DATE','value'=> date('d-M-y',strtotime($item->marine_cover_date))],
+                //                 ['key'=> 'AMOUNT','value'=> $item->insurance_charge],
+                //                 ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))],
+                //                 ['key'=> 'PROVISION CHARGE SETTLEMENT','value'=> 'YES'],
+                //             ],
+                //             'subject_id' => $item->btb_master_id,
+                //             'subject_type' => 'ics',
+                //         ];
 
-                        $item_data = [];
+                //         $item_data = [];
 
 
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $default_coa['pro_lc_char_acc_id'],
-                            'debit' => $item->insurance_charge,
-                            'credit' => 0,
-                            'narration' => "Provision Insurance Charge Settlement :: [ILC NO:: $item->lc_number ]",
-                            'type' => 'ics',
-                            'source' => $item->id
-                        ]);
+                //         array_push($item_data, [
+                //             'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                //             'chart_of_account_id' => $default_coa['pro_lc_char_acc_id'],
+                //             'debit' => $item->insurance_charge,
+                //             'credit' => 0,
+                //             'narration' => "Provision Insurance Charge Settlement :: [ILC NO:: $item->lc_number ]",
+                //             'type' => 'ics',
+                //             'source' => $item->id
+                //         ]);
 
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $billReceive->coa_id,
-                            'debit' => 0,
-                            'credit' => $item->insurance_charge,
-                            'narration' => "Provision Insurance Charge Settlement :: ".$item->company_name,
-                            'type' => 'ics',
-                            'source' =>$item->id,
-                        ]);
+                //         array_push($item_data, [
+                //             'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                //             'chart_of_account_id' => $billReceive->coa_id,
+                //             'debit' => 0,
+                //             'credit' => $item->insurance_charge,
+                //             'narration' => "Provision Insurance Charge Settlement :: ".$item->company_name,
+                //             'type' => 'ics',
+                //             'source' =>$item->id,
+                //         ]);
 
-                        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'PCP', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
-                        if($journal['success'] == true)
-                        {
-                            $counter++;
-                        }
-                        if($total_mc == $counter)
-                        {
-                            $data['status'] = true;
-                        }else{
-                            DB::rollback();
-                        }
-                    }
-                }else{
-                    $data['message'] = 'No Insurance Data Found!';
-                }
+                //         $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'PCP', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                //         if($journal['success'] == true)
+                //         {
+                //             $counter++;
+                //         }
+                //         if($total_mc == $counter)
+                //         {
+                //             $data['status'] = true;
+                //         }else{
+                //             DB::rollback();
+                //         }
+                //     }
+                // }else{
+                //     $data['message'] = 'No Insurance Data Found!';
+                // }
             }elseif ($billReceive->bill_receive_type == 22) {
 
                 $import_bill_master = $billReceive->subject;
@@ -366,7 +368,7 @@ class BillTrackingService
                 }
                 if($supplier['supplier_name'])
                 {
-                    $json_details[] =  ['key'=> $supplier['supplier_type'],'value'=> $supplier['supplier_name']];
+                    $json_details[] =  ['key'=> $supplier['supplier_category'],'value'=> $supplier['supplier_name']];
                 }
                 $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
                 $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
@@ -429,7 +431,23 @@ class BillTrackingService
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $supplier = $this->supplier_info($billReceive);
-            if($supplier['payable_account_id'] && $default_coa['grir_account'])
+            $debit_acc_id = $credit_acc_id = '';
+            if(in_array($billReceive->bill_receive_type,[12,13]))
+            {
+                $debit_acc_id = $default_coa['pro_lc_cha_acc_id'];
+                $credit_acc_id = $supplier['payable_account_id'];
+            }else{
+                if($billReceive->bill->grir_status == 1)
+                {
+                    $debit_acc_id = $default_coa['grir_account'];
+                    $credit_acc_id = $supplier['payable_account_id'];
+                }else{
+                    $debit_acc_id = $default_coa['pro_lc_cha_acc_id'];
+                    $credit_acc_id = $supplier['payable_account_id'];
+                }
+            }
+
+            if($debit_acc_id && $credit_acc_id)
             {
                 $comm_invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->com_invoice)->pluck('commercial_invoice')->all()) : '';
                 $invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->invoice)->pluck('invoice')->all()) : '';
@@ -451,7 +469,7 @@ class BillTrackingService
                 }
                 if($supplier['supplier_name'])
                 {
-                    $json_details[] =  ['key'=> $supplier['supplier_type'],'value'=> $supplier['supplier_name']];
+                    $json_details[] =  ['key'=> $supplier['supplier_category'],'value'=> $supplier['supplier_name']];
                 }
                 $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
                 // $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))];
@@ -468,20 +486,20 @@ class BillTrackingService
 
                 array_push($item_data, [
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $default_coa['grir_account'],
+                    'chart_of_account_id' => $debit_acc_id,
                     'debit' => $billReceive->amount,
                     'credit' => 0,
-                    'narration' => "GRIR payable:: [Bill No. $billReceive->code]",
+                    'narration' => $billReceive->bill->bill_type." bill payable:: [Bill No. $billReceive->code]",
                     'type' => 'Bill Payable',
                     'source' => $billReceive->id
                 ]);
 
                 array_push($item_data, [
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' =>  $supplier['payable_account_id'],
+                    'chart_of_account_id' => $credit_acc_id ,
                     'debit' => 0,
                     'credit' => $billReceive->amount,
-                    'narration' => $supplier['supplier_name']." payable :: [Bill No. $billReceive->code]",
+                    'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill payable :: [Bill No. $billReceive->code]",
                     'type' => 'Bill Payable',
                     'source' => $billReceive->id,
                 ]);
@@ -527,6 +545,7 @@ class BillTrackingService
         $supplier_name = '';
         $billType = BillType::find($billReceive->bill_receive_type);
         $stype = '';//supplier type for finance supplier ledger
+
         if($billReceive->supplier_id)
         {
             if($billType->supplier_type == 1)
@@ -552,13 +571,19 @@ class BillTrackingService
                 $supplier_type = 'Forwarder';
                 $payable_account_id = $billType->coa_id;
                 $stype = 5;
+            }elseif ($billType->supplier_type == 5) {
+                $insurance_company = InsuranceCompany::findOrFail($billReceive->supplier_id);
+                $supplier_name = $insurance_company->company_name;
+                $supplier_type = 'Insurance Company';
+                $payable_account_id = $billReceive->bill_receive_type == 13 ? $insurance_company->import_coa_id : $insurance_company->export_coa_id;
+                $stype = 6;
             }
         }else{
             $supplier_name = $billReceive->supplier_name;
             $payable_account_id = $billType->coa_id;
         }
         return [
-            'supplier_type'=>$supplier_type,
+            'supplier_category'=>$supplier_type,
             'supplier_name'=>$supplier_name,
             'payable_account_id'=>$payable_account_id,
             'supplier_type'=>$stype,

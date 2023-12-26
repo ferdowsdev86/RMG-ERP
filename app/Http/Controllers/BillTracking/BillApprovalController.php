@@ -202,7 +202,7 @@ class BillApprovalController extends Controller
             $billReceiveHistory->created_at = date('Y-m-d H:i:s');
             $billReceiveHistory->save();
 
-            if(!in_array($billReceive->bill_receive_type,[13,22]) && $billReceive->status == 2)
+            if(!in_array($billReceive->bill_receive_type,[12,13,22,23]) && $billReceive->status == 2)
             {
                 $journal = $this->billTrackingService->expense_create_journal($billReceive);
                 $notify_users = User::permission('Bill Audit')->get();

@@ -166,9 +166,10 @@ class BillFinaceController extends Controller
                 {
                     if($billReceive->bill_receive_type == 13)
                     {
-                        BTBChildInsurance::where('bill_rcv_id',$id)->update(['finance_settlement_status',1]);
+                        BTBChildInsurance::where('bill_rcv_id',$id)->update(['finance_settlement_status'=>1]);
                     }
                     $journal = $this->billTrackingService->journal($billReceive);
+
                     if($journal['status'] == false)
                     {
                         DB::rollback();

@@ -304,6 +304,7 @@ class BillReceiveController extends Controller
             {
                 $billReceive['subject_type'] = 'App\Models\Commercial\InsuranceCompany';
                 $billReceive['subject_id'] = $input->insurance_company_id;
+                $billReceive['supplier_id'] = $input->insurance_company_id;
                 // $billReceive['coa_id'] = $input->coa_id;
                 // $billReceive['department_id'] = auth()->user()->employee->as_department_id;
             }
@@ -511,7 +512,8 @@ class BillReceiveController extends Controller
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {
                 $collection = $collection->merge([
-                    'subject_id'   => $input->insurance_company_id
+                    'subject_id'   => $input->insurance_company_id,
+                    'supplier_id'   => $input->insurance_company_id,
                 ]);
                 BTBChildInsurance::where('bill_rcv_id',$id)->update(['bill_rcv_id'=>'']);
                 BTBChildInsurance::whereIn('id',$input->insurance_list)->update(['bill_rcv_id'=>$id]);

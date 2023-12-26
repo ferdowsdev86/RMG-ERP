@@ -10,38 +10,53 @@
                                 gate_in_data.hr_unit_short_name }} </b></td>
                         </tr>
                         <tr>
-                            <td colspan="2" class="text-left">
+                            <td class="w-50">
                                 <b>Supplier: {{ gate_in_data.sup_name }}</b>
                             </td>
+                            <td class="w-50">
+                                <b>Composition: {{ roll.composition }}</b>
+                            </td>
                         </tr>
                         <tr>
-                            <td colspan="2" class="text-left">
+                            <td class="w-50">
                                 <b>Invoice: {{ gate_in_data.inv_no }}</b>
                             </td>
-                        </tr>
-
-                        <tr>
                             <td class="w-50">
-                                <b>Package QTY: {{ gate_in_data.package }}</b>
-                            </td>
-                            <td class="w-50">
-                                <b>LOT NO:
-                                    {{ roll.lot_no }}</b>
+                                <b>Package: {{ gate_in_data.package }}</b>
                             </td>
                         </tr>
 
                         <tr>
-                            <td colspan="2" class="text-left">
-                                <b>Style/Color: {{ roll.stl_no }}/
+                            <td class="w-50">
+                                <b>Style/Color: {{ roll.stl_no }}
                                     <span v-if="parseInt(gi_type) === 2">
+                                        <span v-show="roll.stl_no && item.clr_id">/</span>
                                         {{ item.reference_clr_name ? item.reference_clr_name : '' +
                                             item.clr_name ? item.clr_name : '' }}
+                                        <span v-show="item.clr_code || item.clr_addt_name">({{ item.clr_code || item.clr_addt_name}})</span>
                                     </span>
                                     <span v-else>
+                                        <span v-show="roll.stl_no && item.color.clr_id">/</span>
                                         {{ item.color.reference_clr_name ? item.color.reference_clr_name : '' +
                                             item.color.clr_name ? item.color.clr_name : '' }}
+                                        <span v-show="item.color.clr_code || item.color.clr_addt_name">({{item.color.clr_code || item.color.clr_addt_name}})</span>
                                     </span>
                                 </b>
+                            </td>
+                            <td class="w-50">
+                                <b>Color code:
+                                {{ roll.clr_code }}</b>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="w-50">
+                                <b>Actual&nbsp;Width:
+                                {{ roll.act_width }}</b>
+                            </td>
+                            <td class="w-50">
+                                <b>Article:
+                                {{ roll.article }}</b>
                             </td>
                         </tr>
 
@@ -51,7 +66,7 @@
                                     {{ roll.order_code }}</b>
                             </td>
                             <td class="w-50">
-                                <b>Order&nbsp;QTY:
+                                <b>Order&nbsp;Qty:
                                     {{ roll.order_qty }}</b>
                             </td>
                         </tr>
@@ -79,8 +94,8 @@
                             </td>
 
                             <td class="w-50">
-                                <b>Roll QTY:
-                                    {{ roll.inv_yds }}</b>
+                                <b>Roll Qty:
+                                    {{ roll.inv_yds }} {{ roll.uom }}</b>
                             </td>
                         </tr>
                         <tr>
@@ -130,7 +145,9 @@ export default {
 
         print.render(document.getElementById("printArea2"));
     },
-    created() { },
+    created() {
+        console.log("this.item", this.item);
+     },
     computed: {},
     methods: {
 

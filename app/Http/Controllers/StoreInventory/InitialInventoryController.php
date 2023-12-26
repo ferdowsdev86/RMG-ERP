@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use DB;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Controllers\Controller;
@@ -24,6 +23,7 @@ use App\Models\StoreInventory\InspectionMasterDraft;
 use App\Exports\StoreInventory\InitialInventoryExport;
 use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
+use DB;
 
 use function GuzzleHttp\Promise\all;
 
@@ -307,7 +307,7 @@ class InitialInventoryController extends Controller
         return Excel::download(new InitialInventoryExport($query, $columns), 'Initial-inventory.xlsx');
     }
 
-    public function pdf()
+    public function pdf(Request $request)
     {
         $exportRequestInfo = json_decode(request()->get('q'));
         $columns = $exportRequestInfo->columns;
@@ -1013,6 +1013,11 @@ class InitialInventoryController extends Controller
             $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric as a')
                 ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
                 ->leftJoin('mr_style as c', 'a.stl_id', 'c.stl_id')
+                ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'a.inspection_id', 'sim.id')
+                ->leftJoin('uom', 'sim.uom', 'uom.id')
+                ->leftJoin('mr_material_color as clr', 'a.clr_id', 'clr.clr_id')
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'a.gi_child_id', 'gid.gate_in_id')
+                ->leftJoin('mr_article as art', 'gid.art_id', 'art.id')
                 ->where('a.inspection_id', $inspection_master->id)
                 ->select(
                     'a.id',
@@ -1034,6 +1039,11 @@ class InitialInventoryController extends Controller
                     'b.order_code',
                     'b.order_qty',
                     'c.stl_no',
+                    'uom.measurement_short_name as uom',
+                    'clr.clr_code',
+                    'clr.clr_addt_name',
+                    'art.composition',
+                    'art.art_name as article',
                     DB::raw("CONCAT(a.reference_clr_id,'_',CONCAT(REPLACE(a.clr_name,' ','_'),'_',a.reference_clr_code)) as ref_code")
                 )
                 ->get();
@@ -1042,7 +1052,7 @@ class InitialInventoryController extends Controller
                     ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                     ->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id', 'c.id')
                     ->leftJoin('mr_article as art', 'a.article_id', 'art.id')
-                    ->select('a.*', 'b.clr_id', 'b.clr_name', 'c.item_name', DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(reference_clr_name,' ','_'),'_',reference_clr_code)) as ref_code"), 'art.art_name')
+                    ->select('a.*', 'b.clr_id', 'b.clr_name', 'b.clr_code', 'c.item_name', DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(reference_clr_name,' ','_'),'_',reference_clr_code)) as ref_code"), 'art.art_name')
                     ->where('a.gate_in_id', $gate_id)
                     ->get())->groupBy('ref_code')->map(function ($q) use ($inspection_roll) {
                     $color = (object)[];
@@ -1062,7 +1072,7 @@ class InitialInventoryController extends Controller
                     $color = DB::table('mbm_store_inventory.gate_in_details_fabric_summary as a')
                         ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                         ->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id', 'c.id')
-                        ->select('a.*', 'b.clr_id', 'b.clr_name', 'c.item_name')
+                        ->select('a.*', 'b.clr_id', 'b.clr_name', 'b.clr_code', 'c.item_name')
                         ->where('a.gate_in_id', $gate_id)
                         ->get();
 
@@ -1110,6 +1120,7 @@ class InitialInventoryController extends Controller
                                         'act_yds' => '',
                                         'clr_id' => $q->clr_id,
                                         'clr_name' => $q->clr_name,
+                                        'clr_code' => $q->clr_code,
                                         'inv_point' => '',
                                         'inv_weight' => '',
                                         'inv_net_weight' => '',
@@ -1155,6 +1166,7 @@ class InitialInventoryController extends Controller
                                     'act_yds' => '',
                                     'clr_id' => $q->clr_id,
                                     'clr_name' => $q->clr_name,
+                                    'clr_code' => $q->clr_code,
                                     'inv_point' => '',
                                     'inv_weight' => '',
                                     'inv_net_weight' => '',
@@ -1172,7 +1184,7 @@ class InitialInventoryController extends Controller
                 } else {
                     $color = DB::table('mbm_store_inventory.gate_in_details as a')
                         ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
-                        ->select('a.*', 'b.clr_id', 'b.clr_name')
+                        ->select('a.*', 'b.clr_id', 'b.clr_name', 'b.clr_code')
                         ->where('a.gate_in_id', $gate_id)
                         ->get();
 
@@ -1204,6 +1216,7 @@ class InitialInventoryController extends Controller
                                         'act_yds' => '',
                                         'clr_id' => $q[0]->clr_id,
                                         'clr_name' => $q[0]->clr_name,
+                                        'clr_code' => $q[0]->clr_code,
                                         'inv_point' => '',
                                         'inv_weight' => '',
                                         'inv_net_weight' => '',
@@ -1237,6 +1250,7 @@ class InitialInventoryController extends Controller
                                     'act_yds' => '',
                                     'clr_id' => $q[0]->clr_id,
                                     'clr_name' => $q[0]->clr_name,
+                                    'clr_code' => $q[0]->clr_code,
                                     'inv_point' => '',
                                     'inv_weight' => '',
                                     'inv_net_weight' => '',

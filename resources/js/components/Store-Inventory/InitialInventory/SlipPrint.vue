@@ -1,46 +1,33 @@
 <template>
     <div class="isseueslip" id="printArea" style="width: 72mm;position: relative;">
         <div class="text-center"style="position: absolute;margin:5px; margin-top:20px;">
-            <table class="table table-bordered" style="width:72mm; border:1px solid #000">
+            <table class="table table-bordered" style="width:72mm; border:1px solid #000;">
                 <tr>
-                    <td colspan="2" class="text-center"> <b style="font-size:14px;">{{ data.gate_in_data.hr_unit_short_name }} </b></td>
+                    <td colspan="2" style="text-align:center;"> <b style="font-size:14px;">{{ data.gate_in_data.hr_unit_short_name }} </b></td>
                 </tr>
                 <tr>
-                    <td colspan="2" class="text-left">
+                    <td class="w-50">
                         <b>Supplier: {{ data.gate_in_data.sup_name }}</b>
                     </td>
+                    <td class="w-50">
+                        <b>Composition: {{ data.roll.composition }}</b>
+                    </td>
                 </tr>
                 <tr>
-                    <td colspan="2" class="text-left">
+                    <td class="w-50">
                         <b>Invoice: {{ data.gate_in_data.inv_no }}</b>
                     </td>
-                </tr>
-                <tr>
-
                     <td class="w-50">
-                        <b>Package QTY: {{ data.gate_in_data.package }}</b>
-                    </td>
-                    <td class="w-50">
-                        <b>LOT NO:
-                        {{ data.roll.lot_no }}</b>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2" class="text-left">
-
-                        <b v-if="data.roll.stl_no && data.color">Style/Color: {{ data.roll.stl_no }}/{{ data.color }}</b>
-                        <b v-else-if="data.roll.stl_no && !data.color">Style: {{ data.roll.stl_no }}</b>
-                        <b v-else>Color: {{ data.color }}</b>
+                        <b>Package: {{ data.gate_in_data.package }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        <b>Order&nbsp;No:
-                        {{ data.roll.order_code }}</b>
+                        <b>Style/Color: {{data.roll.stl_no}} {{ (data.roll.stl_no && data.color) ? '/' : '' }} {{data.color}} <span v-if="data.roll.clr_code || data.roll.clr_addt_name">({{data.roll.clr_code || data.roll.clr_addt_name}})</span></b>
                     </td>
                     <td class="w-50">
-                        <b>Order&nbsp;QTY:
-                        {{ data.roll.order_qty }}</b>
+                        <b>Color code:
+                        {{ data.roll.clr_code }}</b>
                     </td>
                 </tr>
                 <tr>
@@ -50,22 +37,34 @@
                     </td>
                     <td class="w-50">
                         <b>Article:
-                        {{ data.article }}</b>
+                        {{ data.roll.article }}</b>
                     </td>
                 </tr>
                 <tr>
-
                     <td class="w-50">
                         <b>Supp. Roll:
                         {{ data.sup_roll_no }}</b>
                     </td>
                     <td class="w-50">
-                        <b>Roll QTY:
-                        {{ data.roll.inv_yds }} </b>
+                        <b>Roll Qty:
+                        {{ data.roll.inv_yds }} {{ data.roll.uom }}</b>
                     </td>
                 </tr>
+
                 <tr>
-                    <td colspan="2" class="text-center">
+                    <td class="w-50">
+                        <b>Order&nbsp;No:
+                        {{ data.roll.order_code }}</b>
+                    </td>
+                    <td class="w-50">
+                        <b>Order&nbsp;Qty:
+                        {{ data.roll.order_qty }}</b>
+                    </td>
+                </tr>
+                
+                
+                <tr>
+                    <td colspan="2" style="text-align:center;">
                         <barcode :value="data.roll_no" tag="svg" :options="{
                             height: 25,
                             width: 1.5,
@@ -74,32 +73,6 @@
                     </td>
                 </tr>
             </table>
-
-
-
-
-            <!-- <barcode :value="data.roll_no" tag="svg" :options="{
-                height: 25,
-                width: 1.2,
-                displayValue: true,
-            }"></barcode>
-            <p style="font-size:10px;text-align: center;">{{ data.roll_no }}</p> -->
-            <!-- <table class="table table-bordered" style="widht:36mm">
-                <tr>
-                    <td>S. R.: {{ data.sup_roll_no }}</td>
-                    <td>Yds: {{ data.inv_yds }}</td>
-                </tr> -->
-                <!-- <tr>
-                    <td colspan="2">Pack: {{ data.inv_yds }}</td>
-                </tr>
-                <tr>
-                    <td colspan="2">Art: {{ data.inv_yds }}</td>
-                </tr> -->
-            <!-- </table> -->
-            <!-- <small style="font-size:10px;">S. R.: {{ data.sup_roll_no }},</small>
-            <small style="font-size:10px;">Yds: {{ data.inv_yds }}</small>
-            <p>Package: 123</p>
-            <p>Art: 123</p> -->
         </div>
     </div>
 </template>
@@ -123,7 +96,7 @@ export default {
 
         print.render(document.getElementById("printArea"));
     },
-    created() { },
+    created() {},
     computed: {},
     methods: {
         // totalQty() {

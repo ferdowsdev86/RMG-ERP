@@ -37,6 +37,8 @@ use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\BtCommercialInvoice;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Commercial\ImportBillCategoryType;
 use App\Services\BillTracking\BillTrackingService;
 use App\Exports\BillReceive\BillReceiveReportExport;
@@ -75,8 +77,15 @@ class BillReceiveController extends Controller
                 });
             })->select('id', 'bill_type', 'supplier_type','coa_id')->get();
         }
+        // $merchant_supplier = Supplier::select("sup_id as id","sup_name as name")->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
+        // $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name')->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
+        // $export_forwarder = ExportForwarder::select('id', 'name', DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
+        // $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,CONCAT(CONCAT(code,' | ',name),' | ',mobile) as name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type")->get()->toArray();
+        // $insurance_companies = InsuranceCompanyName::selectRaw("id,company_name as name,'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type")->get()->toArray();
+        // $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies);
 
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        // $data['supplier'] = $suppliers;
         $data['transport_suppliers'] = TrSupplier::where('status',1)->selectRaw("id,CONCAT(CONCAT(code,' | ',name),' | ',mobile) as name")->get();
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         // $getAllGroupAndLedgers = getAllGroupAndLedgers();
@@ -172,8 +181,14 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-        $users = DB::table('hr_as_basic_info as e')->join('users as u','e.associate_id','u.associate_id')->where('e.reporting_to',auth()->user()->id)->pluck('u.id')->toArray();
-        $users = array_push($users,auth()->user()->id);
+
+        $users = DB::table('hr_as_basic_info as e')->join('users as u','e.associate_id','u.associate_id')
+        ->where('e.reporting_to',auth()->user()->associate_id)
+        ->pluck('u.id')
+        ->toArray();
+
+        $users = array_merge($users,[auth()->user()->id]);
+
         // $departmentId = auth()->user()->employee->as_department_id;
         $query = BillReceive::query()->with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'transport_name', 'invoice', 'com_invoice','insurance_list');
 

@@ -14,6 +14,9 @@ use App\Models\Transport\TrSupplier;
 use App\Models\PmsModels\SupplierLedgers;
 // use Illuminate\Database\Eloquent\Builder;
 use App\Models\PmsModels\SupplierPayment;
+use App\Models\Commercial\InsuranceCompany;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 
 class SupplierLedgerController extends Controller
@@ -61,23 +64,56 @@ class SupplierLedgerController extends Controller
 
             if ($supplier_type == "1") {
                 $selected_supplier = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name', 'email', 'phone', 'mobile as mobile_no', 'tin', 'trade', 'bin', 'vat', 'website', 'owner_name', 'owner_nid', 'owner_photo', 'owner_contact as owner_contact_no', 'payable_account_id', 'advance_account_id', 'created_at', 'updated_at', 'terms_conditions as term_condition', 'status', 'created_by', 'updated_by')
-                    ->selectRaw("null AS owner_email")
-                    ->selectRaw("null AS auth_person_letter")
-                    ->selectRaw("null AS payable_purchase_id")
-                    ->selectRaw("null AS payable_discount_id")
-                    ->selectRaw("null AS deletable")
-                    ->selectRaw("null AS approved_by")
-                    ->selectRaw("null AS deleted_at")
+                    // ->selectRaw("null AS owner_email")
+                    // ->selectRaw("null AS auth_person_letter")
+                    // ->selectRaw("null AS payable_purchase_id")
+                    // ->selectRaw("null AS payable_discount_id")
+                    // ->selectRaw("null AS deletable")
+                    // ->selectRaw("null AS approved_by")
+                    // ->selectRaw("null AS deleted_at")
                     ->find($supplier_id);
             } elseif ($supplier_type == "3") {
                 $selected_supplier = TrSupplier::select('id', 'code', 'name', 'email', 'phone', 'mobile as mobile_no', 'tin_no as tin', 'trade_no as trade', 'owner_name', 'owner_nid', 'owner_mobile as owner_contact_no', 'payable_account_id', 'status')
-                    ->selectRaw("null AS owner_email")
-                    ->selectRaw("null AS auth_person_letter")
-                    ->selectRaw("null AS payable_purchase_id")
-                    ->selectRaw("null AS payable_discount_id")
-                    ->selectRaw("null AS deletable")
-                    ->selectRaw("null AS approved_by")
-                    ->selectRaw("null AS deleted_at")
+                    // ->selectRaw("null AS owner_email")
+                    // ->selectRaw("null AS auth_person_letter")
+                    // ->selectRaw("null AS payable_purchase_id")
+                    // ->selectRaw("null AS payable_discount_id")
+                    // ->selectRaw("null AS deletable")
+                    // ->selectRaw("null AS approved_by")
+                    // ->selectRaw("null AS deleted_at")
+                    ->find($supplier_id);
+            } elseif ($supplier_type == "4") {
+                $selected_supplier = ShippingCompany::select('id', DB::raw("null as code"), 'ship_company_name as name','payable_account_id')
+                    ->selectRaw("null AS email")
+                    ->selectRaw("null AS phone")
+                    ->selectRaw("null AS mobile_no")
+                    ->selectRaw("null AS tin")
+                    ->selectRaw("null AS trade")
+                    ->selectRaw("null AS owner_name")
+                    ->selectRaw("null AS owner_nid")
+                    ->selectRaw("null AS owner_contact_no")
+                    ->find($supplier_id);
+            } elseif ($supplier_type == "5") {
+                $selected_supplier = ExportForwarder::select('id', DB::raw("null as code"), 'name','payable_account_id')
+                ->selectRaw("null AS email")
+                ->selectRaw("null AS phone")
+                ->selectRaw("null AS mobile_no")
+                ->selectRaw("null AS tin")
+                ->selectRaw("null AS trade")
+                ->selectRaw("null AS owner_name")
+                ->selectRaw("null AS owner_nid")
+                ->selectRaw("null AS owner_contact_no")
+                    ->find($supplier_id);
+            } elseif ($supplier_type == "6") {
+                $selected_supplier = InsuranceCompany::select('id', DB::raw("null as code"), 'company_name as name')
+                ->selectRaw("null AS email")
+                ->selectRaw("null AS phone")
+                ->selectRaw("null AS mobile_no")
+                ->selectRaw("null AS tin")
+                ->selectRaw("null AS trade")
+                ->selectRaw("null AS owner_name")
+                ->selectRaw("null AS owner_nid")
+                ->selectRaw("null AS owner_contact_no")
                     ->find($supplier_id);
             } else {
                 $selected_supplier = Suppliers::find($supplier_id);
@@ -86,7 +122,10 @@ class SupplierLedgerController extends Controller
             $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
-            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier);
+            $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'ship_company_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
+            $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
+            $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
+            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder);
 
             $ledgers = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
                 ->whereBetween('date', [$from_date, $to_date]);
@@ -95,7 +134,7 @@ class SupplierLedgerController extends Controller
                 return Datatables::of($ledgers)
                     ->addIndexColumn()
                     ->addColumn('supplier', function ($values) use($selected_supplier){
-                        return $selected_supplier->name . ' (' . $selected_supplier->code . ')';
+                        return $selected_supplier->name .($selected_supplier->code ? ' (' . $selected_supplier->code . ')' : '');
                         // return $values->supplier->name . ' (' . $values->supplier->code . ')';
                     })
                     // ->filterColumn('supplier', function ($query, $keyword) {

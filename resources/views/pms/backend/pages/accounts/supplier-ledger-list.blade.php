@@ -71,7 +71,7 @@
 													@foreach($chooseSuppliers as $key => $supplier)
 													<option value="{{ $supplier['id'].'_'.$supplier['supplier_type'] }}" {{
 														$supplier_id_and_type==$supplier['id'].'_'.$supplier['supplier_type'] ? 'selected' : '' }}>{{
-														$supplier['name'] }} ({{ $supplier['code'] }})</option>
+														$supplier['name'] }} {{ $supplier['code'] ? '('.$supplier['code'].')' : '' }}</option>
 													@endforeach
 													@endif
 												</select>

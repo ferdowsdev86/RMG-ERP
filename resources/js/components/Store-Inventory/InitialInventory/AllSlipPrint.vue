@@ -10,66 +10,42 @@
                                 gate_in_data.hr_unit_short_name }} </b></td>
                         </tr>
                         <tr>
-                            <td colspan="2" class="text-left">
-                                <b>Supplier: {{ gate_in_data.sup_name }}</b>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" class="text-left">
-                                <b>Invoice: {{ gate_in_data.inv_no }}</b>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td class="w-50">
-                                <b>Package QTY: {{ gate_in_data.package }}</b>
-                            </td>
-                            <td class="w-50">
-                                <b>LOT NO:
-                                    {{ roll.lot_no }}</b>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td colspan="2" class="text-left">
-                                <b>Style/Color: {{ roll.stl_no }}/
-                                    <span v-if="parseInt(gi_type) === 2">
-                                        {{ item.reference_clr_name ? item.reference_clr_name : '' +
-                                            item.clr_name ? item.clr_name : '' }}
-                                    </span>
-                                    <span v-else>
-                                        {{ item.color.reference_clr_name ? item.color.reference_clr_name : '' +
-                                            item.color.clr_name ? item.color.clr_name : '' }}
-                                    </span>
+                            <td colspan="2">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
+                                    Supplier: {{ gate_in_data.sup_name }}
                                 </b>
                             </td>
                         </tr>
-
+                        <tr>
+                            <td colspan="2">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Composition: {{ roll.composition }}</b>
+                            </td>
+                        </tr>
                         <tr>
                             <td class="w-50">
-                                <b>Order&nbsp;No:
-                                    {{ roll.order_code }}</b>
+                                <b>Invoice: {{ gate_in_data.inv_no }}</b>
                             </td>
                             <td class="w-50">
-                                <b>Order&nbsp;QTY:
-                                    {{ roll.order_qty }}</b>
+                                <b>Package: {{ gate_in_data.package }}</b>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="2">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
+                                    Style/Color: {{roll.stl_no}} {{ (roll.stl_no && item.clr_name) ? '/' : '' }} {{item.clr_name}} <span v-if="item.clr_code || item.color.clr_addt_name">({{item.clr_code || item.color.clr_addt_name}})</span>
+                                </b>
                             </td>
                         </tr>
 
                         <tr>
                             <td class="w-50">
                                 <b>Actual&nbsp;Width:
-                                    {{ roll.act_width }}</b>
+                                {{ roll.act_width }}</b>
                             </td>
                             <td class="w-50">
-                                <b>Article:
-                                    <span v-if="parseInt(gi_type) === 2">
-                                        {{ item.art_name ? item.art_name : '' }}
-                                    </span>
-                                    <span v-else>
-                                        {{ item.color.article_name }}
-                                    </span>
-                                </b>
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Article:
+                                {{ roll.article }}</b>
                             </td>
                         </tr>
 
@@ -79,8 +55,18 @@
                             </td>
 
                             <td class="w-50">
-                                <b>Roll QTY:
-                                    {{ roll.inv_yds }}</b>
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Roll Qty:
+                                    {{ roll.inv_yds ? roll.inv_yds : 0 }} {{ roll.uom }}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="w-50">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Order&nbsp;No:
+                                    {{ roll.order_code }}</b>
+                            </td>
+                            <td class="w-50">
+                                <b>Order&nbsp;Qty:
+                                    {{ roll.order_qty }}</b>
                             </td>
                         </tr>
                         <tr>
@@ -130,7 +116,9 @@ export default {
 
         print.render(document.getElementById("printArea2"));
     },
-    created() { },
+    created() {
+        console.log("this.item", this.item);
+     },
     computed: {},
     methods: {
 

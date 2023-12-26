@@ -63,40 +63,22 @@
 
                         <tr>
                             <td class="w-50">
+                                <b>Supp. Roll: {{ roll.sup_roll_no }}</b>
+                            </td>
+
+                            <td class="w-50">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Roll Qty:
+                                    {{ roll.inv_yds ? roll.inv_yds : 0 }} {{ roll.uom }}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="w-50">
                                 <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Order&nbsp;No:
                                     {{ roll.order_code }}</b>
                             </td>
                             <td class="w-50">
                                 <b>Order&nbsp;Qty:
                                     {{ roll.order_qty }}</b>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td class="w-50">
-                                <b>Actual&nbsp;Width:
-                                    {{ roll.act_width }}</b>
-                            </td>
-                            <td class="w-50">
-                                <b>Article:
-                                    <span v-if="parseInt(gi_type) === 2">
-                                        {{ item.art_name ? item.art_name : '' }}
-                                    </span>
-                                    <span v-else>
-                                        {{ item.color.article_name }}
-                                    </span>
-                                </b>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td class="w-50">
-                                <b>Supp. Roll: {{ roll.sup_roll_no }}</b>
-                            </td>
-
-                            <td class="w-50">
-                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Roll Qty:
-                                    {{ roll.inv_yds }} {{ roll.uom }}</b>
                             </td>
                         </tr>
                         <tr>

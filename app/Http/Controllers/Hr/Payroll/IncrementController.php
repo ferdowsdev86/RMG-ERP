@@ -421,13 +421,15 @@ class IncrementController extends Controller
                 ->where('ic.status', 0)
                 ->get();
                 
-        
+        $salaryStructure = salary_breakdown();
 
         foreach ($data as $key => $d) {
+            $basicDiv = (float)$salaryStructure->basic;
+            $otherBenefits = (float)$salaryStructure->other_benefit;
             $gross = $d->current_salary + $d->increment_amount;
             $up['ben_current_salary'] = $gross;
-            $up['ben_basic'] = ceil(($gross-1850)/1.5);
-            $up['ben_house_rent'] = $gross -1850 - $up['ben_basic'];
+            $up['ben_basic'] = ceil(($gross-$otherBenefits)/$basicDiv);
+            $up['ben_house_rent'] = $gross -$otherBenefits - $up['ben_basic'];
 
             if($d->ben_bank_amount > 0 && $d->ben_cash_amount > 0){
                 $up['ben_cash_amount'] = $gross - $d->ben_bank_amount;
@@ -1488,6 +1490,7 @@ class IncrementController extends Controller
         $set = [];
 
         $input['employee_type'] = isset($request->employee_type)?$request->employee_type:'';
+        $salaryStructure = salary_breakdown();
         
         if(auth()->user()->can('Increment Process 2')){
             $set['type'] = 'Senior Management';

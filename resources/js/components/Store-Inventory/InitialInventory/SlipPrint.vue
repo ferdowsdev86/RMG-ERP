@@ -28,8 +28,10 @@
                     </td>
                 </tr>
                 <tr>
-                    <td colspan="2" style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
-                        <b>Style/Color: {{data.roll.stl_no}} {{ (data.roll.stl_no && data.color) ? '/' : '' }} {{data.color}} <span v-if="data.roll.clr_code || data.roll.clr_addt_name">({{data.roll.clr_code || data.roll.clr_addt_name}})</span></b>
+                    <td colspan="2">
+                        <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
+                            Style/Color: {{data.roll.stl_no}} {{ (data.roll.stl_no && data.color) ? '/' : '' }} {{data.color}} <span v-if="data.roll.clr_code || data.roll.clr_addt_name">({{data.roll.clr_code || data.roll.clr_addt_name}})</span>
+                        </b>
                     </td>
                 </tr>
                 <tr>

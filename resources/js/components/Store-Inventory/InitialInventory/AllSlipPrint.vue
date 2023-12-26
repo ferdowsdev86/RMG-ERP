@@ -10,20 +10,15 @@
                                 gate_in_data.hr_unit_short_name }} </b></td>
                         </tr>
                         <tr>
-                            <td class="w-50">
-                                <b>
-                                    Supplier: {{
-                                        gate_in_data.sup_name && gate_in_data.sup_name.length > 25
-                                            ? `${gate_in_data.sup_name.substring(0, 25)}...`
-                                            : gate_in_data.sup_name || ''
-                                    }}
+                            <td colspan="2">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
+                                    Supplier: {{ gate_in_data.sup_name }}
                                 </b>
                             </td>
-                            <td class="w-50">
-                                <b>Composition: {{ roll.composition && roll.composition.length > 25
-                                    ? `${roll.composition.substring(0, 25)}...`
-                                    : roll.composition || ''
-                                }}</b>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Composition: {{ roll.composition }}</b>
                             </td>
                         </tr>
                         <tr>
@@ -36,8 +31,9 @@
                         </tr>
 
                         <tr>
-                            <td class="w-50">
-                                <b>Style/Color: {{ roll.stl_no }}
+                            <td colspan="2">
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
+                                    Style/Color: {{ roll.stl_no }}
                                     <span v-if="parseInt(gi_type) === 2">
                                         <span v-show="roll.stl_no && item.clr_id">/</span>
                                         {{ item.reference_clr_name ? item.reference_clr_name : '' +
@@ -52,10 +48,6 @@
                                     </span>
                                 </b>
                             </td>
-                            <td class="w-50">
-                                <b>Color code:
-                                {{ roll.clr_code }}</b>
-                            </td>
                         </tr>
 
                         <tr>
@@ -64,14 +56,14 @@
                                 {{ roll.act_width }}</b>
                             </td>
                             <td class="w-50">
-                                <b>Article:
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Article:
                                 {{ roll.article }}</b>
                             </td>
                         </tr>
 
                         <tr>
                             <td class="w-50">
-                                <b>Order&nbsp;No:
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Order&nbsp;No:
                                     {{ roll.order_code }}</b>
                             </td>
                             <td class="w-50">
@@ -103,7 +95,7 @@
                             </td>
 
                             <td class="w-50">
-                                <b>Roll Qty:
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Roll Qty:
                                     {{ roll.inv_yds }} {{ roll.uom }}</b>
                             </td>
                         </tr>

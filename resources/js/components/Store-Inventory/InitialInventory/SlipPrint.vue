@@ -6,20 +6,17 @@
                     <td colspan="2" style="text-align:center;"> <b style="font-size:14px;">{{ data.gate_in_data.hr_unit_short_name }} </b></td>
                 </tr>
                 <tr>
-                    <td class="w-50">
-                        <b>
-                            Supplier: {{
-                                data.gate_in_data.sup_name && data.gate_in_data.sup_name.length > 25
-                                    ? `${data.gate_in_data.sup_name.substring(0, 25)}...`
-                                    : data.gate_in_data.sup_name || ''
-                            }}
+                    <td colspan="2">
+                        <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
+                            Supplier: {{ data.gate_in_data.sup_name }}
                         </b>
                     </td>
-                    <td class="w-50">
-                        <b>Composition: {{ data.roll.composition && data.roll.composition.length > 25
-                                    ? `${data.roll.composition.substring(0, 25)}...`
-                                    : data.roll.composition || ''
-                                }}</b>
+                </tr>
+                <tr>
+                    <td colspan="2"> 
+                        <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
+                            Composition: {{ data.roll.composition }}
+                        </b>
                     </td>
                 </tr>
                 <tr>
@@ -31,12 +28,8 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="w-50">
+                    <td colspan="2" style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
                         <b>Style/Color: {{data.roll.stl_no}} {{ (data.roll.stl_no && data.color) ? '/' : '' }} {{data.color}} <span v-if="data.roll.clr_code || data.roll.clr_addt_name">({{data.roll.clr_code || data.roll.clr_addt_name}})</span></b>
-                    </td>
-                    <td class="w-50">
-                        <b>Color code:
-                        {{ data.roll.clr_code }}</b>
                     </td>
                 </tr>
                 <tr>
@@ -132,5 +125,6 @@ export default {
     .pre-formatted {
         white-space: pre;
     }
+
 }
 </style>

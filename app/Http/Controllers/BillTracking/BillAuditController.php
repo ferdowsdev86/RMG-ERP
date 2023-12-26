@@ -163,7 +163,7 @@ class BillAuditController extends Controller
 
             if($billReceive->status == 3 && $billReceive->bill_receive_type == 13)
             {
-                BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status',1]);
+                BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status'=>1]);
             }
 
             $billReceiveHistory =  new  BillReceiveHistory();
@@ -200,7 +200,7 @@ class BillAuditController extends Controller
             $billReceiveHistory->created_at = date('Y-m-d H:i:s');
             $billReceiveHistory->save();
 
-            if(!in_array($billReceive->bill_receive_type,[13,22]) && $billReceive->status == 3)
+            if(!in_array($billReceive->bill_receive_type,[22]) && $billReceive->status == 3)
             {
                 $journal = $this->billTrackingService->payable_create_journal($billReceive);
                 $notify_users = User::permission('Bill Settlement')->get();

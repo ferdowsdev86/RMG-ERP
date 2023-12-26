@@ -33,19 +33,7 @@
                         <tr>
                             <td colspan="2">
                                 <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
-                                    Style/Color: {{ roll.stl_no }}
-                                    <span v-if="parseInt(gi_type) === 2">
-                                        <span v-show="roll.stl_no && item.clr_id">/</span>
-                                        {{ item.reference_clr_name ? item.reference_clr_name : '' +
-                                            item.clr_name ? item.clr_name : '' }}
-                                        <span v-show="item.clr_code || item.clr_addt_name">({{ item.clr_code || item.clr_addt_name}})</span>
-                                    </span>
-                                    <span v-else>
-                                        <span v-show="roll.stl_no && item.color.clr_id">/</span>
-                                        {{ item.color.reference_clr_name ? item.color.reference_clr_name : '' +
-                                            item.color.clr_name ? item.color.clr_name : '' }}
-                                        <span v-show="item.color.clr_code || item.color.clr_addt_name">({{item.color.clr_code || item.color.clr_addt_name}})</span>
-                                    </span>
+                                    Style/Color: {{roll.stl_no}} {{ (roll.stl_no && item.clr_name) ? '/' : '' }} {{item.clr_name}} <span v-if="item.clr_code || item.color.clr_addt_name">({{item.clr_code || item.color.clr_addt_name}})</span>
                                 </b>
                             </td>
                         </tr>

@@ -69,7 +69,7 @@
                         </tr> -->
                         <tr>
                             <td style="width: 20%;line-height: 20px;">আইডি নংঃ</td>
-                            <td id="bn_letter_id">{{ eng_to_bn($emp->associate_id) }} / {{ eng_to_bn($emp->as_oracle_code) }}</td>
+                            <td id="bn_letter_id">{{ eng_to_bn($emp->associate_id) }} {{ $emp->as_oracle_code != ''?' / '.eng_to_bn($emp->as_oracle_code):'' }}</td>
                             <br> <br>
                         </tr>
                         <tr>
@@ -92,7 +92,7 @@
                     <p > <strong id="dearStatus2">
                         {{ $emp->as_gender == 'Male'?'জনাব':'জনাবা' }},
                     </strong></p>
-                    <p style="text-align: justify;line-height: 20px;">আপনার অবগতির জন্য জানানো যাইতেছে যে, গত ২০ ডিসেম্বর ২০২৩ ইং খ্রিস্টাব্দে গণপ্রজাতন্ত্রী বাংলাদেশ সরকার কর্তৃক প্রকাশিত বিজ্ঞপ্তি মোতাবেক নং ৪০.০০.০০০০.০১৬.৩২.০২১.১৩.৩০Ñবাংলাদেশ শ্রম আইন, ২০০৬ (২০০৬ সনের ৪২ নং আইন) এর ধারা ১৪০ এর উপধারা (১)এ প্রদত্ত ক্ষমতা বলে সরকার উক্ত আইনের ধারা ১৩৯ এর অধীন “গার্মেন্টস” শিল্প সেক্টরের শ্রমিক ও কর্মচারীদের জন্য নিম্নতম মজুরী বোর্ড কর্তৃক সুপারিশকৃত তফসিল অনুযায়ী চুড়ান্ত মজুরী হার ঘোষণা করেছে। প্রকাশিত তফসিল অনুযায়ী, তফসিলে বর্ণীত সকল শর্তাবলী বিবেচনা সাপেক্ষে {{ $unit[$emp->as_unit_id]['hr_unit_name_bn'] }} এর ব্যবস্থাপনা কর্তৃপক্ষ আপনার বেতন/মজুরী কাঠামো নিম্ন উল্লেখিত হারে সমন্বয় করেছেন| </p>
+                    <p style="text-align: justify;line-height: 20px;">আপনার অবগতির জন্য জানানো যাইতেছে যে, গত ২০ ডিসেম্বর ২০২৩ ইং খ্রিস্টাব্দে গণপ্রজাতন্ত্রী বাংলাদেশ সরকার কর্তৃক প্রকাশিত বিজ্ঞপ্তি মোতাবেক নং ৪০.০০.০০০০.০১৬.৩২.০২১.১৩.৩০ বাংলাদেশ শ্রম আইন, ২০০৬ (২০০৬ সনের ৪২ নং আইন) এর ধারা ১৪০ এর উপধারা (১)এ প্রদত্ত ক্ষমতা বলে সরকার উক্ত আইনের ধারা ১৩৯ এর অধীন “গার্মেন্টস” শিল্প সেক্টরের শ্রমিক ও কর্মচারীদের জন্য নিম্নতম মজুরী বোর্ড কর্তৃক সুপারিশকৃত তফসিল অনুযায়ী চুড়ান্ত মজুরী হার ঘোষণা করেছে। প্রকাশিত তফসিল অনুযায়ী, তফসিলে বর্ণীত সকল শর্তাবলী বিবেচনা সাপেক্ষে {{ $unit[$emp->as_unit_id]['hr_unit_name_bn'] }} এর ব্যবস্থাপনা কর্তৃপক্ষ আপনার বেতন/মজুরী কাঠামো নিম্ন উল্লেখিত হারে সমন্বয় করেছেন| </p>
                     
                     <div class="break-down" style="">
                         <div class="row">
@@ -107,7 +107,7 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td rowspan="2">
+                                            <td rowspan="2" style="text-align: center;">
                                                 @php
                                                 if($gazette_salary != ''){
                                                     echo eng_to_bn($gazette_salary->old_grade);
@@ -126,7 +126,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td rowspan="3">
+                                            <td rowspan="3" style="text-align: center;">
                                                 @php
                                                 if($gazette_salary != ''){
                                                     $oldDe = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $gazette_salary->old_designation));
@@ -191,7 +191,7 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td rowspan="2">
+                                            <td rowspan="2" style="text-align: center;">
                                                 @php
                                                 if($gazette_salary != ''){
                                                     echo eng_to_bn($gazette_salary->new_grade);
@@ -210,7 +210,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td rowspan="3">
+                                            <td rowspan="3" style="text-align: center;">
                                                 @php
                                                 if($gazette_salary != ''){
                                                     $oldDe = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $gazette_salary->new_designation));
@@ -264,6 +264,14 @@
                     <p style="margin-top:10px;">{{ $unit[$emp->as_unit_id]['hr_unit_name_bn'] }} এর কর্তৃপক্ষ আপনার সর্বাঙ্গীন উন্নতি কামনা করে। </p>
                     <br>
                     <h2><strong>ধন্যবাদান্তে</strong></h2>
+                    @if($emp->as_emp_type_id == 3)
+                        @php
+                            $signature = $unit[$emp->as_unit_id]['hr_unit_authorized_signature2']??'';
+                        @endphp
+                        @if($signature != '')
+                            <img style="height: 45px;width:auto;padding-top: -25px; margin-left: 15px;" src='{{asset("$signature")}}'>
+                        @endif
+                    @endif
                     <br>
                     -------------------------------------------------- <br>
                    

@@ -60,7 +60,8 @@ class TestXYZController extends Controller
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
-        
+        $salaryStructure = salary_breakdown();
+        dd((float)$salaryStructure->other_benefit);
         return $this->gazetteUpload();
         return "";
     }

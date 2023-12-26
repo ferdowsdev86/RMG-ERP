@@ -95,7 +95,7 @@
                 <td>৪। বর্তমান মজুরী</td>
                 <td><span class="uline">{{eng_to_bn(bn_money($employee->ben_current_salary))}}</span> টাকা</td>
                 <td>মূল মজুরীঃ <span class="uline">{{eng_to_bn(bn_money($employee->ben_basic))}}</span> টাকা</td>
-                <td>অন্যান্যঃ <span class="uline">{{eng_to_bn(bn_money(1850))}}</span> টাকা</td>
+                <td>অন্যান্যঃ <span class="uline">{{eng_to_bn(bn_money($employee->ben_medical+$employee->ben_transport+$employee->ben_food))}}</span> টাকা</td>
             </tr>
             <tr>
                 <td>৫। প্র্যাপ্য সুবিধা</td>

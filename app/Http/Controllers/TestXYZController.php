@@ -60,9 +60,9 @@ class TestXYZController extends Controller
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
-        $salaryStructure = salary_breakdown();
-        dd((float)$salaryStructure->other_benefit);
-        return $this->gazetteUpload();
+        // $salaryStructure = salary_breakdown();
+        // dd((float)$salaryStructure->other_benefit);
+        return $this->gazetteBenefitUpload();
         return "";
     }
 
@@ -6054,6 +6054,59 @@ class TestXYZController extends Controller
         }
         return 'success';
 
+    }
+
+    public function gazetteBenefitUpload($value='')
+    {
+        $getGazette = DB::table('hr_salary_gazette')->get()->keyBy('associate_id');
+        $getBasic = DB::table('hr_as_basic_info as b')
+            ->select('ben.ben_id', 'b.associate_id', 'ben.ben_current_salary', 'ben.ben_bank_amount', 'ben.ben_cash_amount', 'ben.ben_food', 'ben.ben_medical', 'ben.ben_transport')
+            ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
+            ->whereIn('b.as_status', [1, 6])
+            ->where('b.as_ot', 1)
+            ->get();
+        $salaryStructure = salary_breakdown();
+        // dd($salaryStructure);
+        $x = [];
+        foreach ($getBasic as $key => $value) {
+            $newGazette = $getGazette[$value->associate_id]??'';
+            if($newGazette != ''){
+                $basic = ceil(($newGazette->new_salary-$salaryStructure->other_benefit)/$salaryStructure->basic);
+                $houseRent = $newGazette->new_salary - $salaryStructure->other_benefit - $basic;
+                $p = [
+                    'ben_current_salary' => $newGazette->new_salary,
+                    'ben_basic' => $basic,
+                    'ben_house_rent' => $houseRent,
+                    'ben_medical' => $salaryStructure->medical,
+                    'ben_transport' => $salaryStructure->transport,
+                    'ben_food' => $salaryStructure->food,
+                    // 'as_id' => $value->associate_id,
+                ];
+                if($value->ben_cash_amount == 0){
+                    $p['ben_cash_amount'] = 0;
+                    $p['ben_bank_amount'] = $newGazette->new_salary;
+                }else{
+                    $p['ben_cash_amount'] = $newGazette->new_salary;
+                    $p['ben_bank_amount'] = 0;
+                }
+                $x[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->ben_id
+                ];
+            }
+        }
+        $chunked = array_chunk($x, 100);
+        dd($chunked[0]);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('hr_benefits')
+                ->whereKey('ben_id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x));
     }
 } 
 

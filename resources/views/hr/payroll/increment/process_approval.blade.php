@@ -367,7 +367,7 @@
                                     $percent = '';
                                     if($proposed){
 
-                                        $percent  = round(($proposed/ ($list->current_salary -1850))*100,2);
+                                        $percent  = round(($proposed/ ($list->current_salary -$salaryStructure->other_benefit))*100,2);
                                     }
                                     $des = $users[$list->prepared_by]->as_designation_id??null;
                                     $desName = $des != null?($designation[$des]['hr_designation_name']??''):'';
@@ -389,7 +389,7 @@
                                     $percent = '';
                                     if($proposed){
 
-                                        $percent  = round(($proposed/ ($list->current_salary -1850))*100,2);
+                                        $percent  = round(($proposed/ ($list->current_salary -$salaryStructure->other_benefit))*100,2);
                                     }
                                 $des = $users[$list->level_1_approval]->as_designation_id??null;
                                     $desName = $des != null?($designation[$des]['hr_designation_name']??''):'';
@@ -409,7 +409,7 @@
                                     $percent = '';
                                     if($proposed){
 
-                                        $percent  = round(($proposed/ ($list->current_salary -1850))*100,2);
+                                        $percent  = round(($proposed/ ($list->current_salary -$salaryStructure->other_benefit))*100,2);
                                     }
                                     $des = $users[$list->level_2_approval]->as_designation_id??null;
                                     $desName = $des != null?($designation[$des]['hr_designation_name']??''):'';
@@ -426,7 +426,7 @@
                             <td style="text-align: center;position: relative;">
                                 <input id="incemptype_{{$list->associate_id}}" type="hidden" name="increment['{{ $list->id }}']['emp_type']" value="{{ $list->as_emp_type_id }}">
 
-                                <input id="inc_{{$list->associate_id}}" type="text" name="increment['{{ $list->id }}']['amount']" class="form-control text-center increment-amount " style="width:100px;margin:auto;height:25px;font-size: 11px;@if($proposed)border-color:#21C4987F; @endif" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  data-salary="{{ $list->current_salary }}" value="{{ ($proposed) }}" data-checked="1" >
+                                <input id="inc_{{$list->associate_id}}" type="text" name="increment['{{ $list->id }}']['amount']" class="form-control text-center increment-amount " style="width:100px;margin:auto;height:25px;font-size: 11px;@if($proposed)border-color:#21C4987F; @endif" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  data-salary="{{ $list->current_salary }}" value="{{ ($proposed) }}" data-checked="1" data-other-benefit="{{ $salaryStructure->other_benefit??0 }}">
                             </td>
 
                             <td style="text-align: center;">

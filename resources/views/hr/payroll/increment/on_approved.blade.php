@@ -253,7 +253,7 @@
                                                 $percent = '';
                                                 if($proposed){
 
-                                                    $percent  = round(($proposed/ ($list->current_salary - 1850 ))*100,2);
+                                                    $percent  = round(($proposed/ ($list->current_salary - $salary_structure->other_benefit ))*100,2);
                                                 }
                                             @endphp
                                             {{ $proposed }}

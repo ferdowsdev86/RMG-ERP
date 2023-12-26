@@ -373,9 +373,6 @@
             activityProcess();
         });
 
-
-
-
         $('#unit').on("change", function(){
             $.ajax({
                 url : "{{ url('hr/attendance/floor_by_unit') }}",
@@ -470,13 +467,6 @@
              }
            });
         });
-
-
-
-        
-
-
-       
 
         //Filter User
         $("body").on("keyup", "#AssociateSearch", function() {
@@ -631,8 +621,9 @@
         
         if(per){
             $('.increment-amount').each(function( index ) {
+                
                 if($(this).data('checked') == 1){
-                    var t = Math.ceil(($(this).data('salary') -1850)*(per/100));
+                    var t = Math.ceil(($(this).data('salary') -$(this).data('other-benefit'))*(per/100));
                     $(this).val(t);
                     var sal = $(this).data('salary'),
                     nes = parseInt(sal) + parseInt(t);
@@ -680,7 +671,7 @@
         // calculate %
         var sal = $(this).data('salary'),
             val = $(this).val(),
-            per = parseFloat((val / (sal - 1850))*100).toFixed(2),
+            per = parseFloat((val / (sal - $(this).data('other-benefit')))*100).toFixed(2),
             nes = parseInt(sal) + parseInt(val);
         if(isNaN(val) || val === '' ){
           per = nes = '';

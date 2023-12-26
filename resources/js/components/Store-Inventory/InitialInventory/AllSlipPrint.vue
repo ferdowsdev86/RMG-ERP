@@ -11,10 +11,19 @@
                         </tr>
                         <tr>
                             <td class="w-50">
-                                <b>Supplier: {{ gate_in_data.sup_name }}</b>
+                                <b>
+                                    Supplier: {{
+                                        gate_in_data.sup_name && gate_in_data.sup_name.length > 25
+                                            ? `${gate_in_data.sup_name.substring(0, 25)}...`
+                                            : gate_in_data.sup_name || ''
+                                    }}
+                                </b>
                             </td>
                             <td class="w-50">
-                                <b>Composition: {{ roll.composition }}</b>
+                                <b>Composition: {{ roll.composition && roll.composition.length > 25
+                                    ? `${roll.composition.substring(0, 25)}...`
+                                    : roll.composition || ''
+                                }}</b>
                             </td>
                         </tr>
                         <tr>

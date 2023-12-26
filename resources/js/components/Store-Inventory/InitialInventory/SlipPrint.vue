@@ -7,10 +7,19 @@
                 </tr>
                 <tr>
                     <td class="w-50">
-                        <b>Supplier: {{ data.gate_in_data.sup_name }}</b>
+                        <b>
+                            Supplier: {{
+                                data.gate_in_data.sup_name && data.gate_in_data.sup_name.length > 25
+                                    ? `${data.gate_in_data.sup_name.substring(0, 25)}...`
+                                    : data.gate_in_data.sup_name || ''
+                            }}
+                        </b>
                     </td>
                     <td class="w-50">
-                        <b>Composition: {{ data.roll.composition }}</b>
+                        <b>Composition: {{ data.roll.composition && data.roll.composition.length > 25
+                                    ? `${data.roll.composition.substring(0, 25)}...`
+                                    : data.roll.composition || ''
+                                }}</b>
                     </td>
                 </tr>
                 <tr>

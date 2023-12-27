@@ -259,8 +259,10 @@ class HourlyProductionOutputService extends BaseService
                     return $data;
                 }
                 $checkAction = DB::table('production_output_actions')
-                    ->where('daily_production_id', $request['daily_production_id'])
+                    // ->where('daily_production_id', $request['daily_production_id'])
                     // ->where('production_date', $request['production_date'])
+                    ->where('opr_id', $request['opr_id'])
+                    ->where('status', $request['status'])
                     ->where('po_id', $request['po_id'])
                     ->where('group_key', $request['group_key'])
                     ->where('action', 'increment')
@@ -331,7 +333,9 @@ class HourlyProductionOutputService extends BaseService
                     'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
                     'action' => 'increment',
                     'po_id' => $request['po_id']??null,
-                    'group_key' => $request['group_key']??null
+                    'group_key' => $request['group_key']??null,
+                    'opr_id' => $request['opr_id']??null,
+                    'status' => $request['status']??null
                 ]);
                 // save wash data
                 if(isset($request['wash_prod_id']) && $request['wash_prod_id'] != ''){

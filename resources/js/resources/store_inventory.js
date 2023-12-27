@@ -37,6 +37,8 @@ Vue.component("store-inventory-requisition-view",require("../components/Store-In
 
 Vue.component("store-inventory-requisition-approval",require("../components/Store-Inventory/Requisition/ApprovalList.vue").default);
 
+// store inv issue create
+Vue.component('store-inv-issue-create', require('./../components/Store-Inventory/Issue/Create.vue').default);
 
 Vue.component('store-inv-issue-pending', require('./../components/Store-Inventory/Issue/PendingList.vue').default);
 Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/Issue/StoreIssueList.vue').default);

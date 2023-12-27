@@ -18,6 +18,8 @@ class ProductionOutputAction extends Model
         "action",
         "po_id",
         "group_key",
+        "opr_id",
+        "status",
         // "created_by"
     ];
 

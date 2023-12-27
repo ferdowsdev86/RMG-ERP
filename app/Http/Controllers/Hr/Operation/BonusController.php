@@ -498,7 +498,9 @@ class BonusController extends Controller
             $newEmployee = array_column($data->toArray(), 'associate_id');
             $delete = array_diff($exEmployee, $newEmployee);
         }
+        $getDes = designation_by_id();
     	foreach ($data as $k => $v) {
+            $gradeId = collect($getDes)[$v->as_designation_id]['grade_id']??0;
     		$value = [
     			'unit_id' => $v->as_unit_id,
     			'location_id' => $v->as_location,
@@ -521,6 +523,7 @@ class BonusController extends Controller
     			'bank_name' => $v->bank_name,
     			'subsection_id' => $v->as_subsection_id,
     			'designation_id' => $v->as_designation_id,
+                'grade_id' => $gradeId,
     			'ot_status' => $v->as_ot,
                 'override' => $v->override
     		];

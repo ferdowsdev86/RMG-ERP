@@ -528,6 +528,8 @@ class SalaryRepository implements SalaryInterface
 
     public function slaryStore($value='')
     {
+        $gradeId = collect(designation_by_id())[$value['as_designation_id']]['grade_id']??0;
+        
         try {
             HrMonthlySalary::updateOrCreate(
             [
@@ -538,6 +540,7 @@ class SalaryRepository implements SalaryInterface
             [
                 'ot_status' => $value['as_ot'],
                 'unit_id' => $value['as_unit_id'],
+                'grade_id' => $gradeId,
                 'designation_id' => $value['as_designation_id'],
                 'sub_section_id' => $value['as_subsection_id'],
                 'location_id' => $value['as_location'],

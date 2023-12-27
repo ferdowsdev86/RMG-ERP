@@ -747,7 +747,7 @@ class EmployeeHelper
 	        $totalLate = $late;
 	        $salary_date = $present + $getHoliday + $leaveCount;
 
-	        
+	        $gradeId = collect(designation_by_id())[$employee->as_designation_id]['grade_id']??0;
 	        
 	        $salary = [
 	            'as_id' => $employee->associate_id,
@@ -777,6 +777,7 @@ class EmployeeHelper
 	            'tds' => 0,
 	            'ot_status'=> $employee->as_ot,
 	            'designation_id' => $employee->as_designation_id,
+	            'grade_id' => $gradeId,
 	            'sub_section_id' => $employee->as_subsection_id,
 	            'location_id' => $employee->as_location,
 	            'roaster_status' => $employee->shift_roaster_status,

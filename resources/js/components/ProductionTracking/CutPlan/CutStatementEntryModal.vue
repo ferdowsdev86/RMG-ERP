@@ -250,9 +250,9 @@
                 loading:false,
                 po_expand:false,
                 // shades:[],
-                shades:['A','B','C','D','E','F','G','H','I','J','K','L','M'],
+                shades:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
                 marker_statements:{},
-                marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M'],
+                marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
             }
       },
       created(){

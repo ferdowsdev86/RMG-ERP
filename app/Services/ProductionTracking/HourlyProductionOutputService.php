@@ -300,7 +300,7 @@ class HourlyProductionOutputService extends BaseService
                     $hourlyProduction = $hourlyProduction->first();
                     $hourlyProduction->prod_qty += 1;
                     $hourlyProduction->save();
-                    Log::info("exists hourly row");
+                    // Log::info("exists hourly row");
                 } else {
                     $hourlyProduction = HourlyProductionOutput::create([
                         'production_date' => $request['production_date'],

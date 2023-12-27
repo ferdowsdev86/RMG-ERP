@@ -59,7 +59,7 @@ class FileController extends Controller
         	ini_set('zlib.output_compression', 1);
         	// employee basic sql binding
             $emp = DB::table('hr_as_basic_info as b');
-        	if($input['files'] == 'increment'){
+			if(in_array($input['files'], ['increment', 'wages_adjustment'])){
         		$emp->select(
             		'b.as_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_doj', 'b.associate_id', 'b.temp_id', 'b.as_name', 'b.as_gender', 'b.as_ot', 'b.as_oracle_code', 'b.as_oracle_sl',
             		'bn.hr_bn_associate_name',

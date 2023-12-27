@@ -123,7 +123,7 @@
                                         <div class="row">
                                             <div class="col-3">
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="unit" class="form-control capitalize select-search" id="unit" required>
+                                                    <select name="unit" class="form-control capitalize select-search" id="unit">
 
                                                         <option selected="" value="">Choose...</option>
                                                         @foreach($unitList as $key => $value)
@@ -131,16 +131,16 @@
                                                         @endforeach
                                                         
                                                     </select>
-                                                  <label for="unit"><span class="text-danger">*</span>Unit</label>
+                                                  <label for="unit">Unit</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="location" class="form-control capitalize select-search" id="location" required>
+                                                    <select name="location" class="form-control capitalize select-search" id="location">
                                                         <option selected="" value="">Choose Location...</option>
                                                         @foreach($locationList as $key => $value)
                                                         <option value="{{ $key }}">{{ $value }}</option>
                                                         @endforeach
                                                     </select>
-                                                  <label for="location"><span class="text-danger">*</span>Location</label>
+                                                  <label for="location">Location</label>
                                                 </div>
 
                                                 <div class="form-group has-float-label select-search-group">
@@ -390,34 +390,45 @@
     function multiple() {
         var form = $("#unitWiseSalary");
         var files = $("#files").val();
+        var unit = $("#unit").val();
+        var location = $("#location").val();
         if (files == 'inc_promo_his'){
         $.notify("Increment Promotion History only for single employee", 'error'); 
-        } else {
+        } else if(files == 'leave_register') {
             if(files !== '' && unit !== '' && location !== '') {
-                $("#result-show").show().html(loader);
-                $.ajax({
-                    type: "post",
-                    url: '{{ url("hr/employee/get-file")}}',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    },
-                    data: form.serialize(), // serializes the form's elements.
-                    dataType: "json",
-                    success: function(response)
-                    {
-                        // console.log(response);
-                        if(response.view !== 'error'){
-                            setTimeout(() => {
-                                $("#result-show").html(response.view);
-                            }, 1000);
-                        }
-                    },
-                    error: function (reject) {
-                    }
-                });
+                performAjaxRequest();
             } else {
                 $.notify("Please Select a file type, unit & location", 'error');
             }
+        } else {
+            if(files !== '' ) {
+                performAjaxRequest();
+            } else {
+                $.notify("Please Select a file type", 'error');
+            }
+        }
+        function performAjaxRequest() {
+            $("#result-show").show().html(loader);
+            $.ajax({
+                type: "post",
+                url: '{{ url("hr/employee/get-file")}}',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                },
+                data: form.serialize(), // serializes the form's elements.
+                dataType: "json",
+                success: function(response)
+                {
+                    // console.log(response);
+                    if(response.view !== 'error'){
+                        setTimeout(() => {
+                            $("#result-show").html(response.view);
+                        }, 1000);
+                    }
+                },
+                error: function (reject) {
+                }
+            });
         }
     }
     

@@ -75,6 +75,7 @@ class BuyerModeController extends Controller
         ['name' => 'emp_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
         ['name' => 'unit_id', 'type' => 'integer', 'null' => 1, 'default' => null],
         ['name' => 'designation_id', 'type' => 'integer', 'null' => 1, 'default' => null],
+        ['name' => 'grade_id', 'type' => 'integer', 'null' => 1, 'default' => null],
         ['name' => 'subsection_id', 'type' => 'integer', 'null' => 1, 'default' => null],
         ['name' => 'location_id', 'type' => 'integer', 'null' => 1, 'default' => null],
         ['name' => 'ot_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],

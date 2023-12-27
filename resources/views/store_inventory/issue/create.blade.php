@@ -1,5 +1,5 @@
-@extends('store.layout')
-@section('title', 'Create Loan Issue')
+@extends('store_inventory.layout')
+@section('title', 'Create Issue')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -11,18 +11,18 @@
                     <a href="#">Store</a>
                 </li>
                 <li>
-                    <a href="#">Loan Issue</a>
+                    <a href="#">Issue</a>
                 </li>
                 <li class="active"> Create</li>
                 <li class="top-nav-btn">
-                    <a href="{{ url('/store/loan-issue')}}" class="btn view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Store Loan Issue List">
+                    <a href="{{ url('/store/store-issue')}}" class="btn view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Store Issue List">
                         <i class="las la-list"></i>
                     </a>
                 </li>
             </ul>
         </div>
         <div class="page-content"> 
-            <store-loan-issue-create :attributes="{{ json_encode($data)}}"></store-loan-issue-create>
+            <store-inv-issue-create :attributes="{{ json_encode($data)}}"></store-inv-issue-create>
         </div><!-- /.page-content -->
     </div>
 </div>

@@ -127,7 +127,17 @@ class StoreIssueController extends Controller
      */
     public function create()
     {
-        //
+        $data["buyerList"] = DB::table("mr_buyer")
+            ->select("b_id", "b_shortname")
+            ->get();
+        $data["uomList"] = DB::table("uom")
+            ->select("id", "measurement_name", "measurement_short_name")
+            ->get();
+        $data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', [1,2,3,8])
+            ->get();
+        return view('store_inventory.issue.create', compact("data"));
     }
 
     /**

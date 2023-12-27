@@ -123,7 +123,7 @@
                                         <div class="row">
                                             <div class="col-3">
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="unit" class="form-control capitalize select-search" id="unit" >
+                                                    <select name="unit" class="form-control capitalize select-search" id="unit" required>
 
                                                         <option selected="" value="">Choose...</option>
                                                         @foreach($unitList as $key => $value)
@@ -131,16 +131,16 @@
                                                         @endforeach
                                                         
                                                     </select>
-                                                  <label for="unit">Unit</label>
+                                                  <label for="unit"><span class="text-danger">*</span>Unit</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="location" class="form-control capitalize select-search" id="location">
+                                                    <select name="location" class="form-control capitalize select-search" id="location" required>
                                                         <option selected="" value="">Choose Location...</option>
                                                         @foreach($locationList as $key => $value)
                                                         <option value="{{ $key }}">{{ $value }}</option>
                                                         @endforeach
                                                     </select>
-                                                  <label for="location">Location</label>
+                                                  <label for="location"><span class="text-danger">*</span>Location</label>
                                                 </div>
 
                                                 <div class="form-group has-float-label select-search-group">
@@ -392,32 +392,32 @@
         var files = $("#files").val();
         if (files == 'inc_promo_his'){
         $.notify("Increment Promotion History only for single employee", 'error'); 
-        }else{
-        if(files !== ''){
-            $("#result-show").show().html(loader);
-            $.ajax({
-                type: "post",
-                url: '{{ url("hr/employee/get-file")}}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                data: form.serialize(), // serializes the form's elements.
-                dataType: "json",
-                success: function(response)
-                {
-                    // console.log(response);
-                    if(response.view !== 'error'){
-                        setTimeout(() => {
-                            $("#result-show").html(response.view);
-                        }, 1000);
+        } else {
+            if(files !== '' && unit !== '' && location !== '') {
+                $("#result-show").show().html(loader);
+                $.ajax({
+                    type: "post",
+                    url: '{{ url("hr/employee/get-file")}}',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    data: form.serialize(), // serializes the form's elements.
+                    dataType: "json",
+                    success: function(response)
+                    {
+                        // console.log(response);
+                        if(response.view !== 'error'){
+                            setTimeout(() => {
+                                $("#result-show").html(response.view);
+                            }, 1000);
+                        }
+                    },
+                    error: function (reject) {
                     }
-                },
-                error: function (reject) {
-                }
-            });
-        }else{
-            $.notify("Please Select a file type", 'error');
-        }
+                });
+            } else {
+                $.notify("Please Select a file type, unit & location", 'error');
+            }
         }
     }
     

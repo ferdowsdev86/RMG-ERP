@@ -4,12 +4,7 @@ namespace App\Http\Controllers\Hr\Employee;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Hr\Location;
-use App\Models\Hr\SalaryAdjustMaster;
-use App\Models\Hr\Section;
-use App\Models\Hr\Subsection;
-use App\Models\Hr\Unit;
-use App\Models\Hr\Area;
+use Carbon\Carbon;
 use DB;
 
 class FileController extends Controller
@@ -29,7 +24,8 @@ class FileController extends Controller
 	            // 'increment'=> 'Increment',
 	            'night_concern'=> 'Night Concern',
 	            'rocket_requisition'=> 'Rocket Account Requisition',
-	            'performance_appraisal_form'=> 'Performance Appraisal'
+	            'performance_appraisal_form'=> 'Performance Appraisal',
+	            'leave_register'=> 'Leave Register'
 	        ];
 	    if(auth()->user()->can('Increment List')){
         	$type['wages_adjustment'] = 'Wages Adjustment';
@@ -63,7 +59,7 @@ class FileController extends Controller
         	ini_set('zlib.output_compression', 1);
         	// employee basic sql binding
             $emp = DB::table('hr_as_basic_info as b');
-        	if(in_array($input['files'], ['increment', 'wages_adjustment'])){
+        	if($input['files'] == 'increment'){
         		$emp->select(
             		'b.as_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_doj', 'b.associate_id', 'b.temp_id', 'b.as_name', 'b.as_gender', 'b.as_ot', 'b.as_oracle_code', 'b.as_oracle_sl',
             		'bn.hr_bn_associate_name',
@@ -238,7 +234,92 @@ class FileController extends Controller
                 $data['print_date'] = isset($input['report_print_date'])?date('Y-m-d', strtotime($input['report_print_date'])):date('Y-m-d');
                 // dd($data['employees']);
                 $view = view('hr.common.wages_adjustment', $data)->render();
-		    }
+		    }else if($input['files'] == 'leave_register'){
+				$earnLeave = DB::table('hr_earned_leave')
+									->select('associate_id', 'carried', 'earned', 'enjoyed', 'paid')
+									->where('leave_year', date('Y'))
+									->get()
+									->groupBy('associate_id');
+
+				$attendance = DB::table('hr_monthly_salary')
+									->select('as_id', 'month', DB::raw('SUM(present) as total_present'))
+									->where('year', date('Y'))
+									->groupBy('as_id', 'month')
+									->orderBy('month')
+									->get()
+									->groupBy('as_id')
+									->map(function ($group) {
+										$runningTotal = 0;
+										return $group->sortBy('month')->map(function ($monthlyData) use (&$runningTotal) {
+											$runningTotal += $monthlyData->total_present ?? 0;
+											return (object)[
+												'month' => $monthlyData->month,
+												'total_present' => $runningTotal - $monthlyData->total_present,
+											];
+										});
+									});			
+
+				$enjoyedData = DB::table('hr_leave')
+									->select('leave_ass_id', 'leave_from')
+									->where('leave_type', 'Earned')
+									->whereYear('leave_from', date('Y'))
+									->get()
+									->groupBy('leave_ass_id')
+									->map(function ($group) {
+										$rTotal = 0;
+										return $group->groupBy(function ($item) {
+											return Carbon::parse($item->leave_from)->format('m');
+										})->map(function ($monthGroup) use (&$rTotal) {
+											$cmc = $monthGroup->count() ?? 0;
+											$rTotal += $cmc;
+											return ($rTotal - $cmc) > 0 ? $rTotal - $cmc : 0;
+										});
+									});
+
+				$earnLeave = DB::table('hr_earned_leave')
+									->select('associate_id', 'carried', 'earned', 'enjoyed', 'paid')
+									->where('leave_year', date('Y'))
+									->get()
+									->groupBy('associate_id');
+
+									$data['leaveData'] = DB::table('hr_leave')
+									->select('leave_ass_id', 'leave_type', 'leave_from', 'leave_to', DB::raw('DATEDIFF(leave_to, leave_from) + 1 as days'))
+									->where('leave_status', 1)
+									->whereYear('leave_from', date('Y'))
+									->get()
+									->groupBy('leave_ass_id')
+									->map(function ($q) use ($enjoyedData, $earnLeave, $attendance) {
+										return collect($q)->groupBy(function ($data) {
+											return Carbon::parse($data->leave_from)->format('m');
+										})->sortBy(function ($item, $key) {
+											return $key;
+										})->map(function ($d) use ($enjoyedData, $earnLeave, $attendance) {
+											$eid = $d[0]->leave_ass_id;
+											$monthKey = Carbon::parse($d[0]->leave_from)->format('m');
+											$enjoyed = $enjoyedData[$eid][$monthKey] ?? 0;
+											$totalPresent = !empty($attendance[$eid][$monthKey-1]->total_present) ? $attendance[$eid][$monthKey-1]->total_present : 0;
+											$earn = $totalPresent > 0 ? intval($totalPresent / 18) : 0;
+											$carried = !empty($earnLeave[$eid][0]->carried) ? $earnLeave[$eid][0]->carried : 0;
+											$earned = (intval($carried) - $enjoyed) + $earn;
+											return (Object)[
+												'month' => $monthKey,
+												'data' => $d,
+												'enjoyed' => $enjoyed,
+												'carried' => $carried,
+												'earn' => $earn,
+												'totalPresent' => $totalPresent,
+											];
+										})->values();
+									});								
+				// return [
+				// 	'leaveData'=> $data['leaveData']['10A700002P'],
+				// 	'earnLeave'=> $earnLeave['10A700002P'],
+				// 	'enjoyedData'=> $enjoyedData['10A700002P'],
+				// ];
+				// return $data['leaveData']['20M027045E'];
+				$data['earnLeave'] = $earnLeave;
+		    	$view = view('hr.employee.files.leave', $data)->render();
+			}
 
 	        return response([
 	        	'view' => $view

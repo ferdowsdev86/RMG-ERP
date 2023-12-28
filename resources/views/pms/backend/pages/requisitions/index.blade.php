@@ -225,8 +225,10 @@
         let status = element.attr('data-status');
 
         let texStatus='Send';
-        let textContent='Would you like to send this requisition to your {{ auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head') }}?';
+       // let textContent='Would you like to send this requisition to your {{ auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head') }}?';
 
+       let textContent='Would you like to send this requisition for procurement?';
+       
         swal({
             title: "{{__('Are you sure?')}}",
             text: textContent,
@@ -251,7 +253,7 @@
                 })
                 .done(function(response) {
                     if(response.success){
-                        $('#status'+id).html('<span class="btn btn-sm btn-warning">'+response.new_text+'</span>');
+                        $('#status'+id).html('<span class="btn btn-sm btn-success">'+response.new_text+'</span>');
                         notify(response.message,'success');
                         sendButton.parent().find('.requisition-edit').remove();
                         sendButton.parent().find('.requisition-delete').remove();

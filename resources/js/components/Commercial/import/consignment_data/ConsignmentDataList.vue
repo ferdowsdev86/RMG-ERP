@@ -1167,6 +1167,13 @@ export default {
                         orderable: true,
                     },
                     {
+                        title: 'Inco Term',
+                        type: 'text',
+                        key: 'inco_term',
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
                         title: 'pkg',
                         type: 'text',
                         key: 'package',

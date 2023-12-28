@@ -1,7 +1,7 @@
-@php 
+@php
 $user = auth()->user();
-$segment1 = request()->segment(1); 
-$segment2 = request()->segment(2); 
+$segment1 = request()->segment(1);
+$segment2 = request()->segment(2);
 $segment3 = request()->segment(3);
 $segment4 = request()->segment(4);
 @endphp
@@ -28,10 +28,15 @@ $segment4 = request()->segment(4);
         <li class="{{ $segment1 == 'bill-receive'?'active':'' }}">
             <a href="{{ url('/bill-receive') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Receive </span></a>
         </li>
-        @endif 
+        @endif
         @if(auth()->user()->canany(['Bill Approval']))
         <li class="{{ $segment1 == 'bill-tracking-approval'?'active':'' }}">
             <a href="{{ url('/bill-tracking-approval') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Approval </span></a>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Bill Approval Merchandiser']))
+        <li class="{{ $segment1 == 'bill-merchant-approval'?'active':'' }}">
+            <a href="{{ url('/bill-merchant-approval') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>{{ $user->hasRole('Super Admin') ? 'Merchandise Bill Approval' : 'Bill Approval'}} </span></a>
         </li>
         @endif
         @if(auth()->user()->canany(['GRIR Pass']))

@@ -5,12 +5,15 @@ Route::resource('bill-receive', 'BillTracking\BillReceiveController');
 Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
 Route::get('bill_tracking/bill_receive/getCategories', 'BillTracking\BillReceiveController@getCategories');
 Route::get('bill_tracking/bill_receive/get-export-categories', 'BillTracking\BillReceiveController@getExportCategories');
+Route::get('commercial-invoice-list', 'BillTracking\BillReceiveController@commercial_invoice_list');
 Route::post('bill_tracking/bill_receive/import_cnf_bill_store', 'BillTracking\BillReceiveController@import_cnf_bill_store');
 Route::post('bill_tracking/bill_receive/export_cnf_bill_store', 'BillTracking\BillReceiveController@export_cnf_bill_store');
 Route::get('transport-info', 'BillTracking\BillReceiveController@transportInfo');
+Route::get('bill-merchant-approval', 'BillTracking\BillApprovalController@merchantApproval');
 Route::resource('bill-tracking-approval', 'BillTracking\BillApprovalController');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');
 Route::resource('bill-finace', 'BillTracking\BillFinaceController');
+Route::get('employee-iou-list/{id}', 'BillTracking\BillFinaceController@employee_iou_list');
 Route::resource('bill-grir-pass', 'BillTracking\BillGRIRPassController');
 
 Route::patch('bill-receive/statusChange/{id}', 'BillTracking\BillReceiveController@statusChange');

@@ -116,7 +116,7 @@
             </td>
 
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
-                {{ $remaining_value }}
+                {{ $remaining_value > 0 ? $remaining_value : 0 }}
             </td>
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{ $exp->contract_issue_date }}

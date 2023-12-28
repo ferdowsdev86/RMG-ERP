@@ -210,6 +210,10 @@
                     <a href="{{ url('direct-inventory/stock_report') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stock Report</a>
                 </li>
 
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'receive_n_issue_transaction') active @endif">
+                   <a href="{{ url('direct-inventory/receive_n_issue_transaction') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Receive/ Issue Transaction</a>
+               </li>
+
             </ul>
         </li>
         @endif

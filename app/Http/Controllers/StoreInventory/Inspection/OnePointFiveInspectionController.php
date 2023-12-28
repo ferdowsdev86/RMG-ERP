@@ -51,7 +51,7 @@ class OnePointFiveInspectionController extends Controller
             // ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'a.gi_child_id', 'gid.id')
             ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gd.cm_pi_details_id')
             ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
-            ->leftJoin('mr_material_color as mmc', 'cpd.clr_id', 'mmc.clr_id')
+            ->leftJoin('mr_material_color as mmc', 'gd.clr_id', 'mmc.clr_id')
             ->leftJoin('mr_article as art', 'bomb.mr_article_id', 'art.id')
             ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
             ->leftJoin('mr_tape_color AS t', 'a.tape_id', 't.id')
@@ -132,8 +132,6 @@ class OnePointFiveInspectionController extends Controller
             {
                 $limit = $query->count();
             }
-
-            // dd($query->get()->first());
 
             $query = $query->get()->paginate($limit);
             

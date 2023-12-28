@@ -185,7 +185,7 @@ class RequisitionController extends Controller
                     if($requisition->status==3){
                         $actions.='<li><a href="'. route('pms.requisition.requisition.edit',$requisition->id) .'?redirect=requisition&editor=author" title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a>
                         </li>';
-                        $actions.='<li><a href="javascript:void(0)"  onclick="sendRequisition($(this))" class="sendRequisition" data-id="'.$requisition->id.'" data-status="0" title="Click Here To Send"><i class="la la-paper-plane"></i>Send</a>
+                        $actions.='<li><a href="javascript:void(0)"  onclick="sendRequisition($(this))" class="sendRequisition" data-id="'.$requisition->id.'"  data-status="1" data-type="1" title="Click Here To Send"><i class="la la-paper-plane"></i>Send</a>
                         </li>';
                         $actions.='<li>
                         <a href="javascript:void(0)" data-role="delete" data-src="'. route('pms.requisition.requisition.destroy', $requisition->id) .'" class="text-danger deleteBtn requisition-delete" onclick="deleteBtn($(this))"><i class="las la-trash"></i>&nbsp;Delete</a>
@@ -602,11 +602,7 @@ class RequisitionController extends Controller
                 'type' => $request->type,
                 'total_amount' => $total_amount,
                 'remarks'=>$request->remarks,
-             //  'status'=>($request->approval_qty=='true')?0:3,
-                 'status'=>($request->approval_qty=='true')?0:1,
-                'approved_id' => 1,
-                'is_send_to_rfp' => 'yes',
-                'delivery_status' => 'processing',
+                'status'=>($request->approval_qty=='true')?0:3,
                 'approval_by'=>$request->approval_by,
             ]);
 
@@ -1230,7 +1226,7 @@ class RequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
-            //  dd($request->all());
+              // dd($request->all());
             $requisition = Requisition::with(['requisitionItems','relUsersList'])->where('id',$request->id)->first();
             if(isset($requisition->id)){
                 $newStatus = $request->status;
@@ -1238,19 +1234,19 @@ class RequisitionController extends Controller
                 $newApproved = $newStatus == 1 ? 1:(($newStatus == 2)? 1 : Null);
                 $newMessage= $newStatus == 1 ? 'Succesfully Updated To Acknowledgement' : (($newStatus == 2)? 'Succesfully Updated To Halt' : (($newStatus == 0)? 'Succesfully Send to '.(auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head')):'Succesfully Updated To Pending'));
                 $update = $requisition->update([
-                    'status' => $newStatus,
-                    'approved_id' => $newApproved,
+                   'status' => $newStatus,
+                   'approved_id' => $newApproved,
                     'admin_remark' => $request->admin_remark,
-                    'updated_at' => date('Y-m-d H:i:s'),
-                    'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'no' : 'yes') : 'no',
-                    'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'processing' : 'rfp') : 'processing',
-                    'updated_by' => Auth::user()->id,
-                    'approved_by' => Auth::user()->id
+                   'updated_at' => date('Y-m-d H:i:s'),
+                   'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'no' : 'yes') : 'no',
+                   'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'processing' : 'rfp') : 'processing',
+                   'updated_by' => Auth::user()->id,
+                  // 'approved_by' => Auth::user()->id
+                   
                 ]);
 
                 if($newStatus==1)
                 {
-
                     if (!in_array($requisition->type,[1,2])) {
 
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'approved');
@@ -1262,6 +1258,18 @@ class RequisitionController extends Controller
                         //     'message' => 'Succesfully Updated To Acknowledgement',
                         //     'new_text' => $newText
                         // ]);
+
+                        $sendToProcurement = Requisition::with(['requisitionItems','relUsersList'])->where('id',$request->id)->first()->update([
+                            'status' => 1,
+                            'approved_id' => 1,
+                            'is_send_to_rfp' => 'yes',
+                            'delivery_status' =>  'processing',
+                            'updated_at' => date('Y-m-d H:i:s'),
+                            'updated_by' => Auth::user()->id,
+                        ]);
+
+                        $newMessage = 'Send To Procurement';
+                        $newText  = 'Approved';
 
                     }else
                     {
@@ -1475,6 +1483,7 @@ class RequisitionController extends Controller
                         'message' => $newMessage,
                         'new_text' => $newText
                     ];
+                   
                 }
             }else{
                 $response = [

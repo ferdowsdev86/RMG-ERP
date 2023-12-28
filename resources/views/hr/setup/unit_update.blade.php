@@ -112,7 +112,9 @@
                         </div>
 
 
-                        
+                        <button class="btn btn-sm btn-success" type="submit">
+                            <i class="ace-icon fa fa-check bigger-110"></i> Submit
+                        </button>
                     <!-- PAGE CONTENT ENDS -->
                 </div>
                 <div class="col-sm-12 col-xs-12">
@@ -120,9 +122,7 @@
                         <div class="space-4"></div>
                         <div class="clearfix form-actions">
                             <div class="col-md-offset-4 col-md-4 text-center"> 
-                                <button class="btn btn-sm btn-success" type="submit">
-                                    <i class="ace-icon fa fa-check bigger-110"></i> Submit
-                                </button>
+                                
                                 &nbsp; &nbsp; &nbsp;
                                 <button class="btn btn-sm" type="reset">
                                     <i class="ace-icon fa fa-undo bigger-110"></i> Reset

@@ -187,7 +187,7 @@ class ProcessEarnLeave implements ShouldQueue
                         $totalCashPayable = $totalPayable;
                         $totalBankPayable = 0;
                     }
-                    
+                    $gradeId = collect(designation_by_id())[$designation]['grade_id']??0;
                     $paymentData = [
                         'associate_id' => $emp->associate_id,
                         'year' => $year,
@@ -213,6 +213,7 @@ class ProcessEarnLeave implements ShouldQueue
                         'stamp' => $stamp,
                         'unit_id' => $emp->as_unit_id,
                         'designation_id' => $designation,
+                        'grade_id' => $gradeId,
                         'sub_section_id' => $emp->as_subsection_id,
                         'location_id' => $emp->as_location,
                         'payment_flag' => $payFlag

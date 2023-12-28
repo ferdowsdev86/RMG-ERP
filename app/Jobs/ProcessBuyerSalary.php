@@ -357,7 +357,7 @@ class ProcessBuyerSalary implements ShouldQueue
                                     'month' => $this->month,
                                     'year'  => $this->year
                                 ])->first();
-
+                        $gradeId = collect(designation_by_id())[$monthlySalary->designation_id]['grade_id']??0;
                         $salary = [
                             'gross' => $monthlySalary->gross,
                             'basic' => $monthlySalary->basic,
@@ -396,6 +396,7 @@ class ProcessBuyerSalary implements ShouldQueue
                             'emp_status' => $monthlySalary->emp_status,
                             'ot_status' => $monthlySalary->ot_status,
                             'designation_id' => $monthlySalary->designation_id,
+                            'grade_id' => $gradeId,
                             'subsection_id' => $monthlySalary->sub_section_id,
                             'location_id' => $monthlySalary->location_id,
                             'unit_id' => $monthlySalary->unit_id,

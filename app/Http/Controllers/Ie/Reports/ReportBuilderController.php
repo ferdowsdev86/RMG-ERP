@@ -169,7 +169,7 @@ class ReportBuilderController extends Controller
                     });
                 
                 $getBenefit = DB::table('hr_benefits')
-                    ->select('ben_as_id', 'ben_current_salary', 'ben_basic')
+                    ->select('ben_as_id', 'ben_current_salary', 'ben_basic', DB::raw('ben_food+ben_medical+ben_transport as ben_other_benefit'))
                     ->get()
                     ->keyBy('ben_as_id');
 
@@ -261,9 +261,10 @@ class ReportBuilderController extends Controller
                     $q->bank_payable = $benefit->ben_bank_amount??0;
                     $q->salary = $benefit->ben_current_salary??0;
                     $q->basic = $benefit->ben_basic??0;
+                    $ben_other_benefit = $benefit->ben_other_benefit??0;
                     if($q->proposed_increment > 0 && $q->proposed_gross_salary > 0){
                         $gross = $q->proposed_gross_salary - $q->proposed_increment;
-                        $q->proposed_increment_percent = round(($q->proposed_increment / ($gross - 1850))*100,2);
+                        $q->proposed_increment_percent = round(($q->proposed_increment / ($gross - $ben_other_benefit))*100,2);
                     }else{
                         $q->proposed_increment_percent = '';
                     }

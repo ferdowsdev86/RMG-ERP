@@ -75511,7 +75511,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "date",
+      type: "text",
       id: "tin_no",
       placeholder: "Tin No",
       autocomplete: "off"
@@ -75880,7 +75880,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "date",
+      type: "text",
       id: "tin_no",
       placeholder: "Tin No",
       autocomplete: "off"

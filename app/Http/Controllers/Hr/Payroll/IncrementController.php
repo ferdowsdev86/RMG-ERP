@@ -421,13 +421,15 @@ class IncrementController extends Controller
                 ->where('ic.status', 0)
                 ->get();
                 
-        
+        $salaryStructure = salary_breakdown();
 
         foreach ($data as $key => $d) {
+            $basicDiv = (float)$salaryStructure->basic;
+            $otherBenefits = (float)$salaryStructure->other_benefit;
             $gross = $d->current_salary + $d->increment_amount;
             $up['ben_current_salary'] = $gross;
-            $up['ben_basic'] = ceil(($gross-1850)/1.5);
-            $up['ben_house_rent'] = $gross -1850 - $up['ben_basic'];
+            $up['ben_basic'] = ceil(($gross-$otherBenefits)/$basicDiv);
+            $up['ben_house_rent'] = $gross -$otherBenefits - $up['ben_basic'];
 
             if($d->ben_bank_amount > 0 && $d->ben_cash_amount > 0){
                 $up['ben_cash_amount'] = $gross - $d->ben_bank_amount;
@@ -486,14 +488,15 @@ class IncrementController extends Controller
                     'b.as_pic',
                     'ben.ben_current_salary',
                     'i.month',
-                    'i.remarks'
+                    'i.remarks',
+                    DB::raw('ben.ben_medical+ben.ben_transport+ben.ben_food as ben_other_benefit')
                 )
                 ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
                 ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
                 ->whereIn('b.associate_id', $request->associate_id)
                 ->orderBy('as_oracle_sl','ASC')
                 ->get();
-
+        
         $unit = unit_by_id();
         $location = location_by_id();
         $line = line_by_id();
@@ -1385,8 +1388,10 @@ class IncrementController extends Controller
                     ->sortByDesc('effective_date', true)
                     ->first();
             });
-
+        $salaryStructure = salary_breakdown();
+        $otherBenefits = $salaryStructure->other_benefit;
         $variables = array(
+            'salary_structure' => $salaryStructure,
             'input' => $input,
             'unit' => $unit,
             'location' => $location,
@@ -1458,7 +1463,10 @@ class IncrementController extends Controller
             return $p;
         });
         $users = User::get()->keyBy('id');
+        $salaryStructure = salary_breakdown();
+        $otherBenefits = $salaryStructure->other_benefit;
         $variables = array(
+            'salary_structure' => $salaryStructure,
             'input' => $input,
             'unit' => $unit,
             'location' => $location,
@@ -1488,7 +1496,8 @@ class IncrementController extends Controller
         $set = [];
 
         $input['employee_type'] = isset($request->employee_type)?$request->employee_type:'';
-        
+        $salaryStructure = salary_breakdown();
+        $otherBenefits = $salaryStructure->other_benefit;
         if(auth()->user()->can('Increment Process 2')){
             $set['type'] = 'Senior Management';
             $set['field'] = 'level_2';
@@ -1657,7 +1666,7 @@ class IncrementController extends Controller
             ->whereIn('hr_designation_emp_type', [2,3])
             ->pluck('hr_designation_name', 'hr_designation_id');
         $increment = array_values($increment->toArray());
-        return view('hr.payroll.increment.process_approval', compact('unit','location','department','designation','section','increment','set','last_increment','management','worker','un','input', 'users', 'designations', 'level1Data', 'level2Data', 'level3Data', 'totalSalary'))->render();
+        return view('hr.payroll.increment.process_approval', compact('unit','location','department','designation','section','increment','set','last_increment','management','worker','un','input', 'users', 'designations', 'level1Data', 'level2Data', 'level3Data', 'totalSalary', 'salaryStructure'))->render();
         
     }
 

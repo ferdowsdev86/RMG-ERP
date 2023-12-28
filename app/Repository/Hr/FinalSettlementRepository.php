@@ -310,12 +310,12 @@ class FinalSettlementRepository extends BaseRepository
     public function previewBenefits($employee, $request, $jobDuration)
     {
         $response = [];
-        
     	try {
             $perDayBasic = round($employee->ben_basic/30,2);
             $perDayGross = round($employee->ben_current_salary/30,2);
             $designationGrade = $employee->hr_designation_grade;
-
+            $benOtherBenefit = $employee->ben_food+$employee->ben_transport+$employee->ben_medical;
+            // dd($benOtherBenefit);
             $serviceBenefit = $this->serviceBenefit($jobDuration, $perDayBasic, $designationGrade);
             $earnedLeave = $this->earnleaveBenefits($employee->associate_id, $request->status_date, $perDayGross);
             $earnedAndServiceBenefit = $earnedLeave->earned_leave_payment + $serviceBenefit->service_benefit;
@@ -349,7 +349,7 @@ class FinalSettlementRepository extends BaseRepository
                 $total_payment = $earnedAndServiceBenefit - $notice_pay;
                 $status = 5;
             }else if($request->benefit_on == 'on_dismiss') {
-                $subsistance_allowance = ($request->suspension_days*$perDayBasic) + 1850;
+                $subsistance_allowance = ($request->suspension_days*$perDayBasic) + $benOtherBenefit;
                 $total_payment = $earnedLeave->earned_leave_payment + $subsistance_allowance;
                 $status = 4;
             }
@@ -466,11 +466,10 @@ class FinalSettlementRepository extends BaseRepository
             $perDayBasic = round($employee->ben_basic/30,2);
             $perDayGross = round($employee->ben_current_salary/30,2);
             $designationGrade = $employee->hr_designation_grade;
-
+            $benOtherBenefit = $employee->ben_food+$employee->ben_transport+$employee->ben_medical;
             $serviceBenefit = $this->serviceBenefit($jobDuration, $perDayBasic, $designationGrade);
             $earnedLeave = $this->earnleaveBenefits($employee->associate_id, $request->status_date, $perDayGross);
             $earnedAndServiceBenefit = $earnedLeave->earned_leave_payment + $serviceBenefit->service_benefit;
-
 
             $benefits = new HrAllGivenBenefits();
             $benefits->associate_id = $request->associate_id;  
@@ -501,7 +500,7 @@ class FinalSettlementRepository extends BaseRepository
                 $total_payment = $earnedAndServiceBenefit - $notice_pay;
                 $status = 5;
             }else if($request->benefit_on == 'on_dismiss') {
-                $subsistance_allowance = ($request->suspension_days*$perDayBasic) + 1850;
+                $subsistance_allowance = ($request->suspension_days*$perDayBasic) + $benOtherBenefit;
                 $total_payment = $earnedLeave->earned_leave_payment + $subsistance_allowance;
                 $status = 4;
             }

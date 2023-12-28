@@ -1217,8 +1217,15 @@ if(!function_exists('area_by_id')){
     }
 }
 
+if(!function_exists('salary_breakdown')){
+    function salary_breakdown()
+    {
+       return  Cache::rememberForever('salary_breakdown', function () {
+            return DB::table('hr_salary_structure')->select('basic', 'food', 'medical', 'transport', DB::raw('food+medical+transport as other_benefit'))->where('status', 1)->first();
+        });
 
-
+    }
+}
 
 if(!function_exists('district_by_id')){
     function district_by_id()

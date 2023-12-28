@@ -12177,9 +12177,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       loading: false,
       po_expand: false,
       // shades:[],
-      shades: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],
+      shades: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
       marker_statements: {},
-      marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']
+      marker_no: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
     };
   },
   created: function created() {
@@ -17355,7 +17355,9 @@ catch(e) {
                   type: action_type,
                   po_id: _this.po_info.po_id,
                   group_key: _this.po_info.sl,
-                  wash_prod_id: _this.po_info.wash_production_id
+                  wash_prod_id: _this.po_info.wash_production_id,
+                  opr_id: _this.opr_id,
+                  status: _this.status
                 }).then(function (response) {
                   $(".app-loader").hide();
                   // console.log(response.data)

@@ -328,6 +328,7 @@
                                                         Contract/ELC Information
                                                     </h5>
                                                     <div class="row pt-3">
+
                                                         <div class="col-md-4 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <label for="lc_type">Type</label>
@@ -352,6 +353,7 @@
                                                                 <small v-if="errors.po_id" class="text-danger">{{errors.po_id[0]}}</small>
                                                             </div>
                                                         </div>
+
                                                         <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="modalType ==='Add'">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"

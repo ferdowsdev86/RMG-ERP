@@ -70,8 +70,14 @@
                                                             <template v-else-if="column.key === 'payable_account'">
                                                                 {{ row.hasOwnProperty('acc_head') ?  row.acc_head?.name : '' }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'section_type'">
+                                                                {{ row.section_type ?  section_type.find(item => parseInt(item.value) === parseInt(row.section_type))?.key : '' }}
+                                                            </template>
                                                             <template v-else-if="column.key === 'supplier_type'">
                                                                 {{ row.supplier_type ?  supplier_type.find(item => parseInt(item.value) === parseInt(row.supplier_type))?.key : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'grir_status'">
+                                                                {{ row.grir_status ?  grir_status.find(item => parseInt(item.value) === parseInt(row.grir_status))?.key : '' }}
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -180,28 +186,22 @@
                                     </div>
 
                                     <div class="col-12">
-                                        <div class="form-group has-float-label" style="">
-                                            <v-select  v-model="fields.coa_id"
-                                                :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
-                                                :selectable="acc => acc.selectable"
-                                                placeholder="Select Account..."/>
-                                            <label for="head_code">Payable Account</label>
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.coa_id" :options="attributes.chart_of_accounts" label="value" id="coa_id"
+                                             :reduce="(acc) => acc.id" :selectable="acc => acc.selectable" placeholder="Select Please..."></v-select>
+                                            <label for="head_code">Account Head</label>
                                         </div>
                                     </div>
                                     <div class="col-12">
                                         <div class="form-group has-float-label">
-
                                             <v-select v-model="fields.cost_center" :options="attributes.department"
-                                                label="hr_department_name"
-                                                :reduce="(hr_department_name) => hr_department_name.hr_department_id"
+                                                label="hr_department_name" :reduce="(hr_department_name) => hr_department_name.hr_department_id"
                                                 placeholder="Select Please..."></v-select>
                                             <label for="department">Cost Center</label>
                                         </div>
                                     </div>
-
                                     <div class="col-12">
-                                        <div class="form-group has-float-label has-required"
-                                            style="margin-bottom: 0px;">
+                                        <div class="form-group has-float-label has-required">
                                             <v-select v-model="fields.department_id" :options="attributes.department"
                                                 multiple label="hr_department_name"
                                                 :reduce="(hr_department_name) => hr_department_name.hr_department_id"
@@ -211,12 +211,29 @@
                                     </div>
                                     <div class="col-12">
                                         <div class="form-group has-float-label has-required" style="">
-
+                                            <v-select v-model="fields.section_type" :options="section_type"
+                                                label="key"
+                                                :reduce="(st) => st.value"
+                                                placeholder="Select Plaese..."></v-select>
+                                            <label for="section_type">Section</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label has-required" style="">
                                             <v-select v-model="fields.supplier_type" :options="supplier_type"
                                                 label="key"
                                                 :reduce="(st) => st.value"
-                                                placeholder="Select Plase..."></v-select>
-                                            <label for="department">Supplier Type</label>
+                                                placeholder="Select Plaese..."></v-select>
+                                            <label for="supplier_type">Supplier Type</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label" style="">
+                                            <v-select v-model="fields.grir_status" :options="grir_status"
+                                                label="key"
+                                                :reduce="(st) => st.value"
+                                                placeholder="Select Plaese..."></v-select>
+                                            <label for="grir_status">GR/IR</label>
                                         </div>
                                     </div>
                                 </div>
@@ -253,13 +270,25 @@ export default {
                 department_id: [],
                 coa_id: "",
                 cost_center: "",
-                supplier_type:''
+                supplier_type:'',
+                section_type:'',
+                grir_status:2
             },
             supplier_type:[
-                {value:1,key:'Commercial'},
-                {value:2,key:'Transport'},
+                {value:1,key:'Merchandise Supplier'},
+                {value:2,key:'Transport Supplier'},
                 {value:3,key:'Shipping Company'},
-                {value:4,key:'Freight Exporter'}
+                {value:4,key:'Freight Forwarder'},
+                {value:5,key:'Insurance Company'},
+            ],
+            section_type:[
+                {value:1,key:'Commercial Import'},
+                {value:2,key:'Commercial Export'},
+                {value:3,key:'Others'},
+            ],
+            grir_status:[
+                {value:1,key:'Yes'},
+                {value:2,key:'No'}
             ],
             delayTimeout:null,
             top: "0px",
@@ -305,9 +334,17 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
+                    {
+                        title: "Section",
+                        type: "text",
+                        key: "section_type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
 
                     {
-                        title: "Payable Account",
+                        title: "Account Head",
                         type: "text",
                         key: "payable_account",
                         isVisible: true,
@@ -318,6 +355,14 @@ export default {
                         title: "Supplier Type",
                         type: "text",
                         key: "supplier_type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "GR/IR",
+                        type: "text",
+                        key: "grir_status",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -465,6 +510,8 @@ export default {
                 coa_id: "",
                 cost_center: "",
                 supplier_type: "",
+                section_type: "",
+                grir_status:2
             };
             this.modalType = "Add";
             this.modalTitle = `Add Bill Type`;
@@ -499,6 +546,8 @@ export default {
                 coa_id: data.coa_id ? parseInt(data.coa_id) : '',
                 cost_center: data.cost_center ? parseInt(data.cost_center) : '',
                 supplier_type: data.supplier_type ? parseInt(data.supplier_type) : '',
+                section_type: data.section_type ? parseInt(data.section_type) : '',
+                grir_status: data.grir_status ? parseInt(data.grir_status) : '',
             };
             this.modalType = "Update";
             this.modalTitle = `Edit Bill Type`;

@@ -54,6 +54,7 @@ class ChalanController extends Controller
         $data['uomList'] = DB::table('uom')->get();
         $data['uom_conversion'] = DB::table('uom_conversion')->get();
         $data['btb_list'] = [];
+        $data['incoterms'] = DB::table("mbmcomm.setup_inco_term")->select('id', 'name')->get();
         return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
     }
 
@@ -220,6 +221,7 @@ class ChalanController extends Controller
             $import_master_id = DB::table('mbmcomm.import_master')->insertGetId([
                 'imp_code' => $inputField->import_code ?? null,
                 'btb_master_id' => $inputField->ilc_nbr ?? null,
+                'inco_term_id' => $inputField->inco_term_id ?? null,
                 'country_id' => $inputField->country ?? null,
                 'port_id' => $inputField->port ?? null,
                 'ship_company_id' => $inputField->ship_co ?? null,
@@ -906,7 +908,7 @@ class ChalanController extends Controller
                 'f.short_name AS shipping_company_name',
                 'cf.file_no',
                 'boe.control_bank_sub_date',
-                's.sup_name',
+                's.sup_name','inc.name as inco_term',
                 DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACC' WHEN b.mr_cat_id = '1' THEN 'FAB' WHEN b.mr_cat_id = '2' THEN 'ACC' WHEN b.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS btb_item")
             )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
@@ -917,6 +919,7 @@ class ChalanController extends Controller
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->leftjoin('mbmcomm.setup_inco_term as inc', 'a.inco_term_id', '=', 'inc.id')
             ->when($request->filled('supplier'), function ($q) use ($request) {
                 $q->where('mr_supplier_id', $request->supplier);
             })
@@ -976,6 +979,7 @@ class ChalanController extends Controller
                     ->orWhere('package', 'like', "%{$request->search}%")
                     ->orWhere('pkg_value', 'like', "%{$request->search}%")
                     ->orWhere('delivery', 'like', "%{$request->search}%")
+                    ->orWhere('inc.name', 'like', "%{$request->search}%")
                     ->orWhere('s.sup_name', 'like', "%{$request->search}%");
             })
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
@@ -1084,7 +1088,7 @@ class ChalanController extends Controller
 
             $data['import_child'] = DB::table('mbmcomm.import_child')
                 ->where('import_id', $id)->get();
-
+            $data['incoterms'] = DB::table("mbmcomm.setup_inco_term")->select('id', 'name')->get();
             $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', '=', 'b.id')
                 ->leftJoin('cm_pi_master as c', 'a.cm_pi_master_id', '=', 'c.id')
@@ -1107,7 +1111,7 @@ class ChalanController extends Controller
                 ->groupBy('cm_pi_size_details_id')
                 ->get()
                 ->keyBy('cm_pi_size_details_id');
-                
+
 
             $con_imp_pi_data = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
@@ -1608,6 +1612,7 @@ class ChalanController extends Controller
             }
             DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
                 'country_id' => $inputField->country ?? null,
+                'inco_term_id' => $inputField->inco_term_id ?? null,
                 'port_id' => $inputField->port ?? null,
                 'ship_company_id' => $inputField->ship_co ?? null,
                 'ship_mode_id' => $inputField->ship_mode ?? null,

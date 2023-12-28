@@ -38,11 +38,11 @@
                                         </template>
 
                                         <template #item.status="{ item }">
-                                            <a v-if="item.status == 3" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
-                                            <a v-else-if="item.status == 4" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))">
+                                            <a v-if="item.status == 7" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                            <a v-else-if="item.status == 8" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))">
                                                 <i class="lar la-times-circle text-red f-25"></i>
                                             </a>
-                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed" @click="statusChange(item, tableData.indexOf(item))">
+                                            <a v-else-if="item.status == 9" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed" @click="statusChange(item, tableData.indexOf(item))">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
@@ -51,9 +51,9 @@
                                             <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
                                                 <i class="fa fa-file-text"></i>
                                             </a> -->
-                                            <a class="btn btn-xs btn-info text-white" target="_blank" @click="journalView(item)">
+                                            <!-- <a class="btn btn-xs btn-info text-white" target="_blank" @click="journalView(item)">
                                                 <i class="fa fa-file-text"></i>
-                                            </a>
+                                            </a> -->
                                             <a @click="viewBillRecieve(item, tableData.indexOf(item))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                             <a
                                                 v-if="item.file_path"
@@ -121,28 +121,51 @@
                                     </div>
                                     <div class="col-12" v-if="confirmButton && !commentBox">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select  v-model="fieldsConfirm.payment_method"
+                                            <v-select  v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : null"
                                                         :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
                                                         placeholder="Select Please..."/>
                                             <label :for="'payment_method'">Payment Method</label>
                                         </div>
                                     </div>
-                                    <div class="col-12" v-if="[1,2].includes(fieldsConfirm.payment_method)">
+
+                                    <div class="col-12" v-if="fieldsConfirm.payment_method === 3">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select  v-model="fieldsConfirm.iou_id" @input="setIOUData"
+                                                        :options="iou_list" label="iou_code" id="iou_id" :reduce="(iou) => iou.id"
+                                                        placeholder="Select Please..."/>
+                                            <label :for="'iou_id'">IOU</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <table class="table table-bordered table-sm">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-right" style="width:75%;"><b>Bill Amount</b></td>
+                                                    <td class="text-right" style="width:25%;"><b> {{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.amount) }}</b></td>
+                                                </tr>
+                                                <tr v-if="parseFloat(fieldsConfirm.tatal_iou_amount) > 0">
+                                                    <td class="text-right"><b>IOU Amount</b></td>
+                                                    <td class="text-right"><b>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.tatal_iou_amount) }}</b></td>
+                                                </tr>
+                                                <tr v-if="parseFloat(fieldsConfirm.tatal_iou_amount) > 0">
+                                                    <td class="text-right"><b>Adjustment Amount</b></td>
+                                                    <td class="text-right"><b>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.tatal_iou_amount) ? parseFloat(fieldsConfirm.tatal_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
+                                                </tr>
+                                                <tr v-if="parseFloat(fieldsConfirm.employee_return_amount) > 0">
+                                                    <td class="text-right"><b>Employee Return Amount</b></td>
+                                                    <td class="text-right"><b>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.employee_return_amount) }}</b></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="col-12" v-if="[1,2].includes(fieldsConfirm.payment_method) || parseFloat(fieldsConfirm.employee_return_amount) > 0">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <v-select  v-model="fieldsConfirm.coa_id"
                                                         :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
                                                         :selectable="acc => acc.selectable"
-                                                        placeholder="Select Account..."/>
+                                                        placeholder="Select Please..."/>
                                             <label :for="'coa_id'">Payment Head</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-12" v-if="fieldsConfirm.payment_method === 3">
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select  v-model="fieldsConfirm.iou_id"
-                                                        :options="attributes.chart_of_accounts" label="value" id="iou_id" :reduce="(acc) => acc.id"
-                                                        :selectable="acc => acc.selectable"
-                                                        placeholder="Select Account..."/>
-                                            <label :for="'iou_id'">IOU</label>
                                         </div>
                                     </div>
                                 </div>
@@ -296,60 +319,68 @@
 
         <!-- Start :: View Dialog Modal -->
         <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Bill Recieve Finance</h4>
+                        <h4 class="modal-title text-primary">{{ viewData.invoice_no }} - Bill Details</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm text-center border border-dark">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Bill Type</th>
-                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1 ||fieldsEdit.bill_receive_type == 2 ||fieldsEdit.bill_receive_type == 3">Truck No</th>
-                                            <th scope="col" v-else>Commercial Invoice</th>
-                                            <th scope="col">Supplier</th>
-                                            <th scope="col">Amount</th>
-                                        </tr>
-                                    </thead>
+                                <table class="table table-bordered table-sm">
+
                                     <tbody>
                                         <tr>
-                                            <td>{{ fieldsEdit.bill_receive_type ? billTypeViewList[fieldsEdit.bill_receive_type]: "" }}</td>
-                                            <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
-                                            <td v-else>{{fieldsEdit.commercial_invoice}}</td>
-                                            <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.amount }}</td>
+                                            <td><b>Bill Type</b></td>
+                                            <td>{{ viewData.bill_receive_type ? billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type))?.bill_type : "" }}</td>
+                                            <td><b>Supplier Invoice No</b></td>
+                                            <td>{{ viewData.invoice_no }}</td>
+                                            <td><b>Supplier Invoice Date</b></td>
+                                            <td>{{ dateFormat(viewData.bill_of_date) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Supplier</b></td>
+                                            <td>
+                                                <span v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
+                                            </td>
+                                            <td><b>Amount</b></td>
+                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+                                            <td><b>Unit</b></td>
+                                            <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id)).hr_unit_short_name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Bill Submitted By</b></td>
+                                            <td>{{ viewData.submitted_by.name }}</td>
+                                            <td><b>Submission Date</b></td>
+                                            <td>{{ dateFormat(viewData.created_at) }}</td>
+                                            <td colspan="2"></td>
                                         </tr>
                                     </tbody>
                                 </table>
 
                                 <table class="table table-bordered table-sm ">
                                     <tbody>
-                                         <tr>
-                                            <th class="text-center">
-                                             Invoice
-                                            </th>
-                                            <th class="text-center">
-                                             Date
-                                            </th>
-                                        </tr>
-                                        <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
-                                            <td class="text-center">
-                                           {{invoiceInformation.invoice}}
-                                            </td>
-                                            <td class="text-center">
-                                           {{invoiceInformation.invoice_date}}
-                                            </td>
-                                        </tr>
+                                        <template v-if="viewData.com_invoice.length > 0">
+                                            <tr>
+                                                <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center">Date</th>
+                                            </tr>
+                                            <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
+                                                <td class="text-center">{{invoiceInformation.invoice_no}}</td>
+                                                <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                            </tr>
+                                        </template>
                                         <tr>
-                                            <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
+                                            <td colspan="4"><b>Remarks : </b> {{ viewData.remarks }}</td>
                                         </tr>
-                                        <tr>
-                                            <td colspan="3">
+                                        <tr v-if="viewData.bill_receive_file.length > 0">
+                                            <td colspan="4">
                                                 <b>Files : </b>
-                                                <li v-for="(file,i) in fieldsEdit.bill_receive_file" :key="i">
+                                                <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
                                                     <br />
                                                 </li>
@@ -362,18 +393,25 @@
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-link btn-sm" @click="viewDialog=false">Close</a>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="viewDialog=false">Close</a>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
         <!-- End :: Add  View Dialog Modal -->
+        <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
+        <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
+        <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
     </div>
 </template>
 <script>
+import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
+import CNFChargeExportReport from "./CNFChargeExportReport.vue";
+import CNFChargeImportReport from "./CNFChargeImportReport.vue";
     export default {
         name: "billFinance",
+        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport},
         data() {
             return {
                 confirmButton: false,
@@ -382,11 +420,14 @@
                 reportDialog: false,
                 confirmDialog: false,
                 btnLoader: false,
+                insuranceView:false,
+                CNFChargeImportView:false,
+                CNFChargeExportView:false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
                 options: {},
-
+                iou_list:[],
                 billRecieveDialog: false,
 
                 dialogDelete: false,
@@ -422,13 +463,17 @@
                     coa_id:'',
                     bill_receive_type:'',
                     payment_method:'',
-                    iou_id:''
+                    iou_id:'',
+                    employee_return_amount:0,
+                    total_iou_amount:0,
+                    currency:'',
+                    amount:0
                 },
                 search_params: {
                     unit: [],
                     items: [],
                 },
-
+                viewData: {},
                 search: "",
                 headers: [
                     {
@@ -449,18 +494,10 @@
                         sortable: false,
                     },
                     {
-                        text: "Bill Tracking No.",
+                        text: "Bill Tracking No",
                         value: "code",
                         align: "center",
                         //   width: "20%",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "GRN No",
-                        value: "id",
-                        align: "center",
                         filterable: true,
                         divider: true,
                         sortable: false,
@@ -473,41 +510,29 @@
                         divider: true,
                         sortable: false,
                     },
-                    // {
-                    //     text: "Expense Head",
-                    //     value: "expense_head",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    // },
-                    // {
-                    //     text: "Cost Center",
-                    //     value: "cost_center",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    // },
                     {
-                        text: "Bill Date",
+                        text: "Amount",
+                        value: "amount",
+                        align: "center",
+                        divider: true,
+                    },
+                    {
+                        text: "Date",
                         value: "bill_of_date",
                         align: "center",
                         filterable: true,
                         divider: true,
                     },
-
-                    {
-                        text: "Amount",
-                        value: "amount",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
                     {
                         text: "Status",
                         value: "status",
                         align: "center",
-                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Sent By",
+                        value: "submitted_by.name",
+                        align: "center",
                         divider: true,
                     },
 
@@ -571,7 +596,7 @@
                         params: {
                             search: self.search,
                             columns: self.headers,
-                            status: [1, 3],
+                            status: [7,8,9],
                             sortBy: sortBy[0],
                             sortDesc: sortDesc[0],
                             page: page,
@@ -645,12 +670,12 @@
                     this.confirmButton = true;
                     document.getElementById("passCheckbox").checked = false;
 
-                    this.fieldsConfirm.status = 5;
+                    this.fieldsConfirm.status = 8;
                 } else if (element.target.checked && status == 1) {
                     this.confirmButton = true;
                     this.commentBox = false;
                     document.getElementById("failCheckbox").checked = false;
-                    this.fieldsConfirm.status = 1;
+                    this.fieldsConfirm.status = 9;
                 } else {
                     this.commentBox = false;
                     this.confirmButton = false;
@@ -658,21 +683,31 @@
             },
 
             viewBillRecieve(data, k) {
-                const edit_truck_no = [];
-                for (let i = 0; i < Object.values(data.truck_no).length; i++) {
-                    edit_truck_no.push(data.truck_no[i].truck_no);
+                this.viewData = {...data,billData:{}};
+                if(parseInt(data.bill_receive_type) == 22){
+
+                    axios
+                        .get("/commercial/import/cf_import_bill_show/" + data.subject_id)
+                        .then((response) => {
+                            this.viewData.billData = response.data.bill;
+                            this.CNFChargeImportView = true;
+                        });
+                }else if(parseInt(data.bill_receive_type) == 23){
+                    axios
+                        .get("/commercial/export/cf_export_bill_show/" + data.subject_id)
+                        .then((response) => {
+                            this.viewData.billData = response.data.bill;
+                            this.CNFChargeExportView = true;
+                        });
+
+                }else if(parseInt(data.bill_receive_type) == 13){
+                    this.insuranceView = true;
+                }else{
+                    this.viewDialog = true;
                 }
-                this.fieldsEdit.commercial_invoice = data.commercial_invoice;
-                this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
-                this.fieldsEdit.amount = data.amount;
-                this.fieldsEdit.truck_no = edit_truck_no.toString();
-                this.fieldsEdit.remarks = data.remarks;
-                this.fieldsEdit.invoice = data.invoice;
-                this.fieldsEdit.bill_receive_file = data.bill_receive_file;
-                this.fieldsEdit.supplier = parseInt(data.supplier_id);
-                this.viewDialog = true;
             },
             confirmBillRecieve(data, k) {
+                this.iou_list = [];
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.head_code = data.expense_head;
                 this.fieldsConfirm.cost_center = data.cost_center;
@@ -680,8 +715,28 @@
                 this.fieldsConfirm.amount = data.amount;
                 this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
                 this.fieldsConfirm.status = data.bill_receive_history.status;
+                this.fieldsConfirm.created_by = data.created_by;
+                this.fieldsConfirm.currency = data.currency;
+                this.fieldsConfirm.amount = data.amount;
+                this.fieldsConfirm.employee_return_amount = 0;
+                this.fieldsConfirm.tatal_iou_amount = 0;
+                this.fieldsConfirm.payment_method = '';
+                this.fieldsConfirm.iou_id = '';
+                this.fieldsConfirm.coa_id = '';
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
+            },
+            setIOUData()
+            {
+                this.fieldsConfirm.employee_return_amount = 0;
+                this.fieldsConfirm.tatal_iou_amount = 0;
+                const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
+                console.log(iou);
+                if(iou)
+                {
+                    this.fieldsConfirm.tatal_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
+                    this.fieldsConfirm.employee_return_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.tatal_iou_amount)).toFixed(2);
+                }
             },
             journalView(item){
                 this.reportDialog = true;
@@ -692,13 +747,10 @@
                 axios.patch("/bill-finace/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
                     this.btnLoader = false;
 
-                    if (response.data.value.status == 5) {
-                        this.filteredData.splice(this.fieldsConfirm.index, 1);
-                        $.notify("Bill Recieve Fail", "error");
-                    } else {
+                    if (response.data.status == 'success') {
                         this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
-                        $.notify("Bill Pass Successfully", "success");
                     }
+                    $.notify(response.data.message,response.data.status);
 
                     this.commentBox = false;
                     this.confirmButton = false;
@@ -712,6 +764,20 @@
                     };
                 });
             },
+            getIOUList()
+            {
+                if(this.fieldsConfirm.created_by)
+                {
+                    this.iou_list = [];
+                    axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by).then((response) => {
+                        this.iou_list = response.data;
+                    });
+                }
+            },
+            dateFormat(date)
+            {
+                return moment(date).format('DD-MMM-YY');
+            }
             // getTransportInfo() {
             //     axios.get(this.url + "/transport-info").then(res => {
             //         this.transportNameList = res.data

@@ -2397,6 +2397,7 @@ class ReportBuilderController extends Controller
         $po_list = DB::table('mbmcomm.export_child_po_info as a')
         ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
         ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+        ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
         ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
         ->leftJoin('hr_unit as unit','a.production_unit_id','=','unit.hr_unit_id')
         // ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
@@ -2412,7 +2413,7 @@ class ReportBuilderController extends Controller
 
         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-
+        ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
         ->select(
             'f.file_no','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
@@ -2421,7 +2422,9 @@ class ReportBuilderController extends Controller
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT((a.value - (d.po_qty * a.unit_price)),2),',','') as excess_short_value"),
-            'c.cnt_name as destination','d.country_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit'
+            'c.cnt_name as destination','d.country_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit',
+            DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
+            'br.br_name as brand'
         )
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
             $q->whereIn('e.file_id',$input['file_no']);

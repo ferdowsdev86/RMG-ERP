@@ -23,12 +23,12 @@
                                 <div class="panel-body">
                                     <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
                                         <template #item.status="{ item }">
-                                            <a v-if="item.status == 6" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                            <a v-if="item.status == 1 " class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
 
-                                            <a v-else-if="(item.status == 1 ||item.status == 8 ||item.status == 2 ||item.status == 3)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
+                                            <!-- <a v-else-if="(item.status == 1 ||item.status == 8 ||item.status == 2 ||item.status == 3)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
                                                 <i class="las la-check-circle text-green f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status == 7" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
+                                            </a> -->
+                                            <a v-else-if="item.status == 2" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
                                                 <i class="las la-times-circle text-red f-25"></i>
                                             </a>
                                         </template>
@@ -42,9 +42,9 @@
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">
-                                            <a class="btn btn-xs btn-warning text-white" @click="editbillReceive(item, tableData.indexOf(item))">
+                                            <!-- <a class="btn btn-xs btn-warning text-white" @click="editbillReceive(item, tableData.indexOf(item))">
                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                            </a>
+                                            </a> -->
                                             <a @click="viewBillReceive(item, tableData.indexOf(item))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                             <a
                                                 v-if="item.file_path"
@@ -238,60 +238,68 @@
         <!-- End:: Edit Dialog Modal -->
          <!-- Start :: View Dialog Modal -->
          <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Bill Receive Approval</h4>
+                        <h4 class="modal-title text-primary">{{ viewData.invoice_no }} - Bill Details</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm text-center border border-dark">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Bill Type</th>
-                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1 ||fieldsEdit.bill_receive_type == 2 ||fieldsEdit.bill_receive_type == 3">Truck No</th>
-                                            <th scope="col" v-else>Commercial Invoice</th>
-                                            <th scope="col">Supplier</th>
-                                            <th scope="col">Amount</th>
-                                        </tr>
-                                    </thead>
+                                <table class="table table-bordered table-sm">
+
                                     <tbody>
                                         <tr>
-                                            <td>{{ fieldsEdit.bill_receive_type ? billTypeViewList[fieldsEdit.bill_receive_type]: "" }}</td>
-                                            <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
-                                            <td v-else>{{fieldsEdit.commercial_invoice}}</td>
-                                            <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.amount }}</td>
+                                            <td><b>Bill Type</b></td>
+                                            <td>{{ viewData.bill_receive_type ? billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type))?.bill_type : "" }}</td>
+                                            <td><b>Supplier Invoice No</b></td>
+                                            <td>{{ viewData.invoice_no }}</td>
+                                            <td><b>Supplier Invoice Date</b></td>
+                                            <td>{{ dateFormat(viewData.bill_of_date) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Supplier</b></td>
+                                            <td>
+                                                <span v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
+                                            </td>
+                                            <td><b>Amount</b></td>
+                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+                                            <td><b>Unit</b></td>
+                                            <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id)).hr_unit_short_name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Bill Submitted By</b></td>
+                                            <td>{{ viewData.submitted_by.name }}</td>
+                                            <td><b>Submission Date</b></td>
+                                            <td>{{ dateFormat(viewData.created_at) }}</td>
+                                            <td colspan="2"></td>
                                         </tr>
                                     </tbody>
                                 </table>
 
                                 <table class="table table-bordered table-sm ">
                                     <tbody>
-                                         <tr>
-                                            <th class="text-center">
-                                             Invoice
-                                            </th>
-                                            <th class="text-center">
-                                             Date
-                                            </th>
-                                        </tr>
-                                        <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
-                                            <td class="text-center">
-                                           {{invoiceInformation.invoice}}
-                                            </td>
-                                            <td class="text-center">
-                                           {{invoiceInformation.invoice_date}}
-                                            </td>
-                                        </tr>
+                                        <template v-if="viewData.com_invoice.length > 0">
+                                            <tr>
+                                                <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center">Date</th>
+                                            </tr>
+                                            <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
+                                                <td class="text-center">{{invoiceInformation.invoice_no}}</td>
+                                                <td class="text-center">{{invoiceInformation.invoice_date}}</td>
+                                            </tr>
+                                        </template>
                                         <tr>
-                                            <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
+                                            <td colspan="4"><b>Remarks : </b> {{ viewData.remarks }}</td>
                                         </tr>
-                                        <tr>
-                                            <td colspan="3">
+                                        <tr v-if="viewData.bill_receive_file.length > 0">
+                                            <td colspan="4">
                                                 <b>Files : </b>
-                                                <li v-for="(file,i) in fieldsEdit.bill_receive_file" :key="i">
+                                                <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
                                                     <br />
                                                 </li>
@@ -304,24 +312,34 @@
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-link btn-sm" @click="viewDialog=false">Close</a>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="viewDialog=false">Close</a>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
         <!-- End :: Add  View Dialog Modal -->
+        <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
+        <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
+        <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
     </div>
 </template>
 <script>
+import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
+import CNFChargeExportReport from "./CNFChargeExportReport.vue";
+import CNFChargeImportReport from "./CNFChargeImportReport.vue";
     export default {
         name: "billAprovel",
+        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport},
         data() {
             return {
                 confirmButton: false,
                 commentBox: false,
                 expenseDialog: false,
                 confirmDialog: false,
+                insuranceView:false,
+                CNFChargeImportView:false,
+                CNFChargeExportView:false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
@@ -363,7 +381,7 @@
                     unit: [],
                     items: [],
                 },
-
+                viewData: {},
                 search: "",
                 headers: [
                     {
@@ -392,14 +410,6 @@
                         divider: true,
                         sortable: false,
                     },
-                    // {
-                    //     text: "GRN No",
-                    //     value: "id",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    //     sortable: false,
-                    // },
                     {
                         text: "Bill Type",
                         value: "bill.bill_type",
@@ -408,24 +418,17 @@
                         divider: true,
                         sortable: false,
                     },
-                    // {
-                    //     text: "Expense Head",
-                    //     value: "acc_head.head_name",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    // },
-                    // {
-                    //     text: "Cost Center",
-                    //     value: "costcenter.hr_department_name",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    // },
                     {
                         text: "Amount",
                         value: "amount",
                         align: "center",
+                        divider: true,
+                    },
+                    {
+                        text: "Date",
+                        value: "bill_of_date",
+                        align: "center",
+                        filterable: true,
                         divider: true,
                     },
                     {
@@ -434,6 +437,13 @@
                         align: "center",
                         divider: true,
                     },
+                    {
+                        text: "Sent By",
+                        value: "submitted_by.name",
+                        align: "center",
+                        divider: true,
+                    },
+
 
                     {
                         text: "Actions",
@@ -515,7 +525,7 @@
                         params: {
                             search: self.search,
                             columns: self.headers,
-                            status: [1, 6, 8, 2, 3],
+                            status: [1],
                             sortBy: sortBy[0],
                             sortDesc: sortDesc[0],
                             page: page,
@@ -549,12 +559,12 @@
                     this.commentBox = true;
                     this.confirmButton = true;
                     document.getElementById("passCheckbox").checked = false;
-                    this.fieldsConfirm.status = 7;
+                    this.fieldsConfirm.status = 2;
                 } else if (element.target.checked && status == 1) {
                     this.confirmButton = true;
                     this.commentBox = false;
                     document.getElementById("failCheckbox").checked = false;
-                    this.fieldsConfirm.status = 8;
+                    this.fieldsConfirm.status = 5;
                 } else {
                     this.commentBox = false;
                     this.confirmButton = false;
@@ -583,20 +593,28 @@
             },
 
             viewBillReceive(data, k) {
-                const edit_truck_no = [];
-                for (let i = 0; i < Object.values(data.truck_no).length; i++) {
-                    edit_truck_no.push(data.truck_no[i].truck_no);
-                }
+                this.viewData = {...data,billData:{}};
+                if(parseInt(data.bill_receive_type) == 22){
 
-                this.fieldsEdit.commercial_invoice = data.commercial_invoice;
-                this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
-                this.fieldsEdit.amount = data.amount;
-                this.fieldsEdit.truck_no = edit_truck_no.toString();
-                this.fieldsEdit.remarks = data.remarks;
-                this.fieldsEdit.invoice = data.invoice;
-                this.fieldsEdit.bill_receive_file = data.bill_receive_file;
-                this.fieldsEdit.supplier = parseInt(data.supplier_id);
-                this.viewDialog = true;
+                    axios
+                        .get("/commercial/import/cf_import_bill_show/" + data.subject_id)
+                        .then((response) => {
+                            this.viewData.billData = response.data.bill;
+                            this.CNFChargeImportView = true;
+                        });
+                }else if(parseInt(data.bill_receive_type) == 23){
+                    axios
+                        .get("/commercial/export/cf_export_bill_show/" + data.subject_id)
+                        .then((response) => {
+                            this.viewData.billData = response.data.bill;
+                            this.CNFChargeExportView = true;
+                        });
+
+                }else if(parseInt(data.bill_receive_type) == 13){
+                    this.insuranceView = true;
+                }else{
+                    this.viewDialog = true;
+                }
             },
 
             expenseCost(data, k) {
@@ -641,7 +659,7 @@
 
                 axios.patch("/bill-tracking-approval/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
                     $.notify(response.data.message,response.data.type);
-                    if (response.data.value.status == 9) {
+                    if (response.data.value.status == 5) {
                         this.filteredData.splice(this.fieldsConfirm.index, 1);
                     } else {
                         this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
@@ -718,6 +736,10 @@
                     console.log(err)
                 })
 
+            },
+            dateFormat(date)
+            {
+                return moment(date).format('DD-MMM-YY');
             }
         },
     };

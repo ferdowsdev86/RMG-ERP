@@ -182,7 +182,12 @@
                                                                 <span>{{ row.total_invoice_value ? row.total_invoice_value : 0 }}</span>
                                                             </template>
                                                             <template v-else-if="column.key === 'remaining_value'">
-                                                                <span>{{row.last_locked_amend ? ((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value)) - (row.total_invoice_value ? row.total_invoice_value : 0)).toFixed(2) : (row.last_locked_amend.contract_value - (row.total_invoice_value ? row.total_invoice_value : 0)).toFixed(2)}}</span>
+                                                                <span>{{row.last_locked_amend ?
+                                                                (((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value)) - (row.total_invoice_value ? row.total_invoice_value : 0)) > 0 ?
+                                                                ((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value)) - (row.total_invoice_value ? row.total_invoice_value : 0)) : 0).toFixed(2) :
+                                                                (
+                                                                    (row.last_locked_amend.contract_value - (row.total_invoice_value ? row.total_invoice_value : 0)) > 0 ?
+                                                                (row.last_locked_amend.contract_value - (row.total_invoice_value ? row.total_invoice_value : 0)) : 0).toFixed(2)}}</span>
                                                             </template>
 
                                                             <template v-else-if="column.key === 'amend_info'">

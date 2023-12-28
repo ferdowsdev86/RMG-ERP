@@ -4,6 +4,7 @@ namespace App\Http\Controllers\BillTracking;
 
 use DB;
 use App\User;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\BillTracking\BillReceive;
@@ -29,19 +30,14 @@ class BillAuditController extends Controller
         // $data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3])->orderBy('id', 'desc')->get();
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id:'';
         $data['billType'] = [];
-        if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer')) {
-            $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id')->get();
-        } else {
-            $data['billType'] = BillType::with('many_departments')->where(function($q){
-                $q->whereHas('many_departments', function ($query){
-                    $query->where('department_id', auth()->user()->employee->as_department_id);
-                });
-            })->select('id', 'bill_type', 'supplier_type','coa_id')->get();
-        }
+        $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
+
 
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
 
         $data['billTypeView'] = collect($data['billType'])->pluck("bill_type", "id");
+        $data['unitList'] = Unit::get();
+        $data['currencies'] = DB::table('currencies')->get();
         $data['billReceive'] = [];
         return view('bill-tracking.bill_audit',compact('data'));
     }
@@ -161,48 +157,55 @@ class BillAuditController extends Controller
             $billReceive->status = $request->status;;
             $billReceive->save();
 
-            if($billReceive->status == 3 && $billReceive->bill_receive_type == 13)
+            if($billReceive->status == 7 && $billReceive->bill_receive_type == 13)
             {
                 BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status'=>1]);
             }
 
-            $billReceiveHistory =  new  BillReceiveHistory();
-            $billReceiveHistory->bill_recieve_id = $id;
-            if($request->status==3){
-                $billReceiveHistory->receive_status = 2;
-                $billReceiveHistory->status = $request->status;
-                $billReceiveHistory->comment = "Send To Finance";
+            // $billReceiveHistory =  new  BillReceiveHistory();
+            // $billReceiveHistory->bill_recieve_id = $id;
+            // if($request->status==3){
+            //     $billReceiveHistory->receive_status = 2;
+            //     $billReceiveHistory->status = $request->status;
+            //     $billReceiveHistory->comment = "Send To Finance";
 
-                $accountJournal =  new accountJournal();
-                $accountJournal->bill_recieve_id = $id;
-                $accountJournal->date = date('Y-m-d');
-                $accountJournal->head_code = $request->head_code;
-                $accountJournal->cost_center = $request->cost_center;
-                $accountJournal->remarks = "Send To Audit";
-                $accountJournal->gr_ir = 1;
-                $accountJournal->grir_amount = $request->amount;
-                $accountJournal->expense_amount = $request->amount;
-                $accountJournal->expense = 0;
-                $accountJournal->save();
+            //     $accountJournal =  new accountJournal();
+            //     $accountJournal->bill_recieve_id = $id;
+            //     $accountJournal->date = date('Y-m-d');
+            //     $accountJournal->head_code = $request->head_code;
+            //     $accountJournal->cost_center = $request->cost_center;
+            //     $accountJournal->remarks = "Send To Audit";
+            //     $accountJournal->gr_ir = 1;
+            //     $accountJournal->grir_amount = $request->amount;
+            //     $accountJournal->expense_amount = $request->amount;
+            //     $accountJournal->expense = 0;
+            //     $accountJournal->save();
 
-                $data['message'] = "Approved and sent to finance";
-            }
-            if($request->status==4){
-                $billReceiveHistory->receive_status = 0;
-                $billReceiveHistory->status = $request->status;
-                $billReceiveHistory->comment = $request->comment;
+            //     $data['message'] = "Approved and sent to finance";
+            // }
+            // if($request->status==4){
+            //     $billReceiveHistory->receive_status = 0;
+            //     $billReceiveHistory->status = $request->status;
+            //     $billReceiveHistory->comment = $request->comment;
 
-                $data['message'] = "Rejected";
-            }
+            //     $data['message'] = "Rejected";
+            // }
 
-            $billReceiveHistory->date = date('Y-m-d');
-            $billReceiveHistory->created_by = auth()->user()->id;
-            $billReceiveHistory->created_at = date('Y-m-d H:i:s');
-            $billReceiveHistory->save();
+            // $billReceiveHistory->date = date('Y-m-d');
+            // $billReceiveHistory->created_by = auth()->user()->id;
+            // $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+            // $billReceiveHistory->save();
 
-            if(!in_array($billReceive->bill_receive_type,[22]) && $billReceive->status == 3)
+            if(!in_array($billReceive->bill_receive_type,[22]) && $billReceive->status == 7)
             {
                 $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                if($journal['status'] == false)
+                {
+                    $data['type'] = 'error';
+                    $data['message'] = $journal['message'];
+                    DB::rollback();
+                    return response()->json($data);
+                }
                 $notify_users = User::permission('Bill Settlement')->get();
                 if(!$notify_users->isEmpty())
                 {

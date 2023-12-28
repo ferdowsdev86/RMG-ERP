@@ -473,8 +473,8 @@ class StockReportController extends Controller
             $data = [
                 'types' => [
                     [ 'label' => 'Material', 'value' => 'material' ],
-                    // [ 'label' => 'Machinary', 'value' => 'machinary' ],
-                    // [ 'label' => 'Stationary', 'value' => 'stationary' ],
+                    [ 'label' => 'Machinary', 'value' => 'machinary' ],
+                    [ 'label' => 'Stationary', 'value' => 'stationary' ],
                 ],
                 'units' => collect(unit_by_id())->whereIn('hr_unit_id',auth()->user()->unit_permissions())->map(function ($u) { return ['label'=>$u['hr_unit_short_name'], 'value' => $u['hr_unit_id']]; })->values()->all(),
                 'start_date' => $dateTime->format('Y-m-d'),
@@ -516,6 +516,8 @@ class StockReportController extends Controller
             $endDate = $request->start_date;
         }
 
+        $title = Str::of($type)->ucfirst() . " Receive/ Issue Transaction Report of " . $unit_name;
+
         switch($type) {
             case 'material':
                 $query = DB::table("st_dir_material_rcv as r")->select('b.b_shortname', 'r.item_name', 'r.category', 'r.mr_order_no', DB::raw("CONCAT_WS('-', b_shortname, item_name, mr_order_no) as grp_key"), DB::raw('SUM(r.quantity) as quantity'))
@@ -531,13 +533,32 @@ class StockReportController extends Controller
                     ['name' => 'Issue Qty.', 'key' => 'iss_qty', ]
                 ];
 
-                $title = Str::of($type)->ucfirst() . " Receive/ Issue Transaction Report of " . $unit_name;
                 break;
             case 'machinary':
-                // DB::table("st_dir_machinary_rcv as r")->select('');
+                $query = DB::table("st_dir_machinary_rcv as r")->select('r.category', 'r.item_name', 'r.model', 'r.type', DB::raw("CONCAT_WS('-', item_name) as grp_key"), DB::raw('SUM(r.quantity) as quantity'));
+
+                $columns = [
+                    ['name' => 'Serial', 'key' => 'serial', ],
+                    ['name' => 'Category', 'key' => 'category', ],
+                    ['name' => 'Model', 'key' => 'model', ],
+                    ['name' => 'Type', 'key' => 'type', ],
+                    ['name' => 'Item Name', 'key' => 'item_name', ],
+                    ['name' => 'Receive Qty.', 'key' => 'rcv_qty', ],
+                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ]
+                ];
+
                 break;
             case 'stationary':
-                // DB::table("st_dir_stationary_rcv")->select('');
+                $query = DB::table("st_dir_stationary_rcv as r")->select('r.category', 'r.item_name', DB::raw("CONCAT_WS('-', item_name) as grp_key"), DB::raw('SUM(r.quantity) as quantity'));
+
+                $columns = [
+                    ['name' => 'Serial', 'key' => 'serial', ],
+                    ['name' => 'Category', 'key' => 'category', ],
+                    ['name' => 'Item Name', 'key' => 'item_name', ],
+                    ['name' => 'Receive Qty.', 'key' => 'rcv_qty', ],
+                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ]
+                ];
+
                 break;
         }
 
@@ -578,12 +599,21 @@ class StockReportController extends Controller
                                         // ->whereIn('type', [1, 2])
                                         ->join('mr_buyer as b', 'b.b_id', 'i.buyer_id')
                                         ->join('mr_order_entry as o', 'o.order_id', 'i.order_id');
+                
+                if ($category) {
+                    $issueQuery = $issueQuery->where('i.type', $category);
+                }
+
                 break;
             case 'machinary':
-                $issueQuery = $issueQuery->where('stock_type', 'LIKE', '%StoreDirectMachinaryStock')->where('type', 4);
+                $issueQuery = $issueQuery->select('d.item_name', DB::raw("CONCAT_WS('-', item_name) as grp_key"), DB::raw('SUM(issue_qty) as quantity'))
+                                ->where('stock_type', 'LIKE', '%StoreDirectMachinaryStock')->where('type', 4);
+
                 break;
             case 'stationary':
-                $issueQuery = $issueQuery->where('stock_type', 'LINE', '%StoreDirectStationaryStock')->where('type', 3);
+                $issueQuery = $issueQuery->select('d.item_name', DB::raw("CONCAT_WS('-', item_name) as grp_key"), DB::raw('SUM(issue_qty) as quantity'))
+                                ->where('stock_type', 'LINE', '%StoreDirectStationaryStock')->where('type', 3);
+
                 break;
         }
 
@@ -593,10 +623,6 @@ class StockReportController extends Controller
 
         if ($item) {
             $issueQuery = $issueQuery->where('d.item_name', $item);
-        }
-
-        if ($category) {
-            $issueQuery = $issueQuery->where('i.type', $category);
         }
 
         $issueQuery = $issueQuery->groupBy('grp_key');
@@ -616,18 +642,43 @@ class StockReportController extends Controller
         $rows = [];
         foreach($keys as $key) {
             if (isset($receives[$key])) {
-                $rows[$key]['category'] = $this->_rcvCategoryParser($receives[$key]->category);
-                // dd($receives);
-                $rows[$key]['buyer'] = $receives[$key]->b_shortname;
+                switch($type) {
+                    case 'material':
+                        $rows[$key]['category'] = $this->_rcvCategoryParser($receives[$key]->category);
+                        $rows[$key]['buyer'] = $receives[$key]->b_shortname;
+                        $rows[$key]['order_code'] = $receives[$key]->mr_order_no;
+                        break;
+                    case 'machinary':
+                        $rows[$key]['category'] = $receives[$key]->category;
+                        $rows[$key]['model'] = $receives[$key]->model;
+                        $rows[$key]['type'] = $receives[$key]->type;
+                        break;
+                    case 'stationary':
+                        $rows[$key]['category'] = $receives[$key]->category;
+                        break;
+                }
+                
                 $rows[$key]['item_name'] = $receives[$key]->item_name;
-                $rows[$key]['order_code'] = $receives[$key]->mr_order_no;
                 $rows[$key]['rcv_qty'] = intval($receives[$key]->quantity);
                 $rows[$key]['iss_qty'] = 0;
             } else if (isset($issues[$key])) {
-                $rows[$key]['category'] = $this->_issCategoryParser($issues[$key]->type);
-                $rows[$key]['buyer'] = $issues[$key]->b_shortname;
+                switch($type) {
+                    case 'material':
+                        $rows[$key]['category'] = $this->_issCategoryParser($issues[$key]->type);
+                        $rows[$key]['buyer'] = $issues[$key]->b_shortname;
+                        $rows[$key]['order_code'] = $issues[$key]->order_code;
+                        break;
+                    case 'machinary':
+                        $rows[$key]['category'] = 'machinary';
+                        $rows[$key]['model'] = '';
+                        $rows[$key]['type'] = '';
+                        break;
+                    case 'stationary':
+                        $rows[$key]['category'] = 'stationary';
+                        break;
+                }
+
                 $rows[$key]['item_name'] = $issues[$key]->item_name;
-                $rows[$key]['order_code'] = $issues[$key]->order_code;
                 $rows[$key]['rcv_qty'] = 0;
                 $rows[$key]['iss_qty'] = intval($issues[$key]->quantity);
             }

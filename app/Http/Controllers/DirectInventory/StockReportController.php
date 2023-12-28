@@ -136,12 +136,21 @@ class StockReportController extends Controller
             ];
         }
         
+        if ($category) {
+            $openingStocksQuery = $openingStocksQuery->where('s.category', $category);
+        }
+
+        if ($item) {
+            $openingStocksQuery = $openingStocksQuery->where('s.item_name', $item);
+        }
+
         $openingStocks = $openingStocksQuery->where('cb.closing_date', $closingDay->format('Y-m-d'))->get()->keyBy('stock_id');
                      
         $openingStockIds = $openingStocks->pluck('stock_id')->toArray();
 
         $openingStocks = $openingStocks->toArray();
 
+        // issue
         if ($type == 'material') {
             $issueDetails = DB::table('st_dir_issue_details as d')
                                 ->select('d.stock_id', 'd.item_name', 'd.issue_qty', 'c.mcat_name as category', 'b.b_shortname', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price', DB::raw("CONCAT_WS('-', d.item_name, c.mcat_name, b.b_shortname, s.mr_style_no, s.clr_name, s.art_name, s.mr_order_no, s.mr_po_no, s.size, s.shade) as search_string"))
@@ -152,8 +161,7 @@ class StockReportController extends Controller
                                 ->whereIn('d.stock_id', $openingStockIds)
                                 ->where('d.stock_type', $stockType)
                                 ->whereBetween('m.issue_date', [$start, $end])
-                                ->where('m.unit_id', $unit)
-                                ->get()->keyBy('stock_id')->toArray();
+                                ->where('m.unit_id', $unit);
         }
     
         if ($type == 'machinary') {
@@ -164,8 +172,7 @@ class StockReportController extends Controller
                                 ->whereIn('d.stock_id', $openingStockIds)
                                 ->where('d.stock_type', $stockType)
                                 ->whereBetween('m.issue_date', [$start, $end])
-                                ->where('m.unit_id', $unit)
-                                ->get()->keyBy('stock_id')->toArray();
+                                ->where('m.unit_id', $unit);
         }
 
         if ($type == 'stationary') {
@@ -176,10 +183,20 @@ class StockReportController extends Controller
                                 ->whereIn('d.stock_id', $openingStockIds)
                                 ->where('d.stock_type', $stockType)
                                 ->whereBetween('m.issue_date', [$start, $end])
-                                ->where('m.unit_id', $unit)
-                                ->get()->keyBy('stock_id')->toArray();
+                                ->where('m.unit_id', $unit);
         }
 
+        if ($category) {
+            $issueDetails = $issueDetails->where('s.category', $category);
+        }
+        
+        if ($item) {
+            $issueDetails = $issueDetails->where('s.item_name', $item);
+        }
+
+        $issueDetails = $issueDetails->get()->keyBy('stock_id')->toArray();
+
+        // receive
         if ($type == 'material') {
             $receives = DB::table("st_dir_material_rcv as r")
                             ->select('r.item_name', 's.id as stock_id', 'r.quantity as rcv_qty', 'c.mcat_name as category', 'b.b_shortname', 's.mr_style_no', 's.clr_name', 's.art_name', 's.mr_order_no', 's.mr_po_no', 's.size', 's.shade', 's.unit_price', DB::raw("CONCAT_WS('-', r.item_name, c.mcat_name, b.b_shortname, s.mr_style_no, s.clr_name, s.art_name, s.mr_order_no, s.mr_po_no, s.size, s.shade) AS search_string"))
@@ -197,8 +214,7 @@ class StockReportController extends Controller
                             ->whereColumn('s.size', 'r.size')
                             ->whereColumn('s.shade', 'r.shade')
                             ->whereColumn('s.unit_price', 'r.unit_price')
-                            ->whereBetween('r.receive_date', [$start, $end])
-                            ->get()->keyBy('stock_id')->toArray();
+                            ->whereBetween('r.receive_date', [$start, $end]);
         }
 
         if ($type == 'machinary') {
@@ -210,8 +226,7 @@ class StockReportController extends Controller
                             ->whereColumn('s.model', 'r.model')
                             ->whereColumn('s.type', 'r.type')
                             ->whereColumn('s.uom', 'r.uom')
-                            ->whereBetween('r.receive_date', [$start, $end])
-                            ->get()->keyBy('stock_id')->toArray();
+                            ->whereBetween('r.receive_date', [$start, $end]);
         }
 
         if ($type == 'stationary') {
@@ -221,9 +236,18 @@ class StockReportController extends Controller
                             ->whereColumn('s.category', 'r.category')
                             ->whereColumn('s.hr_unit_id', 'r.hr_unit_id')
                             ->whereColumn('s.uom', 'r.uom')
-                            ->whereBetween('r.receive_date', [$start, $end])
-                            ->get()->keyBy('stock_id')->toArray();
+                            ->whereBetween('r.receive_date', [$start, $end]);
         }
+
+        if ($category) {
+            $receives = $receives->where('s.category', $category);
+        }
+        
+        if ($item) {
+            $receives = $receives->where('s.item_name', $item);
+        }
+
+        $receives = $receives->get()->keyBy('stock_id')->toArray();
 
         $stockIds = [];
         collect($openingStocks)->map(function($v, $k) use (&$stockIds) {

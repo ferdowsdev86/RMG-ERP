@@ -8,6 +8,8 @@
                             <span class="header-title">Direct Stock Report (Month wise)</span>
                         </div>
 
+                    </div>
+                    <div class="row">
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
@@ -41,9 +43,44 @@
                                     :options="attributes.types"
                                     id="type"
                                     placeholder="Stock Type"
+                                    @input="getSubCategories"
                                 >
                                 </v-select>
                                 <label for="type">Stock Type</label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
+                            <div class="form-group has-float-label select-search-group">
+                                <v-select
+                                    v-model="fields.category"
+                                    label="label"
+                                    :reduce="category => category.value"
+                                    :filterable="false"
+                                    :options="categories"
+                                    id="category"
+                                    placeholder="Category"
+                                    @input="getItems"
+                                >
+                                </v-select>
+                                <label for="category">Category</label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
+                            <div class="form-group has-float-label select-search-group">
+                                <v-select
+                                    v-model="fields.item"
+                                    label="label"
+                                    :reduce="item => item.value"
+                                    :filterable="false"
+                                    :options="items"
+                                    id="item"
+                                    placeholder="Item"
+                                    @search="itemSearch"
+                                >
+                                </v-select>
+                                <label for="item">Item</label>
                             </div>
                         </div>
                      
@@ -142,9 +179,13 @@
                 search: '',
                 fields: {
                     type: null,
+                    category: null,
+                    item: null,
                     unit: null,
                     store_month: ""
                 },
+                categories: [],
+                items: [],
                 summery: [],
                 tableData: [],
                 _tableData: [],
@@ -182,6 +223,32 @@
              this.fields.store_month = this.attributes.current_date;
         },
         methods: {
+
+            itemSearch(search, loading) {
+                if (search.length) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+
+                        this.fields.item = null;
+                        this.items = [];
+                        this.page = 1;
+                        
+                        axios.get(`${this.url}/direct-inventory/get-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category, search: search } })
+                            .then(res => {
+                                this.items = res.data;
+                            })
+                            .catch(err => {
+                                console.log(err)
+                                $.notify("Something wrong, please try again!", "error");
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+                
+            },
             // filter() {
             //     if (this.search.length == 0) {
             //         this.tableData = this._tableData;
@@ -194,6 +261,34 @@
             //         })
             //     }
             // },
+            getItems() {
+                this.fields.item = null;
+                this.items = [];
+
+                axios.get(`${this.url}/direct-inventory/get-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category } })
+                    .then(res => {
+                        this.items = res.data;
+                    })
+                    .catch(err => {
+                        console.log(err)
+                        $.notify("Something wrong, please try again!", "error");
+                    });
+            },
+            getSubCategories() {
+                this.fields.category = null;
+                this.categories = [];
+                this.fields.item = null;
+                this.items = [];
+
+                axios.get(`${this.url}/direct-inventory/get-sub-categories`, { params: { 'type': this.fields.type } })
+                    .then(res => {
+                        this.categories = res.data;
+                    })
+                    .catch(err => {
+                        console.log(err)
+                        $.notify("Something wrong, please try again!", "error");
+                    });
+            },
             getPaginate(page) {
                 this.getReport('web');
             },
@@ -202,7 +297,9 @@
                 
             let store_month = this.fields.store_month;
             let type = this.fields.type;
-            let data = action != 'web' ? {action: action, store_month: store_month, type: type, unit: this.fields.unit} : {store_month: store_month, type: type, unit: this.fields.unit}
+            let data = action != 'web' ? 
+                                    {action: action, store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item} : 
+                                    {store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item}
             data.page = this.page;
             data.search = this.search;
 

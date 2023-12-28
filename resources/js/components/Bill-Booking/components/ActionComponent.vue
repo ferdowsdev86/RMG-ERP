@@ -1,18 +1,18 @@
 <template>
     <div>
-        <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7 || item.status == 9)"
+        <a v-if="(item.status == 0)"
            class="btn btn-xs btn-primary text-white"
            @click="$parent.confirmBillReceive(item, index)">
             <i class="fa fa-paper-plane-o bigger-120"></i>
         </a>
-        <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"
+        <a v-if="(item.status == 0)"
            class="btn btn-xs btn-info text-white"
            @click="$parent.editbillReceive(item, index)">
             <i class="ace-icon fa fa-pencil bigger-120"></i>
         </a>
         <a  class="btn btn-xs btn-warning text-white"
            @click="$parent.viewbillReceive(item)">
-            <i class="ace-icon fa fa-file-text bigger-120"></i>
+            <i class="ace-icon fa fa-eye bigger-120"></i>
         </a>
         <!-- <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"
            class="btn btn-xs btn-danger text-white"

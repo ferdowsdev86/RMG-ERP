@@ -21,6 +21,20 @@
                                     placeholder="L/C Type" readonly />
                                 <label for="lc_status">L/C Type :</label>
                             </div>
+                            <div class="form-group has-float-label">
+                                <v-select v-model="
+                                                                        inputField.inco_term_id
+                                                                    " :options="
+                                                                        data.incoterms
+                                                                    " label="name" :reduce="
+                                                                        (
+                                                                            incoterm
+                                                                        ) =>
+                                                                            incoterm.id
+                                                                    " id="inco_term_id" placeholder="Select Incoterms">
+                                                                </v-select>
+                                <label for="country"> Inco Term </label>
+                            </div>
                             <div v-if="!epz_ship_mode" class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.country" :options="resultData.countryList"
                                     label="cnt_name" :reduce="(cnt_name) => cnt_name.cnt_id" @input="getCountryWisePortData"
@@ -1028,7 +1042,7 @@ export default {
                 acc_uom: "",
                 acc_currency: "",
                 import_code: "",
-
+                inco_term_id:"",
                 ilc_nbr: "",
                 country: "",
                 epz_id: "",
@@ -1098,6 +1112,7 @@ export default {
         this.inputField.import_master_id = this.resultData.import_master.id;
 
         this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
+        this.inputField.inco_term_id = this.resultData.import_master.inco_term_id;
         this.setIlcWiseBtbInfo();
         this.inputField.country =
             this.resultData.import_master.country_id != 0

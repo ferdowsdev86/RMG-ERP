@@ -28,6 +28,11 @@ class BillReceive extends Model
         return $this->morphTo();
     }
 
+    public function supplier()
+    {
+        return $this->morphTo();
+    }
+
     public function truck_no()
     {
         return $this->hasMany(BillTrackingTruck::class,'bill_recieve_id','id');
@@ -46,10 +51,10 @@ class BillReceive extends Model
         return $this->hasMany(BTBChildInsurance::class,'bill_rcv_id','id');
     }
 
-    public function supplier()
-    {
-        return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
-    }
+    // public function supplier()
+    // {
+    //     return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
+    // }
     public function bill()
     {
         return $this->belongsTo(BillType::class,'bill_receive_type','id');

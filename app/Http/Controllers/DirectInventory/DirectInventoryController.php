@@ -87,27 +87,41 @@ class DirectInventoryController extends Controller
                 switch($request->type) {
                     case 'material':
                         $items = StoreDirectMatetialStock::select("item_name")->where('category', $request->category)->where('hr_unit_id', $request->unit)->distinct()->get();
-                        $items2 = DB::table("st_dir_issue as i")
-                                    ->distinct()
-                                    ->select('item_name')
-                                    ->join("st_dir_issue_details as d", 'd.issue_id', 'i.id')
-                                    ->where('type', $request->category)
-                                    ->where('unit_id', $request->unit)
-                                    ->where('stock_type', 'LIKE', '%StoreDirectMatetialStock')->get();
+                        // $items2 = DB::table("st_dir_issue as i")
+                        //             ->distinct()
+                        //             ->select('item_name')
+                        //             ->join("st_dir_issue_details as d", 'd.issue_id', 'i.id')
+                        //             ->where('type', $request->category)
+                        //             ->where('unit_id', $request->unit)
+                        //             ->where('stock_type', 'LIKE', '%StoreDirectMatetialStock')->get();
                         break;
                     case 'machinary':
                         $items = StoreDirectMachinaryStock::select("item_name")->where('category', $request->category)->where('hr_unit_id', $request->unit)->distinct()->get();
+                        // $items2 = DB::table("st_dir_issue as i")
+                        //             ->distinct()
+                        //             ->select('item_name')
+                        //             ->join("st_dir_issue_details as d", 'd.issue_id', 'i.id')
+                        //             ->where('type', 4) // 4 => machinary
+                        //             ->where('unit_id', $request->unit)
+                        //             ->where('stock_type', 'LIKE', '%StoreDirectMachinaryStock')->get();
                         break;
                     case 'stationary':
                         $items = StoreDirectStationaryStock::select("item_name")->where('category', $request->category)->where('hr_unit_id', $request->unit)->distinct()->get();
+                        // $items2 = DB::table("st_dir_issue as i")
+                        //             ->distinct()
+                        //             ->select('item_name')
+                        //             ->join("st_dir_issue_details as d", 'd.issue_id', 'i.id')
+                        //             ->where('type', 3) // 3 => stationary
+                        //             ->where('unit_id', $request->unit)
+                        //             ->where('stock_type', 'LIKE', '%StoreDirectStationaryStock')->get();
                         break;
                 }
                 
                 // dd(DB::getQueryLog());
                 
-                if ($items2) {
-                    $items = array_merge($items->toArray(), $items2->toArray());
-                }
+                // if (isset($items2) && $items2) {
+                //     $items = array_merge($items->toArray(), $items2->toArray());
+                // }
                 
                 $_items = [];
                 if ($items) {

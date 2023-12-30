@@ -1383,7 +1383,8 @@ class SalesContractController extends Controller
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('cm_sales_contract.id');
-        });
+        })
+        ->groupBy('cm_sales_contract.id');
 
         if($request->document=='excel')
         {

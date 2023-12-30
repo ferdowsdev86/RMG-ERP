@@ -18,6 +18,7 @@ use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\Transport\TrVehicle;
 
 class SupplierLedgerController extends Controller
 {
@@ -115,6 +116,17 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_nid")
                 ->selectRaw("null AS owner_contact_no")
                     ->find($supplier_id);
+            } elseif ($supplier_type == "7") {
+                $selected_supplier = TrVehicle::select('id', DB::raw("null as code"), 'vehicle_no as name')
+                ->selectRaw("null AS email")
+                ->selectRaw("null AS phone")
+                ->selectRaw("null AS mobile_no")
+                ->selectRaw("null AS tin")
+                ->selectRaw("null AS trade")
+                ->selectRaw("null AS owner_name")
+                ->selectRaw("null AS owner_nid")
+                ->selectRaw("null AS owner_contact_no")
+                    ->find($supplier_id);
             } else {
                 $selected_supplier = Suppliers::find($supplier_id);
             }
@@ -125,7 +137,8 @@ class SupplierLedgerController extends Controller
             $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'ship_company_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
             $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
-            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder);
+            $vehicles = TrVehicle::whereHas('supplierLedgers')->select('id', 'vehicle_no as name', DB::raw("null as code"))->selectRaw("'7' AS supplier_type")->get()->toArray();
+            $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles);
 
             $ledgers = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
                 ->whereBetween('date', [$from_date, $to_date]);

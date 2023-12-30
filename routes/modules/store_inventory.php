@@ -234,6 +234,8 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::resource('store-issue', 'StoreIssueController');
+    Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
+    Route::post('manual-issue', 'StoreIssueController@manualStore');
 
     Route::get('store-issue', 'StoreIssueController@issue');
     Route::get('store-issue-list', 'StoreIssueController@issueList');
@@ -255,6 +257,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
 Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function() {
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getItemsByCategory');
+    Route::get('get-sub-categories', 'DirectInventoryController@getSubCategories');
+    Route::get('get-items', 'DirectInventoryController@getItems');
 
     // Material Inventory
     Route::get('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
@@ -280,6 +284,10 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
     //Stock Report
     Route::get('stock_report', 'StockReportController@index');
     Route::post('stock_report', 'StockReportController@show');
+
+    // Receive Issue Transaction
+    Route::get('receive_n_issue_transaction', 'StockReportController@getReceiveNIssueTransaction');
+    Route::post('receive_n_issue_transaction', 'StockReportController@postReceiveNIssueTransaction');
 });
 
 Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function() {

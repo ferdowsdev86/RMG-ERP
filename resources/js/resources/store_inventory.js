@@ -37,6 +37,8 @@ Vue.component("store-inventory-requisition-view",require("../components/Store-In
 
 Vue.component("store-inventory-requisition-approval",require("../components/Store-Inventory/Requisition/ApprovalList.vue").default);
 
+// store inv issue create
+Vue.component('store-inv-issue-create', require('./../components/Store-Inventory/Issue/Create.vue').default);
 
 Vue.component('store-inv-issue-pending', require('./../components/Store-Inventory/Issue/PendingList.vue').default);
 Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/Issue/StoreIssueList.vue').default);
@@ -75,5 +77,8 @@ Vue.component("direct-stationary-inventory-stock",require("../components/Store-I
 Vue.component('sub-store-requisition', require('./../components/Store-Inventory/SubStoreRequisition/Index.vue').default);
 Vue.component('sub-store-requisition-list', require('./../components/Store-Inventory/SubStoreRequisition/List.vue').default);
 
-//Direct Store Report
+// Direct Store Report
 Vue.component("direct-store-report",require("../components/Store-Inventory/DirectStoreReport/Index.vue").default);
+
+// Receive n Issue Transaction Report
+Vue.component("receive-n-issue-transaction-report", require("../components/Store-Inventory/ReceiveNIssueTransactionReport/Index.vue").default);

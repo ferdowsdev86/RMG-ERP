@@ -74,11 +74,14 @@
                     class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_inventory_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Manage Store Issue'))
-                <li class="@if($segment3 == 'issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
+                <li class="@if($segment3 == 'issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue/create') }}"><i class="las la-plus"></i>Create</a></li>
+                @endif
+                @if($user->can('Manage Store Issue'))
+                <li class="@if($segment3 == 'store-issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
                 @endif
 
                 @if($user->can('Store Issue List'))
-                <li class="@if($segment3 == 'store-issue-list') active @endif"><a href="{{ url('store_inventory/store-issue') }}"><i class="las la-folder-plus"></i> List</a></li>
+                <li class="@if($segment3 == 'store-issue') active @endif"><a href="{{ url('store_inventory/store-issue') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
             </ul>
         </li>
@@ -206,6 +209,10 @@
                  <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stock_report') active @endif">
                     <a href="{{ url('direct-inventory/stock_report') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stock Report</a>
                 </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'receive_n_issue_transaction') active @endif">
+                   <a href="{{ url('direct-inventory/receive_n_issue_transaction') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Receive/ Issue Transaction</a>
+               </li> 
 
             </ul>
         </li>

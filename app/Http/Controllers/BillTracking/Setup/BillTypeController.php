@@ -80,6 +80,8 @@ class BillTypeController extends Controller
         $data['status'] = false;
         $validator = Validator::make($request->all(), [
             "bill_type" => "required",
+            "supplier_type" => "required",
+            "section_type" => "required",
             "department_id" => "required|array"
         ]);
 
@@ -90,7 +92,7 @@ class BillTypeController extends Controller
             return $data;
         }
 
-        if (DB::table('bill_type')->where([['bill_type', $request->bill_type], ['department_id', $request->department_id], ['head_code', $request->head_code], ['cost_center', $request->cost_center]])->whereNull('deleted_at')->exists()) {
+        if (DB::table('bill_type')->where('bill_type', $request->bill_type)->whereNull('deleted_at')->exists()) {
             $data["message"] = "This record already used!";
             return $data;
         }
@@ -149,6 +151,8 @@ class BillTypeController extends Controller
         $data['status'] = false;
         $validator = Validator::make($request->all(), [
             "bill_type" => "required",
+            "supplier_type" => "required",
+            "section_type" => "required",
             "department_id" => "required|array"
         ]);
 
@@ -158,7 +162,7 @@ class BillTypeController extends Controller
             }
             return $data;
         } else {
-            if (DB::table('bill_type')->where([['id', '!=', $id], ['bill_type', $request->bill_type], ['department_id', $request->department_id], ['head_code', $request->department_id], ['cost_center', $request->department_id]])->whereNull('deleted_at')->exists()) {
+            if (DB::table('bill_type')->where([['id', '!=', $id], ['bill_type', $request->bill_type]])->whereNull('deleted_at')->exists()) {
                 $data["message"] = "This record already used!";
                 return $data;
             }

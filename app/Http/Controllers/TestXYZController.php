@@ -62,7 +62,7 @@ class TestXYZController extends Controller
         // return "success";
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
-        return $this->gazetteBenefitUpload();
+        return $this->productStatusUpdate();
         return "";
     }
 
@@ -6056,6 +6056,54 @@ class TestXYZController extends Controller
 
     }
 
+    public function productStatusUpdate($value='')
+    {
+        $dailyProd = DB::table('daily_productions')
+            ->select('id', 'mr_operation_type_id', 'status')
+            ->get()
+            ->keyBy('id');
+        $getProdAction = DB::table('production_output_actions')
+            ->select('id', 'daily_production_id')
+            ->where('group_key', '!=', 0)
+            ->whereNoTNull('group_key')
+            ->whereNull('opr_id')
+            ->get()
+            ->take(6000);
+        $x = [];
+        $notMacth = [];
+        foreach ($getProdAction as $key => $value) {
+            $prod = $dailyProd[$value->daily_production_id]??'';
+            if($prod != ''){
+                $p = [
+                    'opr_id' => $prod->mr_operation_type_id,
+                    'status' => $prod->status,
+                ];
+                
+                $x[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->id
+                ];
+            }else{
+                $notMacth[] = $value;
+            } 
+        }
+        $chunked = array_chunk($x, 100);
+        // dd($notMacth, $chunked[0]);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('production_output_actions')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x), $notMacth);
+
+        dd($dailyProd, $getProdAction);
+
+    }
+
     public function gazetteBenefitUpload($value='')
     {
         $getGazette = DB::table('hr_salary_gazette')->get()->keyBy('associate_id');
@@ -6103,6 +6151,43 @@ class TestXYZController extends Controller
                 (new QueryExtra)
                 ->table('hr_benefits')
                 ->whereKey('ben_id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x));
+    }
+
+    public function gradeUpdate($value='')
+    {
+        $tableName = 'hr_partial_salary';
+        $getSalary = DB::table($tableName)
+            ->select('id', 'designation_id')
+            ->whereNull('grade_id')
+            ->get()
+            ->take(20000);
+        // dd($getSalary[0]);
+        $x = [];
+        $designation = designation_by_id();
+        foreach ($getSalary as $key => $value) {
+            $gradeId = $designation[$value->designation_id]['grade_id']??0;
+            
+            $p = [
+                'grade_id' => $gradeId,
+            ];
+            
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $value->id
+            ];
+        }
+        $chunked = array_chunk($x, 100);
+        // dd($chunked[0]);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($tableName)
+                ->whereKey('id')
                 ->bulkup($update);
             }
         }

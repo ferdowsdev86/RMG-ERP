@@ -113,6 +113,8 @@
                                                 </td>
                                                 <td class="text-center">
                                                     {{ data.item_name }}
+                                                    <br>
+                                                    {{ data.description }}
                                                 </td>
 
                                                 <td class="text-center">

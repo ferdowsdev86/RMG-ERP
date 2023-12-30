@@ -73,9 +73,9 @@
                     class="las la-share-square"></i><span>Issue</span><i
                     class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_inventory_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <!-- @if($user->can('Manage Store Issue'))
+                @if($user->can('Manage Store Issue'))
                 <li class="@if($segment3 == 'issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue/create') }}"><i class="las la-plus"></i>Create</a></li>
-                @endif -->
+                @endif
                 @if($user->can('Manage Store Issue'))
                 <li class="@if($segment3 == 'store-issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
                 @endif

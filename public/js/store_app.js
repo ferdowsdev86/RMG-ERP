@@ -15612,6 +15612,8 @@ __webpack_require__.r(__webpack_exports__);
     this.unitList = this.attributes.unitList;
     this.fields.issue_date = this.attributes.current_date;
     this.fields.type = 1;
+    this.fields.unit_id = this.attributes.unit_id;
+    this.fields.buyer_id = this.attributes.buyer_id;
   },
   methods: {
     dataChange: function dataChange(type) {},
@@ -56895,7 +56897,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("\n                                                " + _vm._s(_vm.items.indexOf(data) + 1) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                " + _vm._s(data.item_name) + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(data.description) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                                " + _vm._s(data.color_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"

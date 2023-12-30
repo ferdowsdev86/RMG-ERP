@@ -21,13 +21,19 @@ $segment5 = request()->segment(5);
         </li>
         @endif
 
-        @if($user->hasRole('Super Admin') || auth()->user()->canany(['Transport Supplier']))
+        @if($user->hasRole('Super Admin') || auth()->user()->canany(['Transport Supplier','Transport Vehicle','Transport Bills']))
          <li class="menu-level @if($segment1 == 'transport' && ($segment2 == 'supplier')) active @endif">
             <a href="#global_setting" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-globe" aria-hidden="true"></i>
                <span>Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="global_setting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if( auth()->user()->can('Transport Supplier'))
                 <li class="@if($segment2 == 'supplier') active @endif"><a href="{{ url('transport/supplier') }}"><i class="las la-user-tie"></i>Supplier</a></li>
+                @endif
+                @if( auth()->user()->can('Transport Vehicle'))
+                <li class="@if($segment2 == 'vehicle') active @endif"><a href="{{ url('transport/vehicle') }}"><i class="las la-car-side"></i>Vehicle</a></li>
+                @endif
+                @if( auth()->user()->can('Transport Bill Type'))
+                <li class="@if($segment2 == 'bill-type') active @endif"><a href="{{ url('transport/bill-type') }}"><i class="las la-file-invoice"></i>Bill Type</a></li>
                 @endif
 
             </ul>

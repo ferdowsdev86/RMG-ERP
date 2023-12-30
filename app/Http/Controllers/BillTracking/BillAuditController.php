@@ -153,7 +153,7 @@ class BillAuditController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $billReceive = BillReceive::with('bill','subject')->findOrFail($id);
+            $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($id);
             $billReceive->status = $request->status;;
             $billReceive->save();
 

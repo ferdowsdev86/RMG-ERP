@@ -61,4 +61,9 @@ class TransportSupplierService
         }
         return $data;
     }
+
+    public function supplier_list(int $id = null)
+    {
+       return TrSupplier::when($id,function($q) use ($id){ $q->where('id',$id);})->get();
+    }
 }

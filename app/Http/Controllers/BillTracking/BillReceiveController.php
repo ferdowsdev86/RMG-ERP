@@ -10,6 +10,7 @@ use App\Models\Merch\Supplier;
 use Validator, Excel, ZipArchive;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
+use App\Models\Transport\TrVehicle;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
 use App\Models\Transport\TrSupplier;
@@ -18,6 +19,7 @@ use App\Models\BillTracking\BtInvoice;
 use App\Models\Commercial\Bank\CmFile;
 use App\Services\Common\CommonService;
 use App\Models\Commercial\ExportMaster;
+use App\Models\Commercial\ImportMaster;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
@@ -46,7 +48,8 @@ use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
-use App\Models\Commercial\ImportMaster;
+use App\Models\PmsModels\HrDepartment;
+use App\Models\Transport\TrBillType;
 
 class BillReceiveController extends Controller
 {
@@ -66,7 +69,8 @@ class BillReceiveController extends Controller
         2 => 'App\Models\Transport\TrSupplier',
         3 => 'App\Models\Commercial\Setup\ShippingCompany',
         4 => 'App\Models\Commercial\Setup\ExportForwarder',
-        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName'
+        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        6 => 'App\Models\Transport\TrVehicle',
     ];
 
     /**
@@ -86,14 +90,16 @@ class BillReceiveController extends Controller
             })->select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
         }
         $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
-        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,CONCAT(CONCAT(code,' | ',name),' | ',mobile) as name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st")->get()->toArray();
+        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st")->get()->toArray();
         $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
         $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
-        // $insurance_companies = InsuranceCompanyName::selectRaw("id,company_name as name,'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type")->get()->toArray();
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers);
 
         $data['supplier'] = $suppliers;
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
+        $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
+        $data['departments'] = HrDepartment::select('hr_department_id','hr_department_name')->get();
 
         $data['merchandisers'] = User::whereHas('employee',function($q){
             $q->where('as_department_id',53);
@@ -284,12 +290,49 @@ class BillReceiveController extends Controller
     {
         $data['status'] = 'error';
         $input = json_decode($request->fields);
-        $validator = Validator::make(collect($input)->all(), [
-            "bill_receive_type" => 'required',
-            "amount" => 'required',
-            "bill_of_date" => 'required',
-            "invoice_no"   => 'required',
-        ]);
+
+        $vehicle_model_type = '';
+        if($input->bill_receive_type == 1)
+        {
+            $validation = [];
+            $validation[ "bill_receive_type"] = 'required';
+            $validation["amount"] = 'required';
+            $validation["bill_of_date"] = 'required';
+            $validation["invoice_no" ]  = 'required';
+            if($input->transport_bill_type)
+            {
+                $ledger_type = TrBillType::where('id',$input->transport_bill_type)->value('ledger_type');
+                if($ledger_type == 1)
+                {
+                    if(empty($input->supplier_id))
+                    {
+                        $data["message"][] = 'This vehicle is required';
+                        return $data;
+                    }
+                    $vehicle_model_type = 'App\Models\Transport\TrVehicle';
+                }else{
+                    $validation["supplier_id" ]  = 'required';
+                }
+            }
+        }else if($input->bill_receive_type == 13)
+        {
+            $validation = [
+                "bill_receive_type" => 'required',
+                "amount" => 'required',
+                "bill_of_date" => 'required',
+                "invoice_no"   => 'required',
+                "insurance_company_id"   => 'required',
+            ];
+        }else{
+            $validation = [
+                "bill_receive_type" => 'required',
+                "amount" => 'required',
+                "bill_of_date" => 'required',
+                "invoice_no"   => 'required',
+                "supplier_id"   => 'required',
+            ];
+        }
+        $validator = Validator::make(collect($input)->all(), $validation);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
@@ -306,7 +349,7 @@ class BillReceiveController extends Controller
 
         if($billType->section_type != 3)
         {
-            if(count($input->commercial_invoice) == 0 && $input->bill_receive_type != 13)
+            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13]))
             {
                 $data["message"][] = $billType->section_type == 2 ? 'Commercial Invoice Is Required' : 'Commercial BL No Is Required';
                 return $data;
@@ -316,12 +359,21 @@ class BillReceiveController extends Controller
         DB::beginTransaction();
         try {
 
-            $departmentId = auth()->user()->employee->as_department_id;
+            $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
+
+            $supplierType = '';
+            if($vehicle_model_type)
+            {
+                $supplierType = $vehicle_model_type;
+            }else{
+                $supplierType = self::SUPPLIER_TYPE[$billType->supplier_type];
+            }
 
             $billReceive = [
                 'code' => 'BL'.date('ymdHis'),
                 'invoice_no' => $input->invoice_no,
                 'bill_receive_type' => $input->bill_receive_type,
+                'transport_bill_type' => $input->transport_bill_type,
                 'department_id' => $departmentId,
                 'amount' => $input->amount,
                 'remarks' => $input->remarks,
@@ -330,19 +382,10 @@ class BillReceiveController extends Controller
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,
-                'supplier_type' => self::SUPPLIER_TYPE[$billType->supplier_type],
+                'supplier_type' => $supplierType,
                 'bill_of_date' => $request->bill_of_date ?? date('Y-m-d'),
                 'created_by' => auth()->user()->id,
             ];
-
-            if($input->bill_receive_type == 1)//Transport
-            {
-                if($input->supplier_id)
-                {
-                    $billReceive['subject_type'] = 'App\Models\Transport\TrSupplier';
-                    $billReceive['subject_id'] = $input->supplier_id;
-                }
-            }
 
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {
@@ -350,7 +393,6 @@ class BillReceiveController extends Controller
                 $billReceive['subject_id'] = $input->insurance_company_id;
                 $billReceive['supplier_id'] = $input->insurance_company_id;
             }
-
             $result = BillReceive::create($billReceive);
 
             BillReceiveHistory::create([
@@ -410,7 +452,7 @@ class BillReceiveController extends Controller
             //Bill Invoice Information
             if (count($input->invoice_information) != 0) {
                 $invoices = collect($input->invoice_information)->map(function($q) use ($result){
-                    if($q->invoice)
+                    if($q->description && $q->amount)
                     {
                         return ['bill_recieve_id'=>$result->id,'invoice'=>$q->invoice,'invoice_date'=>$q->invoice_date,
                         'description'=>$q->description,'amount'=>$q->amount,
@@ -550,13 +592,48 @@ class BillReceiveController extends Controller
     {
         $data['status'] = false;
         $input = json_decode($request->fields);
-
-        $validator = Validator::make(collect($input)->all(), [
-            "bill_receive_type" => 'required',
-            "amount" => 'required',
-            "bill_of_date" => 'required',
-            "invoice_no"   => 'required',
-        ]);
+        $vehicle_model_type = '';
+        if($input->bill_receive_type == 1)
+        {
+            $validation = [];
+            $validation[ "bill_receive_type"] = 'required';
+            $validation["amount"] = 'required';
+            $validation["bill_of_date"] = 'required';
+            $validation["invoice_no" ]  = 'required';
+            if($input->transport_bill_type)
+            {
+                $ledger_type = TrBillType::where('id',$input->transport_bill_type)->value('ledger_type');
+                if($ledger_type == 1)
+                {
+                    if(empty($input->supplier_id))
+                    {
+                        $data["message"][] = 'This vehicle is required';
+                        return $data;
+                    }
+                    $vehicle_model_type = 'App\Models\Transport\TrVehicle';
+                }else{
+                    $validation["supplier_id" ]  = 'required';
+                }
+            }
+        }else if($input->bill_receive_type == 13)
+        {
+            $validation = [
+                "bill_receive_type" => 'required',
+                "amount" => 'required',
+                "bill_of_date" => 'required',
+                "invoice_no"   => 'required',
+                "insurance_company_id"   => 'required',
+            ];
+        }else{
+            $validation = [
+                "bill_receive_type" => 'required',
+                "amount" => 'required',
+                "bill_of_date" => 'required',
+                "invoice_no"   => 'required',
+                "supplier_id"   => 'required',
+            ];
+        }
+        $validator = Validator::make(collect($input)->all(), $validation);
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -573,7 +650,7 @@ class BillReceiveController extends Controller
 
         if($billType->section_type != 3)
         {
-            if(count($input->commercial_invoice) == 0)
+            if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13]))
             {
                 $data["message"][] = $billType->section_type == 2 ? 'Commercial Invoice Is Required' : 'Commercial BL No Is Required';
                 return $data;
@@ -581,17 +658,13 @@ class BillReceiveController extends Controller
         }
         DB::beginTransaction();
         try {
-
-            $collection = collect($input)->only(['amount','currency','unit_id','supplier_id','remarks','invoice_no','bill_of_date'])->merge(['updated_by'=>auth()->user()->id]);
+            $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
+            $collection = collect($input)->only(['amount','currency','unit_id','supplier_id','remarks','invoice_no','bill_of_date'])
+            ->merge([
+                'department_id' => $departmentId,
+                'updated_by'=>auth()->user()->id
+            ]);
             $billReceive = BillReceive::findOrFail($id);
-
-            if($input->bill_receive_type == 1)//Transport
-            {
-                $collection = $collection->merge([
-                    'subject_id'   => $input->supplier_id
-                ]);
-            }
-
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {
                 $collection = $collection->merge([
@@ -653,7 +726,7 @@ class BillReceiveController extends Controller
             if (count($input->invoice_information) != 0) {
                 DB::table('mbm_bt.bt_invoice')->where('bill_recieve_id', $id)->delete();
                 $invoices = collect($input->invoice_information)->map(function($q) use ($id){
-                    if($q->invoice)
+                    if($q->description && $q->amount)
                     {
                         return ['bill_recieve_id'=>$id,'invoice'=>$q->invoice,'invoice_date'=>$q->invoice_date,
                         'description'=>$q->description,'amount'=>$q->amount,

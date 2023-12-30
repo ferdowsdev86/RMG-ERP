@@ -296,19 +296,23 @@
                                     <label :for="'bill_receive_type'">Bill Type</label>
                                 </div>
                             </div>
-                            <div class="col-3 pb-0">
-                                <div class="form-group has-float-label has-required">
-                                    <input type="text" class="form-control" v-model="fields.invoice_no" id="invoice_no"/>
-                                    <label for="invoice_no">Supplier Invoice No</label>
+                            <div class="col-2 pb-0" v-if="parseInt(fields.bill_receive_type) === 1">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.transport_bill_type" :options="attributes.transport_bill_types"
+                                                label="name" :reduce="(bill_type) => bill_type.id"
+                                                placeholder="Choose Bill Name..."></v-select>
+                                    <label :for="'bill_receive_type'">Bill Name</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0" v-if="parseInt(fields.bill_receive_type) === 1">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.department_id" :options="attributes.departments" id="hr_department_id"
+                                                label="hr_department_name" :reduce="(dept) => dept.hr_department_id"
+                                                placeholder="Select Please..."></v-select>
+                                    <label :for="'hr_department_id'">Department</label>
                                 </div>
                             </div>
                             <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required">
-                                    <input type="date" class="form-control" v-model="fields.bill_of_date" id="bill_of_date"/>
-                                    <label for="bill_of_date">Supplier Invoice Date</label>
-                                </div>
-                            </div>
-                            <div class="col-3 pb-0">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                     <v-select v-model="fields.unit_id" :options="unitList"
                                                 label="hr_unit_short_name" :reduce="unit_id=>unit_id.hr_unit_id"
@@ -316,15 +320,28 @@
                                     <label :for="'unit'">Unit</label>
                                 </div>
                             </div>
+                            <div class="col-2 pb-0">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="text" class="form-control" v-model="fields.invoice_no" id="invoice_no"/>
+                                    <label for="invoice_no">{{ parseInt(fields.bill_receive_type) === 1 ? 'Invoice No' : 'Supplier Invoice No' }}</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="date" class="form-control" v-model="fields.bill_of_date" id="bill_of_date"/>
+                                    <label for="bill_of_date">{{ parseInt(fields.bill_receive_type) === 1 ? 'Invoice Date' : 'Supplier Invoice Date' }}</label>
+                                </div>
+                            </div>
 
-                            <div class="col-3 pb-0" v-if="fields.bill_receive_type == '1'">
+
+                            <!-- <div class="col-3 pb-0" v-if="fields.bill_receive_type == '1'">
                                 <div class="form-group has-float-label v-tag-custom-style">
                                     <vue-tags-input v-model="truck" :tags="truck_no"
                                                     @tags-changed="newTags => truck_no = newTags"
                                                     placeholder="Truck No"/>
                                     <label for="Truck No">Truck No (Multiple)</label>
                                 </div>
-                            </div>
+                            </div> -->
 
                             <template v-if="insurance">
                                 <div class="col-3 pb-0" style="position:relative;">
@@ -340,33 +357,45 @@
                             </template>
                             <template v-else>
                                 <template v-if="fields.bill_receive_type">
-                                    <template v-if="custom_supplier">
-                                        <div class="col-md-3 pr-1">
-                                            <div class="form-group has-float-label has-required pr-0"
-                                            style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="supplier_name"
-                                                    v-model="fields.supplier_name" placeholder="Supplier Name" autocomplete="off"
-                                                    style="border-radius: 5px;height:30px;"/>
-                                                <label for="'supplier_name'">Supplier</label>
+                                    <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
+                                        <div class="col-3 pb-0">
+                                            <div class="form-group has-float-label has-required" >
+                                                <v-select v-model="fields.supplier_id" :options="attributes.vehicles" id="vehicle_id"
+                                                        label="vehicle_no" :reduce="(vehicle) => parseInt(vehicle.id)"
+                                                        placeholder="Select Please..."></v-select>
+                                                <label for="vehicle_id">Vehicle</label>
                                             </div>
-                                            <a @click="custom_supplier = false;fields.supplier_name = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Regular</a>
                                         </div>
                                     </template>
                                     <template v-else>
-                                        <div class="col-3 pb-0" style="position:relative;">
-                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <v-select v-model="fields.supplier_id" :options="billWiseSupplierList" id="supplier_id"
-                                                        label="name" :reduce="(sup) => parseInt(sup.id)"
-                                                        placeholder="Select Please..."></v-select>
-                                                <label for="supplier_id">Supplier</label>
+                                        <template v-if="custom_supplier">
+                                            <div class="col-md-3 pr-1">
+                                                <div class="form-group has-float-label has-required pr-0"
+                                                style="margin-bottom: 0px;">
+                                                    <input type="text" class="form-control" id="supplier_name"
+                                                        v-model="fields.supplier_name" placeholder="Supplier Name" autocomplete="off"
+                                                        style="border-radius: 5px;height:30px;"/>
+                                                    <label for="'supplier_name'">Supplier</label>
+                                                </div>
+                                                <a @click="custom_supplier = false;fields.supplier_name = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Regular</a>
                                             </div>
-                                            <a @click="custom_supplier = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
-                                        </div>
+                                        </template>
+                                        <template v-else>
+                                            <div class="col-3 pb-0" style="position:relative;">
+                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <v-select v-model="fields.supplier_id" :options="billWiseSupplierList" id="supplier_id"
+                                                            label="name" :reduce="(sup) => parseInt(sup.id)"
+                                                            placeholder="Select Please..."></v-select>
+                                                    <label for="supplier_id">Supplier</label>
+                                                </div>
+                                                <a @click="custom_supplier = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
+                                            </div>
+                                        </template>
                                     </template>
                                 </template>
                             </template>
 
-                            <template v-if="fields.bill_receive_type">
+                            <template v-if="fields.bill_receive_type && parseInt(fields.bill_receive_type) !== 1">
                                 <div class="col-md-3 pb-0 " v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) !== 3">
                                     <div class="form-group has-float-label">
                                         <v-select v-model="source_id" :filterable="false" @input="setSelected" :options="commercial_invoice_list" label="invoice_no"
@@ -455,6 +484,43 @@
                                     <br/>
                                 </li>
                             </div>
+                            <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
+                                <table class="table table-bordered table-sm">
+                                    <tbody>
+                                        <tr>
+                                            <td>Description</td>
+                                            <td>Amount</td>
+                                            <td>Action</td>
+                                        </tr>
+                                        <tr v-for="(invoice_information,i) in fields.invoice_information"
+                                            :key="i">
+                                            <td>
+                                                <input type="text" class="form-control" :id="'description-'+i"
+                                                        v-model="invoice_information.description"
+                                                        placeholder="Invoice Date" autocomplete="off" required/>
+                                            </td>
+                                            <td>
+                                                <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
+                                                        v-model="invoice_information.amount" @input="calculateTotalAmount"
+                                                        placeholder="Invoice Date" autocomplete="off" required/>
+                                            </td>
+                                            <td>
+                                                <button v-if="i !== 0" type="button"
+                                                    class="btn btn-xs btn-danger text-white"
+                                                    @click="removeBillRecieveRow(i)">
+                                                <i class="ace-icon fa fa-trash"></i>
+                                            </button>
+
+                                            <button type="button" v-if="i == 0"
+                                                    class="btn btn-xs btn-success text-white"
+                                                    @click="addBillRecieveRow">
+                                                <i class="ace-icon fa fa-plus"></i>
+                                            </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </template>
                             <!-- <div class="col-6" style="margin-top: 0px;">
                                 <button type="button" class="btn btn-sm btn-success text-white" @click="invoice">
                                     Invoice<i class="ace-icon fa fa-plus"></i></button>
@@ -891,10 +957,11 @@
                                             <td>{{ dateFormat(viewData.bill_of_date) }}</td>
                                         </tr>
                                         <tr>
-                                            <td><b>Supplier</b></td>
+                                            <td><b>{{ (viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle' ? 'Vehicle No' : 'Supplier' }}</b></td>
                                             <td>
                                                 <span v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
-                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name  }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ viewData.supplier?.vehicle_no  }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
@@ -926,11 +993,21 @@
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
                                             </tr>
                                         </template>
+                                        <template v-if="viewData.invoice.length > 0">
+                                            <tr>
+                                                <th class="text-center">Description</th>
+                                                <th class="text-center">Amount</th>
+                                            </tr>
+                                            <tr v-for="(invoiceInformation,i) in viewData.invoice" :key="i">
+                                                <td class="text-center">{{invoiceInformation.description}}</td>
+                                                <td class="text-center">{{invoiceInformation.amount}}</td>
+                                            </tr>
+                                        </template>
                                         <tr>
-                                            <td colspan="4"><b>Remarks : </b> {{ viewData.remarks }}</td>
+                                            <td colspan="2"><b>Remarks : </b> {{ viewData.remarks }}</td>
                                         </tr>
                                         <tr v-if="viewData.bill_receive_file.length > 0">
-                                            <td colspan="4">
+                                            <td colspan="2">
                                                 <b>Files : </b>
                                                 <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
@@ -1039,6 +1116,7 @@ export default {
                 id: "",
                 invoice: "",
                 bill_receive_type: "",
+                transport_bill_type: "",
                 amount: "",
                 remarks: "",
                 commercial_invoice: [],
@@ -1054,7 +1132,8 @@ export default {
                 insurance_list:[],
                 bill_of_date:'',
                 coa_id:'',
-                supplier_name:''
+                supplier_name:'',
+                department_id:''
             },
             fieldsEdit: {
                 id: "",
@@ -1387,6 +1466,8 @@ export default {
             this.fields = {
                 id: "",
                 bill_receive_type: "",
+                transport_bill_type: "",
+                department_id: "",
                 invoice_no: "",
                 bill_of_date: this.attributes.current_date,
                 amount: "",
@@ -1489,6 +1570,8 @@ export default {
             this.fields.invoice_no = data.invoice_no;
             this.fields.bill_of_date = data.bill_of_date;
             this.fields.bill_receive_type = parseInt(data.bill_receive_type);
+            this.fields.transport_bill_type = parseInt(data.transport_bill_type);
+            this.fields.department_id = data.department_id;
             this.fields.unit_id = parseInt(data.unit_id);
             // this.fields.coa_id = parseInt(data.coa_id);
             this.fields.amount = data.amount;
@@ -1841,6 +1924,15 @@ export default {
         dateFormat(date)
         {
             return moment(date).format('DD-MMM-YY');
+        },
+        calculateTotalAmount()
+        {
+            this.fields.amount =  0;
+            const invoice_amount = this.fields.invoice_information.reduce((total,invoice) => parseFloat(total) + parseFloat(invoice.amount||0),0);
+            if(parseFloat(invoice_amount) > 0)
+            {
+                this.fields.amount = parseFloat(invoice_amount).toFixed(2);
+            }
         }
     },
 };

@@ -199,6 +199,19 @@ class FourPointInspectionController extends Controller
         }
         return response()->json($data);
     }
-
-
+    public function commentUpdate(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            InspectionFabric::whereIn('id', $request->inspectionIds)->update(['remarks' => $request->remarks]);
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Comment updated successfully';
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

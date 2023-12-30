@@ -11,6 +11,7 @@ use App\Models\BillTracking\Setup\TransportName;
 use App\Models\Commercial\BTBChildInsurance;
 use App\Models\Hr\Unit;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\Transport\TrBillType;
 use App\User;
 
 class BillReceive extends Model
@@ -72,6 +73,10 @@ class BillReceive extends Model
     public function acc_head()
     {
         return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
+    }
+    public function tr_bill_type()
+    {
+        return $this->belongsTo(TrBillType::class, 'transport_bill_type', 'id');
     }
 
     public function invoice()

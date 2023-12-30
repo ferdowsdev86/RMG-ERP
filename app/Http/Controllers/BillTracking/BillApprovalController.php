@@ -181,7 +181,7 @@ class BillApprovalController extends Controller
         DB::beginTransaction();
         try {
 
-            $billReceive = BillReceive::with('bill','subject','submitted_by')->findOrFail($id);
+            $billReceive = BillReceive::with('bill','subject','submitted_by','tr_bill_type')->findOrFail($id);
             $status = $request->status;
             $billReceive->update(['status'=>$status]);
 

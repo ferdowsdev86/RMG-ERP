@@ -374,11 +374,21 @@
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
                                             </tr>
                                         </template>
+                                        <template v-if="viewData.invoice.length > 0">
+                                            <tr>
+                                                <th class="text-center">Description</th>
+                                                <th class="text-center">Amount</th>
+                                            </tr>
+                                            <tr v-for="(invoiceInformation,i) in viewData.invoice" :key="i">
+                                                <td class="text-center">{{invoiceInformation.description}}</td>
+                                                <td class="text-center">{{invoiceInformation.amount}}</td>
+                                            </tr>
+                                        </template>
                                         <tr>
-                                            <td colspan="4"><b>Remarks : </b> {{ viewData.remarks }}</td>
+                                            <td colspan="2"><b>Remarks : </b> {{ viewData.remarks }}</td>
                                         </tr>
                                         <tr v-if="viewData.bill_receive_file.length > 0">
-                                            <td colspan="4">
+                                            <td colspan="2">
                                                 <b>Files : </b>
                                                 <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>

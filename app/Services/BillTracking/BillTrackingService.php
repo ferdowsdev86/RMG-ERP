@@ -13,6 +13,7 @@ use App\Models\BillTracking\Setup\BillType;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Transport\TrVehicle;
 
 class BillTrackingService
 {
@@ -113,10 +114,10 @@ class BillTrackingService
                     {
                         $json_details[] =  ['key'=> 'Invoice No.','value'=> $comm_invoice];
                     }
-                    if($invoice)
-                    {
-                        $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
-                    }
+                    // if($invoice)
+                    // {
+                    //     $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
+                    // }
                     if($trucks)
                     {
                         $json_details[] =  ['key'=> 'Truck No.','value'=> $trucks];
@@ -165,20 +166,44 @@ class BillTrackingService
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     if($billReceive->supplier_id)
                     {
-                        $supplier_ledger = (object)[
-                            'supplier_id' => $billReceive->supplier_id,
-                            'date' => date('Y-m-d'),
-                            'debit' => $billReceive->amount,
-                            'credit' => 0,
-                            'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
-                            'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
-                            'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
-                            'bank_account_id' => 0,
-                            'supplier_payment_id' => 0,
-                            'exchange_rate_id' =>  $exchangeRateId,
-                            'supplier_type'=> $supplier['supplier_type']
-                        ];
-                        $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+                        if($billReceive->bill_receive_type == 1 && $billReceive->tr_bill_type->ledger == 1)
+                        {
+                            if(!$billReceive->invoice->isEmpty())
+                            {
+                                foreach ($billReceive->invoice as $key => $value) {
+                                    $supplier_ledger = (object)[
+                                        'supplier_id' => $billReceive->supplier_id,
+                                        'date' => date('Y-m-d'),
+                                        'debit' => $value->amount,
+                                        'credit' => 0,
+                                        'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                                        'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
+                                        'notes' => $value->description,
+                                        'bank_account_id' => 0,
+                                        'supplier_payment_id' => 0,
+                                        'exchange_rate_id' =>  $exchangeRateId,
+                                        'supplier_type'=> $supplier['supplier_type']
+                                    ];
+                                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+                                }
+                            }
+                        }else{
+                            $supplier_ledger = (object)[
+                                'supplier_id' => $billReceive->supplier_id,
+                                'date' => date('Y-m-d'),
+                                'debit' => $billReceive->amount,
+                                'credit' => 0,
+                                'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                                'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
+                                'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                                'bank_account_id' => 0,
+                                'supplier_payment_id' => 0,
+                                'exchange_rate_id' =>  $exchangeRateId,
+                                'supplier_type'=> $supplier['supplier_type']
+                            ];
+                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+                        }
+
                     }
 
                     if($iouData)
@@ -598,7 +623,10 @@ class BillTrackingService
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
-            if($billReceive->bill->coa_id && $default_coa['grir_account'])
+            $debit_acc_id = $billReceive->bill_receive_type == 1 ? $billReceive->tr_bill_type->coa_id : $billReceive->bill->coa_id;
+            $credit_acc_id = $default_coa['grir_account'];
+
+            if($debit_acc_id && $credit_acc_id)
             {
                 $supplier = $this->supplier_info($billReceive);
                 $comm_invoice = !$billReceive->com_invoice->isEmpty() ? implode(', ',collect($billReceive->com_invoice)->pluck('invoice_no')->all()) : '';
@@ -612,10 +640,10 @@ class BillTrackingService
                 {
                     $json_details[] =  ['key'=> 'Invoice No.','value'=> $comm_invoice];
                 }
-                if($invoice)
-                {
-                    $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
-                }
+                // if($invoice)
+                // {
+                //     $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
+                // }
                 if($trucks)
                 {
                     $json_details[] =  ['key'=> 'Truck No.','value'=> $trucks];
@@ -638,7 +666,7 @@ class BillTrackingService
 
                 array_push($item_data, [
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $billReceive->bill->coa_id,
+                    'chart_of_account_id' => $debit_acc_id,
                     'debit' => $billReceive->amount,
                     'credit' => 0,
                     'narration' => $billReceive->bill->bill_type." bill provision :: [Bill No. $billReceive->invoice_no]",
@@ -648,7 +676,7 @@ class BillTrackingService
 
                 array_push($item_data, [
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' =>  $default_coa['grir_account'],
+                    'chart_of_account_id' =>  $credit_acc_id,
                     'debit' => 0,
                     'credit' => $billReceive->amount,
                     'narration' => "GRIR :: [Bill No. $billReceive->invoice_no]",
@@ -727,10 +755,10 @@ class BillTrackingService
                 {
                     $json_details[] =  ['key'=> 'Invoice No.','value'=> $comm_invoice];
                 }
-                if($invoice)
-                {
-                    $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
-                }
+                // if($invoice)
+                // {
+                //     $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
+                // }
                 if($trucks)
                 {
                     $json_details[] =  ['key'=> 'Truck No.','value'=> $trucks];
@@ -775,20 +803,44 @@ class BillTrackingService
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($billReceive->bill_of_date)), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                 if($billReceive->supplier_id)
                 {
-                    $supplier_ledger = (object)[
-                        'supplier_id' => $billReceive->supplier_id,
-                        'date' => date('Y-m-d',strtotime($billReceive->bill_of_date)),
-                        'debit' => 0,
-                        'credit' => $billReceive->amount,
-                        'payment_type' => 'bank-transfer',
-                        'payment_details' => $billReceive->bill->bill_type.' Bill Payable',
-                        'notes' => $billReceive->bill->bill_type." Bill Payable :: [Bill NO:: ".$billReceive->invoice_no."]",
-                        'bank_account_id' => 0,
-                        'supplier_payment_id' => 0,
-                        'exchange_rate_id' =>  $exchangeRateId,
-                        'supplier_type'=> $supplier['supplier_type']
-                    ];
-                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+                    if($billReceive->bill_receive_type == 1 && $billReceive->tr_bill_type->ledger == 1)
+                    {
+                        if(!$billReceive->invoice->isEmpty())
+                        {
+                            foreach ($billReceive->invoice as $key => $value) {
+                                $supplier_ledger = (object)[
+                                    'supplier_id' => $billReceive->supplier_id,
+                                    'date' => date('Y-m-d',strtotime($billReceive->bill_of_date)),
+                                    'debit' => 0,
+                                    'credit' => $value->amount,
+                                    'payment_type' => 'bank-transfer',
+                                    'payment_details' => $billReceive->bill->bill_type.' Bill Payable',
+                                    'notes' => $value->description,
+                                    'bank_account_id' => 0,
+                                    'supplier_payment_id' => 0,
+                                    'exchange_rate_id' =>  $exchangeRateId,
+                                    'supplier_type'=> $supplier['supplier_type']
+                                ];
+                                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+                            }
+                        }
+                    }else{
+                        $supplier_ledger = (object)[
+                            'supplier_id' => $billReceive->supplier_id,
+                            'date' => date('Y-m-d',strtotime($billReceive->bill_of_date)),
+                            'debit' => 0,
+                            'credit' => $billReceive->amount,
+                            'payment_type' => 'bank-transfer',
+                            'payment_details' => $billReceive->bill->bill_type.' Bill Payable',
+                            'notes' => $billReceive->bill->bill_type." Bill Payable :: [Bill NO:: ".$billReceive->invoice_no."]",
+                            'bank_account_id' => 0,
+                            'supplier_payment_id' => 0,
+                            'exchange_rate_id' =>  $exchangeRateId,
+                            'supplier_type'=> $supplier['supplier_type']
+                        ];
+                        $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+                    }
+
                 }
                 if($journal['success'] == true)
                 {
@@ -825,10 +877,21 @@ class BillTrackingService
                 $credit_account_id = $supplier->payable_account_id;
                 $stype = 1;
             }elseif ($billType->supplier_type == 2) {
-                $transport_supplier = TrSupplier::findOrFail($billReceive->supplier_id);
-                $supplier_name = $transport_supplier->name." ($transport_supplier->code)";
+                if($billReceive->tr_bill_type->ledger_type == 1)
+                {
+                    $transport_supplier = TrVehicle::with('supplier')->findOrFail($billReceive->supplier_id);
+                    $supplier_name = $transport_supplier->supplier->name.' ('.$transport_supplier->vehicle_no.')';
+                    $stype = 7;
+                    $supplier_type = 'Transport';
+                }else{
+                    $transport_supplier = TrSupplier::findOrFail($billReceive->supplier_id);
+                    $supplier_name = $transport_supplier->name." ($transport_supplier->code)";
+                    $stype = 3;
+                }
+
+
                 $credit_account_id = $transport_supplier->payable_account_id;
-                $stype = 3;
+
             }elseif ($billType->supplier_type == 3) {
                 $forwarder = ShippingCompany::findOrFail($billReceive->supplier_id);
                 $supplier_name = $forwarder->ship_company_name;

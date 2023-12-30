@@ -51,7 +51,7 @@ class BillFinaceController extends Controller
         DB::beginTransaction();
         try {
 
-            $billReceive = BillReceive::with(['truck_no','invoice'])->findOrFail($id);
+            $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','submitted_by'])->findOrFail($id);
             $billReceive->status = $request->status;
             $billReceive->coa_id = $request->coa_id;
             $billReceive->payment_method = $request->payment_method;

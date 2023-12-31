@@ -722,11 +722,11 @@ class BankAdviceController extends Controller
                 $total_amount += $fcy_value;
                 $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
             }
-            if($fcc_value > 0 && isset($bank_coa[6]))
+            if($fcc_value > 0 && $journalInfo['fcc_charge'])
             {
                 array_push($item_data, [
                     'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[6]->chart_of_account_id,
+                    'chart_of_account_id' => $journalInfo['fcc_charge'],
                     'debit' => $fcc_value,
                     'credit' => 0,
                     'narration' => 'Bank :: '.$bankName.' FCC CHARGE AMOUNT BDT'.$fcc_value,

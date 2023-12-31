@@ -22,6 +22,20 @@
                                     placeholder="L/C Type" readonly />
                                 <label for="lc_status">L/C Type :</label>
                             </div>
+                            <div class="form-group has-float-label">
+                                <v-select v-model="
+                                                                        inputField.inco_term_id
+                                                                    " :options="
+                                                                        data.incoterms
+                                                                    " label="name" :reduce="
+                                                                        (
+                                                                            incoterm
+                                                                        ) =>
+                                                                            incoterm.id
+                                                                    " id="inco_term_id" placeholder="Select Incoterms">
+                                                                </v-select>
+                                <label for="country"> Inco Term </label>
+                            </div>
                             <div v-if="!epz_ship_mode" class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.country" :options="resultData.countryList"
                                     label="cnt_name" :reduce="(cnt_name) => cnt_name.cnt_id" @input="getCountryWisePortData"
@@ -1005,6 +1019,7 @@ export default {
                 manual_pi: [],
                 comments: "",
                 pre_imp_con_value: null,
+                inco_term_id:""
             },
             pi_input: {
 
@@ -1422,6 +1437,7 @@ export default {
             this.inputField.lc_status = "";
             this.inputField.supplier = "";
             this.inputField.unit = "";
+            this.inputField.inco_term_id = "";
             this.inputField.file = "";
             this.inputField.item = "";
             this.inputField.bank = "";

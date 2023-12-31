@@ -2901,7 +2901,7 @@
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 159 "><b>JOB No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>{{ parseInt(item.mr_buyer_b_id) === 68 ? 'Material' : 'Style No.' }}</b></td>
-                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 68 "><b>Hanger</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;width:80px !important;" v-if="parseInt(item.mr_buyer_b_id) === 68 "><b>Hanger</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Lot No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Delivery ID</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
@@ -2911,7 +2911,7 @@
                                             <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
                                             <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 47"><b>DOZ Qty</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
-                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
+                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;width:150px !important;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
                                         </tr>
 
                                         <tr v-for="(po,i) in item.po_info" :key="i">

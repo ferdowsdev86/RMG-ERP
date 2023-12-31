@@ -94,16 +94,22 @@ class SalaryRepository implements SalaryInterface
 
         $getGrade = designation_grade_by_id();
         $getDesignation = designation_by_id();
-
         return collect($dataRow)->map(function($q) use ($subSection, $employee, $getDeduct, $getGrade, $getDesignation, $getPartialSal) {
-            $designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
 
+            /*$designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
             if($designationGrade == ''){
                 $gradeSequence = 0;
                 $gradeName = $getDesignation[$q->designation_id]['hr_designation_grade']??'';
             }else{
                 $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
                 $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }*/
+            if($q->grade_id != '0' && $q->grade_id != null && $q->grade_id != ''){
+                $gradeSequence = $getGrade[$q->grade_id]->grade_sequence??0;
+                $gradeName = $getGrade[$q->grade_id]->grade_name??'';
+            }else{
+                $gradeSequence = 0;
+                $gradeName = '';
             }
 
             $q->as_section_id = $subSection[$q->sub_section_id]['hr_subsec_section_id']??'';
@@ -528,6 +534,8 @@ class SalaryRepository implements SalaryInterface
 
     public function slaryStore($value='')
     {
+        $gradeId = collect(designation_by_id())[$value['as_designation_id']]['grade_id']??0;
+        
         try {
             HrMonthlySalary::updateOrCreate(
             [
@@ -538,6 +546,7 @@ class SalaryRepository implements SalaryInterface
             [
                 'ot_status' => $value['as_ot'],
                 'unit_id' => $value['as_unit_id'],
+                'grade_id' => $gradeId,
                 'designation_id' => $value['as_designation_id'],
                 'sub_section_id' => $value['as_subsection_id'],
                 'location_id' => $value['as_location'],

@@ -123,7 +123,7 @@
                                         <div class="row">
                                             <div class="col-3">
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="unit" class="form-control capitalize select-search" id="unit" >
+                                                    <select name="unit" class="form-control capitalize select-search" id="unit">
 
                                                         <option selected="" value="">Choose...</option>
                                                         @foreach($unitList as $key => $value)
@@ -390,10 +390,24 @@
     function multiple() {
         var form = $("#unitWiseSalary");
         var files = $("#files").val();
+        var unit = $("#unit").val();
+        var location = $("#location").val();
         if (files == 'inc_promo_his'){
         $.notify("Increment Promotion History only for single employee", 'error'); 
-        }else{
-        if(files !== ''){
+        } else if(files == 'leave_register') {
+            if(files !== '' && unit !== '' && location !== '') {
+                performAjaxRequest();
+            } else {
+                $.notify("Please Select a file type, unit & location", 'error');
+            }
+        } else {
+            if(files !== '' ) {
+                performAjaxRequest();
+            } else {
+                $.notify("Please Select a file type", 'error');
+            }
+        }
+        function performAjaxRequest() {
             $("#result-show").show().html(loader);
             $.ajax({
                 type: "post",
@@ -415,9 +429,6 @@
                 error: function (reject) {
                 }
             });
-        }else{
-            $.notify("Please Select a file type", 'error');
-        }
         }
     }
     

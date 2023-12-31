@@ -21,7 +21,10 @@ class PurchaseOrderItem extends Model
         'discount',
         'vat',
         'estimate_total_price',
-        'total_price'
+        'total_price',
+        'coa_type',
+        'inventory_account_id',
+        'cwip_asset_account_id'
     ];
 
     public function relPurchaseOrder()

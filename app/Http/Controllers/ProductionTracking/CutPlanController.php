@@ -399,11 +399,12 @@ class CutPlanController extends Controller
 
     public function order_list(Request $request)
     {
-        $orders = DB::table('mr_order_entry')
-            ->where('mr_buyer_b_id',$request->b_id)
-            ->where('order_code','LIKE',"%{$request->search_text}%")
-            ->select('order_id', 'order_code','order_qty','mr_style_stl_id as stl_id','unit_id')
-            ->orderBy('order_id', 'asc')
+        $orders = DB::table('mr_order_entry as o')
+            ->leftJoin('mr_style as s','s.stl_id','mr_style_stl_id')
+            ->where('o.mr_buyer_b_id',$request->b_id)
+            ->where('o.order_code','LIKE',"%{$request->search_text}%")
+            ->select('o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no')
+            ->orderBy('o.order_id', 'asc')
             ->get();
         return response()->json($orders);
     }

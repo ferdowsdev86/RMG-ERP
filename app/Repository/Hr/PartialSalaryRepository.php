@@ -76,6 +76,7 @@ class PartialSalaryRepository
         'total_payable' => 0,
         'ot_status'=> null,
         'designation_id' => null,
+        'grade_id' => null,
         'sub_section_id' => null,
         'location_id' => null,
         'roaster_status' => null,
@@ -139,7 +140,7 @@ class PartialSalaryRepository
 
         // calculate per day data
 
-
+        $gradeId = collect(designation_by_id())[$this->employee->as_designation_id]['grade_id']??0;
         // initiate all basic data
         $this->structure['as_id'] = $this->employee->associate_id;
         $this->structure['month'] = $this->month;
@@ -148,6 +149,7 @@ class PartialSalaryRepository
         
         $this->structure['ot_status'] = $this->employee->as_ot;
         $this->structure['designation_id'] = $this->employee->as_designation_id;
+        $this->structure['grade_id'] = $gradeId;
         $this->structure['sub_section_id'] = $this->employee->as_subsection_id;
         $this->structure['location_id'] = $this->employee->as_location;
         $this->structure['roaster_status'] = $this->employee->shift_roaster_status;

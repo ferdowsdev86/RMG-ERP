@@ -1367,6 +1367,7 @@ class DailyProductionController extends Controller
     
     public function bundleData(Request $request)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -1436,8 +1437,10 @@ class DailyProductionController extends Controller
                 ]
             );
             $checkAction = DB::table('production_output_actions')
-                ->where('daily_production_id', $dailyProduction->id)
+                // ->where('daily_production_id', $dailyProduction->id)
                 // ->where('production_date', $dailyProduction->prod_date)
+                ->where('opr_id', $request['opr_id'])
+                ->where('status', $request['status'])
                 ->where('po_id', $resultData['po_id'])
                 ->where('group_key', $resultData['barcode'])
                 ->where('action', 'increment')
@@ -1464,7 +1467,9 @@ class DailyProductionController extends Controller
                 'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
                 'action' => 'increment',
                 'po_id' => $resultData['po_id'],
-                'group_key' => $resultData['barcode']
+                'group_key' => $resultData['barcode'],
+                'opr_id' => $request['opr_id']??null,
+                'status' => $request['status']??null
             ]);
             $getProd = DB::table('daily_productions')
                 ->select('prod_qty', 'defect_qty', 'reject_qty')

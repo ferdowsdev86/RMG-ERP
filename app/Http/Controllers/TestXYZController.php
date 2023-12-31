@@ -3007,6 +3007,45 @@ class TestXYZController extends Controller
 
     public function employeeDesignationUpdate()
     {
+        $data = [];
+        
+        $getBasic = DB::table('hr_as_basic_info')
+            ->select('as_id', 'associate_id')
+            ->get()
+            ->keyBy('associate_id');
+        $x = [];
+        foreach ($data as $key => $value) {
+            $basic = $getBasic[$value['associate_id']]??'';
+            // dd($value, $basic);
+            if($basic == ''){
+                dd($value);
+            }
+            $p = [
+                'as_designation_id' => $value['designation_id'],
+            ];
+            
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $basic->as_id
+            ];
+        }
+
+        $chunked = array_chunk($x, 300);
+        // dd($chunked[0]);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('hr_as_basic_info')
+                ->whereKey('as_id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x));
+
+
+
+
 
         $getEmployee = DB::table('hr_as_basic_info AS b')
             ->whereIn('b.associate_id', [])
@@ -6018,6 +6057,12 @@ class TestXYZController extends Controller
     public function gazetteUpload($value='')
     {
         $data = [];
+        
+        foreach ($data as $key => $value) {
+            DB::table('hr_salary_gazette')->where('associate_id', $value['associate_id'])->update(['new_salary'=>$value['new_salary'], 'new_basic' => $value['new_basic'], 'new_house_rent' => $value['new_house_rent']]);
+        }
+        return count($data);
+        $data = [];
         $insert = [];
         foreach ($data as $key => $value) {
             $d = [
@@ -6056,20 +6101,74 @@ class TestXYZController extends Controller
 
     }
 
+    public function productStatusUpdate($value='')
+    {
+        $dailyProd = DB::table('daily_productions')
+            ->select('id', 'mr_operation_type_id', 'status')
+            ->get()
+            ->keyBy('id');
+        $getProdAction = DB::table('production_output_actions')
+            ->select('id', 'daily_production_id')
+            ->where('group_key', '!=', 0)
+            ->whereNoTNull('group_key')
+            ->whereNull('opr_id')
+            ->get()
+            ->take(6000);
+        $x = [];
+        $notMacth = [];
+        foreach ($getProdAction as $key => $value) {
+            $prod = $dailyProd[$value->daily_production_id]??'';
+            if($prod != ''){
+                $p = [
+                    'opr_id' => $prod->mr_operation_type_id,
+                    'status' => $prod->status,
+                ];
+                
+                $x[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->id
+                ];
+            }else{
+                $notMacth[] = $value;
+            } 
+        }
+        $chunked = array_chunk($x, 100);
+        // dd($notMacth, $chunked[0]);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('production_output_actions')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x), $notMacth);
+
+        dd($dailyProd, $getProdAction);
+
+    }
+
     public function gazetteBenefitUpload($value='')
     {
         $getGazette = DB::table('hr_salary_gazette')->get()->keyBy('associate_id');
         $getBasic = DB::table('hr_as_basic_info as b')
             ->select('ben.ben_id', 'b.associate_id', 'ben.ben_current_salary', 'ben.ben_bank_amount', 'ben.ben_cash_amount', 'ben.ben_food', 'ben.ben_medical', 'ben.ben_transport')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
-            ->whereIn('b.as_status', [1, 6])
-            ->where('b.as_ot', 1)
+            // ->whereIn('b.as_status', [1, 6])
+            // ->whereIn('associate_id', ['11M105054N','11E105131N','17C104312N','18G103970N','12L104963N','16J104527N','16B104566N','13J104718N','12L104715N','15C105534N','17M104535N','16J104611N','18A104537N','18G104467N','16D104508N','19M107664N','16C104536N','12E104594N','16B000383A'])
+            // ->where('b.as_ot', 1)
             ->get();
+        // dd($getBasic);
         $salaryStructure = salary_breakdown();
         // dd($salaryStructure);
         $x = [];
         foreach ($getBasic as $key => $value) {
             $newGazette = $getGazette[$value->associate_id]??'';
+            if($newGazette == ''){
+                $newGazette = (object)[];
+                $newGazette->new_salary = $value->ben_current_salary;
+            }
             if($newGazette != ''){
                 $basic = ceil(($newGazette->new_salary-$salaryStructure->other_benefit)/$salaryStructure->basic);
                 $houseRent = $newGazette->new_salary - $salaryStructure->other_benefit - $basic;
@@ -6094,10 +6193,12 @@ class TestXYZController extends Controller
                     'data' => $p,
                     'keyval' => $value->ben_id
                 ];
+            }else{
+
             }
         }
         $chunked = array_chunk($x, 100);
-        dd($chunked[0]);
+        // dd($chunked[0]);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){
                 (new QueryExtra)
@@ -6107,6 +6208,53 @@ class TestXYZController extends Controller
             }
         }
         dd(count($x));
+    }
+
+    public function gradeUpdate($value='')
+    {
+        $tableName = 'hr_el_payment';
+        $getSalary = DB::table($tableName)
+            ->select('id', 'designation_id')
+            ->whereNull('grade_id')
+            ->get()
+            ->take(16000);
+        // dd($getSalary[0]);
+        $x = [];
+        $designation = designation_by_id();
+        foreach ($getSalary as $key => $value) {
+            $gradeId = $designation[$value->designation_id]['grade_id']??0;
+            
+            $p = [
+                'grade_id' => $gradeId,
+            ];
+            
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $value->id
+            ];
+        }
+        $chunked = array_chunk($x, 300);
+        // dd($chunked[0]);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($tableName)
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x));
+    }
+
+    public function designationUpdate($value='')
+    {
+        $data = [];
+
+        foreach ($data as $key => $value) {
+            DB::table('hr_designation')->where('hr_designation_id', $value['designation_id'])->update(['grade_id'=> $value['grade_id'], 'hr_designation_grade'=>$value['new_grade']]);
+        }
+        return "success";
     }
 } 
 

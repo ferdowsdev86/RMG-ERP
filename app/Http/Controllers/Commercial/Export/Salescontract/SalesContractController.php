@@ -1346,7 +1346,7 @@ class SalesContractController extends Controller
         bb.bank_name as buyer_name,
         u.hr_unit_short_name as unit_name,
         DATEDIFF(cm_sales_contract.lsd,CURRENT_DATE) as lsd_count,
-        e.total_invoice_qty,e.total_invoice_value
+        IFNULL(SUM(e.total_invoice_qty),0) as total_invoice_qty,IFNULL(SUM(e.total_invoice_value),0) as total_invoice_value
         ")
         ->whereHas('last_locked_amend')
         ->whereIn('cm_sales_contract.buyer_status', [1, 2])
@@ -1383,7 +1383,8 @@ class SalesContractController extends Controller
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('cm_sales_contract.id');
-        });
+        })
+        ->groupBy('cm_sales_contract.id');
 
         if($request->document=='excel')
         {

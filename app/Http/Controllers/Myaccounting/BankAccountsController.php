@@ -35,6 +35,7 @@ class BankAccountsController extends Controller
 
     public function index()
     {
+
         try {
             if (request()->ajax()) {
                 return DataTables::of(BankAccount::with([
@@ -95,11 +96,11 @@ class BankAccountsController extends Controller
                     })
                     ->addColumn('actions', function ($bankAccount) {
                         $actions = '';
-                        if(auth()->user()->hasPermissionTo('bank-account-edit')){
+                        if(auth()->user()->hasPermissionTo('bank-account-edit') || auth()->user()->hasRole('Super Admin')){
                             $actions .= '<a class="btn btn-xs btn-primary" href="'.url('accounting/bank-accounts/'.$bankAccount->id.'/edit').'"><i class="la la-edit"></i></a>&nbsp;';
                         }
 
-                        if(auth()->user()->hasPermissionTo('bank-account-delete')){
+                        if(auth()->user()->hasPermissionTo('bank-account-delete') || auth()->user()->hasRole('Super Admin')){
                             $actions .= '<a class="btn btn-xs btn-danger" onclick="deleteFromCRUD($(this))" data-src="'.route('accounting.bank-accounts.destroy', $bankAccount->id).'"><i class="la la-trash"></i></a>&nbsp;';
                         }
 

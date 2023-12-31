@@ -75,11 +75,12 @@ class IJOController extends BaseController
 
     public function edit($id)
     {
-        $data['title'] = 'PO Edit';
+        $data['title'] = 'IJO Edit';
         $data['purchaseOrder'] = PurchaseOrder::with([
             'relPurchaseOrderItems.relProduct.productUnit'
         ])->find($id);
-// dd($data['purchaseOrder']);
+        $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
+
         return view('pms.backend.pages.ijo.edit',$data);
     }
 
@@ -113,6 +114,9 @@ class IJOController extends BaseController
                             'discount' => $value['item_discount_amount'],
                             'vat_percentage' => $value['product_vat'],
                             'vat' => $value['sub_total_vat_price'],
+                            'coa_type' => $value['coa_type'],
+                            'inventory_account_id' => $value['coa_type'] == 1 ? $value['account_id'] : 0,
+                            'cwip_asset_account_id' => $value['coa_type'] == 2 ? $value['account_id'] : 0,
                             'total_price' => $value['sub_total_price'] + ($value['sub_total_vat_price'] ?? 0)
                         ]);
                     }

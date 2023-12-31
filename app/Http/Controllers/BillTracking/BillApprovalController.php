@@ -4,6 +4,7 @@ namespace App\Http\Controllers\BillTracking;
 
 use DB;
 use App\User;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
@@ -37,22 +38,34 @@ class BillApprovalController extends Controller
 
         /*$data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3,6])->orderBy('id', 'desc')->get();*/
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id:'';
-        $data['billType'] = [];
-        if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer')) {
-            $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id')->get();
-        } else {
-            $data['billType'] = BillType::with('many_departments')->where(function($q){
-                $q->whereHas('many_departments', function ($query){
-                    $query->where('department_id', auth()->user()->employee->as_department_id);
-                });
-            })->select('id', 'bill_type', 'supplier_type','coa_id')->get();
-        }
+
+        $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
+
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
 
         $data['billTypeView'] = collect($data['billType'])->pluck("bill_type", "id");
+        $data['unitList'] = Unit::get();
+        $data['currencies'] = DB::table('currencies')->get();
         $data['billReceive'] = [];
         return view('bill-tracking.bill_approval',compact('data'));
     }
+
+    public function merchantApproval()
+    {
+        // dd(collect(ChildAccountHead::get())->pluck('acc_typ')->filter()->unique()->all());
+
+        /*$data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3,6])->orderBy('id', 'desc')->get();*/
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id:'';
+        $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['unitList'] = Unit::get();
+        $data['currencies'] = DB::table('currencies')->get();
+        $data['billTypeView'] = collect($data['billType'])->pluck("bill_type", "id");
+        $data['billReceive'] = [];
+        return view('bill-tracking.merchant_bill_approval',compact('data'));
+    }
+
+
 
     /**
      * Show the form for creating a new resource.
@@ -167,44 +180,51 @@ class BillApprovalController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $billReceive = BillReceive::with('bill','subject')->findOrFail($id);
-            // if(in_array($billReceive->bill_receive_type,[1,13]))//1= Transport and 13 =Commercial Insurance Charge Import
-            // {
-                $status = $request->status == 8 ? 2 : 7;
-            // }else{
-            //     $status = $request->status;
-            // }
+
+            $billReceive = BillReceive::with('bill','subject','submitted_by','tr_bill_type')->findOrFail($id);
+            $status = $request->status;
             $billReceive->update(['status'=>$status]);
 
-            $billReceiveHistory =  new  BillReceiveHistory();
-            $billReceiveHistory->bill_recieve_id = $id;
+            // $billReceiveHistory =  new  BillReceiveHistory();
+            // $billReceiveHistory->bill_recieve_id = $id;
 
-            if($request->status==7){
-                $billReceiveHistory->receive_status = 0;
-                $billReceiveHistory->status = $request->status;
-                $billReceiveHistory->comment = $request->comment;
-            }
+            // if($request->status==7){
+            //     $billReceiveHistory->receive_status = 0;
+            //     $billReceiveHistory->status = $request->status;
+            //     $billReceiveHistory->comment = $request->comment;
+            // }
 
-            if($request->status==8){
-                $billReceiveHistory->receive_status = 5;
-                if(in_array($billReceive->bill_receive_type,[1,13]))
-                {
-                    $billReceiveHistory->status = 2;
-                    $billReceiveHistory->comment = "Sent To Audit";
-                }else{
-                    $billReceiveHistory->status = $request->status;
-                    $billReceiveHistory->comment = "Sent To GRIR";
-                }
-            }
+            // if($request->status==8){
+            //     $billReceiveHistory->receive_status = 5;
+            //     if(in_array($billReceive->bill_receive_type,[1,13]))
+            //     {
+            //         $billReceiveHistory->status = 2;
+            //         $billReceiveHistory->comment = "Sent To Audit";
+            //     }else{
+            //         $billReceiveHistory->status = $request->status;
+            //         $billReceiveHistory->comment = "Sent To GRIR";
+            //     }
+            // }
 
-            $billReceiveHistory->date = date('Y-m-d');
-            $billReceiveHistory->created_by = auth()->user()->id;
-            $billReceiveHistory->created_at = date('Y-m-d H:i:s');
-            $billReceiveHistory->save();
+            // $billReceiveHistory->date = date('Y-m-d');
+            // $billReceiveHistory->created_by = auth()->user()->id;
+            // $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+            // $billReceiveHistory->save();
 
-            if(!in_array($billReceive->bill_receive_type,[12,13,22,23]) && $billReceive->status == 2)
+            if($billReceive->status == 5)
             {
-                $journal = $this->billTrackingService->expense_create_journal($billReceive);
+                if($billReceive->bill->grir_status == 1)
+                {
+                    $journal = $this->billTrackingService->grir_journal($billReceive);
+                    if($journal['status'] == false)
+                    {
+                        $data['type'] = 'error';
+                        $data['message'] = $journal['message'];
+                        DB::rollback();
+                        return response()->json($data);
+                    }
+                }
+
                 $notify_users = User::permission('Bill Audit')->get();
                 if(!$notify_users->isEmpty())
                 {
@@ -215,10 +235,19 @@ class BillApprovalController extends Controller
                         $user->notify(new BillSubmissionNotification($notification_data));
                     }
                 }
+            }elseif ($billReceive->status == 1) {
+                $notify_user = User::where('associate_id',$billReceive->submitted_by->employee->reporting_to)->first();
+                if($notify_user)
+                {
+                    $notification_data = [];
+                    $notification_data['url'] = url('/bill-tracking-approval');
+                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill submitted for approval. Bill No. is #$billReceive->invoice_no";
+                    $notify_user->notify(new BillSubmissionNotification($notification_data));
+                }
             }
             $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
             $data['type'] = 'success';
-            if($billReceive->status == 2)
+            if(in_array($billReceive->status,[1,5]))
             {
                 $data['message'] = "Approved and sent to audit";
             }else{

@@ -570,7 +570,7 @@ export default {
                 if(flag == 0){
                     this.check_rec = this.po_info.po_id+'-'+this.po_info.sl;
                     $(".app-loader").show();
-                    await axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id, type: action_type, po_id:this.po_info.po_id, group_key:this.po_info.sl, wash_prod_id: this.po_info.wash_production_id })
+                    await axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: this.po_info.daily_production_id, production_date: this.po_info.production_date, line_id: this.po_info.line_id, type: action_type, po_id:this.po_info.po_id, group_key:this.po_info.sl, wash_prod_id: this.po_info.wash_production_id,opr_id:this.opr_id, status:this.status })
                         .then(response => {
                             $(".app-loader").hide();
                             // console.log(response.data)

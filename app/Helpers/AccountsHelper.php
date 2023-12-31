@@ -631,6 +631,18 @@ function bankAccountTypes($key = false){
         7 => [
             'name' => 'ERQ account',
         ],
+        8 => [
+            'name' => 'DEG Loan Account',
+        ],
+        9 => [
+            'name' => 'DEG Account',
+        ],
+        10 => [
+            'name' => 'OD Account',
+        ],
+        11 => [
+            'name' => 'Settlement Account',
+        ],
     ];
 
     return ($key && array_key_exists($key, $accountTypes) ? $accountTypes[$key] : $accountTypes);
@@ -1155,11 +1167,14 @@ function FixedAssetBatchItemUserData($item)
 }
 
 function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datetime = false, $source = '', $type = '', $cheque_number = '', $debit_credit = 'C', $amount = 0, $narration = ''){
-    ChequeRegister::updateOrCreate([
+    $register = ChequeRegister::updateOrCreate([
         'bank_account_id' => $bank_account_id,
         'entry_id' => $entry_id,
         'supplier_ledger_id' => $supplier_ledger_id,
     ], [
+        'bank_account_id' => $bank_account_id,
+        'entry_id' => $entry_id,
+        'supplier_ledger_id' => $supplier_ledger_id,
         'cheque_number' => $cheque_number,
         'datetime' => $datetime ? $datetime : date('Y-m-d H:i:s'),
         'source' => $source,

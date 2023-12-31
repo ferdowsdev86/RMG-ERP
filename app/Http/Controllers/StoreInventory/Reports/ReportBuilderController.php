@@ -123,6 +123,19 @@ class ReportBuilderController extends Controller
                 }
                 return response()->json($result);
             }
+            elseif ($input['report_type'] == 'direct_issue') {
+                $data = $this->erp_issue_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }
 
             $urldata = http_build_query($input) . "\n";
             $input['columns']  = collect($input['columns'])->sortBy('sl');

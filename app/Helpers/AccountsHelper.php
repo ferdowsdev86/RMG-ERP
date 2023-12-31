@@ -631,6 +631,18 @@ function bankAccountTypes($key = false){
         7 => [
             'name' => 'ERQ account',
         ],
+        8 => [
+            'name' => 'DEG Loan Account',
+        ],
+        9 => [
+            'name' => 'DEG Account',
+        ],
+        10 => [
+            'name' => 'OD Account',
+        ],
+        11 => [
+            'name' => 'Settlement Account',
+        ],
     ];
 
     return ($key && array_key_exists($key, $accountTypes) ? $accountTypes[$key] : $accountTypes);

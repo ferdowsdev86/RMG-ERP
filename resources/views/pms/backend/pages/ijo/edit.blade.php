@@ -81,8 +81,10 @@
                                             @php
                                                 $sumOfSubtoal=0;
                                                 $sumOfVat=0;
+                                                $products = json_encode($purchaseOrder->relPurchaseOrderItems);
                                             @endphp
                                             @foreach($purchaseOrder->relPurchaseOrderItems as $key => $item)
+
                                             @php
                                                 $subtotal = $item->sub_total_price;
                                                 $sumOfSubtoal += $subtotal;
@@ -147,6 +149,54 @@
                                                     {{ $item->total_price }}
                                                 </td>
                                             </tr>
+                                            @if($item->coa_type)
+                                            <tr>
+                                                <td colspan="4" style="padding: 10px;">
+                                                    <div class="form-group has-float-label has-required select-search-group">
+                                                        <select name="po_items[{{$key}}][coa_type]" onchange="setCOA({{ $item->product_id }})" id="coa_type-{{ $item->product_id }}" class="form-control select2 coa_type" style="width:80%;">
+                                                            <option value="">Choose Type</option>
+                                                            <option value="1" {{ $item->coa_type == 1 ? 'selected' : '' }}>Inventory</option>
+                                                            <option value="2" {{ $item->coa_type == 2 ? 'selected' : '' }}>Asset</option>
+                                                        </select>
+                                                        <label for="coa_type-{{ $item->product_id }}">Type</label>
+                                                    </div>
+                                                </td>
+                                                <td colspan="12" style="padding: 10px;">
+                                                    <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}">
+                                                        <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
+                                                        <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            @else
+                                            @if(empty($item->relProduct->inventory_account_id))
+                                            <tr>
+                                                <td colspan="4" style="padding: 10px;">
+                                                    <div class="form-group has-float-label has-required select-search-group">
+                                                        <select name="po_items[{{$key}}][coa_type]" onchange="setCOA({{ $item->product_id }})" id="coa_type-{{ $item->product_id }}" class="form-control select2 coa_type" style="width:80%;">
+                                                            <option value="">Choose Type</option>
+                                                            <option value="1">Inventory</option>
+                                                            <option value="2">Asset</option>
+                                                        </select>
+                                                        <label for="coa_type-{{ $item->product_id }}">Type</label>
+                                                    </div>
+                                                </td>
+                                                <td colspan="12" style="padding: 10px;">
+                                                    <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none">
+                                                        <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
+                                                        <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            @else
+                                            <tr class="d-none">
+                                                <td colspan="16">
+                                                    <input type="hidden" id="coa_type-{{ $item->id }}" name="coa_type[{{$item->product_id}}]" value="1" class="coa_type" />
+                                                    <input type="hidden" id="account_id-{{ $item->id }}" name="account_id[{{$item->product_id}}]" class="account_id" value="{{$item->relProduct->inventory_account_id}}" />
+                                                </td>
+                                            </tr>
+                                            @endif
+                                            @endif
                                             @endforeach
                                             @endif
 
@@ -199,6 +249,22 @@
     $(document).ready(function(){
         $('body').addClass('sidebar-main');
     });
+    setProductAccount();
+    function setProductAccount()
+    {
+        const products = @json($products);
+        // console.log(JSON.parse(products));
+        Object.values(JSON.parse(products)).forEach((value,key) => {
+            if(parseInt(value.coa_type) == 1)
+            {
+                $(`#account_id-${ value.product_id }`).val(value.inventory_account_id).trigger("change");
+            }else{
+                $(`#account_id-${ value.product_id }`).val(value.cwip_asset_account_id).trigger("change");
+            }
+
+        });
+
+    }
     function calculateSubtotal(id) {
         //console.log('calculateSubtotal');
 
@@ -379,10 +445,35 @@
         $('.total-row').find('td:nth-child(10)').html(parseFloat(total).toFixed(2));
         $('#grossPrice').val(parseFloat(total).toFixed(2));
     }
+    function setCOA(product_id)
+    {
+        if($(`#coa_type-${product_id} option:selected`).val() == 1)
+        {
+            $(`#accountLabel-${product_id}`).text('Inventory Account');
+            $(`.accountHead-${product_id}`).removeClass('d-none');
+        }else if($(`#coa_type-${product_id} option:selected`).val() == 2){
+            $(`#accountLabel-${product_id}`).text('Asset Account');
+            $(`.accountHead-${product_id}`).removeClass('d-none');
+        }else{
+            $(`.accountHead-${product_id}`).addClass('d-none');
+        }
 
+    }
 function store_data(){
-    let flag = true;
+    let flag = false;
 
+    $('.coa_type').each(function(){
+        if(!$(this).val())
+        {
+            flag = true;
+        }
+    })
+    $('.account_id').each(function(){
+        if(!$(this).val())
+        {
+            flag = true;
+        }
+    })
     // if(!$('#pcr_id').val())
     // {
     //     $.notify("Currency is required!","error");
@@ -413,7 +504,8 @@ function store_data(){
     //     $.notify("Credit Ledger is required!","error");
     //     flag = false;
     // }
-    // if(flag){
+
+    if(!flag){
         let form = document.getElementById('po_update_form');
         let formData = new FormData(form);
         let url = "{{url('pms/internal-job-order-update')}}";
@@ -436,7 +528,7 @@ function store_data(){
             success: function (data) {
                 $.notify(data.message,data.status);
                 if (data.status == 'success') {
-                    window.location.replace("{{ url('pms/internal-job-order') }}?cash_status=approved");
+                    window.location.replace("{{ url('pms/internal-job-order') }}");
                 }
 
             },
@@ -444,7 +536,9 @@ function store_data(){
                 console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
             }
         });
-    // }
+    }else{
+        $.notify('Please select inventory type and account!','error');
+    }
 
 }
 </script>

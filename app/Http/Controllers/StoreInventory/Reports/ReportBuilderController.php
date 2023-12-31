@@ -242,7 +242,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
         ->leftJoin('users as u','f.inspected_by','u.id')
         ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
-        ->select('f.id','f.roll_no','f.inv_width','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
+        ->select('f.id','f.roll_no','f.inv_width','f.remarks','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
         DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
         WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
         'f.total_point','f.avg_point',

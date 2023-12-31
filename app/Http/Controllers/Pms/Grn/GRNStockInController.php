@@ -393,8 +393,9 @@ class GRNStockInController extends Controller
                 $goodsReceivedNote->save();
             }
 
-
+// dd($stockIns,$grn,$request->all());
             $entry = $this->runLedgerQueries($stockIns, $grn);
+
             if(isset($purchase_order_id[0]) && $entry['success']){
                 foreach($purchase_order_id as $key => $po_id){
                     \App\Models\PmsModels\Purchase\PurchaseOrderEntry::updateOrCreate([
@@ -490,9 +491,22 @@ class GRNStockInController extends Controller
                             $debit_account = $item->relGoodsReceivedItems->relProduct->cogs_account_id;
                         }
                     }else{
-                        if($item->relGoodsReceivedItems->relProduct->inventory_account_id > 0){
-                            $debit_account = $item->relGoodsReceivedItems->relProduct->inventory_account_id;
+                        // dd($item,$item->relGoodsReceivedItems);
+                        $po_item = PurchaseOrderItem::where(['po_id' => $item->purchase_order_id,
+                        'product_id' => $item->relGoodsReceivedItems->product_id])->first();
+                        if($po_item->coa_type == 1)
+                        {
+                            $debit_account = $po_item->inventory_account_id;
+                        }else {
+                            $debit_account = $po_item->cwip_asset_account_id;
                         }
+                        if(!$debit_account)
+                        {
+                            if($item->relGoodsReceivedItems->relProduct->inventory_account_id > 0){
+                                $debit_account = $item->relGoodsReceivedItems->relProduct->inventory_account_id;
+                            }
+                        }
+
                     }
                 }
 

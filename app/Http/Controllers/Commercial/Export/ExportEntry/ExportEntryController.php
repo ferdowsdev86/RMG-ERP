@@ -27,6 +27,9 @@ use App\Models\Commercial\ExportChildPOSizeGroup;
 use App\Http\Requests\Commercial\ExportEntryRequest;
 use App\Http\Resources\Commercial\ExportEntryResources;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\Category;
+use App\Models\PmsModels\Product;
 
 class ExportEntryController extends Controller
 {

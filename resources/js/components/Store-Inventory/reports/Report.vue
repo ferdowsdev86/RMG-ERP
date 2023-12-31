@@ -428,14 +428,31 @@
                 ></ERPIssueReport>
             </div>
             <!-- End :: ERP Issue -->
-            <!-- Start :: ERP Received -->
-            <div v-else-if="fields.report_type === 'erp_received'">
+             <!-- Start :: ERP Received -->
+             <div v-else-if="fields.report_type === 'erp_received'">
                 <ERPReceiveReport
                     :data="getData.data"
                     :fields="fields"
                 ></ERPReceiveReport>
             </div>
             <!-- End :: ERP Received -->
+            <!-- Start :: Direct Issue -->
+            <div v-else-if="fields.report_type === 'direct_issue'">
+                <DirectIssueReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></DirectIssueReport>
+            </div>
+            <!-- End :: Direct Issue -->
+            <!-- Start :: Direct Received -->
+            <div v-else-if="fields.report_type === 'direct_received'">
+                <DirectReceiveReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></DirectReceiveReport>
+            </div>
+            <!-- End :: Direct Received -->
+           
             <!-- Start :: fabric_inspection -->
             <div v-else-if="fields.report_type === 'fabric_inspection'">
                 <Fabric_inspection_Report
@@ -708,6 +725,9 @@ import Order_Status_Report from "./Order_status";
 import Accessories_status_Report from "./Accessories_status_Report";
 import ERPIssueReport from "./ERPIssueReport";
 import ERPReceiveReport from "./ERPReceiveReport";
+import DirectIssueReport from "./DirectIssueReport";
+import DirectReceiveReport from "./DirectReceiveReport";
+
 
 export default {
     name: "filterReport",
@@ -716,7 +736,10 @@ export default {
         Order_Status_Report,
         Accessories_status_Report,
         ERPIssueReport,
-        ERPReceiveReport
+        ERPReceiveReport,
+        DirectIssueReport,
+        DirectReceiveReport
+       
     },
     data() {
         return {

@@ -28,6 +28,17 @@ class ReportBuilderController extends Controller
         $data['lastSegment']    = request()->segment(count(request()->segments()));
         $data['input']          = $request->all();
         $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['buyers'] = collect(buyer_by_id())->map(function ($buyer) {
+            return collect($buyer)->only(['b_id', 'b_name']);
+        })->values();
+        $data['styles'] = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        $data['orders'] = DB::table('mr_order_entry')
+            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->select('order_id', 'order_code')
+            ->get();
+        $data['items'] = DB::table('mr_cat_item')
+            ->select('id', 'item_name')
+            ->get();
         $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
         return view('store_inventory.reports.index', compact('data'));
     }
@@ -56,7 +67,7 @@ class ReportBuilderController extends Controller
         } catch (UserDisplayableException $ex) {
             return response()->json(['message' => $ex->getMessage()], 400);
         }
-        
+
     }
 
     public function report_data(Request $request)
@@ -97,6 +108,19 @@ class ReportBuilderController extends Controller
                 $data = $this->accessories_status_report($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
+                return response()->json($result);
+            }
+            elseif ($input['report_type'] == 'erp_issue') {
+                $data = $this->erp_issue_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
             }
 
@@ -208,6 +232,43 @@ class ReportBuilderController extends Controller
             $st_acc_info->where('nc_inspection_result', 1)->where('inspection_result', 1)->sum('receive_qty');
         }
         return $inspection_master;
+    }
+
+    public function erp_issue_report($input)
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        $query = DB::table('mbm_store_inventory.st_issue_details as sid')
+             ->leftJoin('mbm_store_inventory.st_issue as si','sid.issue_id', 'si.id')
+             ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+             ->leftJoin('mr_buyer as b', 'si.buyer_id','b.b_id')
+             ->leftJoin('hr_unit as u', 'si.unit_id','u.hr_unit_id')
+             ->leftJoin('mr_cat_item as mci','sid.item_id','mci.id')
+             ->leftJoin('uom','sid.uom_id','uom.id')
+             ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,mci.item_name,sid.qty,
+             uom.measurement_short_name as uom,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category")
+             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('si.unit_id', $input['unit']);
+            })
+             ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn('si.buyer_id', $input['buyers']);
+            })
+             ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
+                $q->whereIn('o.mr_style_stl_id', $input['styles']);
+            })
+             ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                $q->whereIn('sid.order_id', $input['orders']);
+            })
+             ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+                $q->whereIn('sid.item_id', $input['items']);
+            })
+             ->when($from_date && $to_date, function ($q) use ($from_date,$to_date) {
+                $q->whereBetween('si.issue_date', [$from_date,$to_date]);
+            })
+            ->orderBy('sid.id')
+            ->get();
+        return $query;
     }
 
     public function four_point_inspection_report($input)
@@ -361,7 +422,7 @@ class ReportBuilderController extends Controller
             //         $row->avg_cut_width = $avg_cut_width??0;
             //         $row->shipment_point = $shipment_point??0;
             //     });
-            // });                      
+            // });
 
         } else {
             $fabric_inspection = [];
@@ -379,7 +440,7 @@ class ReportBuilderController extends Controller
         } else {
             $data['date'] = date('d-M-Y');
         }
-        
+
         return $data;
     }
 

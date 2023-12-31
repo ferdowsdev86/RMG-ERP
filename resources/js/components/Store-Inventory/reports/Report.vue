@@ -196,8 +196,8 @@
                                             </tr> -->
                                         </tbody>
                                     </table>
-                                    
-                                    
+
+
                                 </div>
                                 <div class="col-md-12 pt-0 pb-0">
 
@@ -381,7 +381,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                
+
                                 <div class="col-md-12 pt-0 pb-0">
                                     <table class="table table-borderless footer-table pt-0 pb-0">
                                         <tbody>
@@ -420,6 +420,14 @@
                 </div>
             </div>
             <!-- End :: Four Point Inspection Report -->
+            <!-- Start :: ERP Issue -->
+            <div v-else-if="fields.report_type === 'erp_issue'">
+                <ERPIssueReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></ERPIssueReport>
+            </div>
+            <!-- End :: ERP Issue -->
             <!-- Start :: fabric_inspection -->
             <div v-else-if="fields.report_type === 'fabric_inspection'">
                 <Fabric_inspection_Report
@@ -690,13 +698,15 @@ import moment from "moment";
 import Fabric_inspection_Report from "./Fabric_inspection";
 import Order_Status_Report from "./Order_status";
 import Accessories_status_Report from "./Accessories_status_Report";
+import ERPIssueReport from "./ERPIssueReport";
 
 export default {
     name: "filterReport",
     components: {
         Fabric_inspection_Report,
         Order_Status_Report,
-        Accessories_status_Report
+        Accessories_status_Report,
+        ERPIssueReport
     },
     data() {
         return {
@@ -713,7 +723,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection','accessories_status'],
+            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [
@@ -833,13 +843,13 @@ export default {
                     console.log("response.data.data", response.data.data);
                     self.resultData = [];
                     if (response.data.type === "success") {
-                        
+
                         setTimeout(function () {
                             self.availableColumnChagne();
                             self.getData = response.data;
-                            
+
                             self.resultData = response.data.data;
-                            
+
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 
@@ -954,7 +964,7 @@ export default {
             return formatedDate;
         },
         printFourPointInspectionFunction()
-        {   
+        {
             var base_url = window.location.origin;
             // console.log(base_url + "/assets/css/your.css");
             var print = new SimplePrint({

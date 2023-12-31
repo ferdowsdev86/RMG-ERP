@@ -1,0 +1,133 @@
+<template>
+    <div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="panel">
+                    <div class="panel-body" id="report-section">
+                        <div class="headline">
+                            <div class="row">
+                                <div
+                                    class="col-sm-3"
+                                    style="width: 50%; float: left"
+                                >
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-primary hidden-print"
+                                        @click="printIssueReport()"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Print Report"
+                                        style="font-size: 14px"
+                                    >
+                                        <i class="las la-print"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <h4 class="text-center font-weight-bold">
+                            ERP ISSUE REPORT
+                        </h4>
+                        <div class="report-gsp-fixed" id="printArea">
+                            <table class="table table-bordered table-sm">
+                                <thead class="bg-primary">
+                                    <tr class="text-center">
+                                        <th>SL</th>
+                                        <th>Unit</th>
+                                        <th>Buyer</th>
+                                        <th>Style</th>
+                                        <th>Order</th>
+                                        <th>Category</th>
+                                        <th>Item</th>
+                                        <th>UOM</th>
+                                        <th>Qty</th>
+                                        <th>Issue Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="data.lenght === 0">
+                                        <tr><td colspan="9" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr v-for="(item,i) in data" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ item.unit_name }}</td>
+                                            <td class="text-center">{{ item.b_name }}</td>
+                                            <td class="text-center">{{ item.stl_no }}</td>
+                                            <td class="text-center">{{ item.order_code }}</td>
+                                            <td class="text-center">{{ item.category }}</td>
+                                            <td class="text-center">{{ item.item_name }}</td>
+                                            <td class="text-center">{{ item.uom }}</td>
+                                            <td class="text-center">{{ item.qty }}</td>
+                                            <td class="text-center">{{ item.issue_date }}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+import moment from "moment";
+export default {
+    name: "ERPIssueReport",
+    data() {
+        return {
+            base_url: window.location.origin,
+            date: new Date(),
+        };
+    },
+    props: ["data", "fields"],
+
+    created() {},
+
+    methods: {
+        onScroll: function (event) {},
+
+        printCo() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url +
+                        "/assets/css/print/commercial/certificate-of-origin.css",
+                ],
+            });
+
+            print.render(document.getElementById("printArea"));
+
+            // window.print(document.getElementById("printArea"));
+        },
+
+        excelDownload() {
+            var url =
+                "data:application/vnd.ms-excel," +
+                encodeURIComponent($("#printarea").html());
+            location.href = url;
+            return false;
+        },
+
+        printIssueReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url +
+                        "/assets/css/print/commercial/btb-cirtificate-report.css",
+                ],
+            });
+
+            print.render(document.getElementById("printArea"));
+        },
+    },
+
+    mounted() {
+        // this.image_src = window.location.origin + this.data.unit.hr_unit_logo;
+    },
+};
+</script>
+<style scoped></style>

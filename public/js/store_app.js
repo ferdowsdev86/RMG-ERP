@@ -17080,7 +17080,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     getReport: function getReport(action) {
       var _this4 = this;
-      this.loading = true;
       var store_month = this.fields.store_month;
       var type = this.fields.type;
       var data = action != 'web' ? {
@@ -17103,41 +17102,47 @@ __webpack_require__.r(__webpack_exports__);
       };
       data.page = this.page;
       data.search = this.search;
-      axios.post(this.url + "/direct-inventory/receive_n_issue_transaction", data).then(function (response) {
-        if (response.data.message) {
-          $.notify(response.data.message, 'error');
-        }
-        if (action == 'excel' && response.data.download) {
-          $.notify("Downloading...", 'success');
-          window.open(response.data.download, '_blank');
-        }
-        if (response.data.columns) {
-          _this4.headerData = response.data.columns;
-        }
-        if (response.data.data) {
-          var tableData = response.data.data.data;
-          console.log(tableData);
-          tableData = tableData.map(function (data) {
-            // data.search_string = `${data.category}-${data.item}-${data.buyer}-${data.style}-${data.color}-${data.article}-${data.order}-${data.po}-${data.size}-${data.shade}`;
-            // data.search_string = data.search_string.toLowerCase();
+      if (action != 'web') {
+        var query = $.param(data);
+        window.open("".concat(this.url, "/direct-inventory/get-receive_n_issue_transaction?").concat(query), '_blank');
+      } else {
+        this.loading = true;
+        axios.post(this.url + "/direct-inventory/get-receive_n_issue_transaction", data).then(function (response) {
+          if (response.data.message) {
+            $.notify(response.data.message, 'error');
+          }
+          if (action == 'excel' && response.data.download) {
+            $.notify("Downloading...", 'success');
+            window.open(response.data.download, '_blank');
+          }
+          if (response.data.columns) {
+            _this4.headerData = response.data.columns;
+          }
+          if (response.data.data) {
+            var tableData = response.data.data.data;
+            console.log(tableData);
+            tableData = tableData.map(function (data) {
+              // data.search_string = `${data.category}-${data.item}-${data.buyer}-${data.style}-${data.color}-${data.article}-${data.order}-${data.po}-${data.size}-${data.shade}`;
+              // data.search_string = data.search_string.toLowerCase();
 
-            return data;
-          });
-          _this4.tableData = tableData;
-          _this4._tableData = tableData;
-          _this4.links = response.data.data.links;
-          _this4.meta = response.data.data.meta;
-        }
-        if (response.data.summery) {
-          _this4.summery = response.data.summery;
-        }
-        _this4.loading = false;
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-        _this4.loading = false;
-      });
+              return data;
+            });
+            _this4.tableData = tableData;
+            _this4._tableData = tableData;
+            _this4.links = response.data.data.links;
+            _this4.meta = response.data.data.meta;
+          }
+          if (response.data.summery) {
+            _this4.summery = response.data.summery;
+          }
+          _this4.loading = false;
+        })["catch"](function (error) {
+          $(".app-loader").hide();
+          $.notify("Something wrong, please try again!", "error");
+          console.log(error);
+          _this4.loading = false;
+        });
+      }
     }
   }
 });
@@ -57687,10 +57692,32 @@ var render = function render() {
   }, [_vm._v("Please Select Type")]) : _vm._e()]) : _c("div", [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-10"
   }, [_c("h3", {
     staticClass: "display-6"
-  }, [_vm._v(_vm._s(_vm.summery.title))])])]), _vm._v(" "), _vm.loading ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.summery.title))])]), _vm._v(" "), _vm.tableData.length > 0 ? _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("button", {
+    staticClass: "btn btn-primary hidden-print",
+    attrs: {
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.getReport("excel");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o",
+    staticStyle: {
+      "font-size": "larger"
+    }
+  })])]) : _vm._e()]), _vm._v(" "), _vm.loading ? _c("div", {
     staticClass: "animationLoading",
     attrs: {
       id: "report"

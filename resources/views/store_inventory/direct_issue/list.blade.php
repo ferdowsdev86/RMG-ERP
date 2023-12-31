@@ -53,6 +53,8 @@
                                 <th width="20%">Items</th>
                                 <th width="5%">Qty</th>
                                 <th width="8%">Issue By</th>
+                                <th width="8%">Issued Department</th>
+                                <th width="8%">Issue To</th>
                                 <th width="5%">Action</th>
                         </thead>
 
@@ -186,6 +188,8 @@
                 { data: 'items', name: 'items'},
                 { data: 'total_qty', name: 'total_qty'},
                 { data: 'issue_by', name: 'issue_by' },
+                { data: 'issued_department', name: 'issued_department' },
+                { data: 'issue_to', name: 'issue_to' },
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
             initComplete: function () {   

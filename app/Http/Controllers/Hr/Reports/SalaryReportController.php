@@ -269,6 +269,16 @@ class SalaryReportController extends Controller
                 // dd($com['designation_name']);
             }
             
+            $salaryGazetteQuery = DB::table('hr_salary_gazette')
+                ->select('associate_id', DB::raw('new_salary-old_salary as adjust'))
+                ->where('yr_mon', $request->year_month);
+            if(isset($request->unit) && count($request->unit) > 0){
+                $salaryGazetteQuery->whereIn('unit_id', $request->unit);
+            }elseif(isset($request->as_id) && count($request->as_id) > 0){
+                $salaryGazetteQuery->whereIn('associate_id', $request->as_id);
+            }
+            $salaryGazette = $salaryGazetteQuery->pluck('adjust', 'associate_id');
+
             $com['input']       = $request->all();
             $com['unit']        = unit_by_id();
             $com['location']    = location_by_id();
@@ -280,6 +290,7 @@ class SalaryReportController extends Controller
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
+            $com['salaryGazette'] = $salaryGazette;
             if(isset($request->sheet) && $request->sheet == '100'){
                 $view = view('hr.operation.salary.payslip_gazette', $com)->render();
                 return response(['view' => $view]);
@@ -368,6 +379,14 @@ class SalaryReportController extends Controller
                     $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
                     $gradeName = $getGrade[$designationGrade]->grade_name??'';
                 }
+                /*if($q->grade_id != '0' && $q->grade_id != null && $q->grade_id != ''){
+                    $gradeSequence = $getGrade[$q->grade_id]->grade_sequence??0;
+                    $gradeName = $getGrade[$q->grade_id]->grade_name??'';
+                }else{
+                    $gradeSequence = 0;
+                    $gradeName = '';
+                }*/
+                
                 $p->as_id = $q->associate_id;
                 $p->as_name = $q->as_name;
                 $p->emp_status = $q->emp_status;

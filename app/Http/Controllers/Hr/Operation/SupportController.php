@@ -451,6 +451,7 @@ class SupportController extends Controller
             $data['message'] = 'Month of '.$date.' activity close!';
             return $data;
         }
+
         if($params['bill_type'] == 1){
             return $this->setTiffinBillMBM($startDate, $endDate, $date);
         }elseif($params['bill_type'] == 2){
@@ -495,7 +496,29 @@ class SupportController extends Controller
             return $data;
         }
         
-        
+        if($params['unit'] == 2){
+            if($params['bill_type'] == 1){
+                return $this->setTiffinBillMBM($startDate, $endDate, $date);
+            }elseif($params['bill_type'] == 2){
+                return $this->setDinnerBillMBM($startDate, $endDate, $date);
+            }else{
+                $data['message'] = 'This type of billing process is not yet developed in ERP';
+                return $data;
+            }
+        }elseif ($params['unit'] == 1) {
+            if($params['bill_type'] == 1){
+                return $this->setTiffinBillMBM($startDate, $endDate, $date);
+            }elseif($params['bill_type'] == 2){
+                return $this->setDinnerBillMBM($startDate, $endDate, $date);
+            }else{
+                $data['message'] = 'This type of billing process is not yet developed in ERP';
+                return $data;
+            }
+        }else{
+            $data['message'] = 'This unit billing process is not yet developed in ERP';
+            return $data;
+        }
+
         if($params['unit'] == 2){
             /*DB::table("hr_bill AS t")
             ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')

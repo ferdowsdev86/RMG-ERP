@@ -6056,12 +6056,12 @@ class TestXYZController extends Controller
 
     public function gazetteUpload($value='')
     {
-        $data = [];
-        
+        /*$data = [];
+
         foreach ($data as $key => $value) {
             DB::table('hr_salary_gazette')->where('associate_id', $value['associate_id'])->update(['new_salary'=>$value['new_salary'], 'new_basic' => $value['new_basic'], 'new_house_rent' => $value['new_house_rent']]);
         }
-        return count($data);
+        return count($data);*/
         $data = [];
         $insert = [];
         foreach ($data as $key => $value) {
@@ -6156,7 +6156,7 @@ class TestXYZController extends Controller
             ->select('ben.ben_id', 'b.associate_id', 'ben.ben_current_salary', 'ben.ben_bank_amount', 'ben.ben_cash_amount', 'ben.ben_food', 'ben.ben_medical', 'ben.ben_transport')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
             // ->whereIn('b.as_status', [1, 6])
-            // ->whereIn('associate_id', ['11M105054N','11E105131N','17C104312N','18G103970N','12L104963N','16J104527N','16B104566N','13J104718N','12L104715N','15C105534N','17M104535N','16J104611N','18A104537N','18G104467N','16D104508N','19M107664N','16C104536N','12E104594N','16B000383A'])
+            ->whereIn('associate_id', ['23E123413N','22K121774N','23F065391K','23G123646N','23G123675N','23L125139N','23C502897O','22M122341N','22H120237N'])
             // ->where('b.as_ot', 1)
             ->get();
         // dd($getBasic);

@@ -79,6 +79,7 @@ Vue.component('sub-store-requisition-list', require('./../components/Store-Inven
 
 // Direct Store Report
 Vue.component("direct-store-report",require("../components/Store-Inventory/DirectStoreReport/Index.vue").default);
+Vue.component("erp-stock-report",require("../components/Store-Inventory/ERPStockReport/Index.vue").default);
 
 // Receive n Issue Transaction Report
 Vue.component("receive-n-issue-transaction-report", require("../components/Store-Inventory/ReceiveNIssueTransactionReport/Index.vue").default);

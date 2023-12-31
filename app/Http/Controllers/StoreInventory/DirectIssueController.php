@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Validator, DataTables, Str;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\Hr\Department;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Finance\FinanceService;
 
@@ -38,7 +39,9 @@ class DirectIssueController extends Controller
 
     public function getList(Request $request, $type)
     {
-        $query = DB::table('st_dir_issue')->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by')->whereIn('unit_id', array_keys(unit_authorization_by_id()->toArray()));
+        $query = DB::table('st_dir_issue')
+            ->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by', 'employee_id', 'department_id')
+            ->whereIn('unit_id', array_keys(unit_authorization_by_id()->toArray()));
         if($type == 1){
             $query->whereIn('type', [1,2]);
         }else{
@@ -46,15 +49,18 @@ class DirectIssueController extends Controller
         }
         $data = $query->orderBy('id', 'desc')->get();
         $issueTableModel = $this->getTypeWiseTypeTable($type);
-        // dd($issueModel);
         $unit = unit_by_id();
         $buyer = buyer_by_id();
+        $department = department_by_id();
         $user = DB::table('users')->pluck('name', 'id');
+        $employee = DB::table('hr_as_basic_info')->pluck('as_name', 'as_id');
         $getDetails = DB::table('st_dir_issue_details')->select('issue_id', 'item_name', 'issue_qty')->where('stock_type', $issueTableModel['stock_type'])->get()->groupBy('issue_id');
-        $data = collect($data)->map(function($q)use($unit, $buyer, $user, $getDetails){
+        $data = collect($data)->map(function($q)use($unit, $buyer, $department, $user, $employee, $getDetails){
             $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'];
             $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
             $q->issue_by = $user[$q->created_by]??'';
+            $q->issued_department = $department[$q->department_id]['hr_department_name']??'';
+            $q->issue_to = $employee[$q->employee_id]??'';
             if(isset($getDetails[$q->id])){
                 $items = array_column($getDetails[$q->id]->toArray(), 'item_name');
                 $q->items = implode(', ', $items);
@@ -113,6 +119,10 @@ class DirectIssueController extends Controller
         $data["uom_list"] = DB::table("uom")
             ->select("id", "measurement_name", "measurement_short_name")
             ->get();
+        
+        $data["departments"] = DB::table("hr_department")
+            ->select("hr_department_id", "hr_department_name")
+            ->get();
 
         if(isset($request->issue_id)){
             $data['issue_id'] = $request->issue_id;
@@ -131,7 +141,6 @@ class DirectIssueController extends Controller
      */
     public function store(Request $request)
     {
-
         $data["type"] = "error";
         if(in_array($request->type, [1,2]) && (!isset($request->order['order_id']) || $request->order['order_id'] == '')){
             $data["message"][] = "Order Not Found!";
@@ -182,6 +191,7 @@ class DirectIssueController extends Controller
                     'floor_id' => $request->floor_id,
                     'line_id' => $request->line_id,
                     'employee_id' => $request->employee_id,
+                    'department_id' => $request->department_id,
                     'buyer_id' => $request->buyer_id??'',
                     'order_id' => $orderId,
                     'po_id' => $request->po['po_id']??'',
@@ -295,6 +305,9 @@ class DirectIssueController extends Controller
             $data['issue']->stock_table = $this->getTypeWiseTypeTable($data['issue']->type)['stock_table'];
             $data['issue']->stock_data = DB::table($data['issue']->stock_table)->whereIn('id', $data['issue']->issue_details->pluck('stock_id'))->get();
             $data["unitList"] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1, 2, 3, 8])->values();
+            $data["departments"] = DB::table("hr_department")
+            ->select("hr_department_id", "hr_department_name")
+            ->get();
             $data["buyer_list"] = DB::table("mr_buyer")
             ->select("b_id", "b_name")
             ->get();
@@ -389,6 +402,7 @@ class DirectIssueController extends Controller
                     'floor_id' => $request->floor_id,
                     'line_id' => $request->line_id,
                     'employee_id' => $request->employee_id,
+                    'department_id' => $request->department_id,
                     'order_id' => $orderId,
                     'po_id' => $request->po['po_id'] ?? '',
                     'remarks' => $request->remarks,

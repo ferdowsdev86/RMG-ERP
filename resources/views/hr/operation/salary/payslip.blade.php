@@ -141,6 +141,9 @@
                             @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
                                <p><b>বর্ধিত বেতন </b></p>
                             @endif
+                            @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
+                               <p><b>সমন্বয় </b></p>
+                            @endif
                         </td>
                         <td style="width: 9%;text-align: right;color:hotpink;">
                             <p></p>
@@ -165,6 +168,11 @@
                             @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
                                 <p>
                                     <b>{{ eng_to_bn($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}</b>
+                                </p>
+                            @endif
+                            @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
+                               <p>
+                                    <b>{{ eng_to_bn((int)$salaryGazette[$emp->as_id]??'0.00') }}</b>
                                 </p>
                             @endif
                         </td>

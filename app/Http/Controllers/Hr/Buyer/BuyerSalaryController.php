@@ -1369,14 +1369,20 @@ class BuyerSalaryController extends Controller
         $getDesignation = designation_by_id();
 
         return collect($dataRow)->map(function($q) use ($subSection, $getFoodDeduct, $getGrade, $getDesignation) {
-            $designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
-
+            /*$designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
             if($designationGrade == ''){
                 $gradeSequence = 0;
                 $gradeName = $getDesignation[$q->designation_id]['hr_designation_grade']??'';
             }else{
                 $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
                 $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }*/
+            if($q->grade_id != '0' && $q->grade_id != null && $q->grade_id != ''){
+                $gradeSequence = $getGrade[$q->grade_id]->grade_sequence??0;
+                $gradeName = $getGrade[$q->grade_id]->grade_name??'';
+            }else{
+                $gradeSequence = 0;
+                $gradeName = '';
             }
             $q->as_section_id = $subSection[$q->subsection_id]['hr_subsec_section_id']??'';
             $q->as_department_id = $subSection[$q->subsection_id]['hr_subsec_department_id']??'';

@@ -2156,8 +2156,9 @@ class QuotationController extends Controller
             $currency = $quotation->exchangeRate->currency->code;
             $exchangeRate = exchangeRate($quotation->exchangeRate, $systemCurrency->id);
             $same = ($systemCurrency->id == $quotation->exchangeRate->currency_id ? true : false);
+            $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
 
-            return view('pms.backend.pages.quotation.generate-po-process',compact('title','quotation','units', 'departments', 'uncommon', 'systemCurrency', 'exchangeRate', 'currency', 'same'));
+            return view('pms.backend.pages.quotation.generate-po-process',compact('title','quotation','units', 'departments', 'uncommon', 'systemCurrency', 'exchangeRate', 'currency', 'same','chartOfAccountsOptions'));
 
         }catch(\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -2321,6 +2322,7 @@ class QuotationController extends Controller
 
         DB::beginTransaction();
         try{
+
             $po_data = new PurchaseOrder();
             $po_data->quotation_id = $modal->id;
             $po_data->hr_unit_id = $request->hr_unit_id;
@@ -2336,6 +2338,7 @@ class QuotationController extends Controller
 
             $items = QuotationsItems::where('quotation_id', $modal->id)->whereIn('product_id',$collectProductId)->where('is_approved', 'approved')->get();
             foreach($items as $key => $values){
+
                 $discounted = ($values->discount > 0 ? ($values->unit_price*($values->discount/100)) : 0);
                 $unit_price = ($values->unit_price-$discounted);
 
@@ -2360,6 +2363,9 @@ class QuotationController extends Controller
                 $po_items->vat_percentage = $values->vat_percentage;
                 $po_items->vat = $vatAmount;
                 $po_items->total_price = $grossTotal;
+                $po_items->coa_type = isset($request->coa_type[$values->product_id]) ? $request->coa_type[$values->product_id] : 1;
+                $po_items->inventory_account_id = $po_items->coa_type ==  1 ? $request->account_id[$values->product_id] : '';
+                $po_items->cwip_asset_account_id = $po_items->coa_type ==  2 ? $request->account_id[$values->product_id] : '';
                 $po_items->save();
 
                 //update latest product price

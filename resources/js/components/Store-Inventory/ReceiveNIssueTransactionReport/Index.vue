@@ -133,8 +133,13 @@
                         </div> -->
                         <div v-else>
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-md-10">
                                     <h3 class="display-6">{{ summery.title }}</h3>
+                                </div>
+                                <div class="col-md-2" v-if="tableData.length > 0">
+                                    <button @click="getReport('excel')" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                        <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
+                                    </button>
                                 </div>
                                 <!-- <div class="col-md-4">
                                     <input type="search" class="form-control pull-right" placeholder="Type here to search" v-model="search" @keyup.enter="page = 1; getReport()" />
@@ -332,60 +337,65 @@
                 this.getReport('web');
             },
             getReport(action) {
-                this.loading = true;
                 
-            let store_month = this.fields.store_month;
-            let type = this.fields.type;
-            let data = action != 'web' ? 
-                                    { action: action, start_date: this.fields.start_date, end_date: this.fields.end_date, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: this.fields.report_type } : 
-                                    { start_date: this.fields.start_date, end_date: this.fields.end_date, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: this.fields.report_type }
-            data.page = this.page;
-            data.search = this.search;
+                let store_month = this.fields.store_month;
+                let type = this.fields.type;
+                let data = action != 'web' ? 
+                                        { action: action, start_date: this.fields.start_date, end_date: this.fields.end_date, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: this.fields.report_type } : 
+                                        { start_date: this.fields.start_date, end_date: this.fields.end_date, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: this.fields.report_type }
+                data.page = this.page;
+                data.search = this.search;
 
-            axios.post(this.url + "/direct-inventory/receive_n_issue_transaction", data)
-                .then((response) => {
+                if (action != 'web') {
+                    const query = $.param(data);
+                    window.open(`${this.url}/direct-inventory/get-receive_n_issue_transaction?${query}`, '_blank');
+                } else {
+                    this.loading = true;
+                    axios.post(this.url + "/direct-inventory/get-receive_n_issue_transaction", data)
+                        .then((response) => {
 
-                    if (response.data.message) {
-                        $.notify(response.data.message, 'error');
-                    }
+                            if (response.data.message) {
+                                $.notify(response.data.message, 'error');
+                            }
 
-                    if (action == 'excel' && response.data.download) {
-                        $.notify("Downloading...", 'success');
-                        window.open(response.data.download, '_blank');
-                    }
+                            if (action == 'excel' && response.data.download) {
+                                $.notify("Downloading...", 'success');
+                                window.open(response.data.download, '_blank');
+                            }
 
-                    if (response.data.columns) {
-                        this.headerData = response.data.columns;
-                    }
+                            if (response.data.columns) {
+                                this.headerData = response.data.columns;
+                            }
 
-                    if (response.data.data) {
-                        let tableData = response.data.data.data;
-                        console.log(tableData);
-                        tableData = tableData.map(data => {
-                            // data.search_string = `${data.category}-${data.item}-${data.buyer}-${data.style}-${data.color}-${data.article}-${data.order}-${data.po}-${data.size}-${data.shade}`;
-                            // data.search_string = data.search_string.toLowerCase();
+                            if (response.data.data) {
+                                let tableData = response.data.data.data;
+                                console.log(tableData);
+                                tableData = tableData.map(data => {
+                                    // data.search_string = `${data.category}-${data.item}-${data.buyer}-${data.style}-${data.color}-${data.article}-${data.order}-${data.po}-${data.size}-${data.shade}`;
+                                    // data.search_string = data.search_string.toLowerCase();
 
-                            return data;
+                                    return data;
+                                });
+                                this.tableData = tableData;
+                                this._tableData = tableData;
+                                this.links = response.data.data.links;
+                                this.meta = response.data.data.meta;
+                            }
+
+                            if (response.data.summery) {
+                                this.summery = response.data.summery;
+                            }
+
+                            this.loading = false;
+                        })
+                        .catch((error) => {
+                            $(".app-loader").hide();
+                            $.notify("Something wrong, please try again!", "error");
+                            console.log(error);
+
+                            this.loading = false;
                         });
-                        this.tableData = tableData;
-                        this._tableData = tableData;
-                        this.links = response.data.data.links;
-                        this.meta = response.data.data.meta;
-                    }
-
-                    if (response.data.summery) {
-                        this.summery = response.data.summery;
-                    }
-
-                    this.loading = false;
-                })
-                .catch((error) => {
-                    $(".app-loader").hide();
-                    $.notify("Something wrong, please try again!", "error");
-                    console.log(error);
-
-                    this.loading = false;
-                });
+                }
             }
         },
     };

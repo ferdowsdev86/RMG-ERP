@@ -287,7 +287,8 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
 
     // Receive Issue Transaction
     Route::get('receive_n_issue_transaction', 'StockReportController@getReceiveNIssueTransaction');
-    Route::post('receive_n_issue_transaction', 'StockReportController@postReceiveNIssueTransaction');
+    Route::get('get-receive_n_issue_transaction', 'StockReportController@postReceiveNIssueTransaction');
+    Route::post('get-receive_n_issue_transaction', 'StockReportController@postReceiveNIssueTransaction');
 });
 
 Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function() {

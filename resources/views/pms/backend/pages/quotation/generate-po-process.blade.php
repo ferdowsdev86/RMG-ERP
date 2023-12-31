@@ -67,7 +67,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                
+
                                 @if($uncommon > 0)
                                     <div class="col-md-3 col-sm-12">
                                         <p class="mb-1 font-weight-bold"><label for="hr_department_id"><strong>{{ __('Department') }} <span class="text-danger">*</span></strong></label></p>
@@ -127,8 +127,9 @@
                                     </thead>
                                     <tbody id="fetchQuotation">
                                         @foreach($quotation->relQuotationItems->where('is_approved', 'approved') as $key=>$item)
+
                                         <tr>
-                                            <td class="text-center">
+                                            <td class="text-center" rowspan="{{empty($item->relProduct->inventory_account_id) ? 2 : 1}}">
                                                 {{$key+1}}
                                                 <input type="hidden" name="product_id[]" value="{{$item->product_id}}">
                                                 <input type="hidden" name="unit_price" id="unit_price" value="{{$item->unit_price}}">
@@ -169,6 +170,33 @@
                                             <td class="text-right po-amount">0.00</td>
                                             <td class="text-right po-amount-system-currency">0.00</td>
                                         </tr>
+                                        @if(empty($item->relProduct->inventory_account_id))
+                                        <tr>
+                                            <td colspan="4" style="padding: 10px;">
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                    <select name="coa_type[{{ $item->product_id }}]" onchange="setCOA({{ $item->id }})" id="coa_type-{{ $item->id }}" class="form-control select2" style="width:80%;">
+                                                        <option value="">Choose Type</option>
+                                                        <option value="1">Inventory</option>
+                                                        <option value="2">Asset</option>
+                                                    </select>
+                                                    <label for="coa_type-{{ $item->id }}">Type</label>
+                                                </div>
+                                            </td>
+                                            <td colspan="10" style="padding: 10px;">
+                                                <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }} d-none">
+                                                    <select name="account_id[{{ $item->product_id }}]" id="account_id-{{ $item->id }}" class="form-control select2" style="width:80%;">{!! $chartOfAccountsOptions !!}</select>
+                                                    <label for="account_id-{{ $item->id }}" id="accountLabel-{{ $item->id }}">Inventory Account</label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        @else
+                                        <tr class="d-none">
+                                            <td colspan="15">
+                                                <input type="hidden" id="coa_type-{{ $item->id }}" name="coa_type[{{$item->product_id}}]" value="1" />
+                                                <input type="hidden" id="account_id-{{ $item->id }}" name="account_id[{{$item->product_id}}]" value="{{$item->relProduct->inventory_account_id}}" />
+                                            </td>
+                                        </tr>
+                                        @endif
                                         @endforeach
 
                                         <tr>
@@ -205,11 +233,11 @@
                                             <td class="text-right total-po-amount">0.00</td>
                                             <td class="text-right total-po-amount-system-currency">0.00</td>
                                         </tr>
-                                        
+
                                         <input type="hidden" class="quotation-id" name="quotation_id" value="{{$quotation->id}}">
                                     </tbody>
                                 </table>
-                                
+
                             </div>
                             <div class="form-row">
                                 <div class="col-8">
@@ -218,7 +246,7 @@
                                         <textarea name="remarks" id="remarks" class="form-control rounded" rows="3" cols="5" placeholder="Write here..."></textarea>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-4 text-right mt-10">
                                     <button type="submit" class="btn btn-success rounded">{{ __('Generate PO') }}</button>
                                 </div>
@@ -392,6 +420,20 @@
         }else{
             $('#cost_centre_id').html('<option value="0">Choose Cost Centre</option>');
         }
+    }
+    function setCOA(product_id)
+    {
+        if($(`#coa_type-${product_id} option:selected`).val() == 1)
+        {
+            $(`#accountLabel-${product_id}`).text('Inventory Account');
+            $(`.accountHead-${product_id}`).removeClass('d-none');
+        }else if($(`#coa_type-${product_id} option:selected`).val() == 2){
+            $(`#accountLabel-${product_id}`).text('Asset Account');
+            $(`.accountHead-${product_id}`).removeClass('d-none');
+        }else{
+            $(`.accountHead-${product_id}`).addClass('d-none');
+        }
+
     }
 </script>
 @endsection

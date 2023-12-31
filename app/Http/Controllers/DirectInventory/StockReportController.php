@@ -8,10 +8,12 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Exports\StoreInventory\DirectStore\ReceiveIssueTransactionReport;
 
 class StockReportController extends Controller
 {
@@ -554,7 +556,8 @@ class StockReportController extends Controller
                     ['name' => 'Order', 'key' => 'order_code', ],
                     ['name' => 'Item Name', 'key' => 'item_name', ],
                     ['name' => 'Receive Qty.', 'key' => 'rcv_qty', ],
-                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ]
+                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ],
+                    ['name' => 'Closing Balance', 'key' => 'closing', ]
                 ];
 
                 break;
@@ -568,7 +571,8 @@ class StockReportController extends Controller
                     ['name' => 'Type', 'key' => 'type', ],
                     ['name' => 'Item Name', 'key' => 'item_name', ],
                     ['name' => 'Receive Qty.', 'key' => 'rcv_qty', ],
-                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ]
+                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ],
+                    ['name' => 'Closing Balance', 'key' => 'closing', ]
                 ];
 
                 break;
@@ -580,7 +584,8 @@ class StockReportController extends Controller
                     ['name' => 'Category', 'key' => 'category', ],
                     ['name' => 'Item Name', 'key' => 'item_name', ],
                     ['name' => 'Receive Qty.', 'key' => 'rcv_qty', ],
-                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ]
+                    ['name' => 'Issue Qty.', 'key' => 'iss_qty', ],
+                    ['name' => 'Closing Balance', 'key' => 'closing', ]
                 ];
 
                 break;
@@ -685,6 +690,7 @@ class StockReportController extends Controller
                 $rows[$key]['item_name'] = $receives[$key]->item_name;
                 $rows[$key]['rcv_qty'] = intval($receives[$key]->quantity);
                 $rows[$key]['iss_qty'] = 0;
+                $rows[$key]['closing'] = $rows[$key]['rcv_qty'] - $rows[$key]['iss_qty'];
             } else if (isset($issues[$key])) {
                 switch($type) {
                     case 'material':
@@ -705,6 +711,7 @@ class StockReportController extends Controller
                 $rows[$key]['item_name'] = $issues[$key]->item_name;
                 $rows[$key]['rcv_qty'] = 0;
                 $rows[$key]['iss_qty'] = intval($issues[$key]->quantity);
+                $rows[$key]['closing'] = $rows[$key]['rcv_qty'] - $rows[$key]['iss_qty'];
             }
         }
         // dd($rows);
@@ -723,8 +730,24 @@ class StockReportController extends Controller
             return $row;
         })->toArray();
 
+        if ($request->has('action')) {
+            $heading = [];
+
+            return Excel::download(new ReceiveIssueTransactionReport(
+                $_rows, 
+                [
+                    'title' => $title,
+                    'report_type' => $request->report_type,
+                    'type' => $type,
+                    'start_date' => $startDate,
+                    'end_date' => $endDate,
+                    'category' => $category,
+                    'item' => $item
+                ]
+            ), "direct-$type-report-of-$unit_name-receive-issue-transaction.xlsx");
+        }
+
         $page = $request->has('page') ? $request->page : 1;
-        // $rows = $rows->toArray();
         $perPage = 10;
 
         if ($request->has('per_page')) $perPage = $request->per_page;
@@ -744,6 +767,12 @@ class StockReportController extends Controller
         return response()->json($data);
     }
 
+    /**
+     * Received item category parser function
+     *
+     * @param int $categoryId
+     * @return string
+     */
     private function _rcvCategoryParser($categoryId)
     {
         $returnable = '';
@@ -759,6 +788,12 @@ class StockReportController extends Controller
         return $returnable;
     }
 
+    /**
+     * Issued item category function
+     *
+     * @param int $categoryId
+     * @return string
+     */
     private function _issCategoryParser($categoryId)
     {
         $returnable = '';

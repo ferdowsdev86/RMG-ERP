@@ -950,6 +950,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 <b>Shrinkage Group</b>
             </th>
             <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
+                <b>B/width</b>
+            </th>
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
                 <b>C/width</b>
             </th>
 
@@ -1000,6 +1003,10 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="border:solid; text-align: center; font-size: 20px;">
                 <b>{{ $row->shrinkage_group }}</b>
+            </td>
+
+            <td style="border:solid; text-align: center; font-size: 20px;">
+                <b>{{ $row->inv_width }}</b>
             </td>
             <td style="border:solid; text-align: center; font-size: 20px;">
                 <b>{{ $row->act_width }}</b>

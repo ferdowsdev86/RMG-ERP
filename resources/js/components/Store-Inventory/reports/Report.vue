@@ -385,15 +385,15 @@
                                 <div class="col-md-12 pt-0 pb-0">
                                     <table class="table table-borderless footer-table pt-0 pb-0">
                                         <tbody>
-                                            <tr>
+                                            <tr style="align-items: center;">
                                                 <td width="10%" style="font-size: 7pt;"><b style="font-size: 7pt;">Comment:</b></td>
                                                 <td width="25%" style="font-size: 7pt;">{{ resultData.comment }}</td>
-                                                <td width="5%" style="font-size: 7pt;padding-top: 0px;padding-bottom: 5px;"><b style="font-size: 7pt;">Remarks:</b></td>
+                                                <td class="pb-1" width="5%" style="font-size: 7pt;padding-top: 0px;"><b style="font-size: 7pt;">Remarks:</b></td>
                                                 <td width="60%" style="font-size: 7pt;margin-left:15px;">
                                                     <div class="form-group row mb-0" v-if="!editing">
-                                                        <div class="col-md-9">
-                                                            <p style="border: 1px solid #d7dbda;align-items: center;border-radius: 5px;height: fit-content;padding: 5px 10px;background-color: #d7dbda;margin-top: 0px;">
-                                                                {{ resultData.fabric_inspection[0][0].remarks }}
+                                                        <div class="col-md-9" style="padding-left: 20px;">
+                                                            <p class="form-control border-1" style="align-items: center;border-radius: 5px;background-color: #d7dbda;margin-top: 0px;">
+                                                                {{ resultData.fabric_inspection[0][0].remarks || ' ' }}
                                                             </p>
                                                         </div>
                                                         <div class="col-md-3">
@@ -1065,5 +1065,13 @@ export default {
 }
 .roll-table tr td{
     height: 28px !important;padding:2px !important;font-size:10px;
+}
+.border-1 {
+    border: 1px solid #d7dbda;
+    padding: 5px 10px;
+    line-height: 24px;
+}
+.col-md-9 {
+    padding-bottom: 0px;
 }
 </style>

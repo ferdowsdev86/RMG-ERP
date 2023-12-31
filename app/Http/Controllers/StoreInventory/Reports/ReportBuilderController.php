@@ -123,6 +123,19 @@ class ReportBuilderController extends Controller
                 }
                 return response()->json($result);
             }
+            elseif ($input['report_type'] == 'erp_received') {
+                $data = $this->erp_received_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }
 
             $urldata = http_build_query($input) . "\n";
             $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -247,7 +260,9 @@ class ReportBuilderController extends Controller
              ->leftJoin('mr_cat_item as mci','sid.item_id','mci.id')
              ->leftJoin('uom','sid.uom_id','uom.id')
              ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,mci.item_name,sid.qty,
-             uom.measurement_short_name as uom,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category")
+             uom.measurement_short_name as uom,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
+             CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
+             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date")
              ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('si.unit_id', $input['unit']);
             })
@@ -266,9 +281,82 @@ class ReportBuilderController extends Controller
              ->when($from_date && $to_date, function ($q) use ($from_date,$to_date) {
                 $q->whereBetween('si.issue_date', [$from_date,$to_date]);
             })
-            ->orderBy('sid.id')
+            ->orderBy('sid.id','asc')
             ->get();
-        return $query;
+        $data = collect([]);
+        if(!$query->isEmpty())
+        {
+            $data = collect($query)->groupBy('item_date')->map(function($q){
+                $item_data = collect($q)->first();
+                return (Object)[
+                    "unit_name" =>  $item_data->unit_name,
+                    "b_name" =>  $item_data->b_name,
+                    "stl_no" =>  $item_data->stl_no,
+                    "order_code" =>  $item_data->order_code,
+                    "item_name" =>  $item_data->item_name,
+                    "qty" => collect($q)->sum('qty'),
+                    "uom" =>  $item_data->uom,
+                    "issue_date" =>  $item_data->issue_date,
+                    "category" => $item_data->category
+                ];
+            })->values();
+        }
+        return $data;
+    }
+    public function erp_received_report($input)
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        $query = DB::table('mbm_store_inventory.st_inventory as si')
+             ->leftJoin('mr_order_entry as o', 'si.order_id', 'o.order_id')
+             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+             ->leftJoin('mr_buyer as b', 'si.buyer_id','b.b_id')
+             ->leftJoin('mbm_store_inventory.st_warehouse as w', 'si.ware_house_id','w.id')
+             ->leftJoin('hr_unit as u', 'w.unit_id','u.hr_unit_id')
+             ->leftJoin('mr_cat_item as mci','si.item_id','mci.id')
+             ->leftJoin('uom','si.uom_id','uom.id')
+             ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,mci.item_name,si.qty,
+             uom.measurement_short_name as uom,DATE_FORMAT(si.created_at,'%d-%b-%y') as receive_date,si.inspection_type as category,
+             CONCAT(si.order_id,'_',CONCAT(si.item_id,'_',REPLACE(DATE_FORMAT(si.created_at,'%d-%b-%y'),'-','_'))) as item_date")
+             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('w.unit_id', $input['unit']);
+            })
+             ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn('si.buyer_id', $input['buyers']);
+            })
+             ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
+                $q->whereIn('o.mr_style_stl_id', $input['styles']);
+            })
+             ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                $q->whereIn('si.order_id', $input['orders']);
+            })
+             ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+                $q->whereIn('si.item_id', $input['items']);
+            })
+             ->when($from_date && $to_date, function ($q) use ($from_date,$to_date) {
+                $q->whereBetween('si.created_at', [$from_date,$to_date]);
+            })
+            ->orderBy('si.id','asc')
+            ->get();
+        $data = collect([]);
+        if(!$query->isEmpty())
+        {
+            $data = collect($query)->groupBy('item_date')->map(function($q){
+                $item_data = collect($q)->first();
+                return (Object)[
+                    "unit_name" =>  $item_data->unit_name,
+                    "b_name" =>  $item_data->b_name,
+                    "stl_no" =>  $item_data->stl_no,
+                    "order_code" =>  $item_data->order_code,
+                    "item_name" =>  $item_data->item_name,
+                    "qty" => collect($q)->sum('qty'),
+                    "uom" =>  $item_data->uom,
+                    "receive_date" =>  $item_data->receive_date,
+                    "category" => $item_data->category
+                ];
+            })->values();
+        }
+        return $data;
     }
 
     public function four_point_inspection_report($input)

@@ -428,6 +428,14 @@
                 ></ERPIssueReport>
             </div>
             <!-- End :: ERP Issue -->
+            <!-- Start :: ERP Received -->
+            <div v-else-if="fields.report_type === 'erp_received'">
+                <ERPReceiveReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></ERPReceiveReport>
+            </div>
+            <!-- End :: ERP Received -->
             <!-- Start :: fabric_inspection -->
             <div v-else-if="fields.report_type === 'fabric_inspection'">
                 <Fabric_inspection_Report
@@ -699,6 +707,7 @@ import Fabric_inspection_Report from "./Fabric_inspection";
 import Order_Status_Report from "./Order_status";
 import Accessories_status_Report from "./Accessories_status_Report";
 import ERPIssueReport from "./ERPIssueReport";
+import ERPReceiveReport from "./ERPReceiveReport";
 
 export default {
     name: "filterReport",
@@ -706,7 +715,8 @@ export default {
         Fabric_inspection_Report,
         Order_Status_Report,
         Accessories_status_Report,
-        ERPIssueReport
+        ERPIssueReport,
+        ERPReceiveReport
     },
     data() {
         return {
@@ -723,7 +733,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue'],
+            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [

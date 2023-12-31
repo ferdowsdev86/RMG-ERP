@@ -125,7 +125,7 @@ class StoreIssueController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function create()
-    {
+    {   
         $data["buyerList"] = DB::table("mr_buyer")
             ->select("b_id", "b_shortname")
             ->get();
@@ -138,6 +138,9 @@ class StoreIssueController extends Controller
             ->whereIn('hr_unit_id', [1,2,3,8])
             ->get();
         $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+        $data["departments"] = DB::table("hr_department")
+            ->select("hr_department_id", "hr_department_name")
+            ->get();
         
         $data['unit_id'] = '';
         $data['buyer_id'] = '';
@@ -938,7 +941,7 @@ class StoreIssueController extends Controller
     }
 
     public function manualStore(Request $request)
-    {
+    {   
         $data['type'] = 'error';
         $validator = Validator::make($request->all(), [
             'issue_date' => 'required',
@@ -970,7 +973,7 @@ class StoreIssueController extends Controller
             // 
             $issueNo = $this->getIssueNo($request->unit_id);
             $issue = collect($request)->only([
-                "unit_id", "buyer_id","issue_date",
+                "unit_id", "buyer_id","issue_date","floor_id","line_id","employee_id","department_id"
             ])->merge([
                 'issue_no' => 'M'.$issueNo,
                 'requisition_id' => $requisition->id,

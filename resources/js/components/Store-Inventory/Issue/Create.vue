@@ -5,7 +5,7 @@
                 <div class="row">
                     <div class="col-sm-2 pr-0 pb-0">
                         <div class="form-group has-float-label">
-                            <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                            <v-select v-model="fields.unit_id" :options="unitList" @input="getFloors();" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
                             <label for="unit">Unit</label>
                         </div>
                     </div>
@@ -114,15 +114,69 @@
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class="col-sm-2 pr-0">
-                                <div class="form-group has-float-label has-required mb-0">
-                                    <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
-                                    <label for="issueDate"> Issue Date</label>
-                                </div>
-                            </div>
-                            <div class='col-sm-2 pr0'>
-                                <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
+                            <div class='col-sm-6'>
+                                <div class='row'>
+                                    <div class="col-md-4 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select required v-model="fields.floor_id" :options="floors"
+                                                    label="hr_floor_name" @input="getFloorLines"
+                                                    :reduce="floor=>floor.hr_floor_id" id="unit_floor"
+                                                    placeholder="Type to search unit floor ...">
+                                                <template slot="no-options">
+                                                    Type to search unit floor ...
+                                                </template>
+                                            </v-select>
+                                            <label for="unit_floor">Unit Floors <span
+                                                class="text-danger">*</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select required v-model="fields.line_id" :options="lines"
+                                                    label="hr_line_name"
+                                                    :reduce="line=>line.hr_line_id" id="unit_lines"
+
+                                                    placeholder="Type to search unit lines ...">
+                                                <template slot="no-options">
+                                                    Type to search unit lines ...
+                                                </template>
+                                            </v-select>
+                                            <label for="unit_lines">Unit lines <span
+                                                class="text-danger">*</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 pr-0">
+                                        <div class="form-group m-0 has-float-label select-search-group">
+                                            <v-select v-model="fields.department_id" :options="departments" label="hr_department_name" :reduce="department=>department.hr_department_id" id="department_id" @search="onSearch" placeholder="Type to search department ...">
+                                                <template slot="no-options">
+                                                Type to search department ...
+                                                </template>
+                                            </v-select>
+                                            <label for="department_id">Department</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 pr-0">
+                                        <div class="form-group m-0 has-float-label select-search-group">
+                                            <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
+                                                <template slot="no-options">
+                                                Type to search employee ...
+                                                </template>
+                                            </v-select>
+                                            <label for="employee_id">Employee ID<span
+                                                class="text-danger">*</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 pr-0">
+                                        <div class="form-group has-float-label has-required mb-0">
+                                            <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
+                                            <label for="issueDate"> Issue Date</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-sm-4 pr0'>
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -260,7 +314,11 @@
                     buyer_id:"",
                     remarks:"",
                     stl_no:"",
-                    issue_date: ''
+                    issue_date: '',
+                    floor_id:'',
+                    line_id:'',
+                    employee_id:'',
+                    department_id:''
                     
                 },
                 unitList: [],
@@ -269,7 +327,10 @@
                 itemList: [],
                 selectedItems: [],
                 uomList: [],
-
+                employees: [],
+                departments: [],
+                lines: [],
+                floors: [],
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2}],
                 loading:false,
                 itemLoading:false,
@@ -284,10 +345,75 @@
             this.fields.type = 1;
             this.fields.unit_id = this.attributes.unit_id;
             this.fields.buyer_id = this.attributes.buyer_id;
+            this.departments = this.attributes.departments;
+            this.getFloors();
         },
         methods: {
             dataChange(type){
 
+            },
+            getFloorLines() {
+                let floor_id = this.fields.floor_id;
+                this.lines = [];
+                axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
+                    .then(response => {
+                        this.lines = response.data
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            },
+            getEmployees() {
+                let unit_id =  this.fields.unit_id;
+                this.employees = [];
+                this.fields.employee_id = '';
+                if (unit_id !== null) {
+                    axios.get('/store_inventory/direct-issue-employees?unit_id=' + unit_id)
+                        .then(response => {
+                            this.employees = response.data
+                        })
+                        .catch(err => {
+                            console.error(err)
+                        })
+                }
+            },
+            getFloors() {
+                let unit_id =  this.fields.unit_id;
+                this.floors = [];
+                this.lines = [];
+                this.fields.floor_id = '';
+                this.fields.line_id = '';
+                if (unit_id !== null) {
+                    axios.get('/production-tracking/floors?unit_id=' + unit_id)
+                        .then(response => {
+                            this.floors = response.data
+                        })
+                        .catch(err => {
+                            console.error(err)
+                        })
+                }
+            },
+            onSearch(search, loading){
+                if(this.fields.unit_id != '' && search.length) {
+                    loading(true);
+                    axios.get('/hr/unit-associate-search', {
+                        params: {
+                          keyword: search,
+                          unit_id: this.fields.unit_id
+                        }
+                    })
+                    .then(response => {
+                        this.employees = response.data
+                        // console.log(response.data)
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        loading(false);
+                    })
+                }
             },
             setData()
             {

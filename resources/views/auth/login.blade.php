@@ -31,6 +31,9 @@
             max-width: 100%;
             height: 100%;
           }
+            .sign-in-page .sign-in-page-bg::after {
+                background: #383838;
+            }
       </style>
 </head>
    <body>
@@ -44,8 +47,9 @@
                         <div class="sign-in-detail text-white">
                             <div >
                                 <div class="item login-slider">
-                                    <img src="{{ asset('images/login/2.jpg') }}" class="img-fluid mb-4 radius-10" alt="logo">
-                                    <h4 class="mb-1 text-white">MBM Group</h4>
+                                    <!-- <img src="{{ asset('images/login/2.jpg') }}" class="img-fluid mb-4 radius-10" alt="logo"> -->
+                                    <img src="{{ asset('images/login/hnw.gif') }}" alt="logo">
+                                    <!-- <h4 class="mb-1 text-white">MBM Group</h4> -->
                                 </div>
                             </div>
                         </div>

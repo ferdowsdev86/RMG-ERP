@@ -178,7 +178,7 @@ class InitialInventoryController extends Controller
         return new InitialInventoryDataTableCollection($query->paginate($request->per_page), []);
     }
 
-    public function exportCsv()
+    public function exportCsv(Request $request)
     {
         $exportRequestInfo = json_decode(request()->get('q'));
         $columns = $exportRequestInfo->columns;
@@ -242,7 +242,7 @@ class InitialInventoryController extends Controller
 
         return Excel::download(new InitialInventoryExport($query, $columns), 'Initial-inventory.csv');
     }
-    public function exportExcel()
+    public function exportExcel(Request $request)
     {
         $exportRequestInfo = json_decode(request()->get('q'));
         $columns = $exportRequestInfo->columns;

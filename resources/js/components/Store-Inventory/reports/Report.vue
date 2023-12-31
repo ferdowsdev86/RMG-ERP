@@ -378,9 +378,38 @@
                                                     </div>
                                                 </td>
                                             </tr>
-                                            <tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="col-md-12 pt-0 pb-0">
+                                    <table class="table table-borderless footer-table pt-0 pb-0">
+                                        <tbody>
+                                            <tr style="align-items: center;">
                                                 <td width="10%" style="font-size: 7pt;"><b style="font-size: 7pt;">Comment:</b></td>
-                                                <td width="90%" style="font-size: 7pt;">{{ resultData.comment }}</td>
+                                                <td width="25%" style="font-size: 7pt;">{{ resultData.comment }}</td>
+                                                <td class="pb-1" width="5%" style="font-size: 7pt;padding-top: 0px;"><b style="font-size: 7pt;">Remarks:</b></td>
+                                                <td width="60%" style="font-size: 7pt;margin-left:15px;">
+                                                    <div class="form-group row mb-0" v-if="!editing">
+                                                        <div class="col-md-9" style="padding-left: 20px;">
+                                                            <p class="form-control border-1" style="align-items: center;border-radius: 5px;background-color: #d7dbda;margin-top: 0px;">
+                                                                {{ resultData.fabric_inspection[0][0].remarks || ' ' }}
+                                                            </p>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <button type="button" class="btn btn-primary btn-sm ml-2 hidden-print" @click="startEditing" style="height: fit-content;">Edit</button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row mb-0" v-else>
+                                                        <div class="col-md-9">
+                                                            <input type="text" v-model="editedRemarks" class="form-control" />
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" @click="editComment" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
+                                                            <button type="button" class="btn btn-secondary btn-sm ml-2 hidden-print" @click="cancelEdit" style="height: fit-content;">Cancel</button>
+                                                        </div>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -685,7 +714,20 @@ export default {
             searchValue: "",
             urldata: "",
             staticReports: ['four_point_inspection','fabric_inspection','accessories_status'],
-            passChallanLoading:false
+            passChallanLoading:false,
+            resultData: {
+                fabric_inspection: [
+                    [
+                        {
+                            remarks: ""
+                        }
+                    ]
+                ]
+            },
+            editing: false,
+            editedRemarks: "",
+            apiUrl: window.location.origin + "/store_inventory/inspection/four-point-inspection-comment-update",
+            updating: false
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -744,6 +786,31 @@ export default {
     },
 
     methods: {
+        startEditing() {
+            this.editing = true;
+            this.editedRemarks = this.resultData.fabric_inspection[0][0].remarks;
+        },
+        async editComment() {
+            try {
+                this.updating = true;
+                const inspectionIds = this.resultData.fabric_inspection[0].map(item => item.id);
+                const response = await axios.post(this.apiUrl, {
+                    inspectionIds: inspectionIds,
+                    remarks: this.editedRemarks,
+                });
+                this.resultData.fabric_inspection[0][0].remarks = this.editedRemarks;
+                this.editing = false;
+                $.notify(response.data.message, response.data.type);
+                this.updating = false;
+            } catch (error) {
+                console.error("Error saving comment:", error);
+                $.notify('Update Failed!.', 'danger');
+                this.updating = false;
+            }
+        },
+        cancelEdit() {
+            this.editing = false;
+        },
         reportOrderStatus() {
 
             $("html, body").animate(
@@ -887,8 +954,8 @@ export default {
             return formatedDate;
         },
         printFourPointInspectionFunction()
-        {
-             var base_url = window.location.origin;
+        {   
+            var base_url = window.location.origin;
             // console.log(base_url + "/assets/css/your.css");
             var print = new SimplePrint({
                 styles: [
@@ -949,7 +1016,6 @@ export default {
         {
             this.reportPreview();
         }
-
     },
 };
 </script>
@@ -999,5 +1065,13 @@ export default {
 }
 .roll-table tr td{
     height: 28px !important;padding:2px !important;font-size:10px;
+}
+.border-1 {
+    border: 1px solid #d7dbda;
+    padding: 5px 10px;
+    line-height: 24px;
+}
+.col-md-9 {
+    padding-bottom: 0px;
 }
 </style>

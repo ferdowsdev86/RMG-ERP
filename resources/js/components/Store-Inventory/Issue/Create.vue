@@ -282,6 +282,8 @@
             this.unitList = this.attributes.unitList;
             this.fields.issue_date = this.attributes.current_date;
             this.fields.type = 1;
+            this.fields.unit_id = this.attributes.unit_id;
+            this.fields.buyer_id = this.attributes.buyer_id;
         },
         methods: {
             dataChange(type){

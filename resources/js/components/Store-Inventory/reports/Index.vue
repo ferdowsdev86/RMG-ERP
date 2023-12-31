@@ -25,7 +25,54 @@
                             </div>
 
                         </div>
-
+                        <!-- Start :: Buyer Select Box -->
+                        <div
+                            class="row pt-4"
+                            v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)" >
+                            <div class="col-sm-3">
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    @click="openNav('buyer', 'click')"
+                                    @mouseover="openNav('buyer', 'mouseover')"
+                                    @mouseleave="openNav('buyer', 'mouseleave')"
+                                >
+                                    Buyer
+                                </button>
+                            </div>
+                            <div class="col-sm-9">
+                                <div class="row w-100">
+                                    <div class="col-sm-12">
+                                        <div
+                                            id="departShow"
+                                            class="sidepanel z-index-3 w-100"
+                                            v-if="showAttributes.buyer.show"
+                                        >
+                                            <div
+                                                class="form-group has-float-label select-search-group"
+                                            >
+                                                <v-select
+                                                    v-model="fields.buyers"
+                                                    multiple
+                                                    :options="attributes.buyers"
+                                                    @input="
+                                                        getDependentData(
+                                                            'buyer'
+                                                        )
+                                                    "
+                                                    label="b_name"
+                                                    :reduce="
+                                                        (buyer) => buyer.b_id
+                                                    "
+                                                    placeholder="Choose Buyer..."
+                                                ></v-select>
+                                                <label for="buyer">Buyer</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End :: Buyer Select Box -->
                     </div>
 
                     <!-- Left Side End:: Search Input Fields -->
@@ -51,13 +98,13 @@
                                 </div>
                             </div>
                         </template> -->
-                        
+
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
 
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
-                                <div  v-if="fields.report_type != 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
+                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize has-required">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -119,6 +166,51 @@
                                 </v-select>
                                 <label for="challan_no">Order No.</label>
                             </div>
+
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)"
+                            >
+                                <v-select
+                                    v-model="fields.styles"
+                                    multiple
+                                    :options="attributes.styles"
+                                    label="stl_no"
+                                    :reduce="(style) => style.stl_id"
+                                    @input="getDependentData('style')"
+                                    placeholder="Choose Style..."
+                                ></v-select>
+                                <label for="style">Style</label>
+                            </div>
+                            <!-- End :: Style Select Box -->
+                            <!-- Start :: Multiple Order Select Box -->
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)"
+                            >
+                                <v-select
+                                    v-model="fields.orders"
+                                    :options="orders"
+                                    label="order_code"
+                                    :reduce="(order) => order.order_id" multiple
+                                    placeholder="Choose Order..."
+                                ></v-select>
+                                <label for="order">Order</label>
+                            </div>
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)"
+                            >
+                                <v-select
+                                    v-model="fields.items"
+                                    :options="items"
+                                    label="item_name"
+                                    :reduce="(items) => items.id" multiple
+                                    placeholder="Choose Order..."
+                                ></v-select>
+                                <label for="item">Item</label>
+                            </div>
+                            <!-- End :: Order Select Box -->
                             <!-- <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
                                 <v-select v-model="fields.po_id"
                                     :options="po_list"
@@ -225,7 +317,7 @@
         </div>
 
         <div class="report-section" id="report-section-container">
-           
+
             <router-view
                 :key="$route.path"
                 :attributes="attributes"
@@ -267,10 +359,12 @@ export default {
             columnSection: true,
             showAttributes:{
                 unit:{'show':false},
+                buyer:{'show':false},
             },
             challans: [],
             invoicese: [],
             order_list: [],
+            orders:[],
             clrs: [],
             po_list: [],
             dialog:false,
@@ -289,6 +383,10 @@ export default {
                 columns: [
 
                 ],
+                buyers:[],
+                styles:[],
+                orders:[],
+                items:[]
             },
             availableColumn: [
 
@@ -305,8 +403,17 @@ export default {
                     value: "order_status",
                 },
                 { key: "Accessories Status", value: "accessories_status" },
+                { key: "ERP Issue", value: "erp_issue" },
+                { key: "ERP Received", value: "erp_received" },
+                { key: "Direct Issue", value: "direct_issue" },
+                { key: "Direct Received", value: "direct_received" },
 
             ],
+            items:[],
+            category:[
+                {key:'Fabric',value:1},
+                {key:'Accessories',value:2},
+            ]
         };
     },
     props: ["attributes"],
@@ -327,6 +434,8 @@ export default {
         },
     },
     created() {
+        this.orders = this.attributes.orders;
+        this.items = this.attributes.items;
         // console.log()
     },
     mounted() {
@@ -412,33 +521,30 @@ export default {
             let data = $.param(this.fields);
             let flag = true;
             let message = '';
-          
-            // if(this.fields.report_type == 'four_point_inspection')
-            // {
-                if(this.fields.report_type !== 'order_status' && !this.fields.challans){
-                    flag = false;
-                    message = "Challan No required!";
-                }
-            // }else{
-            //     if(!this.fields.challans.length){
-            //         flag = false;
-            //         message = "Challan No required!";
-            //     }
-            // }
 
-            if (this.fields.report_type == "four_point_inspection" && this.fields.clr_id == null || this.fields.clr_id == "") {
+            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
-                message = "Please select a color";
+                message = "Challan No required!";
             }
-           
+
+
+            if (this.fields.report_type === "four_point_inspection") {
+                if(this.fields.clr_id == null || this.fields.clr_id == "")
+                {
+                    flag = false;
+                    message = "Please select a color";
+                }
+
+            }
+
             if (flag) {
-              
+
                 this.reportShow = true;
                 this.$router.push({
                     name: "filterStoreInventoryReport",
                     params: { report_type: data },
                 });
-            
+
             }else{
                 $.notify(message, "error");
             }
@@ -472,7 +578,62 @@ export default {
                 }
             }
         },
-
+        getDependentData(type) {
+            if (type === "buyer") {
+                // this.brands = [];
+                this.styles = [];
+                this.orders = [];
+            }
+            if (type === "brand") {
+                this.styles = [];
+                this.orders = [];
+            }
+            if (type === "product_type") {
+                this.styles = [];
+                this.garment_types = [];
+            }
+            if (type === "garment_type") {
+                this.styles = [];
+            }
+            if (type === "style") {
+                this.orders = [];
+            }
+            axios
+                .post("/merch/reports/builder/get_dependent_data", {
+                    buyer: this.fields.buyer,
+                    brand: this.fields.brand,
+                    product_type: this.fields.product_type,
+                    garment_type: this.fields.garment_type,
+                    style: this.fields.style,
+                    type: type,
+                    report_type: this.fields.report_type,
+                })
+                .then((response) => {
+                    if (type === "buyer") {
+                        this.brands = response.data.brands;
+                        this.styles = response.data.styles;
+                        this.orders = response.data.orders;
+                    }
+                    if (type === "brand") {
+                        this.styles = response.data.styles;
+                        this.orders = response.data.orders;
+                    }
+                    if (type === "product_type") {
+                        this.garment_types = response.data.garment_types;
+                        this.styles = response.data.styles;
+                    }
+                    if (type === "garment_type") {
+                        this.styles = response.data.styles;
+                    }
+                    if (type === "style") {
+                        this.orders = response.data.orders;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+        },
 
         formatDate(input) {
             var datePart = input.match(/\d+/g),

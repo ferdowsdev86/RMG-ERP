@@ -44,6 +44,16 @@
                             </div>
                             <div class="col-md-2 pr-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="fields.department_id" :options="departments" label="hr_department_name" :reduce="department=>department.hr_department_id" id="department_id" @search="onSearch" placeholder="Type to search department ...">
+                                        <template slot="no-options">
+                                        Type to search department ...
+                                        </template>
+                                    </v-select>
+                                    <label for="department_id">Department</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 pr-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
                                         <template slot="no-options">
                                         Type to search employee ...
@@ -295,6 +305,7 @@
                     floor_id:'',
                     line_id:'',
                     employee_id:'',
+                    department_id:'',
                     order: {},
                     po: {},
                     remarks:"",
@@ -302,6 +313,7 @@
                     category: null,
                 },
                 employees: [],
+                departments: [],
                 lines: [],
                 floors: [],
                 buyerList: [],
@@ -323,6 +335,7 @@
         created() {
             this.buyerList = this.attributes.buyer_list;
             this.uomList = this.attributes.uom_list;
+            this.departments = this.attributes.departments;
             this.fields.unit_id = parseInt(this.attributes.select_unit);
             // this.fields.issue_date = this.currentDate();
             this.fields.issue_date = this.attributes.current_date;

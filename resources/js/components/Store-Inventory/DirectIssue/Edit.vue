@@ -36,6 +36,16 @@
                             </div>
                         </div>
                         <div class="col-md-2 pr-0">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="fields.department_id" :options="departments" label="hr_department_name" :reduce="department=>department.hr_department_id" id="department_id" @search="onSearch" placeholder="Type to search department ...">
+                                        <template slot="no-options">
+                                        Type to search department ...
+                                        </template>
+                                    </v-select>
+                                    <label for="department_id">Department</label>
+                                </div>
+                            </div>
+                        <div class="col-md-2 pr-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="(employee) => employee.id" id="employee_id" placeholder="Type to search employee ...">
                                     <template slot="no-options">
@@ -338,6 +348,7 @@ export default {
                 floor_id: "",
                 line_id: "",
                 employee_id: "",
+                department_id: "",
                 order: {},
                 po: {},
                 remarks: "",
@@ -346,6 +357,7 @@ export default {
                 stock_data: {},
             },
             employees: [],
+            departments: [],
             lines: [],
             floors: [],
             buyerList: [],
@@ -383,6 +395,7 @@ export default {
     created() {
         this.buyerList = this.attributes.buyer_list;
         this.uomList = this.attributes.uom_list;
+        this.departments = this.attributes.departments;
 
         this.fields.stock_data = this.attributes.issue.stock_data;
         this.fields.id = parseInt(this.attributes.issue.id);
@@ -395,6 +408,7 @@ export default {
         this.fields.line_id = parseInt(this.attributes.issue.line_id);
         this.getEmployees();
         this.fields.employee_id = this.attributes.issue.employee_id;
+        this.fields.department_id = this.attributes.issue.department_id;
         this.fields.type = parseInt(this.attributes.issue.type);
         this.onChangeType();
         if (this.fields.type === 1 || this.fields.type === 2) {

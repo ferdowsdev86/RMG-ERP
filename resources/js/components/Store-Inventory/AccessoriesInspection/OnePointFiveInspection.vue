@@ -180,9 +180,9 @@
                                     <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
-                                    <!-- <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
-                                    </td> -->
+                                    </td>
                                     <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
@@ -218,7 +218,7 @@
                                         <td class="text-center">{{ item.stl_no }}</td>
                                         <td class="text-center">{{ item.clr_name ?? item.clr_code ?? item.clr_addt_name }}</td>
                                         <td class="text-center">{{ item.order_code }}</td>
-                                        <!-- <td class="text-center">{{ item.po_no }}</td> -->
+                                        <td class="text-center">{{ item.po_no }}</td>
                                         <td class="text-center">{{ item.art_name }}</td>
                                         <td class="text-center">{{ item.tape_color }}</td>
                                         <td class="text-center">{{ item.shade_name }}</td>

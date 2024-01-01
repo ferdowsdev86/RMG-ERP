@@ -58,7 +58,7 @@
                                             <td class="text-center">{{ item.category }}</td>
                                             <td class="text-center">{{ item.item_name }}</td>
                                             <td class="text-center">{{ item.uom }}</td>
-                                            <td class="text-center">{{ item.qty }}</td>
+                                            <td class="text-center">{{ new Intl.NumberFormat('en-IN').format(item.qty) }}</td>
                                             <td class="text-center">{{ item.issue_date }}</td>
                                         </tr>
                                     </template>

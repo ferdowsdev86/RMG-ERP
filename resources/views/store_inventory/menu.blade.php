@@ -278,11 +278,19 @@
         @endif--}}
 
         @if (auth()->user()->canany(['Store Inventory Stock']))
-        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'stock' ? 'active' : '' }}">
+        {{-- <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'stock' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/stock') }}" class="iq-waves-effect">
             <i class="las la-list-ol"></i>
                 <span>
                 Stock
+                </span>
+            </a>
+        </li> --}}
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'erp-stock' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/erp-stock') }}" class="iq-waves-effect">
+            <i class="las la-list-ol"></i>
+                <span>
+                ERP Stock
                 </span>
             </a>
         </li>

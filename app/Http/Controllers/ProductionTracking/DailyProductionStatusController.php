@@ -27,7 +27,7 @@ class DailyProductionStatusController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response | \Illuminate\Contracts\View\Factory | \Illuminate\View\View
      */
     public function index()
     {
@@ -349,6 +349,7 @@ class DailyProductionStatusController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
+        
         return response()->json($data);
     }
 

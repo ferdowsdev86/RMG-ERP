@@ -724,7 +724,14 @@ class ReportBuilderController extends Controller
             $total_inspected_yds = collect($fabric_inspection)->sum('inv_yds');
             $total_inspected_rolls = collect($fabric_inspection)->count();
             // dd($total_inspected_rolls);
-            $total_avg_width = number_format((collect($fabric_inspection)->whereNotNull('inv_width')->sum('inv_width')/$total_inspected_rolls),2,'.','');
+            
+            $tActWidth = collect($fabric_inspection)->where('act_width', '!=', '')->sum('act_width')??0;
+            if($tActWidth > 0){
+                $total_avg_width = number_format((collect($fabric_inspection)->where('act_width', '!=', '')->sum('act_width')/$total_inspected_rolls),2,'.','');
+            } else {
+                $total_avg_width = number_format((collect($fabric_inspection)->where('inv_width', '!=', '')->sum('inv_width')/$total_inspected_rolls),2,'.','');
+            }
+            // dd($total_avg_width);
             // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
             // dd($total_defect_points, $total_inspected_yds, $total_avg_width);
             $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');

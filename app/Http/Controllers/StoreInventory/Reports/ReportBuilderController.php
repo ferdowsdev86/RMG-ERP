@@ -594,7 +594,7 @@ class ReportBuilderController extends Controller
             } else {
                 $total_avg_width = number_format((collect($fabric_inspection)->where('inv_width', '!=', '')->sum('inv_width')/$total_inspected_rolls),2,'.','');
             }
-            dd($total_avg_width);
+            // dd($total_avg_width);
             // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
             // dd($total_defect_points, $total_inspected_yds, $total_avg_width);
             $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');

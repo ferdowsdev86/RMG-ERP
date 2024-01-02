@@ -3,6 +3,7 @@ namespace App\Models\PmsModels;
 
 use App\User;
 use App\Models\BaseModel;
+use App\Models\Employee;
 use App\Models\PmsModels\IOUPO;
 use App\Models\PmsModels\Accounts\Currency;
 use App\Models\PmsModels\Accounts\CostCentre;
@@ -114,7 +115,10 @@ class IOU extends BaseModel
     private function get_datatable_query()
     {
         $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','iou_approval_status','status', 'approval_status', null];
-        $includeUsers = includeUsers();
+        $includeUsers = User::with('employee')->whereHas('employee',function($q){
+            $q->where('reporting_to',auth()->user()->associate_id);
+        })->pluck('id')->toArray();
+
         $query = self::with(['ijo','employee:id,name,associate_id'])
         ->where(function($q)  use ($includeUsers){
             if(!auth()->user()->hasRole('Super Admin'))

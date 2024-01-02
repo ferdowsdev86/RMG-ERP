@@ -62,7 +62,7 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'ledger_type'">
-                                                                    {{ row.ledger_type === 1 ? 'Vehicle' : 'Supplier' }}
+                                                                    {{ parseInt(row.ledger_type) === 1 ? 'Vehicle' : 'Supplier' }}
                                                                 </template>
                                                                 <template v-else>
                                                                     {{ row[column.key] }}

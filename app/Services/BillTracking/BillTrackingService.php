@@ -914,7 +914,7 @@ class BillTrackingService
             }
         }else{
             $supplier_name = $billReceive->supplier_name;
-            $credit_account_id = '';
+            $credit_account_id = $default_coa['tpl_acc_id'];
         }
         return [
             'supplier_category'=>$supplier_type,

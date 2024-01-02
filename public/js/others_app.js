@@ -19561,9 +19561,9 @@ var render = function render() {
         target: "_blank"
       }
     }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
-  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.transport_bill_type && parseInt(_vm.attributes.transport_bill_types.find(function (item) {
+  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.transport_bill_type ? [parseInt(_vm.attributes.transport_bill_types.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.fields.transport_bill_type);
-  }).ledger_type) === 1 ? [_c("table", {
+  }).ledger_type) === 1 || parseInt(_vm.fields.bill_receive_type) === 10 || parseInt(_vm.fields.bill_receive_type) === 15 ? [_c("table", {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.fields.invoice_information, function (invoice_information, i) {
     return _c("tr", {
@@ -19579,7 +19579,6 @@ var render = function render() {
       attrs: {
         type: "text",
         id: "description-" + i,
-        placeholder: "Invoice Date",
         autocomplete: "off",
         required: ""
       },
@@ -19604,7 +19603,6 @@ var render = function render() {
         type: "number",
         min: "0",
         id: "amount-" + i,
-        placeholder: "Invoice Date",
         autocomplete: "off",
         required: ""
       },
@@ -19640,7 +19638,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-plus"
     })]) : _vm._e()])]);
-  })], 2)])] : _vm._e(), _vm._v(" "), _vm.fields.commercial_invoice.length > 0 ? _c("div", {
+  })], 2)])] : _vm._e()] : _vm._e(), _vm._v(" "), _vm.fields.commercial_invoice.length > 0 ? _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm"

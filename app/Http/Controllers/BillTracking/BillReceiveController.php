@@ -473,7 +473,7 @@ class BillReceiveController extends Controller
                 foreach ($request->files as $files) {
                     $bill_receive_file = [];
                     foreach ($files as $file) {
-                        $filename = time() . "-" . $file->getClientOriginalName();
+                        $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                         $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
@@ -484,7 +484,7 @@ class BillReceiveController extends Controller
                         $bill_receive_file[] = [
                             'bill_receive_id' => $result->id,
                             'file_path' => $dir,
-                            'file_name' => $file->getClientOriginalName(),
+                            'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                             'extension' => $file->getClientOriginalExtension()
                         ];
                     }
@@ -753,7 +753,7 @@ class BillReceiveController extends Controller
                 foreach ($request->files as $files) {
                     $bill_receive_file = [];
                     foreach ($files as $file) {
-                        $filename = time() . "-" . $file->getClientOriginalName();
+                        $filename = time() . "_" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                         $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
@@ -763,7 +763,7 @@ class BillReceiveController extends Controller
                         $bill_receive_file[] = [
                             'bill_receive_id' => $billReceive->id,
                             'file_path' => $dir,
-                            'file_name' => $file->getClientOriginalName(),
+                            'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                             'extension' => $file->getClientOriginalExtension()
                         ];
                     }
@@ -1124,7 +1124,7 @@ class BillReceiveController extends Controller
                     foreach ($request->files as $files) {
                         $bill_receive_file = [];
                         foreach ($files as $file) {
-                            $filename = time() . "-" . $file->getClientOriginalName();
+                            $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                             $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                             if (!is_dir($directory)) {
                                 mkdir($directory, 0755, true);
@@ -1134,7 +1134,7 @@ class BillReceiveController extends Controller
                             $bill_receive_file[] = [
                                 'bill_receive_id' => $billReceive->id,
                                 'file_path' => $dir,
-                                'file_name' => $file->getClientOriginalName(),
+                                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                                 'extension' => $file->getClientOriginalExtension()
                             ];
                         }
@@ -1257,7 +1257,7 @@ class BillReceiveController extends Controller
                     foreach ($request->files as $files) {
                         $bill_receive_file = [];
                         foreach ($files as $file) {
-                            $filename = time() . "-" . $file->getClientOriginalName();
+                            $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                             $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                             if (!is_dir($directory)) {
                                 mkdir($directory, 0755, true);
@@ -1267,7 +1267,7 @@ class BillReceiveController extends Controller
                             $bill_receive_file[] = [
                                 'bill_receive_id' => $billReceive->id,
                                 'file_path' => $dir,
-                                'file_name' => $file->getClientOriginalName(),
+                                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                                 'extension' => $file->getClientOriginalExtension()
                             ];
                         }

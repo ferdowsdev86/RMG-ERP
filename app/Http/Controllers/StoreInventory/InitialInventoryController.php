@@ -40,7 +40,6 @@ class InitialInventoryController extends Controller
 
     public function index()
     {
-        $data = [];
         $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get();
         return view('store_inventory/initial_inventory', compact('data'));
     }

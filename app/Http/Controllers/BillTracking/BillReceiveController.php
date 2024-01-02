@@ -311,7 +311,11 @@ class BillReceiveController extends Controller
                     }
                     $vehicle_model_type = 'App\Models\Transport\TrVehicle';
                 }else{
-                    $validation["supplier_id" ]  = 'required';
+                    if(empty($input->supplier_id) && empty($input->supplier_name))
+                    {
+                        $data["message"][] = 'This supplier is required';
+                    }
+
                 }
             }
         }else if($input->bill_receive_type == 13)
@@ -366,7 +370,7 @@ class BillReceiveController extends Controller
             {
                 $supplierType = $vehicle_model_type;
             }else{
-                $supplierType = self::SUPPLIER_TYPE[$billType->supplier_type];
+                $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
 
             $billReceive = [
@@ -612,7 +616,10 @@ class BillReceiveController extends Controller
                     }
                     $vehicle_model_type = 'App\Models\Transport\TrVehicle';
                 }else{
-                    $validation["supplier_id" ]  = 'required';
+                    if(empty($input->supplier_id) && empty($input->supplier_name))
+                    {
+                        $data["message"][] = 'This supplier is required';
+                    }
                 }
             }
         }else if($input->bill_receive_type == 13)

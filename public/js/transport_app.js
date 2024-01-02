@@ -5382,7 +5382,7 @@ var render = function render() {
       return _c("td", {
         key: column_index,
         style: "text-align:".concat(column.textAlign)
-      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "ledger_type" ? [_vm._v("\n                                                                " + _vm._s(row.ledger_type === 1 ? "Vehicle" : "Supplier") + "\n                                                            ")] : [_vm._v("\n                                                                " + _vm._s(row[column.key]) + "\n                                                            ")]] : column.type === "link" ? [_c("a", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "ledger_type" ? [_vm._v("\n                                                                " + _vm._s(parseInt(row.ledger_type) === 1 ? "Vehicle" : "Supplier") + "\n                                                            ")] : [_vm._v("\n                                                                " + _vm._s(row[column.key]) + "\n                                                            ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }

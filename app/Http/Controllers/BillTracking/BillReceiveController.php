@@ -968,6 +968,7 @@ class BillReceiveController extends Controller
                 $departmentId = auth()->user()->employee->as_department_id;
                 $billData = [
                     'bill_receive_type' => $input->bill_receive_type,
+                    'invoice_no' => $bill_master->bill_no,
                     'department_id' => $departmentId,
                     'amount' => $grand_total,
                     'currency' => 2,//2=BDT
@@ -1197,6 +1198,7 @@ class BillReceiveController extends Controller
                 $departmentId = auth()->user()->employee->as_department_id;
                 $billData = [
                     'bill_receive_type' => $input->bill_receive_type,
+                    'invoice_no' => $bill_master->no,
                     'department_id' => $departmentId,
                     'amount' => $bill_master->grand_total,
                     'currency' => 2,//2=BDT

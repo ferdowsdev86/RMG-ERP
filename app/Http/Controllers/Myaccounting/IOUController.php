@@ -131,12 +131,13 @@ class IOUController extends BaseController
 
     public function update(Request $request)
     {
+
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
 
             $iou_data = IOU::findOrFail($request->update_id)->update(collect($request->all())
-            ->except(['update_id'])->merge(['approval_status'=>'1','approved_by'=>auth()->user()->id])->all());
+            ->except(['update_id'])->merge(['approval_status'=>'1','paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s')])->all());
 
             if($iou_data)
             {

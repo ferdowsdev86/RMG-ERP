@@ -308,6 +308,9 @@ class PiForwardingController extends Controller
         ->leftJoin('cm_sales_contract as sc', 'a.contract_id', 'sc.id')
         ->leftJoin('mr_buyer as sbyr', 'sc.mr_buyer_b_id', 'sbyr.b_id')
         ->leftJoin('cm_file as f', 'sc.file_no_id', 'f.id')
+        ->leftJoin('mbmcomm.elc', 'a.elc_id', 'elc.id')
+        ->leftJoin('mr_buyer as ebyr', 'elc.buyer_id', 'ebyr.b_id')
+        ->leftJoin('cm_file as efile', 'elc.file_id', 'efile.id')
         ->leftJoin('cm_file as fi', 'a.file_id', 'fi.id')
         ->select(
         'a.id',
@@ -325,13 +328,14 @@ class PiForwardingController extends Controller
         DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT' WHEN a.tt_foc_type = '2' THEN 'TT' WHEN a.tt_foc_type = '3' THEN 'RTGS' ELSE 'Regular PI' END) as tt_payment"),
         'b.sup_name',
         // 'u.hr_unit_short_name',
-        DB::raw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname ELSE byr.b_shortname END as b_shortname"),
+        DB::raw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname WHEN a.elc_id IS NOT NULL THEN ebyr.b_shortname ELSE byr.b_shortname END as b_shortname"),
         // 'byr.b_shortname',
         // 'btb.lc_number',
         // 'btba.amend_no',
         DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
-        'sc.lc_contract_no',
-        DB::raw("COALESCE(f.file_no,fi.file_no) as file_no"),
+        // 'sc.lc_contract_no',
+        DB::raw("COALESCE(sc.lc_contract_no,elc.elc_no) as lc_contract_no"),
+        DB::raw("COALESCE(f.file_no,fi.file_no,efile.file_no) as file_no"),
         DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
         )
         ->whereIn('a.status', [1,6])
@@ -339,10 +343,13 @@ class PiForwardingController extends Controller
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")
-                ->orWhereRaw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname ELSE byr.b_shortname END like ?", "%{$request->search}%")
+                ->orWhereRaw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname WHEN a.elc_id IS NOT NULL THEN ebyr.b_shortname ELSE byr.b_shortname END like ?", "%{$request->search}%")
                 ->orWhere('b.sup_name', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
-                ->orWhere('sc.lc_contract_no', 'like', "%{$request->search}%");
+                ->orWhere('fi.file_no', 'like', "%{$request->search}%")
+                ->orWhere('efile.file_no', 'like', "%{$request->search}%")
+                ->orWhere('sc.lc_contract_no', 'like', "%{$request->search}%")
+                ->orWhere('elc.elc_no', 'like', "%{$request->search}%");
             });
         })
         ->orderBy('a.btb_status','asc')
@@ -353,7 +360,7 @@ class PiForwardingController extends Controller
             $q->orderByDesc('a.id');
         });
 
-     
+
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

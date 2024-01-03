@@ -101,7 +101,7 @@ class BillFinaceController extends Controller
                         BTBChildInsurance::where('bill_rcv_id',$id)->update(['finance_settlement_status'=>1]);
                     }
                     $journal = $this->billTrackingService->journal($billReceive);
-                    // dd($journal);
+
                     if($journal['status'] == false)
                     {
                         DB::rollback();

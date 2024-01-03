@@ -124,6 +124,7 @@ function categoryOptions($subCategories, $chosen = 0, $step = 0, $is_fixed_asset
 			}
 			$attributes = implode(',', $attributes);
 			$attributeOptions = implode(',', $attributeOptions);
+
 			$subCategories = $allSubCategories->where('parent_id', $subCategory->id);
 			$data .=    '<option value="'.$subCategory->id.'" '.($chosen == $subCategory->id ? 'selected' : '').' '.($subCategory->subCategory->count() > 0 ? 'disabled' : '').' data-attributes="'.$attributes.'" data-attribute-options="'.$attributeOptions.'" inventory_account_id="'.$subCategory->inventory_account_id.'" cwip_asset_account_id="'.$subCategory->cwip_asset_account_id.'" cogs_account_id="'.$subCategory->cogs_account_id.'" inventory_adjustments_account_id="'.$subCategory->inventory_adjustments_account_id.'" is_fixed_asset="'.$subCategory->is_fixed_asset.'" is_cwip="'.$subCategory->is_cwip.'" depreciation_rate="'.$subCategory->depreciation_rate.'" sales_account_id="'.$subCategory->sales_account_id.'" depreciation_cost_account_id="'.$subCategory->depreciation_cost_account_id.'" depreciation_disposal_account_id="'.$subCategory->depreciation_disposal_account_id.'" data-product-type="'.($subCategory->is_fixed_asset == 1 ? 'fixed_asset' : ($subCategory->is_cwip == 1 ? 'cwip' : 'products')).'" data-service="'.($subCategory->is_service).'">'.spaces($step).$subCategory->name.' '.($subCategories->count() > 0 ? '('.($subCategory->is_fixed_asset == 1 ? 'Fixed Asset' : ($subCategory->is_cwip == 1 ? 'CWIP' : 'Products')).')' : '').'</option>';
 			if($subCategories->count() > 0){
@@ -135,6 +136,50 @@ function categoryOptions($subCategories, $chosen = 0, $step = 0, $is_fixed_asset
 	return $data;
 }
 
+function subCategoryWithCategoryOptions($subCategories, $chosen = 0, $step = 0, $is_fixed_asset = 0, $is_cwip = 0, $allSubCategories = [], $allCategoryAttributes = []){
+	if($step == 0){
+	$allSubCategories = Category::with([
+		'category', 'subCategory',
+	])
+	// ->where('is_fixed_asset', $is_fixed_asset)
+	// ->where('is_cwip', $is_cwip)
+	->orderBy('code')->get();
+	$allCategoryAttributes = \App\Models\PmsModels\CategoryAttribute::all();
+	$subCategories = $allSubCategories->where('parent_id', 0);
+	}
+
+	$data = '';
+	if($subCategories->count() > 0){
+		$categories = $allSubCategories->whereNull('parent_id')->keyBy('id');
+		
+	foreach ($subCategories as $key => $subCategory) {
+		$categoryAttributes = $allCategoryAttributes->where('category_id', $subCategory->id);
+		$attributes = [];
+		$attributeOptions = [];
+		if($categoryAttributes->count() > 0){
+		foreach($categoryAttributes as $key => $categoryAttribute){
+			array_push($attributes, $categoryAttribute->attribute_id);
+			$attributeOptions = array_merge($attributeOptions, (is_array(json_decode($categoryAttribute->options, true)) ? json_decode($categoryAttribute->options, true) : []));
+		}
+		}
+		$attributes = implode(',', $attributes);
+		$attributeOptions = implode(',', $attributeOptions);
+
+		
+
+		$subCategories = $allSubCategories->where('parent_id', $subCategory->id);
+
+		$category = $subCategory->parent_id ? '('.$categories[$subCategory->parent_id]->name.')':'';
+		
+		$data .=    '<option value="'.$subCategory->id.'" '.($chosen == $subCategory->id ? 'selected' : '').' '.($subCategory->subCategory->count() > 0 ? 'disabled' : '').' data-attributes="'.$attributes.'" data-attribute-options="'.$attributeOptions.'" inventory_account_id="'.$subCategory->inventory_account_id.'" cwip_asset_account_id="'.$subCategory->cwip_asset_account_id.'" cogs_account_id="'.$subCategory->cogs_account_id.'" inventory_adjustments_account_id="'.$subCategory->inventory_adjustments_account_id.'" is_fixed_asset="'.$subCategory->is_fixed_asset.'" is_cwip="'.$subCategory->is_cwip.'" depreciation_rate="'.$subCategory->depreciation_rate.'" sales_account_id="'.$subCategory->sales_account_id.'" depreciation_cost_account_id="'.$subCategory->depreciation_cost_account_id.'" depreciation_disposal_account_id="'.$subCategory->depreciation_disposal_account_id.'" data-product-type="'.($subCategory->is_fixed_asset == 1 ? 'fixed_asset' : ($subCategory->is_cwip == 1 ? 'cwip' : 'products')).'" data-service="'.($subCategory->is_service).'">'.spaces($step).$subCategory->name.$category.($subCategories->count() > 0 ? '('.($subCategory->is_fixed_asset == 1 ? 'Fixed Asset' : ($subCategory->is_cwip == 1 ? 'CWIP' : 'Products')).')' : '').'</option>';
+		if($subCategories->count() > 0){
+			$data .= subCategoryWithCategoryOptions($subCategories, $chosen, $step+1, $is_fixed_asset, $is_cwip, $allSubCategories, $allCategoryAttributes);
+		}
+	}
+	}
+
+	return $data;
+}
 function getProductAttributes($product_id){
 	$attributes = ProductAttribute::with(['attributeOption', 'attributeOption.attribute'])
 	->where('product_id', $product_id)

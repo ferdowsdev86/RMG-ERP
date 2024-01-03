@@ -673,6 +673,8 @@ class ReportBuilderController extends Controller
     {
         $input = $request->all();
 
+        // dd($input);
+
         $from_date = $to_date = '';
         if(isset($input['from_date']) && !empty($input['from_date']))
         {
@@ -717,12 +719,23 @@ class ReportBuilderController extends Controller
         $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = $total_avg_width =  0;
         if(!$fabric_inspection->isEmpty())
         {
+        //    dd($fabric_inspection);
             $total_defect_points = collect($fabric_inspection)->sum('total_point');
             $total_inspected_yds = collect($fabric_inspection)->sum('inv_yds');
             $total_inspected_rolls = collect($fabric_inspection)->count();
-            $total_avg_width = number_format((collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls),2,'.','');
+            // dd($total_inspected_rolls);
+            
+            $tActWidth = collect($fabric_inspection)->where('act_width', '!=', '')->sum('act_width')??0;
+            if($tActWidth > 0){
+                $total_avg_width = number_format((collect($fabric_inspection)->where('act_width', '!=', '')->sum('act_width')/$total_inspected_rolls),2,'.','');
+            } else {
+                $total_avg_width = number_format((collect($fabric_inspection)->where('inv_width', '!=', '')->sum('inv_width')/$total_inspected_rolls),2,'.','');
+            }
+            // dd($total_avg_width);
             // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
+            // dd($total_defect_points, $total_inspected_yds, $total_avg_width);
             $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
+            // dd("hi");
             $defect_points = DB::table('mbm_store_inventory.st_defect_point')
                 ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
 
@@ -732,7 +745,7 @@ class ReportBuilderController extends Controller
                 ->whereIn('ins_fab_id',collect($fabric_inspection)->pluck('id')->all())
                 ->orderBy('id','asc')
                 ->get())->groupBy('ins_fab_id');
-
+            // dd($data);
             $fabric_inspection = collect($fabric_inspection)->map(function($q) use ($defect_points,$fabric_defects){
                 $fabric_defect_points = isset($fabric_defects[$q->id]) ? collect($fabric_defects[$q->id])->groupBy('defect_point_id') : [];
                 $q->defect_points = collect($defect_points)->map(function($d) use ($fabric_defect_points){
@@ -751,7 +764,7 @@ class ReportBuilderController extends Controller
             $comment = '';
             $roll_comment = '';
             $defect_fabric_roll = collect($fabric_inspection)->where('avg_point','>',24)->sortByDesc('avg_point');
-
+            
             if(count($defect_fabric_roll) > 0)
             {
                 $highest_defect_fabric_roll = $defect_fabric_roll->first();
@@ -805,13 +818,14 @@ class ReportBuilderController extends Controller
         $inspection_master->total_point = $total_point;
         $inspection_master->total_defect_points = $total_defect_points;
         $data['report'] = $inspection_master;
-
+        
         if($from_date && $to_date)
         {
             $data['date'] = date('d-M-Y',strtotime($from_date)).' To '.date('d-M-Y',strtotime($to_date));
         }else{
             $data['date'] = date('d-M-Y');
         }
+        
         return $data;
     }
 

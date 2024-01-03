@@ -36,7 +36,8 @@ class PurchaseOrder extends Model
         'cost_centre_id',
         'is_service',
         'estimate_total_price',
-        'estimate_gross_price'
+        'estimate_gross_price',
+        'iou_id'
     ];
 
     public function relQuotation()

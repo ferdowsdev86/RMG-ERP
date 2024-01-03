@@ -16,227 +16,252 @@
                 </div>
                 <div class="modal-body">
                     <div class="modal-content-result content-result" id="body_result_section">
-                        <div class="row">
-                            <div class="col-2">
-                                <div class="form-group has-required has-float-label">
-                                    <v-select class="select-data" v-model="inputField.type"
-                                        :options="['Internal', 'External']" placeholder="Choose Type..."></v-select>
-                                    <label for="type"> Type </label>
-                                </div>
-                            </div>
-                            <div class="col-4">
-                                <div class="form-group has-float-label">
-                                    <input type="file" class="form-control"
-                                            style="line-height: 17px; margin-bottom: 0px;"
-                                            @change="onFileChange($event)" id="files" ref="files"
-                                            multiple="multiple"/>
-                                    <label :for="'file_path'">File</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-2 col-sm-4" v-if="fields.id">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" class="form-control text-right" id="package_qty" v-model="inputField.file_no" readonly>
-                                    <label for="import_master_id" >File No.</label>
-                                </div>
-                            </div>
-                            <div class="col-md-2 col-sm-4" v-else>
-                                <div class="form-group has-required has-float-label">
-                                    <v-select v-model="inputField.file_id" :filterable="false" @input="setFileData()"
-                                        :options="files" label="file_no" :reduce="file => file.file_id" @search="onSearch"
-                                        id="file_no" placeholder="Type to search File No. ...">
-                                        <template slot="no-options">
-                                            Type to search File No. ...
-                                        </template>
-                                    </v-select>
-                                    <label for="file_no">File No.</label>
-                                </div>
-                            </div>
-                            <div class="col-md-2 col-sm-4" v-if="fields.id">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" class="form-control text-right" id="bl_no" v-model="inputField.bl_no" readonly>
-                                    <label for="bl_no" >BL No.</label>
-                                </div>
-                            </div>
-                            <div class="col-md-2 col-sm-4" v-else>
-                                <div class="form-group has-required has-float-label">
-                                    <v-select v-model="inputField.import_master_id" @input="setConsignmentData()"
-                                        :options="consignments" label="bl_no"
-                                        :reduce="consignment => consignment.import_master_id" id="import_master_id"
-                                        placeholder="Type to search BL No. ...">
-                                        <template slot="no-options">
-                                            Type to search BL No. ...
-                                        </template>
-                                    </v-select>
-                                    <label for="import_master_id">BL No.</label>
-                                </div>
-                            </div>
 
-                            <div class="col-md-2 col-sm-4">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" class="form-control text-right" id="bl_date"
-                                        v-model="inputField.bl_date" readonly>
-                                    <label for="bl_date">BL Date</label>
+                        <template v-if="loader">
+                            <div class="row">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-2 col-sm-4">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" class="form-control text-right" id="ctns"
-                                        v-model="inputField.package" readonly>
-                                    <label for="ctns">CTNS</label>
+                        </template>
+                        <template v-else>
+                            <div class="row">
+                                <div class="col-2">
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select class="select-data" v-model="inputField.type"
+                                            :options="['Internal', 'External']" placeholder="Choose Type..."></v-select>
+                                        <label for="type"> Type </label>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group has-float-label">
+                                        <input type="file" class="form-control"
+                                                style="line-height: 17px; margin-bottom: 0px;"
+                                                @change="onFileChange($event)" id="files" ref="files"
+                                                multiple="multiple"/>
+                                        <label :for="'file_path'">File</label>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-2 col-sm-4">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" class="form-control text-right" id="pkg_value"
-                                        v-model="inputField.pkg_value" readonly>
-                                    <label for="pkg_value">INV Value US $</label>
+                            <div class="row">
+                                <div class="col-md-2 col-sm-4" v-if="fields.id">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" class="form-control text-right" id="package_qty" v-model="inputField.file_no" readonly>
+                                        <label for="import_master_id" >File No.</label>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-2 col-sm-4">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" class="form-control" id="bill_no"
-                                        v-model="inputField.bill_no">
-                                    <label for="bill_no">B/E NO.</label>
+                                <div class="col-md-2 col-sm-4" v-else>
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select v-model="inputField.file_id" :filterable="false" @input="setFileData()"
+                                            :options="files" label="file_no" :reduce="file => file.file_id" @search="onSearch"
+                                            id="file_no" placeholder="Type to search File No. ...">
+                                            <template slot="no-options">
+                                                Type to search File No. ...
+                                            </template>
+                                        </v-select>
+                                        <label for="file_no">File No.</label>
+                                    </div>
                                 </div>
-                            </div>
+                                <div class="col-md-2 col-sm-4" v-if="fields.id">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" class="form-control text-right" id="bl_no" v-model="inputField.bl_no" readonly>
+                                        <label for="bl_no" >BL No.</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-sm-4" v-else>
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select v-model="inputField.import_master_id" @input="setConsignmentData()"
+                                            :options="consignments" label="bl_no"
+                                            :reduce="consignment => consignment.import_master_id" id="import_master_id"
+                                            placeholder="Type to search BL No. ...">
+                                            <template slot="no-options">
+                                                Type to search BL No. ...
+                                            </template>
+                                        </v-select>
+                                        <label for="import_master_id">BL No.</label>
+                                    </div>
+                                </div>
 
-                        </div>
-                        <div class="row" v-if="inputField.type == 'Internal'">
-                            <div class="col-md-12">
-                                <table class="table table-bordered table-sm" id="invoice_table">
-                                    <tbody>
-                                        <tr>
-                                            <td class="text-left"
-                                                style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
-                                                <b style="font-size: 16px;">Miscellaneous</b>
-                                            </td>
-                                            <!-- <td class="text-left"
-                                                style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
-                                                <b style="font-size: 16px;">Account</b>
-                                            </td> -->
-                                            <td class="text-center"
-                                                style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
-                                                <b>Inc.&nbsp;(+)&nbsp;/&nbsp;Exc.&nbsp;(-)</b>
-                                            </td>
-                                            <td colspan="2"
-                                                style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
-                                            </td>
-                                        </tr>
-                                        <template v-for="(group, i) in inputField.internal.category_groups">
-                                            <template v-for="(category, j) in group">
-                                                <tr :key="i + '_' + j">
-                                                    <td style="font-weight:bold;" colspan="5"><span v-if="i === 0">{{
-                                                        alphabets[j] }}) </span>{{ category.cat_name }}</td>
-                                                </tr>
-                                                <tr v-for="(type, k) in category.type_list" :key="i + '_' + j + '_' + k">
-                                                    <td>{{ k + 1 }}. {{ type.type_name }}</td>
-                                                    <!-- <td>
-                                                        <v-select
-                                                            v-if="type.type_id == 60 || type.type_id == 33 || type.type_id == 34 || type.type_id == 35 || type.type_id == 36"
-                                                            v-model="type.account_id" :options="chart_of_accounts"
-                                                            label="value" :reduce="(acc) => acc.id"
-                                                            :selectable="acc => acc.selectable"
-                                                            placeholder="Select Account..." :required="type.amount > 0 ? true : false" />
-                                                    </td> -->
-                                                    <td class="text-center">
-                                                        <label class="switch">
-                                                            <input type="checkbox" @click="toggleCheckbox(type)"
-                                                                :checked="parseInt(type.calculation) === 2 ? true : false">
-                                                            <div class="slider round"></div>
-                                                        </label>
+                                <div class="col-md-2 col-sm-4">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" class="form-control text-right" id="bl_date"
+                                            v-model="inputField.bl_date" readonly>
+                                        <label for="bl_date">BL Date</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-sm-4">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" class="form-control text-right" id="ctns"
+                                            v-model="inputField.package" readonly>
+                                        <label for="ctns">CTNS</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-sm-4">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" class="form-control text-right" id="pkg_value"
+                                            v-model="inputField.pkg_value" readonly>
+                                        <label for="pkg_value">INV Value US $</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-sm-4">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" class="form-control" id="bill_no"
+                                            v-model="inputField.bill_no">
+                                        <label for="bill_no">B/E NO.</label>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row" v-if="inputField.type == 'Internal'">
+                                <div class="col-md-12">
+                                    <table class="table table-bordered table-sm" id="invoice_table">
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-left"
+                                                    style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
+                                                    <b style="font-size: 16px;">Miscellaneous</b>
+                                                </td>
+                                                <!-- <td class="text-left"
+                                                    style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
+                                                    <b style="font-size: 16px;">Account</b>
+                                                </td> -->
+                                                <td class="text-center"
+                                                    style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
+                                                    <b>Inc.&nbsp;(+)&nbsp;/&nbsp;Exc.&nbsp;(-)</b>
+                                                </td>
+                                                <td colspan="2"
+                                                    style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;">
+                                                </td>
+                                            </tr>
+                                            <template v-for="(group, i) in inputField.internal.category_groups">
+                                                <template v-for="(category, j) in group">
+                                                    <tr :key="i + '_' + j">
+                                                        <td style="font-weight:bold;" colspan="5"><span v-if="i === 0">{{
+                                                            alphabets[j] }}) </span>{{ category.cat_name }}</td>
+                                                    </tr>
+                                                    <tr v-for="(type, k) in category.type_list" :key="i + '_' + j + '_' + k">
+                                                        <td>{{ k + 1 }}. {{ type.type_name }}</td>
+                                                        <!-- <td>
+                                                            <v-select
+                                                                v-if="type.type_id == 60 || type.type_id == 33 || type.type_id == 34 || type.type_id == 35 || type.type_id == 36"
+                                                                v-model="type.account_id" :options="chart_of_accounts"
+                                                                label="value" :reduce="(acc) => acc.id"
+                                                                :selectable="acc => acc.selectable"
+                                                                placeholder="Select Account..." :required="type.amount > 0 ? true : false" />
+                                                        </td> -->
+                                                        <td class="text-center">
+                                                            <label class="switch">
+                                                                <input type="checkbox" @click="toggleCheckbox(type)"
+                                                                    :checked="parseInt(type.calculation) === 2 ? true : false">
+                                                                <div class="slider round"></div>
+                                                            </label>
+                                                        </td>
+                                                        <td class="text-right" style="border-right:1px solid white;">TK</td>
+                                                        <td style="border-left:1px solid white;">
+                                                            <input style="font-size:14px;" type="text" v-model="type.amount"
+                                                                @input="calculateTotal()"
+                                                                class="form-control text-right input_size bg-white"
+                                                                :id="`miscellaneous_${i + '_' + j + '_' + k}`"></input>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <tr :key="i">
+                                                    <td>
+                                                        <b style="font-size: 14px;" v-if="i === 0">
+                                                            Miscellaneous Account
+                                                        </b>
                                                     </td>
-                                                    <td class="text-right" style="border-right:1px solid white;">TK</td>
-                                                    <td style="border-left:1px solid white;">
-                                                        <input style="font-size:14px;" type="text" v-model="type.amount"
-                                                            @input="calculateTotal()"
-                                                            class="form-control text-right input_size bg-white"
-                                                            :id="`miscellaneous_${i + '_' + j + '_' + k}`"></input>
+                                                    <!-- <td style="width: 450px;">
+                                                        <v-select v-if="i === 0"
+                                                            v-model="inputField.internal.miscellaneous_account_id"
+                                                            :options="chart_of_accounts" label="value" :reduce="(acc) => acc.id"
+                                                            :selectable="acc => acc.selectable"
+                                                            placeholder="Select Account..." :required="inputField.internal.total_miscellaneous_cost > 0 ? true : false"/>
+                                                    </td> -->
+                                                    <td class="text-right">
+                                                        <b style="font-size: 14px;">
+                                                            SUB&nbsp;TOTAL
+                                                        </b>
+                                                    </td>
+                                                    <td class="text-right" style="border-right:1px solid white;"><b
+                                                            style="font-size: 14px;">TK</b></td>
+                                                    <td class="text-right" v-if="i === 0" style="border-left:1px solid white;">
+                                                        <b style="font-size: 14px;">{{
+                                                            inputField.internal.total_miscellaneous_cost }}</b>
+                                                    </td>
+                                                    <td class="text-right" v-if="i === 1" style="border-left:1px solid white;">
+                                                        <b style="font-size: 14px;">{{ inputField.internal.total_charge }}</b>
                                                     </td>
                                                 </tr>
                                             </template>
-                                            <tr :key="i">
-                                                <td>
-                                                    <b style="font-size: 14px;" v-if="i === 0">
-                                                        Miscellaneous Account
-                                                    </b>
+
+
+
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="bg-primary">
+                                                <td class="text-right" colspan="2"><b style="font-size: 14px;">GRAND TOTAL</b>
                                                 </td>
-                                                <!-- <td style="width: 450px;">
-                                                    <v-select v-if="i === 0"
-                                                        v-model="inputField.internal.miscellaneous_account_id"
-                                                        :options="chart_of_accounts" label="value" :reduce="(acc) => acc.id"
-                                                        :selectable="acc => acc.selectable"
-                                                        placeholder="Select Account..." :required="inputField.internal.total_miscellaneous_cost > 0 ? true : false"/>
-                                                </td> -->
-                                                <td class="text-right">
-                                                    <b style="font-size: 14px;">
-                                                        SUB&nbsp;TOTAL
-                                                    </b>
+                                                <td class="text-right" style="border-right:1px solid #089bab;">
+                                                    <b style="font-size: 14px;">TK</b>
                                                 </td>
-                                                <td class="text-right" style="border-right:1px solid white;"><b
-                                                        style="font-size: 14px;">TK</b></td>
-                                                <td class="text-right" v-if="i === 0" style="border-left:1px solid white;">
-                                                    <b style="font-size: 14px;">{{
-                                                        inputField.internal.total_miscellaneous_cost }}</b>
-                                                </td>
-                                                <td class="text-right" v-if="i === 1" style="border-left:1px solid white;">
-                                                    <b style="font-size: 14px;">{{ inputField.internal.total_charge }}</b>
+                                                <td class="text-right" style="border-left:1px solid #089bab;">
+                                                    <b style="font-size: 14px;">{{ inputField.internal.grand_total }}</b>
                                                 </td>
                                             </tr>
-                                        </template>
-
-
-
-                                    </tbody>
-                                    <tfoot>
-                                        <tr class="bg-primary">
-                                            <td class="text-right" colspan="2"><b style="font-size: 14px;">GRAND TOTAL</b>
-                                            </td>
-                                            <td class="text-right" style="border-right:1px solid #089bab;">
-                                                <b style="font-size: 14px;">TK</b>
-                                            </td>
-                                            <td class="text-right" style="border-left:1px solid #089bab;">
-                                                <b style="font-size: 14px;">{{ inputField.internal.grand_total }}</b>
-                                            </td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                                        </tfoot>
+                                    </table>
+                                </div>
                             </div>
-                        </div>
-                        <div class="row" v-if="inputField.type == 'External'">
-                            <div class="col-md-12">
-                                <table class="table table-bordered table-sm" id="invoice_table">
-                                    <tbody>
+                            <div class="row" v-if="inputField.type == 'External'">
+                                <div class="col-md-12">
+                                    <table class="table table-bordered table-sm" id="invoice_table">
+                                        <tbody>
 
-                                        <tr v-for="(type, i) in inputField.external.category" :key="i">
-                                            <td style="font-weight:bold;"><span>{{alphabets[i] }}) </span>{{ type.type_name }}
-                                            </td>
-                                            <!-- <td style="width: 450px;">
-                                                <v-select v-model="type.account_id" :options="chart_of_accounts"
-                                                    label="value" :reduce="(acc) => acc.id"
-                                                    :selectable="acc => acc.selectable" placeholder="Select Account..." />
-                                            </td> -->
-                                            <td style="border-left:1px solid white;">
-                                                <input style="font-size:14px;" type="text" v-model="type.amount"
-                                                    @input="calculateExtTotal()"
-                                                    class="form-control text-right input_size bg-white"
-                                                    :id="`external_cost_${i}`" />
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr class="bg-primary">
-                                            <td class="text-right"><b style="font-size: 14px;">GRAND TOTAL</b>
-                                            </td>
-                                            <td class="text-right" style="border-left:1px solid #089bab;">
-                                                <b style="font-size: 14px;">Tk {{ inputField.external.grand_total }}</b>
-                                            </td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                                            <tr v-for="(type, i) in inputField.external.category" :key="i">
+                                                <td style="font-weight:bold;"><span>{{alphabets[i] }}) </span>{{ type.type_name }}
+                                                </td>
+                                                <!-- <td style="width: 450px;">
+                                                    <v-select v-model="type.account_id" :options="chart_of_accounts"
+                                                        label="value" :reduce="(acc) => acc.id"
+                                                        :selectable="acc => acc.selectable" placeholder="Select Account..." />
+                                                </td> -->
+                                                <td style="border-left:1px solid white;">
+                                                    <input style="font-size:14px;" type="text" v-model="type.amount"
+                                                        @input="calculateExtTotal()"
+                                                        class="form-control text-right input_size bg-white"
+                                                        :id="`external_cost_${i}`" />
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="bg-primary">
+                                                <td class="text-right"><b style="font-size: 14px;">GRAND TOTAL</b>
+                                                </td>
+                                                <td class="text-right" style="border-left:1px solid #089bab;">
+                                                    <b style="font-size: 14px;">Tk {{ inputField.external.grand_total }}</b>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
                             </div>
-                        </div>
+                        </template>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -264,6 +289,7 @@ export default {
     name: "CNFChargeImport",
     data() {
         return {
+            loader:false,
             files: [],
             bill_files:[],
             consignments: [],
@@ -299,12 +325,10 @@ export default {
     mounted() {
     },
     created() {
+        this.loader = true;
         this.getCategories();
         _.merge(this.inputField, this.fields);
-        if(this.fields.id)
-        {
-            this.editItem();
-        }
+
     },
     computed: {
 
@@ -316,6 +340,13 @@ export default {
                     this.inputField.internal.category_groups = response.data.internal_categories;
                     this.inputField.external.category = response.data.external_categories;
                     this.chart_of_accounts = response.data.chart_of_accounts;
+                    if(this.fields.id)
+                    {
+                        this.editItem();
+                    }else{
+                        this.loader = false;
+                    }
+
                 })
                 .catch(error => {
                     console.log(error)
@@ -328,6 +359,7 @@ export default {
             axios
                 .get(`/commercial/import/cf_import_bill_show/${this.fields.subject_id}`)
                 .then((response) => {
+                    this.loader = false;
                     if(response.data.type === 'success')
                     {
                         const bill = response.data.bill;
@@ -354,7 +386,7 @@ export default {
                         Object.values(this.inputField.internal.category_groups).forEach((group,key) => {
                             Object.values(group).forEach((category) => {
                                 Object.values(category.type_list).forEach((type) => {
-                                    // console.log(type.type_id);
+
                                     let bill_child = bill.childs[type.type_id];
                                     type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
                                     type.calculation = bill_child ? bill_child.calculation : type.calculation;
@@ -520,6 +552,7 @@ export default {
                     .then((res) => {
                         if (res.data.type === 'success') {
                             this.$emit('resoldTableData');
+                            this.$parent.supplierInvoice = false;
                             this.$emit('hideModal');
                         }
                         this.btn_loader = false;

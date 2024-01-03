@@ -294,7 +294,7 @@ class ProductController extends Controller
             'unit_price' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
             // 'sku' => ['required'],
             'supplier' => ['required'],
-            'inventory_account_id' => ['required'],
+            // 'inventory_account_id' => ['required'],
             // 'inventory_adjustments_account_id' => ['required'],
         ]);
 
@@ -368,7 +368,7 @@ class ProductController extends Controller
             })
             ->get();
 
-            
+
 
             $count = 0;
             if(isset($products[0])){
@@ -385,12 +385,12 @@ class ProductController extends Controller
             }
             else
             {
-                
+
                 $productExist = Product::where([
                     ['id', '!=', $product->id],
                     ['name', $product->name],
                     ['category_id', $product->category_id]
-                ])->exists(); 
+                ])->exists();
 
                 if($productExist){
                     return response()->json([
@@ -539,7 +539,7 @@ class ProductController extends Controller
             'tax' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
             'supplier' => ['required'],
 
-            'inventory_account_id' => ['required'],
+            // 'inventory_account_id' => ['required'],
             // 'cogs_account_id' => ['required'],
             // 'inventory_adjustments_account_id' => ['required'],
         ]);

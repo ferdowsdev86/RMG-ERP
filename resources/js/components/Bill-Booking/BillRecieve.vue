@@ -484,42 +484,44 @@
                                     <br/>
                                 </li>
                             </div>
-                            <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
-                                <table class="table table-bordered table-sm">
-                                    <tbody>
-                                        <tr>
-                                            <td>Description</td>
-                                            <td>Amount</td>
-                                            <td>Action</td>
-                                        </tr>
-                                        <tr v-for="(invoice_information,i) in fields.invoice_information"
-                                            :key="i">
-                                            <td>
-                                                <input type="text" class="form-control" :id="'description-'+i"
-                                                        v-model="invoice_information.description"
-                                                        placeholder="Invoice Date" autocomplete="off" required/>
-                                            </td>
-                                            <td>
-                                                <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
-                                                        v-model="invoice_information.amount" @input="calculateTotalAmount"
-                                                        placeholder="Invoice Date" autocomplete="off" required/>
-                                            </td>
-                                            <td>
-                                                <button v-if="i !== 0" type="button"
-                                                    class="btn btn-xs btn-danger text-white"
-                                                    @click="removeBillRecieveRow(i)">
-                                                <i class="ace-icon fa fa-trash"></i>
-                                            </button>
+                            <template v-if="fields.transport_bill_type">
+                                <template v-if="(parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1 || parseInt(fields.bill_receive_type) === 10 || parseInt(fields.bill_receive_type) === 15)">
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <td>Description</td>
+                                                <td>Amount</td>
+                                                <td>Action</td>
+                                            </tr>
+                                            <tr v-for="(invoice_information,i) in fields.invoice_information"
+                                                :key="i">
+                                                <td>
+                                                    <input type="text" class="form-control" :id="'description-'+i"
+                                                            v-model="invoice_information.description"
+                                                         autocomplete="off" required/>
+                                                </td>
+                                                <td>
+                                                    <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
+                                                            v-model="invoice_information.amount" @input="calculateTotalAmount"
+                                                             autocomplete="off" required/>
+                                                </td>
+                                                <td>
+                                                    <button v-if="i !== 0" type="button"
+                                                        class="btn btn-xs btn-danger text-white"
+                                                        @click="removeBillRecieveRow(i)">
+                                                    <i class="ace-icon fa fa-trash"></i>
+                                                </button>
 
-                                            <button type="button" v-if="i == 0"
-                                                    class="btn btn-xs btn-success text-white"
-                                                    @click="addBillRecieveRow">
-                                                <i class="ace-icon fa fa-plus"></i>
-                                            </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                                <button type="button" v-if="i == 0"
+                                                        class="btn btn-xs btn-success text-white"
+                                                        @click="addBillRecieveRow">
+                                                    <i class="ace-icon fa fa-plus"></i>
+                                                </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </template>
                             </template>
                             <!-- <div class="col-6" style="margin-top: 0px;">
                                 <button type="button" class="btn btn-sm btn-success text-white" @click="invoice">
@@ -965,6 +967,7 @@
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
+                                                <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
                                             <td><b>Amount</b></td>
                                             <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>

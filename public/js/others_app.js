@@ -4956,6 +4956,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         axios.post("/bill_tracking/bill_receive/export_cnf_bill_store", formData, config).then(function (res) {
           if (res.data.type === 'success') {
             _this5.$emit('resoldTableData');
+            _this5.$parent.supplierInvoice = false;
             _this5.$emit('hideModal');
           }
           _this5.btn_loader = false;
@@ -5105,6 +5106,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   name: "CNFChargeImport",
   data: function data() {
     return {
+      loader: false,
       files: [],
       bill_files: [],
       consignments: [],
@@ -5137,11 +5139,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ["fields"],
   mounted: function mounted() {},
   created: function created() {
+    this.loader = true;
     this.getCategories();
     _.merge(this.inputField, this.fields);
-    if (this.fields.id) {
-      this.editItem();
-    }
   },
   computed: {},
   methods: {
@@ -5157,6 +5157,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   _this.inputField.internal.category_groups = response.data.internal_categories;
                   _this.inputField.external.category = response.data.external_categories;
                   _this.chart_of_accounts = response.data.chart_of_accounts;
+                  if (_this.fields.id) {
+                    _this.editItem();
+                  } else {
+                    _this.loader = false;
+                  }
                 })["catch"](function (error) {
                   console.log(error);
                   _this.errors = true;
@@ -5173,6 +5178,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var _this2 = this;
       this.loader = true;
       axios.get("/commercial/import/cf_import_bill_show/".concat(this.fields.subject_id)).then(function (response) {
+        _this2.loader = false;
         if (response.data.type === 'success') {
           var bill = response.data.bill;
           _this2.inputField.subject_id = bill.id;
@@ -5196,7 +5202,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           Object.values(_this2.inputField.internal.category_groups).forEach(function (group, key) {
             Object.values(group).forEach(function (category) {
               Object.values(category.type_list).forEach(function (type) {
-                // console.log(type.type_id);
                 var bill_child = bill.childs[type.type_id];
                 type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
                 type.calculation = bill_child ? bill_child.calculation : type.calculation;
@@ -5346,6 +5351,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         axios.post("/bill_tracking/bill_receive/import_cnf_bill_store", formData, config).then(function (res) {
           if (res.data.type === 'success') {
             _this6.$emit('resoldTableData');
+            _this6.$parent.supplierInvoice = false;
             _this6.$emit('hideModal');
           }
           _this6.btn_loader = false;
@@ -14819,7 +14825,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
-  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5;
+  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5, _vm$viewData$supplier6;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -15467,7 +15473,7 @@ var render = function render() {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_c("tr", [_vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.bill_receive_type ? (_vm$billTypeList$find = _vm.billTypeList.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.bill_receive_type);
-  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.company_name))]) : _vm._e()]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
+  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.vehicle_no))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier6 = _vm.viewData.supplier) === null || _vm$viewData$supplier6 === void 0 ? void 0 : _vm$viewData$supplier6.company_name))]) : _c("span", [_vm._v(_vm._s(_vm.viewData.supplier_name))])]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.currency);
   }).currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.viewData.amount)))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.unitList.find(function (item) {
     return parseInt(item.hr_unit_id) === parseInt(_vm.viewData.unit_id);
@@ -15683,7 +15689,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
-  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5;
+  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5, _vm$viewData$supplier6;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -16331,7 +16337,7 @@ var render = function render() {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_c("tr", [_vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.bill_receive_type ? (_vm$billTypeList$find = _vm.billTypeList.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.bill_receive_type);
-  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.company_name))]) : _vm._e()]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
+  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.vehicle_no))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier6 = _vm.viewData.supplier) === null || _vm$viewData$supplier6 === void 0 ? void 0 : _vm$viewData$supplier6.company_name))]) : _c("span", [_vm._v(_vm._s(_vm.viewData.supplier_name))])]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.currency);
   }).currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.viewData.amount)))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.unitList.find(function (item) {
     return parseInt(item.hr_unit_id) === parseInt(_vm.viewData.unit_id);
@@ -16531,7 +16537,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
-  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5;
+  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5, _vm$viewData$supplier6;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -17203,7 +17209,7 @@ var render = function render() {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.bill_receive_type ? (_vm$billTypeList$find = _vm.billTypeList.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.bill_receive_type);
-  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.company_name))]) : _vm._e()]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
+  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.vehicle_no))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier6 = _vm.viewData.supplier) === null || _vm$viewData$supplier6 === void 0 ? void 0 : _vm$viewData$supplier6.company_name))]) : _c("span", [_vm._v(_vm._s(_vm.viewData.supplier_name))])]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.currency);
   }).currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.viewData.amount)))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.unitList.find(function (item) {
     return parseInt(item.hr_unit_id) === parseInt(_vm.viewData.unit_id);
@@ -17605,7 +17611,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
-  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5;
+  var _vm$billTypeList$find, _vm$viewData$supplier, _vm$viewData$supplier2, _vm$viewData$supplier3, _vm$viewData$supplier4, _vm$viewData$supplier5, _vm$viewData$supplier6;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -18214,7 +18220,7 @@ var render = function render() {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.bill_receive_type ? (_vm$billTypeList$find = _vm.billTypeList.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.bill_receive_type);
-  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.company_name))]) : _vm._e()]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
+  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.vehicle_no))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier6 = _vm.viewData.supplier) === null || _vm$viewData$supplier6 === void 0 ? void 0 : _vm$viewData$supplier6.company_name))]) : _c("span", [_vm._v(_vm._s(_vm.viewData.supplier_name))])]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.currency);
   }).currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.viewData.amount)))]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.unitList.find(function (item) {
     return parseInt(item.hr_unit_id) === parseInt(_vm.viewData.unit_id);
@@ -19561,9 +19567,9 @@ var render = function render() {
         target: "_blank"
       }
     }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
-  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.transport_bill_type && parseInt(_vm.attributes.transport_bill_types.find(function (item) {
+  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.transport_bill_type ? [parseInt(_vm.attributes.transport_bill_types.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.fields.transport_bill_type);
-  }).ledger_type) === 1 ? [_c("table", {
+  }).ledger_type) === 1 || parseInt(_vm.fields.bill_receive_type) === 10 || parseInt(_vm.fields.bill_receive_type) === 15 ? [_c("table", {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.fields.invoice_information, function (invoice_information, i) {
     return _c("tr", {
@@ -19579,7 +19585,6 @@ var render = function render() {
       attrs: {
         type: "text",
         id: "description-" + i,
-        placeholder: "Invoice Date",
         autocomplete: "off",
         required: ""
       },
@@ -19604,7 +19609,6 @@ var render = function render() {
         type: "number",
         min: "0",
         id: "amount-" + i,
-        placeholder: "Invoice Date",
         autocomplete: "off",
         required: ""
       },
@@ -19640,7 +19644,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-plus"
     })]) : _vm._e()])]);
-  })], 2)])] : _vm._e(), _vm._v(" "), _vm.fields.commercial_invoice.length > 0 ? _c("div", {
+  })], 2)])] : _vm._e()] : _vm._e(), _vm._v(" "), _vm.fields.commercial_invoice.length > 0 ? _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm"
@@ -20577,7 +20581,7 @@ var render = function render() {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.bill_receive_type ? (_vm$billTypeList$find = _vm.billTypeList.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.bill_receive_type);
-  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v(_vm._s(_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? "Vehicle No" : "Supplier"))])]), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.vehicle_no))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier6 = _vm.viewData.supplier) === null || _vm$viewData$supplier6 === void 0 ? void 0 : _vm$viewData$supplier6.company_name))]) : _vm._e()]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
+  })) === null || _vm$billTypeList$find === void 0 ? void 0 : _vm$billTypeList$find.bill_type : ""))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.invoice_no))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(_vm.viewData.bill_of_date)))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v(_vm._s(_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? "Vehicle No" : "Supplier"))])]), _vm._v(" "), _c("td", [_vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier = _vm.viewData.supplier) === null || _vm$viewData$supplier === void 0 ? void 0 : _vm$viewData$supplier.sup_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier2 = _vm.viewData.supplier) === null || _vm$viewData$supplier2 === void 0 ? void 0 : _vm$viewData$supplier2.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier3 = _vm.viewData.supplier) === null || _vm$viewData$supplier3 === void 0 ? void 0 : _vm$viewData$supplier3.vehicle_no))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier4 = _vm.viewData.supplier) === null || _vm$viewData$supplier4 === void 0 ? void 0 : _vm$viewData$supplier4.ship_company_name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier5 = _vm.viewData.supplier) === null || _vm$viewData$supplier5 === void 0 ? void 0 : _vm$viewData$supplier5.name))]) : _vm.viewData.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_vm$viewData$supplier6 = _vm.viewData.supplier) === null || _vm$viewData$supplier6 === void 0 ? void 0 : _vm$viewData$supplier6.company_name))]) : _c("span", [_vm._v(_vm._s(_vm.viewData.supplier_name))])]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.currencies.find(function (item) {
     return parseInt(item.id) === parseInt(_vm.viewData.currency);
   }).currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.viewData.amount)))]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.attributes.unitList.find(function (item) {
     return parseInt(item.hr_unit_id) === parseInt(_vm.viewData.unit_id);
@@ -21687,7 +21691,7 @@ var render = function render() {
     attrs: {
       id: "body_result_section"
     }
-  }, [_c("div", {
+  }, [_vm.loader ? [_vm._m(0)] : [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-2"
@@ -21797,7 +21801,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                        Type to search File No. ...\n                                    ")])], 2), _vm._v(" "), _c("label", {
+  }, [_vm._v("\n                                            Type to search File No. ...\n                                        ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
       "for": "file_no"
     }
@@ -21859,7 +21863,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                        Type to search BL No. ...\n                                    ")])], 2), _vm._v(" "), _c("label", {
+  }, [_vm._v("\n                                            Type to search BL No. ...\n                                        ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
       "for": "import_master_id"
     }
@@ -21991,7 +21995,7 @@ var render = function render() {
     attrs: {
       id: "invoice_table"
     }
-  }, [_c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.inputField.internal.category_groups, function (group, i) {
+  }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.inputField.internal.category_groups, function (group, i) {
     return [_vm._l(group, function (category, j) {
       return [_c("tr", {
         key: i + "_" + j
@@ -22066,7 +22070,7 @@ var render = function render() {
       staticStyle: {
         "font-size": "14px"
       }
-    }, [_vm._v("\n                                                    Miscellaneous Account\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._m(1, true), _vm._v(" "), _vm._m(2, true), _vm._v(" "), i === 0 ? _c("td", {
+    }, [_vm._v("\n                                                        Miscellaneous Account\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), i === 0 ? _c("td", {
       staticClass: "text-right",
       staticStyle: {
         "border-left": "1px solid white"
@@ -22087,7 +22091,7 @@ var render = function render() {
     }, [_vm._v(_vm._s(_vm.inputField.internal.total_charge))])]) : _vm._e()])];
   })], 2), _vm._v(" "), _c("tfoot", [_c("tr", {
     staticClass: "bg-primary"
-  }, [_vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
+  }, [_vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     staticStyle: {
       "border-left": "1px solid #089bab"
@@ -22112,7 +22116,7 @@ var render = function render() {
       staticStyle: {
         "font-weight": "bold"
       }
-    }, [_c("span", [_vm._v(_vm._s(_vm.alphabets[i]) + ") ")]), _vm._v(_vm._s(type.type_name) + "\n                                        ")]), _vm._v(" "), _c("td", {
+    }, [_c("span", [_vm._v(_vm._s(_vm.alphabets[i]) + ") ")]), _vm._v(_vm._s(type.type_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "border-left": "1px solid white"
       }
@@ -22145,7 +22149,7 @@ var render = function render() {
     })])]);
   }), 0), _vm._v(" "), _c("tfoot", [_c("tr", {
     staticClass: "bg-primary"
-  }, [_vm._m(5), _vm._v(" "), _c("td", {
+  }, [_vm._m(6), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     staticStyle: {
       "border-left": "1px solid #089bab"
@@ -22154,7 +22158,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "14px"
     }
-  }, [_vm._v("Tk " + _vm._s(_vm.inputField.external.grand_total))])])])])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Tk " + _vm._s(_vm.inputField.external.grand_total))])])])])])])]) : _vm._e()]], 2)]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm mr-2",
@@ -22186,6 +22190,50 @@ var render = function render() {
   }), _vm._v("\n                        Save\n                    ")])]], 2)])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
@@ -22225,7 +22273,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "font-size": "14px"
     }
-  }, [_vm._v("\n                                                    SUB TOTAL\n                                                ")])]);
+  }, [_vm._v("\n                                                        SUB TOTAL\n                                                    ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

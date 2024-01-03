@@ -201,7 +201,7 @@ class BillReceiveController extends Controller
         $users = array_merge($users,[auth()->user()->id]);
 
         // $departmentId = auth()->user()->employee->as_department_id;
-        $query = BillReceive::query()->with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list');
+        $query = BillReceive::with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list');
 
         if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer')) {
             $query->where(function($q) use ($users){
@@ -311,7 +311,11 @@ class BillReceiveController extends Controller
                     }
                     $vehicle_model_type = 'App\Models\Transport\TrVehicle';
                 }else{
-                    $validation["supplier_id" ]  = 'required';
+                    if(empty($input->supplier_id) && empty($input->supplier_name))
+                    {
+                        $data["message"][] = 'This supplier is required';
+                    }
+
                 }
             }
         }else if($input->bill_receive_type == 13)
@@ -366,7 +370,7 @@ class BillReceiveController extends Controller
             {
                 $supplierType = $vehicle_model_type;
             }else{
-                $supplierType = self::SUPPLIER_TYPE[$billType->supplier_type];
+                $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
 
             $billReceive = [
@@ -469,7 +473,7 @@ class BillReceiveController extends Controller
                 foreach ($request->files as $files) {
                     $bill_receive_file = [];
                     foreach ($files as $file) {
-                        $filename = time() . "-" . $file->getClientOriginalName();
+                        $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                         $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
@@ -480,7 +484,7 @@ class BillReceiveController extends Controller
                         $bill_receive_file[] = [
                             'bill_receive_id' => $result->id,
                             'file_path' => $dir,
-                            'file_name' => $file->getClientOriginalName(),
+                            'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                             'extension' => $file->getClientOriginalExtension()
                         ];
                     }
@@ -612,7 +616,10 @@ class BillReceiveController extends Controller
                     }
                     $vehicle_model_type = 'App\Models\Transport\TrVehicle';
                 }else{
-                    $validation["supplier_id" ]  = 'required';
+                    if(empty($input->supplier_id) && empty($input->supplier_name))
+                    {
+                        $data["message"][] = 'This supplier is required';
+                    }
                 }
             }
         }else if($input->bill_receive_type == 13)
@@ -746,7 +753,7 @@ class BillReceiveController extends Controller
                 foreach ($request->files as $files) {
                     $bill_receive_file = [];
                     foreach ($files as $file) {
-                        $filename = time() . "-" . $file->getClientOriginalName();
+                        $filename = time() . "_" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                         $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
@@ -756,7 +763,7 @@ class BillReceiveController extends Controller
                         $bill_receive_file[] = [
                             'bill_receive_id' => $billReceive->id,
                             'file_path' => $dir,
-                            'file_name' => $file->getClientOriginalName(),
+                            'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                             'extension' => $file->getClientOriginalExtension()
                         ];
                     }
@@ -961,6 +968,7 @@ class BillReceiveController extends Controller
                 $departmentId = auth()->user()->employee->as_department_id;
                 $billData = [
                     'bill_receive_type' => $input->bill_receive_type,
+                    'invoice_no' => $bill_master->bill_no,
                     'department_id' => $departmentId,
                     'amount' => $grand_total,
                     'currency' => 2,//2=BDT
@@ -1116,7 +1124,7 @@ class BillReceiveController extends Controller
                     foreach ($request->files as $files) {
                         $bill_receive_file = [];
                         foreach ($files as $file) {
-                            $filename = time() . "-" . $file->getClientOriginalName();
+                            $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                             $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                             if (!is_dir($directory)) {
                                 mkdir($directory, 0755, true);
@@ -1126,7 +1134,7 @@ class BillReceiveController extends Controller
                             $bill_receive_file[] = [
                                 'bill_receive_id' => $billReceive->id,
                                 'file_path' => $dir,
-                                'file_name' => $file->getClientOriginalName(),
+                                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                                 'extension' => $file->getClientOriginalExtension()
                             ];
                         }
@@ -1190,6 +1198,7 @@ class BillReceiveController extends Controller
                 $departmentId = auth()->user()->employee->as_department_id;
                 $billData = [
                     'bill_receive_type' => $input->bill_receive_type,
+                    'invoice_no' => $bill_master->no,
                     'department_id' => $departmentId,
                     'amount' => $bill_master->grand_total,
                     'currency' => 2,//2=BDT
@@ -1248,7 +1257,7 @@ class BillReceiveController extends Controller
                     foreach ($request->files as $files) {
                         $bill_receive_file = [];
                         foreach ($files as $file) {
-                            $filename = time() . "-" . $file->getClientOriginalName();
+                            $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                             $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                             if (!is_dir($directory)) {
                                 mkdir($directory, 0755, true);
@@ -1258,7 +1267,7 @@ class BillReceiveController extends Controller
                             $bill_receive_file[] = [
                                 'bill_receive_id' => $billReceive->id,
                                 'file_path' => $dir,
-                                'file_name' => $file->getClientOriginalName(),
+                                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                                 'extension' => $file->getClientOriginalExtension()
                             ];
                         }

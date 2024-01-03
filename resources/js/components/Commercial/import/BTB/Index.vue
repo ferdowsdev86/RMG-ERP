@@ -740,7 +740,7 @@
                                         <tr>
                                             <th class="text-center sticky-head bg-primary" width="25px">SL</th>
                                             <th class="text-center sticky-head bg-primary">File No.</th>
-                                            <th class="text-center sticky-head bg-primary">Sales Contract No.</th>
+                                            <th class="text-center sticky-head bg-primary">SC/ELC No.</th>
                                             <th class="text-center sticky-head bg-primary">PI No.</th>
                                             <th class="text-center sticky-head bg-primary">PI Qty</th>
                                             <th class="text-center sticky-head bg-primary">PI Value</th>

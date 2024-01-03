@@ -378,7 +378,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "SC No.",
+                        title: "SC/ELC No.",
                         type: "text",
                         key: "lc_contract_no",
                         isVisible: true,

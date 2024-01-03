@@ -603,7 +603,7 @@ class RequisitionController extends Controller
                 'total_amount' => $total_amount,
                 'remarks'=>$request->remarks,
                 'status'=>($request->approval_qty=='true')?0:3,
-                'approval_by'=>$request->approval_by,
+                'approval_by'=>$request->type == 0?$request->approval_by:'',
             ]);
 
 

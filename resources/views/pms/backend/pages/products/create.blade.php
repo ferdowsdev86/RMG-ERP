@@ -81,10 +81,12 @@
                                     <div class="select-search-group input-group input-group-md mb-3 d-">
                                         <select name="category_id" id="category_id" class="form-control rounded select2 sub-category" required onchange="checkAttributes()">
                                             <option selected disabled value="{{ null }}">{{ __('Select One') }}</option>
-                                            {!! $categoryOptions !!}
+                                            {!! $subCategoryWithCategoryOptions !!}
                                         </select>
                                     </div>
                                 </div>
+
+                               
 
                                 {{-- <div class="col-md-3">
                                     <p class="mb-1 font-weight-bold"><label for="brand_id">{{ __('Brand') }}:</label>

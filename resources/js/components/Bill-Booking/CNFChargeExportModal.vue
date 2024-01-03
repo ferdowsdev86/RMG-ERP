@@ -353,6 +353,7 @@ export default {
                     .then((res) => {
                         if (res.data.type === 'success') {
                             this.$emit('resoldTableData');
+                            this.$parent.supplierInvoice = false;
                             this.$emit('hideModal');
                         }
                         this.btn_loader = false;

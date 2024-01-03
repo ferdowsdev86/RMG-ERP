@@ -201,7 +201,7 @@ class BillReceiveController extends Controller
         $users = array_merge($users,[auth()->user()->id]);
 
         // $departmentId = auth()->user()->employee->as_department_id;
-        $query = BillReceive::query()->with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list');
+        $query = BillReceive::with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list');
 
         if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer')) {
             $query->where(function($q) use ($users){

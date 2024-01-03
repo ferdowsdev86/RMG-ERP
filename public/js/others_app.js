@@ -4956,6 +4956,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         axios.post("/bill_tracking/bill_receive/export_cnf_bill_store", formData, config).then(function (res) {
           if (res.data.type === 'success') {
             _this5.$emit('resoldTableData');
+            _this5.$parent.supplierInvoice = false;
             _this5.$emit('hideModal');
           }
           _this5.btn_loader = false;
@@ -5105,6 +5106,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   name: "CNFChargeImport",
   data: function data() {
     return {
+      loader: false,
       files: [],
       bill_files: [],
       consignments: [],
@@ -5137,11 +5139,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ["fields"],
   mounted: function mounted() {},
   created: function created() {
+    this.loader = true;
     this.getCategories();
     _.merge(this.inputField, this.fields);
-    if (this.fields.id) {
-      this.editItem();
-    }
   },
   computed: {},
   methods: {
@@ -5157,6 +5157,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   _this.inputField.internal.category_groups = response.data.internal_categories;
                   _this.inputField.external.category = response.data.external_categories;
                   _this.chart_of_accounts = response.data.chart_of_accounts;
+                  if (_this.fields.id) {
+                    _this.editItem();
+                  } else {
+                    _this.loader = false;
+                  }
                 })["catch"](function (error) {
                   console.log(error);
                   _this.errors = true;
@@ -5173,6 +5178,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var _this2 = this;
       this.loader = true;
       axios.get("/commercial/import/cf_import_bill_show/".concat(this.fields.subject_id)).then(function (response) {
+        _this2.loader = false;
         if (response.data.type === 'success') {
           var bill = response.data.bill;
           _this2.inputField.subject_id = bill.id;
@@ -5196,7 +5202,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           Object.values(_this2.inputField.internal.category_groups).forEach(function (group, key) {
             Object.values(group).forEach(function (category) {
               Object.values(category.type_list).forEach(function (type) {
-                // console.log(type.type_id);
                 var bill_child = bill.childs[type.type_id];
                 type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
                 type.calculation = bill_child ? bill_child.calculation : type.calculation;
@@ -5346,6 +5351,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         axios.post("/bill_tracking/bill_receive/import_cnf_bill_store", formData, config).then(function (res) {
           if (res.data.type === 'success') {
             _this6.$emit('resoldTableData');
+            _this6.$parent.supplierInvoice = false;
             _this6.$emit('hideModal');
           }
           _this6.btn_loader = false;
@@ -21685,7 +21691,7 @@ var render = function render() {
     attrs: {
       id: "body_result_section"
     }
-  }, [_c("div", {
+  }, [_vm.loader ? [_vm._m(0)] : [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-2"
@@ -21795,7 +21801,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                        Type to search File No. ...\n                                    ")])], 2), _vm._v(" "), _c("label", {
+  }, [_vm._v("\n                                            Type to search File No. ...\n                                        ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
       "for": "file_no"
     }
@@ -21857,7 +21863,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                        Type to search BL No. ...\n                                    ")])], 2), _vm._v(" "), _c("label", {
+  }, [_vm._v("\n                                            Type to search BL No. ...\n                                        ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
       "for": "import_master_id"
     }
@@ -21989,7 +21995,7 @@ var render = function render() {
     attrs: {
       id: "invoice_table"
     }
-  }, [_c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.inputField.internal.category_groups, function (group, i) {
+  }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.inputField.internal.category_groups, function (group, i) {
     return [_vm._l(group, function (category, j) {
       return [_c("tr", {
         key: i + "_" + j
@@ -22064,7 +22070,7 @@ var render = function render() {
       staticStyle: {
         "font-size": "14px"
       }
-    }, [_vm._v("\n                                                    Miscellaneous Account\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._m(1, true), _vm._v(" "), _vm._m(2, true), _vm._v(" "), i === 0 ? _c("td", {
+    }, [_vm._v("\n                                                        Miscellaneous Account\n                                                    ")]) : _vm._e()]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), i === 0 ? _c("td", {
       staticClass: "text-right",
       staticStyle: {
         "border-left": "1px solid white"
@@ -22085,7 +22091,7 @@ var render = function render() {
     }, [_vm._v(_vm._s(_vm.inputField.internal.total_charge))])]) : _vm._e()])];
   })], 2), _vm._v(" "), _c("tfoot", [_c("tr", {
     staticClass: "bg-primary"
-  }, [_vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
+  }, [_vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     staticStyle: {
       "border-left": "1px solid #089bab"
@@ -22110,7 +22116,7 @@ var render = function render() {
       staticStyle: {
         "font-weight": "bold"
       }
-    }, [_c("span", [_vm._v(_vm._s(_vm.alphabets[i]) + ") ")]), _vm._v(_vm._s(type.type_name) + "\n                                        ")]), _vm._v(" "), _c("td", {
+    }, [_c("span", [_vm._v(_vm._s(_vm.alphabets[i]) + ") ")]), _vm._v(_vm._s(type.type_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "border-left": "1px solid white"
       }
@@ -22143,7 +22149,7 @@ var render = function render() {
     })])]);
   }), 0), _vm._v(" "), _c("tfoot", [_c("tr", {
     staticClass: "bg-primary"
-  }, [_vm._m(5), _vm._v(" "), _c("td", {
+  }, [_vm._m(6), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     staticStyle: {
       "border-left": "1px solid #089bab"
@@ -22152,7 +22158,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "14px"
     }
-  }, [_vm._v("Tk " + _vm._s(_vm.inputField.external.grand_total))])])])])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Tk " + _vm._s(_vm.inputField.external.grand_total))])])])])])])]) : _vm._e()]], 2)]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm mr-2",
@@ -22184,6 +22190,50 @@ var render = function render() {
   }), _vm._v("\n                        Save\n                    ")])]], 2)])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
@@ -22223,7 +22273,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "font-size": "14px"
     }
-  }, [_vm._v("\n                                                    SUB TOTAL\n                                                ")])]);
+  }, [_vm._v("\n                                                        SUB TOTAL\n                                                    ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

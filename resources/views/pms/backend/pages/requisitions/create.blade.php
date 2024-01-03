@@ -113,7 +113,7 @@
                                     </div>
                                 </div>
 
-                                 <div class="col-md-2 col-sm-6">
+                                 <div class="col-md-2 col-sm-6 product_data">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Approval By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="approval_by" id="approval_by"

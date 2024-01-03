@@ -27,7 +27,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        // return $this->dataModify();
+        return $this->salaryTransfer();
     }
 
     public function salaryTransfer()
@@ -38,8 +38,8 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
-            ->where('month', '11')
-            ->whereIn('unit_id', [2])
+            ->where('month', '12')
+            ->whereIn('unit_id', [2,8])
             ->get()
             ->toArray();
         // dd($getSalary);
@@ -53,15 +53,15 @@ class AttSalTransferController extends Controller
 
     public function attTransfer()
     {
-        $table_columns = Schema::getColumnListing('hr_attendance_ceil');
+        $table_columns = Schema::getColumnListing('hr_attendance_cew');
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-11-28'));
-        $endDate = date('Y-m-d', strtotime('2023-11-30'));
+        $startDate = date('Y-m-d', strtotime('2023-12-01'));
+        $endDate = date('Y-m-d', strtotime('2023-12-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
-        $getAttendance = AttCEIL::select($select)
+        $getAttendance = AttCEW::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->get()
             ->toArray();
@@ -75,14 +75,15 @@ class AttSalTransferController extends Controller
 
     public function dataModify()
     {
-        $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2023-11-21'));
-        $endDate = date('Y-m-d', strtotime('2023-11-30'));
+        $shift_out_limit = 0;
+        $startDate = date('Y-m-d', strtotime('2023-12-22'));
+        $endDate = date('Y-m-d', strtotime('2023-12-22'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag')
             ->whereBetween('in_date', [$startDate, $endDate])
+            ->whereNotIn('as_id', [4539,4569,4536,4528,4516,4523,4518,3130,4520,4521,4548,3120,4499,4504,4541,10152,9742,12065,14796,14797,14801,14803,15128,16595,17249,17516,20095,20545,20932,22339,23135,23209,23265,25841,25963,28204,28205,28206,28728,28731])
             // ->whereNull('o_time')
             // ->where('ot_hour', '>', 5)
             // ->where('ot_hour', 0)
@@ -122,7 +123,7 @@ class AttSalTransferController extends Controller
             }
             $shiftDate = $outDate.' '.$shift_out;
             $outTime = Carbon::parse($shiftDate)->addMinutes($shift->hr_shift_break_time)->format('Y-m-d H:i:s');
-            /*if($inDate == '2023-10-27' && $q->night_flag == 0){
+            /*if($inDate == '2023-12-22' && $q->night_flag == 0){
                 $shift_out_limit = 0;
             }else{
                 $shift_out_limit = 5;

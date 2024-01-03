@@ -85,7 +85,7 @@ class ProformaInvoiceController extends Controller
         $data = $data->orderBy("a.id", "DESC")->get();
         $userIds = array_column($data->toArray(), 'created_by');
         $users = DB::table('users')->whereIn('id', $userIds)->pluck('name','id');
-        
+
         /*$order_ids = DB::table("cm_pi_details")
             ->select("order_id", "pi_id")
             ->get();
@@ -2417,8 +2417,8 @@ class ProformaInvoiceController extends Controller
                 "d.hr_unit_address",
                 "d.hr_unit_telephone",
                 "d.hr_unit_logo",
-                "f.lc_contract_no",
-                "g.file_no",
+                DB::raw("COALESCE(f.lc_contract_no,elc.elc_no) as lc_contract_no"),
+                DB::raw("COALESCE(g.file_no,efile.file_no) as file_no"),
             ])
             ->leftJoin("mr_supplier as b", "a.mr_supplier_sup_id", "b.sup_id")
             ->leftJoin(
@@ -2430,6 +2430,8 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("hr_unit as d", "a.unit_id", "d.hr_unit_id")
             ->leftJoin("cm_sales_contract as f", "a.contract_id", "f.id")
             ->leftJoin("cm_file as g", "f.file_no_id", "g.id")
+            ->leftJoin("mbmcomm.elc", "a.elc_id", "elc.id")
+            ->leftJoin("cm_file as efile", "elc.file_id", "efile.id")
             ->where("a.id", $pi_id)
             ->get();
         // dd($pIMaster);

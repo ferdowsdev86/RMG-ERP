@@ -188,8 +188,8 @@
 
     $('#unit').on('change',function(e){
         var unit =  e.target.value;
-        if(unit == 3 || unit == 1){
-            if(unit == 1){
+        if(unit == 3 || unit == 1 || unit == 2){
+            if(unit == 1 || unit == 2){
                 $("#device").val(2).change();
             }else{
                 $("#device").val('').change();

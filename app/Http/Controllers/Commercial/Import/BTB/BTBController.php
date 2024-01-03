@@ -920,13 +920,12 @@ class BTBController extends Controller
         ->select('id','file_no')
         ->orderBy('file_no')
         ->get();
-
-
         return response()->json($files);
     }
 
     public function file_information(int $file_id, int $lc_type)
     {
+
         //LC Type 0=Regular,1=TT,2=FOC TT,3=Chemical,4=Machinaris,5=Others
 
         $pi_data = DB::table("cm_pi_master as pim")
@@ -934,6 +933,12 @@ class BTBController extends Controller
         ->leftJoin('cm_file as f','sc.file_no_id','=','f.id')
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
+
+        ->leftJoin('mbmcomm.elc','pim.elc_id','elc.id')
+        ->leftJoin('cm_file as efile','elc.file_id','efile.id')
+        ->leftJoin('bank as eb','elc.lean_bank_id','=','eb.id')
+        ->leftJoin('bank_branch as ebb','elc.lean_bank_branch_id','=','ebb.id')
+
         ->leftJoin('cm_file as fi','pim.file_id','=','fi.id')
         ->leftJoin('bank as bnk','fi.bank_id','=','bnk.id')
         ->leftJoin('bank_branch as bnbr','pim.branch_id','=','bnbr.id')
@@ -948,16 +953,20 @@ class BTBController extends Controller
             });
         })
         ->when($lc_type == 0, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//0=Regular,1= Direct Pi
+            $q->where('pim.tt_foc_type',0)->whereIn('pim.pi_type',[0,1])
+            ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//0=Regular,1= Direct Pi
         })
         ->when($lc_type == 3, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.btb_status','<>',1)
             ->where(function($p) use ($file_id){
-                $p->where('pim.file_id',$file_id)->orWhere('sc.file_no_id',$file_id);
+                $p->where('pim.file_id',$file_id)
+                ->orWhere('sc.file_no_id',$file_id)
+                ->orWhere('elc.file_id',$file_id);
             });//Chemical PI
         })
         ->when($lc_type == 4, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Machinaris PI
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)
+            ->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Machinaris PI
         })
         ->when($lc_type == 5, function($q) use ($file_id){
             $q->whereIn('pim.pi_type',[0,1])
@@ -969,13 +978,15 @@ class BTBController extends Controller
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day',
-            DB::raw("COALESCE(f.file_no,fi.file_no) as file_no"),
-            DB::raw("COALESCE(sc.lc_open_bank_id,fi.bank_id) as lc_open_bank_id"),
-            DB::raw("COALESCE(b.bank_name,bnk.bank_name) as bank_name"),
-            DB::raw("COALESCE(sc.lc_bank_branch_id,pim.branch_id) as bank_branch_id"),
-            DB::raw("COALESCE(bb.branch_name,bnbr.branch_name) as branch_name"),
+            DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
+            DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
+            DB::raw("COALESCE(b.bank_name,eb.bank_name,bnk.bank_name) as bank_name"),
+            DB::raw("COALESCE(sc.lc_bank_branch_id,elc.lean_bank_branch_id,pim.branch_id) as bank_branch_id"),
+            DB::raw("COALESCE(bb.branch_name,ebb.branch_name,bnbr.branch_name) as branch_name"),
             'pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
+            'pim.revision_status','pim.pi_revision_value',
+            DB::raw("COALESCE(sc.lc_contract_no,elc.elc_no) as lc_contract_no"),
+            'rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
         ->orderBy('pim.id','asc')
         ->get();
 
@@ -1055,6 +1066,12 @@ class BTBController extends Controller
         ->leftJoin('cm_file as f','sc.file_no_id','=','f.id')
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
+
+        ->leftJoin('mbmcomm.elc','pim.elc_id','elc.id')
+        ->leftJoin('cm_file as efile','elc.file_id','efile.id')
+        ->leftJoin('bank as eb','elc.lean_bank_id','=','eb.id')
+        ->leftJoin('bank_branch as ebb','elc.lean_bank_branch_id','=','ebb.id')
+
         ->leftJoin('cm_file as fi','pim.file_id','=','fi.id')
         ->leftJoin('bank as bnk','fi.bank_id','=','bnk.id')
         ->leftJoin('bank_branch as bnbr','pim.branch_id','=','bnbr.id')
@@ -1076,7 +1093,9 @@ class BTBController extends Controller
             // $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.file_id',$request->file_id);//2=Chemical PI
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',2)->where('pim.btb_status','<>',1)
             ->where(function($p) use ($request){
-                $p->where('pim.file_id',$request->file_id)->orWhere('sc.file_no_id',$request->file_id);
+                $p->where('pim.file_id',$request->file_id)
+                ->orWhere('sc.file_no_id',$request->file_id)
+                ->orWhere('elc.file_id',$request->file_id);
             });//Chemical PI
         })
         ->when($request->btb_type == 4, function($q) use ($request){
@@ -1092,13 +1111,13 @@ class BTBController extends Controller
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day',
-            DB::raw("COALESCE(f.file_no,fi.file_no) as file_no"),
-            DB::raw("COALESCE(sc.lc_open_bank_id,fi.bank_id) as lc_open_bank_id"),
-            DB::raw("COALESCE(b.bank_name,bnk.bank_name) as bank_name"),
-            DB::raw("COALESCE(sc.lc_bank_branch_id,pim.branch_id) as bank_branch_id"),
-            DB::raw("COALESCE(bb.branch_name,bnbr.branch_name) as branch_name"),
+            DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
+            DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
+            DB::raw("COALESCE(b.bank_name,eb.bank_name,bnk.bank_name) as bank_name"),
+            DB::raw("COALESCE(sc.lc_bank_branch_id,elc.lean_bank_branch_id,pim.branch_id) as bank_branch_id"),
+            DB::raw("COALESCE(bb.branch_name,ebb.branch_name,bnbr.branch_name) as branch_name"),
             'pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
+            'pim.revision_status','pim.pi_revision_value',DB::raw("COALESCE(sc.lc_contract_no,elc.elc_no) as lc_contract_no"),'rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
         ->orderBy('pim.id','asc')
         ->get();
 
@@ -1162,7 +1181,7 @@ class BTBController extends Controller
         }
 
     }
-    
+
     public function original_doc_collection_from_bank($id)
     {
 

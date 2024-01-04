@@ -267,6 +267,7 @@ class ProductController extends Controller
                 'sku' => '',
                 'attributes' => Attribute::with('options')->get(),
                 'categoryOptions' => categoryOptions([], 0, 0, request()->has('fixed-assets'), request()->has('cwip')),
+                'subCategoryWithCategoryOptions' => subCategoryWithCategoryOptions([], 0, 0, request()->has('fixed-assets'), request()->has('cwip')),
                 'accounts' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
                 'depreciationMethods' => DepreciationMethod::where('status', 1)->get(),
             ];

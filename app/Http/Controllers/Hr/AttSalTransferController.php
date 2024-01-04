@@ -40,9 +40,10 @@ class AttSalTransferController extends Controller
             ->where('year', 2023)
             ->where('month', '12')
             ->whereIn('unit_id', [2,8])
+            ->where('ot_status', 0)
             ->get()
             ->toArray();
-        // dd($getSalary);
+        
         $chunked = array_chunk($getSalary, 300);
         foreach ($chunked as $key => $insert) {
             DB::table('hr_salary_temp')->insertOrIgnore($insert);

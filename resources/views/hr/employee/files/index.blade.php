@@ -336,7 +336,11 @@
         }else{
             $("#month-section").addClass('hide');
             $("#range-section").removeClass('hide');
-            $("#report_print").addClass('hide');
+            if(type == 'wages_adjustment'){
+                $("#report_print").removeClass('hide');
+            }else{
+                $("#report_print").addClass('hide');
+            }
         }
     });
 

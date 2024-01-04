@@ -62,7 +62,7 @@ class TestXYZController extends Controller
         // return "success";
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
-        return $this->gazetteBenefitUpload();
+        // return $this->gazetteBenefitUpload();
         return "";
     }
 
@@ -3919,10 +3919,10 @@ class TestXYZController extends Controller
         // $data = array(
         //     '16F075016L' => array('amount' => '11424'), // 19E000134A-mbm, 08E010046B- ceil
         // );
-        $ruleId = 35;
-        $flag = 0;
+        $ruleId = 29;
+        $flag = 1;
         $associateId = [
-            '08E010046B'
+            '18B055006J','21B110458N','18A075043L','19B075049L','21C501361O','18C102537N','11B000287A','18B102555N','19L500828O'
         ];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
@@ -3962,7 +3962,7 @@ class TestXYZController extends Controller
                 $master->save();
                 $insert[] = [
                     'salary_adjust_master_id' => $master->id,
-                    'date' => '2023-11-01',
+                    'date' => '2023-12-01',
                     'type' => 4,
                     'amount' => number_format((float) $remaining, 2, '.', ''),
                     'comment' => 'Bonus Area',
@@ -7072,9 +7072,9 @@ class TestXYZController extends Controller
         $getBasic = DB::table('hr_as_basic_info as b')
             ->select('ben.ben_id', 'b.associate_id', 'ben.ben_current_salary', 'ben.ben_bank_amount', 'ben.ben_cash_amount', 'ben.ben_food', 'ben.ben_medical', 'ben.ben_transport')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
-            ->whereIn('b.as_status', [1, 6])
-            ->where('ben.ben_food', '900')
-            // ->whereIn('associate_id', ['23M125249N','23M045089I','23M075306L','23M125238N','23M125253N','23M125261N','23M090099M','23M045090I','23M040013G','23M125251N','23M075308L','23M125252N','23M125250N'])
+            // ->whereIn('b.as_status', [1, 6])
+            // ->where('ben.ben_food', '900')
+            // ->whereIn('associate_id', [])
             // ->where('b.as_ot', 1)
             // ->where('b.associate_id', '20F025017D')
             ->get();

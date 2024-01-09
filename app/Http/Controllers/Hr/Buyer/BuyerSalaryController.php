@@ -1208,11 +1208,12 @@ class BuyerSalaryController extends Controller
                     $s->days = implode(',', collect($p)->pluck('in_date')->toArray());
                     return $s;
                 });
+            
             $salaryGazetteQuery = DB::table('hr_salary_gazette')
                 ->select('associate_id', DB::raw('new_salary-old_salary as adjust'))
                 ->where('yr_mon', $request->month_year);
-            if(isset($request->unit) && count($request->unit) > 0){
-                $salaryGazetteQuery->whereIn('unit_id', $request->unit);
+            if(isset($request->unit) && $request->unit != ''){
+                $salaryGazetteQuery->where('unit_id', $request->unit);
             }elseif(isset($request->as_id) && count($request->as_id) > 0){
                 $salaryGazetteQuery->whereIn('associate_id', $request->as_id);
             }
@@ -1236,7 +1237,7 @@ class BuyerSalaryController extends Controller
             $pageHead['totalStamp'] = $totalStamp;
             $pageHead['totalEmployees'] = $totalEmployees;
             $pageHead = (object)$pageHead;
-
+            
             if($input['sheet'] == 0){
                 
                 $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust', 'com', 'salaryIncrement', 'additionDate', 'salaryGazette'))->render();

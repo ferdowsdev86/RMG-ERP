@@ -1208,7 +1208,16 @@ class BuyerSalaryController extends Controller
                     $s->days = implode(',', collect($p)->pluck('in_date')->toArray());
                     return $s;
                 });
-            
+            $salaryGazetteQuery = DB::table('hr_salary_gazette')
+                ->select('associate_id', DB::raw('new_salary-old_salary as adjust'))
+                ->where('yr_mon', $request->month_year);
+            if(isset($request->unit) && count($request->unit) > 0){
+                $salaryGazetteQuery->whereIn('unit_id', $request->unit);
+            }elseif(isset($request->as_id) && count($request->as_id) > 0){
+                $salaryGazetteQuery->whereIn('associate_id', $request->as_id);
+            }
+            $salaryGazette = $salaryGazetteQuery->pluck('adjust', 'associate_id');
+
             $perPage = $input['perpage']??6;
             $locationDataSet = array_chunk($locationDataSet, $perPage, true);
             // dd($uniqueLocatiosn);
@@ -1230,9 +1239,9 @@ class BuyerSalaryController extends Controller
 
             if($input['sheet'] == 0){
                 
-                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust', 'com', 'salaryIncrement', 'additionDate'))->render();
+                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust', 'com', 'salaryIncrement', 'additionDate', 'salaryGazette'))->render();
             }else{
-                $view =  view('hr.buyer.front.buyer_pay_slip', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'com', 'salaryIncrement', 'additionDate'))->render();
+                $view =  view('hr.buyer.front.buyer_pay_slip', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'com', 'salaryIncrement', 'additionDate', 'salaryGazette'))->render();
             }
 
             return response(['view' => $view]);

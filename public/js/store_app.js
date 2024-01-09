@@ -9899,33 +9899,51 @@ __webpack_require__.r(__webpack_exports__);
       return item.item.label;
     },
     itemInputOnInputChange: function itemInputOnInputChange(text) {
+      var _this = this;
       if (text === '' || text === undefined) {
         return;
       }
-      var filteredData = this.$parent.passDataToForm.data.items.filter(function (item) {
-        ;
-        if (item.label.length > 0) {
-          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-        }
-        return false;
+      axios.post('/xhr-get-items', {
+        s: text,
+        type: 'machinary',
+        category: this.$parent.passDataToForm.fields.category
+      }).then(function (res) {
+        // this.$parent.passDataToForm.data.items = res.data;
+        _this.items = [{
+          data: res.data
+        }];
+      })["catch"](function (err) {
+        console.log(err);
       });
-      this.items = [{
-        data: filteredData
-      }];
+
+      // let _items = Object.assign({}, this.$parent.passDataToForm.data.items);
+
+      // console.log(_items);
+      // console.log(this.$parent.passDataToForm.data.items)
+
+      // let filteredData = _items.filter(item => {;
+      //     if (item.label.length > 0) {
+      //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+      //     }
+      //     return false;
+      // });
+
+      // this.items = [{data: filteredData}];
     },
     getItemByCategory: function getItemByCategory() {
-      var _this = this;
+      var _this2 = this;
       axios.post('/machinary-inventory/get-items-by-category', {
         category: this.$parent.passDataToForm.fields.category
       }).then(function (response) {
-        _this.$parent.passDataToForm.fields.item_name = null;
-        _this.$parent.passDataToForm.data.items = [];
+        _this2.$parent.passDataToForm.fields.item_name = null;
+        _this2.$parent.passDataToForm.data.items = [];
         var itemData = response.data.data;
+        // console.log(itemData);
         var newItemArray = [];
         for (var i = 0; i <= itemData.length - 1; i++) {
           newItemArray.push(itemData[i]);
         }
-        _this.items = [{
+        _this2.items = [{
           data: newItemArray
         }];
       })["catch"](function (error) {
@@ -9951,7 +9969,7 @@ __webpack_require__.r(__webpack_exports__);
   props: ['additionals'],
   // components: { Row },
   mounted: function mounted() {
-    console.log(this.additionals);
+    // console.log(this.additionals)
   },
   methods: {
     addOrRemoveRow: function addOrRemoveRow(index) {

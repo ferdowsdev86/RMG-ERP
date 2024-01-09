@@ -241,14 +241,33 @@ export default {
                 return;
             }
 
-            let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
-                if (item.label.length > 0) {
-                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
-                }
-                return false;
-            });
+            axios.post('/xhr-get-items', {
+                    s: text,
+                    type: 'machinary',
+                    category: this.$parent.passDataToForm.fields.category
+                })
+                .then(res => {
+                    // this.$parent.passDataToForm.data.items = res.data;
+                    this.items = [{data: res.data}];
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+
             
-            this.items = [{data: filteredData}];
+            // let _items = Object.assign({}, this.$parent.passDataToForm.data.items);
+
+            // console.log(_items);
+            // console.log(this.$parent.passDataToForm.data.items)
+
+            // let filteredData = _items.filter(item => {;
+            //     if (item.label.length > 0) {
+            //         return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+            //     }
+            //     return false;
+            // });
+            
+            // this.items = [{data: filteredData}];
         },
 
         getItemByCategory() {
@@ -260,6 +279,7 @@ export default {
                     this.$parent.passDataToForm.fields.item_name = null;
                     this.$parent.passDataToForm.data.items = [];
                     let itemData = response.data.data;
+                    // console.log(itemData);
                     let newItemArray = [];
                     for(let i = 0; i <= itemData.length - 1; i++) {
                         newItemArray.push(itemData[i]);

@@ -6,6 +6,7 @@ use App\User;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use App\Models\Commercial\CmFile;
+use Illuminate\Support\Facades\DB;
 use App\Models\Inventory\MrArticle;
 use App\Models\Inventory\MrCatItem;
 use App\Models\Merch\MaterialColor;
@@ -94,11 +95,27 @@ class XHRController extends Controller
 
     public function getItems(Request $request)
     {
+        if ($request->has('type') && $request->has('category')) {
+            if ($request->type == 'machinary') {
+                $items = DB::table("st_dir_machinary_rcv")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
+            }
+            if ($request->type == 'material') {
+                $items = DB::table("st_dir_material_rcv")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
+            }
+            if ($request->type == 'stationary') {
+                $items = DB::table("st_dir_stationary_rcv")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
+            }
+
+            return $items;
+        }
+
         $items = MrCatItem::select('id as value', 'item_name as label');
 
         if ($request->has('s') && $request->s != '') {
             $items = $items->where('item_name', 'LIKE', '%'.$request->s.'%');
         }
+
+        // if ($request->)
 
         $items = $items->limit(10)->get();
 

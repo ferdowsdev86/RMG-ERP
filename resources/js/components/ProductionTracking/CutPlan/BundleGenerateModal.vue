@@ -35,6 +35,7 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center">Cut No</th>
+                                            <th class="text-center">Code</th>
                                             <th class="text-center">Cutting No</th>
                                             <th class="text-center">Shrinkage</th>
                                             <th class="text-center">Shade</th>
@@ -57,6 +58,9 @@
                                                     <strong v-else>{{ cut.cut_no }}</strong>
                                                 </td>
                                                 <td class="text-center">
+                                                    {{ marker.code }}
+                                                </td>
+                                                <td class="text-center">
                                                     {{ marker.st_marker_no }}
                                                 </td>
                                                 <td class="text-center">
@@ -75,10 +79,39 @@
                                                     <button v-if="cut?.bg_lock_status === 0" @click="bundleGenerate(cut)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
                                                     <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
                                                 </td> -->
-                                                <td class="text-center">
-                                                    <button v-if="marker.lock_status === 0 && marker.shrinkage !== null" @click="bundleGenerate(cut, marker.id, marker)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
+                                                <td class="text-center" style="position:relative">
+                                                    <a v-if="marker.lock_status === 1 && marker.bundle_id === marker_statements.max_bundle_id" data-toggle="tooltip" data-placement="top" title="Bundle delete" data-original-title="Bundle delete" style="color:white !important" @click="onBundleRemove(marker.bundle_id, marker.code, marker.cut_no, marker.st_marker_no)" class="btn btn-xs btn-outline-danger"><i class="las la-trash-alt row_icon m-0"></i></a>
+
+                                                    <button v-if="marker.lock_status === 0 && marker.shrinkage !== null" @click="bundleGenerateShow(cut, marker.id, marker)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
                                                     <a v-else-if="marker.shrinkage === null" class="text-center">-</a>
-                                                    <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
+                                                    <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important" class="btn btn-xs btn-outline-success"><i class="las la-check-circle text-green f-25 m-0"></i></a>
+
+                                                    <div class="popover bs-popover-auto fade hide" role="tooltip" :id="'popover-'+marker.id" style="position: absolute; inset: auto auto 0px 0px; margin: 0px; transform: translate3d(-10px, 60px, 0px);" data-popper-placement="top">
+                                                        <div class="popover-arrow" style="position: absolute; transform: translate3d(129px, 0px, 0px); left: 0px;"></div>
+                                                        <h3 class="popover-header">Bundle Generate - {{ marker.cut_no }}{{ marker.st_marker_no }}</h3>
+                                                        <div class="popover-body">
+                                                            <p>Are you sure to generate bundle records?</p>
+                                                            <hr>
+                                                            <div class="row">
+                                                                <div class="col pr-0">
+                                                                    <div class="form-group has-float-label has-required mb-0">
+                                                                        <input type="text" class="form-control" id="bundle_start" v-model="setBundle.bundle_no" autocomplete="off" />
+                                                                        <label for="bundle_start">Bundle Start</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col">
+                                                                    <div class="form-group has-float-label has-required mb-0">
+                                                                        <input type="text" class="form-control" id="fly_start" v-model="setBundle.start_ply" autocomplete="off" />
+                                                                        <label for="fly_start">Fly Start</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <hr>
+                                                            <a @click="closeBundleModel()" title="Generate Bundle close" type="button" class="btn btn-sm c-btn btn-outline-danger"> <i class="fa fa-times"></i></a>
+                                                            <a @click="bundleGenerate()" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-outline-success pull-right"> <i class="fa fa-save"></i></a>
+                                                        </div>
+                                                    </div>
+                                                    
                                                 </td>
                                                 <td class="text-center">
                                                     <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleRecord(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Recode" data-original-title="Bundle Recode" class="btn btn-sm btn-outline-secondary p-0"><i class="las la-file-alt row_icon"></i></a>
@@ -136,17 +169,16 @@
                             </div>
                             
                         </div>
-
+                        
                     </div>
               </div>
           </div>
           </div>
         </div>
-        <!-- multi print -->
         
-        <!-- end multi -->
         <BundleRecord  v-if="bundleRecordModal" :item="viewData" @hideModal="bundleRecordModal = false" />
         <BundleSlip v-if="bundleSlipModal" :item="viewData" @hideModal="bundleSlipModal = false" />
+        
     </div>
 </template>
 
@@ -176,6 +208,11 @@
                 cut_marker:[],
                 select_marker:[],
                 serial_marker:[],
+                setBundle:{
+                    bundle_no: '',
+                    start_ply: ''
+                },
+                // bundleLog: false
             }
         },
         created(){
@@ -213,41 +250,94 @@
                 })
                 .catch(err => console.log(err));
             },
-            bundleGenerate(cut, cutting_id, marker){
-                if(confirm("Are you sure to generate bundle records?"))
-                {
-                    $('.app-loader').show();
-                    let value = {};
-                    value.cmp_id = this.marker_statements.cpm_id;
-                    /*value.cut = cut;
-                    let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
-                    value.cut_no = marker.cut_no;
-                    value.sizes = marker.sizes;*/
-                    value.cutting_id = cutting_id;
-                    value.cut = this.marker_statements.cuts;
-                    // value.sizes = this.item.markers;
-                    value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
-                    // console.log(this.item.markers, value.cut_no)
-                    value.po = this.item.po_sizes;
-                    value.max_bundle_size = this.item.max_bundle_size;
-                    axios.post('/production/cut-plan-bundle',value)
-                        .then(res => {
-                            $('.app-loader').hide();
-                            $.notify(res.data.message,res.data.status);
-                            if(res.data.status === 'success')
-                            {
-                                this.previewViewData();
-                                // this.$emit('hideModal');
-                                // marker.lock_status = 1;
-                                // window.location.replace('bundle-cut');
-                            }
+            bundleGenerateShow(cut, cutting_id, marker){
+                this.closeBundleModel();
+                $('.app-loader').show();
+                let value = {};
+                value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
+                $("#popover-"+cutting_id).removeClass('hide');
+                $("#popover-"+cutting_id).addClass('show');
+                axios.post('/production/cut-plan-get-bundle-info',value)
+                .then(res => {
+                    $('.app-loader').hide();
+                    if(res.data.type === 'success')
+                    {
+                        value.bundle_no = res.data.bundle_no;
+                        value.start_ply = res.data.start_ply;
+                        value.cmp_id = this.marker_statements.cpm_id;
+                        value.cutting_id = cutting_id;
+                        value.cut = this.marker_statements.cuts;
+                        value.po = this.item.po_sizes;
+                        value.max_bundle_size = this.item.max_bundle_size;
+                        this.setBundle = value;
+                        // this.bundleLog = true;
+                    }else{
+                        $.notify(res.data.message,res.data.type);
+                    }
 
-                        })
-                        .catch(err=>{
-                            console.log(err);
-                        });
-                }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+                
+                /**/
+
             },
+            closeBundleModel(){
+                $(".bs-popover-auto").removeClass('show');
+                $(".bs-popover-auto").addClass('hide');
+            },
+            bundleGenerate(){
+                $('.app-loader').show();
+                axios.post('/production/cut-plan-bundle',this.setBundle)
+                    .then(res => {
+                        $('.app-loader').hide();
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.closeBundleModel();
+                            this.previewViewData();
+                        }
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
+            },
+            // bundleGenerate(cut, cutting_id, marker){
+            //     if(confirm("Are you sure to generate bundle records?"))
+            //     {
+            //         $('.app-loader').show();
+            //         let value = {};
+            //         value.cmp_id = this.marker_statements.cpm_id;
+            //         /*value.cut = cut;
+            //         let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
+            //         value.cut_no = marker.cut_no;
+            //         value.sizes = marker.sizes;*/
+            //         value.cutting_id = cutting_id;
+            //         value.cut = this.marker_statements.cuts;
+            //         // value.sizes = this.item.markers;
+            //         value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
+            //         // console.log(this.item.markers, value.cut_no)
+            //         value.po = this.item.po_sizes;
+            //         value.max_bundle_size = this.item.max_bundle_size;
+            //         axios.post('/production/cut-plan-bundle',value)
+            //             .then(res => {
+            //                 $('.app-loader').hide();
+            //                 $.notify(res.data.message,res.data.status);
+            //                 if(res.data.status === 'success')
+            //                 {
+            //                     this.previewViewData();
+            //                     // this.$emit('hideModal');
+            //                     // marker.lock_status = 1;
+            //                     // window.location.replace('bundle-cut');
+            //                 }
+
+            //             })
+            //             .catch(err=>{
+            //                 console.log(err);
+            //             });
+            //     }
+            // },
             bundleRecord(data) {
                 axios.get(`${this.dataUrl}/${data.bundle_id}/records`)
                     .then(res => {
@@ -317,6 +407,25 @@
                 });
                 print.render(document.getElementById(printArea));
             },
+            async onBundleRemove(id, code, cut, marker) {
+                if (confirm("Are you sure you want to delete this bundle-"+code+', '+cut+marker)) {
+                    $('.app-loader').show();
+                    let value = {};
+                    value.id = id;
+                    axios.post(this.base_url+'/production/cut-plan-bundle-remove',value)
+                        .then(res => {
+                            $('.app-loader').hide();
+                            $.notify(res.data.message,res.data.type);
+                            if(res.data.type === 'success')
+                            {
+                                this.previewViewData();
+                            }
+                        })
+                        .catch(err=>{
+                            console.log(err);
+                        });
+                }
+            }
         },
         mounted() {
             $('[data-toggle="tooltip"]').tooltip();
@@ -334,10 +443,7 @@
 .right-modal-sm-width {
     width: 80% !important;
 }
-.btn-outline-secondary:hover i{
-    color: #ffffff;
-}
-.btn-outline-success:hover i{
+.btn-outline-secondary:hover i, .btn-outline-success:hover i, .btn-outline-danger:hover i{
     color: #ffffff;
 }
 .row_icon{

@@ -19,7 +19,7 @@ class ManagementReportBuilderController extends Controller
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
-        $data['erp_banks'] = DB::table('bank')->select('id','short_code')->get();
+        $data['erp_banks'] = DB::table('bank')->select('id','short_code')->where('type',1)->get();
         $data['banks'] = DB::table('bank')->select('id',DB::raw("(CASE WHEN short_code='DBL' THEN 'DBM' WHEN short_code='HSBC'
         THEN 'HBC' WHEN short_code='CITI' THEN 'CTB' ELSE short_code END) as bank"))->get();
         $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->where('type',1)->orderBy('file_no','asc')->get();
@@ -77,6 +77,20 @@ class ManagementReportBuilderController extends Controller
 
             if ($input['report_type'] == 'monthly_payable_monitoring') {
                 $data = $this->monthly_payable_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
+                }
+                return response()->json($result);
+            }
+            if ($input['report_type'] == 'import_payment_history') {
+                $data = $this->import_payment_history($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -435,6 +449,145 @@ class ManagementReportBuilderController extends Controller
         $data['paid_amount'] = number_format(collect($bank_acceptances)->sum('paid_amount'),2,'.','');
         $data['due_amount'] = number_format(($data['payable_amount'] - $data['paid_amount']),2,'.','');
         $data['month'] = isset($input['month']) ? $input['month'] : date('M-Y');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
+    public function import_payment_history($input)
+    {
+
+        $start = isset($input['from_date']) ? $input['from_date'] : '';
+        $end   = isset($input['to_date']) ? $input['to_date'] : '';
+        $unit_ids = isset($input['units']) ? $input['units'] : [];
+        $supplier_ids = isset($input['suppliers']) ? $input['suppliers'] : [];
+        $file_ids = isset($input['file_id']) ? $input['file_id'] : [];
+        $bank_ids = isset($input['bank_id']) ? $input['bank_id'] : [];
+
+        $imports = DB::table('mbmcomm.import_master as im')
+            ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+            ->leftJoin('cm_file as f','btb.file_id','f.id')
+            ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+            ->leftJoin('bank as b','btb.bank_id','b.id')
+            ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+            ->leftJoin('mbmcomm.cm_bank_acceptance_imp as ba','im.cm_bank_acpt_id','ba.id')
+            ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
+            ->leftJoin('currencies as c','ba.currency_id','=','c.id')
+            ->select('im.id','f.file_no as fno','u.hr_unit_short_name','btb.lc_number as ilc_nbr',
+            "b.short_code as bnk",
+            'btb.mr_cat_id',
+            DB::raw('null as cod'),'s.sup_name as supp_name','s.sup_code as supplier',
+            DB::raw("(CASE WHEN btb.lc_status = 'Local' THEN 'L' ELSE 'F' END) as fol"),
+            'l.lc_type_name as lc_type',DB::raw("'U' as pay_trm"),DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Y' ELSE 'N' END AS interest"),
+            'im.transp_doc_no1 as tdno1','im.transp_doc_date as tdd',DB::raw("REPLACE(FORMAT(im.pkg_value,2),',','') as value"),
+            'ba.acceptance_date as acpdt',DB::raw("REPLACE(FORMAT(IFNULL(ba.dad_amount,0),2),',','') as amt_pd"),
+            'ba.dad_date as pmtdt',
+            'ba.supplier_due_date as duedt',DB::raw("'MCN' as xx"),
+            // DB::raw("(CASE WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' btb.mr_cat_id = '1,2' THEN 'FAB_ACC' ELSE 'ACC' END) as xx1"),
+            'c.currency_name as currency',DB::raw("IFNULL(ba.interest_amount,0) as dpi"),DB::raw("IFNULL(ba.exchange_rate,0) as exrate"),
+            DB::raw("null as mother_vasail_name"),DB::raw("null as voice_number"),DB::raw("'TRUCK' as vsl_m"),'im.cm_bank_acpt_id'
+            )
+            ->where([['im.bank_acceptance_status','1']])
+            ->when($start && $end,function($q) use ($start,$end){
+                $q->whereBetween('ba.dad_date',[$start,$end]);
+            })
+            ->when(count($unit_ids) > 0,function($q) use ($unit_ids){
+                $q->whereIn('f.hr_unit',$unit_ids);
+            })
+            ->when(count($supplier_ids) > 0,function($q) use ($supplier_ids){
+                $q->whereIn('btb.mr_supplier_id',$supplier_ids);
+            })
+            ->when(count($file_ids) > 0,function($q) use ($file_ids){
+                $q->whereIn('btb.file_id',$file_ids);
+            })
+            ->when(count($bank_ids) > 0,function($q) use ($bank_ids){
+                $q->whereIn('btb.bank_id',$bank_ids);
+            })
+
+            ->get();
+
+        collect($imports)->map(function($q){
+            if($q->mr_cat_id == '1')
+            {
+                $q->item = 'FAB';
+                $q->xx1 = 'FAB';
+            }elseif ($q->mr_cat_id == '2') {
+                $q->item = 'ACC';
+                $q->xx1 = 'ACC';
+            }elseif ($q->mr_cat_id == '2,3') {
+                $q->item = 'ACC';
+                $q->xx1 = 'ACC';
+            }else{
+                $q->item = 'FAB_ACC';
+                $q->xx1 = 'FAB_ACC';
+            }
+            return $q;
+        });
+        $imports = collect($imports)->groupBy('cm_bank_acpt_id')->map(function($q){
+            $data = collect($q)->sortByDesc('tdd')->first();
+            $data->tdno1 = implode(', ',collect($q)->pluck('tdno1')->all());
+            $data->value = number_format(collect($q)->sum('value'),2,'.','');
+            return $data;
+        })->where('amt_pd','>',0);
+        $imports_tt = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->leftJoin('bank as b','btb.bank_id','b.id')
+        ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+        ->leftJoin('mbmcomm.cm_erq as ba','btb.id','ba.btb_master_id')
+        ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
+        // ->leftJoin('currencies as c','ba.currency_id','=','c.id')
+        ->select('im.id','f.file_no as fno','u.hr_unit_short_name','btb.lc_number as ilc_nbr',
+        "b.short_code as bnk",
+        'btb.mr_cat_id',
+        DB::raw('null as cod'),'s.sup_name as supp_name','s.sup_code as supplier',
+        DB::raw("(CASE WHEN btb.lc_status = 'Local' THEN 'L' ELSE 'F' END) as fol"),
+        'l.lc_type_name as lc_type',DB::raw("'U' as pay_trm"),DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Y' ELSE 'N' END AS interest"),
+        'im.transp_doc_no1 as tdno1','im.transp_doc_date as tdd',DB::raw("REPLACE(FORMAT(im.pkg_value,2),',','') as value"),
+        'ba.transaction_date as acpdt',DB::raw("REPLACE(FORMAT(IFNULL(ba.grand_total,0),2),',','') as amt_pd"),
+        'ba.transaction_date as pmtdt',
+        'ba.transaction_date as duedt',DB::raw("'MCN' as xx"),
+        // DB::raw("(CASE WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' btb.mr_cat_id = '1,2' THEN 'FAB_ACC' ELSE 'ACC' END) as xx1"),
+        'btb.lc_currency as currency',DB::raw("IFNULL(ba.bank_charge,0) as dpi"),DB::raw("0 as exrate"),
+        DB::raw("null as mother_vasail_name"),DB::raw("null as voice_number"),DB::raw("'TRUCK' as vsl_m"),'ba.id as cm_bank_acpt_id'
+        )
+        ->where([['btb.erq_status','1']])
+        ->when($start && $end,function($q) use ($start,$end){
+            $q->whereBetween('ba.transaction_date',[$start,$end]);
+        })
+        ->when(count($unit_ids) > 0,function($q) use ($unit_ids){
+            $q->whereIn('f.hr_unit',$unit_ids);
+        })
+        ->when(count($supplier_ids) > 0,function($q) use ($supplier_ids){
+            $q->whereIn('btb.mr_supplier_id',$supplier_ids);
+        })
+        ->when(count($file_ids) > 0,function($q) use ($file_ids){
+            $q->whereIn('btb.file_id',$file_ids);
+        })
+        ->when(count($bank_ids) > 0,function($q) use ($bank_ids){
+            $q->whereIn('btb.bank_id',$bank_ids);
+        })
+        ->get();
+        collect($imports_tt)->map(function($q){
+            if($q->mr_cat_id == '1')
+            {
+                $q->item = 'FAB';
+                $q->xx1 = 'FAB';
+            }elseif ($q->mr_cat_id == '2') {
+                $q->item = 'ACC';
+                $q->xx1 = 'ACC';
+            }elseif ($q->mr_cat_id == '2,3') {
+                $q->item = 'ACC';
+                $q->xx1 = 'ACC';
+            }else{
+                $q->item = 'FAB_ACC';
+                $q->xx1 = 'FAB_ACC';
+            }
+            return $q;
+        })->where('amt_pd','>',0);
+
+        $data['imports'] = collect($imports)->merge($imports_tt)->where('amt_pd','>',0)->values()->sortBy('pmtdt');
+        $data['date_range'] = $start && $end ? date('d-M-y',strtotime($start)).' To '.date('d-M-y',strtotime($end)) : '';
         $data['run_time'] = date('l, F d Y').' '.date('h:i A');
         return $data;
     }

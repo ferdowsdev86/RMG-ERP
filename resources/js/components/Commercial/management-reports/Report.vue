@@ -335,6 +335,140 @@
             </div>
             <!-- End :: Monthly Payable Monitoring Status -->
 
+             <!-- Start :: Import Payment History -->
+             <div v-else-if="fields.report_type === 'import_payment_history'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body pt-0" id="report-section">
+                                <div class="col-md-12 pb-0" style="width:100%;">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printCustomReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                                </td>
+                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                    <h5 class="report-title"
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: uppercase;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr v-if="resultData.date_range">
+                                                <td colspan="5" style="text-align: center;"><b>Payment Date:</b> {{ resultData.date_range }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                                <td colspan="2" style="text-align:right;"><b>Total Paid:</b> {{new Intl.NumberFormat('en-IN').format(Object.values(resultData.imports).reduce((total,imp) => parseFloat(total) + parseFloat(imp.amt_pd||0),0))}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">SL</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Unit</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Bank</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">File No</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Supplier</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">LC No</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">LC Type</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Item</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">BL No</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Acceptance Date</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Due Date</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Value</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Interest Amount</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Amount Paid</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Payment Date</th>
+                                                <th class="bg-primary sticky-head" style="text-align:center;">Exchange Rate</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                            <template v-if="Object.values(resultData.imports)">
+                                                <tr v-for="(imp, i) in Object.values(resultData.imports)" :key="i">
+                                                    <td style="text-align:center;">{{ i+1 }}</td>
+                                                    <td style="text-align:center;">{{ imp.hr_unit_short_name }}</td>
+                                                    <td style="text-align:center;">{{ imp.bnk }}</td>
+                                                    <td style="text-align:center;">{{ imp.fno }}</td>
+                                                    <td style="text-align:center;text-transform:uppercase;">{{ imp.supp_name }}</td>
+                                                    <td style="text-align:center;">{{ imp.ilc_nbr }}</td>
+                                                    <td style="text-align:center;">{{ imp.lc_type }}</td>
+                                                    <td style="text-align:center;">{{ imp.item }}</td>
+                                                    <td style="text-align:center;">{{ imp.tdno1 }}</td>
+                                                    <td style="text-align:center;white-space:nowrap;">{{ imp.acpdt }}</td>
+                                                    <td style="text-align:center;white-space:nowrap;">{{ imp.duedt }}</td>
+                                                    <td style="text-align:right;">{{ new Intl.NumberFormat('en-IN').format(imp.value) }}</td>
+                                                    <td style="text-align:right;">{{ imp.dpi }}</td>
+                                                    <td style="text-align:right;">{{ new Intl.NumberFormat('en-IN').format(imp.amt_pd) }}</td>
+                                                    <td style="text-align:center;white-space:nowrap;">{{ imp.pmtdt }}</td>
+                                                    <td style="text-align:right;">{{ imp.exrate }}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Import Payment History -->
+
             <!-- Start :: Monthly Receivable Monitoring Report -->
             <div v-else-if="fields.report_type === 'monthly_receivable_monitoring'">
                 <div class="row" v-if="loader">

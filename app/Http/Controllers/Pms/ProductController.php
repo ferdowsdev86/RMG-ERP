@@ -213,7 +213,7 @@ class ProductController extends Controller
                     })
                     ->addColumn('actions', function($product) use($options){
                         $actions = '';
-                        if(!freezeProduct($product) || auth()->user()->hasRole('Super Admin')){
+                        if(!auth()->user()->hasRole('Store Manager')){
                             $url = route('pms.product-management.product.edit', $product->id);
                             if(request()->has('fixed-assets')){
                                 $url = url('pms/fixed-assets/product/edit/'.$product->id).'?fixed-assets';
@@ -478,9 +478,9 @@ class ProductController extends Controller
             'attributes.attributeOption.attribute',
             'suppliers'
         ])->findOrFail($id);
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
-            return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
-        }
+        // if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        //     return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
+        // }
 
         try {
             $categoryAttributes = CategoryAttribute::where('category_id', $product->category_id)->get();
@@ -504,6 +504,7 @@ class ProductController extends Controller
                 'productAttributes' => $product->attributes->pluck('attributeOption.attribute_id')->toArray(),
                 'existedSuppliers' => $product->suppliers->pluck('pivot.supplier_id')->toArray(),
                 'categoryOptions' => categoryOptions([], $product->category_id, 0, request()->has('fixed-assets'), request()->has('cwip')),
+                'subCategoryWithCategoryOptions' => subCategoryWithCategoryOptions([], 0, 0, request()->has('fixed-assets'), request()->has('cwip')),
                 'categoryAttributes' => $attributes,
                 'categoryAttributeOptions' => $attributeOptions,
 
@@ -545,12 +546,12 @@ class ProductController extends Controller
             // 'inventory_adjustments_account_id' => ['required'],
         ]);
 
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
-            return response()->json([
-                'success' => false,
-                'message' => "Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!"
-            ]);
-        }
+        // if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => "Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!"
+        //     ]);
+        // }
 
         DB::beginTransaction();
         try {

@@ -1,3 +1,4 @@
+
 @if ($input['report_type'] == 'sales_contract_monitoring')
 <table class="table table-bordered">
     <tbody>
@@ -190,6 +191,69 @@
         @endif
     </tbody>
 </table>
+@elseif ($input['report_type'] == 'import_payment_history')
+<table class="table table-bordered">
+    <tbody>
+        <tr>
+            <td colspan="15" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>Import Payment History Report</b></td>
+        </tr>
+        @if($data['date_range'])
+        <tr>
+            <td colspan="15" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:12px;"><b>Payment Date: </b>{{$data['date_range']}}</td>
+        </tr>
+        @endif
+        <tr>
+            <td colspan="7"><b>Run Time: </b> {{ date('l, F d Y').' '.date('h:i A') }}</td>
+            <td colspan="8" style="text-align: right;"><b>Total Paid: </b> {{ collect($data['imports'])->reduce(function ($carry, $item) {
+                return $carry + ($item->amt_pd ?? 0);
+            }, 0) }}</td>
+        </tr>
+        <tr>
+            <th style="text-align:center;border: 1px solid #000;"><b>Unit</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Bank</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>File No</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Supplier</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>LC No</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>LC Type</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Item</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>BL No</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Acceptance Date</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Due Date</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Value</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Interest Amount</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Amount Paid</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Payment Date</b></th>
+            <th style="text-align:center;border: 1px solid #000;"><b>Exchange Rate</b></th>
+        </tr>
+
+        @if (count($data['imports']) > 0)
+            @foreach ($data['imports'] as $import)
+
+                <tr>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->hr_unit_short_name }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->bnk }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->fno }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->supp_name }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->ilc_nbr }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->lc_type }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->item }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->tdno1 }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->acpdt }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->duedt }}</td>
+                    <td style="text-align:right;border: 1px solid #000;">{{ $import->value }}</td>
+                    <td style="text-align:right;border: 1px solid #000;">{{ $import->dpi }}</td>
+                    <td style="text-align:right;border: 1px solid #000;">{{ $import->amt_pd }}</td>
+                    <td style="text-align:center;border: 1px solid #000;">{{ $import->pmtdt }}</td>
+                    <td style="text-align:right;border: 1px solid #000;">{{ $import->exrate }}</td>
+                </tr>
+
+            @endforeach
+
+        @endif
+    </tbody>
+</table>
+
+
 @elseif ($input['report_type'] == 'monthly_receivable_monitoring')
 <table class="table table-bordered">
     <tbody>

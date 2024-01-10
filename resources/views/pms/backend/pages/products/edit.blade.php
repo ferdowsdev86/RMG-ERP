@@ -97,7 +97,7 @@
                                     @else
                                     <div class="select-search-group input-group input-group-md d-">
                                         <select name="category_id" id="category_id" class="form-control rounded select2 sub-category" required onchange="checkAttributes()">
-                                        {!! $subCategoryWithCategoryOptions !!}
+                                        {!! $categoryOptions !!}
                                         </select>
                                     </div>
                                     @endif

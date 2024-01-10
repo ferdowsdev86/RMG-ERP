@@ -3990,7 +3990,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       checkPerPage: '',
       oldRowIndex: '',
       showPerPage: [10, 20, 30, 50, 100, 'All'],
-      dataUrl: window.location.origin + '/bill-receive',
+      dataUrl: window.location.origin + '/bill-receive-list',
       options: {
         loader: false,
         title: 'Custom Datatable',
@@ -4167,13 +4167,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }
   },
   methods: {
-    getDataLoad: function getDataLoad() {
+    getDataLoad: function getDataLoad(url) {
       var _this4 = this;
       this.options.loader = true;
       this.options.responseData = [];
       this.options.meta = {};
       this.options.links = {};
-      axios.get(this.url + "/bill-receive-list", {
+      axios.get(url !== null && url !== void 0 ? url : this.dataUrl, {
         params: Object.assign(this.options.request, this.options.filter)
       }).then(function (response) {
         _this4.options.responseData = response.data.data;

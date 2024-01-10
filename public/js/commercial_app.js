@@ -56656,7 +56656,7 @@ var render = function render() {
       "max-height": "500px",
       overflow: "scroll"
     }
-  }, [Object.values(_vm.fields.invoices).length > 0 ? _c("table", {
+  }, [_c("table", {
     staticClass: "table table-bordered table-sm invoice_child"
   }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", {
     directives: [{
@@ -56897,12 +56897,6 @@ var render = function render() {
       staticClass: "ace-icon fa fa-trash"
     })])])]);
   }), _vm._v(" "), _c("tr", {
-    directives: [{
-      name: "show",
-      rawName: "v-show",
-      value: _vm.invoiceList.length > 0,
-      expression: "invoiceList.length > 0"
-    }],
     staticClass: "sticky-footer"
   }, [_c("td", {
     staticClass: "sticky-footer"
@@ -56947,7 +56941,7 @@ var render = function render() {
     staticClass: "sticky-footer text-right font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_net_fob_value > 0 ? _vm.fields.total_net_fob_value : ""))]), _vm._v(" "), _c("td", {
     staticClass: "sticky-footer text-right font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.fields.total_incentive_value > 0 ? _vm.fields.total_incentive_value : ""))]), _vm._v(" "), _c("td")])], 2)]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.total_incentive_value > 0 ? _vm.fields.total_incentive_value : ""))]), _vm._v(" "), _c("td")])], 2)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "card",
     staticStyle: {
       "margin-top": "30px"
@@ -183889,7 +183883,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.floating-title[data-v-7339a571] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.bordered[data-v-7339a571] {\r\n    border: 1px #ccc solid;\n}\n.icon-input[data-v-7339a571] {\r\n    position: relative;\n}\n.icon-input i[data-v-7339a571] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-7339a571]{\r\n    position: sticky;\r\n    top: 78px;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 1055;\n}\n.sticky-head2[data-v-7339a571]{\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5 !important;\r\n    color: white;\r\n    z-index: 2000 !important;\n}\n.sticky-footer[data-v-7339a571]{\r\n    position: sticky;\r\n    bottom: 0;\r\n    background: #0796a5 !important;\r\n    color: white;\r\n    z-index: 2000 !important;\n}\n.invoice_list td[data-v-7339a571]{\r\n    font-size: 11px;\n}\n.modal-header[data-v-7339a571] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-7339a571] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-7339a571] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-7339a571] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n.invoice_child tr>th[data-v-7339a571]:first-child {\r\n  position: sticky;\r\n  left: 0;\r\n  z-index: 999;\r\n  background: #0796a5 !important;\r\n  color:white;\n}\n.invoice_child tr>th[data-v-7339a571]:nth-child(2) {\r\n  position: sticky;\r\n  left: 54px;\r\n  z-index: 999;\r\n  background: #0796a5 !important;\r\n  color:white;\n}\n.invoice_child tr>td[data-v-7339a571]:first-child {\r\n  position: sticky;\r\n  left: 0;\r\n  z-index: 999;\r\n  background: #fff;\n}\n.invoice_child tr>td[data-v-7339a571]:nth-child(2) {\r\n  position: sticky;\r\n  left: 54px;\r\n  z-index: 999;\r\n  background: #fff;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.floating-title[data-v-7339a571] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.bordered[data-v-7339a571] {\n    border: 1px #ccc solid;\n}\n.icon-input[data-v-7339a571] {\n    position: relative;\n}\n.icon-input i[data-v-7339a571] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-7339a571]{\n    position: sticky;\n    top: 78px;\n    background: #0796a5;\n    color: white;\n    z-index: 1055;\n}\n.sticky-head2[data-v-7339a571]{\n    position: sticky;\n    top: 0;\n    background: #0796a5 !important;\n    color: white;\n    z-index: 2000 !important;\n}\n.sticky-footer[data-v-7339a571]{\n    position: sticky;\n    bottom: 0;\n    background: #0796a5 !important;\n    color: white;\n    z-index: 2000 !important;\n}\n.invoice_list td[data-v-7339a571]{\n    font-size: 11px;\n}\n.modal-header[data-v-7339a571] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-7339a571] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-7339a571] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-7339a571] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n.invoice_child tr>th[data-v-7339a571]:first-child {\n  position: sticky;\n  left: 0;\n  z-index: 999;\n  background: #0796a5 !important;\n  color:white;\n}\n.invoice_child tr>th[data-v-7339a571]:nth-child(2) {\n  position: sticky;\n  left: 54px;\n  z-index: 999;\n  background: #0796a5 !important;\n  color:white;\n}\n.invoice_child tr>td[data-v-7339a571]:first-child {\n  position: sticky;\n  left: 0;\n  z-index: 999;\n  background: #fff;\n}\n.invoice_child tr>td[data-v-7339a571]:nth-child(2) {\n  position: sticky;\n  left: 54px;\n  z-index: 999;\n  background: #fff;\n}\n\n", ""]);
 
 // exports
 
@@ -186169,7 +186163,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-d2e3d9d0] {\r\n    text-align: justify !important;\n}\n.bt-1[data-v-d2e3d9d0] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-d2e3d9d0] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-d2e3d9d0] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-d2e3d9d0] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-d2e3d9d0] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-d2e3d9d0] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-d2e3d9d0] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-d2e3d9d0] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-d2e3d9d0] {\r\n    font-size: 12px;\n}\ntable.subject td[data-v-d2e3d9d0] {\r\n    padding: 0px !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.p[data-v-d2e3d9d0] {\n    text-align: justify !important;\n}\n.bt-1[data-v-d2e3d9d0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-d2e3d9d0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-d2e3d9d0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-d2e3d9d0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-d2e3d9d0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-d2e3d9d0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-d2e3d9d0] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-d2e3d9d0] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit;\n    /* [1] */\n    z-index: 1055;\n    /* [2] */\n}\nspan[data-v-d2e3d9d0] {\n    font-size: 12px;\n}\ntable.subject td[data-v-d2e3d9d0] {\n    padding: 0px !important;\n}\n", ""]);
 
 // exports
 
@@ -186188,7 +186182,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-7cf992c6] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-7cf992c6] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-7cf992c6] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-7cf992c6] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-7cf992c6] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-7cf992c6] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-7cf992c6] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-7cf992c6] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-7cf992c6] {\r\n    font-size: 12px;\n}\ntable.subject td[data-v-7cf992c6] {\r\n    padding: 0px !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-7cf992c6] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-7cf992c6] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-7cf992c6] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-7cf992c6] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-7cf992c6] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-7cf992c6] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-7cf992c6] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-7cf992c6] {\n    position: sticky;\n    bottom: 0;\n    background-color: inherit;\n    /* [1] */\n    z-index: 1055;\n    /* [2] */\n}\nspan[data-v-7cf992c6] {\n    font-size: 12px;\n}\ntable.subject td[data-v-7cf992c6] {\n    padding: 0px !important;\n}\n", ""]);
 
 // exports
 

@@ -1251,7 +1251,7 @@ export default {
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
             ],
-            dataUrl: window.location.origin + '/bill-receive',
+            dataUrl: window.location.origin + '/bill-receive-list',
             options: {
                 loader: false,
                 title: 'Custom Datatable',
@@ -1431,13 +1431,13 @@ export default {
         }
     },
     methods: {
-        getDataLoad() {
+        getDataLoad(url) {
             this.options.loader = true
             this.options.responseData = [];
             this.options.meta = {};
             this.options.links = {};
 
-            axios.get(this.url + "/bill-receive-list", {params: Object.assign(this.options.request, this.options.filter)})
+            axios.get(url ?? this.dataUrl , {params: Object.assign(this.options.request, this.options.filter)})
                 .then((response) => {
                     this.options.responseData = response.data.data
                     this.options.links = response.data.links

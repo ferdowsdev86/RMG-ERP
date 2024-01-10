@@ -179,7 +179,7 @@
                     <div class="row py-0">
 
                         <div class="col-md-12 p-0" style="max-height: 500px;overflow: scroll;">
-                            <table class="table table-bordered table-sm invoice_child" v-if="Object.values(fields.invoices).length > 0">
+                            <table class="table table-bordered table-sm invoice_child">
                                 <thead>
                                     <tr>
                                         <th class="text-center sticky-head2">SL</th>
@@ -270,7 +270,7 @@
                                                     </button>
                                         </td>
                                     </tr>
-                                    <tr class="sticky-footer" v-show="invoiceList.length > 0">
+                                    <tr class="sticky-footer">
                                         <td class="sticky-footer">
                                             <button  type="button"
                                                 class="btn btn-sm btn-info"

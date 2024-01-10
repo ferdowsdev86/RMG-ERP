@@ -11970,7 +11970,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       viewData: [],
       cut_marker: [],
       select_marker: [],
-      serial_marker: []
+      serial_marker: [],
+      setBundle: {
+        bundle_no: '',
+        start_ply: ''
+      }
+      // bundleLog: false
     };
   },
   created: function created() {
@@ -12034,69 +12039,119 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, _callee2);
       }))();
     },
-    bundleGenerate: function bundleGenerate(cut, cutting_id, marker) {
+    bundleGenerateShow: function bundleGenerateShow(cut, cutting_id, marker) {
       var _this3 = this;
-      if (confirm("Are you sure to generate bundle records?")) {
-        $('.app-loader').show();
-        var value = {};
-        value.cmp_id = this.marker_statements.cpm_id;
-        /*value.cut = cut;
-        let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
-        value.cut_no = marker.cut_no;
-        value.sizes = marker.sizes;*/
-        value.cutting_id = cutting_id;
-        value.cut = this.marker_statements.cuts;
-        // value.sizes = this.item.markers;
-        value.style = {
-          stl_no: this.item.stl_no,
-          clr_name: this.item.clr_name,
-          stl_id: this.item.stl_id,
-          order_id: this.item.order_id,
-          se_name: this.item.se_name,
-          order_qty: this.item.order_qty
-        };
-        // console.log(this.item.markers, value.cut_no)
-        value.po = this.item.po_sizes;
-        value.max_bundle_size = this.item.max_bundle_size;
-        axios.post('/production/cut-plan-bundle', value).then(function (res) {
-          $('.app-loader').hide();
-          $.notify(res.data.message, res.data.status);
-          if (res.data.status === 'success') {
-            _this3.previewViewData();
-            // this.$emit('hideModal');
-            // marker.lock_status = 1;
-            // window.location.replace('bundle-cut');
-          }
-        })["catch"](function (err) {
-          console.log(err);
-        });
-      }
+      this.closeBundleModel();
+      $('.app-loader').show();
+      var value = {};
+      value.style = {
+        stl_no: this.item.stl_no,
+        clr_name: this.item.clr_name,
+        stl_id: this.item.stl_id,
+        order_id: this.item.order_id,
+        se_name: this.item.se_name,
+        order_qty: this.item.order_qty
+      };
+      $("#popover-" + cutting_id).removeClass('hide');
+      $("#popover-" + cutting_id).addClass('show');
+      axios.post('/production/cut-plan-get-bundle-info', value).then(function (res) {
+        $('.app-loader').hide();
+        if (res.data.type === 'success') {
+          value.bundle_no = res.data.bundle_no;
+          value.start_ply = res.data.start_ply;
+          value.cmp_id = _this3.marker_statements.cpm_id;
+          value.cutting_id = cutting_id;
+          value.cut = _this3.marker_statements.cuts;
+          value.po = _this3.item.po_sizes;
+          value.max_bundle_size = _this3.item.max_bundle_size;
+          _this3.setBundle = value;
+          // this.bundleLog = true;
+        } else {
+          $.notify(res.data.message, res.data.type);
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+
+      /**/
     },
-    bundleRecord: function bundleRecord(data) {
+    closeBundleModel: function closeBundleModel() {
+      $(".bs-popover-auto").removeClass('show');
+      $(".bs-popover-auto").addClass('hide');
+    },
+    bundleGenerate: function bundleGenerate() {
       var _this4 = this;
+      $('.app-loader').show();
+      axios.post('/production/cut-plan-bundle', this.setBundle).then(function (res) {
+        $('.app-loader').hide();
+        $.notify(res.data.message, res.data.status);
+        if (res.data.status === 'success') {
+          _this4.closeBundleModel();
+          _this4.previewViewData();
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    // bundleGenerate(cut, cutting_id, marker){
+    //     if(confirm("Are you sure to generate bundle records?"))
+    //     {
+    //         $('.app-loader').show();
+    //         let value = {};
+    //         value.cmp_id = this.marker_statements.cpm_id;
+    //         /*value.cut = cut;
+    //         let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
+    //         value.cut_no = marker.cut_no;
+    //         value.sizes = marker.sizes;*/
+    //         value.cutting_id = cutting_id;
+    //         value.cut = this.marker_statements.cuts;
+    //         // value.sizes = this.item.markers;
+    //         value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
+    //         // console.log(this.item.markers, value.cut_no)
+    //         value.po = this.item.po_sizes;
+    //         value.max_bundle_size = this.item.max_bundle_size;
+    //         axios.post('/production/cut-plan-bundle',value)
+    //             .then(res => {
+    //                 $('.app-loader').hide();
+    //                 $.notify(res.data.message,res.data.status);
+    //                 if(res.data.status === 'success')
+    //                 {
+    //                     this.previewViewData();
+    //                     // this.$emit('hideModal');
+    //                     // marker.lock_status = 1;
+    //                     // window.location.replace('bundle-cut');
+    //                 }
+    //             })
+    //             .catch(err=>{
+    //                 console.log(err);
+    //             });
+    //     }
+    // },
+    bundleRecord: function bundleRecord(data) {
+      var _this5 = this;
       axios.get("".concat(this.dataUrl, "/").concat(data.bundle_id, "/records")).then(function (res) {
-        _this4.viewData = res.data;
-        _this4.bundleRecordModal = true;
+        _this5.viewData = res.data;
+        _this5.bundleRecordModal = true;
       })["catch"](function (err) {
         return console.log(err);
       });
     },
     bundleSlip: function bundleSlip(data) {
-      var _this5 = this;
+      var _this6 = this;
       axios.get("".concat(this.dataUrl, "/").concat(data.bundle_id, "/slips")).then(function (res) {
-        _this5.viewData = res.data;
-        _this5.bundleSlipModal = true;
+        _this6.viewData = res.data;
+        _this6.bundleSlipModal = true;
       })["catch"](function (err) {
         return console.log(err);
       });
     },
     onClickCut: function onClickCut() {
-      var _this6 = this;
+      var _this7 = this;
       this.cut_marker = [];
       this.serial_marker = [];
       Object.values(this.select_marker).forEach(function (val) {
-        _this6.cut_marker.push(val.bundle_id);
-        _this6.serial_marker.push(val.cut_no);
+        _this7.cut_marker.push(val.bundle_id);
+        _this7.serial_marker.push(val.cut_no);
       });
     },
     onClickView: function onClickView(value) {
@@ -12110,7 +12165,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     multipleRecord: function multipleRecord() {
-      var _this7 = this;
+      var _this8 = this;
       // console.log(this.cut_marker)
       $('.app-loader').show();
       axios.get(this.base_url + '/production/bundle-cut-multi-records', {
@@ -12133,7 +12188,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }
       })["catch"](function (error) {
         console.log(error);
-        _this7.errors = true;
+        _this8.errors = true;
       });
     },
     printReport: function printReport(printArea) {
@@ -12142,6 +12197,36 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         styles: [base_url + "/assets/css/print/production/cut-plan.css"]
       });
       print.render(document.getElementById(printArea));
+    },
+    onBundleRemove: function onBundleRemove(id, code, cut, marker) {
+      var _this9 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+        var value;
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) {
+            switch (_context3.prev = _context3.next) {
+              case 0:
+                if (confirm("Are you sure you want to delete this bundle-" + code + ', ' + cut + marker)) {
+                  $('.app-loader').show();
+                  value = {};
+                  value.id = id;
+                  axios.post(_this9.base_url + '/production/cut-plan-bundle-remove', value).then(function (res) {
+                    $('.app-loader').hide();
+                    $.notify(res.data.message, res.data.type);
+                    if (res.data.type === 'success') {
+                      _this9.previewViewData();
+                    }
+                  })["catch"](function (err) {
+                    console.log(err);
+                  });
+                }
+              case 1:
+              case "end":
+                return _context3.stop();
+            }
+          }
+        }, _callee3);
+      }))();
     }
   },
   mounted: function mounted() {
@@ -42499,6 +42584,8 @@ var render = function render() {
         }
       }, [_c("strong", [_vm._v(_vm._s(cut.cut_no))])])]) : _c("strong", [_vm._v(_vm._s(cut.cut_no))])]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
+      }, [_vm._v("\n                                                " + _vm._s(marker.code) + "\n                                            ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
       }, [_vm._v("\n                                                " + _vm._s(marker.st_marker_no) + "\n                                            ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                " + _vm._s(marker.shrinkage) + "\n                                            ")]), _vm._v(" "), _c("td", {
@@ -42508,8 +42595,29 @@ var render = function render() {
       }), 0), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                " + _vm._s(marker.st_total_plies) + "\n                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [marker.lock_status === 0 && marker.shrinkage !== null ? _c("button", {
+        staticClass: "text-center",
+        staticStyle: {
+          position: "relative"
+        }
+      }, [marker.lock_status === 1 && marker.bundle_id === _vm.marker_statements.max_bundle_id ? _c("a", {
+        staticClass: "btn btn-xs btn-outline-danger",
+        staticStyle: {
+          color: "white !important"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Bundle delete",
+          "data-original-title": "Bundle delete"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.onBundleRemove(marker.bundle_id, marker.code, marker.cut_no, marker.st_marker_no);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "las la-trash-alt row_icon m-0"
+      })]) : _vm._e(), _vm._v(" "), marker.lock_status === 0 && marker.shrinkage !== null ? _c("button", {
         staticClass: "btn btn-sm c-btn btn-primary",
         attrs: {
           title: "Generate Bundle Record",
@@ -42517,7 +42625,7 @@ var render = function render() {
         },
         on: {
           click: function click($event) {
-            return _vm.bundleGenerate(cut, marker.id, marker);
+            return _vm.bundleGenerateShow(cut, marker.id, marker);
           }
         }
       }, [_c("i", {
@@ -42525,6 +42633,7 @@ var render = function render() {
       })]) : marker.shrinkage === null ? _c("a", {
         staticClass: "text-center"
       }, [_vm._v("-")]) : _c("a", {
+        staticClass: "btn btn-xs btn-outline-success",
         staticStyle: {
           color: "white !important"
         },
@@ -42535,8 +42644,120 @@ var render = function render() {
           "data-original-title": "Bundle already generated"
         }
       }, [_c("i", {
-        staticClass: "las la-check-circle text-green f-25"
-      })])]), _vm._v(" "), _c("td", {
+        staticClass: "las la-check-circle text-green f-25 m-0"
+      })]), _vm._v(" "), _c("div", {
+        staticClass: "popover bs-popover-auto fade hide",
+        staticStyle: {
+          position: "absolute",
+          inset: "auto auto 0px 0px",
+          margin: "0px",
+          transform: "translate3d(-10px, 60px, 0px)"
+        },
+        attrs: {
+          role: "tooltip",
+          id: "popover-" + marker.id,
+          "data-popper-placement": "top"
+        }
+      }, [_c("div", {
+        staticClass: "popover-arrow",
+        staticStyle: {
+          position: "absolute",
+          transform: "translate3d(129px, 0px, 0px)",
+          left: "0px"
+        }
+      }), _vm._v(" "), _c("h3", {
+        staticClass: "popover-header"
+      }, [_vm._v("Bundle Generate - " + _vm._s(marker.cut_no) + _vm._s(marker.st_marker_no))]), _vm._v(" "), _c("div", {
+        staticClass: "popover-body"
+      }, [_c("p", [_vm._v("Are you sure to generate bundle records?")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+        staticClass: "row"
+      }, [_c("div", {
+        staticClass: "col pr-0"
+      }, [_c("div", {
+        staticClass: "form-group has-float-label has-required mb-0"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.setBundle.bundle_no,
+          expression: "setBundle.bundle_no"
+        }],
+        staticClass: "form-control",
+        attrs: {
+          type: "text",
+          id: "bundle_start",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: _vm.setBundle.bundle_no
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(_vm.setBundle, "bundle_no", $event.target.value);
+          }
+        }
+      }), _vm._v(" "), _c("label", {
+        attrs: {
+          "for": "bundle_start"
+        }
+      }, [_vm._v("Bundle Start")])])]), _vm._v(" "), _c("div", {
+        staticClass: "col"
+      }, [_c("div", {
+        staticClass: "form-group has-float-label has-required mb-0"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.setBundle.start_ply,
+          expression: "setBundle.start_ply"
+        }],
+        staticClass: "form-control",
+        attrs: {
+          type: "text",
+          id: "fly_start",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: _vm.setBundle.start_ply
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(_vm.setBundle, "start_ply", $event.target.value);
+          }
+        }
+      }), _vm._v(" "), _c("label", {
+        attrs: {
+          "for": "fly_start"
+        }
+      }, [_vm._v("Fly Start")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("a", {
+        staticClass: "btn btn-sm c-btn btn-outline-danger",
+        attrs: {
+          title: "Generate Bundle close",
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.closeBundleModel();
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-times"
+      })]), _vm._v(" "), _c("a", {
+        staticClass: "btn btn-sm c-btn btn-outline-success pull-right",
+        attrs: {
+          title: "Generate Bundle Record",
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.bundleGenerate();
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-save"
+      })])])])]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [marker.lock_status === 1 && typeof marker.bundle_id !== "undefined" && marker.bundle_id !== "" ? _c("a", {
         staticClass: "btn btn-sm btn-outline-secondary p-0",
@@ -42709,6 +42930,8 @@ var staticRenderFns = [function () {
   return _c("thead", [_c("tr", [_c("th", {
     staticClass: "text-center"
   }, [_vm._v("Cut No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Code")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Cutting No")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -67923,7 +68146,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\n    display: none !important;\n}\n.card[data-v-632b535d] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: -65px;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 250px;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\n    border: 1px solid #d7dbda;\n    height: 35px;\n    border-radius: 5px;\n    display: flex;\n    justify-content: flex-start;\n    align-items: center;\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\ntable#app-table td[data-v-632b535d] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\n    white-space: nowrap !important;\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\n    position: absolute;\n    right: 0;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-632b535d] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-632b535d] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-632b535d] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-632b535d],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-632b535d] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-632b535d] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-632b535d]::after {\r\n    display: none !important;\n}\n.card[data-v-632b535d] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-632b535d] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-632b535d] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-632b535d] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-632b535d] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-632b535d] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-632b535d] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-632b535d] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: -65px;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 250px;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-632b535d]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-632b535d]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-632b535d] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-632b535d] {\r\n    background: #e9ecef;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.c-table td[data-v-632b535d]{\r\n    white-space:nowrap;\n}\n.custom-input-div[data-v-632b535d]{\r\n    border: 1px solid #d7dbda;\r\n    height: 35px;\r\n    border-radius: 5px;\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n    padding-left: 10px;\n}\n.icon-input[data-v-632b535d] {\r\n    position: relative;\n}\n.icon-input i[data-v-632b535d] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-632b535d]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-632b535d] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-632b535d] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-632b535d] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-632b535d] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-632b535d] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-632b535d] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-632b535d]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-632b535d] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-632b535d]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-632b535d]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-632b535d]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-632b535d] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-632b535d] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-632b535d] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-632b535d],\r\ntable#app-table td[data-v-632b535d] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-632b535d]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-632b535d] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-632b535d] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-632b535d] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\ntable.c-table thead th[data-v-632b535d]{\r\n    white-space: nowrap !important;\r\n    vertical-align: middle !important;\n}\ntable.c-table thead th span[data-v-632b535d]{\r\n    position: absolute;\r\n    right: 0;\n}\r\n", ""]);
 
 // exports
 
@@ -67942,7 +68165,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.view.active i[data-v-45fb0bbe] {\r\n    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);\r\n    color: #fff;\r\n    border-color: #089bab;\n}\n.right-modal-sm-width[data-v-45fb0bbe] {\r\n    width: 80% !important;\n}\n.btn-outline-secondary:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.btn-outline-success:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.row_icon[data-v-45fb0bbe]{\r\n    font-size: 27px;\r\n    color: #000;\n}\n.modal-header[data-v-45fb0bbe] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-btn[data-v-45fb0bbe]{\r\n    width:30px !important;\r\n    height:30px !important;\r\n    padding: 0.25rem !important;\r\n    margin-top: 2px !important;\n}\n.va-top[data-v-45fb0bbe]{\r\n    vertical-align: top;\n}\r\n", ""]);
+exports.push([module.i, "\n.view.active i[data-v-45fb0bbe] {\r\n    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);\r\n    color: #fff;\r\n    border-color: #089bab;\n}\n.right-modal-sm-width[data-v-45fb0bbe] {\r\n    width: 80% !important;\n}\n.btn-outline-secondary:hover i[data-v-45fb0bbe], .btn-outline-success:hover i[data-v-45fb0bbe], .btn-outline-danger:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.row_icon[data-v-45fb0bbe]{\r\n    font-size: 27px;\r\n    color: #000;\n}\n.modal-header[data-v-45fb0bbe] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-btn[data-v-45fb0bbe]{\r\n    width:30px !important;\r\n    height:30px !important;\r\n    padding: 0.25rem !important;\r\n    margin-top: 2px !important;\n}\n.va-top[data-v-45fb0bbe]{\r\n    vertical-align: top;\n}\r\n", ""]);
 
 // exports
 
@@ -211817,7 +212040,7 @@ Vue.component('prod-qr-generate', __webpack_require__(/*! ../components/Producti
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

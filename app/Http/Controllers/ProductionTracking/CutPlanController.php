@@ -696,15 +696,19 @@ class CutPlanController extends Controller
         ->orderBy('ms.id')
         ->get();
         $getBundle = [];
+        $maxBundleId = '';
         if(count($marker_statements) > 0){
             $getIds = array_column($marker_statements->toArray(), 'id');
-            $getBundle = DB::table('mbm_production.bundle_cut_master')->whereIn('st_marker_id', $getIds)->pluck('id', 'st_marker_id');
+            $getBundle = DB::table('mbm_production.bundle_cut_master')->whereIn('st_marker_id', $getIds)->select('id', 'code', 'st_marker_id')->get()->keyBy('st_marker_id');
+            $maxBundleId = collect($getBundle)->max('id');
         }
+        // dd($maxBundleId);
         $marker_statements = $marker_statements->groupBy('cp_marker_id');
         $data = collect([]);
         if(count($marker_statements) > 0){
             $data = [
                 'cpm_id' => $id,
+                'max_bundle_id' => $maxBundleId,
                 'max_bundle_size' => collect($marker_statements)->first()[0]->max_bundle_size,
                 'cuts'  => collect($marker_statements)->map(function($q)use($getBundle){
                     return [
@@ -724,7 +728,8 @@ class CutPlanController extends Controller
                                 'shrinkage' => $m->shrinkage,
                                 'cut_no' => $m->cut_no,
                                 'cp_marker_id' => $m->cp_marker_id,
-                                'bundle_id' => $getBundle[$m->id]??'',
+                                'bundle_id' => isset($getBundle[$m->id])?$getBundle[$m->id]->id??'':'',
+                                'code' => isset($getBundle[$m->id])?$getBundle[$m->id]->code??'':'',
                                 'shades' => json_decode($m->shades) ?? [["shade_no" => '',
                                 "shade_qty" => '',
                                 "shade_remarks" => '']]
@@ -739,7 +744,6 @@ class CutPlanController extends Controller
                 'cuts'  => []
             ];
         }
-
         return response()->json($data);
     }
 
@@ -1152,6 +1156,28 @@ class CutPlanController extends Controller
             $file_name = str_replace('','_',$master_data->order_code).'_'.str_replace('','_',$master_data->clr_name).'_Cut_Plan.xlsx';
             return Excel::download(new CutPlanReportExcel($data),$file_name);
         }*/
+        return response()->json($data);
+    }
+
+    public function lastBundleInfo(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $style = $request->style;
+            $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
+                'order_id' => $style['order_id'], 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
+            if($bundle_cut != null){
+                $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+            }else{
+                $bc_size_shade = null;
+            }
+            
+            $data['bundle_no'] = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
+            $data['start_ply'] = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
         return response()->json($data);
     }
 
@@ -1877,18 +1903,21 @@ class CutPlanController extends Controller
                         return $q;
                     });
                 $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
-                $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'],
-                'order_id' => $style['order_id'], 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
-                if($bundle_cut != null){
-                    $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+                if(isset($request->start_ply) && isset($request->bundle_no) && (int)$request->start_ply > 0 && (int)$request->bundle_no > 0){
+                    $bundleNo = (int)$request->bundle_no;
+                    $startNo = (int)$request->start_ply;
                 }else{
-                    $bc_size_shade = null;
+                    $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'], 'order_id' => $style['order_id'], 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
+                    if($bundle_cut != null){
+                        $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
+                    }else{
+                        $bc_size_shade = null;
+                    }
+                    
+                    $bundleNo = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
+                    $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
                 }
                 
-                $bundleNo = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
-                $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
-
-
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
                 // dd($bundleNo, $startNo, $markerRecode);
@@ -2062,6 +2091,37 @@ class CutPlanController extends Controller
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function bundleRemove(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            // get bundle
+            $id = $request->id;
+            $bundle = BundleCutMaster::findOrFail($id);
+            // get/delete bundle_cut_shade
+            DB::table('mbm_production.bundle_cut_shade')->where('bcm_id', $bundle->id)->delete();
+            // get/delete bundle_cut_size
+            DB::table('mbm_production.bundle_cut_size')->where('bcm_id', $bundle->id)->delete();
+            // get/delete bundle_cut_size_shade
+            DB::table('mbm_production.bundle_cut_size_shade')->where('bcm_id', $bundle->id)->delete();
+            // get/delete bundle_cut_slips
+            DB::table('mbm_production.bundle_cut_slips')->where('bcm_id', $bundle->id)->delete();
+            // change lock status open cut_plan_marker_statement
+            DB::table('mbm_production.cut_plan_marker_statement')->where('id', $bundle->st_marker_id)->update(['lock_status' => 0]);
+            // delete bundle
+            $bundle->delete();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully remove this bundle';
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

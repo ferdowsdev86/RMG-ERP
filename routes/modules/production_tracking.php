@@ -161,8 +161,10 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('cut-plan-statement/{id}','CutPlanController@markerStatement');
     Route::get('cut-plan-statement-list/{id}','CutPlanController@statementList');
     Route::get('cut-plan-statement-show/{id}','CutPlanController@statementShow');
+    Route::post('cut-plan-get-bundle-info','CutPlanController@lastBundleInfo');
     Route::post('cut-plan-statement-generate','CutPlanController@statementGenerate');
     Route::post('cut-plan-bundle','CutPlanController@cutBundle');
+    Route::post('cut-plan-bundle-remove','CutPlanController@bundleRemove');
     Route::get('cut-plan-data-list','CutPlanController@dataTable');
     Route::get('buyer-wise-style-list/{b_id}','CutPlanController@style_list');
     Route::get('buyer-order-list','CutPlanController@order_list');

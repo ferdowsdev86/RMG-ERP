@@ -69,7 +69,7 @@
                         {{-- <div class="tab-content" id="nav-tabContent">
                           <div class="tab-pane fade show active" id="nav-basic" role="tabpanel" aria-labelledby="nav-basic-tab"> --}}
                             <div class="form-row">
-                                {{-- <div class="col-md-2 mb-3">
+                                <div class="col-md-2 mb-3">
                                     <p class="mb-1 font-weight-bold"><label for="sku"><strong>{{ __('Code') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('sku')? '<span class="text-danger text-capitalize">'. $errors->first('sku').'</span>':'' !!}</p>
                                     @if(auth()->user()->hasRole('Employee'))
                                     {{ $product->sku }}
@@ -78,7 +78,7 @@
                                         <input type="text" name="sku" id="sku" class="form-control rounded" aria-label="Large" placeholder="{{__('Item Code')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('sku')?old('sku'):$product->sku }}"  data-sku="{{ old('sku')?old('sku'):$product->sku }}">
                                     </div>
                                     @endif
-                                </div> --}}
+                                </div>
 
                                 <div class="col-md-4 mb-3">
                                     <p class="mb-1 font-weight-bold"><label for="name"><strong>{{ __('Name') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('name')? '<span class="text-danger text-capitalize">'. $errors->first('name').'</span>':'' !!}</p>

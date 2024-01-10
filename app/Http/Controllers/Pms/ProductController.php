@@ -504,7 +504,7 @@ class ProductController extends Controller
                 'productAttributes' => $product->attributes->pluck('attributeOption.attribute_id')->toArray(),
                 'existedSuppliers' => $product->suppliers->pluck('pivot.supplier_id')->toArray(),
                 'categoryOptions' => categoryOptions([], $product->category_id, 0, request()->has('fixed-assets'), request()->has('cwip')),
-                'subCategoryWithCategoryOptions' => subCategoryWithCategoryOptions([], 0, 0, request()->has('fixed-assets'), request()->has('cwip')),
+                'subCategoryWithCategoryOptions' => subCategoryWithCategoryOptions([], $product->category_id, 0, request()->has('fixed-assets'), request()->has('cwip')),
                 'categoryAttributes' => $attributes,
                 'categoryAttributeOptions' => $attributeOptions,
 

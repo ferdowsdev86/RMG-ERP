@@ -448,7 +448,7 @@ class BillReceiveController extends Controller
                             'source_type'=>$q->source_type,
                             'invoice_no'=>$q->invoice_no,
                             'invoice_date'=>$q->invoice_date,
-                            'bill_no'=>$q->bill_no,
+                            'bill_no'=>isset($q->bill_no) ? $q->bill_no : '',
                             'unit_id'=>$q->unit_id,
                             'created_by'=>auth()->user()->id,
                             'created_at'=>date('Y-m-d H:i:d')
@@ -726,7 +726,7 @@ class BillReceiveController extends Controller
                             'source_type'=>$q->source_type,
                             'invoice_no'=>$q->invoice_no,
                             'invoice_date'=>$q->invoice_date,
-                            'bill_no'=>$q->bill_no,
+                            'bill_no'=>isset($q->bill_no) ? $q->bill_no : '',
                             'unit_id'=>$q->unit_id,
                             'created_by'=>auth()->user()->id,
                             'created_at'=>date('Y-m-d H:i:d')

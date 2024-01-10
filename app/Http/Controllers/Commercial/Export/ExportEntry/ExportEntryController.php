@@ -224,6 +224,7 @@ class ExportEntryController extends Controller
 
     protected function invoice_no($data)
     {
+
         $invoice = explode('-',$data->invoice_no);
         if($data->lc_type == 3 || $data->lc_type == 4)
         {
@@ -246,7 +247,7 @@ class ExportEntryController extends Controller
             ->where('f.file_no',$file)
             ->where('e.invoice_no','like', "%{$invoiceNo[3]}%")->exists())
             {
-                $this->invoice_no($data);
+                return $this->invoice_no($data);
             }else{
                 return $invoice_no;
             }
@@ -255,7 +256,10 @@ class ExportEntryController extends Controller
             ->leftJoin('cm_file as f','e.file_id','f.id')
             ->leftJoin('hr_unit as c', 'f.hr_unit', '=', 'c.hr_unit_id')
             ->where('c.hr_unit_short_name',$invoice[0])
-            ->where('e.invoice_no','like', "%{$invoice[2]}%")->first();
+            ->where('e.invoice_no','like', "%{$invoice[2]}%")
+            ->orderByDesc('e.id')
+            ->first();
+
             $invoice_no = $data->invoice_no;
             if($invoice_data)
             {
@@ -266,19 +270,19 @@ class ExportEntryController extends Controller
                 }
             }
             $invoiceNo = explode('-',$invoice_no);
+
             if(DB::table('mbmcomm.export_master as e')
             ->leftJoin('cm_file as f','e.file_id','f.id')
             ->leftJoin('hr_unit as c', 'f.hr_unit', '=', 'c.hr_unit_id')
             ->where('c.hr_unit_short_name',$invoiceNo[0])
             ->where('e.invoice_no','like', "%{$invoiceNo[2]}%")->exists())
             {
-                $this->invoice_no($data);
+                $data->invoice_no = $invoice_no;
+                return $this->invoice_no($data);
             }else{
                 return $invoice_no;
             }
         }
-
-
     }
     public function store(ExportEntryRequest $request)
     {

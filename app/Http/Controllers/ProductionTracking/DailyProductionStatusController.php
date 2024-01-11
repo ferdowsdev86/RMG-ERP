@@ -539,6 +539,15 @@ class DailyProductionStatusController extends Controller
                         return $lineGrp->first();
                     });
 
+                    // strip out production quantity as the report date and production date is not same
+                    $prevProductionOfMissingLineOnGivenDate = $prevProductionOfMissingLineOnGivenDate->map(function($each) {
+                        if ($each->prod_date != request()->production_date) {
+                            $each->prod_qty = 0;
+                        }
+
+                        return $each;
+                    });
+
                     $getProduction = array_merge($getProduction->toArray(), $prevProductionOfMissingLineOnGivenDate->toArray());
                 }
             }

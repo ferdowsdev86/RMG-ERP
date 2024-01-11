@@ -169,25 +169,25 @@
                 @endforeach
 
                 @foreach($incrementStaff as $inc)
-                <div class="en1 page-break">
-                    @php
-                        $nLakh = new \App\Packages\NumberLakh\NumberLakh;
-                        $promotionContent = '';
-                        $pro_head = '';
-                        $pro_designation = '';
-                        if(isset($inc->inc_promotion->designation_id) && $inc->inc_promotion->designation_id != ''){
-                            $pro_designation = $inc->inc_promotion->designation_id;
+                @php
+                    $nLakh = new \App\Packages\NumberLakh\NumberLakh;
+                    $promotionContent = '';
+                    $pro_head = '';
+                    $pro_designation = '';
+                    if(isset($inc->inc_promotion->designation_id) && $inc->inc_promotion->designation_id != ''){
+                        $pro_designation = $inc->inc_promotion->designation_id;
 
-                            if(isset($inc->promotion->current_designation_id) && $inc->promotion->current_designation_id == $pro_designation){
-                                
-                                $pre_desg = $inc->promotion->previous_designation_id;
-                                $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
-                                $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
-                                $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
-                                $pro_head = '& Promotion';
-                            }
+                        if(isset($inc->promotion->current_designation_id) && $inc->promotion->current_designation_id == $pro_designation){
+                            
+                            $pre_desg = $inc->promotion->previous_designation_id;
+                            $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
+                            $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
+                            $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
+                            $pro_head = '& Promotion';
                         }
-                    @endphp
+                    }
+                @endphp
+                <div class="en1 page-break">
                     <table border="0" style="width: 100%;">
 
                         <tr>
@@ -299,7 +299,80 @@
                     <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>
 
                     <small>“This Letter is highly confidential & sharing the information with others will be considered as Misconduct.”</small>
-                </div> 
+                </div>
+                <div class="en1 page-break">
+                    <table border="0" style="width: 100%;">
+
+                        <tr>
+                            <td style="width: 20%;"><b>Issue Date</b> </td>
+                            <td><b>: {{ date('d-F-Y', strtotime($print_date)) }}</b> </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">&nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Employee ID</td>
+                            <td>: <span id="letter_id">{{ $inc->employee->associate_id }}</span></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Employee Name</td>
+                            <td>: <span id="letter_name">{{ $inc->employee->as_name }}</span></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Designation</td>
+                            <td>: <span id="letter_designation">{{ $designation[$inc->employee->as_designation_id]['hr_designation_name'] }}</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td style="width: 20%;">Department</td>
+                            <td>: <span id="letter_department">{{ $department[$inc->employee->as_department_id]['hr_department_name'] }}</span></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Date of Join</td>
+                            <td>: <span id="letter_doj">{{ date('d-F-Y', strtotime($inc->employee->as_doj)) }}</span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><br></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;"><strong>Subject</strong></td>
+                            <td>: <strong>Salary Enhancement <span id="pro_head">{{ $pro_head }}</span> (<span id="inType">{{ $inc->increment_type==2?'Yearly':'Special' }}</span>). </strong></td>
+                        </tr>
+                    </table>
+                    
+                    <p id="dear_name" style="text-transform:capitalize; margin-top:8px">{{ $inc->employee->as_gender == 'Male'?'Mr.':'Ms.' }} </p>
+
+                    <p style="">We are pleased to inform you that, management appreciates your efforts towards organization. <br><br>
+                    We are glad by awarding you a salary increase <strong id="pro_designation"> {{ $promotionContent }}</strong> effective from <strong id="effective_date">{{ date('d-F-Y', strtotime($inc->effective_date)) }}</strong>. </p>
+
+                    <br><br><br>
+                    <p> You are entitling to have all the benefits as admissible under service rules & regulation of the company. </p>
+                    <br><br><br>
+                    <p>We wish you a prosperous career with the company & trust that you will continue to work hard to improve your efficiency in your assignment. <b>Congratulation</b> & keep the spirit up.</p>
+                    
+                    <br>
+                    <br><br><br>
+                    <p>Sincerely Yours,</p>
+
+                    <br><br>
+                    <br>
+                    ------------------------------------
+                    @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
+                    <p style="margin-top:5px;"> DEPUTY GENERAL MANAGER - HRD & M </p>                    
+                    @else
+                    <p style="margin-top:5px;"> Assistant General Manager - HR </p>
+                    @endif
+                    @if(isset($inc->employee->as_location) && $inc->employee->as_location == 12)
+                        <p style="margin-top:10px;"> MBM Group</p>
+                    @else
+                        <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
+                    @endif
+                    <br>
+                    <br><br><br>
+                    <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>
+
+                    <small>“This Letter is highly confidential & sharing the information with others will be considered as Misconduct.”</small>
+                </div>
                 @endforeach   
             </div>
         </div>

@@ -280,6 +280,8 @@
                             উপ-মহাব্যবস্থাপক
                             @elseif(($emp->as_unit_id == 3 || $emp->as_unit_id == 8) && $emp->as_emp_type_id == 3)
                             সহঃ মহাব্যবস্থাপক
+                            @elseif($emp->as_unit_id == 1)
+                            সিনিয়র ব্যবস্থাপক
                             @else
                             ব্যবস্থাপক 
                             @endif

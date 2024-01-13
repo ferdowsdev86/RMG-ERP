@@ -547,7 +547,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     .then((response) => {
                         // console.log(response.data);
                         self.tableData = response.data.data;
-                        self.totalDesserts = response.data.total;
+                        self.totalDesserts = response.data.meta.total;
                         self.loading = false;
                     })
                     .catch((error) => {

@@ -56,6 +56,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('cheque-books/{id}/tag-transactions','Myaccounting\ChequeBookController@tagTransactions');//->middleware('permission:cheque-book-tag-transactions');
 
     Route::resource('cheque-register','Myaccounting\ChequeRegisterController');//->middleware('permission:cheque-register');
+    Route::get('cheque-register-data','Myaccounting\ChequeRegisterController@dataTable');
     //--------Cheque Register End-------//
 
     //--------Reports Start-------//

@@ -7,7 +7,9 @@
                     <table class="table table-bordered" style="width:72mm; border:1px solid #000">
                         <tr>
                             <td colspan="2" class="text-center"> <b style="font-size:14px;"> {{
-                                gate_in_data.hr_unit_short_name }} </b></td>
+                                gate_in_data.hr_unit_short_name }} </b>
+                                <b v-if="roll.shade != '' && roll.shade != null" style="text-align:right; float:right; color:green;font-size:14px;"> Pass </b>
+                            </td>
                         </tr>
                         <tr>
                             <td colspan="2">
@@ -23,7 +25,8 @@
                         </tr>
                         <tr>
                             <td class="w-50">
-                                <b>Invoice: {{ gate_in_data.inv_no }}</b>
+                                <b v-if="gate_in_data.inv_no != null">Invoice: {{ gate_in_data.inv_no }}</b>
+                                <b v-else>Challan: {{ gate_in_data.challan_no }}</b>
                             </td>
                             <td class="w-50">
                                 <b>Package: {{ gate_in_data.package }}</b>
@@ -74,10 +77,15 @@
                                     {{ roll.order_qty }}</b>
                             </td>
                         </tr>
+                        <tr v-if="roll.shade != '' && roll.shade != null">
+                            <td colspan="2" class="w-50">
+                                <b>Shade : {{ roll.shade }}, SG#:{{ roll.shrinkage_group }}, &nbsp; {{ gate_in_data.monthyear }} </b>
+                            </td>
+                        </tr>
                         <tr>
                             <td colspan="2" class="text-center">
                                 <barcode :value="roll.roll_no" tag="svg" :options="{
-                                    height: 25,
+                                    height: 20,
                                     width: 1.5,
                                     displayValue: true,
                                 }"></barcode>

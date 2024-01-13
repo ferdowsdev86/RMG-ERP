@@ -366,7 +366,7 @@ class FinalInventoryController extends Controller
         // dd($rol_list);
 
         return new FabriFinalInventoryDataTableCollection($rol_list, []);
-//        return response()->json($rol_list);
+        // return response()->json($rol_list);
         // return $this->commService->sortPaginate($query, $request);
 
     }

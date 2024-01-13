@@ -464,12 +464,14 @@ class RequisitionController extends Controller
                 return $query->where('category_id', $categoryId);
             });
         })
-        ->whereHas('category', function($query){
-            return $query->where('parent_id', request()->get('parent_id'));
-        })
         ->where('is_final_asset', 0)
         ->whereIn('category_id', $categoryIds);
-
+        if(isset($request->parent_id) && $request->parent_id != 'null'){
+            $categoryProducts->whereHas('category', function($query){
+                return $query->where('parent_id', request()->get('parent_id'));
+            });
+        }
+        
         if (isset($request->products_id)){
             $existedProducts = explode(',',$request->products_id);
             if(request()->has('selected')){
@@ -2054,6 +2056,23 @@ public function deliveredRequisitionAck(Request $request){
 
         }catch(\Throwable $th){
             return $this->backWithWarning($th->getMessage());
+        }
+    }
+
+    public function getProdCategory($prod_id)
+    {
+        try {
+            $prod = Product::with('category')->where('id', $prod_id)->first();
+            if($prod == null){
+                return 'error';
+            }
+            $data['parent_id'] = $prod['category']['parent_id'];
+            $data['sub_id'] = $prod['category_id'];
+            // dd($data);
+            return $data;
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            return 'error';
         }
     }
 }

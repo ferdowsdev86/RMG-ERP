@@ -62,7 +62,7 @@ class TestXYZController extends Controller
         // return "success";
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
-        // return $this->buyerAttProcessWithSalary();
+        // return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3515,14 +3515,20 @@ class TestXYZController extends Controller
         $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
         $insert = [
+            1966,
+            1969,
+            3123,
+            3129,
+            10175,
+            17589,
+            18100,
+            28751,
             30261,
-            30261,
-            30261,
-            29122,
-            29122
+            30270,
+            30286
         ];
         // dd($insert);
-        $date = '2023-09-01';
+        $date = '2023-12-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 

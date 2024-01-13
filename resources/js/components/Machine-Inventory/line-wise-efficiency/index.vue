@@ -345,41 +345,43 @@ export default {
             let plan_man_hours = this.calculate_plan_man_hours(line_data);
             let plan_sah = this.calculate_plan_sah(line_data);
 
-            return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+            let total = 0;
+            let count = line_data.length;
+            line_data.map(data => {
+                total += parseFloat(data.plan_target_efficiency);
+            });
+
+            return isFinite(total/count) ? (total/count).toFixed(2) + '%' : '0%';
+
+            // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
         calculate_grant_plan_efficiency(data) {
             let plan_man_hours = this.calculate_grant_plan_man_hours(data);
             let plan_sah = this.calculate_grant_plan_sah(data);
 
-            return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+            let total = 0;
+            let count = 0;
+
+            data.map(d => {
+                d.map(e => {
+                    total += parseFloat(e.plan_target_efficiency);
+                    count++;
+                })
+            })
+
+            return isFinite(total/count) ? (total/count).toFixed(2) + '%' : '0%';
+            // console.log(totalPlanTargetEfficiency, data.length);
+            // return (totalPlanTargetEfficiency / data.length).toFixed(2) + "%";
+
+            // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
-        calculate_efficiency(line_data) {
-            // if (line_data[0].hr_floor_name == "9TH FLOOR") {
-            //     let actual_man_hours = 0;
-            //     Object.values(line_data).forEach((item) => {
-            //         actual_man_hours += parseFloat((item.total_man_hrs == null || isNaN(item.total_man_hrs) ? 0 : parseFloat(item.total_man_hrs)));
-            //     });
-                
-            //     let actual_sah = 0;
-            //     Object.values(line_data).forEach((item) => {
-            //         actual_sah += parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
-            //             0 : parseFloat(item.output_qty)) *
-            //             (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-            //                 parseFloat(item.production_smv))) / 60);
-            //     });
-            //     console.log(actual_man_hours, actual_sah, (((actual_sah/ actual_man_hours) * 100) / line_data.length).toFixed(2))
-            // }
-            // let x = Object.assign({}, line_data);
-        
-            // line_data.map(data => {
-            //     if (data.hr_line_name == 21) {
-            //         // console.log(data);
-            //     }
-            // });
+        calculate_efficiency(line_data, showPercentage = true) {
             let plan_man_hours = this.calculate_actual_man_hours(line_data);
             let plan_sah = this.calculate_actual_sah(line_data);
 
-            return isFinite(plan_sah / plan_man_hours) ? ((parseFloat(plan_sah / plan_man_hours) * 100) / line_data.length).toFixed(2) + '%' : '0%';
+            let output = isFinite(plan_sah / plan_man_hours) ? ((parseFloat(plan_sah / plan_man_hours) * 100) / line_data.length).toFixed(2) : '0';
+
+            return showPercentage ? `${output}%` : output;
 
             // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
@@ -387,7 +389,16 @@ export default {
             let plan_man_hours = this.calculate_grant_actual_man_hours(data);
             let plan_sah = this.calculate_grant_actual_sah(data);
 
-            return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+            let total = 0;
+            let count = data.length;
+
+            data.map(d => {
+                total += this.calculate_efficiency(d, false);
+            })
+
+            return isFinite(total / count) ? parseFloat(total / count).toFixed(2) + '%' : '0%';
+
+            // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
         calculate_plan_target(line_data) {
             let plan_target = 0;

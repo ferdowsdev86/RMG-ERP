@@ -72,10 +72,10 @@
                                                 <label for="bank_account_id"><strong>{{ __('Bank Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
                                                     <select class="form-control" name="bank_account_id" id="bank_account_id">
-                                                        @if(isset($bankAccounts[0]))
+                                                        @if(!$bankAccounts->isEmpty())
                                                         @foreach($bankAccounts as $bankAccount)
-                                                            <option value="{{$bankAccount->id}}" {{ $chequeBook->bank_account_id == $bankAccount->id ? 'selected' : '' }}>{{
-                                                                $bankAccount->name.' ('.$bankAccount->number.') ('.($bankAccount->currency ? $bankAccount->currency->code : '').')'
+                                                            <option value="{{$bankAccount['id']}}" {{ $chequeBook->bank_account_id == $bankAccount->id ? 'selected' : '' }}>{{
+                                                               $bankAccount['bank_name'].' ('.$bankAccount['number'].')['.optional($bankAccount->unit)['hr_unit_short_name'].'] ('.($bankAccount->currency ? $bankAccount->currency['code'] : '').')'
                                                             }}</option>
                                                         @endforeach
                                                         @endif

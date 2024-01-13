@@ -23,7 +23,7 @@ class ChequeBookPage extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
-
+    protected $with = ['chequeBook'];
     public function chequeBook()
     {
         return $this->belongsTo(ChequeBook::class);

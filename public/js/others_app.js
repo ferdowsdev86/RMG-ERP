@@ -2405,7 +2405,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }).then(function (response) {
         // console.log(response.data);
         self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
+        self.totalDesserts = response.data.meta.total;
         self.loading = false;
       })["catch"](function (error) {
         $(".app-loader").hide();
@@ -3254,7 +3254,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }).then(function (response) {
         // console.log(response.data);
         self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
+        self.totalDesserts = response.data.meta.total;
         self.loading = false;
       })["catch"](function (error) {
         $(".app-loader").hide();
@@ -3631,7 +3631,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }).then(function (response) {
         // console.log(response.data);
         self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
+        self.totalDesserts = response.data.meta.total;
         self.loading = false;
       })["catch"](function (error) {
         $(".app-loader").hide();

@@ -206,7 +206,7 @@ class BillReceiveController extends Controller
         // $departmentId = auth()->user()->employee->as_department_id;
         $query = BillReceive::with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list');
 
-        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer')) {
+        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Audit') && !auth()->user()->hasRole('Finance')) {
             $query->where(function($q) use ($users){
                 $q->whereIn('created_by', $users)->orWhere('merchandiser_id',auth()->user()->id);
             });
@@ -278,6 +278,7 @@ class BillReceiveController extends Controller
         } else {
             $query->with(['unit', 'bill', 'costcenter', 'acc_head'])->orderBy('id', 'desc');
         }
+
         $itemsPerPage = 10;
         if ($request->has('per_page')) {
             $itemsPerPage = $request->get('per_page');
@@ -285,7 +286,13 @@ class BillReceiveController extends Controller
                 $itemsPerPage = $query->count();
             }
         }
-
+        if ($request->has('itemsPerPage')) {
+            $itemsPerPage = $request->get('itemsPerPage');
+            if ($itemsPerPage == -1) {
+                $itemsPerPage = $query->count();
+            }
+        }
+    //  dd($itemsPerPage,$query->paginate($itemsPerPage));
         return new BillReceiveDataTableCollection($query->paginate($itemsPerPage), []);
     }
 

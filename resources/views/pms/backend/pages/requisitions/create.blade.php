@@ -64,9 +64,9 @@
                                         {{ __('Category')
                                     }}:<span class="text-danger">&nbsp;*</span>
                                     </strong></label> </p>
-                                    <div class="input-group input-group-md mb-3 d-">
+                                    <div class="input-group input-group-md mb-3 d-" id="category_select">
 
-                                        <select name="category_id" id="category_id" class="form-control category" onchange="getSubCategories()">
+                                        <select name="category_id" id="category_id" class="form-control category " onchange="getSubCategories()">
                                             <option value="{{ null }}" disabled {{ request()->has('category_id') &&
                                             request()->get('category_id') > 0 ? '' : 'selected' }} data-sub-category-ids="" data-sub-category-names="" data-sub-category-codes="">{{ __('Select Category') }}</option>
 
@@ -101,6 +101,10 @@
                                             @endif
 
                                         </select>
+                                    </div>
+                                    <div class="input-group input-group-md mb-3 d- hide" id="category_auto">
+                                        <input type="text" value="" id="cate_name">
+                                        <input type="text" id="category_id" value="">
                                     </div>
                                 </div>
 
@@ -160,8 +164,10 @@
                                                         <select name="sub_category_id[]" id="sub_category_id_1"
                                                             style="width: 100%" class="form-control subcategory"
                                                             onchange="getProduct($(this))">
-
                                                         </select>
+                                                        <!-- <select name="sub_category_id[]" id="sub_category_id_1"
+                                                            style="width: 100%" class="form-control subcategory">
+                                                        </select> -->
                                                     </div>
                                                 </td>
                                                 <td class="product-td">
@@ -171,6 +177,7 @@
                                                                 <option value="{{ null }}" data-uom="">{{ __('Select
                                                             Product') }}</option>
                                                         </select>
+                                                        <!-- getUOM(); getProdCategory(this) -->
                                                     </div>
                                                 </td>
                                                 <td class="product-uom text-center">
@@ -345,12 +352,17 @@
 
     "use strict";
     var selectedProductIds = [];
-
+    var initial = 'manual';
+    var p_id = '';
+    var sc_id = '';
     function changeSelectedProductIds() {
         selectedProductIds = [];
-        $('.product').each(function () { //
-            selectedProductIds.push($(this).val());
-        })
+        if(initial !== 'set'){
+            $('.product').each(function () { //
+                selectedProductIds.push($(this).val());
+            })
+        }
+        
     }
 
     function formInputValidation() {
@@ -627,20 +639,36 @@
         });
 
         element.html(subCategories).change();
+        if(sc_id !== ''){
+            setTimeout(function(){
+                $('#sub_category_id_1').val(sc_id).change();
+                sc_id = '';
+            }, 500);
+        }
     }
-
 
     function getProduct(element) {
         var incrementNumber = element.attr('id').split("_")[3];
-
-        changeSelectedProductIds();
-
-        var subcategory_id = $('#sub_category_id_' + incrementNumber).val();
-        if (subcategory_id.length === 0) {
-            subcategory_id = 0;
+        if(p_id !== '' || sc_id !== ''){
+            if(p_id !== ''){
+                initial = 'auto';
+                setTimeout(function(){
+                    $('#sub_category_id_' + incrementNumber).val(sc_id);
+                    $('#product_' + incrementNumber).val(p_id);
+                    changeSelectedProductIds();
+                }, 500);
+                p_id = '';
+            }
+            
+        }else{
+            changeSelectedProductIds();
+            var subcategory_id = $('#sub_category_id_' + incrementNumber).val();
+            if (subcategory_id.length === 0) {
+                subcategory_id = 0;
+            }
+            $('#qty_' + incrementNumber).val('')
+            $('#product_' + incrementNumber).html('<option value="">Please Wait...</option>').load('{{URL::to(Request()->route()->getPrefix()."requisition/load-category-wise-product")}}/' + subcategory_id + '?parent_id=' + $('#category_id').val() + '&selected=' + ($('#product_' + incrementNumber).val()) + '&products_id=' + selectedProductIds);
         }
-        $('#qty_' + incrementNumber).val('')
-        $('#product_' + incrementNumber).html('<option value="">Please Wait...</option>').load('{{URL::to(Request()->route()->getPrefix()."requisition/load-category-wise-product")}}/' + subcategory_id + '?parent_id=' + $('#category_id').val() + '&selected=' + ($('#product_' + incrementNumber).val()) + '&products_id=' + selectedProductIds);
     }
 
     $("#project_id").on('change', (e) => {
@@ -712,6 +740,29 @@
     {
         const name = $(`#form_data_${id}_import_bill_tc_id option:selected`).data('name');
         $(`.commercial_service_data  .form_data_${id}_particulars`).val(name);
+    }
+    function getProdCategory(d){
+        // console.log($('#category_id').val())
+        if($('#category_id').val() == null){
+            if(d.value !== ''){
+                initial = 'set';
+                $.ajax({
+                    type: 'get',
+                    url: window.location.origin+'/pms/requisition/prod-id-wise-category/'+d.value,
+                    success: (data) => {
+                        if(data !== 'error'){
+                            p_id = d.value;
+                            sc_id = data.sub_id;
+                            setTimeout(function(){
+                              $("#category_id").val(data.parent_id).change();
+                              initial = 'auto';
+                            }, 500);
+                            
+                        }
+                    },
+                })
+            }
+        }
     }
 </script>
 @endsection

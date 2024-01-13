@@ -54,7 +54,7 @@
                 <thead>
                     <tr class="text-center">
                         <th>SL</th>
-                        <th>Category</th>
+                        <th>Sub Category</th>
                         <th>Product</th>
                         <th>UOM</th>
                         <th>Stock Qty</th>

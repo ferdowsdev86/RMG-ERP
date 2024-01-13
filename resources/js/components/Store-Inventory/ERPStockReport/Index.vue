@@ -194,7 +194,7 @@
     import Pagination from 'vue-pagination-2';
 
     export default {
-        name: "DirectStoreReport",
+        name: "ERPStockReport",
         components: { Pagination },
         props: ["attributes"],
         data() {
@@ -235,7 +235,7 @@
                 ],
                 links: {},
                 meta: {
-                    per_page: 10,
+                    per_page: 14,
                     total: 0
                 },
                 page: 1,
@@ -288,18 +288,6 @@
                     this.fields.end_date = this.attributes.end_date;
                 }
             },
-            // filter() {
-            //     if (this.search.length == 0) {
-            //         this.tableData = this._tableData;
-            //     }
-
-            //     if (this.search.length > 0) {
-            //         this.tableData = this._tableData.filter(data => {
-            //             console.log(this.search, data.search_string.search(this.search.toLowerCase()) > -1);
-            //             return data.search_string.search(this.search.toLowerCase()) > -1;
-            //         })
-            //     }
-            // },
             getItems() {
                 this.fields.item = null;
                 this.items = [];
@@ -377,30 +365,15 @@
                                 this.summery = response.data.summery;
                             }
 
-                            // if (response.data.data) {
-                            //     let tableData = response.data.data.data;
-                            //     tableData = tableData.map(data => {
-                            //         data.search_string = `${data.category}-${data.item}-${data.buyer}-${data.style}-${data.color}-${data.article}-${data.order}-${data.po}-${data.size}-${data.shade}`;
-                            //         data.search_string = data.search_string.toLowerCase();
-
-                            //         return data;
-                            //     });
-                            //     this.tableData = tableData;
-                            //     this._tableData = tableData;
-                            //     this.links = response.data.data.links;
-                            //     this.meta = response.data.data.meta;
-                            // }
-
-                            // if (response.data.summery) {
-                            //     this.summery = response.data.summery;
-                            // }
-
                             this.loading = false;
                         })
                         .catch((error) => {
                             $(".app-loader").hide();
-                            $.notify("Something wrong, please try again!", "error");
-                            console.log(error);
+                            if (error && error.response && error.response.data && error.response.data.message) {
+                                $.notify(error.response.data.message, "error");
+                            } else {
+                                $.notify("Something wrong, please try again!", "error");
+                            }
 
                             this.loading = false;
                         });

@@ -106,6 +106,8 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         ->name('delivered.requistion.search');
 
         Route::get('history/{id}', 'RequisitionController@history')->name('history');
+
+        Route::get('prod-id-wise-category/{prod_id}', 'RequisitionController@getProdCategory');
     });
 
     Route::prefix('/store-manage')->as('store-manage.')->group(function (){
@@ -148,12 +150,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::get('requisition-delivered-detail/{requisitionDeliveryId?}', 'RequisitionDeliveryController@requisitionDeliveryDetail')
         ->name('requisition-delivered-detail');
 
-//From store department to purchase department
+    //From store department to purchase department
         Route::post('send-to-purchase-department', [
             'as' => 'send.to.purchase.department',
             'uses' => 'StoreController@purchaseDepartment'
         ]);
-//From store department pending delivery
+    //From store department pending delivery
         Route::post('change-action-to-rfp', [
             'as' => 'change.action.to.rfp',
             'uses' => 'StoreController@changeActionToRFP'

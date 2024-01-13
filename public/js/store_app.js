@@ -49447,9 +49447,9 @@ var render = function render() {
       id: "challan_no",
       filterable: false,
       options: _vm.challans,
-      label: "challan_no",
+      label: "label",
       reduce: function reduce(challan) {
-        return challan.id;
+        return challan.value;
       },
       placeholder: "Choose Challan No. ..."
     },
@@ -52316,7 +52316,14 @@ var render = function render() {
       staticStyle: {
         "font-size": "14px"
       }
-    }, [_vm._v(" " + _vm._s(_vm.gate_in_data.hr_unit_short_name) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
+    }, [_vm._v(" " + _vm._s(_vm.gate_in_data.hr_unit_short_name) + " ")]), _vm._v(" "), roll.shade != "" && roll.shade != null ? _c("b", {
+      staticStyle: {
+        "text-align": "right",
+        "float": "right",
+        color: "green",
+        "font-size": "14px"
+      }
+    }, [_vm._v(" Pass ")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("td", {
       attrs: {
         colspan: "2"
       }
@@ -52340,7 +52347,7 @@ var render = function render() {
       }
     }, [_vm._v("Composition: " + _vm._s(roll.composition))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticClass: "w-50"
-    }, [_c("b", [_vm._v("Invoice: " + _vm._s(_vm.gate_in_data.inv_no))])]), _vm._v(" "), _c("td", {
+    }, [_vm.gate_in_data.inv_no != null ? _c("b", [_vm._v("Invoice: " + _vm._s(_vm.gate_in_data.inv_no))]) : _c("b", [_vm._v("Challan: " + _vm._s(_vm.gate_in_data.challan_no))])]), _vm._v(" "), _c("td", {
       staticClass: "w-50"
     }, [_c("b", [_vm._v("Package: " + _vm._s(_vm.gate_in_data["package"]))])])]), _vm._v(" "), _c("tr", [_c("td", {
       attrs: {
@@ -52386,7 +52393,12 @@ var render = function render() {
       }
     }, [_vm._v("Order No:\n                                " + _vm._s(roll.order_code))])]), _vm._v(" "), _c("td", {
       staticClass: "w-50"
-    }, [_c("b", [_vm._v("Order Qty:\n                                " + _vm._s(roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
+    }, [_c("b", [_vm._v("Order Qty:\n                                " + _vm._s(roll.order_qty))])])]), _vm._v(" "), roll.shade != "" && roll.shade != null ? _c("tr", [_c("td", {
+      staticClass: "w-50",
+      attrs: {
+        colspan: "2"
+      }
+    }, [_c("b", [_vm._v("Shade : " + _vm._s(roll.shade) + ", SG#:" + _vm._s(roll.shrinkage_group) + ",   " + _vm._s(_vm.gate_in_data.monthyear) + " ")])])]) : _vm._e(), _vm._v(" "), _c("tr", [_c("td", {
       staticClass: "text-center",
       attrs: {
         colspan: "2"
@@ -52396,7 +52408,7 @@ var render = function render() {
         value: roll.roll_no,
         tag: "svg",
         options: {
-          height: 25,
+          height: 20,
           width: 1.5,
           displayValue: true
         }
@@ -56295,7 +56307,14 @@ var render = function render() {
     staticStyle: {
       "font-size": "14px"
     }
-  }, [_vm._v(_vm._s(_vm.data.gate_in_data.hr_unit_short_name) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v(_vm._s(_vm.data.gate_in_data.hr_unit_short_name) + " ")]), _vm._v(" "), _vm.data.roll.shade != "" && _vm.data.roll.shade != null ? _c("b", {
+    staticStyle: {
+      "text-align": "right",
+      "float": "right",
+      "font-size": "14px",
+      color: "green"
+    }
+  }, [_vm._v(" Pass ")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
     }
@@ -56319,7 +56338,7 @@ var render = function render() {
     }
   }, [_vm._v("\n                        Composition: " + _vm._s(_vm.data.roll.composition) + "\n                    ")])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
-  }, [_c("b", [_vm._v("Invoice: " + _vm._s(_vm.data.gate_in_data.inv_no))])]), _vm._v(" "), _c("td", {
+  }, [_vm.data.gate_in_data.inv_no != null ? _c("b", [_vm._v("Invoice: " + _vm._s(_vm.data.gate_in_data.inv_no))]) : _c("b", [_vm._v("Challan: " + _vm._s(_vm.data.gate_in_data.challan_no))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
   }, [_c("b", [_vm._v("Package: " + _vm._s(_vm.data.gate_in_data["package"]))])])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
@@ -56344,7 +56363,12 @@ var render = function render() {
     staticClass: "w-50"
   }, [_c("b", [_vm._v("Order No:\n                    " + _vm._s(_vm.data.roll.order_code))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_c("b", [_vm._v("Order Qty:\n                    " + _vm._s(_vm.data.roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Order Qty:\n                    " + _vm._s(_vm.data.roll.order_qty))])])]), _vm._v(" "), _vm.data.roll.shade != "" && _vm.data.roll.shade != null ? _c("tr", [_c("td", {
+    staticClass: "w-50",
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", [_vm._v("Shade : " + _vm._s(_vm.data.roll.shade) + ", SG#:" + _vm._s(_vm.data.roll.shrinkage_group) + ",   " + _vm._s(_vm.data.gate_in_data.monthyear) + " ")])])]) : _vm._e(), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-align": "center"
     },
@@ -56356,7 +56380,7 @@ var render = function render() {
       value: _vm.data.roll_no,
       tag: "svg",
       options: {
-        height: 25,
+        height: 20,
         width: 1.5,
         displayValue: true
       }

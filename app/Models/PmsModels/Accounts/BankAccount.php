@@ -58,7 +58,7 @@ class BankAccount extends Model
     }
 
     public function unit(){
-        return $this->belongsTo(Unit::class,'unit_id','id');
+        return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
 
     public function type(){

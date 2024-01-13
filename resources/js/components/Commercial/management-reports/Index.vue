@@ -16,10 +16,22 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring','import_payment_history']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
+                            :options="attributes.units"
+                            label="hr_unit_short_name"
+                            :reduce="(unit) => unit.hr_unit_id"
+                            placeholder="Choose Unit..."
+                        ></v-select>
+                        <label for="unit"> Unit </label>
+                    </div>
+                </div>
+                <div class="col-md-2 pb-0" v-if="(['import_payment_history']).includes(fields.report_type)">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.units" multiple
                             :options="attributes.units"
                             label="hr_unit_short_name"
                             :reduce="(unit) => unit.hr_unit_id"
@@ -56,7 +68,7 @@
                         <label for="buyer">File No. </label>
                     </div>
                 </div>
-                <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                <div class="col-md-2 pb-0" v-if="['cash_incentive_monitoring','import_payment_history'].includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.file_id" multiple
@@ -84,8 +96,19 @@
                         <label for="buyer"> Bank </label>
                     </div>
                 </div>
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'import_payment_history'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select  v-model="fields.bank_id" multiple
+                                        :options="attributes.erp_banks"
+                                        label="short_code"
+                                        :reduce="(bank) => bank.id"
+                                        placeholder="Choose Banks..."
+                                    ></v-select>
+                        <label for="buyer"> Bank </label>
+                    </div>
+                </div>
 
-                <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary','import_payment_history']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.buyers" multiple
@@ -97,7 +120,7 @@
                         <label for="buyer"> Buyer </label>
                     </div>
                 </div>
-                <div class="col-md-2 pb-0" v-if="fields.report_type === 'monthly_payable_monitoring'">
+                <div class="col-md-2 pb-0" v-if="['monthly_payable_monitoring','import_payment_history'].includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.suppliers" multiple
@@ -127,7 +150,7 @@
                         <input type="radio" v-model="fields.date_type" name="date_type" value="2"> Invoice
                     </div>
                 </div>
-                <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type)">
+                <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history']).includes(fields.report_type)">
                     <div class="row">
                         <div class="col py-0">
                             <div class="form-group has-float-label">
@@ -141,6 +164,7 @@
                                     autocomplete="off"
                                 />
                                 <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">From Expected Date</label>
+                                <label for="from_date" v-if="fields.report_type === 'import_payment_history'">From Payment Date</label>
                                 <label for="from_date" v-else>From Ex-Fty</label>
                             </div>
                         </div>
@@ -156,12 +180,13 @@
                                     autocomplete="off"
                                 />
                                 <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">To Expected Date</label>
+                                <label for="from_date" v-if="fields.report_type === 'import_payment_history'">To Payment Date</label>
                                 <label for="from_date" v-else>To Ex-Fty</label>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(fields.report_type)  ? 'col-md-6 pb-0' : ((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(fields.report_type) ? 'col-md-3 pb-0' : 'col-md-8 pb-0')">
+                <div :class="GenrtBtnClass">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -260,6 +285,7 @@ export default {
             getType: [
                 { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
                 { key: "Monthly Payable Monitoring", value: "monthly_payable_monitoring"},
+                { key: "Import Payment History", value: "import_payment_history"},
                 { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring"},
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring"},
                 { key: "Fund Position Summary", value: "fund_position_summary" },
@@ -268,7 +294,7 @@ export default {
                 { key: "Monthly Receivable As Per Plan", value: "monthly_receivable_as_per_plan" },
                 { key: "Receivable VS Shipped", value: "receivable_vs_shipped" },
             ],
-            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring',
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','import_payment_history',
             'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped'],
             dynamic_layout_reports:[]
         };
@@ -279,6 +305,23 @@ export default {
         columnSequence() {
             return _.orderBy(this.fields.columns, "sl", "asc");
         },
+        GenrtBtnClass()
+        {
+            let gnrtBtnClass = 'col-md-12 pb-0';
+            if((['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(this.fields.report_type))
+            {
+                gnrtBtnClass = 'col-md-6 pb-0';
+            }else if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
+            {
+                gnrtBtnClass = 'col-md-3 pb-0';
+            }else if((['import_payment_history']).includes(this.fields.report_type))
+            {
+                gnrtBtnClass = 'col-md-12 pb-0';
+            }else{
+                gnrtBtnClass = 'col-md-8 pb-0';
+            }
+            return gnrtBtnClass;
+        }
     },
     methods: {
         openNav(type, category) {
@@ -350,7 +393,7 @@ export default {
                 this.columnSection = false;
             }
 
-            if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
+            if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history']).includes(this.fields.report_type))
             {
                 this.fields.date_type = 1;
                 this.fields.from_date = this.attributes.from_date;

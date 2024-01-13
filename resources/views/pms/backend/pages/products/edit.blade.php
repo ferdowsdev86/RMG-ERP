@@ -97,7 +97,7 @@
                                     @else
                                     <div class="select-search-group input-group input-group-md d-">
                                         <select name="category_id" id="category_id" class="form-control rounded select2 sub-category" required onchange="checkAttributes()">
-                                            {!! $categoryOptions !!}
+                                        {!! $subCategoryWithCategoryOptions !!}
                                         </select>
                                     </div>
                                     @endif
@@ -255,12 +255,13 @@
                                     </div>
                                 </div> --}}
 
-                                <div class="col-md-12 mt-3">
+                                <div class="col-md-12 mt-3" style="display: none">
                                     <div class="row pr-3">
                                         <div class="col-md-4 ledgers-div inventory-div">
-                                            <label for="inventory_account_id"><strong><span id="inventory-title">Inventory Accounts</span>:<span class="text-danger">&nbsp;*</span></strong></label>
+                                            <label for="inventory_account_id"><strong><span id="inventory-title">Inventory Accounts</span>:</strong></label>
                                             <div class="input-group input-group-md mb-3 d-">
                                                 <select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ $product->inventory_account_id }}">
+                                                    <option value="">Select Please</option>
                                                     {!! $chartOfAccountsOptions !!}
                                                 </select>
                                             </div>
@@ -270,15 +271,17 @@
                                             <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:</strong></label>
                                             <div class="input-group input-group-md mb-3 d-">
                                                 <select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $product->cogs_account_id }}">
+                                                    <option value="">Select Please</option>
                                                     {!! $chartOfAccountsOptions !!}
                                                 </select>
                                             </div>
                                         </div>
 
                                         <div class="col-md-4 ledgers-div asset-div">
-                                            <label for="cwip_asset_account_id"><strong>{{ __('Asset Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                            <label for="cwip_asset_account_id"><strong>{{ __('Asset Account') }}:</strong></label>
                                             <div class="input-group input-group-md mb-3 d-">
                                                 <select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded" data-selected="{{ $product->cwip_asset_account_id }}">
+                                                    <option value="">Select Please</option>
                                                     {!! $chartOfAccountsOptions !!}
                                                 </select>
                                             </div>
@@ -287,7 +290,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-12 mb-4 mt-4 fixed-asset-info">
+                                <div class="col-md-12 mb-4 mt-4 fixed-asset-info" style="display: none">
                                     <div class="card">
                                         <div class="card-body bordered">
                                             <h5 class="floating-title">Fixed Asset Information</h5>
@@ -295,6 +298,7 @@
                                                 <div class="col-md-2">
                                                     <label for="depreciation_method_id"><strong>Depreciation Method</strong></label>
                                                     <select name="depreciation_method_id" id="depreciation_method_id" class="form-control rounded" onchange="getDepreciationMethodOptions()">
+                                                        <option value="">Select Please</option>
                                                         @if(isset($depreciationMethods[0]))
                                                         @foreach($depreciationMethods as $key => $depreciationMethod)
                                                         <option value="{{ $depreciationMethod->id }}" data-code="{{ $depreciationMethod->code }}" data-base-rate="{{ $depreciationMethod->base_rate }}" data-depreciation-rate="{{ $depreciationMethod->depreciation_rate }}" {{ $product->depreciation_method_id == $depreciationMethod->id ? 'selected' : '' }}>{{ $depreciationMethod->code }} - {{ $depreciationMethod->name}}</option>
@@ -313,25 +317,28 @@
                                                             </div>
                                                         </div> --}}
                                                         <div class="col-md-4">
-                                                            <label for="depreciation_cost_account_id"><strong>{{ __('Depreciation Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                            <label for="depreciation_cost_account_id"><strong>{{ __('Depreciation Account') }}:</strong></label>
                                                             <div class="input-group input-group-md mb-3 d-">
                                                                 <select name="depreciation_cost_account_id" id="depreciation_cost_account_id" class="form-control select-me rounded" data-selected="{{ $product->depreciation_cost_account_id }}">
+                                                                    <option value="">Select Please</option>
                                                                     {!! $chartOfAccountsOptions !!}
                                                                 </select>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-4">
-                                                            <label for="inventory_adjustments_account_id"><strong>Accumulated Depreciation Account:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                            <label for="inventory_adjustments_account_id"><strong>Accumulated Depreciation Account:</strong></label>
                                                             <div class="input-group input-group-md mb-3 d-">
                                                                 <select name="inventory_adjustments_account_id" id="inventory_adjustments_account_id" class="form-control select-me rounded" data-selected="{{ $product->inventory_adjustments_account_id }}">
+                                                                    <option value="">Select Please</option>
                                                                     {!! $chartOfAccountsOptions !!}
                                                                 </select>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-4">
-                                                            <label for="depreciation_disposal_account_id"><strong>{{ __('Disposal Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                            <label for="depreciation_disposal_account_id"><strong>{{ __('Disposal Account') }}:</strong></label>
                                                             <div class="input-group input-group-md mb-3 d-">
                                                                 <select name="depreciation_disposal_account_id" id="depreciation_disposal_account_id" class="form-control select-me rounded" data-selected="{{ $product->depreciation_disposal_account_id }}">
+                                                                    <option value="">Select Please</option>
                                                                     {!! $chartOfAccountsOptions !!}
                                                                 </select>
                                                             </div>
@@ -378,7 +385,7 @@
                           <div class="tab-pane fade" id="nav-attributes" role="tabpanel" aria-labelledby="nav-attributes-tab"> --}}
 
                           {{-- </div> --}}
-                          <div class="col-md-12 pb-5"> 
+                          <div class="col-md-12 pb-5">
                             <a class="btn btn-danger rounded pull-right ml-2" href="{{ url('pms/product-management/product') }}"><i class="la la-times"></i>&nbsp;{{ __('Close') }}</a>
                               <button type="submit" class="btn btn-success rounded pull-right save-button" id="UpdateButton"><i class="fa fa-check"></i>&nbsp;Save Item Information</button>
                           </div>

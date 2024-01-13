@@ -10,13 +10,16 @@ use App\Models\Merch\Supplier;
 use Validator, Excel, ZipArchive;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Suppliers;
 use App\Models\Transport\TrVehicle;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
+use App\Models\Transport\TrBillType;
 use App\Models\Transport\TrSupplier;
 use Illuminate\Support\Facades\File;
 use App\Models\BillTracking\BtInvoice;
 use App\Models\Commercial\Bank\CmFile;
+use App\Models\PmsModels\HrDepartment;
 use App\Services\Common\CommonService;
 use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\ImportMaster;
@@ -48,8 +51,6 @@ use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
-use App\Models\PmsModels\HrDepartment;
-use App\Models\Transport\TrBillType;
 
 class BillReceiveController extends Controller
 {
@@ -71,6 +72,7 @@ class BillReceiveController extends Controller
         4 => 'App\Models\Commercial\Setup\ExportForwarder',
         5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
         6 => 'App\Models\Transport\TrVehicle',
+        7 => 'App\Models\PmsModels\Suppliers',
     ];
 
     /**
@@ -93,7 +95,8 @@ class BillReceiveController extends Controller
         $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st")->get()->toArray();
         $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
         $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
-        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers);
+        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
+        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$pms_supplier);
 
         $data['supplier'] = $suppliers;
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
@@ -201,9 +204,9 @@ class BillReceiveController extends Controller
         $users = array_merge($users,[auth()->user()->id]);
 
         // $departmentId = auth()->user()->employee->as_department_id;
-        $query = BillReceive::query()->with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list');
+        $query = BillReceive::with('truck_no','subject', 'bill_receive_history','submitted_by', 'supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list');
 
-        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer')) {
+        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Audit') && !auth()->user()->hasRole('Finance')) {
             $query->where(function($q) use ($users){
                 $q->whereIn('created_by', $users)->orWhere('merchandiser_id',auth()->user()->id);
             });
@@ -275,6 +278,7 @@ class BillReceiveController extends Controller
         } else {
             $query->with(['unit', 'bill', 'costcenter', 'acc_head'])->orderBy('id', 'desc');
         }
+
         $itemsPerPage = 10;
         if ($request->has('per_page')) {
             $itemsPerPage = $request->get('per_page');
@@ -282,7 +286,13 @@ class BillReceiveController extends Controller
                 $itemsPerPage = $query->count();
             }
         }
-
+        if ($request->has('itemsPerPage')) {
+            $itemsPerPage = $request->get('itemsPerPage');
+            if ($itemsPerPage == -1) {
+                $itemsPerPage = $query->count();
+            }
+        }
+    //  dd($itemsPerPage,$query->paginate($itemsPerPage));
         return new BillReceiveDataTableCollection($query->paginate($itemsPerPage), []);
     }
 
@@ -307,11 +317,15 @@ class BillReceiveController extends Controller
                     if(empty($input->supplier_id))
                     {
                         $data["message"][] = 'This vehicle is required';
-                        return $data;
+                        return response()->json($data);
                     }
                     $vehicle_model_type = 'App\Models\Transport\TrVehicle';
                 }else{
-                    $validation["supplier_id" ]  = 'required';
+                    if(empty($input->supplier_id) && empty($input->supplier_name))
+                    {
+                        $data["message"][] = 'This supplier is required';
+                    }
+
                 }
             }
         }else if($input->bill_receive_type == 13)
@@ -337,13 +351,13 @@ class BillReceiveController extends Controller
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
             }
-            return $data;
+            return response()->json($data);
         }
 
         if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],['invoice_no',$input->invoice_no]])->exists())
         {
             $data["message"][] = 'This invoice no already submiited!';
-            return $data;
+            return response()->json($data);
         }
         $billType = BillType::find($input->bill_receive_type);
 
@@ -352,7 +366,7 @@ class BillReceiveController extends Controller
             if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13]))
             {
                 $data["message"][] = $billType->section_type == 2 ? 'Commercial Invoice Is Required' : 'Commercial BL No Is Required';
-                return $data;
+                return response()->json($data);
             }
         }
 
@@ -366,7 +380,7 @@ class BillReceiveController extends Controller
             {
                 $supplierType = $vehicle_model_type;
             }else{
-                $supplierType = self::SUPPLIER_TYPE[$billType->supplier_type];
+                $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
 
             $billReceive = [
@@ -433,7 +447,7 @@ class BillReceiveController extends Controller
                         break;
                         DB::rollBack();
                         $data["message"][] = $billType->section_type == 2 ? "This invoice $q->invoice_no is already submitted" : "This bl no $q->invoice_no is already submitted";
-                        return $data;
+                        return response()->json($data);
                     }else{
                         BtCommercialInvoice::create([
                             'bill_recieve_id'=>$result->id,
@@ -441,6 +455,7 @@ class BillReceiveController extends Controller
                             'source_type'=>$q->source_type,
                             'invoice_no'=>$q->invoice_no,
                             'invoice_date'=>$q->invoice_date,
+                            'bill_no'=>isset($q->bill_no) ? $q->bill_no : '',
                             'unit_id'=>$q->unit_id,
                             'created_by'=>auth()->user()->id,
                             'created_at'=>date('Y-m-d H:i:d')
@@ -469,7 +484,7 @@ class BillReceiveController extends Controller
                 foreach ($request->files as $files) {
                     $bill_receive_file = [];
                     foreach ($files as $file) {
-                        $filename = time() . "-" . $file->getClientOriginalName();
+                        $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                         $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
@@ -480,7 +495,7 @@ class BillReceiveController extends Controller
                         $bill_receive_file[] = [
                             'bill_receive_id' => $result->id,
                             'file_path' => $dir,
-                            'file_name' => $file->getClientOriginalName(),
+                            'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                             'extension' => $file->getClientOriginalExtension()
                         ];
                     }
@@ -612,7 +627,10 @@ class BillReceiveController extends Controller
                     }
                     $vehicle_model_type = 'App\Models\Transport\TrVehicle';
                 }else{
-                    $validation["supplier_id" ]  = 'required';
+                    if(empty($input->supplier_id) && empty($input->supplier_name))
+                    {
+                        $data["message"][] = 'This supplier is required';
+                    }
                 }
             }
         }else if($input->bill_receive_type == 13)
@@ -715,6 +733,7 @@ class BillReceiveController extends Controller
                             'source_type'=>$q->source_type,
                             'invoice_no'=>$q->invoice_no,
                             'invoice_date'=>$q->invoice_date,
+                            'bill_no'=>isset($q->bill_no) ? $q->bill_no : '',
                             'unit_id'=>$q->unit_id,
                             'created_by'=>auth()->user()->id,
                             'created_at'=>date('Y-m-d H:i:d')
@@ -746,7 +765,7 @@ class BillReceiveController extends Controller
                 foreach ($request->files as $files) {
                     $bill_receive_file = [];
                     foreach ($files as $file) {
-                        $filename = time() . "-" . $file->getClientOriginalName();
+                        $filename = time() . "_" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                         $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
@@ -756,7 +775,7 @@ class BillReceiveController extends Controller
                         $bill_receive_file[] = [
                             'bill_receive_id' => $billReceive->id,
                             'file_path' => $dir,
-                            'file_name' => $file->getClientOriginalName(),
+                            'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                             'extension' => $file->getClientOriginalExtension()
                         ];
                     }
@@ -961,6 +980,7 @@ class BillReceiveController extends Controller
                 $departmentId = auth()->user()->employee->as_department_id;
                 $billData = [
                     'bill_receive_type' => $input->bill_receive_type,
+                    'invoice_no' => $bill_master->bill_no,
                     'department_id' => $departmentId,
                     'amount' => $grand_total,
                     'currency' => 2,//2=BDT
@@ -991,82 +1011,6 @@ class BillReceiveController extends Controller
 
                 if($input->type == 'Internal')
                 {
-                    // if($input->internal->total_miscellaneous_cost > 0 && $input->internal->miscellaneous_account_id)
-                    // {
-                    //     $misc_provision_cost = isset($import_charge['git_micellaneous_cost']) ? $import_charge['git_micellaneous_cost']->debit : 0;
-                    //     $misc_cost_diff = $input->internal->total_miscellaneous_cost - $misc_provision_cost;
-                    //     $total_amount = number_format($input->internal->total_miscellaneous_cost,2,'.','');
-                    //     $json_data = (object)[
-                    //         'source_point' => "C&F Import Charge (Miscellanous Cost) Payable Create ",
-                    //         'show_json_data' => 1,
-                    //         'details' => [
-                    //             ['key'=> 'SOURCE','value'=> 'Miscellanous Cost Payable'],
-                    //             ['key'=> 'B/L NO.','value'=> $input->bill_no],
-                    //             ['key'=> 'AMOUNT','value'=> $total_amount],
-                    //             ['key'=> 'PCP','value'=> 'YES'],//PCP = Provision Charges Payable
-                    //         ],
-                    //         'subject_id' => $billReceive->id,
-                    //         'subject_type' => 'pcp_micellaneous_cost',
-                    //     ];
-
-                    //     $item_data = [];
-                    //     array_push($item_data, [
-                    //         'cost_centre_id' => 2,
-                    //         'chart_of_account_id' => $coa[3010305]->id,
-                    //         'debit' => $total_amount,
-                    //         'credit' => 0,
-                    //         'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
-                    //         'type' => 'pcp',
-                    //         'source' => $input->import_master_id,
-                    //     ]);
-                    //     array_push($item_data, [
-                    //         'cost_centre_id' => 2,
-                    //         'chart_of_account_id' => $input->internal->miscellaneous_account_id,
-                    //         'debit' => 0,
-                    //         'credit' => $total_amount,
-                    //         'narration' => "Provision Charge Payable :: $user->name ($user->associate_id)",
-                    //         'type' => 'pcp',
-                    //         'source' => $input->import_master_id
-                    //     ]);
-                    //     if($misc_cost_diff < 0)
-                    //     {
-                    //         array_push($item_data, [
-                    //             'cost_centre_id' => 2,
-                    //             'chart_of_account_id' => $coa[15010104]->id,
-                    //             'debit' => number_format(str_replace('-','',$misc_cost_diff),2,'.',''),
-                    //             'credit' => 0,
-                    //             'narration' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost",
-                    //             'type' => 'pcp',
-                    //             'source' => $input->import_master_id,
-                    //         ]);
-                    //     }elseif ($misc_cost_diff > 0) {
-                    //         array_push($item_data, [
-                    //             'cost_centre_id' => 2,
-                    //             'chart_of_account_id' => $coa[15010104]->id,
-                    //             'debit' => 0,
-                    //             'credit' => number_format($misc_cost_diff,2,'.',''),
-                    //             'narration' => "Provision Charge Payable :: $user->name ($user->associate_id)",
-                    //             'type' => 'pcp',
-                    //             'source' => $input->import_master_id,
-                    //         ]);
-                    //     }
-                    //     $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'PCP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
-
-                    //     $el = EmployeeLedger::create([
-                    //         'employee_id' => $user->id,
-                    //         'date' => date('Y-m-d'),
-                    //         'debit' => 0,
-                    //         'credit' => $total_amount,
-                    //         'payment_type' => 'cash',
-                    //         'payment_details' => 'Provision Charge Payable',
-                    //         'notes' => "Provision Charge Payable :: [B/L NO.:$input->bill_no] Miscellanous Cost @ $user->name ($user->associate_id)",
-                    //         'bank_account_id' => 0,
-                    //         'exchange_rate_id' => $exchange_rate->id,
-                    //         'subject_type' => 'App\Models\Commercial\ImportMaster',
-                    //         'subject_id'   => $input->import_master_id
-                    //     ]);
-                    // }
-
                     foreach ($input->internal->category_groups as $group) {
                         foreach ($group as $category) {
                             foreach ($category->type_list as $type) {
@@ -1116,7 +1060,7 @@ class BillReceiveController extends Controller
                     foreach ($request->files as $files) {
                         $bill_receive_file = [];
                         foreach ($files as $file) {
-                            $filename = time() . "-" . $file->getClientOriginalName();
+                            $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                             $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                             if (!is_dir($directory)) {
                                 mkdir($directory, 0755, true);
@@ -1126,7 +1070,7 @@ class BillReceiveController extends Controller
                             $bill_receive_file[] = [
                                 'bill_receive_id' => $billReceive->id,
                                 'file_path' => $dir,
-                                'file_name' => $file->getClientOriginalName(),
+                                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                                 'extension' => $file->getClientOriginalExtension()
                             ];
                         }
@@ -1190,6 +1134,7 @@ class BillReceiveController extends Controller
                 $departmentId = auth()->user()->employee->as_department_id;
                 $billData = [
                     'bill_receive_type' => $input->bill_receive_type,
+                    'invoice_no' => $bill_master->export_master->invoice_no,
                     'department_id' => $departmentId,
                     'amount' => $bill_master->grand_total,
                     'currency' => 2,//2=BDT
@@ -1248,7 +1193,7 @@ class BillReceiveController extends Controller
                     foreach ($request->files as $files) {
                         $bill_receive_file = [];
                         foreach ($files as $file) {
-                            $filename = time() . "-" . $file->getClientOriginalName();
+                            $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
                             $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                             if (!is_dir($directory)) {
                                 mkdir($directory, 0755, true);
@@ -1258,7 +1203,7 @@ class BillReceiveController extends Controller
                             $bill_receive_file[] = [
                                 'bill_receive_id' => $billReceive->id,
                                 'file_path' => $dir,
-                                'file_name' => $file->getClientOriginalName(),
+                                'file_name' => preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName()),
                                 'extension' => $file->getClientOriginalExtension()
                             ];
                         }
@@ -1303,8 +1248,10 @@ class BillReceiveController extends Controller
                 $import_data = DB::table('mbmcomm.import_master as im')
                 ->join('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
                 ->join('cm_file as f','btb.file_id','f.id')
-                ->select('im.id as source_id','im.transp_doc_no1 as invoice_no','im.transp_doc_date as invoice_date','f.hr_unit as unit_id')
+                ->leftJoin('mbmcomm.setup_inco_term as i','im.inco_term_id','i.id')
+                ->select('im.id as source_id','im.transp_doc_no1 as invoice_no','im.transp_doc_date as invoice_date','f.hr_unit as unit_id','i.name as incoterm')
                 ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ImportMaster' as source_type"))
+                ->addSelect(DB::raw("null as bill_no"))
                 ->where("transp_doc_no1","LIKE","%{$search_text}%")
                 ->get()->toArray();
 
@@ -1312,6 +1259,8 @@ class BillReceiveController extends Controller
                 ->join('cm_file as f','foc.file_id','f.id')
                 ->select('foc.id as source_id','foc.bl_no as invoice_no','foc.bl_date as invoice_date','f.hr_unit as unit_id')
                 ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ImportFoc' as source_type"))
+                ->addSelect(DB::raw("null as incoterm"))
+                ->addSelect(DB::raw("null as bill_no"))
                 ->where("bl_no","LIKE","%{$search_text}%")
                 ->get()->toArray();
 
@@ -1319,7 +1268,7 @@ class BillReceiveController extends Controller
             }elseif ($type == 2) {
                 $data = DB::table('mbmcomm.export_master as e')
                 ->join('cm_file as f','e.file_id','f.id')
-                ->select('e.id as source_id','e.invoice_no','e.invoice_date','f.hr_unit as unit_id')
+                ->select('e.id as source_id','e.invoice_no','e.invoice_date','f.hr_unit as unit_id','e.bl_no','e.bl_date')
                 ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ExportMaster' as source_type"))
                 ->where("invoice_no","LIKE","%{$search_text}%")
                 ->get()->toArray();

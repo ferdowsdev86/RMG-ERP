@@ -1,3 +1,4 @@
+
 @extends('accounting.backend.layouts.master-layout')
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 @section('page-css')
@@ -71,10 +72,11 @@
                                                 <label for="bank_account_id"><strong>{{ __('Bank Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
                                                     <select class="form-control" name="bank_account_id" id="bank_account_id">
-                                                        @if(isset($bankAccounts[0]))
+                                                        <option value="">Select Please</option>
+                                                        @if(!$bankAccounts->isEmpty())
                                                         @foreach($bankAccounts as $bankAccount)
-                                                            <option value="{{$bankAccount->id}}">{{
-                                                                $bankAccount->name.' ('.$bankAccount->number.') ('.($bankAccount->currency ? $bankAccount->currency->code : '').')'
+                                                            <option value="{{$bankAccount['id']}}">{{
+                                                                $bankAccount['bank_name'].' ('.$bankAccount['number'].')['.optional($bankAccount->unit)['hr_unit_short_name'].'] ('.($bankAccount->currency ? $bankAccount->currency['code'] : '').')'
                                                             }}</option>
                                                         @endforeach
                                                         @endif

@@ -13,12 +13,12 @@
       <link href="{{ asset('css/app.css') }}" rel="stylesheet">
 
       <!-- Style CSS -->
-      <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">  
+      <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
       <!-- Responsive CSS -->
       <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}">
       <style>
 
-        
+
           .sign-in-page{
             position: absolute;
             top: 35%;
@@ -31,6 +31,9 @@
             max-width: 100%;
             height: 100%;
           }
+            /* .sign-in-page .sign-in-page-bg::after {
+                background: #383838;
+            } */
       </style>
 </head>
    <body>
@@ -45,6 +48,7 @@
                             <div >
                                 <div class="item login-slider">
                                     <img src="{{ asset('images/login/2.jpg') }}" class="img-fluid mb-4 radius-10" alt="logo">
+                                    {{-- <img src="{{ asset('images/login/hnw.gif') }}" alt="logo"> --}}
                                     <h4 class="mb-1 text-white">MBM Group</h4>
                                 </div>
                             </div>
@@ -52,7 +56,7 @@
                     </div>
                     <div class="col-md-6 position-relative">
                         <div class="sign-in-from">
-                            
+
                             <form method="POST" action="{{ route('login') }}" class="mt-4">
                               @csrf
                                 <a class="sign-in-logo text-center mb-3 " href="#">
@@ -84,10 +88,10 @@
                                     </div>
                                     <button type="submit" class="btn btn-primary float-right">Sign in</button>
                                 </div>
-                                
+
                             </form>
                             <br>
-                            
+
                             <login-qrcode></login-qrcode>
                             <!--  -->
                         </div>
@@ -101,7 +105,7 @@
       <!-- <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
       <script>
         $(document).ready(function() {
-          $("#email").focus();  
+          $("#email").focus();
         });
       </script> -->
    </body>

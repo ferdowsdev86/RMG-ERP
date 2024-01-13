@@ -165,10 +165,23 @@ class AttendanceFileProcessController extends Controller
                     $checktime = ((!empty($date) && !empty($time))?date("Y-m-d H:i:s", strtotime("$date $time")):null);
                 }
                 else if($unit==2 && !empty($lineData) && (strlen($lineData)>1)){
-                    $sl = substr($lineData, 0, 2);
-                    $date   = substr($lineData, 2, 8);
-                    $rfid = substr($lineData, 16, 10);
-                    $time   = substr($lineData, 10, 6);
+                    if($input['device'] == 2){
+                        $dataExplode = explode(',', $lineData);
+                        if(count($dataExplode) < 4){
+                            $msg[] = " Punch Problem!";
+                            continue;
+                        }
+                        
+                        $date = $dataExplode[3];
+                        $time = $dataExplode[4];
+                        $rfid = $dataExplode[2];
+                    }else{
+                        $sl = substr($lineData, 0, 2);
+                        $date = substr($lineData, 2, 8);
+                        $rfid = substr($lineData, 16, 10);
+                        $time = substr($lineData, 10, 6);
+                    }
+                    
                     $checktime = ((!empty($date) && !empty($time))?date("Y-m-d H:i:s", strtotime("$date $time")):null);
                 }
                 else if($unit==8  &&  !empty($lineData) && (strlen($lineData)>1)){

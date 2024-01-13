@@ -781,11 +781,11 @@ class SupplierPaymentController extends Controller
             'pay_amount.*' => 'required',
         ]);
 
-        if(in_array($request->payment_type, ['cheque', 'fund-transfer'])){
-            $request->validate([
-                'payment_details' => 'required'
-            ]);
-        }
+        // if(in_array($request->payment_type, ['cheque', 'fund-transfer'])){
+        //     $request->validate([
+        //         'payment_details' => 'required'
+        //     ]);
+        // }
 
         DB::beginTransaction();
         try{
@@ -947,7 +947,16 @@ class SupplierPaymentController extends Controller
         savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'advance');
 
         if($payment_type == 'cheque'){
-            saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'advance-payment', $payment_type, $payment_details, 'C', $pay_amount, $narration);
+            $supplier_type = 'App\Models\PmsModels\Suppliers';
+            $supplier_id = $payment->relSupplier->id;
+            $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'advance-payment', $payment_type, $payment_details, 'C', $pay_amount, $narration,$supplier_type,$supplier_id);
+            if($chequeData['status'] == 'error')
+            {
+                return response()->json([
+                    'success' => false,
+                    'message' => $chequeData['message']
+                ]);
+            }
         }
 
         $this->saveSystemGainLoss($payment, $debit_account, $accountDefaultSettings, $datetime, $entry['entry']->number, $narration, $systemExchangeRate, $system_gain, $system_loss, 'advance');
@@ -1086,7 +1095,16 @@ class SupplierPaymentController extends Controller
         savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'supplier-payment');
 
         if($payment_type == 'cheque'){
-            saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'payment', $payment_type, $payment_details, 'C', ($pay_amount+$vat_amount+$tax_amount), $narration);
+            $supplier_type = 'App\Models\PmsModels\Suppliers';
+            $supplier_id = $payment->relSupplier->id;
+            $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'payment', $payment_type, $payment_details, 'C', ($pay_amount+$vat_amount+$tax_amount), $narration,$supplier_type,$supplier_id);
+            if($chequeData['status'] == 'error')
+            {
+                return response()->json([
+                    'success' => false,
+                    'message' => $chequeData['message']
+                ]);
+            }
         }
 
         $this->saveSystemGainLoss($payment, $debit_account, $accountDefaultSettings, $datetime, $entry['entry']->number, $narration, $systemExchangeRate, $system_gain, $system_loss, 'supplier-payment');

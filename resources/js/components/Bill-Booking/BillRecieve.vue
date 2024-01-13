@@ -152,7 +152,6 @@
                                                                         {{ row.code }}
                                                                     </template>
                                                                 </template>
-
                                                             </template>
                                                             <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
@@ -419,13 +418,12 @@
                             <div class="col-3 pb-0 mt-2" style="margin-bottom: 0px;">
                                 <div class="row">
                                     <div class="col-md-8 pr-1 pt-1">
-                                        <div class="form-group has-float-label has-required pr-0"
-                                            style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control text-right" id="amount"
-                                                v-model="fields.amount" placeholder="Amount" autocomplete="off"
-                                                required
-                                                style="border-radius: 5px;height:30px;"/>
-                                        <label for="'amount'">Amount</label>
+                                        <div class="form-group has-float-label has-required pr-0 mb-0">
+                                            <input type="text" class="form-control text-right" id="amount"
+                                                    v-model="fields.amount" placeholder="Amount" autocomplete="off"
+                                                    required
+                                                    style="border-radius: 5px;height:30px;"/>
+                                            <label for="amount">Amount</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4 pl-0 pt-1">
@@ -458,13 +456,14 @@
                             </div> -->
 
                             <div class="col-3 pb-0" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label has-required">
+                                <div class="form-group has-float-label">
                                     <input type="file" class="form-control"
                                             style="line-height: 17px; margin-bottom: 0px;"
                                             @change="onFileChange($event)" id="files" ref="files"
                                             multiple="multiple"/>
                                     <label :for="'file_path'">File</label>
                                 </div>
+
                             </div>
 
                             <div class="col-3" style="margin-top: 0px;">
@@ -484,53 +483,12 @@
                                     <br/>
                                 </li>
                             </div>
-                            <template v-if="fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
-                                <table class="table table-bordered table-sm">
-                                    <tbody>
-                                        <tr>
-                                            <td>Description</td>
-                                            <td>Amount</td>
-                                            <td>Action</td>
-                                        </tr>
-                                        <tr v-for="(invoice_information,i) in fields.invoice_information"
-                                            :key="i">
-                                            <td>
-                                                <input type="text" class="form-control" :id="'description-'+i"
-                                                        v-model="invoice_information.description"
-                                                        placeholder="Invoice Date" autocomplete="off" required/>
-                                            </td>
-                                            <td>
-                                                <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
-                                                        v-model="invoice_information.amount" @input="calculateTotalAmount"
-                                                        placeholder="Invoice Date" autocomplete="off" required/>
-                                            </td>
-                                            <td>
-                                                <button v-if="i !== 0" type="button"
-                                                    class="btn btn-xs btn-danger text-white"
-                                                    @click="removeBillRecieveRow(i)">
-                                                <i class="ace-icon fa fa-trash"></i>
-                                            </button>
-
-                                            <button type="button" v-if="i == 0"
-                                                    class="btn btn-xs btn-success text-white"
-                                                    @click="addBillRecieveRow">
-                                                <i class="ace-icon fa fa-plus"></i>
-                                            </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </template>
-                            <!-- <div class="col-6" style="margin-top: 0px;">
-                                <button type="button" class="btn btn-sm btn-success text-white" @click="invoice">
-                                    Invoice<i class="ace-icon fa fa-plus"></i></button>
-                            </div> -->
-
                             <div class="col-md-12" v-if="fields.commercial_invoice.length > 0">
                                 <table class="table table-bordered table-sm">
                                     <thead>
                                         <tr>
                                             <th class="text-center">SL</th>
+                                            <th class="text-center">Unit</th>
                                             <th class="text-center">
                                                 <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 1">
                                                     BL No
@@ -547,21 +505,137 @@
                                                     Commercial Invoice Date
                                                 </template>
                                             </th>
-                                            <th class="text-center">Unit</th>
+                                            <th class="text-center">
+                                                <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 1">
+                                                    Incoterm
+                                                </template>
+                                                <template v-else>
+                                                    BL No
+                                                </template>
+                                            </th>
+                                            <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 2">
+                                                <th class="text-center">Bl Date</th>
+                                            </template>
+                                            <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 1">
+                                                <th class="text-center">Bill No</th>
+                                            </template>
+
                                             <th class="text-center"><i class="fa fa-trash"></i></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-for="(inv,i) in fields.commercial_invoice" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ unitList.find((item) => parseInt(item.hr_unit_id) === parseInt(inv.unit_id)).hr_unit_short_name }}</td>
                                             <td class="text-center">{{ inv.invoice_no }}</td>
                                             <td class="text-center">{{ inv.invoice_date }}</td>
-                                            <td class="text-center">{{ unitList.find((item) => parseInt(item.hr_unit_id) === parseInt(inv.unit_id)).hr_unit_short_name }}</td>
+                                            <td class="text-center">
+                                                <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 1">
+                                                    {{ inv.incoterm }}
+                                                </template>
+                                                <template v-else>
+                                                    {{ inv.bl_no }}
+                                                </template>
+                                            </td>
+                                            <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 2">
+                                                <td class="text-center">{{ inv.bl_date }}</td>
+                                            </template>
+                                            <template v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) === 1">
+                                                <td class="text-center">
+                                                    <input type="text" :id="`bill_no${i}`" v-model="inv.bill_no" class="form-control" />
+                                                </td>
+                                            </template>
                                             <td class="text-center"><button class="btn btn-sm btn-danger" @click="fields.commercial_invoice.splice(i,1)"><i class="fa fa-trash"></i></button></td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
+                            <div class="col-md-12"  v-if="fields.bill_receive_type">
+                                <template v-if="fields.transport_bill_type">
+                                    <template v-if="parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) === 1">
+                                        <table class="table table-bordered table-sm">
+                                            <tbody>
+                                                <tr>
+                                                    <td>Description</td>
+                                                    <td>Amount</td>
+                                                    <td>Action</td>
+                                                </tr>
+                                                <tr v-for="(invoice_information,i) in fields.invoice_information"
+                                                    :key="i">
+                                                    <td>
+                                                        <input type="text" class="form-control" :id="'description-'+i"
+                                                                v-model="invoice_information.description"
+                                                            autocomplete="off" required/>
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
+                                                                v-model="invoice_information.amount" @input="calculateTotalAmount"
+                                                                autocomplete="off" required/>
+                                                    </td>
+                                                    <td>
+                                                        <button v-if="i !== 0" type="button"
+                                                            class="btn btn-xs btn-danger text-white"
+                                                            @click="removeBillRecieveRow(i)">
+                                                        <i class="ace-icon fa fa-trash"></i>
+                                                    </button>
+
+                                                    <button type="button" v-if="i == 0"
+                                                            class="btn btn-xs btn-success text-white"
+                                                            @click="addBillRecieveRow">
+                                                        <i class="ace-icon fa fa-plus"></i>
+                                                    </button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </template>
+                                </template>
+                                <template v-else>
+                                    <template v-if="parseInt(fields.bill_receive_type) === 10 || parseInt(fields.bill_receive_type) === 15">
+                                        <table class="table table-bordered table-sm">
+                                            <tbody>
+                                                <tr>
+                                                    <td>Description</td>
+                                                    <td>Amount</td>
+                                                    <td>Action</td>
+                                                </tr>
+                                                <tr v-for="(invoice_information,i) in fields.invoice_information"
+                                                    :key="i">
+                                                    <td>
+                                                        <input type="text" class="form-control" :id="'description-'+i"
+                                                                v-model="invoice_information.description"
+                                                            autocomplete="off" required/>
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" min="0" class="form-control text-right" :id="'amount-'+i"
+                                                                v-model="invoice_information.amount" @input="calculateTotalAmount"
+                                                                autocomplete="off" required/>
+                                                    </td>
+                                                    <td>
+                                                        <button v-if="i !== 0" type="button"
+                                                            class="btn btn-xs btn-danger text-white"
+                                                            @click="removeBillRecieveRow(i)">
+                                                        <i class="ace-icon fa fa-trash"></i>
+                                                    </button>
+
+                                                    <button type="button" v-if="i == 0"
+                                                            class="btn btn-xs btn-success text-white"
+                                                            @click="addBillRecieveRow">
+                                                        <i class="ace-icon fa fa-plus"></i>
+                                                    </button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </template>
+                                </template>
+                            </div>
+                            <!-- <div class="col-6" style="margin-top: 0px;">
+                                <button type="button" class="btn btn-sm btn-success text-white" @click="invoice">
+                                    Invoice<i class="ace-icon fa fa-plus"></i></button>
+                            </div> -->
+
+
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -965,6 +1039,7 @@
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
+                                                <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
                                             <td><b>Amount</b></td>
                                             <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
@@ -986,10 +1061,12 @@
                                         <template v-if="viewData.com_invoice.length > 0">
                                             <tr>
                                                 <th class="text-center">Commercial Invoice</th>
+                                                <th class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">Bill No</th>
                                                 <th class="text-center">Date</th>
                                             </tr>
                                             <tr v-for="(invoiceInformation,i) in viewData.com_invoice" :key="i">
                                                 <td class="text-center">{{invoiceInformation.invoice_no}}</td>
+                                                <td class="text-center" v-if="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0">{{invoiceInformation.bill_no}}</td>
                                                 <td class="text-center">{{invoiceInformation.invoice_date}}</td>
                                             </tr>
                                         </template>
@@ -1004,10 +1081,10 @@
                                             </tr>
                                         </template>
                                         <tr>
-                                            <td colspan="2"><b>Remarks : </b> {{ viewData.remarks }}</td>
+                                            <td :colspan="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0 ? 3 : 2"><b>Remarks : </b> {{ viewData.remarks }}</td>
                                         </tr>
                                         <tr v-if="viewData.bill_receive_file.length > 0">
-                                            <td colspan="2">
+                                            <td  :colspan="viewData.com_invoice.filter(item => item.bill_no !== null).length > 0 ? 3 : 2">
                                                 <b>Files : </b>
                                                 <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
@@ -1174,7 +1251,7 @@ export default {
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
             ],
-            dataUrl: window.location.origin + '/bill-receive',
+            dataUrl: window.location.origin + '/bill-receive-list',
             options: {
                 loader: false,
                 title: 'Custom Datatable',
@@ -1354,13 +1431,13 @@ export default {
         }
     },
     methods: {
-        getDataLoad() {
+        getDataLoad(url) {
             this.options.loader = true
             this.options.responseData = [];
             this.options.meta = {};
             this.options.links = {};
 
-            axios.get(this.url + "/bill-receive-list", {params: Object.assign(this.options.request, this.options.filter)})
+            axios.get(url ?? this.dataUrl , {params: Object.assign(this.options.request, this.options.filter)})
                 .then((response) => {
                     this.options.responseData = response.data.data
                     this.options.links = response.data.links
@@ -1708,43 +1785,41 @@ export default {
             }
         },
         save() {
+
+            this.fields.truck_no = this.truck_no;
+            const config = {
+                headers: {
+                    "content-type": "multipart/form-data",
+                },
+            };
+            let formData = new FormData();
             if(this.inputField.files)
             {
-                this.fields.truck_no = this.truck_no;
-                const config = {
-                    headers: {
-                        "content-type": "multipart/form-data",
-                    },
-                };
-                let formData = new FormData();
-
                 for (var i = 0; i < this.inputField.files.length; i++) {
                     let file = this.inputField.files[i];
 
                     formData.append("files[" + i + "]", file);
                 }
-
-
-                formData.append("fields", JSON.stringify(this.fields));
-                this.btnLoader = true;
-                axios.post("bill-receive", formData, config).then((response) => {
-                    this.btnLoader = false;
-                    if (response.data.status === 'success') {
-                        this.truck_no = [];
-                        this.commercial_invoice = [];
-                        this.fields = {};
-                        this.inputField = {
-                            files: [],
-                        };
-                        this.getDataLoad();
-                        this.supplierInvoice = false;
-                    }
-
-                    $.notify(response.data.message, response.data.status);
-                });
-            }else{
-                $.notify('Please add bill document!','error');
             }
+
+
+            formData.append("fields", JSON.stringify(this.fields));
+            this.btnLoader = true;
+            axios.post("bill-receive", formData, config).then((response) => {
+                this.btnLoader = false;
+                if (response.data.status === 'success') {
+                    this.truck_no = [];
+                    this.commercial_invoice = [];
+                    this.fields = {};
+                    this.inputField = {
+                        files: [],
+                    };
+                    this.getDataLoad();
+                    this.supplierInvoice = false;
+                }
+
+                $.notify(response.data.message, response.data.status);
+            });
         },
         getTransportInfo() {
             axios.get(this.url + "/transport-info").then(res => {

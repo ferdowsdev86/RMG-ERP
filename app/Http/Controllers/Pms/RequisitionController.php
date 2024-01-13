@@ -464,12 +464,14 @@ class RequisitionController extends Controller
                 return $query->where('category_id', $categoryId);
             });
         })
-        ->whereHas('category', function($query){
-            return $query->where('parent_id', request()->get('parent_id'));
-        })
         ->where('is_final_asset', 0)
         ->whereIn('category_id', $categoryIds);
-
+        if(isset($request->parent_id) && $request->parent_id != 'null'){
+            $categoryProducts->whereHas('category', function($query){
+                return $query->where('parent_id', request()->get('parent_id'));
+            });
+        }
+        
         if (isset($request->products_id)){
             $existedProducts = explode(',',$request->products_id);
             if(request()->has('selected')){
@@ -603,7 +605,7 @@ class RequisitionController extends Controller
                 'total_amount' => $total_amount,
                 'remarks'=>$request->remarks,
                 'status'=>($request->approval_qty=='true')?0:3,
-                'approval_by'=>$request->approval_by,
+                'approval_by'=>$request->type == 0?$request->approval_by:'',
             ]);
 
 
@@ -1242,7 +1244,7 @@ class RequisitionController extends Controller
                    'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2]) ? 'processing' : 'rfp') : 'processing',
                    'updated_by' => Auth::user()->id,
                   // 'approved_by' => Auth::user()->id
-                   
+
                 ]);
 
                 if($newStatus==1)
@@ -1434,31 +1436,41 @@ class RequisitionController extends Controller
                                 $supplier_payment->save();
                             }
                         }
+                        $purchaseData = PurchaseOrder::find($po_data->id);
+                        if(empty($purchaseData->iou_id))
+                        {
+                            $iou_code = $this->generateIOUNO();
+                            $iou = IOU::create([
+                                'iou_code'=>$iou_code,
+                                'iou_date' => date('Y-m-d'),
+                                'total_amount' => $requisition->total_amount,
+                                // 'status' => 1,
+                                // 'finance_sent_dt' => date('Y-m-d H:i:s'),
+                                // 'iou_approval_status' => 0,
+                                // 'iou_approved_by' => auth()->user()->id,
+                                'employee_id' => $requisition->created_by,
+                                'created_by'  =>   $requisition->created_by,
+                                'is_service'  => 1,
+                            ]);
+                            $purchaseData->update(['iou_id' => $iou->id]);
+                            $iou_po = IOUPO::create([
+                                'iou_id' => $iou->id,
+                                'po_id' => $po_data->id,
+                                'qty' => collect($purchaseItemsInput)->sum('qty'),
+                                'amount' => $requisition->total_amount
+                            ]);
 
-                        $iou_code = $this->generateIOUNO();
-                        $iou = IOU::create([
-                            'iou_code'=>$iou_code,
-                            'iou_date' => date('Y-m-d'),
-                            'total_amount' => $requisition->total_amount,
-                            'status' => 1,
-                            'finance_sent_dt' => date('Y-m-d H:i:s'),
-                            'iou_approval_status' => 1,
-                            'iou_approved_by' => auth()->user()->id,
-                            'employee_id' => $requisition->created_by,
-                            'created_by'  =>   $requisition->created_by,
-                            'is_service'  => 1,
-                        ]);
-                        PurchaseOrder::find($po_data->id)->update(['iou_id' => $iou->id]);
-                        $iou_po = IOUPO::create([
-                            'iou_id' => $iou->id,
-                            'po_id' => $po_data->id,
-                            'qty' => collect($purchaseItemsInput)->sum('qty'),
-                            'amount' => $requisition->total_amount
-                        ]);
+                            $creator = User::with('employee')->find($requisition->created_by);
+                            $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="Service IOU Details">IOU No:'.$iou->iou_code.'. created for your requisition no '.$requisition->reference_no.'.</span>';
+                            CreateOrUpdateNotification('',$requisition->created_by,$message,'unread','iou-created','');
+                            if(optional($creator->employee)->reporting_to)
+                            {
+                                $user = User::where('associate_id',$creator->employee->reporting_to)->first();
+                                $message= '<span class="notification-links" data-src="'.url('pms/iou').'" data-title="Service IOU Details">IOU No:'.$iou->iou_code.'. created for requisition no '.$requisition->reference_no.'.</span>';
+                                CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-approval','');
+                            }
+                        }
 
-                        $user = User::find($requisition->created_by);
-                        $message= '<span class="notification-links" data-src="'.url('pms/service-iou').'" data-title="Service IOU Details">IOU No:'.$iou->iou_code.'. created for requisition no '.$requisition->reference_no.'.</span>';
-                        CreateOrUpdateNotification('',$user->id,$message,'unread','send-to-finance','');
                     }
                 }
 
@@ -1483,7 +1495,7 @@ class RequisitionController extends Controller
                         'message' => $newMessage,
                         'new_text' => $newText
                     ];
-                   
+
                 }
             }else{
                 $response = [
@@ -2044,6 +2056,23 @@ public function deliveredRequisitionAck(Request $request){
 
         }catch(\Throwable $th){
             return $this->backWithWarning($th->getMessage());
+        }
+    }
+
+    public function getProdCategory($prod_id)
+    {
+        try {
+            $prod = Product::with('category')->where('id', $prod_id)->first();
+            if($prod == null){
+                return 'error';
+            }
+            $data['parent_id'] = $prod['category']['parent_id'];
+            $data['sub_id'] = $prod['category_id'];
+            // dd($data);
+            return $data;
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            return 'error';
         }
     }
 }

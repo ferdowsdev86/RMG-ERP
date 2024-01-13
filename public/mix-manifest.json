@@ -2,6 +2,7 @@
     "/js/app.js": "/js/app.js",
     "/css/app.css": "/css/app.css",
     "/js/commercial_app.js": "/js/commercial_app.js",
+    "/js/finance_app.js": "/js/finance_app.js",
     "/js/hr_app.js": "/js/hr_app.js",
     "/js/merchandising_app.js": "/js/merchandising_app.js",
     "/js/others_app.js": "/js/others_app.js",

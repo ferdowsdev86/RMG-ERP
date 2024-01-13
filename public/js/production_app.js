@@ -11970,7 +11970,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       viewData: [],
       cut_marker: [],
       select_marker: [],
-      serial_marker: []
+      serial_marker: [],
+      setBundle: {
+        bundle_no: '',
+        start_ply: ''
+      }
+      // bundleLog: false
     };
   },
   created: function created() {
@@ -12034,69 +12039,119 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, _callee2);
       }))();
     },
-    bundleGenerate: function bundleGenerate(cut, cutting_id, marker) {
+    bundleGenerateShow: function bundleGenerateShow(cut, cutting_id, marker) {
       var _this3 = this;
-      if (confirm("Are you sure to generate bundle records?")) {
-        $('.app-loader').show();
-        var value = {};
-        value.cmp_id = this.marker_statements.cpm_id;
-        /*value.cut = cut;
-        let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
-        value.cut_no = marker.cut_no;
-        value.sizes = marker.sizes;*/
-        value.cutting_id = cutting_id;
-        value.cut = this.marker_statements.cuts;
-        // value.sizes = this.item.markers;
-        value.style = {
-          stl_no: this.item.stl_no,
-          clr_name: this.item.clr_name,
-          stl_id: this.item.stl_id,
-          order_id: this.item.order_id,
-          se_name: this.item.se_name,
-          order_qty: this.item.order_qty
-        };
-        // console.log(this.item.markers, value.cut_no)
-        value.po = this.item.po_sizes;
-        value.max_bundle_size = this.item.max_bundle_size;
-        axios.post('/production/cut-plan-bundle', value).then(function (res) {
-          $('.app-loader').hide();
-          $.notify(res.data.message, res.data.status);
-          if (res.data.status === 'success') {
-            _this3.previewViewData();
-            // this.$emit('hideModal');
-            // marker.lock_status = 1;
-            // window.location.replace('bundle-cut');
-          }
-        })["catch"](function (err) {
-          console.log(err);
-        });
-      }
+      this.closeBundleModel();
+      $('.app-loader').show();
+      var value = {};
+      value.style = {
+        stl_no: this.item.stl_no,
+        clr_name: this.item.clr_name,
+        stl_id: this.item.stl_id,
+        order_id: this.item.order_id,
+        se_name: this.item.se_name,
+        order_qty: this.item.order_qty
+      };
+      $("#popover-" + cutting_id).removeClass('hide');
+      $("#popover-" + cutting_id).addClass('show');
+      axios.post('/production/cut-plan-get-bundle-info', value).then(function (res) {
+        $('.app-loader').hide();
+        if (res.data.type === 'success') {
+          value.bundle_no = res.data.bundle_no;
+          value.start_ply = res.data.start_ply;
+          value.cmp_id = _this3.marker_statements.cpm_id;
+          value.cutting_id = cutting_id;
+          value.cut = _this3.marker_statements.cuts;
+          value.po = _this3.item.po_sizes;
+          value.max_bundle_size = _this3.item.max_bundle_size;
+          _this3.setBundle = value;
+          // this.bundleLog = true;
+        } else {
+          $.notify(res.data.message, res.data.type);
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+
+      /**/
     },
-    bundleRecord: function bundleRecord(data) {
+    closeBundleModel: function closeBundleModel() {
+      $(".bs-popover-auto").removeClass('show');
+      $(".bs-popover-auto").addClass('hide');
+    },
+    bundleGenerate: function bundleGenerate() {
       var _this4 = this;
+      $('.app-loader').show();
+      axios.post('/production/cut-plan-bundle', this.setBundle).then(function (res) {
+        $('.app-loader').hide();
+        $.notify(res.data.message, res.data.status);
+        if (res.data.status === 'success') {
+          _this4.closeBundleModel();
+          _this4.previewViewData();
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    // bundleGenerate(cut, cutting_id, marker){
+    //     if(confirm("Are you sure to generate bundle records?"))
+    //     {
+    //         $('.app-loader').show();
+    //         let value = {};
+    //         value.cmp_id = this.marker_statements.cpm_id;
+    //         /*value.cut = cut;
+    //         let marker = this.item.markers.find(item => item.id === cut.cp_marker_id);
+    //         value.cut_no = marker.cut_no;
+    //         value.sizes = marker.sizes;*/
+    //         value.cutting_id = cutting_id;
+    //         value.cut = this.marker_statements.cuts;
+    //         // value.sizes = this.item.markers;
+    //         value.style = { stl_no: this.item.stl_no, clr_name: this.item.clr_name, stl_id: this.item.stl_id, order_id: this.item.order_id,se_name: this.item.se_name, order_qty: this.item.order_qty};
+    //         // console.log(this.item.markers, value.cut_no)
+    //         value.po = this.item.po_sizes;
+    //         value.max_bundle_size = this.item.max_bundle_size;
+    //         axios.post('/production/cut-plan-bundle',value)
+    //             .then(res => {
+    //                 $('.app-loader').hide();
+    //                 $.notify(res.data.message,res.data.status);
+    //                 if(res.data.status === 'success')
+    //                 {
+    //                     this.previewViewData();
+    //                     // this.$emit('hideModal');
+    //                     // marker.lock_status = 1;
+    //                     // window.location.replace('bundle-cut');
+    //                 }
+    //             })
+    //             .catch(err=>{
+    //                 console.log(err);
+    //             });
+    //     }
+    // },
+    bundleRecord: function bundleRecord(data) {
+      var _this5 = this;
       axios.get("".concat(this.dataUrl, "/").concat(data.bundle_id, "/records")).then(function (res) {
-        _this4.viewData = res.data;
-        _this4.bundleRecordModal = true;
+        _this5.viewData = res.data;
+        _this5.bundleRecordModal = true;
       })["catch"](function (err) {
         return console.log(err);
       });
     },
     bundleSlip: function bundleSlip(data) {
-      var _this5 = this;
+      var _this6 = this;
       axios.get("".concat(this.dataUrl, "/").concat(data.bundle_id, "/slips")).then(function (res) {
-        _this5.viewData = res.data;
-        _this5.bundleSlipModal = true;
+        _this6.viewData = res.data;
+        _this6.bundleSlipModal = true;
       })["catch"](function (err) {
         return console.log(err);
       });
     },
     onClickCut: function onClickCut() {
-      var _this6 = this;
+      var _this7 = this;
       this.cut_marker = [];
       this.serial_marker = [];
       Object.values(this.select_marker).forEach(function (val) {
-        _this6.cut_marker.push(val.bundle_id);
-        _this6.serial_marker.push(val.cut_no);
+        _this7.cut_marker.push(val.bundle_id);
+        _this7.serial_marker.push(val.cut_no);
       });
     },
     onClickView: function onClickView(value) {
@@ -12110,7 +12165,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     multipleRecord: function multipleRecord() {
-      var _this7 = this;
+      var _this8 = this;
       // console.log(this.cut_marker)
       $('.app-loader').show();
       axios.get(this.base_url + '/production/bundle-cut-multi-records', {
@@ -12133,7 +12188,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }
       })["catch"](function (error) {
         console.log(error);
-        _this7.errors = true;
+        _this8.errors = true;
       });
     },
     printReport: function printReport(printArea) {
@@ -12142,6 +12197,36 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         styles: [base_url + "/assets/css/print/production/cut-plan.css"]
       });
       print.render(document.getElementById(printArea));
+    },
+    onBundleRemove: function onBundleRemove(id, code, cut, marker) {
+      var _this9 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+        var value;
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) {
+            switch (_context3.prev = _context3.next) {
+              case 0:
+                if (confirm("Are you sure you want to delete this bundle-" + code + ', ' + cut + marker)) {
+                  $('.app-loader').show();
+                  value = {};
+                  value.id = id;
+                  axios.post(_this9.base_url + '/production/cut-plan-bundle-remove', value).then(function (res) {
+                    $('.app-loader').hide();
+                    $.notify(res.data.message, res.data.type);
+                    if (res.data.type === 'success') {
+                      _this9.previewViewData();
+                    }
+                  })["catch"](function (err) {
+                    console.log(err);
+                  });
+                }
+              case 1:
+              case "end":
+                return _context3.stop();
+            }
+          }
+        }, _callee3);
+      }))();
     }
   },
   mounted: function mounted() {
@@ -42499,6 +42584,8 @@ var render = function render() {
         }
       }, [_c("strong", [_vm._v(_vm._s(cut.cut_no))])])]) : _c("strong", [_vm._v(_vm._s(cut.cut_no))])]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
+      }, [_vm._v("\n                                                " + _vm._s(marker.code) + "\n                                            ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
       }, [_vm._v("\n                                                " + _vm._s(marker.st_marker_no) + "\n                                            ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                " + _vm._s(marker.shrinkage) + "\n                                            ")]), _vm._v(" "), _c("td", {
@@ -42508,8 +42595,29 @@ var render = function render() {
       }), 0), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                " + _vm._s(marker.st_total_plies) + "\n                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [marker.lock_status === 0 && marker.shrinkage !== null ? _c("button", {
+        staticClass: "text-center",
+        staticStyle: {
+          position: "relative"
+        }
+      }, [marker.lock_status === 1 && marker.bundle_id === _vm.marker_statements.max_bundle_id ? _c("a", {
+        staticClass: "btn btn-xs btn-outline-danger",
+        staticStyle: {
+          color: "white !important"
+        },
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Bundle delete",
+          "data-original-title": "Bundle delete"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.onBundleRemove(marker.bundle_id, marker.code, marker.cut_no, marker.st_marker_no);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "las la-trash-alt row_icon m-0"
+      })]) : _vm._e(), _vm._v(" "), marker.lock_status === 0 && marker.shrinkage !== null ? _c("button", {
         staticClass: "btn btn-sm c-btn btn-primary",
         attrs: {
           title: "Generate Bundle Record",
@@ -42517,7 +42625,7 @@ var render = function render() {
         },
         on: {
           click: function click($event) {
-            return _vm.bundleGenerate(cut, marker.id, marker);
+            return _vm.bundleGenerateShow(cut, marker.id, marker);
           }
         }
       }, [_c("i", {
@@ -42525,6 +42633,7 @@ var render = function render() {
       })]) : marker.shrinkage === null ? _c("a", {
         staticClass: "text-center"
       }, [_vm._v("-")]) : _c("a", {
+        staticClass: "btn btn-xs btn-outline-success",
         staticStyle: {
           color: "white !important"
         },
@@ -42535,8 +42644,120 @@ var render = function render() {
           "data-original-title": "Bundle already generated"
         }
       }, [_c("i", {
-        staticClass: "las la-check-circle text-green f-25"
-      })])]), _vm._v(" "), _c("td", {
+        staticClass: "las la-check-circle text-green f-25 m-0"
+      })]), _vm._v(" "), _c("div", {
+        staticClass: "popover bs-popover-auto fade hide",
+        staticStyle: {
+          position: "absolute",
+          inset: "auto auto 0px 0px",
+          margin: "0px",
+          transform: "translate3d(-10px, 60px, 0px)"
+        },
+        attrs: {
+          role: "tooltip",
+          id: "popover-" + marker.id,
+          "data-popper-placement": "top"
+        }
+      }, [_c("div", {
+        staticClass: "popover-arrow",
+        staticStyle: {
+          position: "absolute",
+          transform: "translate3d(129px, 0px, 0px)",
+          left: "0px"
+        }
+      }), _vm._v(" "), _c("h3", {
+        staticClass: "popover-header"
+      }, [_vm._v("Bundle Generate - " + _vm._s(marker.cut_no) + _vm._s(marker.st_marker_no))]), _vm._v(" "), _c("div", {
+        staticClass: "popover-body"
+      }, [_c("p", [_vm._v("Are you sure to generate bundle records?")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+        staticClass: "row"
+      }, [_c("div", {
+        staticClass: "col pr-0"
+      }, [_c("div", {
+        staticClass: "form-group has-float-label has-required mb-0"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.setBundle.bundle_no,
+          expression: "setBundle.bundle_no"
+        }],
+        staticClass: "form-control",
+        attrs: {
+          type: "text",
+          id: "bundle_start",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: _vm.setBundle.bundle_no
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(_vm.setBundle, "bundle_no", $event.target.value);
+          }
+        }
+      }), _vm._v(" "), _c("label", {
+        attrs: {
+          "for": "bundle_start"
+        }
+      }, [_vm._v("Bundle Start")])])]), _vm._v(" "), _c("div", {
+        staticClass: "col"
+      }, [_c("div", {
+        staticClass: "form-group has-float-label has-required mb-0"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: _vm.setBundle.start_ply,
+          expression: "setBundle.start_ply"
+        }],
+        staticClass: "form-control",
+        attrs: {
+          type: "text",
+          id: "fly_start",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: _vm.setBundle.start_ply
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(_vm.setBundle, "start_ply", $event.target.value);
+          }
+        }
+      }), _vm._v(" "), _c("label", {
+        attrs: {
+          "for": "fly_start"
+        }
+      }, [_vm._v("Fly Start")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("a", {
+        staticClass: "btn btn-sm c-btn btn-outline-danger",
+        attrs: {
+          title: "Generate Bundle close",
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.closeBundleModel();
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-times"
+      })]), _vm._v(" "), _c("a", {
+        staticClass: "btn btn-sm c-btn btn-outline-success pull-right",
+        attrs: {
+          title: "Generate Bundle Record",
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.bundleGenerate();
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-save"
+      })])])])]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [marker.lock_status === 1 && typeof marker.bundle_id !== "undefined" && marker.bundle_id !== "" ? _c("a", {
         staticClass: "btn btn-sm btn-outline-secondary p-0",
@@ -42709,6 +42930,8 @@ var staticRenderFns = [function () {
   return _c("thead", [_c("tr", [_c("th", {
     staticClass: "text-center"
   }, [_vm._v("Cut No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Code")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Cutting No")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -67942,7 +68165,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.view.active i[data-v-45fb0bbe] {\r\n    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);\r\n    color: #fff;\r\n    border-color: #089bab;\n}\n.right-modal-sm-width[data-v-45fb0bbe] {\r\n    width: 80% !important;\n}\n.btn-outline-secondary:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.btn-outline-success:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.row_icon[data-v-45fb0bbe]{\r\n    font-size: 27px;\r\n    color: #000;\n}\n.modal-header[data-v-45fb0bbe] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-btn[data-v-45fb0bbe]{\r\n    width:30px !important;\r\n    height:30px !important;\r\n    padding: 0.25rem !important;\r\n    margin-top: 2px !important;\n}\n.va-top[data-v-45fb0bbe]{\r\n    vertical-align: top;\n}\r\n", ""]);
+exports.push([module.i, "\n.view.active i[data-v-45fb0bbe] {\r\n    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);\r\n    color: #fff;\r\n    border-color: #089bab;\n}\n.right-modal-sm-width[data-v-45fb0bbe] {\r\n    width: 80% !important;\n}\n.btn-outline-secondary:hover i[data-v-45fb0bbe], .btn-outline-success:hover i[data-v-45fb0bbe], .btn-outline-danger:hover i[data-v-45fb0bbe]{\r\n    color: #ffffff;\n}\n.row_icon[data-v-45fb0bbe]{\r\n    font-size: 27px;\r\n    color: #000;\n}\n.modal-header[data-v-45fb0bbe] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-45fb0bbe] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-btn[data-v-45fb0bbe]{\r\n    width:30px !important;\r\n    height:30px !important;\r\n    padding: 0.25rem !important;\r\n    margin-top: 2px !important;\n}\n.va-top[data-v-45fb0bbe]{\r\n    vertical-align: top;\n}\r\n", ""]);
 
 // exports
 

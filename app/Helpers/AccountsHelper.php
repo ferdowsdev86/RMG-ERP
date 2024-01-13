@@ -12,6 +12,7 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use App\Models\FixedAssets\FixedAssetBatchItemUser;
+use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use Illuminate\Support\Facades\DB;
 
@@ -1166,28 +1167,52 @@ function FixedAssetBatchItemUserData($item)
     ])->orderBy('from', 'desc')->first();
 }
 
-function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datetime = false, $source = '', $type = '', $cheque_number = '', $debit_credit = 'C', $amount = 0, $narration = ''){
-    $register = ChequeRegister::updateOrCreate([
-        'bank_account_id' => $bank_account_id,
-        'entry_id' => $entry_id,
-        'supplier_ledger_id' => $supplier_ledger_id,
-    ], [
-        'bank_account_id' => $bank_account_id,
-        'entry_id' => $entry_id,
-        'supplier_ledger_id' => $supplier_ledger_id,
-        'cheque_number' => $cheque_number,
-        'datetime' => $datetime ? $datetime : date('Y-m-d H:i:s'),
-        'source' => $source,
-        'type' => $type,
-        'debit_credit' => $debit_credit,
-        'amount' => $amount,
-        'narration' => $narration,
-    ]);
-
-    \App\Models\PmsModels\Accounts\ChequeBookPageEntry::updateOrCreate([
-        'cheque_book_page_id' => \App\Models\PmsModels\Accounts\ChequeBookPage::where('page_number', $cheque_number)->first()->id,
-        'entry_id' => $entry_id
-    ]);
+function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datetime = false, $source = '', $type = '', $cheque_number = '', $debit_credit = 'C', $amount = 0, $narration = '',$supplier_type='',$supplier_id=''){
+    // dd('bank_account_id = '.$bank_account_id, 'entry_id = '.$entry_id, 'supplier_ledger_id = '.$supplier_ledger_id, $datetime, $source, $type, $cheque_number, $debit_credit, $amount, $narration);
+    $data['status'] = 'error';
+    try {
+        $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+        ->where('cb.bank_account_id',$bank_account_id)
+        ->whereNull('cbp.entry_id')
+        ->select('cbp.id')
+        ->orderBy('cbp.id','asc')
+        ->first();
+        if($cheque_book_page)
+        {
+            $register = ChequeRegister::create([
+                'bank_account_id' => $bank_account_id,
+                'entry_id' => $entry_id,
+                'supplier_ledger_id' => $supplier_ledger_id,
+                'cheque_number' => $cheque_number,
+                'cheque_date' => $datetime ? date('Y-m-d',strtotime($datetime)) : date('Y-m-d'),
+                'source' => $source,
+                'type' => $type,
+                'debit_credit' => $debit_credit,
+                'amount' => $amount,
+                'narration' => $narration,
+                'cheque_book_page_id' => $cheque_book_page->id,
+                'supplier_type' => $supplier_type,
+                'supplier_id' => $supplier_id,
+            ]);
+            ChequeBookPage::find($cheque_book_page->id)->update(['entry_id',$entry_id]);
+            if($register)
+            {
+                $data['status'] = 'success';
+            }else{
+                $data['message'] = 'Failed to register cheque book';
+            }
+            // \App\Models\PmsModels\Accounts\ChequeBookPageEntry::updateOrCreate([
+            //     'cheque_book_page_id' => \App\Models\PmsModels\Accounts\ChequeBookPage::where('page_number', $cheque_number)->first()->id,
+            //     'entry_id' => $entry_id
+            // ]);
+        }else{
+            $data['status'] = 'error'; $data['message'] = 'No cheque book page available for this bank. Please add a new cheque book.';
+        }
+    } catch (\Throwable $th) {
+        $data['message'] = $th->getMessage();
+    }
+    return $data;
 }
 
 function transactionSource($item){

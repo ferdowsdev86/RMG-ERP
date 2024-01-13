@@ -13,6 +13,7 @@ use App\Models\BillTracking\Setup\BillType;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\PmsModels\Suppliers;
 use App\Models\Transport\TrVehicle;
 
 class BillTrackingService
@@ -911,10 +912,15 @@ class BillTrackingService
                 $debit_account_id = $billType->section_type == 1 ? $insurance_company->import_coa_id : $insurance_company->export_coa_id;
                 $credit_account_id = $insurance_company->payable_account_id;
                 $stype = 6;
+            }elseif ($billType->supplier_type == 6) {
+                $pms_supplier = Suppliers::findOrFail($billReceive->supplier_id);
+                $supplier_name = $pms_supplier->name;
+                $credit_account_id = $pms_supplier->payable_account_id;
+                $stype = 2;
             }
         }else{
             $supplier_name = $billReceive->supplier_name;
-            $credit_account_id = '';
+            $credit_account_id = $default_coa['tpl_acc_id'];
         }
         return [
             'supplier_category'=>$supplier_type,

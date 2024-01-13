@@ -14,7 +14,7 @@
     </div>
 </div>
 
-<script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/finance_app.js') }}"></script>
 <script src="{{asset('assets/js/all.js')}}"></script>
 <!-- jQuery Confirm alert -->
 <script src="{{asset('assets/js/jquery-confirm/jquery-confirm.min.js')}}"></script>

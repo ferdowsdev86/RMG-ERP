@@ -213,7 +213,7 @@ class ProductController extends Controller
                     })
                     ->addColumn('actions', function($product) use($options){
                         $actions = '';
-                        if(!freezeProduct($product) || auth()->user()->hasRole('Super Admin')){
+                        if(!auth()->user()->hasRole('Store Manager')){
                             $url = route('pms.product-management.product.edit', $product->id);
                             if(request()->has('fixed-assets')){
                                 $url = url('pms/fixed-assets/product/edit/'.$product->id).'?fixed-assets';
@@ -267,6 +267,7 @@ class ProductController extends Controller
                 'sku' => '',
                 'attributes' => Attribute::with('options')->get(),
                 'categoryOptions' => categoryOptions([], 0, 0, request()->has('fixed-assets'), request()->has('cwip')),
+                'subCategoryWithCategoryOptions' => subCategoryWithCategoryOptions([], 0, 0, request()->has('fixed-assets'), request()->has('cwip')),
                 'accounts' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
                 'depreciationMethods' => DepreciationMethod::where('status', 1)->get(),
             ];
@@ -294,7 +295,7 @@ class ProductController extends Controller
             'unit_price' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
             // 'sku' => ['required'],
             'supplier' => ['required'],
-            'inventory_account_id' => ['required'],
+            // 'inventory_account_id' => ['required'],
             // 'inventory_adjustments_account_id' => ['required'],
         ]);
 
@@ -368,7 +369,7 @@ class ProductController extends Controller
             })
             ->get();
 
-            
+
 
             $count = 0;
             if(isset($products[0])){
@@ -385,12 +386,12 @@ class ProductController extends Controller
             }
             else
             {
-                
+
                 $productExist = Product::where([
                     ['id', '!=', $product->id],
                     ['name', $product->name],
                     ['category_id', $product->category_id]
-                ])->exists(); 
+                ])->exists();
 
                 if($productExist){
                     return response()->json([
@@ -477,9 +478,9 @@ class ProductController extends Controller
             'attributes.attributeOption.attribute',
             'suppliers'
         ])->findOrFail($id);
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
-            return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
-        }
+        // if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        //     return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
+        // }
 
         try {
             $categoryAttributes = CategoryAttribute::where('category_id', $product->category_id)->get();
@@ -503,6 +504,7 @@ class ProductController extends Controller
                 'productAttributes' => $product->attributes->pluck('attributeOption.attribute_id')->toArray(),
                 'existedSuppliers' => $product->suppliers->pluck('pivot.supplier_id')->toArray(),
                 'categoryOptions' => categoryOptions([], $product->category_id, 0, request()->has('fixed-assets'), request()->has('cwip')),
+                'subCategoryWithCategoryOptions' => subCategoryWithCategoryOptions([], $product->category_id, 0, request()->has('fixed-assets'), request()->has('cwip')),
                 'categoryAttributes' => $attributes,
                 'categoryAttributeOptions' => $attributeOptions,
 
@@ -539,17 +541,17 @@ class ProductController extends Controller
             'tax' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
             'supplier' => ['required'],
 
-            'inventory_account_id' => ['required'],
+            // 'inventory_account_id' => ['required'],
             // 'cogs_account_id' => ['required'],
             // 'inventory_adjustments_account_id' => ['required'],
         ]);
 
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
-            return response()->json([
-                'success' => false,
-                'message' => "Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!"
-            ]);
-        }
+        // if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => "Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!"
+        //     ]);
+        // }
 
         DB::beginTransaction();
         try {

@@ -118,7 +118,19 @@ class LineWiseEfficiencyController extends Controller
                 foreach ($line_data as $l_data) {
                     $calcResMin += isset($l_data[0]->man_hrs) ? collect(unserialize($l_data[0]->man_hrs))->sum('calcResMin') : 0;
                 }
-                $d['efficiency_percentage'] = ($calcResMin / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / ($calcResMin / 60)) * 100 : 0;
+                // if ($d['hr_line_name'] == '21') {
+                //     // dd($d);
+                //     dd((float)$d['output_qty'], (float)$d['production_smv'], (float)$d['total_man_hrs']);
+                // }
+
+                if ($calcResMin == 0 && $d['total_man_hrs'] > 0) {
+                    
+                    $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100?? 0;
+                } else {
+                    $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                }
+
+                // $d['efficiency_percentage'] = ($calcResMin / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / ($calcResMin / 60)) * 100 : 0;
                 $d['efficiency_percentage'] = number_format((float) ($d['efficiency_percentage']), 2, '.', '');
 
 

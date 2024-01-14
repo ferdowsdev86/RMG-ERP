@@ -12,6 +12,7 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use App\Models\FixedAssets\FixedAssetBatchItemUser;
+use App\Models\Hr\Unit;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,33 @@ function getCostCentres($ledger = false, $company_id = 0){
         foreach($companies as $key => $company){
             $costCentres .= '<optgroup label="['.$company->code.'] '.$company->name.'">';
             foreach($company->costCentres as $key => $costCentre){
+                $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                if($show){
+                    $costCentres .= '<option value="'.$costCentre->id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                }
+            }
+            $costCentres .= '</optgroup>';
+        }
+    }
+
+    return $costCentres;
+}
+
+function getUnitCostCentres($ledger = false, $unit_id = 0){
+    $units = Unit::has('cost_centers')
+    ->with([
+        'cost_centers'
+    ])
+    ->when($unit_id > 0, function($query) use($unit_id){
+        return $query->where('hr_unit_id', $unit_id);
+    })
+    ->get();
+
+    $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Centre</option>');
+    if(!$units->isEmpty()){
+        foreach($units as $key => $unit){
+            $costCentres .= '<optgroup label="['.$unit->hr_unit_name.'">';
+            foreach($unit->cost_centers as $key => $costCentre){
                 $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
                 if($show){
                     $costCentres .= '<option value="'.$costCentre->id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
@@ -1329,6 +1357,19 @@ function entryCompanies($entry){
     }
 
     return implode(', ', $companies);
+}
+function entryUnits($entry){
+    $units = [];
+    if($entry->items->count() > 0){
+        foreach($entry->items as $key => $item){
+            $unit = $item->costCentre->unit->hr_unit_name;
+            if(!in_array($unit, $units)){
+                array_push($units, $unit);
+            }
+        }
+    }
+
+    return implode(', ', $units);
 }
 
 

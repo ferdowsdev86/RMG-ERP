@@ -14,7 +14,7 @@
                 background: url('assets/idcard/letterhead/{{ getUnitCode(isset($entry->purchaseOrder->purchase_order_id) ? $entry->purchaseOrder->purchase_order_id : 0) }}.png') no-repeat 0 0;
                 background-image-resize: 6;
             }
-            
+
             html, body, p  {
                 font-size:  10px !important;
                 color: #000000;
@@ -57,10 +57,10 @@
                 border-right: 0;
             }
             .mt-0 {
-                margin-top: 0; 
+                margin-top: 0;
             }
             .mb-0 {
-                margin-bottom: 0; 
+                margin-bottom: 0;
             }
             .image-space {
                 white-space: wrap !important;
@@ -77,7 +77,7 @@
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
-            .break-inside-auto { 
+            .break-inside-auto {
                 page-break-inside: auto;
                 break-inside: auto;
             }
@@ -93,10 +93,10 @@
             }
             .text-right{
                 text-align:  right;
-            }           
-        </style>    
+            }
+        </style>
     </head>
-    
+
     <body>
         <htmlpageheader name="page-header">
             <div class="row mb-3 print-header">
@@ -117,10 +117,10 @@
                     </tr>
                     <tr style="border: none !important">
                         <td style="height: 50px; !important;border: none !important;border-right: none !important">
-                            
+
                         </td>
                         <td style="height: 50px; !important;border: none !important;border-left: none !important">
-                            
+
                         </td>
                     </tr>
                     <tr>
@@ -131,7 +131,7 @@
                 </tbody>
             </table>
         </htmlpagefooter>
-        
+
         <div class="container">
             <br>
 
@@ -178,7 +178,7 @@
                         <td style="width: 15%;border-top: none !important">Reference:</td>
                         @endif
                         <td style="width: 10%;border-top: none !important">Date:</td>
-                        <td style="width: 15%;border-top: none !important">Company:</td>
+                        <td style="width: 15%;border-top: none !important">Unit:</td>
                         <td style="width: 30%;border-top: none !important">Fiscal Year:</td>
                         <td style="width: 20%;border-top: none !important">Status:</td>
                     </tr>
@@ -195,7 +195,7 @@
                             <strong>{{ $entry->date }}</strong>
                         </td>
                         <td style="width: 15%;border-top: none !important">
-                            <strong>{{ entryCompanies($entry) }}</strong>
+                            <strong>{{ entryUnits($entry) }}</strong>
                         </td>
                         <td style="width: 30%;border-top: none !important">
                             <strong>{{ isset($entry->fiscalYear->title)?$entry->fiscalYear->title:'' }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($entry->fiscalYear->start)).' to '.date('d-M-y', strtotime($entry->fiscalYear->end)) }})</strong>
@@ -206,7 +206,7 @@
                                     'object' => $entry
                                 ])
                             </strong>
-                        </td>   
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -303,7 +303,7 @@
                     <tr>
                         <td style="padding-left: 0px !important">
                             <p>In words ({{ $entry->exchangeRate->currency->code }}): <strong>{{ inWordBn($entry->debit, true, $entry->exchangeRate->currency->name, $entry->exchangeRate->currency->hundreds) }} only.</strong></p>
-                            
+
                             @if(!$same)
                             <p>In words ({{ $systemCurrency->code }}): <strong>{{ inWordBn($entry->debit*$exchangeRate, true, $systemCurrency->name, $systemCurrency->hundreds) }} only.</strong></p>
                             @endif
@@ -354,4 +354,4 @@
             </table>
         </div>
     </body>
-</html>                                                                                                                                                                                                                             
+</html>

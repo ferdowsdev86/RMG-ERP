@@ -3,6 +3,8 @@
 namespace App\Models\Hr;
 
 use App\Models\Employee;
+use App\Models\PmsModels\Accounts\Company;
+use App\Models\PmsModels\Accounts\CostCentre;
 use DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -23,6 +25,15 @@ class Unit extends Model
     {
         return Unit::pluck('hr_unit_name', 'hr_unit_id');
 
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class,'company_id','id');
+    }
+    public function cost_centers()
+    {
+        return $this->hasMany(CostCentre::class,'hr_unit_id','hr_unit_id');
     }
 
     public static function unitWithSelectedId($id){

@@ -75,7 +75,7 @@
                                             <td style="width: 15%;border-top: none !important">Reference:</td>
                                             @endif
                                             <td style="width: 15%;border-top: none !important">Date:</td>
-                                            <td style="width: 15%;border-top: none !important">Company:</td>
+                                            <td style="width: 15%;border-top: none !important">Unit:</td>
                                             <td style="width: 20%;border-top: none !important">Fiscal Year:</td>
                                             <td style="width: 20%;border-top: none !important">Status:</td>
                                         </tr>
@@ -92,7 +92,7 @@
                                                 <strong>{{ $entry->date }}</strong>
                                             </td>
                                             <td style="width: 15%;border-top: none !important">
-                                                <strong>{{ entryCompanies($entry) }}</strong>
+                                                <strong>{{ entryUnits($entry) }}</strong>
                                             </td>
                                             <td style="width: 20%;border-top: none !important">
                                                 <strong>{{ isset($entry->fiscalYear->title)?$entry->fiscalYear->title:'' }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($entry->fiscalYear->start)).' to '.date('d-M-y', strtotime($entry->fiscalYear->end)) }})</strong>
@@ -101,7 +101,7 @@
                                                 @include('accounting.backend.pages.approval-stage',[
                                                     'object' => $entry
                                                 ])
-                                            </td>   
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -210,7 +210,7 @@
                                             <tr>
                                                 <td>
                                                     <p>In words ({{ $entry->exchangeRate->currency->code }}): <strong>{{ inWordBn($entry->debit, true, $entry->exchangeRate->currency->name, $entry->exchangeRate->currency->hundreds) }} only.</strong></p>
-                            
+
                                                     @if(!$same)
                                                     <p>In words ({{ $systemCurrency->code }}): <strong>{{ inWordBn($entry->debit*$exchangeRate, true, $systemCurrency->name, $systemCurrency->hundreds) }} only.</strong></p>
                                                     @endif
@@ -333,7 +333,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <p>In words ({{ $entry->exchangeRate->currency->code }}): <strong>{{ inWordBn($entry->debit, true, $entry->exchangeRate->currency->name, $entry->exchangeRate->currency->hundreds) }} only.</strong></p>
-                            
+
                                             @if(!$same)
                                             <p>In words ({{ $systemCurrency->code }}): <strong>{{ inWordBn($entry->debit*$exchangeRate, true, $systemCurrency->name, $systemCurrency->hundreds) }} only.</strong></p>
                                             @endif

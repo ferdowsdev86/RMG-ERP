@@ -2853,6 +2853,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = arr == null ? null : typeof Symbol !== "undefined" && arr[Symbol.iterator] || arr["@@iterator"]; if (_i == null) return; var _arr = []; var _n = true; var _d = false; var _s, _e; try { for (_i = _i.call(arr); !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"] != null) _i["return"](); } finally { if (_d) throw _e; } } return _arr; }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
@@ -3157,6 +3163,161 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     damageCheque: function damageCheque() {},
     dateFormat: function dateFormat(date) {
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MM-YYYY');
+    },
+    chequeDateFormat: function chequeDateFormat(date) {
+      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DDMMYYYY');
+    },
+    convertNumberToWords: function convertNumberToWords(number, currency) {
+      var hyphen = ' ';
+      var conjunction = ' and ';
+      var separator = ' ';
+      var negative = 'negative ';
+      var decimal = ' point ';
+      var cents;
+      switch (currency) {
+        case "USD":
+        case "GBP":
+        case "EUR":
+          cents = ' cent';
+          break;
+        case "TK":
+        case "BDT":
+          cents = ' poysha';
+          break;
+        default:
+          cents = ' cent';
+      }
+      var dictionary = {
+        0: 'zero',
+        1: 'one',
+        2: 'two',
+        3: 'three',
+        4: 'four',
+        5: 'five',
+        6: 'six',
+        7: 'seven',
+        8: 'eight',
+        9: 'nine',
+        10: 'ten',
+        11: 'eleven',
+        12: 'twelve',
+        13: 'thirteen',
+        14: 'fourteen',
+        15: 'fifteen',
+        16: 'sixteen',
+        17: 'seventeen',
+        18: 'eighteen',
+        19: 'nineteen',
+        20: 'twenty',
+        30: 'thirty',
+        40: 'forty',
+        // Corrected the spelling error from 'fourty' to 'forty'
+        50: 'fifty',
+        60: 'sixty',
+        70: 'seventy',
+        80: 'eighty',
+        90: 'ninety',
+        100: 'hundred',
+        1000: 'thousand',
+        1000000: 'million',
+        1000000000: 'billion',
+        1000000000000: 'trillion',
+        1000000000000000: 'quadrillion',
+        1000000000000000000: 'quintillion'
+      };
+      if (!this.isNumeric(number)) {
+        return false;
+      }
+      if (number >= 0 && parseInt(number) < 0 || parseInt(number) < 0 - Number.MAX_SAFE_INTEGER) {
+        // overflow
+        console.error('convertNumberToWords only accepts numbers between -' + Number.MAX_SAFE_INTEGER + ' and ' + Number.MAX_SAFE_INTEGER);
+        return false;
+      }
+      if (number < 0) {
+        return negative + this.convertNumberToWords(Math.abs(number), currency);
+      }
+
+      // Format number with 2 decimal places
+      number = parseFloat(number).toFixed(2);
+      var string = '';
+      var fraction = null;
+      if (number.toString().includes('.')) {
+        var _number$toString$spli = number.toString().split('.');
+        var _number$toString$spli2 = _slicedToArray(_number$toString$spli, 2);
+        number = _number$toString$spli2[0];
+        fraction = _number$toString$spli2[1];
+      }
+      switch (true) {
+        case number < 21:
+          string = dictionary[number];
+          break;
+        case number < 100:
+          var tens = Math.floor(number / 10) * 10;
+          var units = number % 10;
+          string = dictionary[tens];
+          if (units) {
+            string += hyphen + dictionary[units];
+          }
+          break;
+        case number < 1000:
+          var hundreds = Math.floor(number / 100);
+          var remainder1 = number % 100;
+          string = dictionary[hundreds] + ' ' + dictionary[100];
+          if (remainder1) {
+            string += ' ' + this.convertNumberToWords(remainder1, currency);
+          }
+          break;
+        default:
+          var baseUnit = Math.pow(1000, Math.floor(Math.log(number) / Math.log(1000)));
+          var numBaseUnits = Math.floor(number / baseUnit);
+          var remainder2 = number % baseUnit;
+          string = this.convertNumberToWords(numBaseUnits, currency) + ' ' + dictionary[baseUnit];
+          if (remainder2) {
+            string += separator + this.convertNumberToWords(remainder2, currency);
+          }
+      }
+      if (fraction !== null && this.isNumeric(fraction)) {
+        // Check if the decimal part is .00 and exclude it
+        if (fraction === '00' || fraction === '0') {
+          // Do nothing
+        } else {
+          string += conjunction;
+          var isZero = fraction.toString().charAt(0) === '0';
+          if (isZero) {
+            var words = Array.from(fraction.toString()).map(function (number) {
+              return dictionary[number];
+            });
+            string += words.join(' ');
+          } else {
+            switch (true) {
+              case fraction < 21:
+                string += dictionary[fraction];
+                break;
+              case fraction < 100:
+                var _tens = Math.floor(fraction / 10) * 10;
+                var _units = fraction % 10;
+                string += dictionary[_tens];
+                if (_units) {
+                  string += hyphen + dictionary[_units];
+                }
+                break;
+            }
+          }
+          if (currency !== 'TK') {
+            if (fraction < 10) {
+              string += cents;
+            } else {
+              string += cents + 's';
+            }
+          } else {
+            string += cents;
+          }
+        }
+      }
+      return string;
+    },
+    isNumeric: function isNumeric(value) {
+      return !isNaN(parseFloat(value)) && isFinite(value);
     }
   }
 });
@@ -5344,7 +5505,52 @@ var render = function render() {
     staticStyle: {
       padding: "10px 0 0 0"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "card",
+    staticStyle: {
+      "z-index": "9 !important"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      width: "190mm",
+      height: "88mm",
+      border: "1px solid #bbb",
+      position: "relative"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "18mm",
+      right: "10mm",
+      "letter-spacing": "4mm"
+    }
+  }, [_vm._v(_vm._s(_vm.chequeDateFormat(_vm.viewData.cheque_date)))]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "30mm",
+      left: "20mm",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.subject.name))]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "42mm",
+      left: "35mm",
+      width: "80mm",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("\n                                       " + _vm._s(_vm.convertNumberToWords(parseFloat(_vm.viewData.amount).toFixed(2), "BDT")) + "\n                                    ")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "45mm",
+      right: "50mm"
+    }
+  }, [_c("span", [_vm._v("= ")]), _c("span", [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: 2
+  }).format(_vm.viewData.amount)))])])])]), _vm._v(" "), _c("div", {
     staticClass: "row pt-3"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -5380,52 +5586,7 @@ var render = function render() {
     staticClass: "las la-print"
   })], _vm._v("\n                                        " + _vm._s(_vm.modalType === "Print" ? "Print" : "Update"))], 2)])])])])])])])]) : _vm._e()]);
 };
-var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "card",
-    staticStyle: {
-      "z-index": "9 !important"
-    }
-  }, [_c("div", {
-    staticStyle: {
-      width: "190mm",
-      height: "88mm",
-      border: "1px solid #bbb",
-      position: "relative"
-    },
-    attrs: {
-      id: "printArea"
-    }
-  }, [_c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "18mm",
-      right: "10mm",
-      "letter-spacing": "4mm"
-    }
-  }, [_vm._v("15122022")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "30mm",
-      left: "20mm"
-    }
-  }, [_vm._v("JIDA POWER WARE LIMITED")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "42mm",
-      left: "35mm",
-      width: "80mm"
-    }
-  }, [_vm._v("ONE LAC TWENTY THOUSAND THREE HUNDRED SEVENTY SEVEN ONLY")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "45mm",
-      right: "50mm"
-    }
-  }, [_c("span", [_vm._v("= ")]), _c("span", [_vm._v("1,20,377.00")])])])]);
-}];
+var staticRenderFns = [];
 render._withStripped = true;
 
 
@@ -131800,14 +131961,15 @@ __webpack_require__.r(__webpack_exports__);
 /*!******************************************************************!*\
   !*** ./resources/js/components/Finance/ChequeRegister/Index.vue ***!
   \******************************************************************/
-/*! exports provided: default */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Index_vue_vue_type_template_id_0b48ac32_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Index.vue?vue&type=template&id=0b48ac32&scoped=true& */ "./resources/js/components/Finance/ChequeRegister/Index.vue?vue&type=template&id=0b48ac32&scoped=true&");
 /* harmony import */ var _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Index.vue?vue&type=script&lang=js& */ "./resources/js/components/Finance/ChequeRegister/Index.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _Index_vue_vue_type_style_index_0_id_0b48ac32_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Index.vue?vue&type=style&index=0&id=0b48ac32&scoped=true&lang=css& */ "./resources/js/components/Finance/ChequeRegister/Index.vue?vue&type=style&index=0&id=0b48ac32&scoped=true&lang=css&");
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+/* harmony import */ var _Index_vue_vue_type_style_index_0_id_0b48ac32_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Index.vue?vue&type=style&index=0&id=0b48ac32&scoped=true&lang=css& */ "./resources/js/components/Finance/ChequeRegister/Index.vue?vue&type=style&index=0&id=0b48ac32&scoped=true&lang=css&");
 /* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
@@ -131839,7 +132001,7 @@ component.options.__file = "resources/js/components/Finance/ChequeRegister/Index
 /*!*******************************************************************************************!*\
   !*** ./resources/js/components/Finance/ChequeRegister/Index.vue?vue&type=script&lang=js& ***!
   \*******************************************************************************************/
-/*! exports provided: default */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";

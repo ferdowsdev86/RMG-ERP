@@ -165,6 +165,9 @@
                                                             <template v-else-if="column.key === 'shipped_qty'">
                                                                 <span>{{ row.total_invoice_qty ? row.total_invoice_qty : 0 }}</span>
                                                             </template>
+                                                            <template v-else-if="column.key === 'shipped_percentage'">
+                                                                <span>{{ row.last_locked_amend && row.total_invoice_qty ? Math.round((row.total_invoice_qty/row.last_locked_amend.contract_qty) * 100) : 0 }}%</span>
+                                                            </template>
                                                             <template v-else-if="column.key === 'remaining_qty'">
                                                                 <span>{{ row.last_locked_amend ? ((row.last_locked_amend.contract_qty - (row.total_invoice_qty ? row.total_invoice_qty : 0)) > 0 ? (row.last_locked_amend.contract_qty - (row.total_invoice_qty ? row.total_invoice_qty : 0)) : 0) : 0 }}</span>
                                                             </template>
@@ -549,6 +552,14 @@
                             title: "Shipped Qty",
                             type: "text",
                             key: "shipped_qty",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Shipped Percentage",
+                            type: "text",
+                            key: "shipped_percentage",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",

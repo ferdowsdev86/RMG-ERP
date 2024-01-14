@@ -1265,55 +1265,81 @@
                                                                             <td></td>
                                                                         </tr>
                                                                     </template>
+                                                                    <template v-if="![44,51].includes(parseInt(fields.buyer_id))">
+                                                                        <tr>
+                                                                            <td colspan="12"></td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="
+                                                                                        fields.invoice_value
+                                                                                    " readonly />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td colspan="12">
+                                                                                <div class="form-group">
+                                                                                    <input type="text" v-model="fields.discount_remarks" class="form-control" placeholder="Discount Remarks" />
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="fields.total_discount_amount" @input="fields.total_invoice_value = parseFloat(fields.total_discount_amount) > 0 ? parseFloat(fields.invoice_value) - parseFloat(fields.total_discount_amount) : fields.invoice_value" />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
+                                                                    </template>
 
 
                                                                 </template>
-                                                                    <tr>
-                                                                        <td>
-                                                                            <button v-show="poList.length > 0" type="button"
-                                                                                class="btn btn-sm btn-success"
-                                                                                title="Show PO List" @click="
-                                                                                    showSelectLCPOList
-                                                                                ">
-                                                                                <i class="fa fa-list"></i>
-                                                                            </button>
-                                                                        </td>
-                                                                        <td :colspan="parseInt(fields.buyer_id) === 72 ? 7 : 6"><b>Total</b></td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control text-right" style="
-                                                                                    width: 80px;
-                                                                                " v-model="
-                                                                                    fields.total_po_qty
-                                                                                " readonly />
-                                                                        </td>
+                                                                <tr>
+                                                                    <td>
+                                                                        <button v-show="poList.length > 0" type="button"
+                                                                            class="btn btn-sm btn-success"
+                                                                            title="Show PO List" @click="
+                                                                                showSelectLCPOList
+                                                                            ">
+                                                                            <i class="fa fa-list"></i>
+                                                                        </button>
+                                                                    </td>
+                                                                    <td :colspan="parseInt(fields.buyer_id) === 72 ? 7 : 6"><b>Total</b></td>
+                                                                    <td>
+                                                                        <input type="text"
+                                                                            class="form-control text-right" style="
+                                                                                width: 80px;
+                                                                            " v-model="
+                                                                                fields.total_po_qty
+                                                                            " readonly />
+                                                                    </td>
 
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control text-right" style="
-                                                                                    width: 80px;
-                                                                                " v-model="
-                                                                                    fields.total_export_qty
-                                                                                " readonly />
-                                                                        </td>
-                                                                        <td></td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control text-right" style="width:80px;"
-                                                                                v-model="
-                                                                                    fields.total_invoice_qty
-                                                                                " readonly />
-                                                                        </td>
-                                                                        <td></td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control wd100 text-right"
-                                                                                v-model="
-                                                                                    fields.total_invoice_value
-                                                                                " readonly />
-                                                                        </td>
-                                                                        <td></td>
-                                                                    </tr>
+                                                                    <td>
+                                                                        <input type="text"
+                                                                            class="form-control text-right" style="
+                                                                                width: 80px;
+                                                                            " v-model="
+                                                                                fields.total_export_qty
+                                                                            " readonly />
+                                                                    </td>
+                                                                    <td></td>
+                                                                    <td>
+                                                                        <input type="text"
+                                                                            class="form-control text-right" style="width:80px;"
+                                                                            v-model="
+                                                                                fields.total_invoice_qty
+                                                                            " readonly />
+                                                                    </td>
+                                                                    <td></td>
+                                                                    <td>
+                                                                        <input type="text"
+                                                                            class="form-control wd100 text-right"
+                                                                            v-model="
+                                                                                fields.total_invoice_value
+                                                                            " readonly />
+                                                                    </td>
+                                                                    <td></td>
+                                                                </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
@@ -3075,6 +3101,7 @@ export default {
                 total_invoice_qty: 0,
                 total_invoice_value: 0,
                 invoice_value: 0,
+                discount_remarks: '',
                 total_discount_amount: 0,
                 pli_discount_amount: 0,
                 spl_discount_amount: 0,
@@ -3140,6 +3167,7 @@ export default {
             this.fields.notify_party_id = "";
             this.fields.notify_party_contact_id = [];
             this.fields.notify_party_name = "";
+            this.fields.discount_remarks = "";
             this.fields.notify_party_address = "";
             this.fields.delivery_address_id = "";
             this.fields.warehouse_address_id = "";
@@ -3422,6 +3450,7 @@ export default {
                 total_po_qty: data.total_po_qty,
                 total_export_qty: data.total_export_qty,
                 total_invoice_qty: data.total_invoice_qty,
+                discount_remarks: data.discount_remarks,
                 total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
                 invoice_value: parseFloat(data.invoice_value).toFixed(2),
                 total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
@@ -3919,7 +3948,6 @@ export default {
             this.calculateTotalValue();
         },
         calculateTotalValue() {
-            // console.log('ok');
             let total_po_qty = 0;
             let total_export_qty = 0;
             let total_invoice_qty = 0;
@@ -3952,8 +3980,12 @@ export default {
             this.fields.total_invoice_qty = total_invoice_qty;
             this.fields.pli_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(pli_discount)).toFixed(2);
             this.fields.spl_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(spl_discount)).toFixed(2);
-            this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
-            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount)).toFixed(2);
+            if(this.fields.pli_discount_amount > 0 || this.fields.spl_discount_amount > 0)
+            {
+                this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
+            }
+
+            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount || 0)).toFixed(2);
 
             if(parseInt(this.fields.buyer_id) === 51)
             {

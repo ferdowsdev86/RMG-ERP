@@ -181,10 +181,12 @@
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="card" style="z-index: 9 !important">
                                     <div style="width:190mm;height:88mm;border:1px solid #bbb;position: relative;" id="printArea">
-                                        <div style="position: absolute;top: 18mm;right: 10mm;letter-spacing: 4mm;">15122022</div>
-                                        <div style="position: absolute;top: 30mm;left: 20mm;">JIDA POWER WARE LIMITED</div>
-                                        <div style="position: absolute;top: 42mm;left: 35mm;width:80mm;">ONE LAC TWENTY THOUSAND THREE HUNDRED SEVENTY SEVEN ONLY</div>
-                                        <div style="position: absolute;top: 45mm;right: 50mm;"><span>= </span><span>1,20,377.00</span></div>
+                                        <div style="position: absolute;top: 18mm;right: 10mm;letter-spacing: 4mm;">{{ chequeDateFormat(viewData.cheque_date) }}</div>
+                                        <div style="position: absolute;top: 30mm;left: 20mm;text-transform: uppercase;">{{ viewData.subject.name }}</div>
+                                        <div style="position: absolute;top: 42mm;left: 35mm;width:80mm;text-transform: uppercase;">
+                                           {{ convertNumberToWords(parseFloat(viewData.amount).toFixed(2),'BDT')}}
+                                        </div>
+                                        <div style="position: absolute;top: 45mm;right: 50mm;"><span>= </span><span>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(viewData.amount) }}</span></div>
                                     </div>
                                 </div>
                                 <div class="row pt-3">
@@ -503,6 +505,169 @@ export default {
         {
             return moment(date).format('DD-MM-YYYY');
         },
+        chequeDateFormat(date)
+        {
+            return moment(date).format('DDMMYYYY');
+        },
+        convertNumberToWords(number, currency) {
+            const hyphen = ' ';
+            const conjunction = ' and ';
+            const separator = ' ';
+            const negative = 'negative ';
+            const decimal = ' point ';
+
+            let cents;
+            switch (currency) {
+                case "USD":
+                case "GBP":
+                case "EUR":
+                cents = ' cent';
+                break;
+                case "TK":
+                case "BDT":
+                cents = ' poysha';
+                break;
+                default:
+                cents = ' cent';
+            }
+
+            const dictionary = {
+                0: 'zero',
+                1: 'one',
+                2: 'two',
+                3: 'three',
+                4: 'four',
+                5: 'five',
+                6: 'six',
+                7: 'seven',
+                8: 'eight',
+                9: 'nine',
+                10: 'ten',
+                11: 'eleven',
+                12: 'twelve',
+                13: 'thirteen',
+                14: 'fourteen',
+                15: 'fifteen',
+                16: 'sixteen',
+                17: 'seventeen',
+                18: 'eighteen',
+                19: 'nineteen',
+                20: 'twenty',
+                30: 'thirty',
+                40: 'forty', // Corrected the spelling error from 'fourty' to 'forty'
+                50: 'fifty',
+                60: 'sixty',
+                70: 'seventy',
+                80: 'eighty',
+                90: 'ninety',
+                100: 'hundred',
+                1000: 'thousand',
+                1000000: 'million',
+                1000000000: 'billion',
+                1000000000000: 'trillion',
+                1000000000000000: 'quadrillion',
+                1000000000000000000: 'quintillion'
+            };
+
+            if (!this.isNumeric(number)) {
+    return false;
+  }
+
+  if ((number >= 0 && parseInt(number) < 0) || parseInt(number) < 0 - Number.MAX_SAFE_INTEGER) {
+    // overflow
+    console.error('convertNumberToWords only accepts numbers between -' + Number.MAX_SAFE_INTEGER + ' and ' + Number.MAX_SAFE_INTEGER);
+    return false;
+  }
+
+  if (number < 0) {
+    return negative + this.convertNumberToWords(Math.abs(number), currency);
+  }
+
+  // Format number with 2 decimal places
+  number = parseFloat(number).toFixed(2);
+
+  let string = '';
+  let fraction = null;
+
+  if (number.toString().includes('.')) {
+    [number, fraction] = number.toString().split('.');
+  }
+
+  switch (true) {
+    case number < 21:
+      string = dictionary[number];
+      break;
+    case number < 100:
+      const tens = Math.floor(number / 10) * 10;
+      const units = number % 10;
+      string = dictionary[tens];
+      if (units) {
+        string += hyphen + dictionary[units];
+      }
+      break;
+    case number < 1000:
+      const hundreds = Math.floor(number / 100);
+      const remainder1 = number % 100;
+      string = dictionary[hundreds] + ' ' + dictionary[100];
+      if (remainder1) {
+        string += ' ' + this.convertNumberToWords(remainder1, currency);
+      }
+      break;
+    default:
+      const baseUnit = Math.pow(1000, Math.floor(Math.log(number) / Math.log(1000)));
+      const numBaseUnits = Math.floor(number / baseUnit);
+      const remainder2 = number % baseUnit;
+      string = this.convertNumberToWords(numBaseUnits, currency) + ' ' + dictionary[baseUnit];
+      if (remainder2) {
+        string += separator + this.convertNumberToWords(remainder2, currency);
+      }
+  }
+
+  if (fraction !== null && this.isNumeric(fraction)) {
+    // Check if the decimal part is .00 and exclude it
+    if (fraction === '00' || fraction === '0') {
+      // Do nothing
+    } else {
+      string += conjunction;
+
+      const isZero = fraction.toString().charAt(0) === '0';
+
+      if (isZero) {
+        const words = Array.from(fraction.toString()).map(number => dictionary[number]);
+        string += words.join(' ');
+      } else {
+        switch (true) {
+          case fraction < 21:
+            string += dictionary[fraction];
+            break;
+          case fraction < 100:
+            const tens = Math.floor(fraction / 10) * 10;
+            const units = fraction % 10;
+            string += dictionary[tens];
+            if (units) {
+              string += hyphen + dictionary[units];
+            }
+            break;
+        }
+      }
+
+      if (currency !== 'TK') {
+        if (fraction < 10) {
+          string += cents;
+        } else {
+          string += cents + 's';
+        }
+      } else {
+        string += cents;
+      }
+    }
+}
+
+return string;
+        },
+        isNumeric(value) {
+            return !isNaN(parseFloat(value)) && isFinite(value);
+        }
     }
 }
 </script>

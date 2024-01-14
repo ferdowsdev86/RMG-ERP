@@ -36,7 +36,8 @@
                             <div class="col-md-2">
                                 <label for="company_id"><strong>{{ __('Company') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <select name="company_id" id="company_id" class="form-control rounded" onchange="getCode()">
+                                    <select name="company_id" id="company_id" class="form-control rounded" onchange="getCode();getUnit();">
+                                        <option value="">Select Please</option>
                                         @foreach($companies as $key => $company)
                                         <option value="{{ $company->id }}" {{ $company->id == $costCentre->company_id ? 'selected' : '' }}>[{{ $company->code }}] {{ $company->name }}</option>
                                         @endforeach
@@ -48,6 +49,7 @@
                                 <label for="hr_unit_id"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="hr_unit_id" id="hr_unit_id" class="form-control rounded">
+                                        <option value="">Select Please</option>
                                         @foreach($units as $key => $unit)
                                         <option value="{{ $unit->hr_unit_id }}" {{ $unit->hr_unit_id == $costCentre->hr_unit_id ? 'selected' : '' }}>{{ $unit->hr_unit_name }}</option>
                                         @endforeach
@@ -59,7 +61,7 @@
                                 <label for="hr_department_id"><strong>{{ __('Department') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="hr_department_id" id="hr_department_id" class="form-control rounded" onchange="checkUnitDepartment()">
-                                        <option value="0" {{ $costCentre->hr_department_id == 0 ? 'selected' : '' }}>N/A</option>
+                                        <option value="">Select Please</option>
                                         @foreach($departments as $key => $department)
                                         <option value="{{ $department->hr_department_id }}" {{ $department->hr_department_id == $costCentre->hr_department_id ? 'selected' : '' }}>{{ $department->hr_department_name }}</option>
                                         @endforeach
@@ -77,7 +79,7 @@
                                     <input type="text" name="name" id="name" value="{{ old('name', $costCentre->name) }}" class="form-control rounded">
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            {{-- <div class="col-md-3">
                                 <label for="phone"><strong>{{ __('Phone') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="phone" id="phone" value="{{ old('phone', $costCentre->phone) }}" class="form-control rounded">
@@ -96,9 +98,9 @@
                                         {!! chartOfAccountsOptions([], $costCentre->chart_of_account_id, 0, getAllGroupAndLedgers()) !!}
                                     </select>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
-                        <div class="row pr-3">
+                        {{-- <div class="row pr-3">
                             <div class="col-md-7">
                                 <label for="address"><strong>{{ __('Address') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
@@ -121,7 +123,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                         <div class="row">
                             <div class="col-md-12 text-right">
                                 <a class="btn btn-dark btn-md" href="{{ url('accounting/cost-centres') }}"><i class="la la-times"></i>&nbsp;Cancel</a>
@@ -150,6 +152,19 @@
         });
     }
 
+    function getUnit()
+    {
+        let companies = @json($companies);
+        let company_id = $('#company_id option:selected').val();
+        // console.log(companies);
+        let units = Object.values(companies).filter(item => parseInt(item.id) === parseInt(company_id))[0].units;
+        let html = '<option value="">Select Please</option>';
+        Object.values(units).forEach((value,key) => {
+            html += `<option value="${value.hr_unit_id}">${value.hr_unit_name}</option>`;
+        });
+        $("#hr_unit_id").empty().html(html).trigger("change");
+    }
+
     function showAlert(status, error){
         swal({
             icon: status,
@@ -168,20 +183,23 @@
                 // if(value) form.reset();
             });
     }
-    
+
      function checkUnitDepartment() {
-        $.ajax({
-            url: '{{ url('accounting/cost-centres/check-unit-department') }}/'+$('#company_id').val()+'/'+$('#hr_unit_id').val()+'/'+$('#hr_department_id').val(),
-            type: 'GET',
-            data: {},
-            dataType: 'json',
-            success:function (response) {
-                if(!response.success){
-                    showAlert('error', 'Sorry! This Company, This Unit & Department have already been added. Try another combination.');
-                    return;
-                }
-            },
-        });
+        if($('#company_id').val() && $('#hr_unit_id').val() && $('#hr_department_id').val())
+        {
+            $.ajax({
+                url: '{{ url('accounting/cost-centres/check-unit-department') }}/'+$('#company_id').val()+'/'+$('#hr_unit_id').val()+'/'+$('#hr_department_id').val(),
+                type: 'GET',
+                data: {},
+                dataType: 'json',
+                success:function (response) {
+                    if(!response.success){
+                        showAlert('error', 'Sorry! This Company, This Unit & Department have already been added. Try another combination.');
+                        return;
+                    }
+                },
+            });
+        }
     }
 </script>
 @endsection

@@ -47,18 +47,18 @@
             <div class="modal-body">
                 <input type="hidden" name="type" id="type" value="">
                 <div class="form-group">
-                    <label for="company_id"><strong>Choose Company</strong></label>
-                    <select name="company_id" id="company_id" class="form-control">
-                        @if($companies->count() > 0)
-                        @foreach($companies as $key => $company)
-                            <option value="{{ $company->id }}">[{{ $company->code }}] {{ $company->name }}</option>
+                    <label for="unit_id"><strong>Choose Unit</strong></label>
+                    <select name="unit_id" id="unit_id" class="form-control">
+                        @if(!$units->isEmpty())
+                        @foreach($units as $key => $unit)
+                            <option value="{{ $unit->hr_unit_id }}" data-company_id="{{$unit->company_id}}">{{ $unit->hr_unit_name }}</option>
                         @endforeach
                         @endif
                     </select>
                 </div>
                 <div class="form-group text-right">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="la la-times"></i>&nbsp;Close</button>
-                    <button type="button" class="btn btn-success" onclick="window.open('{{ url('accounting/entries/create') }}?type='+$('#type').val()+'&company='+$('#company_id').val(), '_parent')">Proceed&nbsp;<i class="las la-arrow-alt-circle-right"></i></button>
+                    <button type="button" class="btn btn-success" onclick="window.open('{{ url('accounting/entries/create') }}?type='+$('#type').val()+'&unit='+$('#unit_id').val()+'&company='+$('#unit_id option:selected').data('company_id'), '_parent')">Proceed&nbsp;<i class="las la-arrow-alt-circle-right"></i></button>
                 </div>
             </div>
         </div>

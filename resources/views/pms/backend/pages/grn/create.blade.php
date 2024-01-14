@@ -74,7 +74,7 @@
                                         <th>Category</th>
                                         <th>Product</th>
                                         <th>UOM</th>
-                                        <th>Unit Price</th>
+                                        {{-- <th>Unit Price</th> --}}
                                         <th>Po Qty</th>
                                         <th>Prv.Rcv Qty</th>
                                         <th>Receiving Qty</th>
@@ -124,9 +124,9 @@
                                             {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
                                         </td>
 
-                                        <td>
+                                        {{-- <td>
                                             <input type="text" name="unit_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" value="{{$item->unit_price}}" readonly placeholder="0">
-                                        </td>
+                                        </td> --}}
                                         <td class="text-center">
                                             {{$item->qty}}
                                             <input type="hidden" value="{{$leftQty}}" id="main_qty_{{isset($item->relProduct->id)?$item->relProduct->id:0}}">

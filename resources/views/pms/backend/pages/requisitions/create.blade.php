@@ -173,7 +173,7 @@
                                                 <td class="product-td">
                                                     <div class="input-group input-group-md mb-3 d-">
                                                         <select name="product_id[]" id="product_1"
-                                                                class="form-control product requisition-products" onchange="getUOM()" required>
+                                                                class="form-control product requisition-products" onchange="getUOM(); getProdCategory(this)" required>
                                                                 <option value="{{ null }}" data-uom="">{{ __('Select
                                                             Product') }}</option>
                                                         </select>

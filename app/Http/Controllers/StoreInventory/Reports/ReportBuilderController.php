@@ -51,7 +51,7 @@ class ReportBuilderController extends Controller
             }
             DB::enableQueryLog();
             $clrs = DB::table("mr_material_color as clr")
-                ->select(DB::raw("CONCAT(CONCAT(clr.clr_addt_name, ' (',clr.clr_name),'',')') as label"), 'clr.clr_id as value')
+                ->select(DB::raw("CONCAT_WS('-', clr.clr_addt_name,clr.clr_name) as label"), 'clr.clr_id as value')
                 ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'sif.clr_id', 'clr.clr_id')
                 ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', 'sif.inspection_id')
                 ->where('sim.gi_id', $request->gate_in_id)

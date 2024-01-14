@@ -338,13 +338,25 @@ class BillReceiveController extends Controller
                 "insurance_company_id"   => 'required',
             ];
         }else{
-            $validation = [
-                "bill_receive_type" => 'required',
-                "amount" => 'required',
-                "bill_of_date" => 'required',
-                "invoice_no"   => 'required',
-                "supplier_id"   => 'required',
-            ];
+            if($input->supplier_name)
+            {
+                $validation = [
+                    "bill_receive_type" => 'required',
+                    "amount" => 'required',
+                    "bill_of_date" => 'required',
+                    "invoice_no"   => 'required',
+                    "supplier_name"   => 'required',
+                ];
+            }else{
+                $validation = [
+                    "bill_receive_type" => 'required',
+                    "amount" => 'required',
+                    "bill_of_date" => 'required',
+                    "invoice_no"   => 'required',
+                    "supplier_id"   => 'required',
+                ];
+            }
+
         }
         $validator = Validator::make(collect($input)->all(), $validation);
         if ($validator->fails()) {
@@ -643,13 +655,24 @@ class BillReceiveController extends Controller
                 "insurance_company_id"   => 'required',
             ];
         }else{
-            $validation = [
-                "bill_receive_type" => 'required',
-                "amount" => 'required',
-                "bill_of_date" => 'required',
-                "invoice_no"   => 'required',
-                "supplier_id"   => 'required',
-            ];
+            if($input->supplier_name)
+            {
+                $validation = [
+                    "bill_receive_type" => 'required',
+                    "amount" => 'required',
+                    "bill_of_date" => 'required',
+                    "invoice_no"   => 'required',
+                    "supplier_name"   => 'required',
+                ];
+            }else{
+                $validation = [
+                    "bill_receive_type" => 'required',
+                    "amount" => 'required',
+                    "bill_of_date" => 'required',
+                    "invoice_no"   => 'required',
+                    "supplier_id"   => 'required',
+                ];
+            }
         }
         $validator = Validator::make(collect($input)->all(), $validation);
 

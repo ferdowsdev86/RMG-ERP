@@ -36,9 +36,10 @@ class ChequeBookController extends Controller
     public function index()
     {
         try {
+
             if (request()->ajax()) {
                 return DataTables::of(ChequeBook::with([
-                        'bankAccount.currency', 'pages', 'creator', 'pages.entries'
+                        'bankAccount.currency', 'pages', 'creator'
                     ]))
                     ->addIndexColumn()
                     ->addColumn('bank_account', function ($book) {
@@ -96,17 +97,17 @@ class ChequeBookController extends Controller
                     })
                     ->addColumn('actions', function ($book) {
                         $actions = '';
-                        if(auth()->user()->hasPermissionTo('cheque-book-pages')){
+                        if(auth()->user()->canany(['cheque-book-pages'])){
                             $actions .= '<a class="btn btn-xs btn-success mr-1" href="'.url('accounting/cheque-books/'.$book->id).'" title="Cheque Book Pages"><i class="las la-book-open"></i>';
                         }
 
-                        if(auth()->user()->hasPermissionTo('cheque-book-edit') && ($book->pages->where('entry_id' , '>', 0)->count() == 0 && $book->pages->where('is_damaged', 1)->count() == 0)){
+                        if(auth()->user()->canany(['cheque-book-edit']) && ($book->pages->whereNotNull('entry_id')->count() == 0 && $book->pages->where('is_damaged', 1)->count() == 0)){
                             $actions .= '<a class="btn btn-xs btn-primary" href="'.url('accounting/cheque-books/'.$book->id.'/edit').'"><i class="la la-edit"></i></a>&nbsp;';
                         }
 
-                        if(auth()->user()->hasPermissionTo('cheque-book-delete') && ($book->pages->where('entry_id' , '>', 0)->count() == 0 && $book->pages->where('is_damaged', 1)->count() == 0)){
-                            $actions .= '<a class="btn btn-xs btn-danger" onclick="deleteFromCRUD($(this))" data-src="'.route('accounting.cheque-books.destroy', $book->id).'"><i class="la la-trash"></i></a>&nbsp;';
-                        }
+                        // if(auth()->user()->canany(['cheque-book-delete']) && ($book->pages->where('entry_id' , '>', 0)->count() == 0 && $book->pages->where('is_damaged', 1)->count() == 0)){
+                        //     $actions .= '<a class="btn btn-xs btn-danger" onclick="deleteFromCRUD($(this))" data-src="'.route('accounting.cheque-books.destroy', $book->id).'"><i class="la la-trash"></i></a>&nbsp;';
+                        // }
 
                         return $actions;
                     })
@@ -128,10 +129,10 @@ class ChequeBookController extends Controller
         $data = [
             'title' => 'New Cheque book',
             'bankAccounts' => BankAccount::with([
-                'currency'
+                'currency','unit'
             ])->get(),
         ];
-
+        // dd($data);
         return view('accounting.backend.pages.chequeBooks.create', $data);
     }
 
@@ -379,7 +380,7 @@ class ChequeBookController extends Controller
             'title' => 'Edit Cheque Book',
             'chequeBook' => $chequeBook,
             'bankAccounts' => BankAccount::with([
-                'currency'
+                'currency','unit'
             ])->get(),
         ];
 

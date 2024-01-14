@@ -496,7 +496,7 @@ class GRNController extends Controller
                         $goodsReceiveItems[] = [
                             'goods_received_note_id' => $goodsReceivedNote->id,
                             'product_id' => $productId,
-                            'unit_amount' => $request->unit_price[$productId],
+                            // 'unit_amount' => $request->unit_price[$productId],
                             'qty' => $request->qty[$productId],
                             'sub_total' => $request->unit_amount[$productId],
                             'discount_percentage' => $request->discount_percentage[$productId],

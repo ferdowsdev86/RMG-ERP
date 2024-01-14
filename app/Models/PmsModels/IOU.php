@@ -72,6 +72,10 @@ class IOU extends BaseModel
         return $this->belongsTo(Currency::class,'pcr_id','id');
     }
 
+    public function hod()
+    {
+        return $this->belongsTo(User::class,'iou_approved_by','id');
+    }
     public function approver()
     {
         return $this->belongsTo(User::class,'approved_by','id');
@@ -146,7 +150,7 @@ class IOU extends BaseModel
         if ($this->_approval_status != '') {
             $query->where('approval_status', $this->_approval_status);
         }
-
+        $query->orderBy('iou_approval_status','asc');
 
         //order by data fetching code
         if (isset($this->orderValue) && isset($this->dirValue)) { //orderValue is the index number of table header and dirValue is asc or desc
@@ -183,7 +187,8 @@ class IOU extends BaseModel
     {
         $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','employee','status', 'approval_status', null];
 
-        $query = self::with(['ijo','approver:id,name,associate_id','employee:id,name,associate_id'])->where([['iou_approval_status',1],['status',1]]);
+        $query = self::with(['ijo','hod:id,name,associate_id','approver:id,name,associate_id','employee:id,name,associate_id','cost_center'])
+        ->where([['iou_approval_status',1],['status',1]]);
 
         //search query
         if (!empty($this->_iou_code)) {
@@ -199,7 +204,7 @@ class IOU extends BaseModel
         if (!empty($this->_approved_status)) {
             $query->where('approved_status', $this->_approved_status);
         }
-
+        $query->orderBy('approval_status','asc');
 
         //order by data fetching code
         if (isset($this->orderValue) && isset($this->dirValue)) { //orderValue is the index number of table header and dirValue is asc or desc

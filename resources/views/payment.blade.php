@@ -1,6 +1,6 @@
 @php
 	$bankAccounts = \App\Models\PmsModels\Accounts\BankAccount::with([
-		'currency'
+		'currency','unit'
 	])
 	->when(isset($currency_id), function($query) use($currency_id){
 		return $query->where('currency_id', $currency_id);
@@ -21,9 +21,11 @@
 		<label for="bank_account_id"><strong>Bank Account</strong></label>
 		<br>
 		<select name="bank_account_id" id="bank_account_id" class="form-controll this-page-select2">
-			@isset($bankAccounts[0])
+			@if(!$bankAccounts->isEmpty())
 			@foreach($bankAccounts as $key => $bankAccount)
-			<option value="{{ $bankAccount->id }}">{{ $bankAccount->name }} ({{$bankAccount->number}}) ({{ $bankAccount->currency ? $bankAccount->currency->code : '' }})</option>
+			<option value="{{ $bankAccount['id'] }}">{{
+                $bankAccount['bank_name'].' ('.$bankAccount['number'].')['.optional($bankAccount->unit)['hr_unit_short_name'].'] ('.($bankAccount->currency ? $bankAccount->currency['code'] : '').')'
+            }}</option>
 			@endforeach
 			@endif
 		</select>

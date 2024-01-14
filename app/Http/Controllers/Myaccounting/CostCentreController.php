@@ -44,9 +44,9 @@ class CostCentreController extends Controller
         $hr_department_id = request()->has('hr_department_id')?request()->get('hr_department_id'):0;
 
         $options = [
-            'cost-centre-profile'=>auth()->user()->hasPermissionTo('cost-centre-profile'),
-            'cost-centre-edit'=>auth()->user()->hasPermissionTo('cost-centre-edit'),
-            'cost-centre-delete'=>auth()->user()->hasPermissionTo('cost-centre-delete')
+            'cost-centre-profile'=>auth()->user()->canany(['cost-centre-profile']),
+            'cost-centre-edit'=>auth()->user()->canany(['cost-centre-edit']),
+            'cost-centre-delete'=>auth()->user()->canany(['cost-centre-delete'])
         ];
 
         try {
@@ -144,8 +144,8 @@ class CostCentreController extends Controller
 
             $data = [
                 'title' => $title,
-                'companies' => Company::all(),
-                'units' => Unit::all(),
+                'companies' => Company::with('units')->get(),
+                'units' => Unit::where('hr_unit_id','<>',5)->get(),
                 'departments' => Department::all(),
                 'headerColumns' => $this->headerColumns(),
             ];
@@ -160,8 +160,8 @@ class CostCentreController extends Controller
     {
         $data = [
             'title' => 'New Cost Centre',
-            'companies' => Company::all(),
-            'units' => Unit::all(),
+            'companies' => Company::with('units')->get(),
+            'units' => Unit::where('hr_unit_id','<>',5)->get(),
             'departments' => Department::all(),
         ];
 
@@ -170,11 +170,12 @@ class CostCentreController extends Controller
 
     public function checkUnitDepartment($company_id, $hr_unit_id, $hr_department_id)
     {
-        if($hr_department_id == 0 || CostCentreController::where([
+        $count = CostCentre::where([
             'company_id' => $company_id,
             'hr_unit_id' => $hr_unit_id,
             'hr_department_id' => $hr_department_id
-        ])->count() == 0){
+        ])->count();
+        if($count  == 0){
             return response()->json([
                 'success' => true
             ]);
@@ -188,16 +189,16 @@ class CostCentreController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'chart_of_account_id' => 'required',
+            // 'chart_of_account_id' => 'required',
             'company_id' => 'required',
             'hr_unit_id' => 'required',
             'hr_department_id' => 'required',
             'name' => 'required',
-            'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
-            'email' => 'required',
-            'address' => 'required',
-            'logo_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
-            'banner_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
+            // 'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
+            // 'email' => 'required',
+            // 'address' => 'required',
+            // 'logo_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
+            // 'banner_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
         ]);
 
         DB::beginTransaction();
@@ -206,6 +207,7 @@ class CostCentreController extends Controller
 
         if (!$model) {
              try{
+
                 $costCentre = CostCentre::create($request->all());
 
                 if($request->hasFile('logo_file')){
@@ -267,8 +269,8 @@ class CostCentreController extends Controller
     {
         $data = [
             'title' => 'Edit Cost Centre',
-            'companies' => Company::all(),
-            'units' => Unit::all(),
+            'companies' => Company::with('units')->get(),
+            'units' => Unit::where('hr_unit_id','<>',5)->get(),
             'departments' => Department::all(),
             'costCentre' => CostCentre::findOrFail($id)
         ];
@@ -279,25 +281,24 @@ class CostCentreController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'chart_of_account_id' => 'required',
+            // 'chart_of_account_id' => 'required',
             'company_id' => 'required',
+            'hr_unit_id' => 'required',
+            'hr_department_id' => 'required',
             'name' => 'required',
-            'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
-            'email' => 'required',
-            'address' => 'required',
         ]);
 
-        if($request->hasFile('logo_file')){
-            $request->validate([
-                'logo_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
-            ]);
-        }
+        // if($request->hasFile('logo_file')){
+        //     $request->validate([
+        //         'logo_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
+        //     ]);
+        // }
 
-        if($request->hasFile('banner_file')){
-            $request->validate([
-                'banner_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
-            ]);
-        }
+        // if($request->hasFile('banner_file')){
+        //     $request->validate([
+        //         'banner_file' => ['required','mimes:jpeg,jpg,png,gif', 'max:3072'],
+        //     ]);
+        // }
 
         DB::beginTransaction();
         try{
@@ -305,21 +306,21 @@ class CostCentreController extends Controller
             $costCentre->fill($request->all());
             $costCentre->save();
 
-            if($request->hasFile('logo_file')){
-                if(!empty($costCentre->logo)){
-                    unlink(public_path($costCentre->logo));
-                }
-                $costCentre->logo = $this->fileUpload($request->file('logo_file'), 'upload/cost-centre/logo', true);
-                $costCentre->save();
-            }
+            // if($request->hasFile('logo_file')){
+            //     if(!empty($costCentre->logo)){
+            //         unlink(public_path($costCentre->logo));
+            //     }
+            //     $costCentre->logo = $this->fileUpload($request->file('logo_file'), 'upload/cost-centre/logo', true);
+            //     $costCentre->save();
+            // }
 
-            if($request->hasFile('banner_file')){
-                if(!empty($costCentre->banner)){
-                    unlink(public_path($costCentre->banner));
-                }
-                $costCentre->banner = $this->fileUpload($request->file('banner_file'), 'upload/cost-centre/banner');
-                $costCentre->save();
-            }
+            // if($request->hasFile('banner_file')){
+            //     if(!empty($costCentre->banner)){
+            //         unlink(public_path($costCentre->banner));
+            //     }
+            //     $costCentre->banner = $this->fileUpload($request->file('banner_file'), 'upload/cost-centre/banner');
+            //     $costCentre->save();
+            // }
 
             DB::commit();
             return $this->redirectBackWithSuccess("Cost Centre has been updated successfully", 'accounting.cost-centres.index');

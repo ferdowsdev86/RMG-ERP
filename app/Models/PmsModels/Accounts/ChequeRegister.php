@@ -8,28 +8,23 @@ class ChequeRegister extends Model
 {
 	protected $table = 'pms.cheque_registers';
 	protected $primaryKey = 'id';
-    protected $guarded = [
-        'bank_account_id',
-        'entry_id',
-        'supplier_ledger_id',
-        'datetime',
-        'source',
-        'type',
-        'cheque_number',
-        'debit_credit',
-        'amount',
-        'narration',
-        'created_by',
-        'updated_by',
-    ];
+    protected $guarded = [];
 
     protected $dates = [
         'created_at', 'updated_at'
     ];
 
+    public function subject()
+    {
+        return $this->morphTo();
+    }
     public function bankAccount()
     {
         return $this->belongsTo(BankAccount::class);
+    }
+    public function cheque_book_page()
+    {
+        return $this->belongsTo(ChequeBookPage::class,'cheque_book_page_id','id');
     }
 
     public function entry()

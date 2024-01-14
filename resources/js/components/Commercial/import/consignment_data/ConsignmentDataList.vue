@@ -1167,9 +1167,16 @@ export default {
                         orderable: true,
                     },
                     {
-                        title: 'Inco Term',
+                        title: 'Incoterm',
                         type: 'text',
                         key: 'inco_term',
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'HS Code',
+                        type: 'text',
+                        key: 'hscode',
                         isVisible: true,
                         orderable: true,
                     },

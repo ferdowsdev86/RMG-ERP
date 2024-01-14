@@ -2,6 +2,7 @@
 
 namespace App\Models\PmsModels\Accounts;
 
+use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -33,6 +34,10 @@ class Company extends Model
     public function costCentres()
     {
         return $this->hasMany(CostCentre::class);
+    }
+    public function units()
+    {
+        return $this->hasMany(Unit::class,'company_id','id')->where('hr_unit_id','<>',5);
     }
 
     public function fiscalYearClosings(){

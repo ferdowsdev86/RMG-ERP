@@ -222,6 +222,7 @@ class ChalanController extends Controller
                 'imp_code' => $inputField->import_code ?? null,
                 'btb_master_id' => $inputField->ilc_nbr ?? null,
                 'inco_term_id' => $inputField->inco_term_id ?? null,
+                'hscode' => $inputField->hscode ?? null,
                 'country_id' => $inputField->country ?? null,
                 'port_id' => $inputField->port ?? null,
                 'ship_company_id' => $inputField->ship_co ?? null,
@@ -1613,6 +1614,7 @@ class ChalanController extends Controller
             DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
                 'country_id' => $inputField->country ?? null,
                 'inco_term_id' => $inputField->inco_term_id ?? null,
+                'hscode' => $inputField->hscode ?? null,
                 'port_id' => $inputField->port ?? null,
                 'ship_company_id' => $inputField->ship_co ?? null,
                 'ship_mode_id' => $inputField->ship_mode ?? null,

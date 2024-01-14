@@ -37,7 +37,7 @@ class Company extends Model
     }
     public function units()
     {
-        return $this->hasMany(Unit::class,'company_id','id');
+        return $this->hasMany(Unit::class,'company_id','id')->where('hr_unit_id','<>',5);
     }
 
     public function fiscalYearClosings(){

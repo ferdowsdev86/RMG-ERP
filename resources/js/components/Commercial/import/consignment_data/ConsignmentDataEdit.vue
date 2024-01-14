@@ -33,7 +33,11 @@
                                                                             incoterm.id
                                                                     " id="inco_term_id" placeholder="Select Incoterms">
                                                                 </v-select>
-                                <label for="country"> Inco Term </label>
+                                <label for="country"> Incoterm </label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input type="text" class="form-control" v-model="inputField.hscode" />
+                                <label for="hscode">HS Code</label>
                             </div>
                             <div v-if="!epz_ship_mode" class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.country" :options="resultData.countryList"
@@ -1043,6 +1047,7 @@ export default {
                 acc_currency: "",
                 import_code: "",
                 inco_term_id:"",
+                hscode:"",
                 ilc_nbr: "",
                 country: "",
                 epz_id: "",
@@ -1113,6 +1118,7 @@ export default {
 
         this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
         this.inputField.inco_term_id = this.resultData.import_master.inco_term_id;
+        this.inputField.hscode = this.resultData.import_master.hscode;
         this.setIlcWiseBtbInfo();
         this.inputField.country =
             this.resultData.import_master.country_id != 0

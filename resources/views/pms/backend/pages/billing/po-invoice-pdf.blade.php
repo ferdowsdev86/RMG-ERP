@@ -3,7 +3,7 @@
 $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'corporate'])->first(); $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->id) ?
 $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'sales'])->first();
 $getUnitName = getUnitCode($purchaseOrder->id);
-
+$employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->associate_id)->first();
  @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -162,7 +162,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     @endif
                     <tr>
                         <td colspan="2" style="text-align: right; border: none !important;">
-                            <small>Page {PAGENO} of {nb}</small>
+                            {{-- <small>Page {PAGENO} of {nb}</small> --}}
                         </td>
                     </tr>
                 </tbody>
@@ -239,8 +239,8 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                             <strong>Payment Mode:&nbsp;{{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}</strong>
                         </td>
                         <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
-                            Delivery Contact:&nbsp; {!! isset($deliveryContact->id) ? $deliveryContact->name.'&nbsp;&nbsp;|&nbsp;&nbsp;'.isset($deliveryContact->employee) ? isset($deliveryContact->employee->designation) ?
-                            $deliveryContact->employee->designation->hr_designation_name : '' : ''.'&nbsp;&nbsp;|&nbsp;&nbsp;'.$deliveryContact->phone : '' !!}
+                            Delivery Contact:&nbsp;{{$deliveryContact->name}} <br> Mobile: {{$employeeInfo->as_contact}} <br>
+                            Mail: {{$deliveryContact->email}}
                         </td>
                     </tr>
                     <tr>
@@ -349,7 +349,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
             <br />
             <br />
 
-            @if(count($purchaseOrder->purchaseOrderRequisitions)>0)
+            {{-- @if(count($purchaseOrder->purchaseOrderRequisitions)>0)
             <strong>Purpose:</strong>
             <div>
                 @foreach($purchaseOrder->purchaseOrderRequisitions as $key=> $reqData)
@@ -368,7 +368,9 @@ $getUnitName = getUnitCode($purchaseOrder->id);
             </div>
             <br />
             <br />
-            @endif @if(!$directPurchase)
+            @endif --}}
+            
+             @if(!$directPurchase)
             <strong>Terms & Conditions:</strong>
             <div>
                 {!! isset($purchaseOrder->relQuotation->relSuppliers->term_condition) ? $purchaseOrder->relQuotation->relSuppliers->term_condition : '' !!}
@@ -377,3 +379,4 @@ $getUnitName = getUnitCode($purchaseOrder->id);
         </div>
     </body>
 </html>
+

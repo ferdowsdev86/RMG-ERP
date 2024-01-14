@@ -180,8 +180,11 @@
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="card" style="z-index: 9 !important">
-                                    <div style="width:700px;height:300px;border:1px solid #bbb;">
-
+                                    <div style="width:190mm;height:88mm;border:1px solid #bbb;position: relative;" id="printArea">
+                                        <div style="position: absolute;top: 18mm;right: 10mm;letter-spacing: 4mm;">15122022</div>
+                                        <div style="position: absolute;top: 30mm;left: 20mm;">JIDA POWER WARE LIMITED</div>
+                                        <div style="position: absolute;top: 42mm;left: 35mm;width:80mm;">ONE LAC TWENTY THOUSAND THREE HUNDRED SEVENTY SEVEN ONLY</div>
+                                        <div style="position: absolute;top: 45mm;right: 50mm;"><span>= </span><span>1,20,377.00</span></div>
                                     </div>
                                 </div>
                                 <div class="row pt-3">
@@ -209,6 +212,7 @@
 </template>
 
 <script>
+import moment from 'moment';
 export default {
     name:'BillType',
     data() {
@@ -482,7 +486,14 @@ export default {
         },
         printCheque()
         {
-
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/finance/cheque-book.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
         },
         damageCheque()
         {

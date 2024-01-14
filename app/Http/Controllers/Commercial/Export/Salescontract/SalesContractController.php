@@ -22,6 +22,7 @@ use App\Models\Commercial\SalesContract;
 use App\Models\Commercial\SalesContractAmend;
 use App\Models\Commercial\SalesContractOrder;
 use App\Exports\Commercial\SalesContractExport;
+use App\Exports\Commercial\SalesContractViewExport;
 use App\Notifications\Commercial\SalesContactReturn;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
@@ -823,7 +824,7 @@ class SalesContractController extends Controller
 
     #Sales Contract View
 
-    public function viewSalesContract($id)
+    public function viewSalesContract($id,Request $request)
     {
 
         $data['buyer'] = Buyer::pluck('b_name', 'b_id');
@@ -874,7 +875,12 @@ class SalesContractController extends Controller
         $data['branch'] = Branch::pluck('branch_name','id');
         $data['file'] = DB::table('cm_file')->pluck('file_no','id');
         $data['currency_mode'] = Currency::pluck('currency_name','id');
-
+        if(isset($request->excel) && $request->excel == 'download')
+        {
+            $filename = str_replace(' ', '-', ucwords(str_replace('/', ' ', $data['sales']->lc_contract_no)));
+            $filename .= '.xlsx';
+            return Excel::download(new SalesContractViewExport($data), $filename);
+        }
         return view('commercial.export.salescontract.salescontract_view', compact('data'));
     }
     public function insert_bank_and_file_data(Request $request)

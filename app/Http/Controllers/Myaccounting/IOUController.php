@@ -61,6 +61,7 @@ class IOUController extends BaseController
             $data = [];
             $no = $request->input('start');
             foreach ($list as $value) {
+                // dd(optional($value->cost_center->unit));
                 $action = '';
                 if(auth()->user()->canany(['Finance IOU Edit','Finane IOU Payment']) &&  $value->approval_status == 1 && empty($value->cr_coa_id)){
                     $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
@@ -73,12 +74,13 @@ class IOUController extends BaseController
                 $row = [];
                 $row[] = $no;
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
-                $row[] = $value->iou_date;
-                $row[] = collect($value->ijo)->count() > 0 ? collect($value->ijo)->first()->total_ijo : 0;
+                $row[] = date('d-M-y',strtotime($value->finance_sent_dt)).'<br>'.date('h:i:s A',strtotime($value->finance_sent_dt));
+                $row[] = isset($value->cost_center->unit) ? $value->cost_center->unit->hr_unit_name : '';
+                $row[] = optional($value->cost_center)->name;
                 $row[] = number_format($value->total_amount,2,'.',',');
-                $row[] = optional($value->employee)->name.' ('.optional($value->employee)->associate_id.')';
-                $row[] = $value->approval_status != 0 ? optional($value->approver)->name.' ('.optional($value->approver)->associate_id.')' : '';
-                $row[] = $value->approved_date ? date('d-M-Y',strtotime($value->approved_date)) : '';
+                $row[] = optional($value->employee)->name.'<br> ('.optional($value->employee)->associate_id.')';
+                $row[] = optional($value->hod)->name.'<br> ('.optional($value->hod)->associate_id.')';
+
                 if(auth()->user()->canany(['Finance IOU Approve']) && $value->approval_status == 0){
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
                     <option value='0' data-id='$value->id'>Pending</option>
@@ -88,8 +90,10 @@ class IOUController extends BaseController
                 }else{
                     $row[] = $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
                 }
+                $row[] = $value->approval_status != 0 ? optional($value->approver)->name.'<br> ('.optional($value->approver)->associate_id.')' : '';
+                $row[] = $value->approved_date ? date('d-M-y',strtotime($value->approved_date)) : '';
                 $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '') : '';
-                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->approved_date ? date('d-M-y h:i:s A',strtotime($value->approved_date)) : '') : '';
+                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->approved_date ? date('d-M-y',strtotime($value->approved_date)).'<br>'.date('h:i:s A',strtotime($value->approved_date)) : '') : '';
                 $row[] = action_button($action);//custom helper function for action button
                 $data[] = $row;
             }

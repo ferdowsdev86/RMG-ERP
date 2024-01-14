@@ -333554,7 +333554,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

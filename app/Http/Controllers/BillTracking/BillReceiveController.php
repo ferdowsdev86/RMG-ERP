@@ -108,7 +108,7 @@ class BillReceiveController extends Controller
             $q->where('as_department_id',53);
         })->select('id',DB::raw("CONCAT(name,' | ',associate_id) as name"))->get()->toArray();
 
-        $data['unitList'] = Unit::get();
+        $data['unitList'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
         return view('bill-tracking.bill_recieve', compact('data'));

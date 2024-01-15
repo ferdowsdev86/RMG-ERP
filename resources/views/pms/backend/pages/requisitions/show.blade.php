@@ -43,7 +43,7 @@
                 </tbody>
             </table>
             @endif
-            @if(!in_array($requisition->type,[1,2]))
+            @if(!in_array($requisition->type,[1,2,3]))
             <table class="table table-bordered table-hover">
                 <thead>
                     <tr class="text-center">
@@ -121,6 +121,67 @@
                 {{$requisition->remarks}}
             </div>
             @else
+            @if($requisition->type == 3)
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr class="text-center">
+                        <th>SL</th>
+                        <th>Category</th>
+                        <th>Material</th>
+                        <th>UOM</th>
+                        @can('requisition-acknowledge')
+                        <th>Stock Qty</th>
+                        @endcan
+                        <th>Requisition Qty</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @php
+                    $total_stock_qty = 0;
+                    $total_requisition_qty = 0;
+                    @endphp
+                    @forelse($requisition->items as $key=>$item)
+
+                    <tr>
+                        <td class="text-center">{{$key+1}}</td>
+                        <td>{{isset($item->material->category->mcat_name)?$item->material->category->mcat_name:''}}</td>
+                        <td>{{isset($item->material->item_name)?$item->material->item_name:''}}</td>
+                        <td>{{ isset($item->uom)?$item->uom:'' }}</td>
+                        @can('requisition-acknowledge')
+                        <td class="text-center">{{isset($item->product->relInventorySummary->qty)?$item->product->relInventorySummary->qty:0}}</td>
+                        @endcan
+                        <td class="text-center">{{number_format($item->requisition_qty,0)}}</td>
+                        {{-- @if($requisition->status==1)
+                        <td class="text-center">{{$item->qty}}</td>
+                        @endif --}}
+                    </tr>
+                    @can('requisition-acknowledge')
+                    @php
+
+                    $total_stock_qty += isset($item->product->relInventorySummary->qty)?$item->product->relInventorySummary->qty:0;
+
+                    @endphp
+                    @endcan
+                    @php
+                    $total_requisition_qty += $item->requisition_qty;
+                    // $total_approved_qty += $item->qty;
+                    @endphp
+                    @empty
+
+                    @endforelse
+                    <tr>
+                        <td colspan="4" class="text-right">Total</td>
+                        @can('requisition-acknowledge')
+                        <td class="text-center">{{$total_stock_qty}}</td>
+                        @endcan
+                        <td class="text-center">{{$total_requisition_qty}}</td>
+
+
+                    </tr>
+                </tbody>
+            </table>
+            @else
             <table class="table table-bordered table-hover">
                 <thead>
                     <tr class="text-center">
@@ -144,6 +205,7 @@
                     </tr>
                 </tbody>
             </table>
+            @endif
             @endif
 
 

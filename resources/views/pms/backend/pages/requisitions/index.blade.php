@@ -98,14 +98,14 @@
                             <input type="date" name="to" id="to" value="{{ $to }}" class="form-control">
                         </div>
                     </div>
-                    
+
                     <div class="col-md-1 pt-1 pl-0 mt-4">
                         <button class="btn btn-sm btn-block btn-success report-button" type="submit"><i class="la la-search"></i>&nbsp;Search</button>
                     </div>
                     <div class="col-md-1 pt-1 pl-0 mt-4">
                         <a class="btn btn-sm btn-block btn-danger" href="{{ url('pms/requisition/requisition') }}"><i class="la la-times"></i>&nbsp;Clear</a>
                     </div>
-                    
+
                 </div>
             </form>
         </div>
@@ -223,12 +223,18 @@
         let sendButton=element.parent('li');
         let id = element.attr('data-id');
         let status = element.attr('data-status');
+        let type = element.attr('data-reqtype');
 
         let texStatus='Send';
        // let textContent='Would you like to send this requisition to your {{ auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head') }}?';
+       let textContent = ''
+       if([1,2,3].includes(parseInt(type)))
+        {
+            textContent = 'Would you like to generate IOU and send this IOU for approval?';
+        }else{
+            textContent='Would you like to send this requisition for procurement?';
+        }
 
-       let textContent='Would you like to send this requisition for procurement?';
-       
         swal({
             title: "{{__('Are you sure?')}}",
             text: textContent,

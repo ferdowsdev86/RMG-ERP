@@ -233,13 +233,13 @@ class PurchaseController extends Controller
             $modal = PurchaseOrder::with([
                 'relQuotation.relSuppliers.SupplierRatings',
                 'relQuotation.exchangeRate.currency',
+                'relPurchaseOrderItems.relMaterial',
                 'relPurchaseOrderItems.relProduct.category.category',
                 'relPurchaseOrderItems.relProduct.productUnit',
                 'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
                 'purchaseOrderRequisitions',
                 'creator'
             ])->findOrFail($id);
-
             $requisition = Requisition::with('requisitionItems')->find($modal->purchaseOrderRequisitions[0]['requisition_id']);
 
             $systemCurrency = systemCurrency();

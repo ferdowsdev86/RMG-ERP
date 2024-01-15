@@ -2,6 +2,7 @@
 
 namespace App\Models\PmsModels;
 
+use App\Models\Inventory\MrCatItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -22,7 +23,8 @@ class RequisitionItem extends Model
         'po_generate',
         'particulars',
         'import_bill_tc_id',
-        'amount'
+        'amount',
+        'price'
     ];
 
     public function requisition()
@@ -33,6 +35,10 @@ class RequisitionItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class, 'product_id', 'id');
+    }
+    public function material()
+    {
+        return $this->belongsTo(MrCatItem::class, 'product_id', 'id');
     }
 
     public function notification()

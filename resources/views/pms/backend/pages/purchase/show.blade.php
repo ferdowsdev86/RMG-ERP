@@ -49,6 +49,88 @@
         </div>
         <div class="table-responsive">
             @if($purchaseOrder->is_service != 1)
+            @if($requisition->type == 3)
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr class="text-center">
+                        <th>SL</th>
+                        <th>Category</th>
+                        <th>Material</th>
+                        <th>UOM</th>
+                        @if ($purchaseOrder->estimate_total_price > 0)
+                           <th>Esitamte Unit Price ({{ $currency }})</th>
+                        @endif
+
+                        <th>Unit Price ({{ $currency }})</th>
+                        @if ($purchaseOrder->estimate_total_price > 0)
+                          <th>Esitmate Qty</th>
+                        @endif
+
+                        <th>Qty</th>
+                        @if ($purchaseOrder->estimate_total_price > 0)
+                          <th>Estimate Subtotal ({{ $currency }})</th>
+                        @endif
+
+                        <th>Subtotal ({{ $currency }})</th>
+                        @if(!$same)
+                        <th>Subtotal ({{ $systemCurrency->code }})</th>
+                        @endif
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @foreach($purchaseOrder->relPurchaseOrderItems as $key=>$item)
+                    <tr>
+                        <td class="text-center">{{$key+1}}</td>
+                        <td>{{isset($item->relMaterial->category->mcat_name)?$item->relMaterial->category->mcat_name:''}}</td>
+                        <td>{{isset($item->relMaterial->item_name)?$item->relMaterial->item_name:''}}</td>
+                        <td>{{isset($item->relMaterial->item_uom->uom->measurement_short_name)?$item->relMaterial->item_uom->uom->measurement_short_name:''}}</td>
+                        @if($item->estimate_unit_price > 0)<td class="text-right">{{systemMoneyFormat($item->estimate_unit_price)}}</td>@endif
+                        <td class="text-right">{{systemMoneyFormat($item->unit_price)}}</td>
+                        @if($item->estimate_qty > 0)<td class="text-center">{{systemMoneyFormat($item->qty)}}</td>@endif
+                        <td class="text-center">{{systemMoneyFormat($item->qty)}}</td>
+                        @if($item->estimate_sub_total_price > 0)<td class="text-right">{{systemMoneyFormat($item->estimate_sub_total_price)}}</td>@endif
+                        <td class="text-right">{{systemMoneyFormat($item->sub_total_price)}}</td>
+
+                        @if(!$same)
+                        <td class="text-right">{{systemMoneyFormat($item->sub_total_price*$exchangeRate)}}</td>
+                        @endif
+                    </tr>
+                    @endforeach
+
+                    <tr>
+                        <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 6 : 5 }}" class="text-right">Total</td>
+                        @if($purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0)<td class="text-center">{{systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('qty'),2)}}</td>@endif
+                        <td class="text-center">{{systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('qty'),2)}}</td>
+                        @if($purchaseOrder->relPurchaseOrderItems->sum('estimate_sub_total_price') > 0)<td class="text-right">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('estimate_sub_total_price'))}}</td>@endif
+                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price'))}}</td>
+                        @if(!$same)
+                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price')*$exchangeRate)}}</td>
+                        @endif
+                    </tr>
+
+                    {{-- <tr>
+                        <td colspan="6" class="text-right">(-) Discount</td>
+                        <td><?= $purchaseOrder->discount?></td>
+                    </tr> --}}
+
+                    <tr>
+                        <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 9 : 6 }}" class="text-right">(+) Vat</td>
+                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->vat)}}</td>
+                        @if(!$same)
+                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->vat*$exchangeRate)}}</td>
+                        @endif
+                    </tr>
+                    <tr>
+                        <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 9 : 6 }}" class="text-right"><strong>Total Amount</strong></td>
+                        <td class="text-right"><strong>{{systemMoneyFormat($purchaseOrder->gross_price)}}</strong></td>
+                        @if(!$same)
+                        <td class="text-right"><strong>{{systemMoneyFormat($purchaseOrder->gross_price*$exchangeRate)}}</strong></td>
+                        @endif
+                    </tr>
+                </tbody>
+            </table>
+            @else
             <table class="table table-bordered table-hover">
                 <thead>
                     <tr class="text-center">
@@ -90,7 +172,7 @@
                         <td class="text-center">{{systemMoneyFormat($item->qty)}}</td>
                         @if($item->estimate_sub_total_price > 0)<td class="text-right">{{systemMoneyFormat($item->estimate_sub_total_price)}}</td>@endif
                         <td class="text-right">{{systemMoneyFormat($item->sub_total_price)}}</td>
-                        
+
                         @if(!$same)
                         <td class="text-right">{{systemMoneyFormat($item->sub_total_price*$exchangeRate)}}</td>
                         @endif
@@ -129,6 +211,7 @@
                     </tr>
                 </tbody>
             </table>
+            @endif
             @else
             <table class="table table-bordered table-hover">
                 <thead>

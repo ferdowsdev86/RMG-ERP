@@ -2,6 +2,7 @@
 
 namespace App\Models\PmsModels\Purchase;
 
+use App\Models\Inventory\MrCatItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -35,6 +36,11 @@ class PurchaseOrderItem extends Model
     public function relProduct()
     {
         return $this->belongsTo(\App\Models\PmsModels\Product::class, 'product_id', 'id');
+    }
+
+    public function relMaterial()
+    {
+        return $this->belongsTo(MrCatItem::class, 'product_id', 'id');
     }
 
     public function relReceiveProduct(){

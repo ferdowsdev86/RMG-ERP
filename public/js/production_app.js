@@ -11008,7 +11008,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 if (_this3.po_info.length > 0) {
                   $("#poPrintModal").modal('show');
                   setTimeout(function () {
-                    // $("#poPrintModal").modal('hide');
+                    $("#poPrintModal").modal('hide');
                     $("#printMe").click();
                   }, 1500);
                 } else {

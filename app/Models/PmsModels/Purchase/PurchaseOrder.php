@@ -4,6 +4,7 @@ namespace App\Models\PmsModels\Purchase;
 
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
+use App\Models\PmsModels\IOUPO;
 use App\Models\PmsModels\Quotations;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\SupplierPayment;
@@ -103,6 +104,11 @@ class PurchaseOrder extends Model
     public function creator()
     {
         return $this->hasOne(\App\User::class, 'id', 'created_by');
+    }
+
+    public function iou_po()
+    {
+        return $this->hasOne(IOUPO::class, 'po_id', 'id');
     }
 
 

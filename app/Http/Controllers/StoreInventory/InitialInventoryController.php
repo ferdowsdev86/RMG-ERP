@@ -1004,9 +1004,9 @@ class InitialInventoryController extends Controller
             $data['gate_in_data'] = DB::table('mbm_store_inventory.gate_in as a')
                 ->leftJoin('hr_unit as b', 'a.unit_id', 'b.hr_unit_id')
                 ->leftJoin('mr_supplier as c', 'a.mr_supplier_id', 'c.sup_id')
-                ->select('a.*', 'b.hr_unit_short_name', 'c.sup_name', DB::raw("DATE_FORMAT(a.created_at, '%M-%Y') monthyear"),)
+                ->select('a.*', 'b.hr_unit_short_name', 'c.sup_name', DB::raw("DATE_FORMAT(a.created_at, '%M-%Y') monthyear"))
                 ->where('a.id', $gate_id)->first();
-
+            
             $inspection_master = DB::table('mbm_store_inventory.st_inspection_master')->where('gi_id', $gate_id)->first();
 
             $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric as a')
@@ -1057,7 +1057,7 @@ class InitialInventoryController extends Controller
                     ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                     ->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id', 'c.id')
                     ->leftJoin('mr_article as art', 'a.article_id', 'art.id')
-                    ->select('a.*', 'b.clr_id', 'b.clr_name', 'b.clr_code', 'c.item_name', DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(reference_clr_name,' ','_'),'_',reference_clr_code)) as ref_code"), 'art.art_name')
+                    ->select('a.*', 'b.clr_id', 'b.clr_name', 'b.clr_code', 'c.item_name', DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(reference_clr_name,' ','_'),'_',reference_clr_code)) as ref_code"), 'art.art_name', 'art.composition')
                     ->where('a.gate_in_id', $gate_id)
                     ->get())->groupBy('ref_code')->map(function ($q) use ($inspection_roll) {
                     $color = (object)[];

@@ -43,7 +43,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-2" style="padding-right:35px;">
+                        <div class="col-sm-2" style="padding-right:0px;padding-left:5px;">
+                            <div class="pull-right mb-1 pl-1">
+                                <a @click="printAllSlip" class="btn btn-sm btn-secondary hidden-print" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print">
+                                    <i class="fa fa-barcode" aria-hidden="true"></i>
+                                </a>
+                            </div>
                             <div class="pull-right mb-1 pl-1">
                                 <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=4'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-warning hidden-print" id="excel"
@@ -186,6 +191,7 @@
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Remarks
                                         </th>
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">Barcode</th>
 
                                     </tr>
                                     <tr>
@@ -554,6 +560,11 @@
                                                  v-model="row.remarks"
                                                 style="width: 110px;">
                                         </td>
+                                        <td @click="printSlip(row.roll_no, row, row.ref_clr_name ? row.ref_clr_name : '' + row.clr_name ? row.clr_name : '');" class="text-center">
+                                            <barcode :value="row.roll_no" tag="svg"
+                                                :options="{ height: 15, width: 0.8, displayValue: false, }">
+                                            </barcode>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -674,14 +685,22 @@
                 </v-card>
             </v-dialog>
         </v-app>
+        <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
+        <all-roll-slip-print :item="{rolls:filteredInspectionData}" :gate_in_data="gate_in_data" :gi_type="''" v-if="allPrint" class="slippart" style="display: none;" />
     </div>
 </template>
 
 <script>
+import slip_print from "./../InitialInventory/SlipPrint.vue";
 export default {
     name: "fabric_inspection",
+    components: {
+        slip_print,
+    },
     data() {
         return {
+            printDialog: false,
+            allPrint: false,
             additionalInfoBtnLoader: false,
             additional_info_dialog: false,
             additional_info_input: {
@@ -778,7 +797,9 @@ export default {
             filter_shrinkage_group: null,
             filter_shade: null,
             total_page:0,
-            current_page:0
+            current_page:0,
+            slip_data: {},
+            gate_in_data: {},
         };
     },
     props: ["item"],
@@ -998,7 +1019,7 @@ export default {
                         this.order_list = response.data.order_list;
                         this.po_list = response.data.po_list;
                         this.pi_list = response.data.gate_id_details;
-                        // this.shrinkage_group = response.data.shrinkage_group;
+                        this.gate_in_data = response.data.gate_in_data;
                         this.shrinkage_group_data = response.data.shrinkage_group;
                         this.filterShrinkageGroup('load');
                         this.loader = false;
@@ -1226,6 +1247,30 @@ export default {
             // $('.app-loader').show();
             this.filterShrinkageGroup('change');
             // $('.app-loader').hide();
+        },
+        printSlip(roll_no, roll, color) {
+            this.printDialog = false;
+            roll.barcode_status = '1';
+            // roll.article = article;
+            // roll.composition = this.pi_list[0].composition;
+            // this.updateBarcodeStatus(roll);
+            setTimeout(() => {
+                this.slip_data.roll = roll;
+                this.slip_data.roll_no = roll_no;
+                this.slip_data.inv_yds = roll.inv_yds;
+                this.slip_data.sup_roll_no = roll.sup_roll_no;
+                this.slip_data.article = roll.article;
+                this.slip_data.color = color;
+                this.slip_data.gate_in_data = this.gate_in_data;
+                console.log(this.slip_data);
+                this.printDialog = true;
+            }, 10);
+        },
+        printAllSlip() {
+            this.allPrint = true;
+            setTimeout(() => {
+                this.allPrint = false;
+            }, 10);
         }
     },
 };

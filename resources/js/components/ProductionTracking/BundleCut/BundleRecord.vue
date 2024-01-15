@@ -303,7 +303,8 @@ export default {
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
                     data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
-                    d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                    // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                    d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=70x70&data="+data;
                     po_info.push(d)
                 });
                 let d = [];
@@ -359,7 +360,8 @@ export default {
                 d['shade'] = row.shade;
                 d['shrinkage'] = row.shrinkage;
                 data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
-                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=70x70&data="+data;
                 this.po_info.push(d)
             }
             /*noRange.forEach(i=>{

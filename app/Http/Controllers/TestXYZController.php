@@ -62,7 +62,7 @@ class TestXYZController extends Controller
         // return "success";
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
-        // return $this->buyerSalaryProcess();
+        return $this->storeDirBulkUpdate();
         return "";
     }
 
@@ -5783,6 +5783,58 @@ class TestXYZController extends Controller
             }
         }
         dd(count($insert), count($update));
+
+    }
+
+    public function storeDirBulkUpdate($value='')
+    {
+        $data = [];
+        $getData = DB::table('st_dir_material_stocks')
+            ->where('hr_unit_id', 3)
+            ->whereNotNull('unit_price')
+            ->get();
+        // dd($getData, $data);
+        $issueData = [];
+        $x = [];
+        foreach ($getData as $key => $value) {
+            $checkStock = null;
+            /*$da = collect($data)->where('Order', $value->mr_order_no)->where('Unit', $value->hr_unit_id)->where('Buyer', $value->mr_buyer_id)->where('Item Name', $value->item_name)->where('Style', $value->mr_style_no)->pluck('Unit Price')->first()??0;*/
+            $da = collect($data)->where('Order', $value->mr_order_no)->where('Unit', $value->hr_unit_id)->where('Buyer', $value->mr_buyer_id)->where('Item Name', $value->item_name)->where('Style', $value->mr_style_no);
+            if($value->clr_name != ''){
+                $da = collect($da)->where('Color', $value->clr_name);
+            }
+            if($value->art_name != ''){
+                $da = collect($da)->where('Article', $value->art_name);
+            }
+            if($value->size != ''){
+                $da = collect($da)->where('Size', $value->size);
+            }
+            $unit_price = $da->pluck('Unit Price')->first()??0;
+
+            $unit_price = str_replace('$', '', $unit_price);
+            if((float)$unit_price > 0){
+                $p = [
+                    'unit_price' => $unit_price
+                ];
+                $x[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->id
+                ];
+            } 
+        }
+        // dd($x[0]);
+        $chunked = array_chunk($x, 300);
+        // dd($chunked);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('st_dir_material_stocks')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        // dd(count($x));
 
     }
 

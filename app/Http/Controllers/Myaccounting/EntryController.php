@@ -27,6 +27,7 @@ use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
 
 use App, DB, DataTables;
+use App\Models\Hr\Unit;
 use Illuminate\Support\Facades\Auth;
 
 class EntryController extends Controller
@@ -35,7 +36,7 @@ class EntryController extends Controller
     {
         return array(
             ['SL', 'SL'],
-            ['company', 'company', 'text-center'],
+            ['unit', 'unit', 'text-center'],
             ['date', 'date', 'text-center'],
             ['reference', 'reference', 'text-center'],
             ['debit_ledger', 'debit_ledger', 'text-center'],
@@ -67,8 +68,8 @@ class EntryController extends Controller
             if (request()->ajax()) {
                 return DataTables::of($entries)
                 ->addIndexColumn()
-                ->addColumn('company', function($entry){
-                    return entryCompanies($entry);
+                ->addColumn('unit', function($entry){
+                    return entryUnits($entry);
                 })
                 ->addColumn('reference', function($entry){
                     if(auth()->user()->hasPermissionTo('entry-view')){
@@ -194,7 +195,8 @@ class EntryController extends Controller
 
             return view('accounting.backend.pages.entries.index', [
                 'title' => $title,
-                'companies' => Company::has('costCentres')->get(),
+                // 'companies' => Company::has('costCentres')->get(),
+                'units' => Unit::where('hr_unit_id','<>',5)->get(),
                 'entryTypes' => EntryType::all(),
                 'headerColumns' => $this->headerColumns()
             ]);
@@ -206,6 +208,10 @@ class EntryController extends Controller
     public function create()
     {
         try{
+            $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
+            if(!$unit){
+                return redirect('accounting/entries');
+            }
             $company = Company::where('id', request()->get('company'))->first();
             if(!isset($company->id)){
                 return redirect('accounting/entries');
@@ -231,12 +237,13 @@ class EntryController extends Controller
                 ])->get(),
                 'accountDefaultSettings' => $accountDefaultSettings,
                 'systemCurrency' => systemCurrency($accountDefaultSettings['currency_id'], $accountDefaultSettings),
+                'unit' => $unit,
                 'company' => $company,
                 'entryType' => $entryType,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
-                'costCentres' => getCostCentres(true, $company->id),
+                'costCentres' => getUnitCostCentres(true, $unit->hr_unit_id),
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
                 'purchaseOrders' => $purchaseOrders,
                 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
@@ -334,6 +341,7 @@ class EntryController extends Controller
             }
 
             $entryType = EntryType::where('label', request()->get('type'))->first();
+            $unit = Unit::where('hr_unit_id', request()->get('unit'))->first();
             $company = Company::where('id', request()->get('company'))->first();
             $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id);
 
@@ -506,7 +514,7 @@ class EntryController extends Controller
             'fiscalYear' => getActiveFiscalYear($entry->items[0]->costCentre->company_id),
             'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
             'entry' => $entry,
-            'costCentres' => getCostCentres()
+            'costCentres' => getCostCentres(true,$entry->items[0]->costCentre->hr_unit_id)
         ];
 
         return view('accounting.backend.pages.entries.edit', $data);

@@ -742,6 +742,46 @@ function getManagerInfo($roles_name,$unit_id=null)
 	return isset($userData->id) ? $userData->id : 0;
 }
 
+
+function getStoreManagerInfo($roles_name,$unit_id=null)
+{
+	$superPermission=['Purchase-Department','Management','Billing','Audit','Accounts','Gate Permission','Quality-Ensure', 'Store-Manager', 'SBU Head','Sponsor'];
+
+	if(in_array($roles_name,$superPermission)){
+		$users=User::when(!empty($unit_id),function ($query) use($unit_id){
+			return $query->whereHas('priorities', function ($query) use($unit_id){
+				return $query->where('hr_unit_id', $unit_id);
+			});
+		})->get();
+	}else{
+		$users=User::when(isset(auth()->user()->employee->as_unit_id),function ($query){
+			return $query->whereHas('priorities', function ($query){
+				return $query->where('hr_unit_id', auth()->user()->employee->as_unit_id)
+				->where('hr_department_id', auth()->user()->employee->as_department_id);
+			});
+		})->get();
+	}
+
+	$heads = [];
+	if(isset($users[0])){
+		foreach($users as $user){
+			if($user->hasRole($roles_name)){
+				array_push($heads, $user->id);
+			}
+		}
+	}
+
+	
+
+	$associateData=User::whereIn('id', $heads)->pluck('associate_id');
+
+	$employeeInfo = \App\Models\Employee::whereIn('associate_id',$associateData)->where('as_unit_id',$unit_id)->get();
+
+	$userData=User::where('associate_id', $employeeInfo->first()->associate_id)->first();
+
+	return isset($userData->id) ? $userData->id : 0;
+}
+
 function getDepartmentHeadInfo($unit_id, $department_id)
 {
 	$users = User::whereHas('priorities', function ($query) use($unit_id, $department_id){

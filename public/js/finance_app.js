@@ -2853,6 +2853,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = arr == null ? null : typeof Symbol !== "undefined" && arr[Symbol.iterator] || arr["@@iterator"]; if (_i == null) return; var _arr = []; var _n = true; var _d = false; var _s, _e; try { for (_i = _i.call(arr); !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"] != null) _i["return"](); } finally { if (_d) throw _e; } } return _arr; }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
@@ -3157,6 +3163,161 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     damageCheque: function damageCheque() {},
     dateFormat: function dateFormat(date) {
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MM-YYYY');
+    },
+    chequeDateFormat: function chequeDateFormat(date) {
+      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DDMMYYYY');
+    },
+    convertNumberToWords: function convertNumberToWords(number, currency) {
+      var hyphen = ' ';
+      var conjunction = ' and ';
+      var separator = ' ';
+      var negative = 'negative ';
+      var decimal = ' point ';
+      var cents;
+      switch (currency) {
+        case "USD":
+        case "GBP":
+        case "EUR":
+          cents = ' cent';
+          break;
+        case "TK":
+        case "BDT":
+          cents = ' poysha';
+          break;
+        default:
+          cents = ' cent';
+      }
+      var dictionary = {
+        0: 'zero',
+        1: 'one',
+        2: 'two',
+        3: 'three',
+        4: 'four',
+        5: 'five',
+        6: 'six',
+        7: 'seven',
+        8: 'eight',
+        9: 'nine',
+        10: 'ten',
+        11: 'eleven',
+        12: 'twelve',
+        13: 'thirteen',
+        14: 'fourteen',
+        15: 'fifteen',
+        16: 'sixteen',
+        17: 'seventeen',
+        18: 'eighteen',
+        19: 'nineteen',
+        20: 'twenty',
+        30: 'thirty',
+        40: 'forty',
+        // Corrected the spelling error from 'fourty' to 'forty'
+        50: 'fifty',
+        60: 'sixty',
+        70: 'seventy',
+        80: 'eighty',
+        90: 'ninety',
+        100: 'hundred',
+        1000: 'thousand',
+        1000000: 'million',
+        1000000000: 'billion',
+        1000000000000: 'trillion',
+        1000000000000000: 'quadrillion',
+        1000000000000000000: 'quintillion'
+      };
+      if (!this.isNumeric(number)) {
+        return false;
+      }
+      if (number >= 0 && parseInt(number) < 0 || parseInt(number) < 0 - Number.MAX_SAFE_INTEGER) {
+        // overflow
+        console.error('convertNumberToWords only accepts numbers between -' + Number.MAX_SAFE_INTEGER + ' and ' + Number.MAX_SAFE_INTEGER);
+        return false;
+      }
+      if (number < 0) {
+        return negative + this.convertNumberToWords(Math.abs(number), currency);
+      }
+
+      // Format number with 2 decimal places
+      number = parseFloat(number).toFixed(2);
+      var string = '';
+      var fraction = null;
+      if (number.toString().includes('.')) {
+        var _number$toString$spli = number.toString().split('.');
+        var _number$toString$spli2 = _slicedToArray(_number$toString$spli, 2);
+        number = _number$toString$spli2[0];
+        fraction = _number$toString$spli2[1];
+      }
+      switch (true) {
+        case number < 21:
+          string = dictionary[number];
+          break;
+        case number < 100:
+          var tens = Math.floor(number / 10) * 10;
+          var units = number % 10;
+          string = dictionary[tens];
+          if (units) {
+            string += hyphen + dictionary[units];
+          }
+          break;
+        case number < 1000:
+          var hundreds = Math.floor(number / 100);
+          var remainder1 = number % 100;
+          string = dictionary[hundreds] + ' ' + dictionary[100];
+          if (remainder1) {
+            string += ' ' + this.convertNumberToWords(remainder1, currency);
+          }
+          break;
+        default:
+          var baseUnit = Math.pow(1000, Math.floor(Math.log(number) / Math.log(1000)));
+          var numBaseUnits = Math.floor(number / baseUnit);
+          var remainder2 = number % baseUnit;
+          string = this.convertNumberToWords(numBaseUnits, currency) + ' ' + dictionary[baseUnit];
+          if (remainder2) {
+            string += separator + this.convertNumberToWords(remainder2, currency);
+          }
+      }
+      if (fraction !== null && this.isNumeric(fraction)) {
+        // Check if the decimal part is .00 and exclude it
+        if (fraction === '00' || fraction === '0') {
+          // Do nothing
+        } else {
+          string += conjunction;
+          var isZero = fraction.toString().charAt(0) === '0';
+          if (isZero) {
+            var words = Array.from(fraction.toString()).map(function (number) {
+              return dictionary[number];
+            });
+            string += words.join(' ');
+          } else {
+            switch (true) {
+              case fraction < 21:
+                string += dictionary[fraction];
+                break;
+              case fraction < 100:
+                var _tens = Math.floor(fraction / 10) * 10;
+                var _units = fraction % 10;
+                string += dictionary[_tens];
+                if (_units) {
+                  string += hyphen + dictionary[_units];
+                }
+                break;
+            }
+          }
+          if (currency !== 'TK') {
+            if (fraction < 10) {
+              string += cents;
+            } else {
+              string += cents + 's';
+            }
+          } else {
+            string += cents;
+          }
+        }
+      }
+      return string;
+    },
+    isNumeric: function isNumeric(value) {
+      return !isNaN(parseFloat(value)) && isFinite(value);
     }
   }
 });
@@ -5344,7 +5505,52 @@ var render = function render() {
     staticStyle: {
       padding: "10px 0 0 0"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "card",
+    staticStyle: {
+      "z-index": "9 !important"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      width: "190mm",
+      height: "88mm",
+      border: "1px solid #bbb",
+      position: "relative"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "18mm",
+      right: "10mm",
+      "letter-spacing": "4mm"
+    }
+  }, [_vm._v(_vm._s(_vm.chequeDateFormat(_vm.viewData.cheque_date)))]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "30mm",
+      left: "20mm",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.subject.name))]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "42mm",
+      left: "35mm",
+      width: "80mm",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("\n                                       " + _vm._s(_vm.convertNumberToWords(parseFloat(_vm.viewData.amount).toFixed(2), "BDT")) + "\n                                    ")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "45mm",
+      right: "50mm"
+    }
+  }, [_c("span", [_vm._v("= ")]), _c("span", [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: 2
+  }).format(_vm.viewData.amount)))])])])]), _vm._v(" "), _c("div", {
     staticClass: "row pt-3"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -5380,52 +5586,7 @@ var render = function render() {
     staticClass: "las la-print"
   })], _vm._v("\n                                        " + _vm._s(_vm.modalType === "Print" ? "Print" : "Update"))], 2)])])])])])])])]) : _vm._e()]);
 };
-var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "card",
-    staticStyle: {
-      "z-index": "9 !important"
-    }
-  }, [_c("div", {
-    staticStyle: {
-      width: "190mm",
-      height: "88mm",
-      border: "1px solid #bbb",
-      position: "relative"
-    },
-    attrs: {
-      id: "printArea"
-    }
-  }, [_c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "18mm",
-      right: "10mm",
-      "letter-spacing": "4mm"
-    }
-  }, [_vm._v("15122022")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "30mm",
-      left: "20mm"
-    }
-  }, [_vm._v("JIDA POWER WARE LIMITED")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "42mm",
-      left: "35mm",
-      width: "80mm"
-    }
-  }, [_vm._v("ONE LAC TWENTY THOUSAND THREE HUNDRED SEVENTY SEVEN ONLY")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      position: "absolute",
-      top: "45mm",
-      right: "50mm"
-    }
-  }, [_c("span", [_vm._v("= ")]), _c("span", [_vm._v("1,20,377.00")])])])]);
-}];
+var staticRenderFns = [];
 render._withStripped = true;
 
 
@@ -10766,7 +10927,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-0b48ac32]{display: none;}\n.wd100[data-v-0b48ac32]{width: 100px !important;}\n.form-control[data-v-0b48ac32]{\n    height: 35px !important;\n}\n.form-group label[data-v-0b48ac32]{\n    color:black !important;\n}\n.vs__search[data-v-0b48ac32]{\n    height: 20px !important;\n}\n.modal-header[data-v-0b48ac32] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-0b48ac32] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0b48ac32] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-0b48ac32] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-0b48ac32]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0b48ac32],#charge_section td[data-v-0b48ac32]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0b48ac32]{border: 1px solid #eee;}\n.cursor-pointer[data-v-0b48ac32]{\n    cursor: pointer;\n}\n.font12[data-v-0b48ac32]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0b48ac32],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0b48ac32],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0b48ac32]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-0b48ac32]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-0b48ac32]::after\n{\n    display: none !important;\n}\n.card[data-v-0b48ac32] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0b48ac32] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0b48ac32] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0b48ac32] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-0b48ac32]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-0b48ac32] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-0b48ac32]{\n    border:1px solid #000;\n}\n.bb-2[data-v-0b48ac32] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-0b48ac32]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-0b48ac32] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-0b48ac32]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-0b48ac32] {\n    position: relative;\n}\n.icon-input i[data-v-0b48ac32] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-0b48ac32]{\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.table-title[data-v-0b48ac32] {\n    background-color: #089bab;\n    color: #ffffff;\n}\n.per_page[data-v-0b48ac32] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0b48ac32] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0b48ac32] {\n    position: absolute;\n    width: 25px;\n    height: 25px;\n    pointer-events: none;\n    color: #aaa;\n    background: white;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    margin-top: 5px;\n    margin-left: 2px;\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0b48ac32] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-0b48ac32] {\n    border-radius: 5px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0b48ac32]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-0b48ac32] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-0b48ac32]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-0b48ac32]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-0b48ac32]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-0b48ac32] {\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0b48ac32] {\n    left: -50px !important;\n}\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-0b48ac32] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable#app-table th[data-v-0b48ac32],\ntable#app-table td[data-v-0b48ac32] {\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0b48ac32]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0b48ac32]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable#app-table tr th[data-v-0b48ac32] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.custom-label-warning[data-v-0b48ac32] {\n    background: orange !important;\n    color: #fff !important;\n}\n.custom-label-success[data-v-0b48ac32] {\n    background: #2fa360 !important;\n    color: #fff !important;\n}\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-0b48ac32]{display: none;}\n.wd100[data-v-0b48ac32]{width: 100px !important;}\n.form-control[data-v-0b48ac32]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-0b48ac32]{\r\n    color:black !important;\n}\n.vs__search[data-v-0b48ac32]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-0b48ac32] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-0b48ac32] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0b48ac32] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0b48ac32] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-0b48ac32]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0b48ac32],#charge_section td[data-v-0b48ac32]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0b48ac32]{border: 1px solid #eee;}\n.cursor-pointer[data-v-0b48ac32]{\r\n    cursor: pointer;\n}\n.font12[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-0b48ac32]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-0b48ac32]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-0b48ac32] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0b48ac32] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0b48ac32] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0b48ac32] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-0b48ac32]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-0b48ac32] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-0b48ac32]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-0b48ac32] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-0b48ac32]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-0b48ac32] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-0b48ac32]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-0b48ac32] {\r\n    position: relative;\n}\n.icon-input i[data-v-0b48ac32] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-0b48ac32]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-0b48ac32] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-0b48ac32] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0b48ac32] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0b48ac32] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0b48ac32] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-0b48ac32] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0b48ac32]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-0b48ac32] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-0b48ac32]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-0b48ac32] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0b48ac32] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-0b48ac32] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-0b48ac32],\r\ntable#app-table td[data-v-0b48ac32] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-0b48ac32] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-0b48ac32] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-0b48ac32] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
 
 // exports
 
@@ -10785,7 +10946,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-ced859dc] {\n    min-width: 45px;\n}\n.sidepanel[data-v-ced859dc] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-ced859dc] {\n    height: 28px;\n}\n.custom-control[data-v-ced859dc] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-ced859dc] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-ced859dc] {\n    z-index: 0;\n}\n.z-index-1[data-v-ced859dc] {\n    z-index: 1;\n}\n.z-index-2[data-v-ced859dc] {\n    z-index: 2;\n}\n.z-index-3[data-v-ced859dc] {\n    z-index: 3;\n}\n.column_section_content[data-v-ced859dc] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-ced859dc] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-ced859dc] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n}\n.form-group.required label[data-v-ced859dc]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-ced859dc] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-ced859dc] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-ced859dc] {\r\n    height: 28px;\n}\n.custom-control[data-v-ced859dc] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-ced859dc] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-ced859dc] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-ced859dc] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-ced859dc] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-ced859dc] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-ced859dc] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-ced859dc] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-ced859dc] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\n}\n.form-group.required label[data-v-ced859dc]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -10804,7 +10965,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n/* table,\nth,\ntr,\ntd {\n    border: 1px solid black;\n} */\n.empty-cell[data-v-79c69bb8] {\n    border: none;\n    background: white;\n}\n.total[data-v-79c69bb8] {\n    background: yellow;\n}\n.delivery_date[data-v-79c69bb8] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-79c69bb8] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-79c69bb8] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-79c69bb8] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-79c69bb8] {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-79c69bb8] {\n    border-bottom: none !important;\n}\n.custom-control[data-v-79c69bb8] {\n    padding-top: 4px;\n}\n.table-warning[data-v-79c69bb8] {\n    background-color: #fff271;\n}\n.table-danger[data-v-79c69bb8] {\n    background-color: #ff7775;\n}\n.table-success[data-v-79c69bb8] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-79c69bb8] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-79c69bb8] {\n        background: yellow;\n}\n.delivery_date[data-v-79c69bb8] {\n        width: 100px !important;\n}\n.empty-cell[data-v-79c69bb8] {\n        border: none;\n}\n}\n.text-block[data-v-79c69bb8] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-79c69bb8] {\n    width: 200px;\n}\n.bg-yellow[data-v-79c69bb8] {\n    background: yellow;\n}\n.modal[data-v-79c69bb8] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-79c69bb8] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-79c69bb8] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.custom-table td[data-v-79c69bb8]{\n    white-space:nowrap;\n}\n", ""]);
+exports.push([module.i, "\r\n/* table,\r\nth,\r\ntr,\r\ntd {\r\n    border: 1px solid black;\r\n} */\n.empty-cell[data-v-79c69bb8] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-79c69bb8] {\r\n    background: yellow;\n}\n.delivery_date[data-v-79c69bb8] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-79c69bb8] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-79c69bb8] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-79c69bb8] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-79c69bb8] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-79c69bb8] {\r\n    border-bottom: none !important;\n}\n.custom-control[data-v-79c69bb8] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-79c69bb8] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-79c69bb8] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-79c69bb8] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-79c69bb8] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-79c69bb8] {\r\n        background: yellow;\n}\n.delivery_date[data-v-79c69bb8] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-79c69bb8] {\r\n        border: none;\n}\n}\n.text-block[data-v-79c69bb8] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-79c69bb8] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-79c69bb8] {\r\n    background: yellow;\n}\n.modal[data-v-79c69bb8] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-79c69bb8] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-79c69bb8] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.custom-table td[data-v-79c69bb8]{\r\n    white-space:nowrap;\n}\r\n", ""]);
 
 // exports
 
@@ -132195,7 +132356,7 @@ Vue.component('cheque-register', __webpack_require__(/*! ./../components/Finance
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\finance_app.js */"./resources/js/finance_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\finance_app.js */"./resources/js/finance_app.js");
 
 
 /***/ })

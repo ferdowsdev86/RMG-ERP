@@ -43,7 +43,7 @@
         <div class="page-content">
             <div class="panel panel-info mt-3">
                 <div class="panel-boby p-3">
-                    <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" class="entry-form">
+                    <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&unit={{ request()->get('unit') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" class="entry-form">
                     @csrf
                     @if(request()->get('type') == "payment")
                         <div class="row pr-3">

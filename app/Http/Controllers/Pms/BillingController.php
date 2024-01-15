@@ -356,6 +356,7 @@ public function auditPoInvoiceList($id)
 
 public function poInvoicePrint($id)
 {
+
     try{
         $title = "Purchase Order";
         $purchaseOrder = PurchaseOrder::with([
@@ -369,7 +370,9 @@ public function poInvoicePrint($id)
             'purchaseOrderRequisitions.requisition'
         ])->findOrFail($id);
 
-        $deliveryContact = \App\User::find(getManagerInfo('Store-Manager', $purchaseOrder->hr_unit_id));
+        $deliveryContact = \App\User::find(getStoreManagerInfo('Store-Manager', $purchaseOrder->hr_unit_id));
+
+       
 
         return viewMPDF('pms.backend.pages.billing.po-invoice-pdf', [
             'title' => $title,

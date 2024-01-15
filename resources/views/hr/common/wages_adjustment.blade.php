@@ -200,7 +200,7 @@
                                                 </td>
                                                 <td>মূল মজুরী</td>
                                                 <td style="text-align: right;">
-                                                    {{ $gazette_salary != ''?eng_to_bn((int)$gazette_salary->new_basic):'--' }}
+                                                    {{ $gazette_salary != ''?eng_to_bn(ceil($gazette_salary->new_basic)):'--' }}
                                                 </td>
                                             </tr>
                                             <tr>
@@ -246,7 +246,7 @@
                                                 <td colspan="2"><p class="text-center" style="text-align:center;">ওটি রেট</p></td>
                                                 <td style="text-align: right;">
                                                     @if($gazette_salary != '' && (float)$gazette_salary->new_basic > 0)
-                                                    {{ eng_to_bn(number_format($gazette_salary->new_basic/104, 2, '.', ''))??'--' }}
+                                                    {{ eng_to_bn(number_format(ceil($gazette_salary->new_basic)/104, 2, '.', ''))??'--' }}
                                                     @else
                                                     --
                                                     @endif
@@ -454,7 +454,7 @@
                                             </td>
                                             <td>মূল মজুরী</td>
                                             <td style="text-align: right;">
-                                                {{ $gazette_salary != ''?eng_to_bn((int)$gazette_salary->new_basic):'--' }}
+                                                {{ $gazette_salary != ''?eng_to_bn(ceil($gazette_salary->new_basic)):'--' }}
                                             </td>
                                         </tr>
                                         <tr>
@@ -500,7 +500,7 @@
                                             <td colspan="2"><p class="text-center" style="text-align:center;">ওটি রেট</p></td>
                                             <td style="text-align: right;">
                                                 @if($gazette_salary != '' && (float)$gazette_salary->new_basic > 0)
-                                                {{ eng_to_bn(number_format($gazette_salary->new_basic/104, 2, '.', ''))??'--' }}
+                                                {{ eng_to_bn(number_format(ceil($gazette_salary->new_basic)/104, 2, '.', ''))??'--' }}
                                                 @else
                                                 --
                                                 @endif

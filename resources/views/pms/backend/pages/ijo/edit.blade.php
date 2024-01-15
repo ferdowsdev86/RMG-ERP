@@ -56,7 +56,7 @@
                                             <tr class="text-center">
                                                 {{-- <th style="width: 3%">SL</th> --}}
                                                 {{-- <th style="width: 5%">Category</th> --}}
-                                                <th style="width: 10%">Product</th>
+                                                <th style="width: 10%">{{ $requisition->type == 3 ? 'Material' : 'Product'}}</th>
                                                 <th style="width: 5%">UOM</th>
 
                                                 <th style="width: 10%">Estimate Unit Price</th>
@@ -86,6 +86,7 @@
                                             @foreach($purchaseOrder->relPurchaseOrderItems as $key => $item)
 
                                             @php
+
                                                 $subtotal = $item->sub_total_price;
                                                 $sumOfSubtoal += $subtotal;
                                                 $vatCalculation = ($item->vat > 0 ? $item->vat : 0);
@@ -93,6 +94,16 @@
                                                 $sumOfVat += $vatCalculation;
                                             @endphp
                                             <tr>
+                                                @if($requisition->type == 3)
+                                                <td>
+                                                    {{isset($item->relMaterial->item_name)?$item->relMaterial->item_name:''}}
+                                                    <input type="hidden" name="po_items[{{$key}}][id]" class="form-control mask-money" value="{{$item->id}}">
+                                                    <input type="hidden" name="po_items[{{$key}}][product_id]" class="form-control mask-money" value="{{$item->product_id}}">
+                                                </td>
+                                                <td>
+                                                    {{isset($item->relMaterial->item_uom->uom->measurement_short_name)?$item->relMaterial->item_uom->uom->measurement_short_name:''}}
+                                                </td>
+                                                @else
                                                 <td>
                                                     {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
                                                     <input type="hidden" name="po_items[{{$key}}][id]" class="form-control mask-money" value="{{$item->id}}">
@@ -101,6 +112,8 @@
                                                 <td>
                                                     {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
                                                 </td>
+                                                @endif
+
                                                 <td class="text-right">{{$item->estimate_unit_price}}</td>
                                                 <td>
                                                     <input type="text" name="po_items[{{$key}}][unit_price]" required class="form-control bg-white mask-money text-right" style="width:100px;" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{systemDoubleValue($item->unit_price, 2)}}" >
@@ -162,40 +175,49 @@
                                                     </div>
                                                 </td>
                                                 <td colspan="12" style="padding: 10px;">
-                                                    <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}">
+                                                    <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}" style="width:60% !important;">
                                                         <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
                                                         <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
                                                     </div>
                                                 </td>
                                             </tr>
                                             @else
-                                            @if(empty($item->relProduct->inventory_account_id))
-                                            <tr>
-                                                <td colspan="4" style="padding: 10px;">
-                                                    <div class="form-group has-float-label has-required select-search-group">
-                                                        <select name="po_items[{{$key}}][coa_type]" onchange="setCOA({{ $item->product_id }})" id="coa_type-{{ $item->product_id }}" class="form-control select2 coa_type" style="width:80%;">
-                                                            <option value="">Choose Type</option>
-                                                            <option value="1">Inventory</option>
-                                                            <option value="2">Asset</option>
-                                                        </select>
-                                                        <label for="coa_type-{{ $item->product_id }}">Type</label>
-                                                    </div>
-                                                </td>
-                                                <td colspan="12" style="padding: 10px;">
-                                                    <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none">
-                                                        <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
-                                                        <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            @else
-                                            <tr class="d-none">
-                                                <td colspan="16">
-                                                    <input type="hidden" id="coa_type-{{ $item->id }}" name="coa_type[{{$item->product_id}}]" value="1" class="coa_type" />
-                                                    <input type="hidden" id="account_id-{{ $item->id }}" name="account_id[{{$item->product_id}}]" class="account_id" value="{{$item->relProduct->inventory_account_id}}" />
-                                                </td>
-                                            </tr>
-                                            @endif
+                                            @php
+                                                $inventory_account_id = '';
+                                                if($requisition->type == 3){
+                                                        $inventory_account_id= $item->relMaterial->inventory_account_id;
+                                                }else{
+                                                        $inventory_account_id = $item->relProduct->inventory_account_id;
+                                                }
+                                            @endphp
+
+                                                @if(empty($inventory_account_id))
+                                                <tr>
+                                                    <td colspan="4" style="padding: 10px;">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <select name="po_items[{{$key}}][coa_type]" onchange="setCOA({{ $item->product_id }})" id="coa_type-{{ $item->product_id }}" class="form-control select2 coa_type" style="width:80%;">
+                                                                <option value="">Choose Type</option>
+                                                                <option value="1">Inventory</option>
+                                                                <option value="2">Asset</option>
+                                                            </select>
+                                                            <label for="coa_type-{{ $item->product_id }}">Type</label>
+                                                        </div>
+                                                    </td>
+                                                    <td colspan="12" style="padding: 10px;">
+                                                        <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none" style="width:60% !important;">
+                                                            <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
+                                                            <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                @else
+                                                <tr class="d-none">
+                                                    <td colspan="16">
+                                                        <input type="hidden" id="coa_type-{{ $item->id }}" name="po_items[{{$key}}][coa_type]" value="1" class="coa_type" />
+                                                        <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$key}}][account_id]" class="account_id" value="{{$inventory_account_id}}" />
+                                                    </td>
+                                                </tr>
+                                                @endif
                                             @endif
                                             @endforeach
                                             @endif

@@ -52,6 +52,9 @@
                     @endif
 
                     <th style="vertical-align: middle; text-align: left; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Item</th>
+                    @if ($heading['report_type'] == 1 || $heading['report_type'] == 2)
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Opening</th>
+                    @endif
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Receive Qty.</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Issue Qty.</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Balance</th>
@@ -75,6 +78,10 @@
                         @endif
 
                         <td style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: #fde9d9;">{{ $row['item_name'] }}</td>
+
+                        @if ($heading['report_type'] == 1 || $heading['report_type'] == 2)
+                        <th style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row['opening'] }}</th>
+                        @endif
                         <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row['rcv_qty'] }}</td>
                         <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row['iss_qty'] }}</td>
                         <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row['closing'] }}</td>

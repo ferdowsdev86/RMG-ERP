@@ -387,7 +387,7 @@ export default {
             if(this.po_info.length > 0){
                $("#poPrintModal").modal('show');
                setTimeout(() => {
-                   // $("#poPrintModal").modal('hide');
+                   $("#poPrintModal").modal('hide');
                    $("#printMe").click();
                 }, 1500);
             }else{

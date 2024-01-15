@@ -40300,7 +40300,8 @@ var render = function render() {
     }, [_c("div", {
       staticClass: "text-center",
       staticStyle: {
-        width: "70px"
+        width: "70px",
+        "text-align": "center"
       }
     }, [_c("p", {
       staticStyle: {

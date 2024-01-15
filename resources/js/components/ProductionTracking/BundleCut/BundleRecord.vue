@@ -115,7 +115,7 @@
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
                                 <template v-if="!isGrpPoProcess">
                                     <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:2px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000; width:70px;">
-                                        <div class="text-center" style="width:70px;">
+                                        <div class="text-center" style="width:70px; text-align:center;">
                                             <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                 {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}

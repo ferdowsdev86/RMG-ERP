@@ -55,6 +55,7 @@
                                             <option value="0" selected>Product</option>
                                             <option value="1">Service</option>
                                             <option value="2">Commercial Service</option>
+                                            <option value="3">Raw Materials</option>
                                         </select>
                                     </div>
                                 </div>
@@ -117,7 +118,7 @@
                                     </div>
                                 </div>
 
-                                 <div class="col-md-2 col-sm-6 product_data">
+                                 <div class="col-md-2 col-sm-6 approver">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Approval By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="approval_by" id="approval_by"
@@ -252,7 +253,7 @@
                                                     <input type="hidden" name="stotal_amount" id="stotal_amount">
                                                 </td>
                                                 <td class="text-center">
-                                                    <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
+                                                    <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success addMoreRow" title="Add More">
                                                         <i class="las la-plus"></i>
                                                     </button>
                                                 </td>
@@ -305,7 +306,7 @@
                                                     <input type="hidden" name="ctotal_amount" id="ctotal_amount">
                                                 </td>
                                                 <td class="text-center">
-                                                    <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
+                                                    <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success addMoreRow" title="Add More">
                                                         <i class="las la-plus"></i>
                                                     </button>
                                                 </td>
@@ -315,8 +316,81 @@
 
                                 </div>
 
-                                <div class="col-md-12 product_data">
-                                    <p class="mb-1 font-weight-bold"><label for="remarks">{{ __('Notes') }}:&nbsp;<strong class="text-danger">*</strong></label> {!!
+                                <div class="col-md-12 table-responsive style-scroll merch_product_data d-none">
+
+                                    <table class="table table-sm table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
+                                        <thead>
+                                            <tr class="text-center bg-primary">
+                                                <th class="text-center" width="30%">{{__('Material')}}</th>
+                                                <th class="text-center" width="10%">{{__('Unit')}}</th>
+                                                <th class="text-center" width="20%">{{__('Estimate Price (BDT)')}}</th>
+                                                <th class="text-center" width="20%">{{__('Estimate Quantity')}}</th>
+                                                <th class="text-center" width="20%">{{__('Estimate Amount (BDT)')}}</th>
+                                                <th class="text-center">{{__('Action')}}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+
+                                                        <select  name="form_data[1][material_id]" id="form_data_1_material_id"
+                                                            style="width: 100%" class="form-control select2 material_id" onchange="setUOM(1)">
+                                                            <option value="">Select Please</option>
+                                                            @if (!$merch_products->isEmpty())
+                                                                @foreach ($merch_products as $material)
+                                                                    <option value="{{$material->id}}" data-uom="{{$material->uom}}">{{$material->item_name}}</option>
+                                                                @endforeach
+                                                            @endif
+                                                        </select>
+                                                </td>
+                                                <td class="product-td">
+
+                                                        <input type="text" name="form_data[1][muom]" id="form_data_1_muom"
+                                                        style="width: 100%;" class="form-control text-right bg-white" readonly />
+
+                                                </td>
+                                                <td class="product-td">
+
+                                                        <input type="number" min="0" name="form_data[1][mprice]" id="form_data_1_mprice" onkeyup="calculateMaterial(1,1)" onchange="calculateMaterial(1,1)"
+                                                        style="width: 100%;" class="form-control text-right bg-white mprice" />
+
+                                                </td>
+                                                <td class="product-td">
+
+                                                        <input type="number" min="0" name="form_data[1][mqty]" id="form_data_1_mqty" onkeyup="calculateMaterial(1,2)" onchange="calculateMaterial(1,2)"
+                                                        style="width: 100%;" class="form-control text-right bg-white mqty" />
+
+                                                </td>
+                                                <td class="product-td">
+
+                                                        <input type="number" min="0" name="form_data[1][mamount]" id="form_data_1_mamount" onkeyup="calculateTotal();calculateMaterial(1,3)" onchange="calculateTotal();calculateMaterial(1,3)"
+                                                        style="width: 100%;" class="form-control text-right bg-white mamount" />
+
+                                                </td>
+                                                <td></td>
+                                            </tr>
+
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td style="text-align: right;" colspan="4"><b>Total</b></td>
+                                                <td style="text-align: right;">
+                                                    <b class="total_mamount">0.00</b>
+                                                    <input type="hidden" name="ctotal_mamount" id="ctotal_mamount">
+                                                </td>
+                                                <td class="text-center">
+                                                    <button type="button" id="addMoreMaterialBtn" class="btn btn-sm btn-success addMoreRow" title="Add More">
+                                                        <i class="las la-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+
+                                </div>
+
+                                <div class="col-md-12">
+                                    <p class="mb-1 font-weight-bold"><label for="remarks">{{ __('Notes') }}:</label> {!!
                                         $errors->has('remarks')? '<span class="text-danger text-capitalize">'.
                                         $errors->first('remarks').'</span>':'' !!}</p>
                                         <div class="form-group form-group-lg mb-3 d-">
@@ -362,7 +436,7 @@
                 selectedProductIds.push($(this).val());
             })
         }
-        
+
     }
 
     function formInputValidation() {
@@ -427,6 +501,26 @@
                 if ($(this).val() == "") {
                     error_count++;
                     toastr.error("Please enter particular description");
+                }
+            });
+        }else if($('#type option:selected').val() == 3)
+        {
+            $.each($('.merch_product_data .material_id'), function (index, val) {
+                if ($(this).val() == "" || parseInt($(this).val()) <= 0) {
+                    error_count++;
+                    toastr.error("Please select material");
+                }
+            });
+            $.each($('.merch_product_data .mqty'), function (index, val) {
+                if ($(this).val() == "" || parseInt($(this).val()) <= 0) {
+                    error_count++;
+                    toastr.error("Please enter qty");
+                }
+            });
+            $.each($('.merch_product_data .mamount'), function (index, val) {
+                if ($(this).val() == "") {
+                    error_count++;
+                    toastr.error("Please enter amount");
                 }
             });
         }else{
@@ -585,10 +679,43 @@
                 </tr>`;
                 $('.commercial_service_data table tbody').append(trhtml);
                 $('.commercial_service_data .select2').select2();
+            }else if($('#type').val() == 3){
+                let trhtml = `<tr id="row_${count}">
+                    <td>
+                        <select  name="form_data[${count}][material_id]" id="form_data_${count}_material_id"
+                            style="width: 100%" class="form-control select2" onchange="setUOM(${count})">
+                            <option value="">Select Please</option>
+                            @if (!$merch_products->isEmpty())
+                                @foreach ($merch_products as $material)
+                                    <option value="{{$material->id}}" data-uom="{{$material->uom}}">{{$material->item_name}}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </td>
+                    <td class="product-td">
+                            <input type="text" name="form_data[${count}][muom]" id="form_data_${count}_muom"
+                            style="width: 100%;" class="form-control text-right bg-white" readonly />
+                    </td>
+                    <td class="product-td">
+                            <input type="number" min="0" name="form_data[${count}][mprice]" id="form_data_${count}_mprice" onkeyup="calculateMaterial(${count},1)" onchange="calculateMaterial(${count},1)"
+                            style="width: 100%;" class="form-control text-right bg-white mprice" />
+                    </td>
+                    <td class="product-td">
+                            <input type="number" min="0" name="form_data[${count}][mqty]" id="form_data_${count}_mqty" onkeyup="calculateMaterial(${count},2)" onchange="calculateMaterial(${count},2)"
+                            style="width: 100%;" class="form-control text-right bg-white mqty" />
+                    </td>
+                    <td class="product-td">
+                            <input type="number" min="0" name="form_data[${count}][mamount]" id="form_data_${count}_mamount" onkeyup="calculateTotal();calculateMaterial(${count},3);" onchange="calculateTotal();calculateMaterial(${count},3);"
+                            style="width: 100%;" class="form-control text-right bg-white mamount" />
+                    </td>
+                    <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                </tr>`;
+                $('.merch_product_data table tbody').append(trhtml);
+                $('.merch_product_data .select2').select2();
             }
 
         }
-        $(document).on('click','#addMoreServiceBtn',function(){
+        $(document).on('click','.addMoreRow',function(){
             counter++;
             addMoreRow(counter);
         });
@@ -659,7 +786,7 @@
                 }, 500);
                 p_id = '';
             }
-            
+
         }else{
             changeSelectedProductIds();
             var subcategory_id = $('#sub_category_id_' + incrementNumber).val();
@@ -696,15 +823,27 @@
         if (type == 1) {
             $('.product_data').addClass('d-none');
             $('.commercial_service_data').addClass('d-none');
+            $('.merch_product_data').addClass('d-none');
+            $('.approver').addClass('d-none');
             $('.service_data').removeClass('d-none');
         }else if(type == 2){
             $('.service_data').addClass('d-none');
             $('.product_data').addClass('d-none');
+            $('.merch_product_data').addClass('d-none');
+            $('.approver').addClass('d-none');
             $('.commercial_service_data').removeClass('d-none');
+        }else if(type == 3){
+            $('.service_data').addClass('d-none');
+            $('.product_data').addClass('d-none');
+            $('.commercial_service_data').addClass('d-none');
+            $('.merch_product_data').removeClass('d-none');
+            $('.approver').removeClass('d-none');
         }else {
             $('.commercial_service_data').addClass('d-none');
             $('.service_data').addClass('d-none');
+            $('.merch_product_data').addClass('d-none');
             $('.product_data').removeClass('d-none');
+            $('.approver').removeClass('d-none');
         }
     }
 
@@ -732,6 +871,16 @@
             });
             $('.commercial_service_data .total_amount').text(parseFloat(total_amount).toFixed(2));
             $('.commercial_service_data #ctotal_amount').val(parseFloat(total_amount).toFixed(2));
+        }else if($('#type').val() == 3){
+            $('.merch_product_data table tbody .mamount').each(function() {
+                if ($(this).val() == '') {
+                    total_amount += 0;
+                } else {
+                    total_amount += parseFloat($(this).val());
+                }
+            });
+            $('.merch_product_data .total_mamount').text(parseFloat(total_amount).toFixed(2));
+            $('.merch_product_data #ctotal_mamount').val(parseFloat(total_amount).toFixed(2));
         }
 
     }
@@ -757,12 +906,43 @@
                               $("#category_id").val(data.parent_id).change();
                               initial = 'auto';
                             }, 500);
-                            
+
                         }
                     },
                 })
             }
         }
     }
+    function setUOM(row)
+    {
+        $(`#form_data_${row}_muom`).val($(`#form_data_${row}_material_id option:selected`).data('uom'));
+    }
+    function calculateMaterial(row,type)
+    {
+        if(type == 1)
+        {
+            let price = parseFloat($(`#form_data_${row}_mprice`).val()) || 0;
+            let qty = parseFloat($(`#form_data_${row}_mqty`).val()) || 0;
+            if(price > 0 && qty > 0)
+            {
+                $(`#form_data_${row}_mamount`).val(parseFloat(price * qty).toFixed(2));
+            }else{
+                $(`#form_data_${row}_mamount`).val('');
+            }
+        }else
+        {
+            let qty = parseFloat($(`#form_data_${row}_mqty`).val()) || 0;
+            let amount = parseFloat($(`#form_data_${row}_mamount`).val()) || 0;
+            if(amount > 0 && qty > 0)
+            {
+                $(`#form_data_${row}_mprice`).val(parseFloat(amount/qty).toFixed(2));
+            }else{
+                $(`#form_data_${row}_mprice`).val('');
+            }
+        }
+        calculateTotal();
+
+    }
+
 </script>
 @endsection

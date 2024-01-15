@@ -63,11 +63,12 @@
                                         <option value="0" {{$requisition->type == 0 ? 'selected' : ''}}>Product</option>
                                         <option value="1" {{$requisition->type == 1 ? 'selected' : ''}}>Service</option>
                                         <option value="2" {{$requisition->type == 2 ? 'selected' : ''}}>Commercial Service</option>
+                                        <option value="3" {{$requisition->type == 3 ? 'selected' : ''}}>Raw Materials</option>
                                     </select>
                                     <input type="hidden" name="type" value="{{$requisition->type}}">
                                 </div>
                             </div>
-
+                            @if ($requisition->type == 0)
                             <div class="col-md-3 col-sm-6">
                                 <p class="mb-1 font-weight-bold"><label for="category_id">{{ __('Category') }}:</label> </p>
                                 <div class="input-group input-group-md mb-3 d-">
@@ -109,7 +110,7 @@
                                     @endif
                                 </div>
                             </div>
-
+                            @endif
                             @if(isset($task->id))
                             <div class="col-md-3 col-sm-6">
                                 <p class="mb-1 font-weight-bold"><label for="project_task_id">{{ __('Project Information') }}:</label> </p>
@@ -255,7 +256,7 @@
                                             <td class="text-center">
                                                 @if(auth::user()->id ==$requisition->author_id)
                                                 @if($requisition->status !=1)
-                                                <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
+                                                <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success addMoreRow" title="Add More">
                                                     <i class="las la-plus"></i>
                                                 </button>
                                                 @endif
@@ -300,7 +301,13 @@
                                                     style="width: 100%;" class="form-control text-right bg-white amount" />
                                                 </div>
                                             </td>
-                                            <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                                            <td class="text-center">
+                                                @if(auth::user()->id ==$requisition->author_id)
+                                                @if($requisition->status !=1)
+                                                <button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button>
+                                                @endif
+                                                @endif
+                                            </td>
                                         </tr>
                                         @endforeach
                                     </tbody>
@@ -314,7 +321,99 @@
                                             <td class="text-center">
                                                 @if(auth::user()->id ==$requisition->author_id)
                                                 @if($requisition->status !=1)
-                                                <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success" title="Add More">
+                                                <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success addMoreRow" title="Add More">
+                                                    <i class="las la-plus"></i>
+                                                </button>
+                                                @endif
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+                            </div>
+                            @elseif ($requisition->type == 3)
+                            <div class="col-md-12 table-responsive style-scroll merch_product_data">
+
+                                <table class="table table-sm table-bordered miw-500 dac_table" cellspacing="0" width="100%" id="dataTable">
+                                    <thead>
+                                        <tr class="text-center bg-primary">
+                                            <th class="text-center" width="30%">{{__('Material')}}</th>
+                                            <th class="text-center" width="10%">{{__('Unit')}}</th>
+                                            <th class="text-center" width="20%">{{__('Estimate Price (BDT)')}}</th>
+                                            <th class="text-center" width="20%">{{__('Estimate Quantity')}}</th>
+                                            <th class="text-center" width="20%">{{__('Estimate Amount (BDT)')}}</th>
+                                            <th class="text-center">{{__('Action')}}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @php
+                                        $oldProductIds=[];
+                                        @endphp
+                                        @foreach($requisition->requisitionItems as $key => $requisitionItem)
+
+
+                                        <tr>
+                                            <td>
+                                                @if($requisition->status==1)
+                                                <input type="text" value="{{isset($requisitionItem->material->item_name)?$requisitionItem->material->item_name:''}}" class="form-control" readonly>
+                                                @else
+                                                    <select  name="form_data[{{$key}}][material_id]" id="form_data_{{$key}}_material_id"
+                                                        style="width: 100%" class="form-control select2 material_id" onchange="setUOM(1)">
+                                                        <option value="">Select Please</option>
+                                                        @if (!$merch_products->isEmpty())
+                                                            @foreach ($merch_products as $material)
+                                                                <option value="{{$material->id}}" {{$requisitionItem->product_id == $material->id ? 'selected' : ''}} data-uom="{{$material->uom}}">{{$material->item_name}}</option>
+                                                            @endforeach
+                                                        @endif
+                                                    </select>
+                                                @endif
+                                            </td>
+                                            <td class="product-td">
+
+                                                    <input type="text" value="{{$requisitionItem->uom}}" name="form_data[{{$key}}][muom]" id="form_data_{{$key}}_muom"
+                                                    style="width: 100%;" class="form-control text-right bg-white" readonly />
+
+                                            </td>
+                                            <td class="product-td">
+
+                                                    <input type="number" min="0" value="{{$requisitionItem->price}}" name="form_data[{{$key}}][mprice]" id="form_data_{{$key}}_mprice" onkeyup="calculateMaterial({{$key}},1)" onchange="calculateMaterial({{$key}},1)"
+                                                    style="width: 100%;" class="form-control text-right bg-white mprice" />
+
+                                            </td>
+                                            <td class="product-td">
+
+                                                    <input type="number" min="0" value="{{$requisitionItem->qty}}" name="form_data[{{$key}}][mqty]" id="form_data_{{$key}}_mqty" onkeyup="calculateMaterial({{$key}},2)" onchange="calculateMaterial({{$key}},2)"
+                                                    style="width: 100%;" class="form-control text-right bg-white mqty" />
+
+                                            </td>
+                                            <td class="product-td">
+
+                                                    <input type="number" min="0" value="{{$requisitionItem->amount}}" name="form_data[{{$key}}][mamount]" id="form_data_{{$key}}_mamount" onkeyup="calculateTotal();calculateMaterial({{$key}},3)" onchange="calculateTotal();calculateMaterial({{$key}},3)"
+                                                    style="width: 100%;" class="form-control text-right bg-white mamount" />
+
+                                            </td>
+                                            <td class="text-center">
+                                                @if(auth::user()->id ==$requisition->author_id)
+                                                @if($requisition->status !=1)
+                                                <button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button>
+                                                @endif
+                                                @endif
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td style="text-align: right;" colspan="4"><b>Total</b></td>
+                                            <td style="text-align: right;">
+                                                <b class="total_mamount">{{$requisition->total_amount}}</b>
+                                                <input type="hidden" name="ctotal_mamount" id="ctotal_mamount" value="{{$requisition->total_amount}}">
+                                            </td>
+                                            <td class="text-center">
+                                                @if(auth::user()->id ==$requisition->author_id)
+                                                @if($requisition->status !=1)
+                                                <button type="button" id="addMoreServiceBtn" class="btn btn-sm btn-success addMoreRow" title="Add More">
                                                     <i class="las la-plus"></i>
                                                 </button>
                                                 @endif
@@ -483,7 +582,7 @@
             let counter = "{{count($requisition->requisitionItems)}}";
             function addMoreRow(count)
             {
-                if($('#type').val() == 1)
+                if($('#type option:selected').val() == 1)
                 {
                     let trhtml = `<tr id="row_${count}">
                         <td>
@@ -501,7 +600,7 @@
                         <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
                     </tr>`;
                     $('.service_data table tbody').append(trhtml);
-                }else if($('#type').val() == 2)
+                }else if($('#type option:selected').val() == 2)
                 {
                     let trhtml = `<tr id="row_${count}">
                         <td>
@@ -528,10 +627,44 @@
                     </tr>`;
                     $('.commercial_service_data table tbody').append(trhtml);
                     $('.commercial_service_data .select2').select2();
+                }else if($('#type option:selected').val() == 3){
+                    
+                    let trhtml = `<tr id="row_${count}">
+                        <td>
+                            <select  name="form_data[${count}][material_id]" id="form_data_${count}_material_id"
+                                style="width: 100%" class="form-control select2" onchange="setUOM(${count})">
+                                <option value="">Select Please</option>
+                                @if (!$merch_products->isEmpty())
+                                    @foreach ($merch_products as $material)
+                                        <option value="{{$material->id}}" data-uom="{{$material->uom}}">{{$material->item_name}}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </td>
+                        <td class="product-td">
+                                <input type="text" name="form_data[${count}][muom]" id="form_data_${count}_muom"
+                                style="width: 100%;" class="form-control text-right bg-white" readonly />
+                        </td>
+                        <td class="product-td">
+                                <input type="number" min="0" name="form_data[${count}][mprice]" id="form_data_${count}_mprice" onkeyup="calculateMaterial(${count},1)" onchange="calculateMaterial(${count},1)"
+                                style="width: 100%;" class="form-control text-right bg-white mprice" />
+                        </td>
+                        <td class="product-td">
+                                <input type="number" min="0" name="form_data[${count}][mqty]" id="form_data_${count}_mqty" onkeyup="calculateMaterial(${count},2)" onchange="calculateMaterial(${count},2)"
+                                style="width: 100%;" class="form-control text-right bg-white mqty" />
+                        </td>
+                        <td class="product-td">
+                                <input type="number" min="0" name="form_data[${count}][mamount]" id="form_data_${count}_mamount" onkeyup="calculateTotal();calculateMaterial(${count},3);" onchange="calculateTotal();calculateMaterial(${count},3);"
+                                style="width: 100%;" class="form-control text-right bg-white mamount" />
+                        </td>
+                        <td class="text-center"><button type="button" class="btn btn-danger btn-sm removeRow"><i class="fa fa-minus-square"></i></button></td>
+                    </tr>`;
+                    $('.merch_product_data table tbody').append(trhtml);
+                    $('.merch_product_data .select2').select2();
                 }
 
             }
-            $(document).on('click','#addMoreServiceBtn',function(){
+            $(document).on('click','.addMoreRow',function(){
                 counter++;
                 addMoreRow(counter);
             });
@@ -664,18 +797,30 @@
         function setTypeData(type) {
 
             if (type == 1) {
-                $('.product_data').addClass('d-none');
-                $('.commercial_service_data').addClass('d-none');
-                $('.service_data').removeClass('d-none');
-            }else if(type == 2){
-                $('.service_data').addClass('d-none');
-                $('.product_data').addClass('d-none');
-                $('.commercial_service_data').removeClass('d-none');
-            }else {
-                $('.commercial_service_data').addClass('d-none');
-                $('.service_data').addClass('d-none');
-                $('.product_data').removeClass('d-none');
-            }
+            $('.product_data').addClass('d-none');
+            $('.commercial_service_data').addClass('d-none');
+            $('.merch_product_data').addClass('d-none');
+            $('.approver').addClass('d-none');
+            $('.service_data').removeClass('d-none');
+        }else if(type == 2){
+            $('.service_data').addClass('d-none');
+            $('.product_data').addClass('d-none');
+            $('.merch_product_data').addClass('d-none');
+            $('.approver').addClass('d-none');
+            $('.commercial_service_data').removeClass('d-none');
+        }else if(type == 3){
+            $('.service_data').addClass('d-none');
+            $('.product_data').addClass('d-none');
+            $('.commercial_service_data').addClass('d-none');
+            $('.merch_product_data').removeClass('d-none');
+            $('.approver').removeClass('d-none');
+        }else {
+            $('.commercial_service_data').addClass('d-none');
+            $('.service_data').addClass('d-none');
+            $('.merch_product_data').addClass('d-none');
+            $('.product_data').removeClass('d-none');
+            $('.approver').removeClass('d-none');
+        }
         }
 
         function calculateTotal()
@@ -702,6 +847,16 @@
                 });
                 $('.commercial_service_data .total_amount').text(parseFloat(total_amount).toFixed(2));
                 $('.commercial_service_data #ctotal_amount').val(parseFloat(total_amount).toFixed(2));
+            }else if($('#type').val() == 3){
+                $('.merch_product_data table tbody .mamount').each(function() {
+                    if ($(this).val() == '') {
+                        total_amount += 0;
+                    } else {
+                        total_amount += parseFloat($(this).val());
+                    }
+                });
+                $('.merch_product_data .total_mamount').text(parseFloat(total_amount).toFixed(2));
+                $('.merch_product_data #ctotal_mamount').val(parseFloat(total_amount).toFixed(2));
             }
 
         }
@@ -710,6 +865,36 @@
         {
             const name = $(`#form_data_${id}_import_bill_tc_id option:selected`).data('name');
             $(`.commercial_service_data  .form_data_${id}_particulars`).val(name);
+        }
+        function setUOM(row)
+        {
+            $(`#form_data_${row}_muom`).val($(`#form_data_${row}_material_id option:selected`).data('uom'));
+        }
+        function calculateMaterial(row,type)
+        {
+            if(type == 1)
+            {
+                let price = parseFloat($(`#form_data_${row}_mprice`).val()) || 0;
+                let qty = parseFloat($(`#form_data_${row}_mqty`).val()) || 0;
+                if(price > 0 && qty > 0)
+                {
+                    $(`#form_data_${row}_mamount`).val(parseFloat(price * qty).toFixed(2));
+                }else{
+                    $(`#form_data_${row}_mamount`).val('');
+                }
+            }else
+            {
+                let qty = parseFloat($(`#form_data_${row}_mqty`).val()) || 0;
+                let amount = parseFloat($(`#form_data_${row}_mamount`).val()) || 0;
+                if(amount > 0 && qty > 0)
+                {
+                    $(`#form_data_${row}_mprice`).val(parseFloat(amount/qty).toFixed(2));
+                }else{
+                    $(`#form_data_${row}_mprice`).val('');
+                }
+            }
+            calculateTotal();
+
         }
     </script>
     @endsection

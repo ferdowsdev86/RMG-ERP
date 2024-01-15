@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pms;
 use DB;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IJO;
+use App\Models\PmsModels\Requisition;
 use App\Http\Controllers\BaseController;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
@@ -77,8 +78,11 @@ class IJOController extends BaseController
     {
         $data['title'] = 'IJO Edit';
         $data['purchaseOrder'] = PurchaseOrder::with([
-            'relPurchaseOrderItems.relProduct.productUnit'
+            'relPurchaseOrderItems.relProduct.productUnit',
+            'relPurchaseOrderItems.relMaterial',
+            'purchaseOrderRequisitions'
         ])->find($id);
+        $data['requisition'] = Requisition::with('requisitionItems')->find($data['purchaseOrder']->purchaseOrderRequisitions[0]['requisition_id']);
         $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
 
         return view('pms.backend.pages.ijo.edit',$data);
@@ -89,7 +93,7 @@ class IJOController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
+            // dd($request->all());
             $purchaseOrder = PurchaseOrder::find($request->update_id);
             $purchaseOrder->update([
                 'total_price' => $request->sum_of_subtotal,

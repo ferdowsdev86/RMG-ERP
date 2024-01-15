@@ -10913,7 +10913,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     d['shrinkage'] = row.shrinkage;
                     data = 'ID%3A' + item.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + item.ssid;
                     // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
-                    d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=" + data;
+                    d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=" + data;
                     po_info.push(d);
                   });
                   var d = [];
@@ -10982,7 +10982,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   d['shrinkage'] = row.shrinkage;
                   data = 'ID%3A' + row.po_id + '%0Asl%3A' + timekey + '' + i + '%0Ass%3A' + row.ssid;
                   // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
-                  d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=" + data;
+                  d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=" + data;
                   _this3.po_info.push(d);
                 }
                 /*noRange.forEach(i=>{
@@ -11021,6 +11021,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         }, _callee2);
       }))();
+    },
+    printReportGd: function printReportGd() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/print/production/bundle_slip.css"]
+      });
+      print.render(document.getElementById("print-po-scan"));
     }
   }
 });
@@ -40254,7 +40261,24 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "400px"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", [_vm._v(" Bundle Cut ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-md btn-success",
+    staticStyle: {
+      "margin-right": "100px"
+    },
+    attrs: {
+      id: "printMe"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReportGd();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-print"
+  }), _vm._v(" QR Code")]), _vm._v(" "), _vm._m(1)]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticClass: "content-area pl-2 pr-2 pt-0"
@@ -40267,7 +40291,7 @@ var render = function render() {
     return _c("div", {
       staticClass: "col-2 p-0 border-1",
       staticStyle: {
-        "margin-top": "0px",
+        "margin-top": "2px",
         "margin-left": "0px",
         "page-break-after": "always",
         "border-bottom": "1px dashed #000",
@@ -40341,8 +40365,10 @@ var render = function render() {
       }
     }, [_vm._v("\n                                            Line: " + _vm._s(p.line_name == "" ? "21" : p.line_name) + "\n                                        ")]), _vm._v(" "), _c("img", {
       staticStyle: {
-        height: "70px",
-        "text-align": "center"
+        height: "60px",
+        "text-align": "center",
+        margin: "0 auto",
+        width: "60px"
       },
       attrs: {
         src: p.url,
@@ -40453,7 +40479,7 @@ var render = function render() {
         }
       }, [_vm._v("\n                                                    Line: " + _vm._s(p.line_name) + "\n                                                ")]), _vm._v(" "), _c("img", {
         staticStyle: {
-          height: "70px",
+          height: "50px",
           "text-align": "center"
         },
         attrs: {
@@ -40482,20 +40508,7 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "modal-header"
-  }, [_c("a", [_vm._v(" Bundle Cut ")]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-md btn-success",
-    staticStyle: {
-      "margin-right": "100px"
-    },
-    attrs: {
-      onclick: "printMe('print-po-scan')",
-      id: "printMe"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-print"
-  }), _vm._v(" QR Code")]), _vm._v(" "), _c("button", {
+  return _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -40504,7 +40517,7 @@ var staticRenderFns = [function () {
     }
   }, [_c("i", {
     staticClass: "fa fa-times"
-  })])]);
+  })]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

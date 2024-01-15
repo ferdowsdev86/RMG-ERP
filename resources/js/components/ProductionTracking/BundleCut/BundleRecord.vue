@@ -103,8 +103,9 @@
                 <div class="modal-content" style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <div class="modal-header">
 
-                        <a> Bundle Cut </a>
-                        <button class="btn btn-md btn-success" onclick="printMe('print-po-scan')" id="printMe" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
+                        <a> Bundle Cut </a> 
+                        <!-- onclick="printMe('print-po-scan')" -->
+                        <button class="btn btn-md btn-success" @click="printReportGd()" id="printMe" style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     </div>
@@ -113,7 +114,7 @@
                         <div class="content-area pl-2 pr-2 pt-0">
                             <div class="item_section quick-bom-table row justify-content-center" id="print-po-scan">
                                 <template v-if="!isGrpPoProcess">
-                                    <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:0px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000; width:70px;">
+                                    <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:2px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000; width:70px;">
                                         <div class="text-center" style="width:70px;">
                                             <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
@@ -130,7 +131,7 @@
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                 Line: {{ p.line_name == ''?'21':p.line_name }}
                                             </p>
-                                            <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
+                                            <img :src="p.url" rel="nofollow" alt="qr code" style="height: 60px;text-align:center;margin:0 auto; width: 60px;">
                                             <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                 {{ p.shrinkage }}-{{ p.shade }}
                                             </p>
@@ -164,7 +165,7 @@
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
                                                         Line: {{ p.line_name }}
                                                     </p>
-                                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 70px;text-align:center">
+                                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 50px;text-align:center">
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                         {{ p.shrinkage }}-{{ p.shade }}
                                                     </p>
@@ -304,7 +305,7 @@ export default {
                     d['shrinkage'] = row.shrinkage;
                     data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
                     // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
-                    d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=70x70&data="+data;
+                    d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
                     po_info.push(d)
                 });
                 let d = [];
@@ -361,7 +362,7 @@ export default {
                 d['shrinkage'] = row.shrinkage;
                 data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
                 // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
-                d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=70x70&data="+data;
+                d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
                 this.po_info.push(d)
             }
             /*noRange.forEach(i=>{
@@ -393,6 +394,15 @@ export default {
             }else{
                 $.notify('No Record Found!', 'error');
             }
+        },
+        printReportGd(){
+           var base_url = window.location.origin;
+            var print = new SimplePrint({
+              styles: [
+                  base_url + "/assets/css/print/production/bundle_slip.css",
+              ],
+            });
+            print.render(document.getElementById("print-po-scan"));
         },
     },
 

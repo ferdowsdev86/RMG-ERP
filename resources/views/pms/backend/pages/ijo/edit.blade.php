@@ -86,6 +86,7 @@
                                             @foreach($purchaseOrder->relPurchaseOrderItems as $key => $item)
 
                                             @php
+
                                                 $subtotal = $item->sub_total_price;
                                                 $sumOfSubtoal += $subtotal;
                                                 $vatCalculation = ($item->vat > 0 ? $item->vat : 0);
@@ -174,7 +175,7 @@
                                                     </div>
                                                 </td>
                                                 <td colspan="12" style="padding: 10px;">
-                                                    <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}">
+                                                    <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}" style="width:60% !important;">
                                                         <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
                                                         <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
                                                     </div>
@@ -203,7 +204,7 @@
                                                         </div>
                                                     </td>
                                                     <td colspan="12" style="padding: 10px;">
-                                                        <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none">
+                                                        <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none" style="width:60% !important;">
                                                             <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
                                                             <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
                                                         </div>

@@ -11,7 +11,7 @@
                             <td style="width: 15%;border-top: none !important">Reference:</td>
                             @endif
                             <td style="width: 10%;border-top: none !important">Date:</td>
-                            <td style="width: 15%;border-top: none !important">Company:</td>
+                            <td style="width: 15%;border-top: none !important">Unit:</td>
                             <td style="width: 30%;border-top: none !important">Fiscal Year:</td>
                             <td style="width: 20%;border-top: none !important">Status:</td>
                         </tr>
@@ -28,7 +28,7 @@
                                 <strong>{{ $entry->date }}</strong>
                             </td>
                             <td style="width: 15%;border-top: none !important">
-                                <strong>{{ entryCompanies($entry) }}</strong>
+                                <strong>{{ entryUnits($entry) }}</strong>
                             </td>
                             <td style="width: 30%;border-top: none !important">
                                 <strong>{{ isset($entry->fiscalYear->title)?$entry->fiscalYear->title:'' }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($entry->fiscalYear->start)).' to '.date('d-M-y', strtotime($entry->fiscalYear->end)) }})</strong>

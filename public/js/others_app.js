@@ -19168,7 +19168,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.unitList,
-      label: "hr_unit_short_name",
+      label: "hr_unit_name",
       reduce: function reduce(unit_id) {
         return unit_id.hr_unit_id;
       },

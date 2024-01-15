@@ -314,7 +314,7 @@
                             <div class="col-2 pb-0">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                     <v-select v-model="fields.unit_id" :options="unitList"
-                                                label="hr_unit_short_name" :reduce="unit_id=>unit_id.hr_unit_id"
+                                                label="hr_unit_name" :reduce="unit_id=>unit_id.hr_unit_id"
                                                 :id="'unit_id'"></v-select>
                                     <label :for="'unit'">Unit</label>
                                 </div>

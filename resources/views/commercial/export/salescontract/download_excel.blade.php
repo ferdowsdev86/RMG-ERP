@@ -3,7 +3,7 @@
 <table>
     <tbody>
         <tr valign="middle">
-            <td colspan="12"
+            <td colspan="13"
                 style="text-transform: uppercase;font-weight: bold; font-size:18px; background:#fff;text-align:center; border:1px solid black; ">
                Sales Contract List
             </td>
@@ -29,6 +29,9 @@
             </td>
             <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
                 Shipped Qty
+            </td>
+            <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
+                Shipped Percentage
             </td>
             <td style="text-transform: uppercase;font-weight: bold; font-size:12px; background:#fff;text-align:center; border:1px solid black; ">
                 Remaining Qty
@@ -78,6 +81,7 @@
             }
             $lc_qty = $exp->last_locked_amend ? $exp->last_locked_amend->contract_qty:0;
             $export_qty = $exp->total_invoice_qty ?? 0;
+            $shipped_pctg = $export_qty > 0 && $lc_qty > 0 ? round(($export_qty/$lc_qty) * 100) : 0;
             $export_value = $exp->total_invoice_value ?? 0;
             $remaining_qty = ($lc_qty -  $export_qty) > 0 ? ($lc_qty -  $export_qty) : 0;
             $remaining_value = number_format($lc_value - $export_value,2,'.',',');
@@ -103,6 +107,9 @@
             </td>
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{$export_qty }}
+            </td>
+            <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
+                {{$shipped_pctg }}%
             </td>
             <td style=" font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{$remaining_qty }}

@@ -8,7 +8,7 @@
                         <tr>
                             <td colspan="2" class="text-center"> <b style="font-size:14px;"> {{
                                 gate_in_data.hr_unit_short_name }} </b>
-                                <b v-if="roll.shade != '' && roll.shade != null" style="text-align:right; float:right; color:green;font-size:14px;"> Pass </b>
+                                
                             </td>
                         </tr>
                         <tr>
@@ -52,7 +52,7 @@
                                 {{ roll.act_width }}</b>
                             </td>
                             <td class="w-50">
-                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Article:
+                                <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Art.:
                                 {{ roll.article }}</b>
                             </td>
                         </tr>
@@ -80,6 +80,7 @@
                         <tr v-if="roll.shade != '' && roll.shade != null">
                             <td colspan="2" class="w-50">
                                 <b>Shade : {{ roll.shade }}, SG#:{{ roll.shrinkage_group }}, &nbsp; {{ gate_in_data.monthyear }} </b>
+                                <b style="margin-left: 10px; font-size:14px; color:green"> Pass </b>
                             </td>
                         </tr>
                         <tr>

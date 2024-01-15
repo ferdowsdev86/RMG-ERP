@@ -172,7 +172,7 @@
                                                                             @keydown.left="focusLeft($event, roll, 5)">
                                                                     </td>
                                                                     <td v-if="roll.roll_no"
-                                                                        @click="printSlip(roll.roll_no, roll, item.art_name, item.reference_clr_name ? item.reference_clr_name : '' + item.clr_name ? item.clr_name : '');"
+                                                                        @click="printSlip(roll.roll_no, roll, item.art_name, item.composition, item.reference_clr_name ? item.reference_clr_name : '' + item.clr_name ? item.clr_name : '');"
                                                                         class="text-center">
                                                                         <barcode :value="roll.roll_no" tag="svg"
                                                                             :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -352,7 +352,7 @@
                                                                     <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
                                                                 </td> -->
                                                                     <td v-if="roll.roll_no"
-                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name ? item.color.reference_clr_name : '' + item.color.clr_name ? item.color.clr_name : '');"
+                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name,'', item.color.reference_clr_name ? item.color.reference_clr_name : '' + item.color.clr_name ? item.color.clr_name : '');"
                                                                         class="text-center">
                                                                         <barcode :value="roll.roll_no" tag="svg"
                                                                             :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -694,16 +694,18 @@ export default {
                     }
                 });
         },
-        printSlip(roll_no, roll, article, color) {
+        printSlip(roll_no, roll, article, composition, color) {
             this.printDialog = false;
             roll.barcode_status = '1';
+            // roll.article = article;
+            // roll.composition = composition;
             this.updateBarcodeStatus(roll);
             setTimeout(() => {
                 this.slip_data.roll = roll;
                 this.slip_data.roll_no = roll_no;
                 this.slip_data.inv_yds = roll.inv_yds;
                 this.slip_data.sup_roll_no = roll.sup_roll_no;
-                this.slip_data.article = '';
+                this.slip_data.article = article;
                 this.slip_data.color = color;
                 this.slip_data.gate_in_data = this.gate_in_data;
                 this.printDialog = true;

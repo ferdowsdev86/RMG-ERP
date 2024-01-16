@@ -21,7 +21,7 @@ class ShippingController extends Controller
     {
 
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
-        $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') ? true : auth()->user()->hasRole('Unlock Ex Factory Date');
+        $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Ex Factory Date']) ? true : false;
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();
         $data['country']= DB::table('mr_country')->get();

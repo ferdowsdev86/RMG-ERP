@@ -2237,6 +2237,7 @@
 
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
+
                                     <tr>
                                         <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 56">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer's Name And Address:</b></p>
@@ -2288,6 +2289,12 @@
                                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_no }}</b></td>
                                                         <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
                                                         <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_date }}</b></td>
+                                                    </tr>
+                                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 165">
+                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>B/L No.</b></td>
+                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.bl_no }}</b></td>
+                                                        <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
+                                                        <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.bl_date }}</b></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

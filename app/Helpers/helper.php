@@ -1579,6 +1579,8 @@ if(!function_exists('module_name')){
             'Merchandising'=>'Merchandising',
             'Store'=>'Store',
             'Store-Inventory'=>'Store Inventory',
+            'Bill-Tracking' => 'Bill Tracking',
+            'PMS' => 'PMS',
         ];
     }
 }

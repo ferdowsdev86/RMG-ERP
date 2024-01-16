@@ -2670,6 +2670,9 @@
                                     <tr v-if="parseInt(item.country_id) === 99">
                                         <td colspan="4" style="border-top:0px;text-transform:uppercase;padding:5px;"><b>PAYMENT TERM: TT ADVANCE </b></td>
                                     </tr>
+                                    <tr v-if="parseInt(item.country_id) === 30">
+                                        <td colspan="4" style="border-top:0px;text-transform:uppercase;padding:5px;"><b>PAYMENT TERM: TT, 20 DAYS FROM B/L DATE </b></td>
+                                    </tr>
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 138" style="text-align: center;">
                                         <td colspan="4" style="border-top:0px;text-transform:uppercase;padding:5px;"><b>TERMS OF DELIVERY AND PAYMENT: {{ item.incoterm }} {{ item.port_of_loading }}.</b></td>
                                     </tr>

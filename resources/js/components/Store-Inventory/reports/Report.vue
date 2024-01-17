@@ -478,6 +478,15 @@
                 ></Accessories_status_Report>
             </div>
             <!-- End :: accessories_status -->
+            <!-- Start :: initial_inventory -->
+            <div v-else-if="fields.report_type === 'initial_inventory'">
+                <InitialInventoryReport
+                    :data="getData.data"
+                    :fields="fields"
+                    :attributes="attributes"
+                ></InitialInventoryReport>
+            </div>
+            <!-- End :: initial_inventory -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -727,6 +736,7 @@ import ERPIssueReport from "./ERPIssueReport";
 import ERPReceiveReport from "./ERPReceiveReport";
 import DirectIssueReport from "./DirectIssueReport";
 import DirectReceiveReport from "./DirectReceiveReport";
+import InitialInventoryReport from "./InitialInventoryReport";
 
 
 export default {
@@ -738,8 +748,8 @@ export default {
         ERPIssueReport,
         ERPReceiveReport,
         DirectIssueReport,
-        DirectReceiveReport
-       
+        DirectReceiveReport,
+        InitialInventoryReport
     },
     data() {
         return {
@@ -756,7 +766,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received'],
+            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received', 'initial_inventory'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [
@@ -936,11 +946,7 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 
-                            if (
-                                self.staticReports.includes(
-                                    self.getData.input.report_type
-                                )
-                            ) {
+                            if (self.staticReports.includes(self.getData.input.report_type)) {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }

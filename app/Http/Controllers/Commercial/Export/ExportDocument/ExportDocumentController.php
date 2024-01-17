@@ -115,16 +115,26 @@ class ExportDocumentController extends Controller
                 'byr.b_id',
                 'byr.b_name','byr.b_shortname',
                 'c.cnt_name',
-                DB::raw("DATE_FORMAT(e.cus_noting,'%d-%b-%y') as cus_noting_dt"),
-                DB::raw("DATE_FORMAT(e.assessment_date,'%d-%b-%y') as assessment_dt"),
-                DB::raw("DATE_FORMAT(e.examine_date,'%d-%b-%y') as examine_dt"),
-                DB::raw("DATE_FORMAT(e.exp_release_date,'%d-%b-%y') as exp_release_dt"),
-                DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_dt"),
-                DB::raw("DATE_FORMAT(e.shipping_bill_date,'%d-%b-%y') as shipping_bill_dt"),
-                DB::raw("DATE_FORMAT(e.lc_receive_date,'%d-%b-%y') as lc_receive_dt"),
-                DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_dt"),
-                DB::raw("DATE_FORMAT(e.bl_release_date,'%d-%b-%y') as bl_release_dt"),
-                DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_dt")
+                DB::raw("DATE_FORMAT(e.cus_noting,'%Y-%m-%d') as cus_noting_dt"),
+                DB::raw("DATE_FORMAT(e.assessment_date,'%Y-%m-%d') as assessment_dt"),
+                DB::raw("DATE_FORMAT(e.examine_date,'%Y-%m-%d') as examine_dt"),
+                DB::raw("DATE_FORMAT(e.exp_release_date,'%Y-%m-%d') as exp_release_dt"),
+                DB::raw("DATE_FORMAT(e.ex_factory_date,'%Y-%m-%d') as ex_factory_dt"),
+                DB::raw("DATE_FORMAT(e.shipping_bill_date,'%Y-%m-%d') as shipping_bill_dt"),
+                DB::raw("DATE_FORMAT(e.lc_receive_date,'%Y-%m-%d') as lc_receive_dt"),
+                DB::raw("DATE_FORMAT(e.bl_date,'%Y-%m-%d') as bl_dt"),
+                DB::raw("DATE_FORMAT(e.bl_release_date,'%Y-%m-%d') as bl_release_dt"),
+                DB::raw("DATE_FORMAT(e.bl_surrender_date,'%Y-%m-%d') as bl_surrender_dt"),
+                "e.cus_noting",
+                "e.assessment_date",
+                "e.examine_date",
+                "e.exp_release_date",
+                "e.ex_factory_date",
+                "e.shipping_bill_date",
+                "e.lc_receive_date",
+                "e.bl_date",
+                "e.bl_release_date",
+                "e.bl_surrender_date"
             )
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($o) use ($request) {
@@ -164,8 +174,7 @@ class ExportDocumentController extends Controller
         DB::beginTransaction();
         try {
             $old_data = DB::table('mbmcomm.export_master')->select('bl_no')->where('id', $id)->first();
-            DB::table('mbmcomm.export_master')
-                ->where('id', $id)
+            ExportMaster::find($id)
                 ->update([
                     'cus_noting' => $request->cus_noting,
                     'assessment_date' => $request->assessment_date,

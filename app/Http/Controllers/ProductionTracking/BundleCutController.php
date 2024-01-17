@@ -299,7 +299,7 @@ class BundleCutController extends Controller
         ->where('sp.bcm_id',$id)
         // ->orderBy('sp.bcss_id','asc')
         ->orderBy('sp.id','asc')
-        ->get();
+        ->get()->unique('barcode');
         // dd($slip_records);
         // dd(collect($slip_records)->groupBy('group_code')->map(function($q){
         //     return collect($q)->groupBy('bcss_id')->values()->chunk(4);

@@ -294,6 +294,14 @@
                 </span>
             </a>
         </li>
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'inventory-transaction' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/inventory-transaction') }}" class="iq-waves-effect">
+            <i class="las la-list-ol"></i>
+                <span>
+                Inventory Transaction
+                </span>
+            </a>
+        </li>
         @endif
 
         @if (auth()->user()->canany(['Store Inventory Setup']) || $user->hasRole('Super Admin'))

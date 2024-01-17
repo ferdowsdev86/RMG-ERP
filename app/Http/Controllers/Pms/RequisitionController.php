@@ -216,9 +216,9 @@ class RequisitionController extends Controller
                           data-status="1" data-type="1" data-reqtype="'.$requisition->type.'" title="'.(in_array($requisition->type,[1,2,3]) ? 'Generate IOU and Send For Approval' : 'Click Here To Send').'">
                           '.(in_array($requisition->type,[1,2,3]) ? '<i class="las la-file"></i>Generate IOU' : '<i class="la la-paper-plane"></i>Send').'</a>
                         </li>';
-                        $actions.='<li>
-                        <a href="javascript:void(0)" data-role="delete" data-src="'. route('pms.requisition.requisition.destroy', $requisition->id) .'" class="text-danger deleteBtn requisition-delete" onclick="deleteBtn($(this))"><i class="las la-trash"></i>&nbsp;Delete</a>
-                        </li>';
+                        // $actions.='<li>
+                        // <a href="javascript:void(0)" data-role="delete" data-src="'. route('pms.requisition.requisition.destroy', $requisition->id) .'" class="text-danger deleteBtn requisition-delete" onclick="deleteBtn($(this))"><i class="las la-trash"></i>&nbsp;Delete</a>
+                        // </li>';
                     }
 
                     $actions .= '<li><a target="__blank" href="'.route('pms.requisition.history',$requisition->id).'"><i class="la la-history" title="Requisition History"></i>Requisition History</a></li</a></li>';

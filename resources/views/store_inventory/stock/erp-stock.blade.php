@@ -1,5 +1,5 @@
 @extends('store_inventory.layout')
-@section('title', 'Direct Stationary Inventory')
+@section('title', 'ERP Stock')
 @push('css')
     <style>
         .vs__dropdown-toggle{

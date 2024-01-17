@@ -261,6 +261,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // po delay code upload
     Route::get('po-priority-update', 'POController@delayCodeUpdate');
     Route::get('po-rfid-update', 'POController@poRfidUpdate');
+    Route::get('po-hanger-status-update', 'POController@poHangerStatusUpdate');
 
     // BOM
     Route::get('po-bom/{id}', 'PO\BOMController@show');

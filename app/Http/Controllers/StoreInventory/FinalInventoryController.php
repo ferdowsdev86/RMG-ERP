@@ -57,8 +57,8 @@ class FinalInventoryController extends Controller
         $data['type'] = 'error';
         // dd($input);
         $validator = Validator::make($request->all(), [
-             "ware_house_id" => "required",
-             "bin_id" => "required",
+            "ware_house_id" => "required",
+            "bin_id" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -69,6 +69,7 @@ class FinalInventoryController extends Controller
         }
         DB::beginTransaction();
         try {
+            $unit_id = DB::table('mbm_store_inventory.st_warehouse')->where('id', $input['ware_house_id'])->pluck('unit_id')->first();
             $current_st_inventory = StInventory::where('item_inspection_id',$input['item_inspection_id'])
             ->where('inspection_type','Fabric')
             ->first();
@@ -167,8 +168,9 @@ class FinalInventoryController extends Controller
                     ->where('clr_id',$input['clr_id'])
                     ->update(
                         [
-
                             'qty' => $updated_stock_qty,
+                            'bin_id' => $input['bin_id'],
+                            'unit_id' => $unit_id,
                             'updated_by' => auth()->user()->id
                         ]
                     );
@@ -183,6 +185,8 @@ class FinalInventoryController extends Controller
                             'garment_qty' => $garment_qty,
                             'pi_consumption' => $pi_consumption,
                             'uom_id' => $input['uom_id'],
+                            'bin_id' => $input['bin_id'],
+                            'unit_id' => $unit_id,
                             'item_type' => 1,
                             'created_by' => auth()->user()->id
                         ]

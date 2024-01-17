@@ -117,6 +117,7 @@ class TransferShipmentScheduleController extends Controller
                     'a.ship_mode as ship_mode',
                     'a.inco_term as inco_term',
                     'a.rfid_requirement',
+                    'a.hanger_status',
                     'a.comments',
                     'a.priority_flag',
                     'a.re_cycle_flag',

@@ -319,11 +319,13 @@
                                     <label :for="'unit'">Unit</label>
                                 </div>
                             </div>
-                            <div class="col-2 pb-0">
+                            <div class="col-2 pb-0"   style="position:relative;">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" class="form-control" v-model="fields.invoice_no" id="invoice_no"/>
                                     <label for="invoice_no">{{ parseInt(fields.bill_receive_type) === 1 ? 'Invoice No' : 'Supplier Invoice No' }}</label>
+
                                 </div>
+                                <i class="fa fa-refresh generatebtn" @click="generateInvoiceNo"></i>
                             </div>
                             <div class="col-2 pb-0">
                                 <div class="form-group has-float-label has-required">
@@ -1107,6 +1109,23 @@
         </div>
         <!-- End :: Add  View Dialog Modal -->
 
+        <div class="modal right fade show" v-if="historyModal" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog"
+         aria-labelledby="right_modal_navbar" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" >
+            <div class="modal-dialog modal-lg navbar-modal" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header fixed-head">
+                        <a class="view prev_btn" @click="historyModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center" id="navbar-title-right">Bill History</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-content-result row px-2" id="content-result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" @resoldTableData="getDataLoad" />
         <CNFChargeExportModal v-if="CNFChargeExport"  :fields="fields" @hideModal="CNFChargeExport = false" @resoldTableData="getDataLoad" />
 
@@ -1136,6 +1155,7 @@ export default {
             CNFChargeExport: false,
             confirmButton: false,
             commentBox: false,
+            historyModal: false,
             btnLoader: false,
             expenseDialog: false,
             confirmDialog: false,
@@ -1966,6 +1986,24 @@ export default {
                     })
             }
         },
+        generateInvoiceNo()
+        {
+            const length = 10;
+            const currentDate = new Date();
+            const year = currentDate.getFullYear().toString().slice(-2);
+            const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+            const date = currentDate.getDate().toString().padStart(2, '0');
+
+            const characters = '0123456789';
+            let result = year + month + date;
+
+            for (let i = result.length; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * characters.length);
+                result += characters.charAt(randomIndex);
+            }
+
+            this.fields.invoice_no = result;
+        },
         checkAllInsurance()
         {
             this.checkAll = !this.checkAll;
@@ -2107,5 +2145,15 @@ export default {
     border-top: 1px solid #dee2e6;
     border-bottom-right-radius: calc(0.3rem - 1px);
     border-bottom-left-radius: calc(0.3rem - 1px);
+}
+.generatebtn{
+    position: absolute;
+    top: 17px;
+    right: 20px;
+    padding: 7px 5px;
+    width: 25px;
+    height: 25px;
+    font-size: 15px;
+    color: #089bab;
 }
 </style>

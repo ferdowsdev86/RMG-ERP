@@ -39,6 +39,13 @@ class ReportBuilderController extends Controller
         $data['items'] = DB::table('mr_cat_item')
             ->select('id', 'item_name')
             ->get();
+        $data['colors'] = material_color_by_id();
+        // $data['articles'] = article_by_id();
+        // $data['uoms'] = uom_by_id();
+        // $data['shades'] = thread_shade_by_id();
+        $data['texs'] = thread_tex_by_id();
+        // $data['tapes'] = tape_color_by_id();
+        $data['sizes'] = size_by_id();
         $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
         return view('store_inventory.reports.index', compact('data'));
     }
@@ -75,7 +82,7 @@ class ReportBuilderController extends Controller
         $result['type'] = 'success';
         $input = $request->all();
         try {
-
+            // dd($input);
             if ($input['report_type'] == 'four_point_inspection')
             {
                 $bills = $this->four_point_inspection_report($input);
@@ -158,6 +165,21 @@ class ReportBuilderController extends Controller
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'initial_inventory') {
+                $data = $this->initial_inventroy_report($input);
+                // dd($data['IE00356433']);
+                $result['data']  = $data;
+                $result['total_count']  = $data->count()??0;
+                $result['input'] = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                // if (isset($input['export']) && $input['export'] == 'excel') {
+                //     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                //     $filename .= '.xlsx';
+                //     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                // }
+
                 return response()->json($result);
             }
 
@@ -493,8 +515,6 @@ class ReportBuilderController extends Controller
         }
         return $data;
     }
-
-   
 
     public function four_point_inspection_report($input)
     {
@@ -1093,5 +1113,124 @@ class ReportBuilderController extends Controller
                 ->value('m.comment');
 
         return $data;
+    }
+
+    public function initial_inventroy_report($input)
+    {
+        // dd($input);
+        $getItem = item_by_id();
+        $getUnit = unit_by_id();
+        $getBuyer = buyer_by_id();
+        $getSupplier = supplier_by_id();
+        $getUom = uom_by_id();
+        $getUser = DB::table('users')->pluck('name', 'id');
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        $query = DB::table('mbm_store_inventory.gate_in as gi')
+            ->select('gi.id', 'gid.id as gid_id', 'gi.challan_no', 'gi.inv_no', 'gi.mr_cat_id', 'gi.mr_supplier_id', 'gi.mr_buyer_b_id', 'gi.receive_date', 'gi.received_by', 'gid.cm_pi_details_id', 'gid.receive_qty', 'gid.depends_on', 'gid.order_id', 'gid.mr_cat_item_id', 'gid.stl_id', 'gid.mr_order_bom_costing_booking_id', 'o.order_code', 's.stl_no', 's.stl_id', 'gid.pi_uom_id','gi.unit_id')
+            ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gi.id', 'gid.gate_in_id')
+            ->leftJoin('mr_order_entry as o', 'gid.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->whereBetween('gi.receive_date', [$from_date, $to_date])
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('gi.unit_id', $input['unit']);
+            })
+            ->when(isset($input['category']) && $input['category'] != '', function ($q) use ($input) {
+                $q->where('gi.mr_cat_id', $input['category']);
+            })
+            ->whereNotNull('gid.id')
+            ->get();
+        $giId = collect($query)->pluck('id')->unique();
+        $accGiId = collect($query)->whereNotIn('mr_cat_id', [1])->pluck('id')->unique();
+        $fabricGateId = collect($query)->where('mr_cat_id', 1)->pluck('gid_id')->unique();
+        $accGateId = collect($query)->whereNotIn('mr_cat_id', [1])->pluck('gid_id')->unique();
+        // st inventory
+        if(count($giId) > 0){
+            $stInventory = DB::table('mbm_store_inventory.st_inventory')
+                ->select('ware_house_id', 'bin_id', 'roll', 'inspection_type', 'item_id', 'gate_in_details_id', DB::raw("CONCAT_WS('-', gate_in_details_id, item_id) as uniq_item"))
+                ->whereIn('gate_in_id', $giId)
+                ->get()
+                ->keyBy('uniq_item');
+        }else{
+            $stInventory = [];
+        }
+        // dd($fabricGateId, $accGateId);
+        if(count($fabricGateId) > 0){
+            $fabricInfo = DB::table('mbm_store_inventory.st_inspection_fabric')
+                ->select('gi_child_id', 'sup_roll_no', 'shrinkage_group', 'shade', 'roll_no', 'act_yds', 'inv_yds')
+                ->whereIn('gi_child_id', $fabricGateId)
+                ->get()
+                ->groupBy('gi_child_id', true);
+            
+        }else{
+            $fabricInfo = [];
+        }
+
+        if(count($accGateId) > 0){
+            $accInfo = DB::table('mbm_store_inventory.st_accessories_details')
+                ->select('gate_in_details_id', 'mr_cat_item_id', 'pi_uom_id', 'clr_id', 'tex_id', 'brand', 'size_length', 'size_id', 'size', 'receive_qty', 'qty')
+                ->whereIn('gate_in_details_id', $accGateId)
+                ->get()
+                ->groupBy('gate_in_details_id', true);
+            $accInspection = DB::table('mbm_store_inventory.st_accessories_inspection_summary')
+                ->select('gate_in_id', DB::raw("CONCAT_WS('-', gi_child_id, mr_cat_item_id) as uniq_item"), 'inspection_result', 'one_pt_five_status')
+                ->whereIn('gate_in_id', $accGiId)
+                ->get()->keyBy('uniq_item');
+        }else{
+            $accInfo = [];
+            $accInspection = [];
+        }
+        
+        // dd($fabricInfo[453], $accInfo);
+        $query = collect($query)->map(function($q)use($getBuyer, $getSupplier, $getItem, $getUser, $getUom, $fabricInfo, $accInfo, $getUnit, $stInventory, $accInspection){
+            $q->unit = $getUnit[$q->unit_id]['hr_unit_short_name']??'';
+            $q->uom = $getUom[$q->pi_uom_id]->measurement_name??'Piece';
+            $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]->b_shortname;
+            $q->supplier_name = $getSupplier[$q->mr_supplier_id]->sup_name;
+            $q->user = $getUser[$q->received_by]??'';
+            $q->item_name = $getItem[$q->mr_cat_item_id]->item_name;
+            $q->challan_no = $q->challan_no != ''?$q->challan_no:$q->inv_no;
+            if($q->mr_cat_id == 1){
+                $q->details = $fabricInfo[$q->gid_id]??[];
+                $q->total_qty = collect($q->details)->sum('inv_yds')??0;
+                $q->fib_bin = $stInventory[$q->gid_id.'-'.$q->mr_cat_item_id]??[];
+                if(count($q->details) > 0){
+                    $q->mr_cat_id == 2;
+                }
+            }else{
+                $q->details = $accInfo[$q->gid_id]??[];
+                $q->total_qty = collect($q->details)->sum('qty')??0;
+                $acc_inspection = $accInspection[$q->gid_id.'-'.$q->mr_cat_item_id]??'';
+                $q->acc_inspection = 'Padding';
+                if($acc_inspection !=''){
+                    if($acc_inspection->inspection_result == 1){
+                        $q->acc_inspection = 'Pass';
+                    }elseif($acc_inspection->inspection_result == 2){
+                        $q->acc_inspection = 'Fail';
+                    }
+                }
+                $acc_bin = $stInventory[$q->gid_id.'-'.$q->mr_cat_item_id]??'';
+                $q->acc_bin = 'Pending';
+                if($acc_bin !=''){
+                    $q->acc_bin = 'Done';
+                }
+            }
+            $q->details_count = count($q->details);
+            return $q;
+        });
+        $challanData = collect($query)->groupBy('challan_no', true)
+            ->map(function($q, $k){
+                $pd = $q->first();
+                $p = (object)[];
+                $p->challan_no = $pd->challan_no;
+                $p->unit = $pd->unit;
+                $p->receive_date = $pd->receive_date;
+                $p->supplier_name = $pd->supplier_name;
+                $p->buyer_name = $pd->buyer_name;
+                $p->user = $pd->user;
+                $p->value = $q;
+                return $p;
+            });  
+        return $challanData;
     }
 }

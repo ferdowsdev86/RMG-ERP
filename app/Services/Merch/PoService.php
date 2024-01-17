@@ -1276,9 +1276,9 @@ class PoService
         $multiPo = [];
         $summeryValue = [];
         $totalPoQty = 0;
-        $buyer_contract = '';
         foreach ($pages as $key => $sheets) {
             $colorWise = [];
+            $buyer_contract = '';
             $multiSheets = array_filter($sheets);
             $itemFlag = 0;
             $sizeQtyFlag = 0;

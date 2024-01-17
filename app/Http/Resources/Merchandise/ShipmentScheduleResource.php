@@ -62,6 +62,8 @@ class ShipmentScheduleResource extends JsonResource
             'po_type' => $this->po_type,
             'techpack' => $this->techpack,
             'stl_garment_description' => $this->stl_garment_description,
+            'hanger_status' => $this->hanger_status,
+            'rfid_requirement' => $this->rfid_requirement,
         ];
     }
 }

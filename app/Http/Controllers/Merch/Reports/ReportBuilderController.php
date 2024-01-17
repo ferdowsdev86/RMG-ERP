@@ -1528,8 +1528,8 @@ class ReportBuilderController extends Controller
             });
         $getPI = collect($getPI)->map(function($q)use($buyer, $supplier, $sales_contract, $item){
             $q->pi_no = Str::limit($q->pi_no, 20);
-            $q->buyer = $buyer[$q->mr_buyer_b_id]->b_name;
-            $q->supplier = $supplier[$q->mr_supplier_sup_id]->sup_name;
+            $q->buyer = $buyer[$q->mr_buyer_b_id]->b_name??'n/a';
+            $q->supplier = $supplier[$q->mr_supplier_sup_id]->sup_name??'n/a';
             $q->sales_contract = isset($sales_contract[$q->order_id]->lc_contract_no) ? $sales_contract[$q->order_id]->lc_contract_no : '';
             $q->file_no = isset($sales_contract[$q->order_id]->file_no) ? $sales_contract[$q->order_id]->file_no : '';
             $q->item_category = $item[$q->mr_cat_item_id]->mcat_id == 1?'Fabric':'Trims';

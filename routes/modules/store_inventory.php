@@ -195,8 +195,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     Route::get('erp-stock', 'StockController@eprStock');
-    Route::get('get-erp-stock', 'StockController@postStock');
-    Route::post('get-erp-stock', 'StockController@postStock');
+    Route::get('erp-inventory-stock', 'StockController@eprInventoryStock');
+    Route::post('erp-inventory-stock', 'StockController@eprInventoryStock');
+    Route::get('xhr-get-erp-stock-items', 'StockController@erpStockItems');
+
+    Route::get('inventory-transaction', 'StockController@getInventoryTransaction');
+    Route::get('xhr-inventory-transaction', 'StockController@postInventoryTransaction');
+    Route::post('xhr-inventory-transaction', 'StockController@postInventoryTransaction');
     Route::get('get-erp-stock-items', 'StockController@getErpStockItems');
 
     // Stock

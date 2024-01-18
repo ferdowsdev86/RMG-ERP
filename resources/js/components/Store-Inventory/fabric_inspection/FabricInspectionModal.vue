@@ -1262,7 +1262,7 @@ export default {
                 this.slip_data.article = roll.article;
                 this.slip_data.color = color;
                 this.slip_data.gate_in_data = this.gate_in_data;
-                console.log(this.slip_data);
+                // console.log(this.slip_data, roll);
                 this.printDialog = true;
             }, 10);
         },

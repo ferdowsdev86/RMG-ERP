@@ -690,7 +690,7 @@ class FabricInspectionController extends Controller
                 'cpm.pi_no',
                 'gid.order_id',
                 DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"),
-                'art.art_name', 'o.order_code', 'o.order_qty', 'art.composition'
+                'art.art_name', 'o.order_code', 'o.order_qty', 'art.composition', 'gst.stl_no'
             )
             ->get();
             $ordWiseInfo = collect($data['gate_id_details'])->keyBy('order_id');
@@ -723,6 +723,7 @@ class FabricInspectionController extends Controller
                 $q->order_qty = $ordWiseInfo[$q->order_id]->order_qty??0;
                 $q->article = $ordWiseInfo[$q->order_id]->art_name??0;
                 $q->composition = $ordWiseInfo[$q->order_id]->composition??0;
+                $q->stl_no = $ordWiseInfo[$q->order_id]->stl_no??0;
                 $q->po_id = isset($roll_po[$q->id]) ? $roll_po[$q->id] : '';
                 return $q;
             });

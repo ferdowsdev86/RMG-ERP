@@ -472,6 +472,207 @@ class RequestProposalController extends Controller
         }
     }
 
+
+    public function requisitionAssign(){
+
+        $title = 'Assign Requisition List';
+        $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
+        $to = request()->has('to') ? request()->get('to') : date('Y-m-t');
+        $category_id = request()->has('category_id') ? request()->get('category_id') : 0;
+        $department_id = request()->has('department_id') ? request()->get('department_id') : 0;
+        $requisition_by = request()->has('requisition_by') ? request()->get('requisition_by') : 0;
+
+        $categories = Category::doesntHave('category')
+        ->get();
+
+        $departments = Requisition::join('users','users.id','=','requisitions.author_id')
+        ->join('hr_as_basic_info','hr_as_basic_info.associate_id','=','users.associate_id')
+        ->join('hr_department','hr_department.hr_department_id','=','hr_as_basic_info.as_department_id')
+        ->groupBy('hr_department.hr_department_id')
+        ->where(function($query){
+            return $query->where([
+                'status'=>1,
+                'approved_id'=>1,
+                'is_send_to_rfp'=>'yes',
+                'delivery_status'=>'processing',
+                'is_po_generate'=>'no',
+            ])->orWhere('request_status','rfp');
+        })
+        ->get([
+            'hr_department.hr_department_id',
+            'hr_department.hr_department_name'
+        ]);
+
+        $userList = Requisition::join('users','users.id','=','requisitions.author_id')
+            ->groupBy('requisitions.author_id')
+            ->where(function ($query){
+                return $query->where([
+                'requisitions.status' => 1,
+                'requisitions.approved_id' => 1,
+                'requisitions.is_send_to_rfp' => 'yes',
+                'requisitions.delivery_status' => 'processing',
+                'requisitions.is_po_generate' => 'no'
+            ])->orWhere('requisitions.request_status','rfp');
+            })
+            ->get(['users.id','users.name']);
+
+        try {
+
+            $requisitions = Requisition::with([
+                'items.product.category.category',
+                'relUsersList.employee.unit'
+            ])
+            ->when(strtotime($from)>0, function($query) use($from){
+                return $query->whereDate('requisition_date', '>=', $from);
+            })
+            ->when(strtotime($to)>0, function($query) use($to){
+                return $query->whereDate('requisition_date', '<=', $to);
+            })
+            ->when($department_id>0, function($query) use($department_id){
+                return $query->whereHas('relUsersList.employee', function($query) use($department_id){
+                    return $query->where('as_department_id', $department_id);
+                });
+            })
+            ->when($requisition_by>0, function($query) use($requisition_by){
+                return $query->where('author_id',$requisition_by);
+            })
+            ->when($category_id>0, function($query) use($category_id){
+                return $query->whereHas('items.product.category.category', function($query) use($category_id){
+                    return $query->where('id', $category_id);
+                });
+            })->where(function($query){
+                return $query->where([
+                    'status' => 1,
+                    'approved_id' => 1,
+                    'is_send_to_rfp' => 'yes',
+                    'delivery_status' => 'processing',
+                    'is_po_generate' => 'no',
+                ])->orWhere('request_status','rfp');
+            })->when(!datatableOrdering(), function($query){
+                return $query->orderby('reference_no', 'desc');
+            });
+
+            if (request()->ajax()) {
+                return Datatables::of($requisitions)
+                ->addIndexColumn()
+                ->editColumn('reference_no', function($values){
+                    return  '<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-link">'.$values->reference_no.'</a>';
+                })
+                ->editColumn('requisition_date', function($values){
+                    return date('Y-m-d',strtotime($values->requisition_date));
+                })
+                ->filterColumn('requisition_date', function ($query, $keyword) {
+                    $query->where('requisition_date', 'LIKE', '%'.$keyword.'%');
+                })
+                ->orderColumn('requisition_date', function ($query, $order) {
+                    return $query->orderBy('requisition_date', $order);
+                })
+                ->addColumn('product_category', function($values){
+                    return isset($values->items[0]->product->category->category->name)?$values->items[0]->product->category->category->name:'';
+                })
+                ->filterColumn('product_category', function ($query, $keyword) {
+                    return $query->whereHas('items.product.category.category', function ($query) use($keyword) {
+                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('product_category', function ($query, $order) {
+                    return pleaseSortMe($query, $order, RequisitionItem::select('main_category.name')
+                        ->join('products', 'products.id', '=', 'requisition_items.product_id')
+                        ->join('categories as sub_category', 'sub_category.id', '=', 'products.category_id')
+                        ->join('categories as main_category', 'main_category.id', '=', 'sub_category.parent_id')
+                        ->whereColumn('requisition_items.requisition_id', 'requisitions.id')
+                        ->take(1)
+                    );
+                })
+                ->addColumn('unit', function($values){
+                    return isset($values->relUsersList->employee->unit->hr_unit_short_name)?$values->relUsersList->employee->unit->hr_unit_short_name:'';
+                })
+                ->filterColumn('unit', function ($query, $keyword) {
+                    return $query->whereHas('relUsersList.employee.unit', function ($query) use($keyword) {
+                        $query->where('hr_unit_short_name', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('unit', function ($query, $order) {
+                    return pleaseSortMe($query, $order, User::select('hr_unit.hr_unit_short_name')
+                        ->join('hr_as_basic_info', 'hr_as_basic_info.associate_id', '=', 'users.associate_id')
+                        ->join('hr_unit', 'hr_unit.hr_unit_id', '=', 'hr_as_basic_info.as_unit_id')
+                        ->whereColumn('users.id', 'requisitions.author_id')
+                        ->take(1)
+                    );
+                })
+                ->addColumn('department', function($values){
+                    return isset($values->relUsersList->employee->department->hr_department_name)?$values->relUsersList->employee->department->hr_department_name:'';
+                })
+                ->filterColumn('department', function ($query, $keyword) {
+                    return $query->whereHas('relUsersList.employee.department', function ($query) use($keyword) {
+                        $query->where('hr_department_name', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('department', function ($query, $order) {
+                    return pleaseSortMe($query, $order, User::select('hr_department.hr_department_name')
+                        ->join('hr_as_basic_info', 'hr_as_basic_info.associate_id', '=', 'users.associate_id')
+                        ->join('hr_department', 'hr_department.hr_department_id', '=', 'hr_as_basic_info.as_department_id')
+                        ->whereColumn('users.id', 'requisitions.author_id')
+                        ->take(1)
+                    );
+                })
+                ->addColumn('requisition_by', function($values){
+                    return isset($values->relUsersList->name)? $values->relUsersList->name :'';
+                })
+                ->filterColumn('requisition_by', function ($query, $keyword) {
+                    return $query->whereHas('relUsersList', function ($query) use($keyword) {
+                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('requisition_by', function ($query, $order) {
+                    return pleaseSortMe($query, $order, User::select('users.name')
+                        ->whereColumn('users.id', 'requisitions.author_id')
+                        ->take(1)
+                    );
+                })
+                ->addColumn('attachment', function($values){
+                        $attachment ='';
+                        if(auth()->user()->hasRole('Employee') || auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department')){
+                            if(!empty($values->attachment) && file_exists(public_path($values->attachment))){
+                                $attachment.='<a href="'. url($values->attachment) .'" target="_blank" class="btn btn-xs btn-primary"><i class="las la-paperclip"></i>Attachment</a>';
+                            }
+                        }
+
+                        return $attachment;
+                    })
+                ->addColumn('actions', function($values){
+                    $actions = '';
+                    // $actions.='<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown"><span id="statusName'.$values->id.'"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></span></button><ul class="dropdown-menu">';
+                    //         $actions .='<li><a class="convertToRfp" data-src="'.route('pms.rfp.convert.to.rfp').'" onclick="convertToRfp($(this))" data-id="'.$values->id.'" title="Prepare to RFP" >Prepare To RFP</a></li>';
+                    //         $actions .='<li><a target="__blank" href="'.route('pms.rfp.send.to.purchase',$values->id).'" title="Direct Purchase">Direct Purchase</a></li>';
+                    // $actions.='</ul></div>';
+                    return $actions;
+                })
+                ->rawColumns(['reference_no','attachment','actions'])
+             //   ->rawColumns(['reference_no','attachment'])
+                ->make(true);
+            }
+
+             $data=[
+                'title' => $title,
+                'userList' => $userList,
+                'departments' => $departments,
+                'from' => $from,
+                'to' => $to,
+                'category_id' => $category_id,
+                'requisition_by' => $requisition_by,
+                'department_id' => $department_id,
+                'categories' => $categories,
+                'headerColumns' => $this->reqHeaderColumns(),
+            ];
+
+            return view('pms.backend.pages.rfp.assign-requisition-index',$data);
+
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
     /**
      * Convert to request for proposal.
      *
@@ -1433,5 +1634,46 @@ class RequestProposalController extends Controller
         }catch(\Throwable $th){
             return $this->backWithWarning($th->getMessage());
         }
+    }
+
+    public function storeAssignBy(Request $request)
+    {
+      
+        DB::beginTransaction();
+        try {
+
+
+            $requisition_no = $request->requisition_no;
+            $product_id = $request->product_id;
+            $product_name = $request->product_name;
+            $product_attribute = $request->product_attribute;
+            $assign_by = $request->assign_by;
+
+         foreach($product_id as $x => $val) 
+            {
+            if($assign_by[$x]){
+            DB::table('pms.assign_requisition')
+            ->updateOrInsert(
+                ['requisition_no' => $requisition_no, 'product_id' => $product_id[$x]],
+                [
+                    'assign_by' => $assign_by[$x],
+                    'requisition_no' => $requisition_no,
+                    'product_id' => $product_id[$x],
+                    'product_name' =>$product_name[$x],
+                    'product_attribute' =>$product_attribute[$x],
+                    'created_by' =>auth()->user()->id,
+                    'created_at' =>date("Y-m-d H:i:s")
+                ]
+            );
+        } 
+            }
+
+          
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+           $data['message']=$th->getMessage();
+        }
+        // return response()->json($data);
     }
 }

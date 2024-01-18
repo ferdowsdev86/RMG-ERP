@@ -215,7 +215,7 @@ class ManagementReportBuilderController extends Controller
         $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
         $erp_files = collect(DB::select("SELECT f.id,f.file_no as fno,
         (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
-         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE f.type=1 AND f.close_date IS NULL"))
          ->whereNotNull('bnk')->groupBy('id')->map(function($q){ return collect($q)->first();})->all();
 
         $sales_contracts = SalesContract::with('last_locked_amend')
@@ -225,11 +225,13 @@ class ManagementReportBuilderController extends Controller
         ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
             $q->whereIn('mr_buyer_b_id',$buyer_ids);
         })
-        ->whereNull('close_date')
+        // ->whereNull('close_date')
         ->orderBy('hr_unit_id','asc')
         ->orderBy('mr_buyer_b_id','asc')
         ->orderBy('id','asc')
         ->get();
+
+
         //BTB
         $cm_pi = DB::table("cm_pi_master")
         ->whereIn('contract_id',collect($sales_contracts)->pluck('id')->all())
@@ -2729,7 +2731,8 @@ class ManagementReportBuilderController extends Controller
                 WHEN b.b_shortname = 'Next' THEN 'NXT'
                 ELSE b.b_shortname END) FROM cm_sales_contract as sc INNER JOIN mr_buyer as b ON sc.mr_buyer_b_id = b.b_id WHERE sc.file_no_id = f.id LIMIT 1) as byr,
         (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
-         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bank FROM cm_file as f WHERE type=1"))->whereNotNull('bank')->all();
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bank FROM cm_file as f WHERE f.type=1 AND f.close_date IS NULL"))
+         ->whereNotNull('bank')->all();
         if(count($file_no) > 0){
             $erp_files = collect($erp_files)->whereIn('fno',$file_no)->all();
         }
@@ -2739,6 +2742,7 @@ class ManagementReportBuilderController extends Controller
         if(count($unit) > 0){
             $erp_files = collect($erp_files)->whereIn('unit',$unit)->all();
         }
+
         $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
 
         // $btb = $oracleDB->table('BTB_CHILD')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();

@@ -884,6 +884,50 @@ class StoreController extends Controller
         }
     }
 
+    public function assignRequisition($id){
+        try {
+
+            $title = 'Assign Requisition';
+
+            $requisition = Requisition::with([
+                'relRequisitionDelivery.relDeliveryItems',
+                'items.product.relInventoryDetails',
+                'items.product.category.category',
+                'items.product.productUnit',
+                'items.product.attributes.attributeOption.attribute',
+                'relUsersList.employee.unit',
+                'relUsersList.employee.department',
+                'relUsersList.employee.location',
+                'projectTask.subDeliverable.deliverable.project'
+            ])
+            // ->when(isset(auth()->user()->employee->as_unit_id), function($query){
+            //     return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);
+            // })
+            ->findOrFail($id);
+
+            $requisition['requisition_qty']=$requisition->items->sum('qty');
+
+            $requisition->relRequisitionDelivery->each(function ($item,$i){
+             
+                $item['delivery_qty']= $item->relDeliveryItems->sum('delivery_qty');
+            });
+            $requisition['total_delivery_qty']=$requisition->relRequisitionDelivery->sum('delivery_qty');
+
+            $purchaseUser = [ '21E020033C','97G020005C','22E020040C','18A020006C','16H020026C','21F020036C','97F020003C','23K020046C'];
+
+            
+
+            $userList=User::select('users.name','users.id')->whereIn('associate_id',$purchaseUser)->get();
+
+           
+
+            return view('pms.backend.pages.store.store-inventory-assign', compact('title','requisition','userList'));
+
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
     /**
     * Confirm delivery data return to store inventory compare delivery .
     * @param  \Illuminate\Http\Request  $request

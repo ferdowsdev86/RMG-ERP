@@ -108,7 +108,7 @@
                                                             <td>3.</td>
                                                             <td>Invoice No. {{ item.import_master.inv_no }}</td>
                                                             <td style="text-align:left;">Dt. {{ item.import_master.inv_date }}</td>
-                                                            <td style="text-align:right;">{{ item.currency_symbol ? item.currency_symbol : '$' }} {{ item.import_master.pkg_value }}</td>
+                                                            <td style="text-align:right;">{{ item.import_master.currency_symbol ? item.import_master.currency_symbol : '$' }} {{ item.import_master.pkg_value }}</td>
                                                             <td style="text-align:right;">(B.E.)</td>
                                                             <td style="text-align:center;">(1+3)</td>
                                                             <td>4 copies</td>
@@ -181,7 +181,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td>11.</td>
-                                                            <td colspan="3">Marine cover Note No. MC-{{ item.import_master.marine_cover_no }}</td>
+                                                            <td colspan="3">Marine cover Note No. {{ item.import_master.marine_cover_no }}</td>
                                                             <td style="text-align:right;">(P. COPY)</td>
                                                             <td></td>
                                                             <td>1 copy</td>

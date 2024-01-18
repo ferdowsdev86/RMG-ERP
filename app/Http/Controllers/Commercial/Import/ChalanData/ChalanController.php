@@ -2888,11 +2888,12 @@ class ChalanController extends Controller
 
             $btb_child = DB::table('mbmcomm.btb_child_pi as bpi')
                 ->join('mbmcomm.btb_child as bc', 'bpi.btb_child_id', 'bc.id')
+                ->join('mbmcomm.btb_child_insurance as bci','bc.id', 'bci.btb_child_id')
                 ->where('bpi.cm_pi_master_id', $pi_master_id)
-                ->select('bc.*')
+                ->select('bc.*','bci.mc_prefix_code')
                 ->first();
 
-            $import_master->marine_cover_no = $btb_child ? $btb_child->marine_cover_no : "";
+            $import_master->marine_cover_no = $btb_child ? $btb_child->mc_prefix_code : "";
             $import_master->lca_no = $btb_child ? $btb_child->lca_no : "";
             $import_master->last_ship_date = $btb_child ? date('d-M-y', strtotime($btb_child->last_ship_date)) : "";
             $import_master->pkg_value = number_format($import_master->pkg_value, 2, '.', ',');

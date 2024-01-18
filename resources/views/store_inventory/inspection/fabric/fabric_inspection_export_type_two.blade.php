@@ -178,12 +178,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="2"></td>
             @if ($no_of_wash==1)
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataLastPart[1]}}
+                {{$shrinkageGroupDataLastPart[1]??''}}
             </td>
             @else
             <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataLastPart[1]}}
+                {{$shrinkageGroupDataLastPart[1]??''}}
             </td>
             @endif
         </tr>
@@ -222,12 +222,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="2"></td>
             @if ($no_of_wash==1)
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataLastPart[2]}}
+                {{$shrinkageGroupDataLastPart[2]??''}}
             </td>
             @else
             <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataLastPart[2]}}
+                {{$shrinkageGroupDataLastPart[2]??''}}
             </td>
             @endif
         </tr>
@@ -327,12 +327,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="2"></td>
             @if ($no_of_wash==1)
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[1]}}
+                {{$shrinkageGroupDataArray[1]??''}}
             </td>
             @else
             <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[1]}}
+                {{$shrinkageGroupDataArray[1]??''}}
             </td>
             @endif
         </tr>
@@ -371,12 +371,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="2"></td>
             @if ($no_of_wash==1)
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[2]}}
+                {{$shrinkageGroupDataArray[2]??''}}
             </td>
             @else
             <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[2]}}
+                {{$shrinkageGroupDataArray[2]??''}}
             </td>
             @endif
         </tr>
@@ -479,7 +479,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             @else
             <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[0]}}
+                {{$shrinkageGroupDataArray[0]??''}}
             </td>
             @endif
         </tr>
@@ -518,12 +518,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="2"></td>
             @if ($no_of_wash==1)
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[1]}}
+                {{$shrinkageGroupDataArray[1]??''}}
             </td>
             @else
             <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[1]}}
+                {{$shrinkageGroupDataArray[1]??''}}
             </td>
             @endif
         </tr>
@@ -668,7 +668,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             @else
             <td colspan="{{ (4*($no_of_wash-1)) }}"></td>
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
-                {{$shrinkageGroupDataArray[0]}}
+                {{$shrinkageGroupDataArray[0]??''}}
             </td>
             @endif
         </tr>
@@ -1042,6 +1042,4 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         @endforeach
     </tbody>
 </table>
-@php
-// dd('🤪');
-@endphp
+

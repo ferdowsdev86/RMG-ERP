@@ -933,14 +933,19 @@ class FabricInspectionController extends Controller
                     $data = $value[0];
                     $countAllData = collect($inspection_data_all)->where('shrinkage_group', $key)->count();
 
-                    $data_sg = $data_shrinkage_group[$data->shrinkage_group];
-                    $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . $data_sg->min_length_percentage . ' to ' . $data_sg->max_length_percentage . ' %, ' . 'W= ' . $data_sg->min_width_percentage . ' to ' . $data_sg->max_width_percentage . ' %= ' . $countAllData . ' rl ';
+                    $data_sg = $data_shrinkage_group[$data->shrinkage_group]??'';
+                    if($data_sg != ''){
+                        $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . $data_sg->min_length_percentage . ' to ' . $data_sg->max_length_percentage . ' %, ' . 'W= ' . $data_sg->min_width_percentage . ' to ' . $data_sg->max_width_percentage . ' %= ' . $countAllData . ' rl ';
+                    }else{
+                        $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . '' . ' to ' . '' . ' %, ' . 'W= ' . '' . ' to ' . '' . ' %= ' . $countAllData . ' rl ';
+                    }
+                    
                     return $value->shrinkage_string;
                 });
             } else {
                 $data['shrinkageGroupData'] = [];
             }
-
+            
             $color = material_color_by_id();
             $gate_id_details = DB::table('mbm_store_inventory.gate_in_details as gid')
             ->leftJoin('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
@@ -983,6 +988,7 @@ class FabricInspectionController extends Controller
             $data['gate']->color = $request->ref_clr_name ?? null;
             $data['exp_type'] = $request->type;
             $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
+            
             $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->where('gate_in_id', $request->gate_in_id ?? null)->where('ref_clr_name', $request->ref_clr_name ?? null)->where('reference_clr_id', $request->reference_clr_id ?? null)->where('reference_clr_code', $request->reference_clr_code ?? null)->where('stl_id', $request->stl_id ?? null)->first();
             if ($request->type == '4') {
                 $filename .= '.xlsx';

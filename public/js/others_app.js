@@ -3864,6 +3864,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       CNFChargeExport: false,
       confirmButton: false,
       commentBox: false,
+      historyModal: false,
       btnLoader: false,
       expenseDialog: false,
       confirmDialog: false,
@@ -4695,6 +4696,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           _this16.errors = true;
         });
       }
+    },
+    generateInvoiceNo: function generateInvoiceNo() {
+      var length = 10;
+      var currentDate = new Date();
+      var year = currentDate.getFullYear().toString().slice(-2);
+      var month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+      var date = currentDate.getDate().toString().padStart(2, '0');
+      var characters = '0123456789';
+      var result = year + month + date;
+      for (var i = result.length; i < length; i++) {
+        var randomIndex = Math.floor(Math.random() * characters.length);
+        result += characters.charAt(randomIndex);
+      }
+      this.fields.invoice_no = result;
     },
     checkAllInsurance: function checkAllInsurance() {
       this.checkAll = !this.checkAll;
@@ -13224,46 +13239,53 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     calculate_plan_efficiency: function calculate_plan_efficiency(line_data) {
       var plan_man_hours = this.calculate_plan_man_hours(line_data);
       var plan_sah = this.calculate_plan_sah(line_data);
-      return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+      var total = 0;
+      var count = line_data.length;
+      line_data.map(function (data) {
+        total += parseFloat(data.plan_target_efficiency);
+      });
+      return isFinite(total / count) ? (total / count).toFixed(2) + '%' : '0%';
+
+      // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_grant_plan_efficiency: function calculate_grant_plan_efficiency(data) {
       var plan_man_hours = this.calculate_grant_plan_man_hours(data);
       var plan_sah = this.calculate_grant_plan_sah(data);
-      return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+      var total = 0;
+      var count = 0;
+      data.map(function (d) {
+        d.map(function (e) {
+          total += parseFloat(e.plan_target_efficiency);
+          count++;
+        });
+      });
+      return isFinite(total / count) ? (total / count).toFixed(2) + '%' : '0%';
+      // console.log(totalPlanTargetEfficiency, data.length);
+      // return (totalPlanTargetEfficiency / data.length).toFixed(2) + "%";
+
+      // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_efficiency: function calculate_efficiency(line_data) {
-      // if (line_data[0].hr_floor_name == "9TH FLOOR") {
-      //     let actual_man_hours = 0;
-      //     Object.values(line_data).forEach((item) => {
-      //         actual_man_hours += parseFloat((item.total_man_hrs == null || isNaN(item.total_man_hrs) ? 0 : parseFloat(item.total_man_hrs)));
-      //     });
-
-      //     let actual_sah = 0;
-      //     Object.values(line_data).forEach((item) => {
-      //         actual_sah += parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
-      //             0 : parseFloat(item.output_qty)) *
-      //             (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-      //                 parseFloat(item.production_smv))) / 60);
-      //     });
-      //     console.log(actual_man_hours, actual_sah, (((actual_sah/ actual_man_hours) * 100) / line_data.length).toFixed(2))
-      // }
-      // let x = Object.assign({}, line_data);
-
-      // line_data.map(data => {
-      //     if (data.hr_line_name == 21) {
-      //         // console.log(data);
-      //     }
-      // });
+      var showPercentage = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
       var plan_man_hours = this.calculate_actual_man_hours(line_data);
       var plan_sah = this.calculate_actual_sah(line_data);
-      return isFinite(plan_sah / plan_man_hours) ? (parseFloat(plan_sah / plan_man_hours) * 100 / line_data.length).toFixed(2) + '%' : '0%';
+      var output = isFinite(plan_sah / plan_man_hours) ? (parseFloat(plan_sah / plan_man_hours) * 100 / line_data.length).toFixed(2) : '0';
+      return showPercentage ? "".concat(output, "%") : output;
 
       // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_grant_efficiency: function calculate_grant_efficiency(data) {
+      var _this2 = this;
       var plan_man_hours = this.calculate_grant_actual_man_hours(data);
       var plan_sah = this.calculate_grant_actual_sah(data);
-      return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+      var total = 0;
+      var count = data.length;
+      data.map(function (d) {
+        total += _this2.calculate_efficiency(d, false);
+      });
+      return isFinite(total / count) ? parseFloat(total / count).toFixed(2) + '%' : '0%';
+
+      // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
     },
     calculate_plan_target: function calculate_plan_target(line_data) {
       var plan_target = 0;
@@ -19186,7 +19208,10 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-2 pb-0"
+    staticClass: "col-2 pb-0",
+    staticStyle: {
+      position: "relative"
+    }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
@@ -19214,7 +19239,12 @@ var render = function render() {
     attrs: {
       "for": "invoice_no"
     }
-  }, [_vm._v(_vm._s(parseInt(_vm.fields.bill_receive_type) === 1 ? "Invoice No" : "Supplier Invoice No"))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(parseInt(_vm.fields.bill_receive_type) === 1 ? "Invoice No" : "Supplier Invoice No"))])]), _vm._v(" "), _c("i", {
+    staticClass: "fa fa-refresh generatebtn",
+    on: {
+      click: _vm.generateInvoiceNo
+    }
+  })]), _vm._v(" "), _c("div", {
     staticClass: "col-2 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -20806,7 +20836,53 @@ var render = function render() {
         _vm.viewDialog = false;
       }
     }
-  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.CNFChargeImport ? _c("CNFChargeImportModal", {
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.historyModal ? _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "right_modal_navbar",
+      "data-keyboard": "false",
+      "data-backdrop": "static",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "right_modal_navbar"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg navbar-modal",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header fixed-head"
+  }, [_c("a", {
+    staticClass: "view prev_btn",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: function click($event) {
+        _vm.historyModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center",
+    attrs: {
+      id: "navbar-title-right"
+    }
+  }, [_vm._v("Bill History")])]), _vm._v(" "), _vm._m(19)])])]) : _vm._e(), _vm._v(" "), _vm.CNFChargeImport ? _c("CNFChargeImportModal", {
     attrs: {
       fields: _vm.fields
     },
@@ -20961,6 +21037,17 @@ var staticRenderFns = [function () {
   }, [_vm._v("Description")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Amount")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticClass: "modal-content-result row px-2",
+    attrs: {
+      id: "content-result"
+    }
+  })]);
 }];
 render._withStripped = true;
 
@@ -26200,7 +26287,7 @@ __webpack_require__.r(__webpack_exports__);
 var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", [_vm.item.status == 0 ? _c("a", {
+  return _c("div", [[0, 2, 4, 6, 8].includes(parseInt(_vm.item.status)) ? _c("a", {
     staticClass: "btn btn-xs btn-primary text-white",
     on: {
       click: function click($event) {
@@ -26209,7 +26296,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-paper-plane-o bigger-120"
-  })]) : _vm._e(), _vm._v(" "), _vm.item.status == 0 ? _c("a", {
+  })]) : _vm._e(), _vm._v(" "), [0, 2, 4, 6, 8].includes(parseInt(_vm.item.status)) ? _c("a", {
     staticClass: "btn btn-xs btn-info text-white",
     on: {
       click: function click($event) {
@@ -50840,7 +50927,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\r\n.vs__search[data-v-71ec8703]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\r\n    height: 238px;\r\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#right_modal_item .modal-header[data-v-71ec8703] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n#right_modal_item .modal-header[data-v-71ec8703] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n#right_modal_item .modal-footer[data-v-71ec8703] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n#right_modal_item .modal-footer[data-v-71ec8703] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\r\n.vs__search[data-v-71ec8703]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\r\n    height: 238px;\r\n    overflow: auto;\n}\n.has-search .form-control-feedback[data-v-71ec8703] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-71ec8703] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-71ec8703] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#right_modal_item .modal-header[data-v-71ec8703] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n#right_modal_item .modal-header[data-v-71ec8703] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n#right_modal_item .modal-footer[data-v-71ec8703] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n#right_modal_item .modal-footer[data-v-71ec8703] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.generatebtn[data-v-71ec8703]{\r\n    position: absolute;\r\n    top: 17px;\r\n    right: 20px;\r\n    padding: 7px 5px;\r\n    width: 25px;\r\n    height: 25px;\r\n    font-size: 15px;\r\n    color: #089bab;\n}\r\n", ""]);
 
 // exports
 

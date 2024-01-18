@@ -215,7 +215,8 @@ class AccessoriesController extends Controller
 
         DB::beginTransaction();
         try {
-            $unit_id = DB::table('mbm_store_inventory.st_warehouse')->where('id', $input['ware_house_id'])->pluck('unit_id')->first();
+            // dd($input);
+            $unit_id = DB::table('mbm_store_inventory.st_warehouse')->where('id', $input['warehouse_id'])->pluck('unit_id')->first();
             // get gate in details
             $getGid = DB::table('mbm_store_inventory.gate_in_details as gd')
                 ->select('gd.id', 'gd.cm_pi_details_id', 'gd.pi_id')

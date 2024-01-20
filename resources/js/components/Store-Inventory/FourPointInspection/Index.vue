@@ -121,8 +121,8 @@
                     </div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0 float-right">
-                            <input class="form-control float-right" autofocus ref="barcode" style="width: 250px" type="text"
-                                v-model="barcode" @input="getfabricRollData" @keyup="getfabricRollData" placeholder="Search By Barcode..." />
+                            <input autofocus ref="barcode" class="form-control float-right" style="width: 250px" type="text"
+                                v-model="barcode" @input="getfabricRollDataBySearch" @keyup="getfabricRollDataBySearch" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>
                     </div>
@@ -154,17 +154,55 @@
                                 <tr>
                                     <th class="sticky_head text-center">SL</th>
                                     <td class="sticky_head text-center">Challan No.</td>
-                                    <td class="sticky_head text-center">Color</td>
-                                    <td class="sticky_head text-center">Lot No.</td>
-                                    <td class="sticky_head text-center">Sup Roll No.</td>
-                                    <td class="sticky_head text-center">Roll No.</td>
-                                    <td class="sticky_head text-center">Yds</td>
-                                    <td class="sticky_head text-center">Inv Width</td>
-                                    <td class="sticky_head text-center">Act. Width</td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'clr_name')].value" @keyup.enter="getData(1)" placeholder="color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'lot_no')].value" @keyup.enter="getData(1)" placeholder="Lot No." style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'sup_roll_no')].value" @keyup.enter="getData(1)" placeholder="Sup Roll No." style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center" style="width: 100px;">Roll No.</td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'act_yds')].value" @keyup.enter="getData" placeholder="Yds" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'inv_width')].value" @keyup.enter="getData(1)" placeholder="Inv Width" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'act_width')].value" @keyup.enter="getData(1)" placeholder="Act. Width" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                    </td>
                                     <td class="sticky_head text-center">Total Point</td>
                                     <td class="sticky_head text-center">Point/100sq.yds</td>
-                                    <td class="sticky_head text-center">Status</td>
-                                    <td class="sticky_head text-center">Result</td>
+                                    <td class="sticky_head text-center">
+                                        <v-select
+                                            class="style-chooser"
+                                            v-model="columns[columns.findIndex(item => item.key == 'inspection_status_label')].value"
+                                            id="status"
+                                            :filterable="false"
+                                            :options="[{ 'label': 'Done', 'value': 1 }, { 'label': 'Pending', 'value':  2 }]"
+                                            label="label"
+                                            :reduce="(status) => status.value"
+                                            @input="getData(1)"
+                                            placeholder="Choose a status"
+                                            style="min-width: 130px;"
+                                        ></v-select>
+                                    </td>
+                                    <td class="sticky_head text-center">
+                                        <v-select
+                                            class="style-chooser"
+                                            v-model="columns[columns.findIndex(item => item.key == 'result_label')].value"
+                                            id="result_label"
+                                            :filterable="false"
+                                            :options="[{ 'label': 'Pass', 'value': 1 }, { 'label': 'Fail', 'value':  0 }, { 'label': 'Pending', 'value':  2 }]"
+                                            label="label"
+                                            :reduce="(result_label) => result_label.value"
+                                            @input="getData(1)"
+                                            placeholder="Choose a result label"
+                                            style="min-width: 130px;"
+                                        ></v-select>
+                                    </td>
                                     <td class="sticky_head text-center">Ispection Date</td>
                                     <td class="sticky_head text-center">Ispected By</td>
                                 </tr>
@@ -180,7 +218,12 @@
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
                                         <td class="text-center">{{ item.sup_roll_no }}</td>
-                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{ item.roll_no }}</a></td>
+                                        <td class="text-center">
+                                            <!-- <a class="text-primary" @click="showInspectionDetails(item)">{{ item.roll_no }}</a> -->
+                                            {{ item.roll_no }}
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getfabricRollData(item.roll_no)"><i class="las la-edit"></i></a>
+                                        </td>
                                         <td class="text-center">{{ item.act_yds }}</td>
                                         <td class="text-center">{{ item.inv_width }}</td>
                                         <td class="text-center">{{ item.act_width }}</td>
@@ -623,7 +666,17 @@ export default {
             challans:[],
             lots:[],
             rolls:[],
-            viewData:{}
+            viewData:{},
+            columns: [
+                { 'key': 'clr_name', 'title': "Title", 'value': null, },
+                { 'key': 'lot_no', 'title': "Lot No.", 'value': null, },
+                { 'key': 'sup_roll_no', 'title': "Sup Roll No.", 'value': null, },
+                { 'key': 'act_yds', 'title': "Yds", 'value': null, },
+                { 'key': 'inv_width', 'title': "Inv Width", 'value': null, },
+                { 'key': 'act_width', 'title': "Act. Width", 'value': null, },
+                { 'key': 'inspection_status_label', 'title': "Status", 'value': null, },
+                { 'key': 'result_label', 'title': "Result", 'value': null, }
+            ],
         };
     },
     created() {
@@ -631,12 +684,18 @@ export default {
     },
 
     methods: {
-        getData() {
+        getData(page = this.pagination.current_page) {
             this.loader = true;
             const query = $.param(this.query);
+            let filterNotNull = this.columns.filter(item => item.value != null);
+            let filter = {};
+            filterNotNull.map(item => {
+                filter[item.key] = item.value;
+            });
+            filter = $.param(filter);
             const limit = this.limit ? this.limit : "All"
             axios
-                .get("/store_inventory/inspection/four-point-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
+                .get("/store_inventory/inspection/four-point-inspection-table-data?page=" + page + "&limit="+limit+"&"+ query+"&"+filter)
                 .then(res => {
                     this.tableData = res.data.data;
                     if(res.data.meta)
@@ -700,15 +759,18 @@ export default {
             print.render(document.getElementById("printArea"));
         },
 
+        getfabricRollDataBySearch() {
+            this.getfabricRollData(this.barcode);
+        },
 
-        getfabricRollData()
+        getfabricRollData(barcode)
         {
             this.formLoading = true;
             this.fabricInputs = {};
-            if(this.barcode.length >= 9)
+            if(barcode.length >= 9)
             {
                 axios
-                .get(`/store_inventory/inspection/four-point-inspection/fabric-roll/${this.barcode}`)
+                .get(`/store_inventory/inspection/four-point-inspection/fabric-roll/${barcode}`)
                 .then(res => {
                     if(res.data.type == 'success')
                     {
@@ -867,6 +929,18 @@ export default {
     },
 };
 </script>
+
+<style>
+.style-chooser .vs__search::placeholder,
+.style-chooser .vs__dropdown-toggle,
+.style-chooser .vs__dropdown-menu {
+  color: #6c7585;
+}
+.style-chooser .vs__dropdown-menu .vs__dropdown-option {
+    color: #2a2e31;
+}
+</style>
+
 <style scoped>
 .sticky_head{
     position: sticky;

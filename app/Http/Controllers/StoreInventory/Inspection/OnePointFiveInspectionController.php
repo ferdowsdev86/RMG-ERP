@@ -116,7 +116,17 @@ class OnePointFiveInspectionController extends Controller
                 $query = $query->where('sh.shade_name','LIKE','%'.$request->shade.'%');
             }
 
+            if ($request->has('status') && $request->status == 1) {
+                $query = $query->where('a.one_pt_five_status', 1);
+            }
+
+            if ($request->has('status') && $request->status == 2) {
+                $query = $query->where('a.one_pt_five_status', NULL);
+            }
+
             $query = $query->distinct();
+            // $query->get();
+            // dd(DB::getQueryLog());
             $query = $query->select(
                 'art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status', 'o.order_id', 'o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
                 'gd.clr_id', 'gd.order_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name',
@@ -145,7 +155,6 @@ class OnePointFiveInspectionController extends Controller
                 $x->po_no = $PoList[$x->order_id] ?? null;
                 return $x;
             })->filter()->values();
-            // dd($results);
 
             if($limit == -1)
             {
@@ -155,7 +164,7 @@ class OnePointFiveInspectionController extends Controller
             $results = $results->paginate($limit);
             
             return AccessoriesListResource::collection($results);
-        }catch (\Throwable $th) {
+        } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
             return response()->json($data);
         }

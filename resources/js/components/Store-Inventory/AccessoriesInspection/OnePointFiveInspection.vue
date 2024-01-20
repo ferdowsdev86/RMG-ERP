@@ -122,7 +122,7 @@
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0 float-right">
                             <input autofocus ref="barcode" class="form-control float-right" style="width: 250px" type="text"
-                                v-model="barcode" @input="getInspectionData" @keyup="getInspectionData" placeholder="Search By Barcode..." />
+                                v-model="barcode" @input="getInspectionDataBySearch" @keyup="getInspectionDataBySearch" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>
                     </div>
@@ -180,9 +180,9 @@
                                     <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <!-- <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
-                                    </td>
+                                    </td> -->
                                     <td class="sticky_head text-center">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
@@ -194,7 +194,21 @@
                                     </td>
                                     <td class="sticky_head text-center">Received Qty</td>
                                     <td class="sticky_head text-center">Checked Qty</td>
-                                    <td class="sticky_head text-center">Status</td>
+                                    <td class="sticky_head text-center" style="width: 130px;">
+                                        <v-select
+                                            class="style-chooser"
+                                            v-model="columns[columns.findIndex(item => item.key == 'status')].value"
+                                            id="status"
+                                            :filterable="false"
+                                            :options="[{ 'label': 'Done', 'value': 1 }, { 'label': 'Not Done', 'value':  2 }]"
+                                            label="label"
+                                            :reduce="(status) => status.value"
+                                            @input="searchByFilter"
+                                            placeholder="Choose a status"
+                                            style="min-width: 130px;"
+                                        ></v-select>
+                                        <!-- <input type="text" v-model="columns[columns.findIndex(item => item.key == 'status')].value" @keyup.enter="searchByFilter" placeholder="Status" style="background-color: rgb(255, 255, 255);" class="form-control"> -->
+                                    </td>
                                     <td class="sticky_head text-center">Total Point</td>
                                     <td class="sticky_head text-center">Result</td>
                                     <td class="sticky_head text-center">Inspection Date</td>
@@ -211,20 +225,26 @@
                                         <td class="text-center">{{ i+1 }}</td>
                                         <td class="text-center">{{ item.challan_no }}</td>
                                         <td class="text-center">{{ item.unit_name }}</td>
-                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{ item.acc_code }}</a></td>
+                                        <td class="text-center">
+                                            <!-- <a class="text-primary" @click="showInspectionDetails(item)"> -->
+                                                {{ item.acc_code }}
+                                            <!-- </a> -->
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getInspectionData(item.acc_code)"><i class="las la-edit"></i></a>
+                                        </td>
                                         <td class="text-center">{{ item.buyer }}</td>
                                         <td class="text-center">{{ item.supplier }}</td>
                                         <td class="text-center">{{ item.item_name }}</td>
                                         <td class="text-center">{{ item.stl_no }}</td>
                                         <td class="text-center">{{ item.clr_name ?? item.clr_code ?? item.clr_addt_name }}</td>
                                         <td class="text-center">{{ item.order_code }}</td>
-                                        <td class="text-center">{{ item.po_no }}</td>
+                                        <!-- <td class="text-center">{{ item.po_no }}</td> -->
                                         <td class="text-center">{{ item.art_name }}</td>
                                         <td class="text-center">{{ item.tape_color }}</td>
                                         <td class="text-center">{{ item.shade_name }}</td>
                                         <td class="text-center">{{ item.receive_qty }}</td>
                                         <td class="text-center">{{ item.checked_qty }}</td>
-                                        <td class="text-center" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : '' }}</td>
+                                        <td class="text-center" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : 'Not Done' }}</td>
                                         <td class="text-center">{{ item.total_point }}</td>
                                         <td class="text-center" :class="item.result_bg">{{ item.result }}</td>
                                         <td class="text-center">{{ item.inspection_date }}</td>
@@ -799,6 +819,7 @@ export default {
                 { 'key': 'art_name', 'title': 'Article', 'value': null },
                 { 'key': 'tap_color', 'title': 'Tap Color', 'value': null },
                 { 'key': 'shade', 'title': 'Shade', 'value': null },
+                { 'key': 'status', 'title': 'Status', 'value': null },
             ]
         };
     },
@@ -844,7 +865,7 @@ export default {
             axios
                 .get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
-                    console.log("res.data.data", res.data.data);
+                    // console.log("res.data.data", res.data.data);
                     this.tableData = res.data.data;
                     if(res.data.meta)
                     {
@@ -907,15 +928,18 @@ export default {
             print.render(document.getElementById("printArea"));
         },
 
+        getInspectionDataBySearch() {
+            this.getInspectionData(this.barcode);
+        },
 
-        getInspectionData()
+        getInspectionData(barcode)
         {
             this.formLoading = true;
             this.fields = {};
-            if(this.barcode.length >= 9)
+            if(barcode.length >= 9)
             {
                 axios
-                .get(`/store_inventory/inspection/aql-one-point-five-inspection/${this.barcode}`)
+                .get(`/store_inventory/inspection/aql-one-point-five-inspection/${barcode}`)
                 .then(res => {
                     if(res.data.type == 'success')
                     {
@@ -1146,6 +1170,18 @@ export default {
     },
 };
 </script>
+
+<style>
+.style-chooser .vs__search::placeholder,
+.style-chooser .vs__dropdown-toggle,
+.style-chooser .vs__dropdown-menu {
+  color: #6c7585;
+}
+.style-chooser .vs__dropdown-menu .vs__dropdown-option {
+    color: #2a2e31;
+}
+</style>
+
 <style scoped>
 .sticky_head{
     position: sticky;

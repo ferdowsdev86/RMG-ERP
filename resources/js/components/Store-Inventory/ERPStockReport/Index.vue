@@ -10,22 +10,6 @@
 
                     </div>
                     <div class="row">
-                        <div class="col pb-0">
-                            <div class="form-group has-float-label has-required select-search-group">
-                                <v-select
-                                    v-model="fields.report_type"
-                                    label="label"
-                                    :reduce="item => item.value"
-                                    :filterable="false"
-                                    :options="report_type"
-                                    id="report_type"
-                                    placeholder="Report Type"
-                                    @input="checkReportType"
-                                >
-                                </v-select>
-                                <label for="report_type">Report Type</label>
-                            </div>
-                        </div>
 
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
@@ -40,39 +24,6 @@
                                 >
                                 </v-select>
                                 <label for="unit">Unit</label>
-                            </div>
-                        </div>
-
-                        <div class="col pb-0">
-                            <div class="form-group has-float-label has-required">
-                                <input type="date" v-model="fields.start_date" class="form-control" id="start-date" required />
-                                <label for="start-date" v-text="fields.report_type == 2 ? 'Start Date' : fields.report_type == 3 ? 'End Date' : 'Date'"></label>
-                            </div>
-                        </div>
-
-                        <div class="col pb-0" v-if="fields.report_type == 2">
-                            <div class="form-group has-float-label has-required">
-                                <input type="date" v-model="fields.end_date" class="form-control" id="end-date" required />
-                                <label for="end-date">End Date</label>
-                            </div>
-                        </div>
-
-                    </div>
-                    <div class="row">
-                        <div class="col pb-0">
-                            <div class="form-group has-float-label has-required select-search-group">
-                                <v-select
-                                    v-model="fields.type"
-                                    label="label"
-                                    :reduce="type => type.value"
-                                    :filterable="false"
-                                    :options="attributes.types"
-                                    id="type"
-                                    placeholder="Stock Type"
-                                    @input="getSubCategories"
-                                >
-                                </v-select>
-                                <label for="type">Stock Type</label>
                             </div>
                         </div>
 
@@ -112,7 +63,7 @@
                      
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="getReport('web')"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
+                                <button type="button" class="btn btn-success" @click="getReport('web', 1)"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                 &nbsp;&nbsp; &nbsp;&nbsp; 
                                 <button   @click="getReport('excel')" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
@@ -160,7 +111,66 @@
                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                             <thead>
                                                 <tr v-if="headerData.length > 0">
-                                                    <th v-for="(col, k) in headerData" :key="k" style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">{{ col.name }}</th>
+                                                    <th v-for="(col, k) in headerData" :key="k" style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">
+                                                        <span :style="col.searchable ? 'display: inline-flex; position: relative': ''">
+                                                            <template v-if="col.searchable && col.searchable != null">
+                                                                <template v-if="col.searchable.type == 'text'">
+                                                                    <input 
+                                                                        type="text" 
+                                                                        :name="col.key" 
+                                                                        v-model="headerData[k].searchable.value" 
+                                                                        @keyup.enter="getReport('web', 1)"
+                                                                        :placeholder="col.name"
+                                                                        style="background-color: #fff; width: 120px;">
+                                                                        <span style="position: absolute; top: 4px; right: 5px; cursor: pointer; color: black;" 
+                                                                            v-if="headerData[k].searchable.value && headerData[k].searchable.value.length > 0" 
+                                                                            @click="headerData[k].searchable.value = null;getReport('web', 1);">
+                                                                            <i class="las la-times"></i>
+                                                                        </span>
+                                                                </template>
+                                                                <!-- <template v-if="col.searchable.type == 'datepicker'">
+                                                                    <input 
+                                                                        type="date" 
+                                                                        :name="col.key" 
+                                                                        v-model="headerData[k].searchable.value" 
+                                                                        :placeholder="col.name"
+                                                                        style="background-color: #fff; color: #757575;">
+                                                                </template> -->
+                                                                <!-- <template v-if="col.searchable.type == 'select'">
+                                                                    <div style="min-width: 150px;">
+                                                                        <v-select 
+                                                                            v-model="headerData[k].searchable.value"
+                                                                            label="label"
+                                                                            :reduce="(item) => item.value"
+                                                                            :options="col.searchable.options"
+                                                                            @input="getReport('web')"
+                                                                            placeholder="Type to search ...">
+                                                                        </v-select>
+                                                                    </div>
+                                                                </template> -->
+                                                            </template>
+                                                            <template v-else><span class="text-white">{{ col.name }}</span></template>
+                                                            <!-- <template v-if="column.orderable">
+                                                                    <span class="ml-2 pull-right cursor-pointer text-white"
+                                                                        v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                        @click.prevent="orderable(column)">
+                                                                        &#8595;
+                                                                    </span>
+                                                                <span class="ml-2 pull-right cursor-pointer text-white"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                        &#8593;
+                                                                    </span>
+                                                                <span class="ml-2 pull-right cursor-pointer text-white"
+                                                                    v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                        &#8593;
+                                                                        &#8595;
+                                                                    </span>
+                                                            </template> -->
+
+                                                        </span>    
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -202,6 +212,7 @@
                 url: window.location.origin,
                 loading: false,
                 po_loading: false,
+                colSearch: {},
                 search: '',
                 fields: {
                     report_type: 2,
@@ -218,20 +229,108 @@
                     {'label': 'With Date Range', 'value': 2},
                     {'label': 'As off', 'value': 3}
                 ],
-                categories: [],
+                categories: [{"label":"Fabric", "value": "1"}, {"label": "Accessories", "value": "2"}],
                 items: [],
-                summery: [],
+                summery: { title: "ERP Stock Report" },
                 tableData: [],
                 _tableData: [],
                 headerData: [
-                    {'name': 'Serial', 'key': 'serial', },
-                    {'name': 'Category', 'key': 'category', },
-                    {'name': 'Buyer', 'key': 'buyer', },
-                    {'name': 'Order', 'key': 'order_code', },
-                    {'name': 'Item Name', 'key': 'item_name', },
-                    {'name': 'Receive', 'key': 'receive', },
-                    {'name': 'Issue', 'key': 'issue', },
-                    {'name': 'Closing Balance', 'key': 'closing',},
+                    {'name': 'Serial', 'key': 'serial', 'searchable': null },
+                    {
+                        'name': 'Unit', 
+                        'key': 'unit',
+                        'searchable': null
+                    },
+                    {
+                        'name': 'Category', 
+                        'key': 'itemtype', 
+                        'searchable': {
+                            'title': 'Category',
+                            'type': 'text',
+                            // 'type': 'select',
+                            // 'options': [
+                            //     { 'label': 'Fabrics', 'value': 1 },
+                            //     { 'label': 'Accessories', 'value': 2 },
+                            // ],
+                            'key': 'itemtype',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'Buyer', 
+                        'key': 'buyer',
+                        'searchable': {
+                            'title': 'Buyer',
+                            'type': 'text',
+                            'key': 'buyer',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'Order', 
+                        'key': 'order', 
+                        'searchable': {
+                            'title': 'Order',
+                            'type': 'text',
+                            'key': 'order',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'Color', 
+                        'key': 'color', 
+                        'searchable': {
+                            'title': 'Color',
+                            'type': 'text',
+                            'key': 'color',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'Article', 
+                        'key': 'article', 
+                        'searchable': {
+                            'title': 'Article',
+                            'type': 'text',
+                            'key': 'article',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'Item Name', 
+                        'key': 'item_name', 
+                        'searchable': {
+                            'title': 'Item Name',
+                            'type': 'text',
+                            'key': 'item_name',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'Item Code', 
+                        'key': 'item_code',  
+                        'searchable': {
+                            'title': 'Item Code',
+                            'type': 'text',
+                            'key': 'item_code',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'UOM', 
+                        'key': 'uom',  
+                        'searchable': {
+                            'title': 'UOM',
+                            'type': 'text',
+                            'key': 'uom',
+                            'value': null,
+                        }
+                    },
+                    {
+                        'name': 'Quantity', 
+                        'key': 'qty',  
+                        'searchable': null
+                    },
                 ],
                 links: {},
                 meta: {
@@ -260,7 +359,7 @@
                         this.items = [];
                         this.page = 1;
                         
-                        axios.get(`${this.url}/store_inventory/get-erp-stock-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category, search: search } })
+                        axios.get(`${this.url}/store_inventory/xhr-get-erp-stock-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category, search: search } })
                             .then(res => {
                                 this.items = res.data;
                             })
@@ -292,7 +391,7 @@
                 this.fields.item = null;
                 this.items = [];
 
-                axios.get(`${this.url}/store_inventory/get-erp-stock-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category } })
+                axios.get(`${this.url}/store_inventory/xhr-get-erp-stock-items`, { params: { 'unit': this.fields.unit, 'type': this.fields.type, 'category': this.fields.category } })
                     .then(res => {
                         this.items = res.data;
                     })
@@ -319,26 +418,35 @@
             getPaginate(page) {
                 this.getReport('web');
             },
-            getReport(action) {
-                
+            getReport(action, page = false) {
+                if (page) {
+                    this.page = page;
+                }
+                let searchables = new Object();
+                this.headerData.filter(col => {
+                    return col.searchable
+                }).map(col => {
+                    searchables[col.searchable.key] = col.searchable.value
+                });
+
                 let report_type = this.fields.report_type;
                 let start_date = this.fields.start_date;
                 let end_date = this.fields.end_date;
                 let store_month = this.fields.store_month;
                 let type = this.fields.type;
                 let data = action != 'web' ? 
-                                        {action: action, store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date} : 
-                                        {store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date}
+                                        {action: action, store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date, searchables} : 
+                                        {store_month: store_month, type: type, unit: this.fields.unit, category: this.fields.category, item: this.fields.item, report_type: report_type, start_date: start_date, end_date: end_date, searchables}
                 data.page = this.page;
                 data.search = this.search;
 
                 if (action != 'web') {
                     const query = $.param(data);
-                    window.open(`${this.url}/store_inventory/get-erp-stock?${query}`, '_blank');
+                    window.open(`${this.url}/store_inventory/erp-inventory-stock?${query}`, '_blank');
                 } else {
                     this.loading = true;
                     
-                    axios.post(this.url + "/store_inventory/get-erp-stock", data)
+                    axios.post(this.url + "/store_inventory/erp-inventory-stock", data)
                         .then((response) => {
                             if (response.data.message) {
                                 $.notify(response.data.message, 'error');

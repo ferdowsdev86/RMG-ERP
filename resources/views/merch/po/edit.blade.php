@@ -285,8 +285,8 @@
                                 <div class="form-group has-float-label mb-0 rfid">
                                     <select type="text" name="hanger_status" id="hanger_status" class="form-control" placeholder="Select Hanger Status">
 										<option disabled>Select</option>
-										<option value="Yes" @if($po->hanger_status == 'Yes') selected @endif>Yes</option>
-										<option value="No" @if($po->hanger_status == 'No') selected @endif>No</option>
+										<option value="1" @if($po->hanger_status == '1') selected @endif>Yes</option>
+										<option value="0" @if($po->hanger_status == '0') selected @endif>No</option>
 									</select>									
 									<label for="hanger_status"> Hanger Status </label>
                                 </div>

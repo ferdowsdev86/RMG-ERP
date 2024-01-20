@@ -209,6 +209,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'uses'=>'RequestProposalController@storeSeparate'
         ]);
         Route::post('request-proposal-separate-info','RequestProposalController@getRequestProposalSeparateInfo');
+        Route::post('assign_requition_store','RequestProposalController@storeAssignBy');
 
         Route::get('/request-proposal/details/{product_id}', 'RequestProposalController@requisitionDetailByProductId');
 
@@ -216,7 +217,13 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         ->name('requisitions.list')
         ->middleware('permission:rfp-requisitions-list');
 
+        Route::get('/requisitions/assign', 'RequestProposalController@requisitionAssign')
+        ->name('requisitions.assign');
+
+
         Route::get('/store-inventory-compare/{id}', 'StoreController@storeInventoryCompare');
+        Route::get('/assign-requisition/{id}', 'StoreController@assignRequisition');
+       
         //->middleware('permission:inventory-compare');
         Route::post('/convert-to-rfp', 'RequestProposalController@convertToRfp')
         ->name('convert.to.rfp');

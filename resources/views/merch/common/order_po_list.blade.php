@@ -83,12 +83,18 @@
                         {{-- // RFID --}}
                         <td style="@if($po->rfid_requirement == 1) background-color:#bce6cc @endif">
                             @php
-                                $delayCode = $po->rfid_requirement == 1?'Yes':'No';
+                                if($po->rfid_requirement == '1'){
+                                    $rfidCode = 'Yes';
+                                }else if($po->rfid_requirement == '0'){
+                                    $rfidCode = 'No';
+                                }else{
+                                    $rfidCode = $po->rfid_requirement;
+                                }
                             @endphp
                             @if($po->sent_commercial != 1)
-                                <a class="po-rfid" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-rfid-requirement="{{ $delayCode }}" data-toggle="tooltip" data-placement="top" title="RFID Requirement - {{ $delayCode }}">{{ $delayCode }}</a>
+                                <a class="po-rfid" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-rfid-requirement="{{ $rfidCode }}" data-toggle="tooltip" data-placement="top" title="RFID Requirement - {{ $rfidCode }}">{{ $rfidCode }}</a>
                             @else
-                                <a data-toggle="tooltip" data-placement="top" title="Update Lock - Because shipment schedule already sent">{{ $delayCode }}</a>
+                                <a data-toggle="tooltip" data-placement="top" title="Update Lock - Because shipment schedule already sent">{{ $rfidCode }}</a>
                             @endif
                         </td>
                         {{-- // Hanger Status --}}

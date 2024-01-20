@@ -16,6 +16,7 @@ use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Leave;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
+use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendacneSynRepository;
@@ -62,7 +63,8 @@ class TestXYZController extends Controller
         // return "success";
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
-        return $this->storeDirBulkUpdate();
+        
+        // return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3512,23 +3514,31 @@ class TestXYZController extends Controller
 
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
+        /*$getData = [];
+        $update = [];
+        foreach ($getData as $key => $value) {
+            $update[] = DB::table('hr_buyer_att_ceil2')
+                ->where('as_id', $value['as_id'])
+                ->where('in_date', '2023-10-27')
+                ->update([
+                    'in_time'=> date('Y-m-d H:i:s', strtotime($value['in_time'])),
+                    'out_time'=> date('Y-m-d H:i:s', strtotime($value['out_time'])),
+                    'att_status'=>'p',
+                    'remarks'=> 'General',
+                    'ot_hour' => 0
+                ]);
+        }
+
+        dd($update);*/
+
+
+
+
+        $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
-        $insert = [
-            1966,
-            1969,
-            3123,
-            3129,
-            10175,
-            17589,
-            18100,
-            28751,
-            30261,
-            30270,
-            30286
-        ];
-        // dd($insert);
-        $date = '2023-12-01';
+        $insert = [];
+
+        $date = '2023-10-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 

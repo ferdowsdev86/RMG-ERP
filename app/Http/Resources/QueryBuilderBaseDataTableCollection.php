@@ -30,11 +30,11 @@ class QueryBuilderBaseDataTableCollection extends JsonResource
             ],
             'meta' => [
                 'current_page' => $this->currentPage(),
-                'from' => $request->per_page == 'All' ? 1 : ($per_page + 1),
+                'from' => $request->per_page == 'All' ? 1 : (((isset($request->page) ? (int)$request->page : 1) - 1) * $per_page),
                 'last_page' => $this->lastPage(),
                 'path' => $this->path(),
                 'per_page' => $request->get('per_page'),
-                'to' => $request->per_page == 'All' ? $this->total() : ($per_page * (int)$request->page),
+                'to' => $request->per_page == 'All' ? $this->total() : ($per_page * (isset($request->page) ? (int)$request->page : 1)),
                 'total' => $this->total(),
             ]
         ];

@@ -10,26 +10,28 @@
 @endpush
 @section('main-content')
 <div class="main-content">
-    <div class="main-content-inner"> 
+    <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Bill Booking</a>
-                </li> 
+                </li>
                 <li>
                     <a href="#">Bill Audit</a>
                 </li>
-               
+
             </ul>
         </div>
         <bill-audit  :attributes="{{ json_encode($data) }}" />
-       
+
     </div>
 </div>
-@push('js')
-   
-
-
-@endpush
 @endsection
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+@endpush

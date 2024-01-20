@@ -29,16 +29,16 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/bill-receive') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Receive </span></a>
         </li>
         @endif
-        @if(auth()->user()->canany(['Bill Approval']))
+        @if(auth()->user()->canany(['Bill Approval']) || auth()->user()->canany(['Bill Reviewer']))
         <li class="{{ $segment1 == 'bill-tracking-approval'?'active':'' }}">
             <a href="{{ url('/bill-tracking-approval') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Approval </span></a>
         </li>
         @endif
-        @if(auth()->user()->canany(['Bill Approval Merchandiser']))
+        {{-- @if(auth()->user()->canany(['Bill Approval Merchandiser']))
         <li class="{{ $segment1 == 'bill-merchant-approval'?'active':'' }}">
             <a href="{{ url('/bill-merchant-approval') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>{{ $user->hasRole('Super Admin') ? 'Merchandise Bill Approval' : 'Bill Approval'}} </span></a>
         </li>
-        @endif
+        @endif --}}
         @if(auth()->user()->canany(['GRIR Pass']))
         <li class="{{ $segment1 == 'bill-grir-pass'?'active':'' }}">
             <a href="{{ url('/bill-grir-pass') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>GRIR Pass</span></a>
@@ -48,9 +48,9 @@ $segment4 = request()->segment(4);
         <li class="{{ $segment1 == 'bill-audit'?'active':'' }}">
             <a href="{{ url('/bill-audit') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Audit </span></a>
         </li>
-        @endif @if(auth()->user()->canany(['Finace']) || $user->hasRole('Super Admin'))
+        @endif @if(auth()->user()->canany(['Bill Finance']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'bill-finace'?'active':'' }}">
-            <a href="{{ url('/bill-finace') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Finance </span></a>
+            <a href="{{ url('/bill-finance') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Finance </span></a>
         </li>
         @endif @if (auth()->user()->canany(['Bill Tracking Setup']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">

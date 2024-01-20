@@ -1,18 +1,22 @@
 <?php
 
 namespace App\Models\BillTracking;
-use App\Models\Hr\Department;
-use App\Models\BillTracking\AccountHead;
-
-use App\Models\BillTracking\Setup\BillType;
-use App\Models\Merch\Supplier;
-use Illuminate\Database\Eloquent\Model;
-use App\Models\BillTracking\Setup\TransportName;
-use App\Models\Commercial\BTBChildInsurance;
-use App\Models\Hr\Unit;
-use App\Models\PmsModels\Accounts\ChartOfAccount;
-use App\Models\Transport\TrBillType;
 use App\User;
+use App\Models\Hr\Unit;
+
+use App\Models\Currency;
+use App\Models\Hr\Department;
+use App\Models\Merch\Supplier;
+use App\Models\ApprovalProcess;
+use App\Models\Transport\TrBillType;
+use App\Models\Merch\MrCommonApproval;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\BillTracking\AccountHead;
+use App\Models\BillTracking\Setup\BillType;
+use App\Models\Commercial\BTBChildInsurance;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\BillTracking\Setup\TransportName;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 
 class BillReceive extends Model
 {
@@ -23,6 +27,11 @@ class BillReceive extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected static $cf_bill_process = ['module'=>'Bill-Tracking', 'name'=>'Cost and Freight Bill'];
+    protected static $bill_process = ['module'=>'Bill-Tracking', 'name'=>'Bill Approval'];
+
+    protected $with = ['bill','tr_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by'];
 
     public function subject()
     {
@@ -65,9 +74,13 @@ class BillReceive extends Model
         return $this->belongsTo(TransportName::class,'supplier_id','id');
     }
 
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id', 'hr_department_id');
+    }
     public function costcenter()
     {
-        return $this->belongsTo(Department::class, 'cost_center', 'hr_department_id');
+        return $this->belongsTo(CostCentre::class, 'cost_center', 'id');
     }
 
     public function acc_head()
@@ -92,9 +105,35 @@ class BillReceive extends Model
     {
         return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
+    public function currencyData()
+    {
+        return $this->belongsTo(Currency::class,'currency','id');
+    }
     public function submitted_by()
     {
         return $this->belongsTo(User::class,'created_by','id');
+    }
+
+    public static function getCFBillProcess()
+    {
+        $module = self::$cf_bill_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+    }
+
+    public function cf_bill_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','cf_bill');
+    }
+
+    public static function getBillProcess()
+    {
+        $module = self::$bill_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+    }
+
+    public function bill_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','bill_approval');
     }
 
 }

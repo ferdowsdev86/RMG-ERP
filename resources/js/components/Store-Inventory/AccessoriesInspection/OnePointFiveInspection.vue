@@ -122,7 +122,7 @@
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0 float-right">
                             <input autofocus ref="barcode" class="form-control float-right" style="width: 250px" type="text"
-                                v-model="barcode" @input="getInspectionData" @keyup="getInspectionData" placeholder="Search By Barcode..." />
+                                v-model="barcode" @input="getInspectionDataBySearch" @keyup="getInspectionDataBySearch" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>
                     </div>
@@ -865,7 +865,7 @@ export default {
             axios
                 .get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
-                    console.log("res.data.data", res.data.data);
+                    // console.log("res.data.data", res.data.data);
                     this.tableData = res.data.data;
                     if(res.data.meta)
                     {
@@ -928,16 +928,18 @@ export default {
             print.render(document.getElementById("printArea"));
         },
 
+        getInspectionDataBySearch() {
+            this.getInspectionData(this.barcode);
+        },
 
         getInspectionData(barcode)
         {
             this.formLoading = true;
             this.fields = {};
-            let _barcode = barcode ?? this.barcode;
-            if(_barcode.length >= 9)
+            if(barcode.length >= 9)
             {
                 axios
-                .get(`/store_inventory/inspection/aql-one-point-five-inspection/${_barcode}`)
+                .get(`/store_inventory/inspection/aql-one-point-five-inspection/${barcode}`)
                 .then(res => {
                     if(res.data.type == 'success')
                     {

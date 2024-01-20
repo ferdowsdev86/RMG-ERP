@@ -196,6 +196,7 @@
                                     <td class="sticky_head text-center">Checked Qty</td>
                                     <td class="sticky_head text-center" style="width: 130px;">
                                         <v-select
+                                            class="style-chooser"
                                             v-model="columns[columns.findIndex(item => item.key == 'status')].value"
                                             id="status"
                                             :filterable="false"
@@ -1167,6 +1168,18 @@ export default {
     },
 };
 </script>
+
+<style>
+.style-chooser .vs__search::placeholder,
+.style-chooser .vs__dropdown-toggle,
+.style-chooser .vs__dropdown-menu {
+  color: #6c7585;
+}
+.style-chooser .vs__dropdown-menu .vs__dropdown-option {
+    color: #2a2e31;
+}
+</style>
+
 <style scoped>
 .sticky_head{
     position: sticky;

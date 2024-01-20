@@ -153969,8 +153969,8 @@ var render = function render() {
           directives: [{
             name: "model",
             rawName: "v-model",
-            value: item.pi_value,
-            expression: "item.pi_value"
+            value: item.pi_revision_value,
+            expression: "item.pi_revision_value"
           }],
           staticClass: "form-control cursor-pointer",
           attrs: {
@@ -153978,12 +153978,12 @@ var render = function render() {
             step: "any"
           },
           domProps: {
-            value: item.pi_value
+            value: item.pi_revision_value
           },
           on: {
             input: [function ($event) {
               if ($event.target.composing) return;
-              _vm.$set(item, "pi_value", $event.target.value);
+              _vm.$set(item, "pi_revision_value", $event.target.value);
             }, function ($event) {
               return _vm.changeMultiValue(k, details.po_size_details, details);
             }]

@@ -2579,6 +2579,7 @@ class BookingPiService
             if(isset($pi->pi_no)){
                 $pi->pi_no = trim($pi->pi_no);
             }
+            
             $randOrder = date('dh').rand(0, 1000);
             $bookingInfo = [
                 'mr_booking_id' => $randOrder . $pi->mr_supplier_sup_id,
@@ -2624,9 +2625,13 @@ class BookingPiService
                 $filePath = $this->fileProcess($request->file('files'));
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
-
+            $contractId = '';
+            // dd($pi_details);
             foreach($pi_details as $details){
                 if($details->pi_qty > 0){
+                    if($contractId != ''){
+                        $contractId = $details->sales_contract_id??$details->contract_id;
+                    }
                     $booking_status = $details->req_qty <= $details->pi_qty ? 1 : 2;
                     $id = DB::table('mr_booking')
                     ->insertGetId([
@@ -2676,7 +2681,7 @@ class BookingPiService
                         'bk_value'=> $details->bk_value,
                         'pi_value'=> $details->pi_value,
                         'garments_qty' => $details->garments_qty,
-                        'contract_id' => $details->sales_contract_id??$details->contract_id,
+                        'contract_id' => $contractId,
                         'sc_amend_id' => $details->sc_amend_id,
                         'description' => $details->description
                     ]);
@@ -2795,7 +2800,7 @@ class BookingPiService
                     //
                 }
             }
-
+            
             // purchase order lock
             if(isset($poids) && count(array_filter($poids)) > 0){
                 $poids = array_filter(array_unique($poids));

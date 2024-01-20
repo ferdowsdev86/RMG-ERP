@@ -246,7 +246,7 @@
                                                         <td class="text-right"> {{ item.pi_qty }}</td>
                                                         <td class="text-right"> {{ item.pi_value }}</td>
                                                         <td class="table-warning text-right"> 
-                                                            <input type="number" step="any" v-model="item.pi_value" class="form-control cursor-pointer" @input="changeMultiValue(k,details.po_size_details, details)">
+                                                            <input type="number" step="any" v-model="item.pi_revision_value" class="form-control cursor-pointer" @input="changeMultiValue(k,details.po_size_details, details)">
                                                         </td>
                                                     </tr>
                                                 </template>

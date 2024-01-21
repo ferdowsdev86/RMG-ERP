@@ -92,11 +92,16 @@ class IOU extends BaseModel
     protected $_status;
     protected $_iou_approval_status;
     protected $_approval_status;
+    protected $_user_id = [];
 
     //methods to set custom search property value
     public function setIOUCode($iou_code)
     {
         $this->_iou_code = $iou_code;
+    }
+    public function setUserID($user_id)
+    {
+        $this->_user_id = $user_id;
     }
     public function setFromDate($iou_from_date)
     {
@@ -119,23 +124,21 @@ class IOU extends BaseModel
     private function get_datatable_query()
     {
         $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','iou_approval_status','status', 'approval_status', null];
-        $includeUsers = User::with('employee')->whereHas('employee',function($q){
-            $q->where('reporting_to',auth()->user()->associate_id);
-        })->pluck('id')->toArray();
 
-        $query = self::with(['ijo','employee:id,name,associate_id'])
-        ->where(function($q)  use ($includeUsers){
+        $query = self::with(['ijo','employee:id,name,associate_id']);
+
             if(!auth()->user()->hasRole('Super Admin'))
             {
-                if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
-                {
-                    $q->where('created_by',auth()->user()->id)->orWhereIn('created_by',$includeUsers);
-                }elseif (auth()->user()->hasRole('Employee')) {
-                    $q->where('created_by',auth()->user()->id);
-                }
+                $includeUsers = User::with('employee')->whereHas('employee',function($q){
+                    $q->where('reporting_to',auth()->user()->associate_id);
+                })->pluck('id')->toArray();
+                array_push($includeUsers,auth()->user()->id);
+                $query->where(function($q)  use ($includeUsers){
+                    $q->whereIn('created_by',$includeUsers);
+                });
             }
 
-        });
+
         //search query
         if (!empty($this->_iou_code)) {
             $query->where('iou_code', 'like', '%' . $this->_iou_code . '%');
@@ -144,6 +147,9 @@ class IOU extends BaseModel
             $query->whereBetween('iou_date', [$this->_iou_from_date,$this->_iou_to_date]);
         }
 
+        if (!empty($this->_user_id) && count($this->_user_id) > 0) {
+            $query->whereIn('created_by', $this->_user_id);
+        }
         if ($this->_iou_approval_status != '') {
             $query->where('iou_approval_status', $this->_iou_approval_status);
         }

@@ -138,7 +138,7 @@ class BillApprovalController extends Controller
                         if(auth()->user()->canany(['Bill Approval Approver']))
                         {
                             $approval_status = 1;
-                            $bill_status = 5;
+                            $bill_status = auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']) ? 9 : 5;
                             $comment = $request->comment ? $request->comment : 'Approved';
                         }else{
                             $approval_status = 1;
@@ -148,7 +148,7 @@ class BillApprovalController extends Controller
 
                     }else{
                         $approval_status = 1;
-                        $bill_status = 5;
+                        $bill_status = auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']) ? 9 : 5;
                         $comment = $request->comment ? $request->comment : 'Approved';
                     }
 
@@ -158,6 +158,7 @@ class BillApprovalController extends Controller
                     $comment = $request->comment ? $request->comment : (in_array($billReceive->bill_receive_type,[10,15]) ? 'Rejected By Merchandiser' : 'Rejected');
                 }
             }
+
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
             $approval->update([
                 'comment' => $request->comment ?? '',
@@ -167,7 +168,7 @@ class BillApprovalController extends Controller
             ]);
 
 
-            if(in_array($request->status,[1,5]))//1=Sent to HOD,5=Sent to Audit
+            if(in_array($request->status,[1,5,9]))//1=Sent to HOD,5=Sent to Audit
             {
                 if($approval->status == 1){
                     $finalFlag = 0;
@@ -212,6 +213,12 @@ class BillApprovalController extends Controller
                                 $users =  User::permission($nextProcess['permission'])->get();
                                 $notification_data['url'] = url('/bill-audit');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_noe";
+                            }elseif ($billReceive->status == 9) {
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+5];
+                                $nextProcess = $approvalProcess[$nextPermission];
+                                $users =  User::permission($nextProcess['permission'])->get();
+                                $notification_data['url'] = url('/bill-finance');
+                                $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_noe";
                             }
                         }
                         if(count($users) == 0){
@@ -289,10 +296,22 @@ class BillApprovalController extends Controller
                     }
                 }
             }
-
-            $data['type'] = 'success';
-            if(in_array($billReceive->status,[1,5]))
+            if($billReceive->status == 9 && $billReceive->bill->approval_process_id == 12)
             {
+                $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                if($journal['status'] == false)
+                {
+                    $data['type'] = 'error';
+                    $data['message'] = $journal['message'];
+                    DB::rollback();
+                    return response()->json($data);
+                }
+            }
+
+
+            if(in_array($billReceive->status,[1,5,9]))
+            {
+                $data['type'] = 'success';
                 $data['message'] = "Approved";
             }else{
                 $data['message'] = "Rejected";

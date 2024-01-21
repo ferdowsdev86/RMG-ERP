@@ -117,7 +117,7 @@ class TestController extends Controller
             
             //return $data;
             $data = array(
-                '09M100466N' => '2023-12-23',
+                '22K122046N' => '2023-12-14',
             );
             // dd($data);
             $leave = DB::table('hr_leave')

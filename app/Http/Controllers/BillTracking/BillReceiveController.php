@@ -110,10 +110,11 @@ class BillReceiveController extends Controller
         $data['merchandisers'] = User::whereHas('employee',function($q){
             $q->where('as_department_id',53);
         })->select('id',DB::raw("CONCAT(name,' | ',associate_id) as name"))->get()->toArray();
-
+        $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['unitList'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
+        $data['super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
         return view('bill-tracking.bill_recieve', compact('data'));
     }
 
@@ -207,7 +208,7 @@ class BillReceiveController extends Controller
         // $users = array_merge($users,[auth()->user()->id]);
 
         // $departmentId = auth()->user()->employee->as_department_id;
-        $query = BillReceive::with('subject');
+        $query = BillReceive::with(['subject','truck_no']);
         $userId = auth()->user()->id;
         if (!auth()->user()->hasRole('Super Admin')) {
             $query->where(function($q) use ($userId){
@@ -225,6 +226,15 @@ class BillReceiveController extends Controller
         })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->where('unit_id',$request->unit_id);
+        })
+        ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
+            $q->where('created_by',$request->user_id);
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('id');
         });
         // if ($request->has('search') && trim($request->get('search')) != '') {
         //     $searchKey = trim($request->get('search'));

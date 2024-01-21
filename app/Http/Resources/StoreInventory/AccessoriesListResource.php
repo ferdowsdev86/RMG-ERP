@@ -15,6 +15,7 @@ class AccessoriesListResource extends JsonResource
     public function toArray($request)
     {
         return [
+            'po_no' => $this->po_no,
             'id' => $this->id,
             'unit_name' => $this->hr_unit_short_name,
             'acc_code' => $this->acc_code,

@@ -1602,8 +1602,8 @@ export default {
         },
         confirmBillReceive(data, k) {
             this.fieldsConfirm.id = data.id;
-            this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
-            this.fieldsConfirm.status = data.bill_receive_history.status;
+            // this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
+            this.fieldsConfirm.status = data.status;
             this.fieldsConfirm.merchandiser_id = '';
             this.fieldsConfirm.bill_receive_type = data.bill_receive_type;
             this.fieldsConfirm.index = k;

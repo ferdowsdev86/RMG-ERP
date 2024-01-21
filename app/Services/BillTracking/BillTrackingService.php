@@ -96,7 +96,7 @@ class BillTrackingService
                 $iou_data->save();
                 $iouData = $iou_data;
             }
-// dd($billReceive->amount,$total_aj_amount,$billReceive->employee_return_amount);
+
             if($billReceive->bill_receive_type == 1)
             {
                 $supplier = $this->supplier_info($billReceive);
@@ -380,7 +380,8 @@ class BillTrackingService
                     if($type->amount > 0 && (isset($type->coa_id) && !empty($type->payable_coa_id)))
                     {
                         $provision_cost = isset($import_provision_journal[$type->coa_id]) ? $import_provision_journal[$type->coa_id] : 0;
-                        $misc_cost_diff = $provision_cost - $type->amount;
+                        $misc_cost_diff = $provision_cost > 0 ? $provision_cost - $type->amount : 0;
+
                         $total_amount = number_format($type->amount,2,'.','');
                         $json_data = (object)[
                             'source_point' => "C&F Import Charge (".$type->name.") Settlement",

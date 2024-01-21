@@ -1,87 +1,276 @@
 <template>
     <div class="row">
         <div class="col-sm-12">
+
             <div class="panel panel-info">
-                <div class="row p-2">
-                    <div class="col-md-6"></div>
-                    <div class="col-md-4 text-right"></div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
+                                    label="bill_type" :reduce="bill=>bill.id" :id="'bill_type_id'"></v-select>
+                                <label :for="'bill_type_id'">Bill Type</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.unit_id" :options="attributes.units"
+                                    label="hr_unit_name" :reduce="unit=>unit.hr_unit_id" :id="'unit_id'"></v-select>
+                                <label :for="'unit_id'">Unit</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.department_id" :options="attributes.departments"
+                                    label="hr_department_name" :reduce="department=>department.hr_department_id"
+                                    :id="'department_id'"></v-select>
+                                <label :for="'department_id'">Department</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.user_id" :options="attributes.users" label="name"
+                                    :reduce="users=>users.id" :id="'user_id'"></v-select>
+                                <label :for="'user_id'">Employee</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control" id="invoice_no" type="text"
+                                    v-model.lazy="options.filter.invoice_no" />
+                                <label for="invoice_no">Invoice No.</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-required has-float-label">
+                                <label>Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="from_date" type="date"
+                                        placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date"
+                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="to_date" type="date"
+                                        placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date"
+                                        style="height: 28px !important;margin-top: 5px;" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-10">
+                            <div class="btn-group" role="group">
+                                <button id="per-page-dropdown" type="button"
+                                    class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                        :key="show_per_page_index" class="dropdown-item"
+                                        @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                </div>
+                            </div>
+                            <a href="javascript:void(0)" @click.prevent="refreshTable"
+                                class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                        </div>
+
+                        <!-- <div class="col-sm-12 col-md-2">
+                            <div class="form-group has-search">
+                                <span class="fa fa-search form-control-feedback"></span>
+                                <input type="search" class="form-control border-primary search-input"
+                                    v-model.trim="options.request.search" autofocus
+                                    placeholder="Type here to search..." />
+                            </div>
+                        </div> -->
+                    </div>
+                    <br />
+                    <template>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-12">
+                                <div class="table-container">
+                                    <table class="table table-bordered table-sm" id="app-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center table-title"
+                                                    v-for="(column, index) in options.columns" :key="index">
+                                                    {{ column.title }}
+
+                                                    <template v-if="column.orderable">
+                                                        <span class="pull-right cursor-pointer"
+                                                            v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                            @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer"
+                                                            v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                            @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else
+                                                            @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <tr v-else v-for="(row, row_index) in options.responseData"
+                                                :key="row_index">
+                                                <td :style="`text-align:${column.textAlign}`"
+                                                    v-for="(column, column_index) in options.columns"
+                                                    :key="column_index">
+                                                    <template v-if="column.type === 'sl'">
+                                                        {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'text'">
+                                                        <template v-if="column.key === 'unit'">
+                                                            {{ row.subject.unit.hr_unit_name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'department'">
+                                                            {{ row.subject.department.hr_department_name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'bill_type'">
+                                                            {{ row.subject.bill.bill_type + (row.subject.tr_bill_type !== null ? ' ('+row.subject.tr_bill_type?.name+')' : '') }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'invoice_no'">
+                                                            {{ row.subject.invoice_no }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'amount'">
+                                                            {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'sent_by'">
+                                                            <span
+                                                                v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})`"></span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'sent_date'">
+                                                            {{ dateFormat(row.created_at) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'approved_by'">
+
+                                                            <template v-if="attributes.audit_admin">
+                                                                <template v-if="row.creator !== null">
+                                                                    <span
+                                                                        v-html="`${row.creator.name}<br>(${row.creator.associate_id})`"></span>
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                <template v-if="row.approver !== null">
+                                                                    <span
+                                                                        v-html="`${row.approver.name}<br>(${row.approver.associate_id})`"></span>
+                                                                </template>
+                                                            </template>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'approved_date'">
+                                                            <template
+                                                                v-if="attributes.audit_admin">{{ row.created_at ? dateFormat(row.created_at) : '' }}</template>
+                                                            <template v-else>
+                                                                {{ row.updated_at ? dateFormat(row.updated_at) : '' }}</template>
+
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'link'">
+                                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'object'">
+                                                        {{ column.modifier(row[column.key], row) }}
+                                                    </template>
+
+                                                    <template v-else-if="column.type === 'action'">
+                                                        <a v-if="parseInt(row.status) === 0"
+                                                            class="btn btn-xs btn-primary text-white"
+                                                            @click="confirmBillAudit(row,  options.responseData.indexOf(row))"><i
+                                                                class="fa fa-paper-plane-o bigger-120"></i></a>
+                                                        <a v-if="parseInt(row.status) === 1"
+                                                            class="btn btn-xs btn-success text-white"><i
+                                                                class="fa fa-check-circle-o bigger-120"></i></a>
+                                                        <a v-if="parseInt(row.status) === 2"
+                                                            class="btn btn-xs btn-danger text-white"><i
+                                                                class="fa fa-times-circle-o bigger-120"></i></a>
+                                                        <a @click="viewBillAudit(row,  options.responseData.indexOf(row))"
+                                                            class="btn btn-xs text-white article-update btn-info"><i
+                                                                class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                        <a v-if="row.subject.file_path" type="button"
+                                                            class="btn btn-xs text-white article-update btn-success hidden-print"
+                                                            target="_blank"
+                                                            :href="row.subject.file_path ? '/billReceive/zipDownload/' +row.subject.id : '#'">
+                                                            <i class="ace-icon fa fa-download bigger-120"></i>
+                                                        </a>
+                                                        <a v-else type="button"
+                                                            class="btn btn-xs text-white article-update btn-secondary hidden-print"
+                                                            disabled><i
+                                                                class="ace-icon fa fa-download bigger-120"></i></a>
+
+                                                    </template>
+                                                    <template v-else-if="column.type === 'custom-html'">
+                                                        <span :class="column.className"
+                                                            v-html="column.modifier(row[column.key], row)"></span>
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row row-pagination pt-3" v-if="options.loader === false">
+                            <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination justify-content-end">
+                                        <li class="page-item"
+                                            :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.first)"> <i
+                                                    class="las la-angle-double-left"></i> First </a>
+                                        </li>
+                                        <li class="page-item"
+                                            :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.prev)"
+                                                title="Previous">
+                                                <i class="las la-angle-left"></i>
+                                            </a>
+                                        </li>
+
+                                        <template
+                                            v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                            <li class="page-item"
+                                                :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                    {{ pagination.label }}
+                                                </a>
+                                            </li>
+                                        </template>
+
+                                        <li class="page-item"
+                                            :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" title="Next"
+                                                @click.prevent="getListData(options.links.next)">
+                                                <i class="las la-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item"
+                                            :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.last)"> Last
+                                                <i class="las la-angle-double-right"></i> </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+
+
+                    </template>
                 </div>
-
-                <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Audit Bill List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
-                                    </v-card-title>
-                                </div>
-                                <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
-                                        <template #item.status="{ item }">
-                                            <a v-if="item.status == 5" class="btn btn-xs btn-primary text-white" @click="confirmBillAudit(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
-
-                                            <a
-                                                v-else-if="item.status==7 || item.status==9"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title=""
-                                                data-original-title="Bill Recieve Completed"
-                                                @click="statusChange(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-check-circle text-green f-25"></i>
-                                            </a>
-                                        </template>
-
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) +1 }}
-                                        </template>
-
-                                        <template #item.supplier="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.transport_name?item.transport_name.transport_name:''}}</a>
-                                        </template>
-
-                                        <template v-slot:item.actions="{ item }">
-                                            <!-- <a class="btn btn-xs btn-info text-white" target="_blank" @click="journalView(item)">
-                                                <i class="fa fa-file-text"></i>
-                                            </a>
-                                            <a class="btn btn-xs btn-warning text-white" @click="editbillReceive(item, tableData.indexOf(item))">
-                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                            </a> -->
-                                            <a @click="viewBillAudit(item, tableData.indexOf(item))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                            <a
-                                                v-if="item.file_path"
-                                                type="button"
-                                                class="btn btn-xs text-white article-update btn-success hidden-print"
-                                                target="_blank"
-                                                :href="
-                                                        item.file_path
-                                                            ? '/billReceive/zipDownload/' +
-                                                              item.id
-                                                            : '#'
-                                                    "
-                                            >
-                                                <i class="ace-icon fa fa-download bigger-120"></i>
-                                            </a>
-                                            <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
-                                        </template>
-                                    </v-data-table>
-                                </div>
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
-                </v-app>
             </div>
         </div>
 
         <!-- Start :: confirm Dialog Modal -->
-        <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+        <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
+            style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
+            aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -96,7 +285,7 @@
                                     </div>
 
                                     <div class="col-1 text-right mr-0 pr-1">
-                                        <b class="text-success">Pass </b>
+                                        <b class="text-success">Approve </b>
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
@@ -104,7 +293,7 @@
                                     </div>
 
                                     <div class="col-1 text-right mr-0 pr-1">
-                                        <b class="text-danger">Fail </b>
+                                        <b class="text-danger">Reject </b>
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
@@ -112,9 +301,10 @@
                                     </div>
                                     <div class="col-5"></div>
 
-                                    <div class="col-12" v-if="commentBox">
+                                    <div class="col-12">
                                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                            <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
+                                            <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment"
+                                                id="comment"></textarea>
                                             <label for="comment">Comment</label>
                                         </div>
                                     </div>
@@ -122,206 +312,22 @@
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="statusChange">Confirm</a>
+                            <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                title="" data-original-title="Back" class="btn btn-success btn-sm"
+                                @click="statusChange">Confirm</a>
 
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                                data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-        <!-- Start :: Expense Dialog Modal -->
-        <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title text-primary">Edit</h4>
-                    </div>
-                    <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px 15px;">
-                            <div class="container">
-                                <div class="row">
-                                    <div class="col-6">
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <input type="text" class="form-control" :id="'expense-head'" v-model="fieldsConfirm.expense_head" placeholder="Expense Head" autocomplete="off" required />
-                                            <label :for="'expense-head'">Expense Head</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <input type="text" class="form-control" :id="'cost-center'" v-model="fieldsConfirm.cost_center" placeholder="Cost Center" autocomplete="off" required />
-                                            <label :for="'cost-center'">Cost Center</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="expenseCostChange">Confirm</a>
-
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <!-- End :: Expense Dialog Modal -->
-        <!-- End :: confirm Dialog Modal -->
-        <div class="modal fade apps-modal" id="billReceiveDialog" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height: auto; width: 65%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 300px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-4">
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ modalTitle }}</h5>
-                        <hr />
-                        <div class="item_section modal-main-containers1">
-                            <div class="row">
-                                <div class="col-6 pb-0">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.bill_receive_type" :options="billTypeList" label="bill_type" :reduce="(bill_type) => bill_type.id" placeholder="Choose Bill Receive..." disabled></v-select>
-                                        <label :for="'bill_receive_type'">Bill Type</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 pb-0">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.supplier_id" :options="transportNameList" label="supplier" :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
-                                        <label :for="'supplier'">Supplier</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 pb-0" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required />
-                                        <label :for="'amount'">Amount</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-6 pb-0" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label" style="margin-bottom: 0px;" disabled>
-                                        <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks" disabled></textarea>
-                                        <label :for="'remarks'">Remarks</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-6 border border-dark mb-2" v-if="modalType=='Update'" style="margin-top: 0px;">
-                                    <li v-for="(file,i) in fields.bill_receive_file" :key="i">
-                                        <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
-                                        <br />
-                                    </li>
-                                </div>
-                            </div>
-                        </div>
-                        <hr class="" />
-                        <div class="row">
-                            <div class="col-sm-6"></div>
-                            <div class="col-sm-3"></div>
-                            <div class="col-sm-3">
-                                <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-save"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }} &nbsp;</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-              <!-- Start :: Report Dialog Modal -->
-              <div id="splTrack-modal" v-if="reportDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content" style="width: 700px !important;">
-                    <div class="modal-header">
-                        <h4 class="modal-title text-primary text-left">Journal View</h4>
-
-                        <a class="btn btn-xs btn-danger text-right" target="_blank" :href="'billReceive/jounal-report/'+itemID">
-                                                <i class="fa fa-file-text"></i>
-                                            </a>
-
-                    </div>
-
-                        <div class="modal-body" style="padding: 0px 15px; max-width:700px; ">
-                            <div class="container">
-                                <div class="row">
-                        <div class="col-12">
-                        <table style="width:100%; border-collapse: collapse; margin-bottom:0; font-size:12px; text-align:left" >
-                         <tr>
-                            <td colspan="10" style=" font-weight: bold; text-align: center; font-size:16px;">Cutting Edge Industries Ltd.</td>
-                        </tr>
-                        <tr>
-                            <td colspan="10" style="font-weight: bold; text-align: center; font-size:13px;">M-14 & M-19 , Mirpur , Dhaka.</td>
-                        </tr>
-                         <tr>
-                            <td colspan="10" style="font-weight: bold; text-align: center; font-size:15px;">JOURNAL VOUCHER</td>
-                        </tr>
-                       </table>
-
-                    <table style="padding: 5px; margin-bottom:5px; width:100%;  font-size:12px; " >
-                    <tr >
-                    <td ></td>
-
-                    <td style="text-align: right;"><b>CP-</b></td>
-                    </tr>
-                    <tr >
-                    <td ></td>
-
-                    <td style="text-align: right;"><b>DATE :&nbsp;&nbsp;</b></td>
-                    </tr>
-                    </table>
-                     </div>
-
-                     <div class="col-12">
-                    <table class="table table-bordered table-hover table-head mb-5" style="width:100%; border:1px solid #bfbbbb; border-collapse: collapse; margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-                    <thead style="font-weight: bold; font-size:12px; text-align: center;">
-                        <tr>
-                            <th style="width:30% !important; border:1px solid #bfbbbb !important; text-align:center;">Head of Account</th>
-                            <th style="width:20% !important; border:1px solid #bfbbbb !important; text-align:center;">Cost Center</th>
-                            <th style="width:30% !important; border:1px solid #bfbbbb !important;  text-align:center;">Narration</th>
-                            <th style="width:20% !important; border:1px solid #bfbbbb !important; text-align:center;">Debit(TK)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;">To Head :</td>
-                            <td rowspan="4" style="border:1px solid #bfbbbb !important; text-align:center; font-size:12px;"></td>
-                            <td rowspan="4" style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-                            <td rowspan="4" style="border:1px solid #bfbbbb !important; text-align:center; font-size:12px;"></td>
-                     </tr>
-                        <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-
-                     </tr>
-                     <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;">Form Head :</td>
-
-                     </tr>
-                     <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-
-                     </tr>
-                       <tr>
-                            <td colspan="3" style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"><b>Total :</b> </td>
-                            <td style="border:1px solid #bfbbbb !important; text-align:center;"></td>
-                        </tr>
-                        <tr>
-                            <td colspan="4" style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"><b>In Word :</b></td>
-                        </tr>
-
-                    </tbody>
-                </table>
-                     </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
-                        </div>
-
-                </div>
-            </div>
-        </div>
-        <!-- End :: Report Dialog Modal -->
 
         <!-- Start :: View Dialog Modal -->
-        <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+        <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
+            style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
+            aria-modal="true">
             <div role="document" class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -335,7 +341,8 @@
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
-                                            <td>{{ viewData.bill_receive_type ? billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type))?.bill_type : "" }}</td>
+                                            <td>{{ viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '') }}
+                                            </td>
                                             <td><b>Supplier Invoice No</b></td>
                                             <td>{{ viewData.invoice_no }}</td>
                                             <td><b>Supplier Invoice Date</b></td>
@@ -344,18 +351,25 @@
                                         <tr>
                                             <td><b>Supplier</b></td>
                                             <td>
-                                                <span v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
-                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name  }}</span>
-                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ viewData.supplier?.vehicle_no  }}</span>
-                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
-                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
-                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
+                                                <span
+                                                    v-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.supplier?.sup_name }}</span>
+                                                <span
+                                                    v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.supplier?.name  }}</span>
+                                                <span
+                                                    v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ viewData.supplier?.vehicle_no  }}</span>
+                                                <span
+                                                    v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
+                                                <span
+                                                    v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
+                                                <span
+                                                    v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
                                             <td><b>Amount</b></td>
-                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+                                            <td>{{ viewData.currency_data.currency_name }}
+                                                {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
                                             <td><b>Unit</b></td>
-                                            <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id)).hr_unit_short_name }}</td>
+                                            <td>{{ viewData.unit.hr_unit_name }}</td>
                                         </tr>
                                         <tr>
                                             <td><b>Bill Submitted By</b></td>
@@ -396,7 +410,8 @@
                                             <td colspan="2">
                                                 <b>Files : </b>
                                                 <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
-                                                    <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
+                                                    <a :href="file.file_path" class="link-success"
+                                                        target="_blank">{{file.file_name}}</a>
                                                     <br />
                                                 </li>
                                             </td>
@@ -408,7 +423,9 @@
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="viewDialog=false">Close</a>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                                data-original-title="Back" class="btn btn-danger btn-sm"
+                                @click="viewDialog=false">Close</a>
                         </div>
                     </form>
                 </div>
@@ -479,223 +496,282 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     unit: [],
                     items: [],
                 },
-
-                search: "",
-                headers: [
-                    {
-                        text: "SL",
-                        align: "center",
-                        sortable: false,
-                        value: "index",
-                        divider: true,
-                        class: "custom-header",
-                    },
-                    {
-                        text: "Unit",
-                        value: "unit.hr_unit_short_name",
-                        align: "center",
-                        //   width: "20%",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "ERP Tracking No",
-                        value: "code",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "Bill No",
-                        value: "invoice_no",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Amount",
-                        value: "amount",
-                        align: "center",
-                        divider: true,
-                    },
-                    {
-                        text: "Date",
-                        value: "bill_of_date",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Status",
-                        value: "status",
-                        align: "center",
-                        divider: true,
-                    },
-                    {
-                        text: "Sent By",
-                        value: "submitted_by.name",
-                        align: "center",
-                        divider: true,
-                    },
-
-                    {
-                        text: "Actions",
-                        value: "actions",
-                        align: "center",
-                        divider: true,
-                    },
-                ],
-                tableData: [],
                 supplierList: [],
                 billTypeList: [],
                 transportNameList: [],
                 errors: {},
                 viewData: {},
+                delayTimeout:null,
+                top: "0px",
+                left: "0px",
+                defaultOrder: "",
+                checkPerPage: "",
+                oldRowIndex: "",
+                showPerPage: [10, 15, 25, 50, 100, "All"],
+                dataUrl: window.location.origin + "/bill-audit-list",
+                options: {
+                    loader: false,
+                    title: "Custom Datatable",
+                    responseData: [],
+                    columns: [
+                        {
+                            title: "SL",
+                            type: "sl",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Unit",
+                            type: "text",
+                            key: "unit",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Department",
+                            type: "text",
+                            key: "department",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Bill Type",
+                            type: "text",
+                            key: "bill_type",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Invoice No.",
+                            type: "text",
+                            key: "invoice_no",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Amount",
+                            type: "text",
+                            key: "amount",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Sent By",
+                            type: "text",
+                            key: "sent_by",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Sent Date",
+                            type: "text",
+                            key: "sent_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: this.attributes.audit_admin ? "Reviewed By" : "Approved By",
+                            type: "text",
+                            key: "approved_by",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+                        {
+                            title: this.attributes.audit_admin ? "Review Date" : "Approved Date",
+                            type: "text",
+                            key: "approved_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign:'center'
+                        },
+
+                        {
+                            title: "Action",
+                            type: "action",
+                            key: "actions",
+                            isVisible: true,
+                            orderable: false,
+                            componentName: "action-button",
+                            textAlign:'center'
+                        },
+                    ],
+                    meta: {},
+                    links: {},
+                    request: {
+                        per_page: 15,
+                        search: "",
+                        orderBy: "",
+                        orderDir: "",
+                    },
+                    exports: {
+                        csv: "",
+                        excel: "",
+                        pdf: "",
+                        print: "",
+                    },
+                    filter: {
+                        bill_type_id:'',
+                        unit_id:'',
+                        department_id:'',
+                        user_id:'',
+                        from_date:'',
+                        to_date:'',
+                        invoice_no:''
+                    },
+                },
             };
         },
         props: ["attributes"],
         created() {
-            // this.tableData = this.attributes.billReceive;
-            this.getUser = this.attributes.getUser;
-            this.supplierList = this.attributes.supplier;
-            this.billTypeList = this.attributes.billType;
-            // this.transportNameList = this.attributes.transportName;
 
-            this.billTypeViewList = this.attributes.billTypeView;
-            this.transportNameViewList = this.attributes.transportNameView;
+        },
+        mounted() {
+            this.getListData();
         },
         watch: {
-            options: {
-                handler() {
-                    this.getDataLoad();
-                },
-                deep: true,
+            "options.request.per_page": function () {
+                this.getListData();
             },
-            search() {
-                this.getDataLoad();
+            "options.request.search": function () {
+
+                clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        this.getListData();
+                    }, 700);
             },
-        },
-        computed: {
-            filteredData() {
-                let conditions = [];
-                if (conditions.length > 0) {
-                    return this.tableData.filter((data) => {
-                        return conditions.every((condition) => {
-                            return condition(data);
-                        });
-                    });
+            "options.filter.bill_type_id": function () {
+                this.getListData();
+            },
+            "options.filter.unit_id": function () {
+                this.getListData();
+            },
+            "options.filter.department_id": function () {
+                this.getListData();
+            },
+            "options.filter.user_id": function () {
+                this.getListData();
+            },
+            "options.filter.invoice_no": function () {
+                this.getListData();
+            },
+
+            "options.filter.to_date": function () {
+
+                if (this.options.filter.from_date && this.options.filter.to_date) {
+                    if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                        $.notify("The to date must be greater than or equal from date", "error");
+                        this.options.filter.to_date = this.options.filter.from_date;
+                    } else {
+                        this.getListData();
+                    }
                 }
-                return this.tableData;
             },
         },
         methods: {
-            editbillReceive(data, k) {
-                const edit_truck_no = [];
-                for (let i = 0; i < Object.values(data.truck_no).length; i++) {
-                    edit_truck_no.push(data.truck_no[i].truck_no);
+            //Start::DataTable
+            async getListData(url) {
+                this.options.loader = true;
+                this.options.responseData = [];
+                this.options.meta = {};
+                this.options.links = {};
+                await axios
+                    .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                    .then((res) => {
+                        this.options.responseData = res.data.data;
+                        this.options.links = res.data.links;
+                        this.options.meta = res.data.meta;
+                        this.options.loader = false;
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            },
+            setOrderable(orderBy, orderDir) {
+                this.options.request.orderBy = orderBy;
+                this.options.request.orderDir = orderDir;
+                this.getListData();
+            },
+            loadPerPageData(value) {
+                this.checkPerPage = value;
+                this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+            },
+            resetColumnHide() {
+                this.options.columns.map((item) => {
+                    return (item.isVisible = true);
+                });
+            },
+            async exportData(url, type) {
+                let params = {
+                    columns: this.options.columns,
+                    filter: Object.assign(this.options.filter, this.options.request),
+                };
+
+                if (type === "print") {
+                    this.printFunction(url + "&q=" + JSON.stringify(params));
+                } else {
+                    window.open(url + "&q=" + JSON.stringify(params), "_blank");
                 }
-                this.fields.id = data.id;
-                this.fields.invoice = data.invoice;
-                this.fields.bill_receive_type = parseInt(data.bill_receive_type);
-                this.fields.previous_amount = data.amount;
-                this.fields.amount = data.amount;
-
-                this.tags = edit_truck_no;
-                this.fields.remarks = data.remarks;
-                this.fields.commercial_invoice = data.commercial_invoice;
-                this.fields.supplier_id = data.supplier_id;
-                this.fields.bill_receive_file = data.bill_receive_file;
-                this.fields.index = k;
-                this.billReceiveDialog = true;
-                $("#billReceiveDialog").modal("show");
-                this.modalType = "Update";
-                this.modalTitle = `Edit`;
             },
-            expenseCostChange() {
-                axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                    console.log(this.filteredData[this.fieldsConfirm.id]);
-
-                    if (response.data.status == "success") {
-                        this.filteredData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
-                        this.filteredData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
-                        $.notify("Successfully Done!", "success");
-                    } else {
-                        this.filteredData.splice(this.fieldsConfirm.index, 1);
-                        $.notify("Something Wrong !", "error");
+            printFunction(url) {
+                window.open(url, "_blank", "height=600,width=800");
+            },
+            refreshTable() {
+                this.options.request.search = "";
+                for (let keyIndex in this.options.filter) {
+                    if (this.options.filter.hasOwnProperty(keyIndex)) {
+                        if (keyIndex === "status") {
+                            this.options.filter[keyIndex] = 1;
+                        } else {
+                            this.options.filter[keyIndex] = "";
+                        }
                     }
-
-                    this.expenseDialog = false;
-
-                    this.fieldsConfirm = {
-                        id: "",
-                        receive_status: "",
-                        status: "",
-                        expense_head: "",
-                        cost_center: "",
-                    };
-                });
+                }
             },
-
-            getDataLoad() {
-                this.loading = true;
-                let self = this;
-                const { sortBy, sortDesc, page, itemsPerPage } = this.options;
-                axios
-                    .get(this.url + "/bill-receive-list", {
-                        params: {
-                            search: self.search,
-                            columns: self.headers,
-                            status: [5,6,7,8,9],
-                            sortBy: sortBy[0],
-                            sortDesc: sortDesc[0],
-                            page: page,
-                            itemsPerPage: itemsPerPage,
-                        },
-                    })
-                    .then((response) => {
-                        // console.log(response.data);
-                        self.tableData = response.data.data;
-                        self.totalDesserts = response.data.meta.total;
-                        self.loading = false;
-                    })
-                    .catch((error) => {
-                        $(".app-loader").hide();
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    }).finally(() => {
-                    if (this.transportNameList.length == 0) {
-                        this.getTransportInfo()
-                    }
-                });
+            orderable(column) {
+                if (this.defaultOrder === "") {
+                    this.defaultOrder = "desc";
+                    this.setOrderable(column.key, this.defaultOrder);
+                } else if (this.defaultOrder === "desc") {
+                    this.defaultOrder = "asc";
+                    this.setOrderable(column.key, this.defaultOrder);
+                } else {
+                    this.defaultOrder = "";
+                    this.setOrderable(column.key, this.defaultOrder);
+                }
             },
+            openDropDown(row_index) {
+                this.closeAction();
+                this.$nextTick(function () {
+                    let e = event;
+                    $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
+                });
+
+                document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+            },
+            closeAction() {
+                let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+                for (let i = 0; i < dropdownCollection.length; ++i) {
+                    let item = dropdownCollection[i];
+                    item.classList.remove("show");
+                }
+            },
+            //End::DataTable
             closeButton() {
                 this.commentBox = false;
                 this.confirmButton = false;
                 this.confirmDialog = false;
                 this.reportDialog = false;
             },
-            journalView(item){
-                this.reportDialog = true;
-                this.itemID = item.id;
-            },
-            expenseCost(data, k) {
-                this.fieldsConfirm.id = data.id;
-                this.fieldsConfirm.expense_head = data.expense_head;
-                this.fieldsConfirm.cost_center = data.cost_center;
-                this.fieldsConfirm.index = k;
-                this.expenseDialog = true;
-            },
+
             selectBillStatus(status, element) {
                 if (element.target.checked && status == 2) {
                     this.commentBox = true;
@@ -714,24 +790,24 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             },
 
             viewBillAudit(data, k) {
-                this.viewData = {...data,billData:{}};
-                if(parseInt(data.bill_receive_type) == 22){
+                this.viewData = {...data.subject,billData:{}};
+                if(parseInt(data.subject.bill_receive_type) == 22){
 
                     axios
-                        .get("/commercial/import/cf_import_bill_show/" + data.subject_id)
+                        .get("/commercial/import/cf_import_bill_show/" + data.subject.subject_id)
                         .then((response) => {
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeImportView = true;
                         });
-                }else if(parseInt(data.bill_receive_type) == 23){
+                }else if(parseInt(data.subject.bill_receive_type) == 23){
                     axios
-                        .get("/commercial/export/cf_export_bill_show/" + data.subject_id)
+                        .get("/commercial/export/cf_export_bill_show/" + data.subject.subject_id)
                         .then((response) => {
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeExportView = true;
                         });
 
-                }else if(parseInt(data.bill_receive_type) == 13){
+                }else if(parseInt(data.subject.bill_receive_type) == 13){
                     this.insuranceView = true;
                 }else{
                     this.viewDialog = true;
@@ -739,98 +815,22 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             },
             confirmBillAudit(data, k) {
                 this.fieldsConfirm.id = data.id;
-
-                this.fieldsConfirm.head_code = data.expense_head;
-                this.fieldsConfirm.cost_center = data.cost_center;
-                this.fieldsConfirm.amount = data.amount;
-
-                this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
-                this.fieldsConfirm.status = data.bill_receive_history.status;
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
             },
             statusChange() {
 
                 axios.patch("/bill-audit/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                    console.log(this.filteredData[this.fieldsConfirm.id]);
-
-                    if (response.data.value.status == 7) {
-                        this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
-                        $.notify("Bill Audit Successfully Complete!", "success");
+                    $.notify(response.data.message,response.data.type);
+                    if (response.data.type === 'success') {
+                        this.getListData();
+                        this.commentBox = false;
+                        this.confirmButton = false;
+                        this.confirmDialog = false;
                     }
-                    this.commentBox = false;
-                    this.confirmButton = false;
-                    this.confirmDialog = false;
 
-                    this.fieldsConfirm = {
-                        id: "",
-                        status: "",
-                        comment: "",
-                        index: "",
-                    };
+
                 });
-            },
-
-            update() {
-                this.fields.truck_no = this.tags;
-                try {
-                    const config = {
-                        headers: {
-                            "content-type": "multipart/form-data",
-                        },
-                    };
-
-                    let formData = new FormData();
-                    formData.append("fields", JSON.stringify(this.fields));
-                    formData.append("_method", "PATCH");
-                    formData.append("fields", JSON.stringify(this.fields));
-                    axios.post("/bill-audit/" + this.fields.id, formData, config).then((response) => {
-                        if (response.data.status === true) {
-                            var k = this.fields.index;
-                            this.filteredData[k].invoice = response.data.value.invoice;
-                            this.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-                            this.filteredData[k].amount = response.data.value.amount;
-                            this.filteredData[k].remarks = response.data.value.remarks;
-                            this.filteredData[k].file_path = response.data.value.file_path;
-                            this.filteredData[k].truck_no = response.data.value.truck_no;
-                            this.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
-                            this.filteredData[k].supplier_id = response.data.value.supplier_id;
-                            this.filteredData[k].supplier = response.data.value.supplier;
-                            this.filteredData[k].bill = response.data.value.bill;
-                            this.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
-
-                            this.fields = {
-                                id: "",
-                                invoice: "",
-                                bill_receive_type: "",
-                                amount: "",
-                                remarks: "",
-                                truck_no: "",
-                                commercial_invoice: "",
-                                supplier_id: "",
-                                truck: [],
-                                files: [],
-                            };
-                            this.inputField = {
-                                files: [],
-                            };
-                            this.billReceiveDialog = false;
-                            $(".close").click();
-                        }
-
-                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
-                    });
-                } catch (e) {
-                    console.log(e);
-                }
-            },
-            getTransportInfo() {
-                axios.get(this.url + "/transport-info").then(res => {
-                    this.transportNameList = res.data
-                }).catch((err) => {
-                    console.log(err)
-                })
-
             },
             dateFormat(date)
             {
@@ -839,7 +839,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         },
     };
 </script>
-<style>
+<style scoped>
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;
@@ -865,5 +865,40 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         width: 0;
         z-index: 1;
         height: 20px;
+    }
+    .has-search .form-control-feedback {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: 2.375rem;
+    height: 2.375rem;
+    line-height: 2.2rem;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 20px !important;
+    padding-left: 30px !important;
+}
+.custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
     }
 </style>

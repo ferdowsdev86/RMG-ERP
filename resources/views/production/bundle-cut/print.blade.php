@@ -53,7 +53,7 @@
             @foreach($record as $grp)
                 @foreach($grp as $row)
                     <tr>
-                        <td>{{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; ({{ $row->po_no }})</td>
+                        <td>{{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; ({{ $row->po_no }}) - {{ $row->country_name }}</td>
                         <td>{{ $row->size }} ({{ $row->size_group }})</td>
                         <td>{{ $row->start_ply }}</td>
                         <td>{{ $row->end_ply }}</td>

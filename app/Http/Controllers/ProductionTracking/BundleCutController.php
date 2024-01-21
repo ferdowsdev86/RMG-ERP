@@ -347,7 +347,7 @@ class BundleCutController extends Controller
             'csz.po_id', 'm.body', 'm.start_no',
              'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
               'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 's.shade_remarks',
-               'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'csgd.line_id')
+               'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'csgd.line_id', 'mpo.po_delivery_country')
             ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
             ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
             ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
@@ -359,10 +359,11 @@ class BundleCutController extends Controller
             // ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
             ->where('m.id', $id)
             ->get();
-
+        $getCountry = country_by_id();
         $getLine = line_by_id();
-        $records = collect($records)->map(function($q)use($getLine){
+        $records = collect($records)->map(function($q)use($getLine, $getCountry){
             $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
+            $q->country_name = $getCountry[$q->po_delivery_country]->cnt_name??'';
             $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
             preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
             if(!isset($match[0]) || $match[0] == ''){
@@ -371,6 +372,7 @@ class BundleCutController extends Controller
             $q->shrinkage = $match[0]??'';
             return $q;
         });
+        
         // dd($records);
         $data['id'] = $records->first()->id;
         $data['ssid'] = $records->first()->ssid;

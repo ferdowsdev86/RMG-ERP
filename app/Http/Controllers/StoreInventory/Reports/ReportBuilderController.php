@@ -1233,4 +1233,81 @@ class ReportBuilderController extends Controller
             });  
         return $challanData;
     }
+
+    public function challanItem(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            if($request->challan_id == null || $request->challan_id == ''){
+                $data['message'] = "Challan Not found!";  
+            }else{
+                $data['value'] = DB::table('mbm_store_inventory.gate_in as gi')
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gi.id', 'gid.gate_in_id')
+                    ->leftJoin('mr_cat_item as i', 'gid.mr_cat_item_id', 'i.id')
+                    ->where('gi.id', $request->challan_id)
+                    ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
+                    ->get()
+                    ->unique('mr_cat_item_id');
+                $data['type'] = 'success';
+            }
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();        
+        }
+        return response()->json($data);
+    }
+
+    public function challanInv(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            if($request->challan_id == null || $request->challan_id == ''){
+                $data['message'] = "Challan Not found!";
+                return response()->json($data); 
+            }
+            $items = json_decode($request->item);
+            if(!isset($items->value) || $items->value == ''){
+                $data['message'] = "Item Not found!";
+                return response()->json($data); 
+            }
+            $cat = $items->mr_cat_id;
+            $getInv = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select('id', 'roll')
+                ->where('si.gate_in_id', $request->challan_id)
+                ->whereNotNull('si.bin_id')
+                ->whereNotNull('si.ware_house_id')
+                ->get();
+            if($items->mr_cat_id == '1'){
+                $invData = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
+                    // ->select('mbm_store_inventory.st_inspection_fabric.*','mbm_store_inventory.gate_in_details.gate_in_id','mbm_store_inventory.gate_in_details.clr_id','mbm_store_inventory.gate_in_details.id as gate_in_details_id','mbm_store_inventory.gate_in_details.cm_pi_details_id','mbm_store_inventory.gate_in_details.pi_uom_id','mbm_store_inventory.gate_in_details.order_id','mbm_store_inventory.gate_in_details.mr_cat_item_id','mbm_store_inventory.gate_in.challan_no','mbm_store_inventory.gate_in.mr_supplier_id','mbm_store_inventory.gate_in.mr_buyer_b_id','mbm_store_inventory.gate_in.mr_style_stl_id','mbm_store_inventory.gate_in.unit_id','mr_style.stl_no','mr_order_entry.order_code')
+                    ->select('sif.*')
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
+                    ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
+                    ->leftJoin('mr_style','mr_style.stl_id','sif.stl_id')
+                    ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')
+                    ->where('sif.result',1)
+                    ->where('gi.id', $request->challan_id)
+                    ->where('gid.mr_cat_item_id', $items->value)
+                    ->get();
+                
+                dd($getInv, $invData);
+            }else{
+
+            }
+            dd($items);
+            
+            $data['value'] = DB::table('mbm_store_inventory.gate_in as gi')
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gi.id', 'gid.gate_in_id')
+                ->leftJoin('mr_cat_item as i', 'gid.mr_cat_item_id', 'i.id')
+                ->where('gi.id', $request->challan_id)
+                ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
+                ->get()
+                ->unique('mr_cat_item_id');
+            $data['type'] = 'success';
+            
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();        
+        }
+        return response()->json($data);
+    }
 }

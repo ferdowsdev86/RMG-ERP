@@ -41,14 +41,7 @@ class ManagementReportBuilderController extends Controller
             'Nov-'.date('Y'),
             'Dec-'.date('Y'),
         ];
-        $oracleDB = oracle_db();
-        $data['oracle_files'] = collect($oracleDB->table('ELC')
-        ->whereNull('closedt')
-        ->select('fno')
-        ->distinct()
-        ->orderBy('fno','asc')
-        ->get())
-        ->pluck('fno')->unique()->all();
+        $data['oracle_files'] = $this->getOraFiles();
         $data['files'] = array_unique(array_merge($data['oracle_files'],collect($data['erp_files'])->pluck('file_no')->all()), SORT_REGULAR);
         // dd($oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get());
         $data['current_month'] = date('M-Y');
@@ -3962,5 +3955,19 @@ class ManagementReportBuilderController extends Controller
         }
     }
 
-
+    public function getOraFiles($value='')
+    {
+        try {
+            $oracleDB = oracle_db();
+            return collect($oracleDB->table('ELC')
+            ->whereNull('closedt')
+            ->select('fno')
+            ->distinct()
+            ->orderBy('fno','asc')
+            ->get())
+            ->pluck('fno')->unique()->all();
+        } catch (\Exception $e) {
+            return [];
+        }
+    }
 }

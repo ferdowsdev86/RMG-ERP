@@ -208,10 +208,10 @@ class BillReceiveController extends Controller
 
         // $departmentId = auth()->user()->employee->as_department_id;
         $query = BillReceive::with('subject');
-
+        $userId = auth()->user()->id;
         if (!auth()->user()->hasRole('Super Admin')) {
-            $query->where(function($q){
-                $q->whereIn('created_by', auth()->user()->id);
+            $query->where(function($q) use ($userId){
+                $q->where('created_by', $userId);
             });
         }
         $query->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){

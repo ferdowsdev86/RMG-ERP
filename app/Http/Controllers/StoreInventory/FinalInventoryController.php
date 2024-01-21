@@ -692,4 +692,10 @@ class FinalInventoryController extends Controller
         return response()->json($data);
 
     }
+
+    public function binIndex()
+    {
+        $data['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3]);
+        return view('store_inventory.bin_assign', compact("data"));
+    }
 }

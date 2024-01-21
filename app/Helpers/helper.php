@@ -1747,6 +1747,35 @@ if (!function_exists('data_for_datatable')){
     }
 }
 
+function oracle_db_response(){
+    $response['type'] = 'error';
+    $flag = 0;
+    try {
+        if(DB::connection('oracle')->getPdo()){
+            dd(DB::connection()->getDatabaseName());
+            $flag = 1;
+            $response['table'] = DB::connection('oracle');
+        }elseif(DB::connection('oracle_radio')->getPdo()){
+            $flag = 1;
+            $response['table'] = DB::connection('oracle_radio');
+        }else{
+            $response['message'] = "Sorry for the inconvenience! Oracle connectivity issues, Please contact the IT team";
+        }
+    } catch (\Exception $e) {
+        try {
+            if(DB::connection('oracle_radio')->getPdo()){
+                $flag = 1;
+                $response['table'] = DB::connection('oracle_radio');
+            }
+        } catch (\Exception $e) {
+            $response['message'] = "Sorry for the inconvenience! Oracle connectivity issues, Please contact the IT team";
+        }
+    }
+    if($flag == 1){
+        $response['type'] = 'success';
+    }
+    return $response;
+}
 
 function oracle_db(){
     try {

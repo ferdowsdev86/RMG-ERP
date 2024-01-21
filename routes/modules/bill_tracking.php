@@ -3,6 +3,9 @@ Route::resource('bill-tracking', 'BillTracking\BillTrackingController');
 Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
 Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
+Route::get('bill-approval-list', 'BillTracking\BillApprovalController@dataTable');
+Route::get('bill-audit-list', 'BillTracking\BillAuditController@dataTable');
+Route::get('bill-finance-list', 'BillTracking\BillFinanceController@dataTable');
 Route::get('bill_tracking/bill_receive/getCategories', 'BillTracking\BillReceiveController@getCategories');
 Route::get('bill_tracking/bill_receive/get-export-categories', 'BillTracking\BillReceiveController@getExportCategories');
 Route::get('commercial-invoice-list', 'BillTracking\BillReceiveController@commercial_invoice_list');
@@ -12,14 +15,14 @@ Route::get('transport-info', 'BillTracking\BillReceiveController@transportInfo')
 Route::get('bill-merchant-approval', 'BillTracking\BillApprovalController@merchantApproval');
 Route::resource('bill-tracking-approval', 'BillTracking\BillApprovalController');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');
-Route::resource('bill-finace', 'BillTracking\BillFinaceController');
-Route::get('employee-iou-list/{id}', 'BillTracking\BillFinaceController@employee_iou_list');
+Route::resource('bill-finance', 'BillTracking\BillFinanceController');
+Route::get('employee-iou-list/{id}', 'BillTracking\BillFinanceController@employee_iou_list');
 Route::resource('bill-grir-pass', 'BillTracking\BillGRIRPassController');
 
 Route::patch('bill-receive/statusChange/{id}', 'BillTracking\BillReceiveController@statusChange');
 Route::patch('bill-tracking-approval/statusChange/{id}', 'BillTracking\BillApprovalController@billRecieve');
 Route::patch('bill-audit/statusChange/{id}', 'BillTracking\BillAuditController@billRecieve');
-Route::patch('bill-finace/statusChange/{id}', 'BillTracking\BillFinaceController@billRecieve');
+Route::patch('bill-finance/statusChange/{id}', 'BillTracking\BillFinanceController@billRecieve');
 Route::patch('bill-grir-pass/statusChange/{id}', 'BillTracking\BillGRIRPassController@billRecieve');
 
 Route::patch('bill-receive/expenseCostChange/{id}', 'BillTracking\BillReceiveController@expenseCostChange');

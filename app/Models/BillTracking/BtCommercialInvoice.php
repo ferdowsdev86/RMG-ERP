@@ -13,4 +13,11 @@ class BtCommercialInvoice extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected $with = ['source'];
+
+    public function source()
+    {
+        return $this->morphTo();
+    }
 }

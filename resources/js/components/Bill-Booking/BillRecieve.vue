@@ -16,6 +16,39 @@
                     <div class="panel panel-info">
                         <div class="panel-body">
                             <div class="row">
+                                <div class="col-md-3 pb-0">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
+                                                    label="bill_type" :reduce="bill=>bill.id"
+                                                    :id="'bill_type_id'"></v-select>
+                                        <label :for="'bill_type_id'">Bill Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-0">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <v-select v-model="options.filter.unit_id" :options="attributes.unitList"
+                                                    label="hr_unit_name" :reduce="unit=>unit.hr_unit_id"
+                                                    :id="'unit_id'"></v-select>
+                                        <label :for="'unit_id'">Unit</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-0">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <input class="form-control" id="invoice_no" type="text" v-model.lazy="options.filter.invoice_no" />
+                                        <label for="invoice_no">Invoice No.</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-0">
+                                    <div class="form-group has-required has-float-label">
+                                        <label>Date</label>
+                                        <div class="custom-input-div">
+                                            <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
                                 <div class="col-sm-12 col-md-10">
                                     <div class="btn-group" role="group">
                                         <button id="per-page-dropdown" type="button"
@@ -34,58 +67,21 @@
                                         </div>
                                     </div>
 
-                                    <template v-for="(export_info, export_index) in Object.keys(options.exports)">
-                                        <a href="javascript:void(0)"
-                                           v-if="export_info === 'csv'"
-                                           @click="exportData(options.exports[export_info], export_info)"
-                                           class="btn btn-outline-success btn-sm rounded-pill mr-1">{{
-                                                export_info.toUpperCase()
-                                            }}</a>
-
-                                        <a href="javascript:void(0)"
-                                           v-else-if="export_info === 'excel'"
-                                           @click="exportData(options.exports[export_info], export_info)"
-                                           class="btn btn-outline-warning btn-sm rounded-pill mr-1">{{
-                                                export_info.toUpperCase()
-                                            }}</a>
-
-                                        <a href="javascript:void(0)"
-                                           v-else-if="export_info === 'pdf'"
-                                           @click="exportData(options.exports[export_info], export_info)"
-                                           class="btn btn-outline-primary btn-sm rounded-pill mr-1">{{
-                                                export_info.toUpperCase()
-                                            }}</a>
-
-                                        <a href="javascript:void(0)"
-                                           v-else-if="export_info === 'print'"
-                                           @click="exportData(options.exports[export_info], export_info)"
-                                           class="btn btn-outline-secondary btn-sm rounded-pill mr-1">{{
-                                                export_info.toUpperCase()
-                                            }}</a>
-
-                                        <a href="javascript:void(0)"
-                                           v-else
-                                           @click="exportData(options.exports[export_info], export_info)"
-                                           class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{
-                                                export_info.toUpperCase()
-                                            }}</a>
-                                    </template>
                                     <a href="javascript:void(0)"
                                        @click.prevent="refreshTable"
                                        class="btn btn-primary btn-sm rounded-pill mr-1">
                                         <i class="la la-refresh"></i> Refresh
                                     </a>
                                 </div>
-                                <div class="col-sm-12 col-md-2">
+                                <!-- <div class="col-sm-12 col-md-2">
                                     <div class="form-group has-search">
                                         <span class="fa fa-search form-control-feedback"></span>
                                         <input type="search" class="form-control border-primary search-input"
                                                v-model="options.request.search"
                                                autofocus
                                                placeholder="Type here to search...">
-                                        <!--<span class="fa fa-times form-control-clear"></span>-->
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
                             <template>
                                 <div class="row">
@@ -96,7 +92,6 @@
                                                 <tr>
                                                     <th class="text-center table-title"
                                                         v-for="(column, index) in options.columns"
-                                                        v-if="column.isVisible"
                                                         :key="index">
                                                         {{ column.title }}
 
@@ -127,11 +122,13 @@
                                                     :key="row_index">
                                                     <td class="text-center"
                                                         v-for="(column, column_index) in options.columns"
-                                                        v-if="column.isVisible"
                                                         :key="column_index">
 
                                                         <template v-if="column.type === 'sl'">
-                                                            {{ (parseInt(row_index) + parseInt(1)) }}
+                                                            {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'bill_type'">
+                                                            {{ row.bill.bill_type+ (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '') }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'bill_no'">
@@ -157,7 +154,7 @@
                                                                 {{ dateFormat(row.bill_of_date) }}
                                                             </template>
                                                             <template v-else-if="column.key === 'amount'">
-                                                                {{ new Intl.NumberFormat('en-IN').format(row.amount) }}
+                                                                {{ row.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
                                                             </template>
                                                             <template v-else-if="column.key === 'created_by'">
                                                                 {{ row.submitted_by.name }}
@@ -165,7 +162,6 @@
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
-
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -250,22 +246,6 @@
                     </div>
                 </div>
 
-                <v-app>
-
-                    <v-dialog v-model="dialogDelete" max-width="500px">
-                        <v-card>
-                            <v-card-title class="font-weight-bold text-center">Are you sure you want to delete?
-                            </v-card-title>
-                            <v-card-actions>
-                                <v-spacer></v-spacer>
-                                <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
-                                <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
-                                <v-spacer></v-spacer>
-                            </v-card-actions>
-                        </v-card>
-                    </v-dialog>
-                    <!-- delete modal -->
-                </v-app>
             </div>
         </div>
 
@@ -637,12 +617,11 @@
                                     Invoice<i class="ace-icon fa fa-plus"></i></button>
                             </div> -->
 
-
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal"
-                            @click="insuranceListModal = false"><i class="las la-times"></i> Close
+                            @click="supplierInvoice = false"><i class="las la-times"></i> Close
                         </button>
                         <button type="button" class="btn btn-primary btn-sm text-white"
                             @click="modalType === 'Add' ? save() : update()">
@@ -753,7 +732,7 @@
                                     <div class="col-12 text-center">
                                         <h4>Do you want to send for approval?</h4>
                                     </div>
-                                    <div class="col-md-12 pl-0 pt-1" v-if="[10,15].includes(parseInt(fieldsConfirm.bill_receive_type))">
+                                    <div class="col-md-12 pl-0 pt-1" v-if="[10].includes(parseInt(fieldsConfirm.bill_receive_type))">
                                         <div class="form-group has-float-label has-required pl-0" style="margin-bottom: 0px;">
                                             <v-select v-model="fieldsConfirm.merchandiser_id" background-color="white" id="merchandiser_id"
                                                 :options="attributes.merchandisers" label="name" :reduce="(user) => parseInt(user.id)"></v-select>
@@ -1026,7 +1005,7 @@
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
-                                            <td>{{ viewData.bill_receive_type ? billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type))?.bill_type : "" }}</td>
+                                            <td>{{ viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '') }}</td>
                                             <td><b>Supplier Invoice No</b></td>
                                             <td>{{ viewData.invoice_no }}</td>
                                             <td><b>Supplier Invoice Date</b></td>
@@ -1044,7 +1023,7 @@
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
                                             <td><b>Amount</b></td>
-                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+                                            <td>{{ viewData.currency_data.currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
                                             <td><b>Unit</b></td>
                                             <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id)).hr_unit_short_name }}</td>
                                         </tr>
@@ -1269,7 +1248,7 @@ export default {
             checkPerPage: '',
             oldRowIndex: '',
             showPerPage: [
-                10, 20, 30, 50, 100, 'All'
+                10, 15, 25, 50, 100, 'All'
             ],
             dataUrl: window.location.origin + '/bill-receive-list',
             options: {
@@ -1292,17 +1271,9 @@ export default {
                         orderable: true,
                     },
                     {
-                        title: 'ERP Tracking No.',
-                        type: 'text',
-                        key: 'code',
-                        isVisible: true,
-                        orderable: true,
-                    },
-                    {
                         title: 'Bill Type',
-                        type: 'object',
-                        key: 'bill',
-                        modifier: (item) => item?.bill_type,
+                        type: 'text',
+                        key: 'bill_type',
                         isVisible: true,
                         orderable: true
                     },
@@ -1310,6 +1281,13 @@ export default {
                         title: 'Bill No',
                         type: 'text',
                         key: 'invoice_no',
+                        isVisible: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Reference No',
+                        type: 'text',
+                        key: 'bill_no',
                         isVisible: true,
                         orderable: true
                     },
@@ -1336,13 +1314,13 @@ export default {
                         isVisible: true,
                         orderable: false
                     },
-                    {
-                        title: 'Generated By',
-                        type: 'text',
-                        key: 'created_by',
-                        isVisible: true,
-                        orderable: false
-                    },
+                    // {
+                    //     title: 'Generated By',
+                    //     type: 'text',
+                    //     key: 'created_by',
+                    //     isVisible: true,
+                    //     orderable: false
+                    // },
                     {
                         title: 'Action',
                         type: 'component',
@@ -1355,7 +1333,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 10,
+                    per_page: 15,
                     search: "",
                     orderBy: "",
                     orderDir: ""
@@ -1366,7 +1344,13 @@ export default {
                     pdf: '/bill-receive/export-pdf',
                     print: '/bill-receive/export-print',
                 },
-                filter: {},
+                filter: {
+                    bill_type_id:'',
+                    unit_id:'',
+                    from_date:'',
+                    to_date:'',
+                    invoice_no:''
+                },
             },
             timer: null,
             lcList:[],
@@ -1412,7 +1396,30 @@ export default {
                 this.getDataLoad()
             }, 400)
 
-        }
+        },
+        "options.filter.bill_type_id": function () {
+                this.getDataLoad();
+            },
+            "options.filter.unit_id": function () {
+                this.getDataLoad();
+            },
+
+            "options.filter.invoice_no": function () {
+                this.getDataLoad();
+            },
+
+            "options.filter.to_date": function () {
+
+                if (this.options.filter.from_date && this.options.filter.to_date) {
+                    if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                        $.notify("The to date must be greater than or equal from date", "error");
+                        this.options.filter.to_date = this.options.filter.from_date;
+                    } else {
+                        this.getDataLoad();
+                    }
+                }
+            },
+
     },
     computed:{
         insuranceListData()
@@ -1933,13 +1940,17 @@ export default {
             window.open(url, "_blank", "height=600,width=800");
         },
         refreshTable() {
-            this.options.request = {
-                per_page: 10,
-                search: "",
-                orderBy: "",
-                orderDir: ""
-            };
-            this.getDataLoad()
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
+                }
+            }
+            this.getDataLoad();
         },
         orderable(column) {
             if (this.defaultOrder === '') {
@@ -2156,4 +2167,12 @@ export default {
     font-size: 15px;
     color: #089bab;
 }
+.custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+    }
 </style>

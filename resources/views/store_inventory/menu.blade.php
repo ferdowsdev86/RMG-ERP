@@ -250,6 +250,11 @@
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="final_inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <!-- @if($user->canany(['Fabric Inventory', 'Accessories Inventory']))
+                <li class="@if($segment3 == 'fabric') active @endif">
+                    <a href="{{ url('/store_inventory/final_inventory/bin_inventory') }}"><i class="las la-boxes"></i> Bin Inventory</a>
+                </li>
+                @endif -->
                 @if($user->can('Fabric Inventory'))
                 <li class="@if($segment3 == 'fabric') active @endif">
                     <a href="{{ url('/store_inventory/final_inventory/fabric') }}"><i class="las la-boxes"></i> Fabric Inventory</a>

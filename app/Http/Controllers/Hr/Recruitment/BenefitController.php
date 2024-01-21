@@ -615,6 +615,7 @@ class BenefitController extends Controller
                         'b.as_section_id',
                         'b.as_department_id',
                         'b.as_unit_id',
+                        'b.as_location',
                         'b.as_emp_type_id',
                         'bn.hr_bn_associate_name',
                     ])
@@ -655,6 +656,13 @@ class BenefitController extends Controller
                             'effective_date' => eng_to_bn($data->effective_date),
                             'associate_id' => $data->associate_id
                         );
+                        if(in_array($data->as_unit_id, [2])){
+                            $letter['name_head'] = 'উপ-মহাব্যবস্থাপক ';
+                        }elseif(in_array($data->as_unit_id, [3])){
+                            $letter['name_head'] = 'সহঃ মহাব্যবস্থাপক ';
+                        }else{
+                            $letter['name_head'] = 'ব্যবস্থাপক ';
+                        }
                     }else{
                         $letter = array(
                             'name' => $data->as_name,
@@ -666,6 +674,11 @@ class BenefitController extends Controller
                             'title' => ($data->as_gender == 'Male' ? 'Mr. ': 'Mrs. ').$data->as_name,
                             'doj' => $data->as_doj
                         );
+                        if(in_array($data->as_unit_id, [1,2,4,5]) && $data->as_location != 12){
+                            $letter['name_head'] = 'DEPUTY GENERAL MANAGER - HRD & M';
+                        }else{
+                            $letter['name_head'] = 'Assistant General Manager - HR';
+                        }
                     }
 
                     $output = "<div class=\"btn-group\">

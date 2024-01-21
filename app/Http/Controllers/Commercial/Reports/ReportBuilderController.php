@@ -39,7 +39,7 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $oracleDB = oracle_db();
+        // $oracleDB = oracle_db();
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
@@ -54,8 +54,10 @@ class ReportBuilderController extends Controller
         $date = new DateTime($to_month_year);
         $date->modify('last day of this month');
         $data['to_month_year'] = $date->format('Y-m-d');
-        $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
-        $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        $data['oracle_files']  = $this->getOraFile();
+        $data['banks'] = $this->getOraBanks();
+        // $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
+        // $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
         $data['generator_name'] = auth()->user()->name;
@@ -8053,5 +8055,25 @@ class ReportBuilderController extends Controller
     {
         $data = DB::table('mbmcomm.elc')->select('id','elc_no')->where('elc_no','LIKE',"%{$search_text}%")->get();
         return response()->json($data);
+    }
+
+    public function getOraFile($value='')
+    {
+        try {
+            $oracleDB = oracle_db();
+            return $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
+        } catch (\Exception $e) {
+            return [];
+        }
+    }
+
+    public function getOraBanks($value='')
+    {
+        try {
+            $oracleDB = oracle_db();
+            return $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        } catch (\Exception $e) {
+            return [];
+        }
     }
 }

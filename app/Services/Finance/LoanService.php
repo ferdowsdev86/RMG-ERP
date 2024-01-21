@@ -96,13 +96,22 @@ class LoanService
         try {
             $bank = BankAccount::with('chartOfAccount')->findOrFail($loan->bank_account_id);
 
+            // $bank_loan_account = DB::table('bank_coa as bcoa')
+            //                     ->select('b.*','coa.name','coa.code')
+            //                     ->join('pms.bank_accounts as ba','ba.id','bcoa.bank_id')
+            //                     ->join('pms.chart_of_accounts as coa', 'coa.id', 'ba.chart_of_account_id')
+            //                     ->where('bcoa.bank_id', $bank->bank_id)
+            //                     ->where('bcoa.unit_id', $bank->unit_id)
+            //                     ->first();
+           
+
             $bank_loan_account=  DB::table('bank_coa as b')
             ->leftJoin('pms.chart_of_accounts as coa','b.ltl_acc_id','coa.id')
             ->where('b.bank_id',$bank->bank_id)
             ->where('b.unit_id',$bank->unit_id)
             ->select('b.*','coa.name','coa.code')
             ->first();
-
+            // dd($bank,$bank_loan_account);
             $rate = getExchangeRates($loan->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $exchangeRate = isset($rate['rates'][$exchangeRateId]['rate']) ? $rate['rates'][$exchangeRateId]['rate'] : 1;
@@ -152,6 +161,7 @@ class LoanService
                 'type' => 'lease',
                 'source' => $loan->id
             ]);
+            // dd($item_data);
 
             $ladger = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($loan->draw_date)), 1, '', 'LEASE', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
 

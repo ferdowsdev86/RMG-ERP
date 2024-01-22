@@ -594,7 +594,7 @@ class BillReceiveController extends Controller
                 }else{
                     $users = User::where('associate_id',auth()->user()->employee->reporting_to)->get();
                 }
-dd($users);
+
                 // $users = in_array($request->bill_receive_type,[10]) ? User::where('id',$request->merchandiser_id)->get() : User::with('employee')->permission($firstStage->permission)->whereHas('employee',function($q) use ($billReceive){
                 //     $q->where('as_department_id',$billReceive->department_id);
                 // })->get();

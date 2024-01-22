@@ -115,9 +115,6 @@ class BillApprovalController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
-
-
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
 
@@ -138,7 +135,7 @@ class BillApprovalController extends Controller
                         if(auth()->user()->canany(['Bill Approval Approver']))
                         {
                             $approval_status = 1;
-                            $bill_status = auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']) ? 9 : 5;
+                            $bill_status =  5;
                             $comment = $request->comment ? $request->comment : 'Approved';
                         }else{
                             $approval_status = 1;
@@ -148,7 +145,7 @@ class BillApprovalController extends Controller
 
                     }else{
                         $approval_status = 1;
-                        $bill_status = auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']) ? 9 : 5;
+                        $bill_status = 5;
                         $comment = $request->comment ? $request->comment : 'Approved';
                     }
 
@@ -160,6 +157,7 @@ class BillApprovalController extends Controller
             }
 
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
+
             $approval->update([
                 'comment' => $request->comment ?? '',
                 'status' => $approval_status,
@@ -168,14 +166,14 @@ class BillApprovalController extends Controller
             ]);
 
 
-            if(in_array($request->status,[1,5,9]))//1=Sent to HOD,5=Sent to Audit
+            if(in_array($request->status,[1,5]))//1=Sent to HOD,5=Sent to Audit
             {
                 if($approval->status == 1){
                     $finalFlag = 0;
                     if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                     {
                         $billReceive->status =  7;
-                        if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2])){
+                        if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+3])){
                             $finalFlag = 1;
                         }
                     }else{
@@ -185,12 +183,13 @@ class BillApprovalController extends Controller
                         }
                     }
                     $billReceive->update();
+
                     $flag = 1;
                     if($finalFlag == 0){
                         $notification_data = [];
                         if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                         {
-                            $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
+                            $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+3];
                             $nextProcess = $approvalProcess[$nextPermission];
                             $users =  User::permission($nextProcess['permission'])->get();
                             $notification_data['url'] = url('/bill-finace');
@@ -228,7 +227,7 @@ class BillApprovalController extends Controller
                             $data['message'] = 'No approval person found!';
                             return response()->json($data);
                         }
-                        // dd($nextProcess,$users);
+
 
                         if($nextProcess != null)
                         {
@@ -282,7 +281,7 @@ class BillApprovalController extends Controller
                 ]);
             }
 
-            if($billReceive->status == 5 && $billReceive->bill->approval_process_id == 12)
+            if(in_array($billReceive->status,[5,7]) && $billReceive->bill->approval_process_id == 12)
             {
                 if($billReceive->bill->grir_status == 1)
                 {
@@ -296,20 +295,20 @@ class BillApprovalController extends Controller
                     }
                 }
             }
-            if($billReceive->status == 9 && $billReceive->bill->approval_process_id == 12)
-            {
-                $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                if($journal['status'] == false)
-                {
-                    $data['type'] = 'error';
-                    $data['message'] = $journal['message'];
-                    DB::rollback();
-                    return response()->json($data);
-                }
-            }
+            // if($billReceive->status == 9 && $billReceive->bill->approval_process_id == 12)
+            // {
+            //     $journal = $this->billTrackingService->payable_create_journal($billReceive);
+            //     if($journal['status'] == false)
+            //     {
+            //         $data['type'] = 'error';
+            //         $data['message'] = $journal['message'];
+            //         DB::rollback();
+            //         return response()->json($data);
+            //     }
+            // }
 
 
-            if(in_array($billReceive->status,[1,5,9]))
+            if(in_array($billReceive->status,[1,5,7]))
             {
                 $data['type'] = 'success';
                 $data['message'] = "Approved";

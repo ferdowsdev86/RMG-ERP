@@ -1220,10 +1220,10 @@ function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datet
                 'amount' => $amount,
                 'narration' => $narration,
                 'cheque_book_page_id' => $cheque_book_page->id,
-                'supplier_type' => $supplier_type,
-                'supplier_id' => $supplier_id,
+                'subject_type' => $supplier_type,
+                'subject_id' => $supplier_id,
             ]);
-            ChequeBookPage::find($cheque_book_page->id)->update(['entry_id',$entry_id]);
+            ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$entry_id]);
             if($register)
             {
                 $data['status'] = 'success';

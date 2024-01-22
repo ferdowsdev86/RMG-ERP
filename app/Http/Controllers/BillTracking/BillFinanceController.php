@@ -46,9 +46,8 @@ class BillFinanceController extends Controller
 
     public function dataTable(Request $request)
     {
-        // dd($request->all());
         $query = MrCommonApproval::with(['subject','approver','creator'])
-        ->where('status','<>',2)
+        ->where('status',0)
         ->whereIn('approval_name',['cf_bill','bill_approval'])
         ->where('notified_id','LIKE',"%".auth()->user()->id."%")
         ->when($request->filled('search'), function ($q) use ($request) {

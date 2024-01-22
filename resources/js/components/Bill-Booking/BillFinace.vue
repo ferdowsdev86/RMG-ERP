@@ -129,18 +129,18 @@
                                                             {{ dateFormat(row.created_at) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'approved_by'">
-
-                                                            <template v-if="attributes.finance_reviewer">
-                                                                <template v-if="row.creator !== null">
-                                                                    <span v-html="`${row.creator?.name}<br>(${row.creator?.associate_id})`"></span>
-                                                                </template>
-                                                            </template>
                                                             <template v-if="attributes.finance_admin">
                                                                 <template v-if="row.creator !== null">
                                                                     <span v-html="`${row.creator?.name}<br>(${row.creator?.associate_id})`"></span>
                                                                 </template>
                                                             </template>
-                                                            <template v-if="attributes.finance_user">
+                                                            <template v-else-if="attributes.finance_reviewer">
+                                                                <template v-if="row.creator !== null">
+                                                                    <span v-html="`${row.creator?.name}<br>(${row.creator?.associate_id})`"></span>
+                                                                </template>
+                                                            </template>
+
+                                                            <template v-else-if="attributes.finance_user">
                                                                 <template v-if="row.creator !== null">
                                                                     <span v-html="`${row.creator?.name}<br>(${row.creator?.associate_id})`"></span>
                                                                 </template>
@@ -148,13 +148,14 @@
 
                                                         </template>
                                                         <template v-else-if="column.key === 'approved_date'">
-                                                            <template v-if="attributes.finance_reviewer">
-                                                                {{ row.created_at ? dateFormat(row.created_at) : '' }}
-                                                            </template>
                                                             <template v-if="attributes.finance_admin">
                                                                 {{ row.created_at ? dateFormat(row.created_at) : '' }}
                                                             </template>
-                                                            <template v-if="attributes.finance_user">
+                                                            <template v-else-if="attributes.finance_reviewer">
+                                                                {{ row.created_at ? dateFormat(row.created_at) : '' }}
+                                                            </template>
+
+                                                            <template v-else-if="attributes.finance_user">
                                                                 {{ row.created_at ? dateFormat(row.created_at) : '' }}
                                                             </template>
                                                         </template>
@@ -169,17 +170,18 @@
                                                         {{ column.modifier(row[column.key], row) }}
                                                     </template>
                                                     <template v-else-if="column.type === 'action'">
-                                                        <template v-if="attributes.finance_reviewer">
-                                                            <a v-if="parseInt(row.status) === 0" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
-                                                            <a v-if="parseInt(row.status) === 1" class="btn btn-xs btn-success text-white"><i class="fa fa-check-circle-o bigger-120"></i></a>
-                                                            <a v-if="parseInt(row.status) === 2" class="btn btn-xs btn-danger text-white"><i class="fa fa-times-circle-o bigger-120"></i></a>
-                                                        </template>
+
                                                         <template v-if="attributes.finance_admin">
                                                             <a v-if="parseInt(row.status) === 0" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
                                                             <a v-if="parseInt(row.status) === 1" class="btn btn-xs btn-success text-white"><i class="fa fa-check-circle-o bigger-120"></i></a>
                                                             <a v-if="parseInt(row.status) === 2" class="btn btn-xs btn-danger text-white"><i class="fa fa-times-circle-o bigger-120"></i></a>
                                                         </template>
-                                                        <template v-if="attributes.finance_user">
+                                                        <template v-else-if="attributes.finance_reviewer">
+                                                            <a v-if="parseInt(row.status) === 0" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                                            <a v-if="parseInt(row.status) === 1" class="btn btn-xs btn-success text-white"><i class="fa fa-check-circle-o bigger-120"></i></a>
+                                                            <a v-if="parseInt(row.status) === 2" class="btn btn-xs btn-danger text-white"><i class="fa fa-times-circle-o bigger-120"></i></a>
+                                                        </template>
+                                                        <template v-else-if="attributes.finance_user">
                                                             <a v-if="parseInt(row.status) === 0" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
                                                             <a v-if="parseInt(row.status) === 1" class="btn btn-xs btn-success text-white"><i class="fa fa-check-circle-o bigger-120"></i></a>
                                                         </template>
@@ -274,20 +276,23 @@
                                             <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
                                         </div>
 
-                                        <div class="col-12">
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
-                                                <label for="comment">Comment</label>
-                                            </div>
-                                        </div>
+
                                     </template>
                                     <template v-if="attributes.finance_user">
                                         <div class="col-12">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <v-select  v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : null"
+                                                <v-select  v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
                                                             :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
                                                             placeholder="Select Please..."/>
                                                 <label :for="'payment_method'">Payment Method</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" v-if="[2].includes(fieldsConfirm.payment_method)">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select  v-model="fieldsConfirm.bank_id"
+                                                            :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
+                                                            placeholder="Select Please..."/>
+                                                <label for="bank_id">Bank</label>
                                             </div>
                                         </div>
 
@@ -303,35 +308,57 @@
                                             <table class="table table-bordered table-sm">
                                                 <tbody>
                                                     <tr>
-                                                        <td class="text-right" style="width:75%;"><b>Bill Amount</b></td>
-                                                        <td class="text-right" style="width:25%;"><b> {{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.amount) }}</b></td>
+                                                        <td class="text-right" style="width:70%;"><b>Bill Amount</b></td>
+                                                        <td class="text-right" style="width:30%;">
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.amount" min="0" disabled>
+                                                            </div>
+                                                        </td>
                                                     </tr>
-                                                    <tr v-if="parseFloat(fieldsConfirm.tatal_iou_amount) > 0">
+                                                    <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) > 0">
                                                         <td class="text-right"><b>IOU Amount</b></td>
-                                                        <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.tatal_iou_amount) }}</b></td>
+                                                        <td class="text-right">
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.total_iou_amount" min="0" disabled>
+                                                            </div>
+                                                        </td>
                                                     </tr>
-                                                    <tr v-if="parseFloat(fieldsConfirm.tatal_iou_amount) > 0">
+                                                    <!-- <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) > 0">
                                                         <td class="text-right"><b>Adjustment Amount</b></td>
-                                                        <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.tatal_iou_amount) ? parseFloat(fieldsConfirm.tatal_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
+                                                        <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.total_iou_amount) ? parseFloat(fieldsConfirm.total_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
+                                                    </tr> -->
+                                                    <tr v-if="parseFloat(fieldsConfirm.payable_amount) > 0">
+                                                        <td class="text-right"><b>Payable Amount</b></td>
+                                                        <td class="text-right">
+                                                           <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.payable_amount" min="0" disabled>
+                                                            </div>
+                                                        </td>
                                                     </tr>
-                                                    <tr v-if="parseFloat(fieldsConfirm.employee_return_amount) > 0">
-                                                        <td class="text-right"><b>Employee Return Amount</b></td>
-                                                        <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.employee_return_amount) }}</b></td>
+                                                    <tr v-if="parseFloat(fieldsConfirm.receivable_amount) > 0">
+                                                        <td class="text-right"><b>Receivable Amount</b></td>
+                                                        <td class="text-right">
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.receivable_amount" min="0">
+                                                            </div>
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>
                                         </div>
 
-                                        <div class="col-12" v-if="[1,2].includes(fieldsConfirm.payment_method) || parseFloat(fieldsConfirm.employee_return_amount) > 0">
-                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <v-select  v-model="fieldsConfirm.coa_id"
-                                                            :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
-                                                            :selectable="acc => acc.selectable"
-                                                            placeholder="Select Please..."/>
-                                                <label :for="'coa_id'">Payment Head</label>
+
+                                    </template>
+                                    <div class="col-12">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
+                                                <label for="comment">Comment</label>
                                             </div>
                                         </div>
-                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -444,6 +471,7 @@
             </div>
         </div>
         <!-- End :: Report Dialog Modal -->
+
         <!-- Start :: Expense Dialog Modal -->
         <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
@@ -642,14 +670,19 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     status: "",
                     expense_head: "",
                     cost_center: "",
+                    bank_id:'',
                     coa_id:'',
                     bill_receive_type:'',
                     payment_method:'',
                     iou_id:'',
-                    employee_return_amount:0,
+                    payable_amount:0,
+                    receivable_amount:0,
                     total_iou_amount:0,
                     currency:'',
-                    amount:0
+                    amount:0,
+                    created_by:'',
+                    comment:'',
+                    unit_id:''
                 },
                 search_params: {
                     unit: [],
@@ -941,6 +974,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.reportDialog = false;
             },
             selectBillStatus(status, element) {
+                this.fieldsConfirm.comment = '';
                 if (element.target.checked && status == 2) {
                     this.commentBox = true;
                     this.confirmButton = true;
@@ -986,26 +1020,47 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.iou_list = [];
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.bill_receive_type = data.subject.bill_receive_type;
+                this.fieldsConfirm.unit_id = data.subject.unit_id;
                 this.fieldsConfirm.amount = data.subject.amount;
                 this.fieldsConfirm.currency = data.subject.currency_data;
-                this.fieldsConfirm.employee_return_amount = 0;
+                this.fieldsConfirm.created_by = data.subject.created_by;
+                this.fieldsConfirm.receivable_amount = 0;
+                this.fieldsConfirm.payable_amount = 0;
                 this.fieldsConfirm.total_iou_amount = 0;
                 this.fieldsConfirm.payment_method = '';
                 this.fieldsConfirm.iou_id = '';
                 this.fieldsConfirm.coa_id = '';
+                this.fieldsConfirm.bank_id = '';
+                this.fieldsConfirm.comment = '';
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
             },
+            resetIOUData()
+            {
+                this.fieldsConfirm.bank_id = '';
+                this.fieldsConfirm.coa_id = '';
+                this.fieldsConfirm.receivable_amount = 0;
+                this.fieldsConfirm.payable_amount = 0;
+                this.fieldsConfirm.total_iou_amount = 0;
+            },
             setIOUData()
             {
-                this.fieldsConfirm.employee_return_amount = 0;
-                this.fieldsConfirm.tatal_iou_amount = 0;
+                this.fieldsConfirm.receivable_amount = 0;
+                this.fieldsConfirm.payable_amount = 0;
+                this.fieldsConfirm.total_iou_amount = 0;
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
-                console.log(iou);
+
                 if(iou)
                 {
-                    this.fieldsConfirm.tatal_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
-                    this.fieldsConfirm.employee_return_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.tatal_iou_amount)).toFixed(2);
+                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
+                    let cash_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.total_iou_amount)).toFixed(2);
+                    if(parseFloat(cash_amount) > 0)
+                    {
+                        this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
+                    }else if(parseFloat(cash_amount) < 0)
+                    {
+                        this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+                    }
                 }
             },
             journalView(item){

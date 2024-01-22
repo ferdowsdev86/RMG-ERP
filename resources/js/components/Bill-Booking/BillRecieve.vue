@@ -1407,27 +1407,29 @@ export default {
 
         },
         "options.filter.bill_type_id": function () {
-                this.getDataLoad();
-            },
-            "options.filter.unit_id": function () {
-                this.getDataLoad();
-            },
+            this.getDataLoad();
+        },
+        "options.filter.unit_id": function () {
+            this.getDataLoad();
+        },
 
-            "options.filter.invoice_no": function () {
-                this.getDataLoad();
-            },
+        "options.filter.invoice_no": function () {
+            this.getDataLoad();
+        },
+        "options.filter.user_id": function () {
+            this.getListData();
+        },
+        "options.filter.to_date": function () {
 
-            "options.filter.to_date": function () {
-
-                if (this.options.filter.from_date && this.options.filter.to_date) {
-                    if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
-                        $.notify("The to date must be greater than or equal from date", "error");
-                        this.options.filter.to_date = this.options.filter.from_date;
-                    } else {
-                        this.getDataLoad();
-                    }
+            if (this.options.filter.from_date && this.options.filter.to_date) {
+                if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                    $.notify("The to date must be greater than or equal from date", "error");
+                    this.options.filter.to_date = this.options.filter.from_date;
+                } else {
+                    this.getDataLoad();
                 }
-            },
+            }
+        },
 
     },
     computed:{

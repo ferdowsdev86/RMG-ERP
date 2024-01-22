@@ -81,8 +81,14 @@ class IOUController extends BaseController
                 $row[] = number_format($value->total_rcvd_amount,2,'.',',') ?? '0.00';
                 $row[] = number_format($value->total_amount - ($value->total_rcvd_amount ?? 0),2,'.',',');
                 $row[] = $value->employee->name.' <br>('.$value->employee->associate_id.')';
-
-                if(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0 && auth()->user()->id != $value->created_by){
+                if(auth()->user()->hasRole('Super Admin'))
+                {
+                    $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
+                    <option value='0' data-id='$value->id'>Pending</option>
+                    <option value='1' data-id='$value->id'>Approve</option>
+                    <option value='2' data-id='$value->id'>Reject</option>
+                    </select>";
+                }elseif(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0 && auth()->user()->id != $value->created_by){
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
                     <option value='0' data-id='$value->id'>Pending</option>
                     <option value='1' data-id='$value->id'>Approve</option>

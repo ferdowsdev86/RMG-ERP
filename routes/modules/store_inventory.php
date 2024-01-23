@@ -168,6 +168,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/accessories_final_inventory-roll', 'AccessoriesController@rollList');
         // bin inventory
         Route::get('/bin_inventory', 'FinalInventoryController@binIndex');
+        Route::post('/bin_inventory_store', 'FinalInventoryController@binStore');
     });
 
 

@@ -81,6 +81,12 @@
                                     <label for="from_date">Style</label>
                                 </div>
                             </div>
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
+                                <div class="form-group has-float-label has-required" v-if="displayOrderField">
+                                    <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" @input="onChangeOrder" placeholder="Choose Order..." id="order"></v-select>
+                                    <label for="order">Order</label>
+                                </div>
+                            </div>
                             <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 4">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.category" :options="categoryList" label="label" @input="onChangeCategory" placeholder="Choose Category..."></v-select>
@@ -109,15 +115,21 @@
                             <div class="content-area p-4">
                                 <div class="search_box">
                                     <div class="row">
-                                        <div class="col-3">
-                                            Total : <b> {{ selected_items.length }}</b>
+                                        <div class="col-2">
+                                            
                                         </div>
-                                        <div class="col-6">
-                                            <input type="text" autofocus class="form-control" ref='search_item' v-model="search_item" placeholder="Type item name and press enter to search..." @keypress.enter="dataChange(2, 'manual')">
-                                            <p class="text-danger">Type item name and press enter to search...</p>
+                                        <div class="pl-0 " :class="fields.type === 1 || fields.type === 2?'col-5':'col-9'">
+                                            <input type="text" autofocus class="form-control" ref='search_item' v-model="search_item" placeholder="Type item name and press enter" @keypress.enter="dataChange(2, 'manual')">
+                                            
                                         </div>
-                                        <div class="col-3"></div>
+                                        <div class="col-4 pl-0" v-if="fields.type === 1 || fields.type === 2">
+                                            <input type="text" class="form-control" ref='search_order' v-model="search_order" placeholder="Type order name and press enter" @keypress.enter="dataChange(2, 'manual')">
+                                        </div>
+                                        <div class="col-1">
+                                            
+                                        </div>
                                     </div>
+                                    <p class="text-danger text-center">Type item/order and press enter to search ...</p>
                                 </div>
                                 <hr>
                                 <div class="item_section quick-bom-table">
@@ -127,7 +139,7 @@
                                             <tr class="text-center active">
                                                 <th width="250" class="vertical-align">Item Description</th>
                                                 <th width="80" class="vertical-align">Stock Qty</th>
-                                                <th style="width:2% !important"></th>
+                                                <th style="width:2% !important">{{ selected_items.length }}</th>
                                             </tr>
                                         </thead>
                                         <template v-if="loading">
@@ -200,7 +212,7 @@
                                                 <td style="width:60px;">{{item.uom }}</td>
                                                 <td style="width:150px;" class="text-center">{{parseFloat(item.stock_qty)}}</td>
                                                 <td style="width:150px;">
-                                                    <input type="number" class="form-control bg-white" v-model="item.issue_qty" @input="qtyCheck(i,item)" />
+                                                    <input type="text" class="form-control bg-white" v-model="item.issue_qty" @input="qtyCheck(i,item)" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" />
                                                     <input type="hidden" v-model="item.unit_price">
                                                 </td>
                                             </tr>
@@ -227,10 +239,10 @@
                                 <div class="row">
                                     
                                     <div class="col pr-0">
-                                        <div class="form-group has-float-label has-required" v-if="displayOrderField">
-                                            <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" placeholder="Choose Order..." id="order"></v-select>
+                                        <!-- <div class="form-group has-float-label has-required" v-if="displayOrderField">
+                                            <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" @input="onChangeOrder" placeholder="Choose Order..." id="order"></v-select>
                                             <label for="order">Order</label>
-                                        </div>
+                                        </div> -->
                                     </div>
                                     <div class="col pr-0">
                                         <div class="form-group has-float-label" v-if="displayPOField">
@@ -329,6 +341,7 @@
                 poOptions: [],
                 allowedTypeForDisplayOrderField: [1, 2],
                 allowedTypeForDisplayPOField: [1, 2],
+                search_order: '',
             };
         },
         props: ["attributes"],
@@ -380,7 +393,13 @@
                         })
                 }
             },
-
+            onChangeOrder(){
+                if(typeof this.fields.order.order_code != 'undefined'){
+                    this.search_order = this.fields.order.order_code;
+                }else{
+                    this.search_order = '';
+                }
+            },
             onSearchPO(search, loading){
                 if(search.length) {
                     this.poOptions = [];
@@ -471,6 +490,7 @@
                             type: this.fields.type,
                             category: this.fields.category,
                             search_item: this.search_item,
+                            search_order: this.search_order,
                             stage: stage,
                             search_type: search_type
                         },

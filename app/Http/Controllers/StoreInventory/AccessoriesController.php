@@ -41,11 +41,11 @@ class AccessoriesController extends Controller
                 "gd.id"
             )
             ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
-            // ->leftJoin(
-            //     "mr_order_entry as ord",
-            //     "ord.order_id",
-            //     "gd.order_id"
-            // )
+            ->leftJoin(
+                "mr_order_entry as ord",
+                "ord.order_id",
+                "gd.order_id"
+            )
             ->leftJoin(
                 "mr_style as stl",
                 "stl.stl_id",
@@ -77,6 +77,7 @@ class AccessoriesController extends Controller
                 "a.mr_cat_item_id",
                 "g.mr_supplier_id",
                 "stl.stl_no",
+                "ord.order_code",
                 "g.mr_buyer_b_id",
                 "g.challan_no",
                 "a.stl_id as mr_style_stl_id",

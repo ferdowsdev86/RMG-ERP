@@ -3528,14 +3528,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         status: "",
         expense_head: "",
         cost_center: "",
+        bank_id: '',
         coa_id: '',
         bill_receive_type: '',
         payment_method: '',
         iou_id: '',
-        employee_return_amount: 0,
+        payable_amount: 0,
+        receivable_amount: 0,
         total_iou_amount: 0,
         currency: '',
-        amount: 0
+        amount: 0,
+        created_by: '',
+        comment: '',
+        unit_id: ''
       },
       search_params: {
         unit: [],
@@ -3835,6 +3840,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.reportDialog = false;
     },
     selectBillStatus: function selectBillStatus(status, element) {
+      this.fieldsConfirm.comment = '';
       if (element.target.checked && status == 2) {
         this.commentBox = true;
         this.confirmButton = true;
@@ -3875,27 +3881,44 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.iou_list = [];
       this.fieldsConfirm.id = data.id;
       this.fieldsConfirm.bill_receive_type = data.subject.bill_receive_type;
+      this.fieldsConfirm.unit_id = data.subject.unit_id;
       this.fieldsConfirm.amount = data.subject.amount;
       this.fieldsConfirm.currency = data.subject.currency_data;
-      this.fieldsConfirm.employee_return_amount = 0;
+      this.fieldsConfirm.created_by = data.subject.created_by;
+      this.fieldsConfirm.receivable_amount = 0;
+      this.fieldsConfirm.payable_amount = 0;
       this.fieldsConfirm.total_iou_amount = 0;
       this.fieldsConfirm.payment_method = '';
       this.fieldsConfirm.iou_id = '';
       this.fieldsConfirm.coa_id = '';
+      this.fieldsConfirm.bank_id = '';
+      this.fieldsConfirm.comment = '';
       this.fieldsConfirm.index = k;
       this.confirmDialog = true;
     },
+    resetIOUData: function resetIOUData() {
+      this.fieldsConfirm.bank_id = '';
+      this.fieldsConfirm.coa_id = '';
+      this.fieldsConfirm.receivable_amount = 0;
+      this.fieldsConfirm.payable_amount = 0;
+      this.fieldsConfirm.total_iou_amount = 0;
+    },
     setIOUData: function setIOUData() {
       var _this5 = this;
-      this.fieldsConfirm.employee_return_amount = 0;
-      this.fieldsConfirm.tatal_iou_amount = 0;
+      this.fieldsConfirm.receivable_amount = 0;
+      this.fieldsConfirm.payable_amount = 0;
+      this.fieldsConfirm.total_iou_amount = 0;
       var iou = this.iou_list.find(function (item) {
         return parseInt(item.id) === parseInt(_this5.fieldsConfirm.iou_id);
       });
-      console.log(iou);
       if (iou) {
-        this.fieldsConfirm.tatal_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
-        this.fieldsConfirm.employee_return_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.tatal_iou_amount)).toFixed(2);
+        this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
+        var cash_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.total_iou_amount)).toFixed(2);
+        if (parseFloat(cash_amount) > 0) {
+          this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
+        } else if (parseFloat(cash_amount) < 0) {
+          this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+        }
       }
     },
     journalView: function journalView(item) {
@@ -4266,6 +4289,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     "options.filter.invoice_no": function optionsFilterInvoice_no() {
       this.getDataLoad();
     },
+    "options.filter.user_id": function optionsFilterUser_id() {
+      this.getDataLoad();
+    },
     "options.filter.to_date": function optionsFilterTo_date() {
       if (this.options.filter.from_date && this.options.filter.to_date) {
         if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
@@ -4497,7 +4523,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     statusChange: function statusChange() {
       var _this7 = this;
       var flag = false;
-      if ([10, 15].includes(parseInt(this.fieldsConfirm.bill_receive_type))) {
+      if ([10].includes(parseInt(this.fieldsConfirm.bill_receive_type))) {
         if (!this.fieldsConfirm.merchandiser_id) {
           flag = true;
         }
@@ -18144,23 +18170,23 @@ var render = function render() {
         domProps: {
           innerHTML: _vm._s("".concat(row.subject.submitted_by.name, "<br>(").concat(row.subject.submitted_by.associate_id, ")"))
         }
-      })] : column.key === "sent_date" ? [_vm._v("\n                                                        " + _vm._s(_vm.dateFormat(row.created_at)) + "\n                                                    ")] : column.key === "approved_by" ? [_vm.attributes.finance_reviewer ? [row.creator !== null ? [_c("span", {
+      })] : column.key === "sent_date" ? [_vm._v("\n                                                        " + _vm._s(_vm.dateFormat(row.created_at)) + "\n                                                    ")] : column.key === "approved_by" ? [_vm.attributes.finance_admin ? [row.creator !== null ? [_c("span", {
         domProps: {
           innerHTML: _vm._s("".concat((_row$creator = row.creator) === null || _row$creator === void 0 ? void 0 : _row$creator.name, "<br>(").concat((_row$creator2 = row.creator) === null || _row$creator2 === void 0 ? void 0 : _row$creator2.associate_id, ")"))
         }
-      })] : _vm._e()] : _vm._e(), _vm._v(" "), _vm.attributes.finance_admin ? [row.creator !== null ? [_c("span", {
+      })] : _vm._e()] : _vm.attributes.finance_reviewer ? [row.creator !== null ? [_c("span", {
         domProps: {
           innerHTML: _vm._s("".concat((_row$creator3 = row.creator) === null || _row$creator3 === void 0 ? void 0 : _row$creator3.name, "<br>(").concat((_row$creator4 = row.creator) === null || _row$creator4 === void 0 ? void 0 : _row$creator4.associate_id, ")"))
         }
-      })] : _vm._e()] : _vm._e(), _vm._v(" "), _vm.attributes.finance_user ? [row.creator !== null ? [_c("span", {
+      })] : _vm._e()] : _vm.attributes.finance_user ? [row.creator !== null ? [_c("span", {
         domProps: {
           innerHTML: _vm._s("".concat((_row$creator5 = row.creator) === null || _row$creator5 === void 0 ? void 0 : _row$creator5.name, "<br>(").concat((_row$creator6 = row.creator) === null || _row$creator6 === void 0 ? void 0 : _row$creator6.associate_id, ")"))
         }
-      })] : _vm._e()] : _vm._e()] : column.key === "approved_date" ? [_vm.attributes.finance_reviewer ? [_vm._v("\n                                                            " + _vm._s(row.created_at ? _vm.dateFormat(row.created_at) : "") + "\n                                                        ")] : _vm._e(), _vm._v(" "), _vm.attributes.finance_admin ? [_vm._v("\n                                                            " + _vm._s(row.created_at ? _vm.dateFormat(row.created_at) : "") + "\n                                                        ")] : _vm._e(), _vm._v(" "), _vm.attributes.finance_user ? [_vm._v("\n                                                            " + _vm._s(row.created_at ? _vm.dateFormat(row.created_at) : "") + "\n                                                        ")] : _vm._e()] : [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")]] : column.type === "link" ? [_c("a", {
+      })] : _vm._e()] : _vm._e()] : column.key === "approved_date" ? [_vm.attributes.finance_admin ? [_vm._v("\n                                                            " + _vm._s(row.created_at ? _vm.dateFormat(row.created_at) : "") + "\n                                                        ")] : _vm.attributes.finance_reviewer ? [_vm._v("\n                                                            " + _vm._s(row.created_at ? _vm.dateFormat(row.created_at) : "") + "\n                                                        ")] : _vm.attributes.finance_user ? [_vm._v("\n                                                            " + _vm._s(row.created_at ? _vm.dateFormat(row.created_at) : "") + "\n                                                        ")] : _vm._e()] : [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
-      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                    " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                ")] : column.type === "action" ? [_vm.attributes.finance_reviewer ? [parseInt(row.status) === 0 ? _c("a", {
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                    " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                ")] : column.type === "action" ? [_vm.attributes.finance_admin ? [parseInt(row.status) === 0 ? _c("a", {
         staticClass: "btn btn-xs btn-primary text-white",
         on: {
           click: function click($event) {
@@ -18177,7 +18203,7 @@ var render = function render() {
         staticClass: "btn btn-xs btn-danger text-white"
       }, [_c("i", {
         staticClass: "fa fa-times-circle-o bigger-120"
-      })]) : _vm._e()] : _vm._e(), _vm._v(" "), _vm.attributes.finance_admin ? [parseInt(row.status) === 0 ? _c("a", {
+      })]) : _vm._e()] : _vm.attributes.finance_reviewer ? [parseInt(row.status) === 0 ? _c("a", {
         staticClass: "btn btn-xs btn-primary text-white",
         on: {
           click: function click($event) {
@@ -18194,7 +18220,7 @@ var render = function render() {
         staticClass: "btn btn-xs btn-danger text-white"
       }, [_c("i", {
         staticClass: "fa fa-times-circle-o bigger-120"
-      })]) : _vm._e()] : _vm._e(), _vm._v(" "), _vm.attributes.finance_user ? [parseInt(row.status) === 0 ? _c("a", {
+      })]) : _vm._e()] : _vm.attributes.finance_user ? [parseInt(row.status) === 0 ? _c("a", {
         staticClass: "btn btn-xs btn-primary text-white",
         on: {
           click: function click($event) {
@@ -18379,39 +18405,7 @@ var render = function render() {
         return _vm.selectBillStatus(2, $event);
       }
     }
-  })]), _vm._v(" "), _c("div", {
-    staticClass: "col-12"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("textarea", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fieldsConfirm.comment,
-      expression: "fieldsConfirm.comment"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      rows: "2",
-      id: "comment"
-    },
-    domProps: {
-      value: _vm.fieldsConfirm.comment
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fieldsConfirm, "comment", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "comment"
-    }
-  }, [_vm._v("Comment")])])])] : _vm._e(), _vm._v(" "), _vm.attributes.finance_user ? [_c("div", {
+  })])] : _vm._e(), _vm._v(" "), _vm.attributes.finance_user ? [_c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -18430,7 +18424,7 @@ var render = function render() {
     },
     on: {
       input: function input($event) {
-        _vm.fieldsConfirm.payment_method === 3 ? _vm.getIOUList() : null;
+        _vm.fieldsConfirm.payment_method === 3 ? _vm.getIOUList() : _vm.resetIOUData();
       }
     },
     model: {
@@ -18444,7 +18438,37 @@ var render = function render() {
     attrs: {
       "for": "payment_method"
     }
-  }, [_vm._v("Payment Method")])], 1)]), _vm._v(" "), _vm.fieldsConfirm.payment_method === 3 ? _c("div", {
+  }, [_vm._v("Payment Method")])], 1)]), _vm._v(" "), [2].includes(_vm.fieldsConfirm.payment_method) ? _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.banks.filter(function (item) {
+        return parseInt(item.unit_id) === parseInt(_vm.fieldsConfirm.unit_id);
+      }),
+      label: "bank",
+      id: "bank_id",
+      reduce: function reduce(bank) {
+        return bank.id;
+      },
+      placeholder: "Select Please..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.bank_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "bank_id", $$v);
+      },
+      expression: "fieldsConfirm.bank_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_id"
+    }
+  }, [_vm._v("Bank")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fieldsConfirm.payment_method === 3 ? _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -18482,46 +18506,162 @@ var render = function render() {
   }, [_c("tbody", [_c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     staticStyle: {
-      width: "25%"
+      width: "30%"
     }
-  }, [_c("b", [_vm._v(" " + _vm._s(_vm.fieldsConfirm.currency.currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.fieldsConfirm.amount)))])])]), _vm._v(" "), parseFloat(_vm.fieldsConfirm.tatal_iou_amount) > 0 ? _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
+  }, [_c("div", {
+    staticStyle: {
+      display: "flex",
+      "align-items": "center"
+    }
+  }, [_c("b", {
+    staticClass: "mr-3"
+  }, [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name))]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.amount,
+      expression: "fieldsConfirm.amount"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "number",
+      min: "0",
+      disabled: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "amount", $event.target.value);
+      }
+    }
+  })])])]), _vm._v(" "), parseFloat(_vm.fieldsConfirm.total_iou_amount) > 0 ? _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.fieldsConfirm.tatal_iou_amount)))])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.tatal_iou_amount) > 0 ? _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
+  }, [_c("div", {
+    staticStyle: {
+      display: "flex",
+      "align-items": "center"
+    }
+  }, [_c("b", {
+    staticClass: "mr-3"
+  }, [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name))]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.total_iou_amount,
+      expression: "fieldsConfirm.total_iou_amount"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "number",
+      min: "0",
+      disabled: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.total_iou_amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "total_iou_amount", $event.target.value);
+      }
+    }
+  })])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.payable_amount) > 0 ? _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(parseFloat(_vm.fieldsConfirm.amount) > parseFloat(_vm.fieldsConfirm.tatal_iou_amount) ? parseFloat(_vm.fieldsConfirm.tatal_iou_amount) : parseFloat(_vm.fieldsConfirm.amount))))])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.employee_return_amount) > 0 ? _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
+  }, [_c("div", {
+    staticStyle: {
+      display: "flex",
+      "align-items": "center"
+    }
+  }, [_c("b", {
+    staticClass: "mr-3"
+  }, [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name))]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.payable_amount,
+      expression: "fieldsConfirm.payable_amount"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "number",
+      min: "0",
+      disabled: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.payable_amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "payable_amount", $event.target.value);
+      }
+    }
+  })])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.receivable_amount) > 0 ? _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name) + " " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.fieldsConfirm.employee_return_amount)))])])]) : _vm._e()])])]), _vm._v(" "), [1, 2].includes(_vm.fieldsConfirm.payment_method) || parseFloat(_vm.fieldsConfirm.employee_return_amount) > 0 ? _c("div", {
+  }, [_c("div", {
+    staticStyle: {
+      display: "flex",
+      "align-items": "center"
+    }
+  }, [_c("b", {
+    staticClass: "mr-3"
+  }, [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name))]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.receivable_amount,
+      expression: "fieldsConfirm.receivable_amount"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "number",
+      min: "0"
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.receivable_amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "receivable_amount", $event.target.value);
+      }
+    }
+  })])])]) : _vm._e()])])])] : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("v-select", {
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.comment,
+      expression: "fieldsConfirm.comment"
+    }],
+    staticClass: "form-control",
     attrs: {
-      options: _vm.attributes.chart_of_accounts,
-      label: "value",
-      id: "coa_id",
-      reduce: function reduce(acc) {
-        return acc.id;
-      },
-      selectable: function selectable(acc) {
-        return acc.selectable;
-      },
-      placeholder: "Select Please..."
+      rows: "2",
+      id: "comment"
     },
-    model: {
-      value: _vm.fieldsConfirm.coa_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fieldsConfirm, "coa_id", $$v);
-      },
-      expression: "fieldsConfirm.coa_id"
+    domProps: {
+      value: _vm.fieldsConfirm.comment
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "comment", $event.target.value);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "coa_id"
+      "for": "comment"
     }
-  }, [_vm._v("Payment Head")])], 1)]) : _vm._e()] : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Comment")])])])], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer text-right"
   }, [_vm.attributes.finance_admin || _vm.attributes.finance_reviewer ? [_vm.confirmButton ? _c("a", {
     staticClass: "btn btn-success btn-sm",
@@ -18890,7 +19030,7 @@ var staticRenderFns = [function () {
   return _c("td", {
     staticClass: "text-right",
     staticStyle: {
-      width: "75%"
+      width: "70%"
     }
   }, [_c("b", [_vm._v("Bill Amount")])]);
 }, function () {
@@ -18904,13 +19044,13 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v("Adjustment Amount")])]);
+  }, [_c("b", [_vm._v("Payable Amount")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", {
     staticClass: "text-right"
-  }, [_c("b", [_vm._v("Employee Return Amount")])]);
+  }, [_c("b", [_vm._v("Receivable Amount")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -26931,7 +27071,14 @@ var render = function render() {
         return _vm.$parent.billReceiveHistory(_vm.item);
       }
     }
-  }, [_vm._v(" Rejected By  Finance")]) : parseInt(_vm.item.status) === 12 ? _c("a", {
+  }, [_vm._v(" Rejected By  Finance")]) : parseInt(_vm.item.status) === 9 ? _c("a", {
+    staticClass: "btn btn-sm btn-primary",
+    on: {
+      click: function click($event) {
+        return _vm.$parent.billReceiveHistory(_vm.item);
+      }
+    }
+  }, [_vm._v(" Finance Approved And"), _c("br"), _vm._v(" Sent For Settlement")]) : parseInt(_vm.item.status) === 12 ? _c("a", {
     staticClass: "btn btn-sm btn-danger",
     on: {
       click: function click($event) {

@@ -1548,37 +1548,50 @@ class ReportBuilderController extends Controller
             }
             $cat = $items->mr_cat_id;
             $getInv = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('id', 'roll')
+                ->select('id', 'roll', 'acc_code')
                 ->where('si.gate_in_id', $request->challan_id)
                 ->whereNotNull('si.bin_id')
                 ->whereNotNull('si.ware_house_id')
                 ->get();
+            
             if($items->mr_cat_id == '1'){
-                $invData = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                    // ->select('mbm_store_inventory.st_inspection_fabric.*','mbm_store_inventory.gate_in_details.gate_in_id','mbm_store_inventory.gate_in_details.clr_id','mbm_store_inventory.gate_in_details.id as gate_in_details_id','mbm_store_inventory.gate_in_details.cm_pi_details_id','mbm_store_inventory.gate_in_details.pi_uom_id','mbm_store_inventory.gate_in_details.order_id','mbm_store_inventory.gate_in_details.mr_cat_item_id','mbm_store_inventory.gate_in.challan_no','mbm_store_inventory.gate_in.mr_supplier_id','mbm_store_inventory.gate_in.mr_buyer_b_id','mbm_store_inventory.gate_in.mr_style_stl_id','mbm_store_inventory.gate_in.unit_id','mr_style.stl_no','mr_order_entry.order_code')
-                    ->select('sif.*')
+                $getInvRoll = collect($getInv)->pluck('roll');
+                $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'sif.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no')
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
                     ->leftJoin('mr_style','mr_style.stl_id','sif.stl_id')
                     ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')
-                    ->where('sif.result',1)
+                    ->leftJoin('mr_material_color as c','sif.clr_id','c.clr_id')
+                    ->where('sif.binable',1)
                     ->where('gi.id', $request->challan_id)
-                    ->where('gid.mr_cat_item_id', $items->value)
-                    ->get();
-                
-                dd($getInv, $invData);
+                    ->where('gid.mr_cat_item_id', $items->value);
+                if(count($getInvRoll) > 0){
+                    $invQuery->whereNotIn('roll_no', $getInvRoll);
+                }
+                $invData = $invQuery->get();
             }else{
-
+                $getInvAcc = collect($getInv)->pluck('acc_code');
+                $invQuery = DB::table("mbm_store_inventory.st_accessories_inspection_summary as a")
+                    ->select('a.id', "a.acc_code", "a.inspection_id", "a.received_qty as qty", "stl.stl_no", 'ord.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'ord.order_qty as garments_qty', 'gd.cm_pi_details_id', 'gd.pi_unit_price', 'gd.pi_id', 'gd.clr_id', 'gd.order_id', 'gd.mr_cat_item_id as item_id', 'a.gi_child_id as gid_id', 'gd.gate_in_id as gi_id', 'a.stl_id', 'g.mr_supplier_id as sup_id', 'g.mr_buyer_b_id as b_id', 'gd.pi_uom_id as uom_id', 'g.challan_no')
+                    ->leftJoin("mbm_store_inventory.gate_in_details as gd", "a.gi_child_id", "gd.id")
+                    ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
+                    ->leftJoin("mr_order_entry as ord", "ord.order_id", "gd.order_id")
+                    ->leftJoin("mr_style as stl", "stl.stl_id", "a.stl_id")
+                    ->leftJoin('mr_material_color as c','gd.clr_id','c.clr_id')
+                    ->where(function ($q) {
+                        $q->where("a.inspection_result", 1)
+                        ->orWhere("a.nc_inspection_result", 1);
+                    })
+                    ->where('g.id', $request->challan_id)
+                    ->where('gd.mr_cat_item_id', $items->value);
+                    if(count($getInvAcc) > 0){
+                        $invQuery->whereNotIn('acc_code', $getInvAcc);
+                    }
+                $invData = $invQuery->get();
             }
-            dd($items);
-            
-            $data['value'] = DB::table('mbm_store_inventory.gate_in as gi')
-                ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gi.id', 'gid.gate_in_id')
-                ->leftJoin('mr_cat_item as i', 'gid.mr_cat_item_id', 'i.id')
-                ->where('gi.id', $request->challan_id)
-                ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
-                ->get()
-                ->unique('mr_cat_item_id');
+            $data['value'] = $invData;
+            // $data['input'] = $request->all();
             $data['type'] = 'success';
             
         } catch (\Exception $e) {

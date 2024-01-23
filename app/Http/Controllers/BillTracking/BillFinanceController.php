@@ -133,6 +133,7 @@ class BillFinanceController extends Controller
                 $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
             }
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
+
             if($approval->status == 1){
                 $finalFlag = 0;
                 if(!auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement']))
@@ -149,8 +150,16 @@ class BillFinanceController extends Controller
                     {
                         if(auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']))
                         {
-                            $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
-                            $nextProcess = $approvalProcess[$nextPermission];
+                            $currentPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
+                            $currentProcess = $approvalProcess[$currentPermission];
+                            if($currentProcess['serial'] == 4)
+                            {
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
+                                $nextProcess = $approvalProcess[$nextPermission];
+                            }else {
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
+                                $nextProcess = $approvalProcess[$nextPermission];
+                            }
                             $billReceive->status = 9;
                             $notification_data['url'] = url('/bill-finace');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";

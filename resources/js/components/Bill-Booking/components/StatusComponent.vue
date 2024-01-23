@@ -5,6 +5,7 @@
         <a class="btn btn-sm btn-danger" v-else-if="parseInt(item.status) === 4" @click="$parent.billReceiveHistory(item)"> Rejected By Merchandiser</a>
         <a class="btn btn-sm btn-danger" v-else-if="parseInt(item.status) === 6" @click="$parent.billReceiveHistory(item)"> Rejected By  Audit</a>
         <a class="btn btn-sm btn-danger" v-else-if="parseInt(item.status) === 8" @click="$parent.billReceiveHistory(item)"> Rejected By  Finance</a>
+        <a class="btn btn-sm btn-primary" v-else-if="parseInt(item.status) === 9" @click="$parent.billReceiveHistory(item)"> Finance Approved And<br> Sent For Settlement</a>
         <a class="btn btn-sm btn-danger" v-else-if="parseInt(item.status) === 12" @click="$parent.billReceiveHistory(item)"> Rejected By Bill Reviewer</a>
         <a class="btn btn-sm btn-danger" v-else-if="parseInt(item.status) === 15" @click="$parent.billReceiveHistory(item)"> Rejected By Finance Reviewer</a>
         <a class="btn btn-sm btn-primary" v-else-if="parseInt(item.status) === 1" @click="$parent.billReceiveHistory(item)">Sent For Approval</a>

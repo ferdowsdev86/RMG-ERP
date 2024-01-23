@@ -284,28 +284,6 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- <div class="col-md-12">
-                            <div class="form-group has-float-label">
-                                <select name="iou_approval_status" id="iou_approval_status" class="form-control">
-                                <option value="">Select Please </option>
-                                <option value="0">Pending</option>
-                                <option value="1">Approved</option>
-                                <option value="2">Rejected</option>
-                                </select>
-                                <label for="iou_approval_status">HOD Approval Status</label>
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group has-float-label">
-                                <select name="approval_status" id="approval_status" class="form-control">
-                                <option value="">Select Please </option>
-                                <option value="0">Pending</option>
-                                <option value="1">Approved</option>
-                                <option value="2">Rejected</option>
-                                </select>
-                                <label for="approval_status">Finane Approval Status</label>
-                            </div>
-                        </div> --}}
                     </div>
 
                 </div>
@@ -383,8 +361,6 @@ $(document).ready(function(){
             "type": "POST",
             "data": function (data) {
                 data.iou_no = $("#form-filter #iou_no").val();
-                data.iou_approval_status = $("#form-filter #iou_approval_status option:selected").val();
-                data.approval_status = $("#form-filter #approval_status option:selected").val();
                 data.iou_from_date = $("#form-filter #iou_from_date").val();
                 data.iou_to_date = $("#form-filter #iou_to_date").val();
                 data.user_id = $("#form-filter #user_id").val();

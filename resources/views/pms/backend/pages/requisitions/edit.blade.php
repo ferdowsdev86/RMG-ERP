@@ -125,6 +125,18 @@
                                 </div>
                             </div>
                             @endif
+                            <div class="col-md-2 col-sm-6">
+                                <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <select name="hr_unit_id" id="hr_unit_id"
+                                        style="width: 100%" class="form-control">
+                                        <option value="">Select Name</option>
+                                        @foreach($units as $unit)
+                                            <option value="{{ $unit->hr_unit_id }}" {{$requisition->hr_unit_id == $unit->hr_unit_id ? 'selected' : '' }}>{{ $unit->hr_unit_name }}</option>
+                                         @endforeach
+                                    </select>
+                                </div>
+                            </div>
 
                             @if ($requisition->type == 0)
                             <div class="col-md-12  table-responsive style-scroll">
@@ -628,7 +640,7 @@
                     $('.commercial_service_data table tbody').append(trhtml);
                     $('.commercial_service_data .select2').select2();
                 }else if($('#type option:selected').val() == 3){
-                    
+
                     let trhtml = `<tr id="row_${count}">
                         <td>
                             <select  name="form_data[${count}][material_id]" id="form_data_${count}_material_id"

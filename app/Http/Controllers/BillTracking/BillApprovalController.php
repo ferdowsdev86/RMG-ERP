@@ -118,13 +118,21 @@ class BillApprovalController extends Controller
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             $billReceive = BillReceive::with('bill','subject','tr_bill_type','invoice')->findOrFail($approval->subject_id);
 
-            if($billReceive->bill->approval_process_id == 11 && auth()->user()->canany(['Cost and Freight Bill Reviewer']))
+            if($billReceive->bill->approval_process_id == 11)
             {
                 $getProcess = BillReceive::getCFBillProcess();
                 $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
-                $approval_status = $request->status == 5 ? 1 : 2;
-                $bill_status = $request->status == 5 ? 1 : 12;
-                $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved By Reviewer And Sent For Supervior Approval' : 'Rejected By Reviewer');
+                if(auth()->user()->canany(['Cost and Freight Bill Reviewer'])){
+
+                    $approval_status = $request->status == 5 ? 1 : 2;
+                    $bill_status = $request->status == 5 ? 1 : 12;
+                    $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved By Reviewer And Sent For Supervior Approval' : 'Rejected By Reviewer');
+                }else{
+                    $approval_status = $request->status == 5 ? 1 : 2;
+                    $bill_status = $request->status == 5 ? 5 : 2;
+                    $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
+                }
+
             }else{
                 $getProcess = BillReceive::getBillProcess();
                 $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
@@ -199,7 +207,7 @@ class BillApprovalController extends Controller
 
                             if($billReceive->status == 1)
                             {
-                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $users =  User::with('employee')->permission($nextProcess['permission'])->whereHas('employee',function($q) use ($billReceive){
                                     $q->where('as_department_id',$billReceive->department_id);
@@ -212,12 +220,6 @@ class BillApprovalController extends Controller
                                 $users =  User::permission($nextProcess['permission'])->get();
                                 $notification_data['url'] = url('/bill-audit');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_noe";
-                            }elseif ($billReceive->status == 9) {
-                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+5];
-                                $nextProcess = $approvalProcess[$nextPermission];
-                                $users =  User::permission($nextProcess['permission'])->get();
-                                $notification_data['url'] = url('/bill-finance');
-                                $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_noe";
                             }
                         }
                         if(count($users) == 0){
@@ -295,19 +297,6 @@ class BillApprovalController extends Controller
                     }
                 }
             }
-            // if($billReceive->status == 9 && $billReceive->bill->approval_process_id == 12)
-            // {
-            //     $journal = $this->billTrackingService->payable_create_journal($billReceive);
-            //     if($journal['status'] == false)
-            //     {
-            //         $data['type'] = 'error';
-            //         $data['message'] = $journal['message'];
-            //         DB::rollback();
-            //         return response()->json($data);
-            //     }
-            // }
-
-
             if(in_array($billReceive->status,[1,5,7]))
             {
                 $data['type'] = 'success';

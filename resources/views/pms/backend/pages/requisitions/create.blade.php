@@ -109,14 +109,6 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3">
-                                    <p class="mb-1 font-weight-bold"><label for="file"><strong>{{ __('Attachment') }}:</strong></label>
-                                    {!! $errors->has('file')? '<span class="text-danger text-capitalize">'.
-                                    $errors->first('file').'</span>':'' !!}</p>
-                                    <div class="form-group form-group-lg mb-3 d-">
-                                        <input type="file" name="file" id="file" class="form-control">
-                                    </div>
-                                </div>
 
                                  <div class="col-md-2 col-sm-6 approver">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Approval By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
@@ -126,6 +118,19 @@
                                             <option value="">Select Name</option>
                                             @foreach($userList as $user)
                                                 <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                             @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+
+                                 <div class="col-md-2 col-sm-6">
+                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="hr_unit_id" id="hr_unit_id"
+                                            style="width: 100%" class="form-control">
+                                            <option value="">Select Name</option>
+                                            @foreach($units as $unit)
+                                                <option value="{{ $unit->hr_unit_id }}" {{$unitId == $unit->hr_unit_id ? 'selected' : '' }}>{{ $unit->hr_unit_name }}</option>
                                              @endforeach
                                         </select>
                                     </div>
@@ -388,6 +393,14 @@
                                     </table>
 
                                 </div>
+                                <div class="col-md-12">
+                                    <p class="mb-1 font-weight-bold"><label for="file"><strong>{{ __('Attachment') }}:</strong></label>
+                                    {!! $errors->has('file')? '<span class="text-danger text-capitalize">'.
+                                    $errors->first('file').'</span>':'' !!}</p>
+                                    <div class="form-group form-group-lg mb-3 d-">
+                                        <input type="file" name="file" id="file" class="form-control">
+                                    </div>
+                                </div>
 
                                 <div class="col-md-12">
                                     <p class="mb-1 font-weight-bold"><label for="remarks">{{ __('Notes') }}:</label> {!!
@@ -400,7 +413,7 @@
                                         </div>
                                     </div>
 
-                                    <input type="hidden" name="hr_unit_id" value="{{$unitId}}">
+
                                 </div>
                                 <div class="col-12 pb-4">
                                     <div class="form-group pb-5 pt-2">
@@ -524,10 +537,10 @@
                 }
             });
         }else{
-            if ($('#remarks').val() == "") {
-                error_count++;
-                toastr.error("Please write a Remarks.");
-            }
+            // if ($('#remarks').val() == "") {
+            //     error_count++;
+            //     toastr.error("Please write a Remarks.");
+            // }
 
             if ($('#category_id').find(':selected').val() == "") {
                 error_count++;

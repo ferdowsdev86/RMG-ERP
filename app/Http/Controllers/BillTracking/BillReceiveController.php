@@ -561,7 +561,7 @@ class BillReceiveController extends Controller
                 $description = 'Cost and Freight Bill';
                 $getProcess = BillReceive::getCFBillProcess();
             }else {
-                if(in_array($billReceive->bill_receive_type,[10,15]))
+                if(in_array($billReceive->bill_receive_type,[10]))
                 {
                     $billReceive->status = 3;//3=Sent to merchandiser
                     $receive_status = 3;//3=Sent to merchandiser
@@ -571,8 +571,8 @@ class BillReceiveController extends Controller
                     $receive_status = 1;//3=Sent HOD Approval
                     $comment = "Sent For Supervisor Approval";
                 }
-                $billReceive->merchandiser_id = in_array($billReceive->bill_receive_type,[10,15]) ? $request->merchandiser_id : '';
-                $approval_name = 'bill';
+                $billReceive->merchandiser_id = in_array($billReceive->bill_receive_type,[10]) ? $request->merchandiser_id : '';
+                $approval_name = 'bill_approval';
                 $description = 'Bill';
                 $getProcess = BillReceive::getBillProcess();
             }
@@ -582,7 +582,7 @@ class BillReceiveController extends Controller
             if($getProcess != null && count($getProcess->active_process) > 0){
                 $firstStage = $getProcess->active_process[0];
 
-                if(in_array($billReceive->bill_receive_type,[10,15]))
+                if(in_array($billReceive->bill_receive_type,[10]))
                 {
                     $users = User::where('id',$request->merchandiser_id)->get();
                 }elseif (auth()->user()->canany(['Bill Approval Approver'])) {

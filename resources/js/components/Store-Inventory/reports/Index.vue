@@ -141,7 +141,7 @@
                                 </div>
                             </template> -->
 
-                            <div v-if="fields.report_type === 'four_point_inspection'" class="form-group has-float-label select-search-group capitalize has-required">
+                            <div v-if="fields.report_type === 'four_point_inspection'" class="form-group has-float-label select-search-group capitalize">
                                 <v-select v-model="fields.clr_id"
                                     :options="clrs"
                                     :filterable="false"
@@ -540,14 +540,14 @@ export default {
                 message = "Date fields required!";
             }
 
-            if (this.fields.report_type === "four_point_inspection") {
-                if(this.fields.clr_id == null || this.fields.clr_id == "")
-                {
-                    flag = false;
-                    message = "Please select a color";
-                }
+            // if (this.fields.report_type === "four_point_inspection") {
+            //     if(this.fields.clr_id == null || this.fields.clr_id == "")
+            //     {
+            //         flag = false;
+            //         message = "Please select a color";
+            //     }
 
-            }
+            // }
 
             if (flag) {
 

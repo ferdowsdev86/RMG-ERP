@@ -25,48 +25,82 @@
                 <div class="panel-boby p-3">
                     <form id="store_or_update_form">
                         <div class="row">
-                            <div class="col-md-3">
-                                <div class="form-group has-float-label has-required">
-                                    <label for="iou_date">IOU Reference</label>
-                                    <input type="text" value="{{$iou_data->iou_code}}" class="form-control bg-white" readonly>
-                                    <input type="hidden" value="{{$iou_data->id}}" name="update_id" id="update_id" class="form-control">
-                                    {{-- <input type="hidden" name="total_rcvd_amount" value="{{$iou_data->total_amount}}"> --}}
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group has-float-label has-required">
+                                            <label for="iou_date">IOU Reference</label>
+                                            <input type="text" value="{{$iou_data->iou_code}}" class="form-control bg-white" readonly>
+                                            <input type="hidden" value="{{$iou_data->id}}" name="update_id" id="update_id" class="form-control">
+                                            {{-- <input type="hidden" name="total_rcvd_amount" value="{{$iou_data->total_amount}}"> --}}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group has-float-label has-required">
+                                            <label for="iou_date">Unit</label>
+                                            <input type="text" value="{{$iou_data->unit->hr_unit_name}}" class="form-control bg-white" readonly>
+                                            <input type="hidden" value="cash" name="payment_type" id="payment_type" class="form-control">
+                                            <input type="hidden" value="{{accountDefaultSettings()['cash_in_hand_account']}}" name="cr_coa_id" id="cr_coa_id" class="form-control">
+                                            {{-- <input type="hidden" name="total_rcvd_amount" value="{{$iou_data->total_amount}}"> --}}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group has-float-label has-required select-search-group">
+                                            <input type="text" readonly class="form-control bg-white" value="{{ $iou_data->receiver->name.' - '.$iou_data->receiver->associate_id}}">
+                                            <input type="hidden" name="employee_id" id="employee_id" value="{{$iou_data->receiver->id}}">
+                                            <input type="hidden" name="dr_coa_id" id="dr_coa_id" value="{{$receving_coa->id}}">
+                                            <label for="cost_centre_id">Employee</label>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <select name="pcr_id" id="pcr_id" class="form-control">
-                                        @if(isset($currencyTypes[0]))
-                                        @foreach($currencyTypes as $key => $currencyType)
-                                        <optgroup label="{{ $currencyType->name }}">
-                                            @if($currencyType->currencies->count() > 0)
-                                            @foreach($currencyType->currencies as $key => $currency)
-                                                <option value="{{ $currency->id }}" {{ $accountDefaultSettings['currency_id'] == $currency->id ? 'selected' : '' }}>&nbsp;&nbsp;{{ $currency->name }} ({{ $currency->code }}&nbsp;|&nbsp;{{ $currency->symbol }})</option>
-                                            @endforeach
-                                            @endif
-                                        </optgroup>
-                                        @endforeach
-                                        @endif
-                                    </select>
-                                    <label for="pcr_id">{{ __('Currency') }}</label>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group has-float-label has-required select-search-group">
+                                            <select name="pcr_id" id="pcr_id" class="form-control">
+                                                @if(isset($currencyTypes[0]))
+                                                @foreach($currencyTypes as $key => $currencyType)
+                                                <optgroup label="{{ $currencyType->name }}">
+                                                    @if($currencyType->currencies->count() > 0)
+                                                    @foreach($currencyType->currencies as $key => $currency)
+                                                        <option value="{{ $currency->id }}" {{ $accountDefaultSettings['currency_id'] == $currency->id ? 'selected' : '' }}>&nbsp;&nbsp;{{ $currency->name }} ({{ $currency->code }}&nbsp;|&nbsp;{{ $currency->symbol }})</option>
+                                                    @endforeach
+                                                    @endif
+                                                </optgroup>
+                                                @endforeach
+                                                @endif
+                                            </select>
+                                            <label for="pcr_id">{{ __('Currency') }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
 
-                                <div class="form-group has-float-label has-required">
-                                    <input type="datetime-local" name="approved_date" id="approved_date" value="{{ old('datetime', date('Y-m-d H:i:s')) }}" min="{{ $fiscalYear->start }}" max="{{ $fiscalYear->end }}" class="form-control rounded">
-                                    <label for="approved_date">{{ __('Date & Time') }}</label>
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="datetime-local" name="approved_date" id="approved_date" value="{{ old('datetime', date('Y-m-d H:i:s')) }}" min="{{ $fiscalYear->start }}" max="{{ $fiscalYear->end }}" class="form-control rounded">
+                                            <label for="approved_date">{{ __('Date & Time') }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+
+                                        <div class="form-group has-float-label has-required select-search-group">
+                                            <select name="fy_id" id="fy_id" class="form-control">
+                                                <option value="{{ $fiscalYear->id }}">{{ $fiscalYear->title }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($fiscalYear->start)).' to '.date('d-M-y', strtotime($fiscalYear->end)) }})</option>
+                                            </select>
+                                            <label for="fy_id">{{ __('Fiscal Year') }}</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-md-4">
+                                <div class="col-md-12">
+                                    <div class="form-group has-float-label">
+                                        <label for="narration">Narration</label>
+                                        <textarea name="narration" id="narration" class="form-control" style="height:100px;">{{$iou_data->narration}}</textarea>
+                                    </div>
 
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <select name="fy_id" id="fy_id" class="form-control">
-                                        <option value="{{ $fiscalYear->id }}">{{ $fiscalYear->title }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($fiscalYear->start)).' to '.date('d-M-y', strtotime($fiscalYear->end)) }})</option>
-                                    </select>
-                                    <label for="fy_id">{{ __('Fiscal Year') }}</label>
                                 </div>
                             </div>
+                        </div>
+                        <div class="row">
 
                             <div class="col-md-12">
                                 <table class="table table-bordered table-sm">
@@ -103,54 +137,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="col-md-12 pt-4">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="col-md-12">
-                                            <div class="form-group has-float-label">
-                                                <label for="narration">Narration</label>
-                                                <textarea name="narration" id="narration" class="form-control" style="height:133px;">{{$iou_data->narration}}</textarea>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <select name="cost_center_id" id="cost_center_id" class="form-control select2">{!! $costCentres !!}</select>
-                                                    <label for="cost_centre_id">Cost Center</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <select name="payment_type" id="payment_type" class="form-control select2">
-                                                        @foreach ($payment_type as $pt)
-                                                            <option value="{{$pt}}">{{ ucfirst(str_replace('-',' ',$pt))}}</option>
-                                                        @endforeach
-                                                    </select>
-                                                    <label for="payment_type">Payment Type</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-12">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <input type="text" readonly class="form-control bg-white" value="{{ $receving_coa->name.' ['.$receving_coa->code.'] ('.$iou_data->receiver->name.' - '.$iou_data->receiver->associate_id.')'}}">
-                                                    <input type="hidden" name="employee_id" id="employee_id" value="{{$iou_data->receiver->id}}">
-                                                    <input type="hidden" name="dr_coa_id" id="dr_coa_id" value="{{$receving_coa->id}}">
-                                                    <label for="cost_centre_id">Debit Ledger</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-12">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <select name="cr_coa_id" id="cr_coa_id" class="form-control select2">{!! $chartOfAccountsOptions !!}</select>
-                                                    <label for="cr_coa_id">Credit Ledger</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-
-                                </div>
-                            </div>
 
                             <div class="col-md-12 mt-5 text-right">
                                 <button type="button" class="btn btn-primary rounded" id="save-btn" onclick="store_data()"><i class="fa fa-floppy-o"></i> Save</button>
@@ -184,11 +171,11 @@ function store_data(){
         $.notify("Fiscal year is required!","error");
         flag = false;
     }
-    if(!$('#cost_center_id').val())
-    {
-        $.notify("Cost center is required!","error");
-        flag = false;
-    }
+    // if(!$('#cost_center_id').val())
+    // {
+    //     $.notify("Cost center is required!","error");
+    //     flag = false;
+    // }
     if(!$('#dr_coa_id').val())
     {
         $.notify("Debit Ledger is required!","error");
@@ -214,12 +201,15 @@ function store_data(){
             beforeSend: function(){
                 $('#save-btn i').removeClass('fa-floppy-o');
                 $('#save-btn i').addClass('fa-spinner fa-spin');
+                $('#save-btn').prop('disabled', true);
             },
             complete: function(){
                 $('#save-btn i').removeClass('fa-spinner fa-spin');
                 $('#save-btn i').addClass('fa-floppy-o');
+
             },
             success: function (data) {
+                $('#save-btn').prop('disabled', false);
                 $.notify(data.message,data.status);
                 if (data.status == 'success') {
                     window.location.replace("{{ url('accounting/iou-list') }}");

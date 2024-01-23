@@ -113,7 +113,7 @@
 							</div>
 						</div>
 					</div>
-					
+
 
 					<div class="panel-body">
 						 @include('yajra.datatable')
@@ -192,7 +192,7 @@
 		var form = $('#approved-status-form');
 		var button = $('.approved-status-button');
 		var content = button.html();
-		
+
 		form.submit(function(event) {
 			event.preventDefault();
 
@@ -223,7 +223,7 @@
 
 	            button.html(content).prop('disabled', false);
 			});
-		});	
+		});
 	});
 
 	function requisitionApprovedBtn(element){
@@ -283,7 +283,7 @@
 	}
 
 
-		
+
 	function sendToPurchaseDepartment(element){
 		let requisition_id=element.attr('data-id');
 
@@ -313,6 +313,7 @@
 							if(data.result == 'success'){
 								element.parent().parent().parent().parent().parent().remove();
 								notify(data.message,'success');
+
 							}else{
 								notify(data.message,data.result);
 							}
@@ -327,7 +328,7 @@
 		}
 	}
 
-	
+
 
 	function showRequistionDetails(element){
 		$.ajax({

@@ -1639,7 +1639,7 @@ export default {
 
         statusChange() {
             let flag = false;
-            if([10,15].includes(parseInt(this.fieldsConfirm.bill_receive_type)))
+            if([10].includes(parseInt(this.fieldsConfirm.bill_receive_type)))
             {
                 if(!this.fieldsConfirm.merchandiser_id)
                 {

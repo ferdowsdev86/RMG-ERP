@@ -22938,12 +22938,16 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         flag = false;
         message = "Date fields required!";
       }
-      if (this.fields.report_type === "four_point_inspection") {
-        if (this.fields.clr_id == null || this.fields.clr_id == "") {
-          flag = false;
-          message = "Please select a color";
-        }
-      }
+
+      // if (this.fields.report_type === "four_point_inspection") {
+      //     if(this.fields.clr_id == null || this.fields.clr_id == "")
+      //     {
+      //         flag = false;
+      //         message = "Please select a color";
+      //     }
+
+      // }
+
       if (flag) {
         this.reportShow = true;
         this.$router.push({
@@ -23271,7 +23275,6 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
 function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
 
 
@@ -23294,12 +23297,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     InitialInventoryReport: _InitialInventoryReport__WEBPACK_IMPORTED_MODULE_8__["default"]
   },
   data: function data() {
-    var _ref;
-    return _ref = {
+    return {
       base_url: window.location.origin,
       loader: true,
       availableColumnSection: false,
-      resultData: [],
+      // resultData: [],
       summary: {},
       getData: [],
       sort: {
@@ -23310,12 +23312,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       searchValue: "",
       urldata: "",
       staticReports: ['four_point_inspection', 'fabric_inspection', 'accessories_status', 'erp_issue', 'erp_received', 'direct_issue', 'direct_received', 'initial_inventory'],
-      passChallanLoading: false
-    }, _defineProperty(_ref, "resultData", {
-      fabric_inspection: [[{
-        remarks: ""
-      }]]
-    }), _defineProperty(_ref, "editing", false), _defineProperty(_ref, "editedRemarks", ""), _defineProperty(_ref, "apiUrl", window.location.origin + "/store_inventory/inspection/four-point-inspection-comment-update"), _defineProperty(_ref, "updating", false), _ref;
+      passChallanLoading: false,
+      resultData: {
+        fabric_inspection: [[{
+          remarks: ""
+        }]]
+      },
+      results: [],
+      editing: false,
+      editedRemarks: "",
+      // apiUrl: window.location.origin + "/store_inventory/inspection/four-point-inspection-comment-update",
+      updating: false
+    };
   },
   props: ["attributes", "fields", "availcolumn"],
   computed: {
@@ -23363,51 +23371,86 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     reportName: function reportName() {
       return this.fields.report_type.replace(/(?:_)/g, " ");
+    },
+    displayResultRenerateBtn: function displayResultRenerateBtn() {
+      var index = this.results.findIndex(function (result) {
+        return result.id == null;
+      });
+      return index == -1 ? false : true;
+      // return false;
+    },
+    printResult: function printResult() {
+      return this.results.length > 1 ? false : this.results.length == 1 && this.results[0].result == 'Pass' ? '<span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>' : this.results.length == 1 && this.results[0].result == 'Fail' ? '<span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>' : '';
     }
   },
   methods: {
+    markAsBinable: function markAsBinable(resultId) {
+      var _this = this;
+      axios.patch("".concat(window.location.origin, "/store_inventory/reports/four-point-inspection/mark-as-binable"), {
+        result_id: resultId
+      }).then(function (response) {
+        var res = response.data.data;
+        var index = _this.results.findIndex(function (result) {
+          return result.id == res.id;
+        });
+        if (index != -1) {
+          _this.results[index].is_passed = res.is_passed;
+          _this.results[index].result = "Pass";
+          _this.results[index].binable = "1";
+          _this.results[index].binable_status = "binable";
+        }
+        $.notify(response.data.message, response.data.type);
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
     startEditing: function startEditing() {
       this.editing = true;
       this.editedRemarks = this.resultData.fabric_inspection[0][0].remarks;
     },
     editComment: function editComment() {
-      var _this = this;
+      var _this2 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var inspectionIds, response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _context.prev = 0;
-                _this.updating = true;
-                inspectionIds = _this.resultData.fabric_inspection[0].map(function (item) {
+                if (!(_this2.results.length == 1)) {
+                  _context.next = 18;
+                  break;
+                }
+                _context.prev = 1;
+                _this2.updating = true;
+                inspectionIds = _this2.resultData.fabric_inspection[0].map(function (item) {
                   return item.id;
                 });
-                _context.next = 5;
-                return axios.post(_this.apiUrl, {
+                _context.next = 6;
+                return axios.post("".concat(window.location.origin, "/store_inventory/inspection/four-point-inspection-comment-update"), {
                   inspectionIds: inspectionIds,
-                  remarks: _this.editedRemarks
+                  remarks: _this2.editedRemarks,
+                  clr_id: _this2.results[0].clr_id
                 });
-              case 5:
+              case 6:
                 response = _context.sent;
-                _this.resultData.fabric_inspection[0][0].remarks = _this.editedRemarks;
-                _this.editing = false;
+                _this2.resultData.fabric_inspection[0][0].remarks = _this2.editedRemarks;
+                _this2.editing = false;
                 $.notify(response.data.message, response.data.type);
-                _this.updating = false;
-                _context.next = 17;
+                _this2.updating = false;
+                _context.next = 18;
                 break;
-              case 12:
-                _context.prev = 12;
-                _context.t0 = _context["catch"](0);
+              case 13:
+                _context.prev = 13;
+                _context.t0 = _context["catch"](1);
                 console.error("Error saving comment:", _context.t0);
                 $.notify('Update Failed!.', 'danger');
-                _this.updating = false;
-              case 17:
+                _this2.updating = false;
+              case 18:
               case "end":
                 return _context.stop();
             }
           }
-        }, _callee, null, [[0, 12]]);
+        }, _callee, null, [[1, 13]]);
       }))();
     },
     cancelEdit: function cancelEdit() {
@@ -23464,8 +23507,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             self.getData = response.data;
             self.resultData = response.data.data;
             self.summary = response.data.summary;
+            self.results = response.data.results; //response.data.results;
             self.loader = false;
             self.dataCount = self.dataLimit;
+            console.log(self.results);
             if (self.staticReports.includes(self.getData.input.report_type)) {
               //Check report name exist
               $(".app-loader").hide();
@@ -23529,31 +23574,44 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
       print.render(document.getElementById("printarea"));
     },
-    passThisChallan: function passThisChallan() {
-      var _this2 = this;
+    passThisChallanByClr: function passThisChallanByClr(clr) {
+      var _this3 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var url;
+        var url, fields;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
               case 0:
-                if (!confirm("Are you sure to generate four point inspection result for this ".concat(_this2.resultData.challan_no, " challan?"))) {
-                  _context2.next = 5;
+                if (!confirm("Are you sure to generate four point inspection result for this color challan?")) {
+                  _context2.next = 7;
                   break;
                 }
-                _this2.passChallanLoading = true;
-                url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan';
-                _context2.next = 5;
-                return axios.post(url, _this2.fields).then(function (res) {
-                  _this2.passChallanLoading = false;
-                  if (parseInt(res.data.report.inspection_result) === 1 || parseInt(res.data.report.inspection_result) === 2) {
-                    _this2.getData.data.inspection_result = res.data.report.inspection_result;
-                    $.notify('This challan all Fabric inspection done.', 'success');
-                  }
+                _this3.passChallanLoading = true;
+                url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'; // this.$parent.fields.clr_id = clr
+                fields = _this3.fields;
+                fields.clr_id = clr;
+                _context2.next = 7;
+                return axios.post(url, fields).then(function (res) {
+                  $.notify(res.data.message, res.data.type);
+                  _this3.results = _this3.results.map(function (result) {
+                    if (result.clr_id == res.data.data.results[0].clr_id) {
+                      result.binable = res.data.data.results[0].binable;
+                      result.binable_status = res.data.data.results[0].binable_status;
+                      result.id = res.data.data.results[0].id;
+                      result.is_passed = res.data.data.results[0].is_passed;
+                      result.result = res.data.data.results[0].result;
+                    }
+                    return result;
+                  });
+                  // let index = this.results.findIndex(r => r.clr_id = res.data.data.results[0].clr_id);
+                  // this.results[index] = res.data.data.results[0];
+                  // // this.results = res.data.data.results;
+                  _this3.passChallanLoading = false;
+                  _this3.getData.data.inspection_result = res.data.data.report.inspection_result;
                 })["catch"](function (err) {
                   console.error(err);
                 });
-              case 5:
+              case 7:
               case "end":
                 return _context2.stop();
             }
@@ -23561,21 +23619,57 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }, _callee2);
       }))();
     },
-    store_receive_pi_goods: function store_receive_pi_goods() {
-      var _this3 = this;
+    passThisChallan: function passThisChallan() {
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var url;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
             switch (_context3.prev = _context3.next) {
               case 0:
+                if (!confirm("Are you sure to generate four point inspection result for this ".concat(_this4.resultData.challan_no, " challan?"))) {
+                  _context3.next = 5;
+                  break;
+                }
+                _this4.passChallanLoading = true;
+                url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan';
+                _context3.next = 5;
+                return axios.post(url, _this4.fields).then(function (res) {
+                  $.notify(res.data.message, res.data.type);
+                  _this4.results = res.data.data.results;
+                  _this4.passChallanLoading = false;
+                  _this4.getData.data.inspection_result = res.data.data.report.inspection_result;
+                  // if(parseInt(res.data.report.inspection_result) === 1 || parseInt(res.data.report.inspection_result) === 2)
+                  // {
+                  //     this.getData.data.inspection_result = res.data.data.report.inspection_result;
+                  //     $.notify('This challan all Fabric inspection done.', 'success');
+                  // }
+                })["catch"](function (err) {
+                  console.error(err);
+                });
+              case 5:
+              case "end":
+                return _context3.stop();
+            }
+          }
+        }, _callee3);
+      }))();
+    },
+    store_receive_pi_goods: function store_receive_pi_goods() {
+      var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+        var url;
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+          while (1) {
+            switch (_context4.prev = _context4.next) {
+              case 0:
                 if (!confirm("Are you sure you received all the products?")) {
-                  _context3.next = 4;
+                  _context4.next = 4;
                   break;
                 }
                 url = window.location.origin + '/store_inventory/reports/store_receive_pi_goods';
-                _context3.next = 4;
-                return axios.post(url, _this3.fields).then(function (res) {
+                _context4.next = 4;
+                return axios.post(url, _this5.fields).then(function (res) {
                   if (res.data.type === 'success') {
                     // this.passChallanLoading = false
                   }
@@ -23585,10 +23679,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 });
               case 4:
               case "end":
-                return _context3.stop();
+                return _context4.stop();
             }
           }
-        }, _callee3);
+        }, _callee4);
       }))();
     }
   },
@@ -70293,7 +70387,7 @@ var render = function render() {
       "for": "challan_no"
     }
   }, [_vm._v("Challan No.")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "four_point_inspection" ? _c("div", {
-    staticClass: "form-group has-float-label select-search-group capitalize has-required"
+    staticClass: "form-group has-float-label select-search-group capitalize"
   }, [_c("v-select", {
     attrs: {
       options: _vm.clrs,
@@ -70964,26 +71058,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-print"
-  })]), _vm._v(" "), parseInt(_vm.resultData.inspection_result) !== 1 && parseInt(_vm.resultData.inspection_result) !== 2 ? _c("button", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
-    staticStyle: {
-      "font-size": "14px"
-    },
-    attrs: {
-      type: "button",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Pass This Challan"
-    },
-    on: {
-      click: _vm.passThisChallan
-    }
-  }, [_vm.passChallanLoading ? _c("i", {
-    staticClass: "fa fa-spinner fa-spin"
-  }) : _c("i", {
-    staticClass: "fa fa-check-circle"
-  }), _vm._v(" Generate Result\n                                                ")]) : _vm._e()]), _vm._v(" "), _c("td", {
+  })])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -71581,56 +71656,92 @@ var render = function render() {
       "margin-left": "10px",
       "font-size": "7pt"
     }
-  }, [parseInt(_vm.resultData.inspection_result) === 1 ? _c("li", {
+  }, [_c("li", {
     staticStyle: {
       display: "flex",
       "align-items": "center",
       "font-size": "7pt"
     }
-  }, [_c("span", {
-    staticStyle: {
-      width: "50px",
-      height: "20px",
-      display: "flex",
-      "justify-content": "center",
-      "align-items": "center",
-      border: "2px solid green",
-      color: "green",
-      "font-size": "7pt"
+  }, [_vm.printResult ? [_c("span", {
+    domProps: {
+      innerHTML: _vm._s(_vm.printResult)
     }
-  }, [_vm._v("Pass")])]) : _vm._e(), _vm._v(" "), parseInt(_vm.resultData.inspection_result) === 2 ? _c("li", {
-    staticStyle: {
-      display: "flex",
-      "align-items": "center",
-      "font-size": "7pt"
-    }
-  }, [_c("span", {
-    staticStyle: {
-      width: "50px",
-      height: "20px",
-      display: "flex",
-      "justify-content": "center",
-      "align-items": "center",
-      border: "2px solid red",
-      color: "red",
-      "font-size": "7pt"
-    }
-  }, [_vm._v("Fail")])]) : _vm._e()])])])])])])]), _vm._v(" "), _c("div", {
+  })] : _vm._e()], 2)])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 pt-0 pb-0"
   }, [_c("table", {
+    staticClass: "table table-bordered",
+    "class": _vm.results.length == 1 ? "hidden-print" : "",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_vm.results.length > 0 ? [_vm._m(15), _vm._v(" "), _c("tbody", _vm._l(_vm.results, function (result, k) {
+    return _c("tr", {
+      key: k
+    }, [_c("td", {
+      staticStyle: {
+        border: "1px solid #ccc"
+      },
+      attrs: {
+        colspan: "1"
+      }
+    }, [_vm._v(_vm._s(result.clr_addt_name) + " (" + _vm._s(result.clr_name) + ")")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        border: "1px solid #ccc"
+      },
+      attrs: {
+        colspan: "1"
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(result.result) + "\n                                                    "), result.id == null ? [_c("button", {
+      staticClass: "btn btn-sm btn-primary hidden-print",
+      staticStyle: {
+        "font-size": "14px"
+      },
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "",
+        "data-original-title": _vm.getData.input.clr_id == null ? "Pass This Challan" : "Pass This Color"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.passThisChallanByClr(result.clr_id);
+        }
+      }
+    }, [_vm._v("\n                                                            Generate Result\n                                                        ")])] : _vm._e()], 2), _vm._v(" "), _c("td", {
+      attrs: {
+        colspan: "1"
+      }
+    }, [result.binable_status == "non binable" ? [_c("button", {
+      staticClass: "btn btn-sm btn-warning",
+      on: {
+        click: function click($event) {
+          return _vm.markAsBinable(result.id);
+        }
+      }
+    }, [_vm._v("Mark as Binable")])] : result.binable_status == "binable" ? [_c("span", {
+      staticClass: "badge badge-sm badge-success"
+    }, [_vm._v("Binable")])] : [_c("span", {
+      staticClass: "badge badge-sm badge-default"
+    }, [_vm._v("N/a")])]], 2)]);
+  }), 0)] : _vm._e()], 2), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless footer-table pt-0 pb-0"
   }, [_c("tbody", [_c("tr", {
     staticStyle: {
       "align-items": "center"
     }
-  }, [_vm._m(15), _vm._v(" "), _c("td", {
+  }, [_vm.results.length > 1 ? [_vm._m(16), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "7pt"
     },
     attrs: {
       width: "25%"
     }
-  }, [_vm._v(_vm._s(_vm.resultData.comment))]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("td", {
+  }, [_c("span", [_vm._v(_vm._s(_vm.resultData.comment))])])] : [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  })], _vm._v(" "), _vm.results.length == 1 ? [_vm._m(17), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "7pt",
       "margin-left": "15px"
@@ -71653,7 +71764,7 @@ var render = function render() {
       "background-color": "#d7dbda",
       "margin-top": "0px"
     }
-  }, [_vm._v("\n                                                            " + _vm._s(_vm.resultData.fabric_inspection[0][0].remarks || " ") + "\n                                                        ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                                " + _vm._s(_vm.results[0].notes || " ") + "\n                                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3"
   }, [_c("button", {
     staticClass: "btn btn-primary btn-sm ml-2 hidden-print",
@@ -71715,7 +71826,11 @@ var render = function render() {
     on: {
       click: _vm.cancelEdit
     }
-  }, [_vm._v("Cancel")])])])])])])])])])])])])]) : _vm.fields.report_type === "erp_issue" ? _c("div", [_c("ERPIssueReport", {
+  }, [_vm._v("Cancel")])])])])] : [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  })]], 2)])])])])])])])]) : _vm.fields.report_type === "erp_issue" ? _c("div", [_c("ERPIssueReport", {
     attrs: {
       data: _vm.getData.data,
       fields: _vm.fields
@@ -71758,7 +71873,7 @@ var render = function render() {
     }
   })], 1) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(17)]) : _c("div", {
+  }, [_vm._m(18)]) : _c("div", {
     staticClass: "row"
   }, [_vm.availableColumnSection ? _c("div", {
     staticClass: "pr-0",
@@ -71772,7 +71887,7 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "form-group mb-2 report-section-fixed"
-  }, [_vm._m(18), _vm._v(" "), _c("hr", {
+  }, [_vm._m(19), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availcolumn, function (column) {
     return _c("div", {
@@ -71860,7 +71975,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _vm._m(19), _vm._v(" "), _c("a", {
+  })]), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
       href: _vm.urldata,
@@ -72245,6 +72360,26 @@ var staticRenderFns = [function () {
       "font-size": "7pt"
     }
   }, [_vm._v("Sample Yds X Sample Width:")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("h4", [_vm._v("Result")])])]), _vm._v(" "), _c("tr", [_c("th", {
+    attrs: {
+      colspan: "1"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      colspan: "1"
+    }
+  }, [_vm._v("Result")]), _vm._v(" "), _c("th", {
+    attrs: {
+      colspan: "1"
+    }
+  }, [_vm._v("Binable")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

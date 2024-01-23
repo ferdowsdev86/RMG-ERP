@@ -1417,7 +1417,7 @@ export default {
             this.getDataLoad();
         },
         "options.filter.user_id": function () {
-            this.getListData();
+            this.getDataLoad();
         },
         "options.filter.to_date": function () {
 

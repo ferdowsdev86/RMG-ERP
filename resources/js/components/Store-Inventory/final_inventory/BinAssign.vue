@@ -3,7 +3,7 @@
         <div class="panel panel-info border-panel">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-sm-3 pr-0 pb-0">
+                    <div class="col-sm-5 pr-0 pb-0">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.challan_id" :options="challans" :filterable="false" @search="onSearchInvoice" @input="getItem" label="label" :reduce="(challan) => challan.value" placeholder="Type To Search Challan No. ..."> <template slot="no-options">Type To Search Challan No....</template></v-select>
                             <label for="challan">Challan No</label>
@@ -16,43 +16,6 @@
                             <label for="item">Item</label>
                         </div>
                     </div>
-                    <!-- <div class="col-sm-2 pr-0 pb-0">
-                        <div class="form-group has-float-label">
-                            <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type"></v-select>
-                            <label for="item_type">Type</label>
-                        </div>
-                    </div> -->
-                    <!-- <div class="col-sm-2 pr-0 pb-0">
-                        <div class="form-group has-float-label">
-                            <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
-                            <label for="buyer">Buyer</label>
-                        </div>
-                    </div>
-                    <div class="col-md-3 pr-0">
-                        <div class="form-group has-float-label has-required">
-                            <v-select v-model="fields.order" :filterable="false" :options="order_list" label="order_code"
-                                :reduce="(order) =>order" id="order_id" @search="onOrderSearch" @input="setData()" placeholder="Search order No. ...">
-                                <template slot="no-options">
-                                    Type to search Order No. ...
-                                </template>
-                            </v-select>
-                            <label for="order_id">Order No.</label>
-                            <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
-                        </div>
-                    </div>
-                    <div class="col-md-2 pr-0">
-                        <div class="form-group has-float-label has-required">
-                            <input type="text" class="form-control" id="stl_id" v-model="fields.stl_no" readonly autocomplete="off" />
-                            <label for="stl_id">Style</label>
-                        </div>
-                    </div>
-                    <div class="col-md-2 pr-0">
-                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                            <input type="text" class="form-control" id="order_qty" v-model="fields.order_qty" readonly autocomplete="off" />
-                            <label for="order_qty">Order Qty</label>
-                            <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
-                        </div>
-                    </div> -->
                     <div class="col-sm-1">
                         <button type="button" class="btn btn-outline-success btn-md" @click="onClickFilter()"><i class="fa fa-search"></i></button>
                     </div>
@@ -60,139 +23,150 @@
             </div>
         </div>
         <div class="panel panel-info border-panel">
-            <div class="panel-heading">Issue Details</div>
+            <div class="panel-heading">
+                Inventory Details <span class="pull-right" v-if="selectedData.length > 0"> Total row: {{ selectedData.length }}, Total Qty: {{ total_qty }}</span>
+            </div>
             <div class="panel-body">
-                <div v-for="(details, i) in selectedItems" :key="i">
+                <div v-if="resLoading">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else-if="inv_data.length > 0">
                     <div class="panel border-1">
-                        <div class="panel-body pb-0" :class="details.t_count > 5?'fixed_making':''">
-                            <div class="row ">
+                        <div class="panel-body pb-0 fixed_making" >
+                            <div class="row">
                                 <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
                                     <thead class="top_fixed_area">
-                                        <tr class="text-center active ">
-                                            <!-- <th class="vertical-align" width="120">Item</th> -->
-                                            <th class="vertical-align" width="220">Item Description</th>
-                                            <!-- <th class="vertical-align" width="120">UOM</th> -->
-                                            <th class="vertical-align" width="120">Article</th>
-                                            <th class="vertical-align" width="80">Consumption</th>
-                                            <th class="vertical-align" width="80">App Consumption</th>
-                                            <th class="vertical-align" width="100">Stock</th>
-                                            <th class="vertical-align" width="100">Issue</th>
+                                        <tr class="text-center active" v-if="fields.item.mr_cat_id === '1'">
+                                            <th class="capitalize cursor-pointer text-center" width="50">
+                                                <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
+                                            </th>
+                                            <th class="vertical-align" width="120">
+                                                <!-- <input type="text" class="form-control" v-model="searchSupRoll" id="search-sup-roll" placeholder="Sup Roll"> -->
+                                                Sup Roll
+                                            </th>
+                                            <th class="vertical-align" width="120">
+                                                <!-- <input type="text" class="form-control" v-model="searchFactoryRoll" id="search-fac-roll" placeholder="Factory Roll"> -->
+                                                Factory Roll
+                                            </th>
+                                            <th class="vertical-align" width="140">
+                                                <!-- <input type="text" class="form-control" v-model="searchColor" id="color" placeholder="Color" @input="checkAll"> -->
+                                                Color
+                                            </th>
+                                            <th class="vertical-align" width="80">Inv Yds</th>
+                                            <th class="vertical-align" width="80">Act Width</th>
+                                            <th class="vertical-align" width="120">Style</th>
+                                            <th class="vertical-align" width="120">Order</th>
+                                            <th class="vertical-align" width="80">SG</th>
+                                            <th class="vertical-align" width="80">Shade</th>
+                                        </tr>
+                                        <tr class="text-center active" v-else>
+                                            <th class="capitalize cursor-pointer text-center" width="50">
+                                                <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
+                                            </th>
+                                            <th class="vertical-align" width="120">Acc Code</th>
+                                            <th class="vertical-align" width="120">Item</th>
+                                            <th class="vertical-align" width="140">
+                                                <!-- <input type="text" class="form-control" v-model="searchColor" id="color" placeholder="Color" @input="checkAll"> -->
+                                                Color
+                                            </th>
+                                            <th class="vertical-align" width="120">Style</th>
+                                            <th class="vertical-align" width="120">Order</th>
+                                            <th class="vertical-align" width="80">Qty</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="xyz-body">
-                                        <tr class="type-active top_fixed_area">
-                                            <td colspan="3">
-                                                <h4 class="capilize text-blue" >
-                                                    {{ details.item_name }}
-                                                </h4>
-                                            </td>
-                                            <td>
-                                                <input type="number" step="any" v-model="details.approved_consumption" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'approved_consumption')">
-                                            </td>
-                                            <td colspan="2"></td>
-                                        </tr>
-                                        <template v-for="value in details.values">
+                                    <tbody class="xyz-body" v-if="fields.item.mr_cat_id === '1'">
+                                        <template v-for="value in tableDataList">
                                             <tr>
-                                                <td>{{ value.description }}</td>
-                                                <td>{{ value.art_name }}</td>
-                                                <td>{{ value.pi_consumption }}</td>
-                                                <td class="table-warning">
-                                                    <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer">
+                                                <td class="text-center">
+                                                    <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)'>
                                                 </td>
-                                                <td>{{ value.qty }} {{ value.uom_name }}</td>
-                                                <td class="table-warning">
-                                                    <input type="number" step="any" v-model="value.issue_qty" class="form-control cursor-pointer">
-                                                </td>
+                                                <td>{{ value.sup_roll_no }}</td>
+                                                <td>{{ value.roll_no }}</td>
+                                                <td>{{ value.clr_add_name }}</td>
+                                                <td>{{ value.inv_yds }}</td>
+                                                <td>{{ value.act_yds }}</td>
+                                                <td>{{ value.stl_no }}</td>
+                                                <td>{{ value.order_code }}</td>
+                                                <td>{{ value.shrinkage_group }}</td>
+                                                <td>{{ value.shade }}</td>
                                             </tr>
                                         </template>
+                                    </tbody>
+                                    <tbody v-else>
+                                        <template v-for="value in tableDataList">
+                                            <tr>
+                                                <td class="text-center">
+                                                    <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)'>
+                                                </td>
+                                                <td>{{ value.acc_code }}</td>
+                                                <td>{{ fields.item.label }}</td>
+                                                <td>{{ value.clr_add_name }}</td>
+                                                <td>{{ value.stl_no }}</td>
+                                                <td>{{ value.order_code }}</td>
+                                                <td>{{ value.qty }}</td>
+                                            </tr>
+                                        </template>    
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
-                    
-                </div>
-                <div class="panel panel-info border-panel">
-                    <div class="panel-body">
-                        <div class='row'>
-                            <div class='col-sm-6'>
-                                <div class="form-group has-float-label mb-0">
-                                    <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
-                                    <label for="remarks">Remarks</label>
+                    <div class="panel panel-info border-panel">
+                        <div class="panel-body">
+                            <div class='row'>
+                                <div class='col-sm-2'>
+                                    
                                 </div>
-                            </div>
-                            <!-- <div class='col-sm-6'>
-                                <div class='row'>
-                                    <div class="col-md-4 pr-0">
-                                        <div class="form-group has-float-label">
-                                            <v-select required v-model="fields.floor_id" :options="floors"
-                                                    label="hr_floor_name" @input="getFloorLines"
-                                                    :reduce="floor=>floor.hr_floor_id" id="unit_floor"
-                                                    placeholder="Type to search unit floor ...">
-                                                <template slot="no-options">
-                                                    Type to search unit floor ...
-                                                </template>
-                                            </v-select>
-                                            <label for="unit_floor">Unit Floors <span
-                                                class="text-danger">*</span></label>
+                                <div class='col-sm-8'>
+                                    <div class='row'>
+                                        <div class="col-md-3 pr-0">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="warehouse" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category" placeholder="Select Warehouse" @input="getBinInfoIdWise"> </v-select>
+                                                <label for="sub_category">Ware House Name</label>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 pr-0">
-                                        <div class="form-group has-float-label">
-                                            <v-select required v-model="fields.line_id" :options="lines"
-                                                    label="hr_line_name"
-                                                    :reduce="line=>line.hr_line_id" id="unit_lines"
-
-                                                    placeholder="Type to search unit lines ...">
-                                                <template slot="no-options">
-                                                    Type to search unit lines ...
-                                                </template>
-                                            </v-select>
-                                            <label for="unit_lines">Unit lines <span
-                                                class="text-danger">*</span></label>
+                                        <div class="col-md-3 pr-0">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin" > </v-select>
+                                                <label for="sub_category">Bin Name </label>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 pr-0">
-                                        <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="fields.department_id" :options="departments" label="hr_department_name" :reduce="department=>department.hr_department_id" id="department_id" @search="onSearch" placeholder="Type to search department ...">
-                                                <template slot="no-options">
-                                                Type to search department ...
-                                                </template>
-                                            </v-select>
-                                            <label for="department_id">Department</label>
+                                        <div class="col-sm-3 pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.receive_date" required>
+                                                <label for="issueDate"> Receive Date</label>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 pr-0">
-                                        <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
-                                                <template slot="no-options">
-                                                Type to search employee ...
-                                                </template>
-                                            </v-select>
-                                            <label for="employee_id">Employee ID<span
-                                                class="text-danger">*</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4 pr-0">
-                                        <div class="form-group has-float-label has-required mb-0">
-                                            <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
-                                            <label for="issueDate"> Issue Date</label>
-                                        </div>
-                                    </div>
-                                    <div class='col-sm-4 pr0'>
-                                        <div class="submit-invoice invoice-save-btn pull-right">
-                                            <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
+                                        <div class='col-sm-3 pr0'>
+                                            <div class="submit-invoice invoice-save-btn pull-right">
+                                                <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div> -->
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            
         </div>
-        
     </div>
 </template>
 <script>
@@ -204,20 +178,91 @@
                 errors:{},
                 challans: [],
                 items: [],
-                selectedItems: [],
+                inv_data: [],
+                ids: [],
+                selectedData: [],
+                wareHouseList: [],
+                binList: [],
                 fields:{
                     challan_id: null,
-                    item: null
+                    item: null,
+                    ware_house_id:null,
+                    unit_id:null,
+                    bin_id:null,
+                    receive_date:null
                 },
+                total_qty:0,
                 loading:false,
                 itemLoading:false,
+                resLoading:false,
+                isCheckAll: false,
+                searchSupRoll:'',
+                searchFactoryRoll:'',
+                searchColor:'',
+                warehouse:null
             };
         },
         props: ["attributes"],
+        computed: {
+            tableDataList()
+            {
+                let resultArray = $.map(
+                    this.inv_data,
+                    function (value, index) {
+                        return [value];
+                    }
+                );
+
+                if ((this.searchColor && this.searchColor.lenght != 0)) {
+                    resultArray = resultArray.filter((item) => {
+                        return ( 
+                            (item.clr_add_name?.toLowerCase().includes(this.searchColor.toLowerCase().trim()))
+                        );
+                    });
+                }
+                return resultArray;
+            },
+        },
         created() {
-            
+            this.fields.receive_date = this.attributes.receive_date;
+            this.loadWarehouse();
         },
         methods: {
+            async loadWarehouse() {
+                await axios.get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list")
+                    .then((response) => {
+                        this.wareHouseList = response.data;
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+                // this.getBinInfo();
+            },
+            getBinInfo() {
+                axios.get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list")
+                    .then((response) => {
+                        this.binList = response.data;
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
+            getBinInfoIdWise() {
+                this.fields.ware_house_id = this.warehouse.id;
+                this.fields.unit_id = this.warehouse.unit_id;
+                let wareHouseId = this.fields.ware_house_id;
+                axios.get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId)
+                    .then((response) => {
+                        this.binList = response.data;
+                        this.fields.bin_id = null;
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
             onSearchInvoice(search, loading) {
                 loading(true);
                 axios.get(`/store_inventory/reports/invoices?search_text=${search}`)
@@ -234,7 +279,8 @@
             },
             getItem(){
                 this.itemLoading = true;
-                // this.fields.item.value = null;
+                this.fields.item = null;
+                this.resetDetails();
                 axios.get(this.url+'/store_inventory/reports/challan-item', {params:this.fields})
                 .then((response) => {
                     if(response.data.type === 'error'){
@@ -252,16 +298,25 @@
                     this.itemLoading = false;
                 });
             },
+            resetDetails(){
+                this.inv_data = [];
+                // this.ids = [];
+                // this.selectedData = [];
+                // this.total_qty = 0;
+                // this.inv_data = [];
+                // this.checkAll();
+            },
             onClickFilter(){
+                this.resLoading = true;
                 axios.get(this.url+'/store_inventory/reports/challan-inventory', {params:this.fields})
                 .then((response) => {
-                    console.log(response.data)
                     if(response.data.type === 'error'){
                         $.notify(response.data.message, response.data.type);
                     }else{
-                        this.items = response.data.value;
+                        this.inv_data = response.data.value;
                         this.itemLoading = false;
                     }
+                    this.resLoading = false;
                 })
                 .catch((error) => {
                     console.log(error);
@@ -270,6 +325,124 @@
                 .finally(() => {
                     this.itemLoading = false;
                 });
+            },
+            checkAll(event){
+                this.ids = [];
+                this.selectedData = [];
+                this.total_qty = 0;
+                if (event.target.checked) {
+                    this.isCheckAll = true;
+                    if(this.tableDataList.length > 0){
+                        Object.values(this.tableDataList).forEach((item) => {
+                            this.ids.push(item.id);
+                            this.total_qty += parseInt(item.qty);
+                            item.checked = "1";
+                            this.selectedData.push(item);
+                        });
+                    }
+                }
+            },
+            updateCheckall(event, value){
+                // console.log(sPoId);
+                this.total_qty = 0;
+                if (event.target.checked) {
+                    if(this.ids.length > 0)
+                    {
+                        Object.values(this.tableDataList).forEach((val1) => {
+                            if(this.ids.includes(val1.id))
+                            {
+                                val1.checked = "1";
+                                this.total_qty += parseInt(val1.qty);
+                            }
+                            else{
+                                val1.checked = "0";
+                            }
+                        });
+                    }
+                    let listA = this.tableDataList.map((t) => t.id);
+                    this.selectedData.push(value);
+                    let allIncluded = listA.every((listA) => this.selectedData.includes(listA));
+                    if(allIncluded){
+                        this.isCheckAll = true;
+                    }else{
+                        this.isCheckAll = false;
+                    }
+                } else {
+                    if (this.tableDataList.length != this.ids.length){
+                        this.isCheckAll = false;
+                    }else{
+                        this.isCheckAll = true;
+                    }
+                    this.selectedData = this.selectedData.filter((v) => v !== value);
+                    // if(this.searchOrder > 0) {
+                    //     let selectedFilter = this.tableDataList.filter((val3) => val3.order_id === this.searchOrder);
+                    //     if(selectedFilter.length === this.tableDataList.length){
+                    //         this.isCheckAll = true;
+                    //     }else{
+                    //         this.isCheckAll = false;
+                    //     }
+                    // }
+                    if(this.ids.length > 0)
+                    {   
+                        this.total_qty = 0;
+                        Object.values(this.tableDataList).forEach((val5) => {
+                            if(this.ids.includes(val5.id))
+                            {
+                                this.total_qty += parseInt(val5.qty);
+                            }
+                        });
+                    }
+                }
+                // let listA = this.tableDataList.map((t) => t.id);
+                // if(this.searchOrder || this.searchBrand || this.searchStyle || this.searchPO || this.searchSalesContract) {
+                //     let allIncluded = listA.every((listA) => this.selectedData.includes(listA));
+                //     if(allIncluded){
+                //         this.isCheckAll = true;
+                //     }else{
+                //         this.isCheckAll = false;
+                //     }
+                // }
+                if(this.tableDataList.length === 0) {
+                    this.isCheckAll = false;
+                }
+            },
+            formSubmit(){
+                this.itemLoading = true;
+                let flag = 0;
+                let msg = '';
+                if(this.fields.ware_house_id == null){
+                    msg = 'Warehouse fields is required!';
+                    flag = 1;
+                }else if(this.fields.bin_id == null){
+                    msg = 'Bin fields is required!';
+                    flag = 1;
+                }else if(this.ids.length === 0){
+                    msg = 'No data selected!';
+                    flag = 1;
+                }
+                if(flag === 0){
+                    $(".app-loader").show();
+                    this.fields.ids = this.ids;
+                    this.fields.selectedData = this.selectedData;
+                    axios.post(this.url+'/store_inventory/final_inventory/bin_inventory_store', this.fields)
+                    .then((response) => {
+                        $(".app-loader").hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type === 'success'){
+                            location.reload();
+                        }
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        $(".app-loader").hide();
+                    });
+                }else{
+                    $.notify(msg, 'error');
+                }
+                
             }
         },
     };
@@ -310,65 +483,7 @@
     color: #000;
     z-index: 5;
 }
-.switch {
-    width: 45px !important;
-    height: 15px !important;
-}
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 50px;
-  height: 25px;
-}
 
-.switch input {
-  display: none;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color:  #101010;
-  -webkit-transition: 0.4s;
-  transition: 0.4s;
-}
-
-.slider:before {
-  position: absolute;
-    content: "";
-    height: 20px;
-    width: 20px;
-    left: 3px;
-    bottom: 3px;
-    background-color: white;
-    transition: 0.4s;
-}
-
-input:checked + .slider {
-  background-color: #089bab;
-}
-
-input:focus + .slider {
-  box-shadow: 0 0 1px #101010;
-}
-
-input:checked + .slider:before {
-  -webkit-transform: translateX(24px);
-  -ms-transform: translateX(24px);
-  transform: translateX(24px);
-}
-
-.slider.round {
-  border-radius: 34px;
-}
-
-.slider.round:before {
-  border-radius: 50%;
-}
 .border-panel {
     border-radius: 7px;
     border: 1px solid #ccc;
@@ -440,5 +555,15 @@ input:checked + .slider:before {
 .autosuggest__results ul {
     height: 200px;
     overflow: auto;
+}
+
+.table-fiexed-section.table th {
+    padding: 7px 5px;
+    padding-bottom: 2px;
+}
+input::placeholder {
+  font-weight: bold;
+  opacity: 1;
+  color: black;
 }
 </style>

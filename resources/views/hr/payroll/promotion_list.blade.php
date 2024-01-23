@@ -258,9 +258,8 @@ function printLetter(letter)
     $('#prev_desg').text(letter.prev_desg);
     $('#curr_desg').text(letter.curr_desg);
     $('#effective_date').text(letter.effective_date);
-    if(letter.name_head != ''){
-        $('#name_head').text(letter.name_head);
-    }
+    $('#name_head').text(letter.name_head);
+    
     var myWindow=window.open('','','width=800,height=800');
     myWindow.document.write('<html><head></head><body style="font-size:10px;">');
     myWindow.document.write(document.getElementById('promotion_letter_bn').innerHTML);
@@ -281,9 +280,8 @@ function printEnLetter(letter)
     $('#en_prev_desg').text(letter.prev_desg);
     $('#en_curr_desg').text(letter.curr_desg);
     $('#en_effective_date').text(letter.effective_date);
-    if(letter.name_head != ''){
-        $('#name_head').text(letter.name_head);
-    }
+    $('#en_name_head').text(letter.name_head);
+    
     var myWindow=window.open('','','width=800,height=800');
     myWindow.document.write('<html><head></head><body style="font-size:10px;">');
     myWindow.document.write(document.getElementById('promotion_letter_en').innerHTML);

@@ -94,7 +94,7 @@
                                                 </td>
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
                                                 <td class="table-warning">
-                                                    <input type="number" step="any" v-model="value.issue_qty" class="form-control cursor-pointer">
+                                                    <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                 </td>
                                             </tr>
                                         </template>

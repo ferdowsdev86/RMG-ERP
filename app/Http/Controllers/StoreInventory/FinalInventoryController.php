@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Exports\StoreInventory\CommonExport;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\StoreInventory\FabriFinalInventoryDataTableCollection;
+use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Common\CommonService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DB,Validator;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Services\Common\CommonService;
-use App\Models\StoreInventory\StStocks;
-use App\Models\StoreInventory\StInventory;
 use Maatwebsite\Excel\Facades\Excel;
 
 class FinalInventoryController extends Controller
@@ -696,6 +697,250 @@ class FinalInventoryController extends Controller
     public function binIndex()
     {
         $data['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3]);
+        $data['receive_date'] = date('Y-m-d');
         return view('store_inventory.bin_assign', compact("data"));
+    }
+
+    public function binStore(Request $request)
+    {
+        $input = $request->all();
+        $data['type'] = 'error';
+        
+        $validator = Validator::make($request->all(), [
+            "ware_house_id" => "required",
+            "bin_id" => "required",
+            "unit_id" => "required",
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"] = $message;
+            }
+            return $data;
+        }
+        if($request->item['mr_cat_id'] == '2'){
+            $data["message"] = "Accessories not develop!";
+            return $data;
+        }
+        DB::beginTransaction();
+        try {
+            $stInvData = [];
+            $invInsert = [];
+            $invUpdate = [];
+            $stockInsert = [];
+            $stockUpdate = [];
+            $selectItem = collect($request->selectedData)->keyby('id');
+            // process select item 
+            $selectItem = $this->processSelectItems($request->selectedData);
+            // st inventory
+            $currentInv = StInventory::select('id', 'item_inspection_id', 'qty', 'stock_qty')
+                ->whereIn('item_inspection_id', $input['ids'])
+                ->where('inspection_type','Fabric')
+                ->get()
+                ->keyBy('item_inspection_id');
+            $prev_stock_qty = 0;
+            $getPiIds = collect($selectItem)->pluck('cm_pi_details_id')->unique();
+            $piInfo = DB::table('cm_pi_details')
+                ->select('id', 'consumption', 'pi_qty', 'pi_value')
+                ->whereIn('id',$getPiIds)
+                ->get()->keyBy('id');
+            if($request->item['mr_cat_id'] == '1'){
+                // dd($selectItem);
+                foreach ($selectItem as $key => $row) {
+                    $current_st_inventory = $currentInv[$row['id']]??null;
+                    $pi_details_info = $piInfo[$row['cm_pi_details_id']]??(object)[];
+                    $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
+                    $pi_qty = $pi_details_info->pi_qty??0;
+                    $pi_value = $pi_details_info->pi_value??0;
+                    $unitPrice = 0;
+                    if($pi_qty > 0 && $pi_value > 0){
+                        $unitPrice = number_format((float)$pi_value/$pi_qty, 2, '.', '');
+                    }
+                    if($current_st_inventory != null){
+                        $stId = $current_st_inventory['id'];
+                        $invUpdate[] =
+                        [
+                            'data' => 
+                            [
+                                'ware_house_id' => $request->ware_house_id,
+                                'bin_id' => $request->bin_id,
+                                'pi_details_id' => $row['cm_pi_details_id'],
+                                'unit_price' => $unitPrice,
+                                'updated_by' => auth()->user()->id
+                            ],
+                            'keyval' => $stId
+                        ];
+                        
+                    }else{
+                        $prev_stock_qty = $current_st_inventory['qty']??0;
+                        // dd($row);
+                        $p = [
+                            'inspection_id' => $row['inspection_id'],
+                            'roll' => $row['roll_no'],
+                            'item_inspection_id' => $row['id'],
+                            'ware_house_id' => $request->ware_house_id,
+                            'bin_id' => $request->bin_id,
+                            'gate_in_id' => $row['gi_id'],
+                            'gate_in_details_id' => $row['gid_id'],
+                            'pi_details_id' => $row['cm_pi_details_id'],
+                            'unit_price' => $unitPrice,
+                            'clr_id' => $row['clr_id'],
+                            'sup_id' => $row['sup_id'],
+                            'style_id' => $row['stl_id'],
+                            'buyer_id' => $row['b_id'],
+                            'challan_no' => $row['challan_no'], //
+                            'order_id' => $row['order_id'],
+                            'item_id' => $row['item_id'],
+                            'uom_id' => $row['uom_id'],
+                            'qty' => $row['qty'],
+                            'stock_qty' => $prev_stock_qty,
+                            'remaining_qty' => $row['qty'],
+                            'inspection_type' => 'Fabric',
+                            'created_by' => auth()->user()->id
+                        ];
+                        $invInsert[] = $p;
+                        $p['groupKey'] = $row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'];
+                        $p['pi_consumption'] = $pi_consumption;
+                        $p['garment_qty'] = $row['garments_qty'];
+                        $p['unit_id'] = $request->unit_id;
+                        $stInvData[] = $p;
+                    }
+                }
+                // stock update
+                if(count($stInvData) > 0){
+                    $clrWiseStock = collect($stInvData)->groupBy('groupKey', true)->values();
+                    $ordId = collect($selectItem)->pluck('order_id')->first();
+                    $itemId = collect($selectItem)->pluck('item_id')->first();
+                    $stData = StStocks::where('order_id', $ordId)
+                        ->select('id', 'qty', DB::raw("CONCAT_WS('-', order_id, item_id, clr_id) as item_clr"))
+                        ->where('item_id', $itemId)
+                        ->get()
+                        ->groupBy('item_clr', true);
+                    foreach ($clrWiseStock as $key => $value) {
+                        $p = $value->first();
+                        $st = [];
+                        $st['order_id'] = $p['order_id'];
+                        $st['item_id'] = $p['item_id'];
+                        $st['clr_id'] = $p['clr_id'];
+                        $st['garment_qty'] = $p['garment_qty'];
+                        $st['pi_consumption'] = $p['pi_consumption'];
+                        $st['uom_id'] = $p['uom_id'];
+                        $st['bin_id'] = $p['bin_id'];
+                        $st['unit_id'] = $p['unit_id'];
+                        $st['item_type'] = 1;
+                        $st['created_by'] = auth()->user()->id;
+                        $st['qty'] = $value->sum('qty')??0;
+                        if(isset($stData[$key])){
+                            $preStock = $stData[$key]->first();
+                            $stockUpdate[] =
+                            [
+                                'data' => 
+                                [
+                                    'qty' => $preStock->qty+$st['qty'],
+                                    'bin_id' => $st['bin_id'],
+                                    'unit_id' => $st['unit_id'],
+                                    'updated_by' => auth()->user()->id
+                                ],
+                                'keyval' => $preStock->id
+                            ];
+                        }else{
+                            $stockInsert[] = $st;
+                        }
+                    }
+                }
+            }else{
+
+            }
+            // dd($invInsert, $invUpdate, $stockInsert, $stockUpdate);
+            // inventory insert
+            if(count($invInsert) > 0){
+                $chunk = collect($invInsert)->chunk(70);
+                foreach ($chunk as $key => $n) {
+                    DB::table('mbm_store_inventory.st_inventory')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // inventory update
+            if(count($invUpdate) > 0){
+                $chunked = array_chunk($invUpdate, 100);
+                foreach ($chunked as $key => $update) {
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inventory')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            // stock insert
+            if(count($stockInsert) > 0){
+                $chunk = collect($stockInsert)->chunk(70);
+                foreach ($chunk as $key => $n) {
+                    DB::table('mbm_store_inventory.st_stocks')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // stock update
+            if(count($stockUpdate) > 0){
+                $chunked = array_chunk($stockUpdate, 100);
+                foreach ($chunked as $key => $update) {
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_stocks')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully update stock';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data["message"] = $e->getMessage();
+        }
+        return $data;
+    }
+
+    public function processSelectItems($selectItem)
+    {
+        $piDetailsId = collect($selectItem)->pluck('cm_pi_details_id')->unique();
+        $emptyPiFlag = 0;
+        foreach ($piDetailsId as $key => $v) {
+            if (empty($v)) {
+                $emptyPiFlag = 1;
+                break;
+            }
+        }
+        if($emptyPiFlag == 1){
+            $getGidIds = collect($selectItem)->pluck('gid_id')->unique();
+            $getGid = DB::table('mbm_store_inventory.gate_in_details as gd')
+                ->select('gd.id', 'gd.cm_pi_details_id', 'gd.pi_id')
+                ->whereIn('gd.id', $getGidIds)
+                ->get()
+                ->keyBy('id');
+            $getPiIds = collect($getGid)->pluck('pi_id')->unique();
+            $getPi = DB::table('cm_pi_details')
+                ->select('id as pi_details_id', 'pi_qty', 'pi_value', 'pi_id')
+                ->where('pi_id', $getPiIds)
+                ->get()
+                ->keyBy('pi_id');
+            foreach ($selectItem as $key => $row) {
+                if($row['cm_pi_details_id'] == null){
+                    $getGid = $getGid[$row['gid_id']]??null;
+                    if($getGid == null || $getGid->pi_id == null){
+                        $data["message"] = "PI Info not found!, Please contact IT Team";
+                        DB::rollback();
+                        return $data;
+                    }
+                    if($getGid->cm_pi_details_id == null){
+                        $getPi = $getPi[$getGid->pi_id]??'';
+                        DB::table('mbm_store_inventory.gate_in_details')
+                            ->where('id', $getGid->id)
+                            ->update(['cm_pi_details_id'=>$getPi->pi_details_id]);
+                        $row['cm_pi_details_id'] = $getPi->pi_details_id;
+                    }else{
+                        $row['cm_pi_details_id'] = $getGid->cm_pi_details_id;
+                    }
+                    $selectItem[$key]['cm_pi_details_id'] = $getGid->cm_pi_details_id;
+                }
+            }
+        }
+
+        return $selectItem;
     }
 }

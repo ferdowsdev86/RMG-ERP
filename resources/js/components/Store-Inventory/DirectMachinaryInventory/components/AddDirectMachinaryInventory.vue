@@ -196,7 +196,7 @@
                                         type="text"
                                         v-model="$parent.passDataToForm.fields.quantity"
                                         class="form-control"
-                                        id="quantity"
+                                        id="quantity" @focus="$event.target.select()"
                                     />
                                     <label for="quantity">Quantity <span class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.quantity" class="text-danger">{{ $parent.errors.quantity[0] }}</small>

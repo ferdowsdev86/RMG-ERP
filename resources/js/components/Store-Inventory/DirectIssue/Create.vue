@@ -5,14 +5,14 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-2 pr-0">
+                            <div class="col-md-2 pr-0 pb-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name"
                                      :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType();getFloors();"></v-select>
                                     <label for="unit">Unit</label>
                                 </div>
                             </div>
-                            <div class="col-md-2 pr-0">
+                            <div class="col-md-2 pr-0 pb-0">
                                 <div class="form-group has-float-label">
                                     <v-select required v-model="fields.floor_id" :options="floors"
                                             label="hr_floor_name" @input="getFloorLines"
@@ -27,7 +27,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-2 pr-0">
+                            <div class="col-md-2 pr-0 pb-0">
                                 <div class="form-group has-float-label">
                                     <v-select required v-model="fields.line_id" :options="lines"
                                             label="hr_line_name"
@@ -42,7 +42,7 @@
                                         class="text-danger">*</span></label>
                                 </div>
                             </div>
-                            <div class="col-md-2 pr-0">
+                            <div class="col-md-2 pr-0 pb-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="fields.department_id" :options="departments" label="hr_department_name" :reduce="department=>department.hr_department_id" id="department_id" @search="onSearch" placeholder="Type to search department ...">
                                         <template slot="no-options">
@@ -52,7 +52,7 @@
                                     <label for="department_id">Department</label>
                                 </div>
                             </div>
-                            <div class="col-md-2 pr-0">
+                            <div class="col-md-2 pr-0 pb-0">
                                 <div class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
                                         <template slot="no-options">
@@ -63,38 +63,38 @@
                                         class="text-danger">*</span></label>
                                 </div>
                             </div>
-                            <div class="col-md-2 pr-0">
+                            <div class="col-md-2 pr-0 pb-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type" @input="onChangeType"></v-select>
                                     <label for="item_type">Type</label>
                                 </div>
                             </div>
-                            <div class="col-md-2 pr-0" v-if="fields.type === 1 || fields.type === 2">
+                            <div class="col-md-2 pr-0 pb-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.buyer_id" :options="buyerList" label="b_name" :reduce="(buyer) => buyer.b_id" @input="dataChange(1, 'auto')" placeholder="Choose buyer..." id="buyer"></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
+                            <div class="col-md-3 col-sm-12 pr-0 pb-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label has-required">
                                     <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" @input="onChangeOrder" placeholder="Choose Order..." id="order" :disabled="!displayOrderField"></v-select>
                                     <label for="order">Order</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
+                            <div class="col-md-3 col-sm-12 pr-0 pb-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.style_no" :options="styleList" label="label" @input="onChangeStyle()" placeholder="Choose Style..."></v-select>
                                     <label for="from_date">Style</label>
                                 </div>
                             </div>
                             
-                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 4">
+                            <div class="col-md-3 col-sm-12 pr-0 pb-0" v-if="fields.type === 4">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.category" :options="categoryList" label="label" @input="onChangeCategory" placeholder="Choose Category..."></v-select>
                                     <label for="category">Category</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12 pr-0" v-if="search_flag">
+                            <div class="col-md-3 col-sm-12 pr-0 pb-0" v-if="search_flag">
                                 <div class="form-group has-float-label">
                                     <input type="text" class="form-control" @click="chooseItem" readonly placeholder="Choose Item ... " id="choose_item">
                                     <label for="choose_item">Choose Item</label>
@@ -540,7 +540,7 @@
                 {
                     let count = 0;
                     Object.values(this.selected_items).forEach((item) => {
-                        if(!item.issue_qty)
+                        if(!item.issue_qty || parseFloat(item.issue_qty) == 0)
                         {
                             count++;
                         }
@@ -561,7 +561,7 @@
                             $.notify("Something wrong, please try again!", "error");
                         });
                     }else{
-                        $.notify("Please insert item requisition quantity!", "error");
+                        $.notify("Issue quantity can not be zero!", "error");
                     }
 
                 }else{

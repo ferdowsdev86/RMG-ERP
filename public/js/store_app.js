@@ -8958,7 +8958,7 @@ __webpack_require__.r(__webpack_exports__);
       if (this.selected_items.length > 0) {
         var count = 0;
         Object.values(this.selected_items).forEach(function (item) {
-          if (!item.issue_qty) {
+          if (!item.issue_qty || parseFloat(item.issue_qty) == 0) {
             count++;
           }
         });
@@ -8975,7 +8975,7 @@ __webpack_require__.r(__webpack_exports__);
             $.notify("Something wrong, please try again!", "error");
           });
         } else {
-          $.notify("Please insert item requisition quantity!", "error");
+          $.notify("Issue quantity can not be zero!", "error");
         }
       } else {
         $.notify("Please select item!", "error");
@@ -37029,7 +37029,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-2 pr-0"
+    staticClass: "col-md-2 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -37060,7 +37060,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 pr-0"
+    staticClass: "col-md-2 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -37087,7 +37087,7 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                                        Type to search unit floor ...\n                                    ")])], 2), _vm._v(" "), _vm._m(0)], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 pr-0"
+    staticClass: "col-md-2 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -37111,7 +37111,7 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                                        Type to search unit lines ...\n                                    ")])], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 pr-0"
+    staticClass: "col-md-2 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
   }, [_c("v-select", {
@@ -37141,7 +37141,7 @@ var render = function render() {
       "for": "department_id"
     }
   }, [_vm._v("Department")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 pr-0"
+    staticClass: "col-md-2 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
   }, [_c("v-select", {
@@ -37167,7 +37167,7 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                                    Type to search employee ...\n                                    ")])], 2), _vm._v(" "), _vm._m(2)], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 pr-0"
+    staticClass: "col-md-2 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -37195,7 +37195,7 @@ var render = function render() {
       "for": "item_type"
     }
   }, [_vm._v("Type")])], 1)]), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
-    staticClass: "col-md-2 pr-0"
+    staticClass: "col-md-2 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -37225,7 +37225,7 @@ var render = function render() {
       "for": "buyer"
     }
   }, [_vm._v("Buyer")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
-    staticClass: "col-md-3 col-sm-12 pr-0"
+    staticClass: "col-md-3 col-sm-12 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
@@ -37255,7 +37255,7 @@ var render = function render() {
       "for": "order"
     }
   }, [_vm._v("Order")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
-    staticClass: "col-md-3 col-sm-12 pr-0"
+    staticClass: "col-md-3 col-sm-12 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -37281,7 +37281,7 @@ var render = function render() {
       "for": "from_date"
     }
   }, [_vm._v("Style")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 4 ? _c("div", {
-    staticClass: "col-md-3 col-sm-12 pr-0"
+    staticClass: "col-md-3 col-sm-12 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -37305,7 +37305,7 @@ var render = function render() {
       "for": "category"
     }
   }, [_vm._v("Category")])], 1)]) : _vm._e(), _vm._v(" "), _vm.search_flag ? _c("div", {
-    staticClass: "col-md-3 col-sm-12 pr-0"
+    staticClass: "col-md-3 col-sm-12 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {

@@ -238,7 +238,7 @@ class IOU extends BaseModel
         paidby.name as paidby_name,paidby.associate_id as paidby_associate_id,
         iou.approval_status,iou.approved_date,iou.paid_date,iou.cr_coa_id,iou.total_amount
         ")
-        ->where([['iou_approval_status',1],['status',1]]);
+        ->where([['iou.iou_approval_status',1],['iou.status',1]]);
 
         // self::with(['ijo','hod:id,name,associate_id','approver:id,name,associate_id','employee:id,name,associate_id','cost_center','unit'])
         // ->where([['iou_approval_status',1],['status',1]]);
@@ -288,12 +288,12 @@ class IOU extends BaseModel
 
     public function count_filtered_finance()
     {
-        $query = $this->get_datatable_query();
+        $query = $this->get_datatable_query_finance();
         return $query->get()->count();
     }
 
     public function count_all_finance()
     {
-        return self::toBase()->get()->count();
+        return self::toBase()->where([['iou_approval_status',1],['status',1]])->get()->count();
     }
 }

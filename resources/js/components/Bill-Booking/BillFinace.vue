@@ -52,6 +52,25 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-required has-float-label">
+                                <label>Amount</label>
+                                <div class="custom-input-div">
+                                    <div style="position: relative;margin-right: 5px;">
+                                        <input class="form-control text-right" id="min_amount" type="text" min="1"
+                                         v-model.lazy="options.filter.min_amount"
+                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                        <span class="amount-head">Min</span>
+                                    </div>
+                                    <div style="position: relative;">
+                                        <input class="form-control text-right" id="max_amount" type="text" min="1"
+                                            v-model.lazy="options.filter.max_amount"
+                                            style="height: 28px !important;margin-top: 5px;" />
+                                        <span class="amount-head">Max</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-12 col-md-10">
@@ -815,7 +834,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         user_id:'',
                         from_date:'',
                         to_date:'',
-                        invoice_no:''
+                        invoice_no:'',
+                        min_amount:'',
+                        max_amount:''
                     },
                 },
             };
@@ -861,7 +882,17 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             "options.filter.invoice_no": function () {
                 this.getListData();
             },
+            "options.filter.from_date": function () {
 
+                if (this.options.filter.from_date && this.options.filter.to_date) {
+                    if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                        $.notify("The to date must be greater than or equal from date", "error");
+                        this.options.filter.to_date = this.options.filter.from_date;
+                    } else {
+                        this.getListData();
+                    }
+                }
+            },
             "options.filter.to_date": function () {
 
                 if (this.options.filter.from_date && this.options.filter.to_date) {
@@ -873,7 +904,26 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     }
                 }
             },
+            "options.filter.min_amount": function () {
 
+                if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
+                    if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+                        this.getListData();
+                    } else {
+                        $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
+                    }
+                }
+            },
+            "options.filter.max_amount": function () {
+
+                if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
+                    if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+                        this.getListData();
+                    } else {
+                        $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
+                    }
+                }
+            },
 
         },
         methods: {
@@ -935,6 +985,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         }
                     }
                 }
+                this.getListData();
             },
             orderable(column) {
                 if (this.defaultOrder === "") {

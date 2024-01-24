@@ -98,15 +98,15 @@ class OnePointFiveInspectionController extends Controller
 
             if ($request->has('po') && strlen($request->po) > 0) {
                 $poIds = DB::table("mr_purchase_order as po")->select('po_id')->where('po_no', 'LIKE', '%'.$request->po.'%')->get()->pluck('po_id')->toArray();
-                
                 if (count($poIds) > 0) {
                     $gateInDetailsIds = DB::table("mbm_store_inventory.st_accessories_details as sad")
                                             ->distinct()
                                             ->select( "sad.gate_in_details_id")
                                             ->whereIn('sad.po_id', $poIds)->get()->pluck('gate_in_details_id')->toArray();
+                // dd($gateInDetailsIds);
                     
                     if (count($gateInDetailsIds) > 0) {
-                        $query->where("gd.id", $gateInDetailsIds);
+                        $query->whereIn("gd.id", $gateInDetailsIds);
                     }
                 } else {
                     $query->where("gd.id", NULL);

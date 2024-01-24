@@ -157,40 +157,40 @@
                                         Challan No.
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'unit')].value" @keyup.enter="searchByFilter" placeholder="Unit" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'unit')].value" @keyup.enter="searchByFilter(1)" placeholder="Unit" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
                                         Acc Code
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'buyer')].value" @keyup.enter="searchByFilter" placeholder="Buyer" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'buyer')].value" @keyup.enter="searchByFilter(1)" placeholder="Buyer" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'supplier')].value" @keyup.enter="searchByFilter" placeholder="Supplier" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'supplier')].value" @keyup.enter="searchByFilter(1)" placeholder="Supplier" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'item')].value" @keyup.enter="searchByFilter" placeholder="Item" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'item')].value" @keyup.enter="searchByFilter(1)" placeholder="Item" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'style')].value" @keyup.enter="searchByFilter" placeholder="Style" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'style')].value" @keyup.enter="searchByFilter(1)" placeholder="Style" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'color')].value" @keyup.enter="searchByFilter" placeholder="Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'color')].value" @keyup.enter="searchByFilter(1)" placeholder="Color" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter(1)" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter(1)" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter(1)" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'tap_color')].value" @keyup.enter="searchByFilter" placeholder="Tap Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'tap_color')].value" @keyup.enter="searchByFilter(1)" placeholder="Tap Color" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'shade')].value" @keyup.enter="searchByFilter" placeholder="Shade" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'shade')].value" @keyup.enter="searchByFilter(1)" placeholder="Shade" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">Received Qty</td>
                                     <td class="sticky_head text-center">Checked Qty</td>
@@ -203,7 +203,7 @@
                                             :options="[{ 'label': 'Done', 'value': 1 }, { 'label': 'Not Done', 'value':  2 }]"
                                             label="label"
                                             :reduce="(status) => status.value"
-                                            @input="searchByFilter"
+                                            @input="searchByFilter(1)"
                                             placeholder="Choose a status"
                                             style="min-width: 130px;"
                                         ></v-select>
@@ -828,8 +828,9 @@ export default {
     },
 
     methods: {
-        searchByFilter () {
+        searchByFilter (page) {
             this.loader = true;
+            this.pagination.current_page = page;
             const query = $.param(this.query);
             let filterNotNull = this.columns.filter(item => item.value != null);
             let filter = {};

@@ -228,12 +228,13 @@ class OnePointFiveInspectionController extends Controller
 
         $data['type'] = 'error';
         try {
+            // DB::enableQueryLog();
             $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
             ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
-            ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
-            ->leftJoin('mr_purchase_order as po', 'gd.order_id', 'po.mr_order_entry_order_id')
+            // ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
+            // ->leftJoin('mr_purchase_order as po', 'gd.order_id', 'po.mr_order_entry_order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
             ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.gate_in_id', 'g.id')
@@ -253,19 +254,30 @@ class OnePointFiveInspectionController extends Controller
                   ->orWhere('m.type','LIKE',"%3%");
             })
             ->where('a.acc_code',$barcode)
-            ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
+            ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five',
+            'gd.id as gate_in_details_id',
+            // 'o.order_code',
+            'b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
-            'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no', 'po.po_no',
+            'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no', 
+            // 'po.po_no',
             'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt',
-            'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')
-            ->first();
+            'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')->first();
+
+            $pos = DB::table("mbm_store_inventory.st_accessories_details as sad")
+                        ->select("po.po_no", "sad.gate_in_details_id", "o.order_code")
+                        ->join("mr_purchase_order as po", "po.po_id", "sad.po_id")
+                        ->join("mr_order_entry as o", "o.order_id", "po.mr_order_entry_order_id")
+                        ->where('sad.gate_in_details_id', $inspection_data->gate_in_details_id)->get()->keyBy('gate_in_details_id')->toArray();
+                        
+            $inspection_data->po_no = $pos[$inspection_data->gate_in_details_id]->po_no;
+            $inspection_data->order_code = $pos[$inspection_data->gate_in_details_id]->order_code;
 
             if($inspection_data)
             {
                 $inspection_data->inspection_date = $inspection_data->inspection_date ?? date('Y-m-d');
 
-                // dd($inspection_data);
                 $sample_plan_data = $this->sample_plan_qty($inspection_data->receive_qty,$inspection_data->b_id);
 
 

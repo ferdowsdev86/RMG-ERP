@@ -76,17 +76,18 @@
                                 </div>
                             </div>
                             <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
+                                <div class="form-group has-float-label has-required">
+                                    <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" @input="onChangeOrder" placeholder="Choose Order..." id="order" :disabled="!displayOrderField"></v-select>
+                                    <label for="order">Order</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.style_no" :options="styleList" label="label" @input="onChangeStyle()" placeholder="Choose Style..."></v-select>
                                     <label for="from_date">Style</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
-                                <div class="form-group has-float-label has-required" v-if="displayOrderField">
-                                    <v-select v-model="fields.order" :options="orderOptions" label="label" :reduce="(order) => order" @search="onSearchOrder" @input="onChangeOrder" placeholder="Choose Order..." id="order"></v-select>
-                                    <label for="order">Order</label>
-                                </div>
-                            </div>
+                            
                             <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 4">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.category" :options="categoryList" label="label" @input="onChangeCategory" placeholder="Choose Category..."></v-select>
@@ -396,6 +397,8 @@
             onChangeOrder(){
                 if(typeof this.fields.order.order_code != 'undefined'){
                     this.search_order = this.fields.order.order_code;
+                    this.fields.style_no = this.fields.order.stl_no;
+                    this.onChangeStyle();
                 }else{
                     this.search_order = '';
                 }

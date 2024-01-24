@@ -6945,9 +6945,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.getData();
   },
   methods: {
-    searchByFilter: function searchByFilter() {
+    searchByFilter: function searchByFilter(page) {
       var _this = this;
       this.loader = true;
+      this.pagination.current_page = page;
       var query = $.param(this.query);
       var filterNotNull = this.columns.filter(function (item) {
         return item.value != null;
@@ -32517,7 +32518,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32555,7 +32556,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32591,7 +32592,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32627,7 +32628,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32663,7 +32664,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32699,7 +32700,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32735,7 +32736,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32771,7 +32772,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32807,7 +32808,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32843,7 +32844,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32879,7 +32880,7 @@ var render = function render() {
     on: {
       keyup: function keyup($event) {
         if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-        return _vm.searchByFilter.apply(null, arguments);
+        return _vm.searchByFilter(1);
       },
       input: function input($event) {
         if ($event.target.composing) return;
@@ -32919,7 +32920,9 @@ var render = function render() {
       placeholder: "Choose a status"
     },
     on: {
-      input: _vm.searchByFilter
+      input: function input($event) {
+        return _vm.searchByFilter(1);
+      }
     },
     model: {
       value: _vm.columns[_vm.columns.findIndex(function (item) {

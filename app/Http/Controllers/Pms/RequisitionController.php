@@ -449,7 +449,7 @@ class RequisitionController extends Controller
             // $projects = Project::whereIn("id", array_keys(collect($projects)->groupBy('id')->toArray()))->get();
 
             $unitId = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
-            $units = Unit::select('hr_unit_id','hr_unit_name')->get();
+            $units = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
             $commercial_services = DB::table('mbmcomm.import_bill_category_types as ibct')
             ->join('pms.chart_of_accounts as coa','ibct.coa_id','coa.id')
             ->select('ibct.id','ibct.type_name as name','ibct.coa_id',DB::raw("null as amount"))
@@ -880,7 +880,7 @@ class RequisitionController extends Controller
             ->leftJoin('uom','io.uom_id','uom.id')
             ->select('i.id','i.item_name','uom.measurement_short_name as uom')
             ->get();
-            $units = Unit::select('hr_unit_id','hr_unit_name')->get();
+            $units = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
                 return view('pms.backend.pages.requisitions.edit', compact('title', 'categories', 'fixedAssetCategories', 'merch_products','cwipCategories',
                  'requisition','projects', 'deliverables', 'category_id','modifiedName','task','commercial_services','units'));
             }catch (\Throwable $th){
@@ -896,13 +896,6 @@ class RequisitionController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Requisition  $requisition
-     * @return \Illuminate\Http\Response
-     */
 
     public function update(Request $request, Requisition $requisition)
     {

@@ -11008,8 +11008,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 if (_this3.po_info.length > 0) {
                   $("#poPrintModal").modal('show');
                   setTimeout(function () {
-                    $("#poPrintModal").modal('hide');
-                    $("#printMe").click();
+                    // $("#poPrintModal").modal('hide');
+                    // $("#printMe").click();
                   }, 2000);
                 } else {
                   $.notify('No Record Found!', 'error');

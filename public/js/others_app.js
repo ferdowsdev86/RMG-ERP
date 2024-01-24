@@ -3156,14 +3156,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         orderable: true,
         textAlign: 'center'
       }, {
-        title: "Sent By",
+        title: "Bill Sent By",
         type: "text",
         key: "sent_by",
         isVisible: true,
         orderable: true,
         textAlign: 'center'
       }, {
-        title: "Sent Date",
+        title: "Bill Sent Date",
         type: "text",
         key: "sent_date",
         isVisible: true,
@@ -3213,7 +3213,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         user_id: '',
         from_date: '',
         to_date: '',
-        invoice_no: ''
+        invoice_no: '',
+        min_amount: '',
+        max_amount: ''
       }
     });
   },
@@ -3248,6 +3250,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     "options.filter.invoice_no": function optionsFilterInvoice_no() {
       this.getListData();
     },
+    "options.filter.from_date": function optionsFilterFrom_date() {
+      if (this.options.filter.from_date && this.options.filter.to_date) {
+        if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+          $.notify("The to date must be greater than or equal from date", "error");
+          this.options.filter.to_date = this.options.filter.from_date;
+        } else {
+          this.getListData();
+        }
+      }
+    },
     "options.filter.to_date": function optionsFilterTo_date() {
       if (this.options.filter.from_date && this.options.filter.to_date) {
         if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
@@ -3255,6 +3267,24 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           this.options.filter.to_date = this.options.filter.from_date;
         } else {
           this.getListData();
+        }
+      }
+    },
+    "options.filter.min_amount": function optionsFilterMin_amount() {
+      if (parseFloat(this.options.filter.min_amount) >= 0 && parseFloat(this.options.filter.max_amount) >= 0) {
+        if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+          this.getListData();
+        } else {
+          $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
+        }
+      }
+    },
+    "options.filter.max_amount": function optionsFilterMax_amount() {
+      if (parseFloat(this.options.filter.min_amount) >= 0 && parseFloat(this.options.filter.max_amount) >= 0) {
+        if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+          this.getListData();
+        } else {
+          $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
         }
       }
     }
@@ -3344,6 +3374,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
         }
       }
+      this.getListData();
     },
     orderable: function orderable(column) {
       if (this.defaultOrder === "") {
@@ -3533,9 +3564,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         bill_receive_type: '',
         payment_method: '',
         iou_id: '',
-        payable_amount: 0,
-        receivable_amount: 0,
-        total_iou_amount: 0,
+        payable_amount: '',
+        receivable_amount: '',
+        total_iou_amount: '',
         currency: '',
         amount: 0,
         created_by: '',
@@ -3660,7 +3691,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         user_id: '',
         from_date: '',
         to_date: '',
-        invoice_no: ''
+        invoice_no: '',
+        min_amount: '',
+        max_amount: ''
       }
     });
   },
@@ -3704,6 +3737,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     "options.filter.invoice_no": function optionsFilterInvoice_no() {
       this.getListData();
     },
+    "options.filter.from_date": function optionsFilterFrom_date() {
+      if (this.options.filter.from_date && this.options.filter.to_date) {
+        if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+          $.notify("The to date must be greater than or equal from date", "error");
+          this.options.filter.to_date = this.options.filter.from_date;
+        } else {
+          this.getListData();
+        }
+      }
+    },
     "options.filter.to_date": function optionsFilterTo_date() {
       if (this.options.filter.from_date && this.options.filter.to_date) {
         if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
@@ -3711,6 +3754,24 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           this.options.filter.to_date = this.options.filter.from_date;
         } else {
           this.getListData();
+        }
+      }
+    },
+    "options.filter.min_amount": function optionsFilterMin_amount() {
+      if (parseFloat(this.options.filter.min_amount) >= 0 && parseFloat(this.options.filter.max_amount) >= 0) {
+        if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+          this.getListData();
+        } else {
+          $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
+        }
+      }
+    },
+    "options.filter.max_amount": function optionsFilterMax_amount() {
+      if (parseFloat(this.options.filter.min_amount) >= 0 && parseFloat(this.options.filter.max_amount) >= 0) {
+        if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+          this.getListData();
+        } else {
+          $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
         }
       }
     }
@@ -3800,6 +3861,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
         }
       }
+      this.getListData();
     },
     orderable: function orderable(column) {
       if (this.defaultOrder === "") {
@@ -3885,9 +3947,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fieldsConfirm.amount = data.subject.amount;
       this.fieldsConfirm.currency = data.subject.currency_data;
       this.fieldsConfirm.created_by = data.subject.created_by;
-      this.fieldsConfirm.receivable_amount = 0;
-      this.fieldsConfirm.payable_amount = 0;
-      this.fieldsConfirm.total_iou_amount = 0;
+      this.fieldsConfirm.receivable_amount = '';
+      this.fieldsConfirm.payable_amount = '';
+      this.fieldsConfirm.total_iou_amount = '';
       this.fieldsConfirm.payment_method = '';
       this.fieldsConfirm.iou_id = '';
       this.fieldsConfirm.coa_id = '';
@@ -3899,15 +3961,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     resetIOUData: function resetIOUData() {
       this.fieldsConfirm.bank_id = '';
       this.fieldsConfirm.coa_id = '';
-      this.fieldsConfirm.receivable_amount = 0;
-      this.fieldsConfirm.payable_amount = 0;
-      this.fieldsConfirm.total_iou_amount = 0;
+      this.fieldsConfirm.receivable_amount = '';
+      this.fieldsConfirm.payable_amount = '';
+      this.fieldsConfirm.total_iou_amount = '';
     },
     setIOUData: function setIOUData() {
       var _this5 = this;
-      this.fieldsConfirm.receivable_amount = 0;
-      this.fieldsConfirm.payable_amount = 0;
-      this.fieldsConfirm.total_iou_amount = 0;
+      this.fieldsConfirm.receivable_amount = '';
+      this.fieldsConfirm.payable_amount = '';
+      this.fieldsConfirm.total_iou_amount = '';
       var iou = this.iou_list.find(function (item) {
         return parseInt(item.id) === parseInt(_this5.fieldsConfirm.iou_id);
       });
@@ -17218,7 +17280,7 @@ var render = function render() {
         lazy: true
       }
     }],
-    staticClass: "form-control float-right",
+    staticClass: "form-control",
     staticStyle: {
       height: "28px !important",
       "margin-right": "5px",
@@ -17247,7 +17309,7 @@ var render = function render() {
         lazy: true
       }
     }],
-    staticClass: "form-control float-right",
+    staticClass: "form-control",
     staticStyle: {
       height: "28px !important",
       "margin-top": "5px"
@@ -17265,7 +17327,83 @@ var render = function render() {
         return _vm.$set(_vm.options.filter, "to_date", $event.target.value);
       }
     }
-  })])])])]), _vm._v(" "), _c("div", {
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("label", [_vm._v("Amount")]), _vm._v(" "), _c("div", {
+    staticClass: "custom-input-div"
+  }, [_c("div", {
+    staticStyle: {
+      position: "relative",
+      "margin-right": "5px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.min_amount,
+      expression: "options.filter.min_amount",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control text-right",
+    staticStyle: {
+      height: "28px !important",
+      "margin-right": "5px",
+      "margin-top": "5px"
+    },
+    attrs: {
+      id: "min_amount",
+      type: "text",
+      min: "1"
+    },
+    domProps: {
+      value: _vm.options.filter.min_amount
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "min_amount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("span", {
+    staticClass: "amount-head"
+  }, [_vm._v("Min")])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "relative"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.max_amount,
+      expression: "options.filter.max_amount",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control text-right",
+    staticStyle: {
+      height: "28px !important",
+      "margin-top": "5px"
+    },
+    attrs: {
+      id: "max_amount",
+      type: "text",
+      min: "1"
+    },
+    domProps: {
+      value: _vm.options.filter.max_amount
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "max_amount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("span", {
+    staticClass: "amount-head"
+  }, [_vm._v("Max")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-10"
@@ -18065,7 +18203,83 @@ var render = function render() {
         return _vm.$set(_vm.options.filter, "to_date", $event.target.value);
       }
     }
-  })])])])]), _vm._v(" "), _c("div", {
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("label", [_vm._v("Amount")]), _vm._v(" "), _c("div", {
+    staticClass: "custom-input-div"
+  }, [_c("div", {
+    staticStyle: {
+      position: "relative",
+      "margin-right": "5px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.min_amount,
+      expression: "options.filter.min_amount",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control text-right",
+    staticStyle: {
+      height: "28px !important",
+      "margin-right": "5px",
+      "margin-top": "5px"
+    },
+    attrs: {
+      id: "min_amount",
+      type: "text",
+      min: "1"
+    },
+    domProps: {
+      value: _vm.options.filter.min_amount
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "min_amount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("span", {
+    staticClass: "amount-head"
+  }, [_vm._v("Min")])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "relative"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.max_amount,
+      expression: "options.filter.max_amount",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control text-right",
+    staticStyle: {
+      height: "28px !important",
+      "margin-top": "5px"
+    },
+    attrs: {
+      id: "max_amount",
+      type: "text",
+      min: "1"
+    },
+    domProps: {
+      value: _vm.options.filter.max_amount
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "max_amount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("span", {
+    staticClass: "amount-head"
+  }, [_vm._v("Max")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-10"
@@ -18537,7 +18751,7 @@ var render = function render() {
         _vm.$set(_vm.fieldsConfirm, "amount", $event.target.value);
       }
     }
-  })])])]), _vm._v(" "), parseFloat(_vm.fieldsConfirm.total_iou_amount) > 0 ? _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
+  })])])]), _vm._v(" "), parseFloat(_vm.fieldsConfirm.total_iou_amount) >= 0 ? _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticStyle: {
@@ -18568,7 +18782,7 @@ var render = function render() {
         _vm.$set(_vm.fieldsConfirm, "total_iou_amount", $event.target.value);
       }
     }
-  })])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.payable_amount) > 0 ? _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
+  })])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.payable_amount) >= 0 ? _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticStyle: {
@@ -18599,7 +18813,7 @@ var render = function render() {
         _vm.$set(_vm.fieldsConfirm, "payable_amount", $event.target.value);
       }
     }
-  })])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.receivable_amount) > 0 ? _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
+  })])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.receivable_amount) >= 0 ? _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticStyle: {
@@ -51625,7 +51839,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-16a69183] {\n        width: 102% !important;\n        border-radius: 6px !important;\n        height: auto !important;\n}\n.vs__search[data-v-16a69183],\n    .vs__search[data-v-16a69183]:focus {\n        -webkit-appearance: none;\n        -moz-appearance: none;\n        appearance: none;\n        background: none;\n        border: 1px solid transparent;\n        border-left: none;\n        box-shadow: none;\n        color: var(--vs-search-input-color);\n        flex-grow: 1;\n        font-size: var(--vs-font-size);\n        line-height: var(--vs-line-height);\n        margin: 4px 0 0;\n        max-width: 100%;\n        outline: none;\n        padding: 0 7px;\n        width: 0;\n        z-index: 1;\n        height: 20px;\n}\n.has-search .form-control-feedback[data-v-16a69183] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-16a69183] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-16a69183] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n.custom-input-div[data-v-16a69183] {\n        border: 1px solid #d7dbda;\n        border-radius: 5px;\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        padding: 5px;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-16a69183] {\n        width: 102% !important;\n        border-radius: 6px !important;\n        height: auto !important;\n}\n.vs__search[data-v-16a69183],\n    .vs__search[data-v-16a69183]:focus {\n        -webkit-appearance: none;\n        -moz-appearance: none;\n        appearance: none;\n        background: none;\n        border: 1px solid transparent;\n        border-left: none;\n        box-shadow: none;\n        color: var(--vs-search-input-color);\n        flex-grow: 1;\n        font-size: var(--vs-font-size);\n        line-height: var(--vs-line-height);\n        margin: 4px 0 0;\n        max-width: 100%;\n        outline: none;\n        padding: 0 7px;\n        width: 0;\n        z-index: 1;\n        height: 20px;\n}\n.has-search .form-control-feedback[data-v-16a69183] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-16a69183] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-16a69183] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n.custom-input-div[data-v-16a69183] {\n        border: 1px solid #d7dbda;\n        border-radius: 5px;\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        padding: 5px;\n}\n.amount-head[data-v-16a69183]{\n    position: absolute;\n    top: 6px;\n    left: 1px !important;\n    height: 25px;\n    width: 30px;\n    background: white;\n    text-align: center;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 10px;\n}\n", ""]);
 
 // exports
 
@@ -51644,7 +51858,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-443906c0] {\n        width: 102% !important;\n        border-radius: 6px !important;\n        height: auto !important;\n}\n.vs__search[data-v-443906c0],\n    .vs__search[data-v-443906c0]:focus {\n        -webkit-appearance: none;\n        -moz-appearance: none;\n        appearance: none;\n        background: none;\n        border: 1px solid transparent;\n        border-left: none;\n        box-shadow: none;\n        color: var(--vs-search-input-color);\n        flex-grow: 1;\n        font-size: var(--vs-font-size);\n        line-height: var(--vs-line-height);\n        margin: 4px 0 0;\n        max-width: 100%;\n        outline: none;\n        padding: 0 7px;\n        width: 0;\n        z-index: 1;\n        height: 20px;\n}\n.has-search .form-control-feedback[data-v-443906c0] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-443906c0] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-443906c0] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n.custom-input-div[data-v-443906c0] {\n        border: 1px solid #d7dbda;\n        border-radius: 5px;\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        padding: 5px;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-443906c0] {\n        width: 102% !important;\n        border-radius: 6px !important;\n        height: auto !important;\n}\n.vs__search[data-v-443906c0],\n    .vs__search[data-v-443906c0]:focus {\n        -webkit-appearance: none;\n        -moz-appearance: none;\n        appearance: none;\n        background: none;\n        border: 1px solid transparent;\n        border-left: none;\n        box-shadow: none;\n        color: var(--vs-search-input-color);\n        flex-grow: 1;\n        font-size: var(--vs-font-size);\n        line-height: var(--vs-line-height);\n        margin: 4px 0 0;\n        max-width: 100%;\n        outline: none;\n        padding: 0 7px;\n        width: 0;\n        z-index: 1;\n        height: 20px;\n}\n.has-search .form-control-feedback[data-v-443906c0] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-443906c0] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-443906c0] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n.custom-input-div[data-v-443906c0] {\n        border: 1px solid #d7dbda;\n        border-radius: 5px;\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        padding: 5px;\n}\n.amount-head[data-v-443906c0]{\n    position: absolute;\n    top: 6px;\n    left: 1px !important;\n    height: 25px;\n    width: 30px;\n    background: white;\n    text-align: center;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 10px;\n}\n", ""]);
 
 // exports
 

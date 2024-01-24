@@ -249,6 +249,7 @@ class OnePointFiveInspectionController extends Controller
             ->leftJoin('mbmcomm.import_master as im','g.import_master_id','im.id')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
             ->leftJoin('cm_file as file','btb.file_id','file.id')
+            ->leftJoin('mr_material_color as mmc', 'gd.clr_id', 'mmc.clr_id')
             ->where(function($q){
                 $q->where('m.type','LIKE',"%2%")
                   ->orWhere('m.type','LIKE',"%3%");
@@ -256,6 +257,7 @@ class OnePointFiveInspectionController extends Controller
             ->where('a.acc_code',$barcode)
             ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five',
             'gd.id as gate_in_details_id',
+            'mmc.clr_name','mmc.clr_code','mmc.clr_addt_name',
             // 'o.order_code',
             'b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),

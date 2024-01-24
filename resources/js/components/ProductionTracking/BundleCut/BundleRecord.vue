@@ -207,6 +207,7 @@ export default {
     methods: {
         printReport(masterId) {
             // console.log('oops');
+            
             window.open(`${this.$parent.dataUrl}/${masterId}/records?action=print`, '_blank');
             
         },
@@ -403,6 +404,10 @@ export default {
               ],
             });
             print.render(document.getElementById("print-po-scan"));
+            setTimeout(() => {
+               $("#poPrintModal").modal('hide');
+               // $("#printMe").click();
+            }, 500);
         },
     },
 

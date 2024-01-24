@@ -10808,6 +10808,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   methods: {
     printReport: function printReport(masterId) {
       // console.log('oops');
+
       window.open("".concat(this.$parent.dataUrl, "/").concat(masterId, "/records?action=print"), '_blank');
     },
     saveNumOfItem: function saveNumOfItem(masterId) {
@@ -11028,6 +11029,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         styles: [base_url + "/assets/css/print/production/bundle_slip.css"]
       });
       print.render(document.getElementById("print-po-scan"));
+      setTimeout(function () {
+        $("#poPrintModal").modal('hide');
+        // $("#printMe").click();
+      }, 500);
     }
   }
 });

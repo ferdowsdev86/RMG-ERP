@@ -207,7 +207,6 @@ export default {
     methods: {
         printReport(masterId) {
             // console.log('oops');
-            
             window.open(`${this.$parent.dataUrl}/${masterId}/records?action=print`, '_blank');
             
         },
@@ -389,9 +388,9 @@ export default {
             if(this.po_info.length > 0){
                $("#poPrintModal").modal('show');
                setTimeout(() => {
-                   // $("#poPrintModal").modal('hide');
-                   // $("#printMe").click();
-                }, 2000);
+                   $("#poPrintModal").modal('hide');
+                   $("#printMe").click();
+                }, 1500);
             }else{
                 $.notify('No Record Found!', 'error');
             }
@@ -404,10 +403,6 @@ export default {
               ],
             });
             print.render(document.getElementById("print-po-scan"));
-            setTimeout(() => {
-               $("#poPrintModal").modal('hide');
-               // $("#printMe").click();
-            }, 500);
         },
     },
 

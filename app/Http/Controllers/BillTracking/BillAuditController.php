@@ -85,6 +85,11 @@ class BillAuditController extends Controller
                 $u->where('created_by',$request->user_id);
             });
         })
+        ->when(isset($request->min_amount) && !empty($request->min_amount) && isset($request->max_amount) && !empty($request->max_amount),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->whereBetween('amount',[$request->min_amount,$request->max_amount]);
+            });
+        })
         ->orderBy('status','asc')
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));

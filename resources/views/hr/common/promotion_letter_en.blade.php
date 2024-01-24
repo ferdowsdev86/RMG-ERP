@@ -61,7 +61,8 @@
         <br>
         <br>
         <br>
-        <p><u id="name_head">HR, Admin & Compliance</u></p>
+        <p><u id="en_name_head">HR, Admin & Compliance</u></p>
+        <p id="unit_name"></p>
         <br>
         
         <strong>Copy</strong>

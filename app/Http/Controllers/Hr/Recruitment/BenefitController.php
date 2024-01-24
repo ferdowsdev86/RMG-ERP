@@ -643,7 +643,7 @@ class BenefitController extends Controller
             ->addColumn('month', function ($data) {
                 return date('F', strtotime($data->effective_date));
             })
-            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department) {
+            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department, $unit) {
                 if($perm){
 
                     if($data->as_emp_type_id == 3){
@@ -654,7 +654,8 @@ class BenefitController extends Controller
                             'curr_desg' => $designation[$data->current_designation_id]['hr_designation_name_bn']??'',
                             'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
                             'effective_date' => eng_to_bn($data->effective_date),
-                            'associate_id' => $data->associate_id
+                            'associate_id' => $data->associate_id,
+                            'unit_name' => $unit[$data->as_unit_id]['hr_unit_name_bn']??''
                         );
                         if(in_array($data->as_unit_id, [2])){
                             $letter['name_head'] = 'উপ-মহাব্যবস্থাপক ';
@@ -672,7 +673,8 @@ class BenefitController extends Controller
                             'effective_date' => $data->effective_date,
                             'associate_id' => $data->associate_id,
                             'title' => ($data->as_gender == 'Male' ? 'Mr. ': 'Mrs. ').$data->as_name,
-                            'doj' => $data->as_doj
+                            'doj' => $data->as_doj,
+                            'unit_name' => $unit[$data->as_unit_id]['hr_unit_name']??''
                         );
                         if(in_array($data->as_unit_id, [1,2,4,5]) && $data->as_location != 12){
                             $letter['name_head'] = 'DEPUTY GENERAL MANAGER - HRD & M';

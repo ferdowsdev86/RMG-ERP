@@ -100,10 +100,11 @@ class DirectMaterialInventoryController extends Controller
                 if (!$receive) {
                     DB::rollback();
                 }
-
+                $itemName = trim(strtolower($receive->item_name));
                 $stock = StoreDirectMatetialStock::where('category', $receive->category)
                                         ->where('hr_unit_id', $receive->hr_unit_id)
                                         ->where('mr_buyer_id', $receive->mr_buyer_id)
+                                        // ->whereRaw('LOWER(`item_name`) LIKE ? ', $itemName)
                                         ->where('item_name', $receive->item_name)
                                         ->where('mr_style_no', $receive->mr_style_no)
                                         ->where('clr_name', $receive->clr_name)
@@ -114,7 +115,7 @@ class DirectMaterialInventoryController extends Controller
                                         ->where('shade', $receive->shade)
                                         ->where('unit_price', $receive->unit_price)
                                         ->first();
-
+                
                 if ($stock) {
                     $stock->stock_qty = intval($stock->stock_qty) + intval($request->quantity);
                     $stock->save();

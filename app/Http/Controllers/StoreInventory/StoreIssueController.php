@@ -635,12 +635,13 @@ class StoreIssueController extends Controller
         }
 
         try {
-            $orderLists = DB::table('mr_order_entry')
-                ->select('mr_order_entry.order_id', 'mr_order_entry.order_code')
-                ->where('mr_buyer_b_id', intval($request->buyer_id));
+            $orderLists = DB::table('mr_order_entry as o')
+                ->select('o.order_id', 'o.order_code', 'o.mr_style_stl_id as stl_id', 's.stl_no')
+                ->where('o.mr_buyer_b_id', intval($request->buyer_id))
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id');
 
             if ($request->has('search') && strlen($request->search) > 0) {
-                $orderLists = $orderLists->where('mr_order_entry.order_code', 'LIKE', '%'.$request->search.'%');
+                $orderLists = $orderLists->where('o.order_code', 'LIKE', '%'.$request->search.'%');
             }
 
             $orderLists = $orderLists->limit(intval($request->limit))->get();

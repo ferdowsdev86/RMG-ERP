@@ -355,9 +355,13 @@
                                                     </tr>
                                                     <tr>
                                                         <td><b>PO</b></td>
-                                                        <td>{{ fields.po_no??'-' }}</td>
+                                                        <td>{{ fields.po_no }}</td>
+                                                        <td><b>Color</b></td>
+                                                        <td>{{ fields.clr_name }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>Description</b></td>
-                                                        <td>{{ fields.stl_description??'-' }}</td>
+                                                        <td colspan="3">{{ fields.stl_description }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -591,6 +595,12 @@
                                                         <td><b>Checked Qty</b></td>
                                                         <td>{{ viewData.checked_qty }}</td>
 
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>PO</b></td>
+                                                        <td>{{ viewData.po_no }}</td>
+                                                        <td><b>Color</b></td>
+                                                        <td>{{ viewData.clr_name }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Description</b></td>

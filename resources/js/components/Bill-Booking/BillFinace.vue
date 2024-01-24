@@ -335,7 +335,7 @@
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) > 0">
+                                                    <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) >= 0">
                                                         <td class="text-right"><b>IOU Amount</b></td>
                                                         <td class="text-right">
                                                             <div style="display: flex;align-items: center;">
@@ -348,7 +348,7 @@
                                                         <td class="text-right"><b>Adjustment Amount</b></td>
                                                         <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.total_iou_amount) ? parseFloat(fieldsConfirm.total_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
                                                     </tr> -->
-                                                    <tr v-if="parseFloat(fieldsConfirm.payable_amount) > 0">
+                                                    <tr v-if="parseFloat(fieldsConfirm.payable_amount) >= 0">
                                                         <td class="text-right"><b>Payable Amount</b></td>
                                                         <td class="text-right">
                                                            <div style="display: flex;align-items: center;">
@@ -357,7 +357,7 @@
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    <tr v-if="parseFloat(fieldsConfirm.receivable_amount) > 0">
+                                                    <tr v-if="parseFloat(fieldsConfirm.receivable_amount) >= 0">
                                                         <td class="text-right"><b>Receivable Amount</b></td>
                                                         <td class="text-right">
                                                             <div style="display: flex;align-items: center;">
@@ -694,9 +694,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     bill_receive_type:'',
                     payment_method:'',
                     iou_id:'',
-                    payable_amount:0,
-                    receivable_amount:0,
-                    total_iou_amount:0,
+                    payable_amount:'',
+                    receivable_amount:'',
+                    total_iou_amount:'',
                     currency:'',
                     amount:0,
                     created_by:'',
@@ -1075,9 +1075,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.fieldsConfirm.amount = data.subject.amount;
                 this.fieldsConfirm.currency = data.subject.currency_data;
                 this.fieldsConfirm.created_by = data.subject.created_by;
-                this.fieldsConfirm.receivable_amount = 0;
-                this.fieldsConfirm.payable_amount = 0;
-                this.fieldsConfirm.total_iou_amount = 0;
+                this.fieldsConfirm.receivable_amount = '';
+                this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.total_iou_amount = '';
                 this.fieldsConfirm.payment_method = '';
                 this.fieldsConfirm.iou_id = '';
                 this.fieldsConfirm.coa_id = '';
@@ -1090,15 +1090,15 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             {
                 this.fieldsConfirm.bank_id = '';
                 this.fieldsConfirm.coa_id = '';
-                this.fieldsConfirm.receivable_amount = 0;
-                this.fieldsConfirm.payable_amount = 0;
-                this.fieldsConfirm.total_iou_amount = 0;
+                this.fieldsConfirm.receivable_amount = '';
+                this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.total_iou_amount = '';
             },
             setIOUData()
             {
-                this.fieldsConfirm.receivable_amount = 0;
-                this.fieldsConfirm.payable_amount = 0;
-                this.fieldsConfirm.total_iou_amount = 0;
+                this.fieldsConfirm.receivable_amount = '';
+                this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.total_iou_amount = '';
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
 
                 if(iou)
@@ -1212,4 +1212,17 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         align-items: center;
         padding: 5px;
     }
+    .amount-head{
+    position: absolute;
+    top: 6px;
+    left: 1px !important;
+    height: 25px;
+    width: 30px;
+    background: white;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
 </style>

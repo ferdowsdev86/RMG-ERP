@@ -57,6 +57,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('cheque-register','Myaccounting\ChequeRegisterController');//->middleware('permission:cheque-register');
     Route::get('cheque-register-data','Myaccounting\ChequeRegisterController@dataTable');
+    Route::post('cheque-date-update','Myaccounting\ChequeRegisterController@chequeDateUpdate');
+    Route::post('cheque-print-status-update','Myaccounting\ChequeRegisterController@chequePrintStatusUpdate');
+    Route::post('cheque-damage-status-update','Myaccounting\ChequeRegisterController@chequeDamageStatusUpdate');
     //--------Cheque Register End-------//
 
     //--------Reports Start-------//

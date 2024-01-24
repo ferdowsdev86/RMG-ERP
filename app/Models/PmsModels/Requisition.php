@@ -37,7 +37,9 @@ class Requisition extends Model
         'attachment',
         'approved_by',
         'type',
-        'total_amount'
+        'total_amount',
+        'parent_id',
+        'has_child'
     ];
 
 
@@ -46,6 +48,10 @@ class Requisition extends Model
         return $this->hasMany(RequisitionItem::class, 'requisition_id', 'id');
     }
 
+    public function reference_requisition()
+    {
+        return $this->belongsTo(Requisition::class, 'parent_id', 'id');
+    }
     public function relUsersList()
     {
         return $this->belongsTo(User::class, 'author_id', 'id');

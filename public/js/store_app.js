@@ -8818,6 +8818,8 @@ __webpack_require__.r(__webpack_exports__);
     onChangeOrder: function onChangeOrder() {
       if (typeof this.fields.order.order_code != 'undefined') {
         this.search_order = this.fields.order.order_code;
+        this.fields.style_no = this.fields.order.stl_no;
+        this.onChangeStyle();
       } else {
         this.search_order = '';
       }
@@ -37206,6 +37208,36 @@ var render = function render() {
   }, [_vm._v("Buyer")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
     staticClass: "col-md-3 col-sm-12 pr-0"
   }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.orderOptions,
+      label: "label",
+      reduce: function reduce(order) {
+        return order;
+      },
+      placeholder: "Choose Order...",
+      id: "order",
+      disabled: !_vm.displayOrderField
+    },
+    on: {
+      search: _vm.onSearchOrder,
+      input: _vm.onChangeOrder
+    },
+    model: {
+      value: _vm.fields.order,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "order", $$v);
+      },
+      expression: "fields.order"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order"
+    }
+  }, [_vm._v("Order")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
+    staticClass: "col-md-3 col-sm-12 pr-0"
+  }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
@@ -37229,36 +37261,7 @@ var render = function render() {
     attrs: {
       "for": "from_date"
     }
-  }, [_vm._v("Style")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
-    staticClass: "col-md-3 col-sm-12 pr-0"
-  }, [_vm.displayOrderField ? _c("div", {
-    staticClass: "form-group has-float-label has-required"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.orderOptions,
-      label: "label",
-      reduce: function reduce(order) {
-        return order;
-      },
-      placeholder: "Choose Order...",
-      id: "order"
-    },
-    on: {
-      search: _vm.onSearchOrder,
-      input: _vm.onChangeOrder
-    },
-    model: {
-      value: _vm.fields.order,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "order", $$v);
-      },
-      expression: "fields.order"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "order"
-    }
-  }, [_vm._v("Order")])], 1) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.fields.type === 4 ? _c("div", {
+  }, [_vm._v("Style")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 4 ? _c("div", {
     staticClass: "col-md-3 col-sm-12 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"

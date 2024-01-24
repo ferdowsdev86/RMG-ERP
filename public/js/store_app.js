@@ -32247,7 +32247,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
 var render = function render() {
-  var _vm$fields$file_no, _vm$fields$inv_no, _vm$fields$po_no, _vm$fields$stl_descri;
+  var _vm$fields$file_no, _vm$fields$inv_no;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -33133,9 +33133,13 @@ var render = function render() {
     staticStyle: {
       "font-size": "16px"
     }
-  }, [_vm._v(_vm._s(_vm.fields.hr_unit_short_name))])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.inspection_date))]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$file_no = _vm.fields.file_no) !== null && _vm$fields$file_no !== void 0 ? _vm$fields$file_no : "-"))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.buyer))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.challan_no))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$inv_no = _vm.fields.inv_no) !== null && _vm$fields$inv_no !== void 0 ? _vm$fields$inv_no : "-"))])]), _vm._v(" "), _c("tr", [_vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.import_child_pi_qty))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.stl_no))]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$po_no = _vm.fields.po_no) !== null && _vm$fields$po_no !== void 0 ? _vm$fields$po_no : "-"))]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$stl_descri = _vm.fields.stl_description) !== null && _vm$fields$stl_descri !== void 0 ? _vm$fields$stl_descri : "-"))])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v(_vm._s(_vm.fields.hr_unit_short_name))])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.inspection_date))]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$file_no = _vm.fields.file_no) !== null && _vm$fields$file_no !== void 0 ? _vm$fields$file_no : "-"))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.buyer))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.challan_no))]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s((_vm$fields$inv_no = _vm.fields.inv_no) !== null && _vm$fields$inv_no !== void 0 ? _vm$fields$inv_no : "-"))])]), _vm._v(" "), _c("tr", [_vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.import_child_pi_qty))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.stl_no))]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.po_no))]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fields.clr_name))])]), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "3"
+    }
+  }, [_vm._v(_vm._s(_vm.fields.stl_description))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_c("tr", [_vm._m(18), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(19), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticClass: "w-100",
@@ -33143,7 +33147,7 @@ var render = function render() {
       display: "flex",
       "justify-content": "end"
     }
-  }, [_vm._m(19), _vm._v(" "), _c("div", {
+  }, [_vm._m(20), _vm._v(" "), _c("div", {
     "class": parseInt(_vm.fields.inspection_result) !== 2 ? _vm.fields.inspection_result_bg : "",
     staticStyle: {
       width: "40px",
@@ -33159,7 +33163,7 @@ var render = function render() {
       display: "flex",
       "justify-content": "end"
     }
-  }, [_vm._m(20), _vm._v(" "), _c("div", {
+  }, [_vm._m(21), _vm._v(" "), _c("div", {
     "class": parseInt(_vm.fields.inspection_result) !== 1 ? _vm.fields.inspection_result_bg : "",
     staticStyle: {
       width: "40px",
@@ -33169,7 +33173,7 @@ var render = function render() {
     }
   })])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_vm._m(21), _vm._v(" "), _vm._l(_vm.fields.check_points, function (check_point, i) {
+  }, [_c("tbody", [_vm._m(22), _vm._v(" "), _vm._l(_vm.fields.check_points, function (check_point, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -33355,7 +33359,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fa fa-chevron-up"
     })])])])]);
-  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(22), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.fields.total_critical_pt))]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -33363,7 +33367,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.fields.total_minor_pt))])])], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_c("tr", [_vm._m(23), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(24), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticClass: "w-100",
@@ -33371,7 +33375,7 @@ var render = function render() {
       display: "flex",
       "justify-content": "end"
     }
-  }, [_vm._m(24), _vm._v(" "), _c("div", {
+  }, [_vm._m(25), _vm._v(" "), _c("div", {
     "class": parseInt(_vm.fields.metal_detect_result) !== 2 ? _vm.fields.metal_detect_result_bg : "",
     staticStyle: {
       width: "40px",
@@ -33387,7 +33391,7 @@ var render = function render() {
       display: "flex",
       "justify-content": "end"
     }
-  }, [_vm._m(25), _vm._v(" "), _c("div", {
+  }, [_vm._m(26), _vm._v(" "), _c("div", {
     "class": parseInt(_vm.fields.metal_detect_result) !== 1 ? _vm.fields.metal_detect_result_bg : "",
     staticStyle: {
       width: "40px",
@@ -33397,7 +33401,7 @@ var render = function render() {
     }
   })])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_vm._m(26), _vm._v(" "), _vm._m(27), _vm._v(" "), _vm._l(_vm.sample_plan_list, function (spl, s) {
+  }, [_c("tbody", [_vm._m(27), _vm._v(" "), _vm._m(28), _vm._v(" "), _vm._l(_vm.sample_plan_list, function (spl, s) {
     return _c("tr", {
       key: s
     }, [_c("td", {
@@ -33413,9 +33417,9 @@ var render = function render() {
       staticClass: "text-center",
       "class": parseInt(_vm.fields.checked_qty) == parseInt(spl.checked_qty) ? "table-warning" : ""
     }, [_c("b", [_vm._v(_vm._s(spl.reject))])])]);
-  }), _vm._v(" "), _vm._m(28)], 2)]), _vm._v(" "), _c("table", {
+  }), _vm._v(" "), _vm._m(29)], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless"
-  }, [_c("tbody", [_c("tr", [_vm._m(29), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(30), _vm._v(" "), _c("td", {
     attrs: {
       width: "70%"
     }
@@ -33588,13 +33592,13 @@ var render = function render() {
     }
   })])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
-  }, [_c("tbody", [_c("tr", [_vm._m(30), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inspection_date))]), _vm._v(" "), _vm._m(31), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(32), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.file_no))]), _vm._v(" "), _vm._m(33), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(34), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.buyer))]), _vm._v(" "), _vm._m(35), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(36), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.challan_no))]), _vm._v(" "), _vm._m(37), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inv_no))])]), _vm._v(" "), _c("tr", [_vm._m(38), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.import_child_pi_qty))]), _vm._v(" "), _vm._m(39), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(40), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(41), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(42), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(31), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inspection_date))]), _vm._v(" "), _vm._m(32), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(33), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.file_no))]), _vm._v(" "), _vm._m(34), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(35), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.buyer))]), _vm._v(" "), _vm._m(36), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(37), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.challan_no))]), _vm._v(" "), _vm._m(38), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inv_no))])]), _vm._v(" "), _c("tr", [_vm._m(39), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.import_child_pi_qty))]), _vm._v(" "), _vm._m(40), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(41), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(42), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(43), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.po_no))]), _vm._v(" "), _vm._m(44), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.clr_name))])]), _vm._v(" "), _c("tr", [_vm._m(45), _vm._v(" "), _c("td", {
     attrs: {
       colspan: "3"
     }
   }, [_vm._v(_vm._s(_vm.viewData.stl_description))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
-  }, [_c("tbody", [_c("tr", [_vm._m(43), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(46), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticClass: "w-100",
@@ -33603,7 +33607,7 @@ var render = function render() {
       "justify-content": "end",
       "align-items": "center"
     }
-  }, [_vm._m(44), _vm._v(" "), _c("div", {
+  }, [_vm._m(47), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "25px",
       height: "25px",
@@ -33627,7 +33631,7 @@ var render = function render() {
       "justify-content": "end",
       "align-items": "center"
     }
-  }, [_vm._m(45), _vm._v(" "), _c("div", {
+  }, [_vm._m(48), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "25px",
       height: "25px",
@@ -33645,7 +33649,7 @@ var render = function render() {
     }
   }) : _vm._e()])])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
-  }, [_c("tbody", [_vm._m(46), _vm._v(" "), _vm._l(_vm.viewData.check_points, function (check_point, i) {
+  }, [_c("tbody", [_vm._m(49), _vm._v(" "), _vm._l(_vm.viewData.check_points, function (check_point, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -33679,7 +33683,7 @@ var render = function render() {
     }, [_vm._v("\n                                                       " + _vm._s(check_point.major) + "\n                                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                                        " + _vm._s(check_point.minor) + "\n                                                    ")])]);
-  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(47), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _vm._m(50), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.viewData.total_critical_pt))]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -33687,7 +33691,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.viewData.total_minor_pt))])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
-  }, [_c("tbody", [_c("tr", [_vm._m(48), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(51), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticClass: "w-100",
@@ -33696,7 +33700,7 @@ var render = function render() {
       "justify-content": "end",
       "align-items": "center"
     }
-  }, [_vm._m(49), _vm._v(" "), _c("div", {
+  }, [_vm._m(52), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "25px",
       height: "25px",
@@ -33721,7 +33725,7 @@ var render = function render() {
       "justify-content": "end",
       "align-items": "center"
     }
-  }, [_vm._m(50), _vm._v(" "), _c("div", {
+  }, [_vm._m(53), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "25px",
       height: "25px",
@@ -33739,7 +33743,7 @@ var render = function render() {
     }
   }) : _vm._e()])])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
-  }, [_c("tbody", [_vm._m(51), _vm._v(" "), _vm._m(52), _vm._v(" "), _vm._l(_vm.sample_plan_list, function (spl, s) {
+  }, [_c("tbody", [_vm._m(54), _vm._v(" "), _vm._m(55), _vm._v(" "), _vm._l(_vm.sample_plan_list, function (spl, s) {
     return _c("tr", {
       key: s
     }, [_c("td", {
@@ -33755,9 +33759,9 @@ var render = function render() {
       staticClass: "text-center",
       "class": parseInt(_vm.viewData.checked_qty) == parseInt(spl.checked_qty) ? "table-warning" : ""
     }, [_c("b", [_vm._v(_vm._s(spl.reject))])])]);
-  }), _vm._v(" "), _vm._m(53)], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }), _vm._v(" "), _vm._m(56)], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless custom-table"
-  }, [_c("tbody", [_c("tr", [_vm._m(54), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(57), _vm._v(" "), _c("td", {
     attrs: {
       width: "80%"
     }
@@ -33781,7 +33785,7 @@ var render = function render() {
       "border-top": "1px solid #000",
       "font-weight": "bold"
     }
-  }, [_vm._v("Inspected By")])])]), _vm._v(" "), _vm._m(55)])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Inspected By")])])]), _vm._v(" "), _vm._m(58)])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -33969,6 +33973,10 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Color")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("Description")])]);
 }, function () {
   var _vm = this,
@@ -34136,6 +34144,14 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("Checked Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("PO")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Color")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

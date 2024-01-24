@@ -388,9 +388,9 @@ export default {
             if(this.po_info.length > 0){
                $("#poPrintModal").modal('show');
                setTimeout(() => {
-                   $("#poPrintModal").modal('hide');
-                   $("#printMe").click();
-                }, 1500);
+                   // $("#poPrintModal").modal('hide');
+                   // $("#printMe").click();
+                }, 2000);
             }else{
                 $.notify('No Record Found!', 'error');
             }

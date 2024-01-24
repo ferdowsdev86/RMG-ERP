@@ -223,7 +223,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
         Route::get('/store-inventory-compare/{id}', 'StoreController@storeInventoryCompare');
         Route::get('/assign-requisition/{id}', 'StoreController@assignRequisition');
-       
+
         //->middleware('permission:inventory-compare');
         Route::post('/convert-to-rfp', 'RequestProposalController@convertToRfp')
         ->name('convert.to.rfp');
@@ -261,6 +261,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     });
 
+    Route::get('revised-requisition/{req_id}','RequestProposalController@revisedRequisition');
+    Route::post('revised-requisition/store','RequestProposalController@revisedRequisitionStore');
+
     Route::get('internal-job-order', 'IJOController@index')
     ->name('ijo.index');
     Route::post('internal-job-order-data', 'IJOController@dataTable');
@@ -296,45 +299,45 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::prefix('/product-management')->as('product-management.')->group(function (){
 
-Route::resource('/brand', 'BrandController');//->middleware('permission:brand-list|brand-create|brand-edit|brand-delete');
+    Route::resource('/brand', 'BrandController');//->middleware('permission:brand-list|brand-create|brand-edit|brand-delete');
 
-Route::post('/brand/import', 'BrandController@importBrand')
-->name('brand.import');
+    Route::post('/brand/import', 'BrandController@importBrand')
+    ->name('brand.import');
 
-Route::resource('/category', 'CategoryController')
-->middleware('permission:category-list|category-create|category-edit|category-delete');
+    Route::resource('/category', 'CategoryController')
+    ->middleware('permission:category-list|category-create|category-edit|category-delete');
 
-Route::resource('/sub-category', 'SubCategoryController')
-->middleware('permission:category-list|category-create|category-edit|category-delete');
+    Route::resource('/sub-category', 'SubCategoryController')
+    ->middleware('permission:category-list|category-create|category-edit|category-delete');
 
-Route::post('/category-import', 'CategoryController@importCategory')
-->name('category.import');
+    Route::post('/category-import', 'CategoryController@importCategory')
+    ->name('category.import');
 
-Route::get('/sub-category/{id}/create-attributes', 'SubCategoryController@createAttributes');
-Route::post('/sub-category/{id}/update-attributes', 'SubCategoryController@updateAttributes');
+    Route::get('/sub-category/{id}/create-attributes', 'SubCategoryController@createAttributes');
+    Route::post('/sub-category/{id}/update-attributes', 'SubCategoryController@updateAttributes');
 
-Route::resource('product-unit','ProductUnitController')->middleware('permission:product-unit-list|product-unit-create|product-unit-edit|product-unit-delete');
+    Route::resource('product-unit','ProductUnitController')->middleware('permission:product-unit-list|product-unit-create|product-unit-edit|product-unit-delete');
 
-Route::resource('/product','ProductController')
-->middleware('permission:product-list|product-create|product-edit|product-delete');
+    Route::resource('/product','ProductController')
+    ->middleware('permission:product-list|product-create|product-edit|product-delete');
 
-Route::post('/product/{id}/toggle','ProductController@toggle')
-->middleware('permission:product-list|product-create|product-edit|product-delete');
+    Route::post('/product/{id}/toggle','ProductController@toggle')
+    ->middleware('permission:product-list|product-create|product-edit|product-delete');
 
-Route::get('/product/{id}/details','ProductController@details')
-->middleware('permission:product-list|product-create|product-edit|product-delete');
+    Route::get('/product/{id}/details','ProductController@details')
+    ->middleware('permission:product-list|product-create|product-edit|product-delete');
 
-Route::get('/product-import-sample','ProductController@importProductSample');
-Route::post('/product/import','ProductController@importProduct')->name('product.import');
+    Route::get('/product-import-sample','ProductController@importProductSample');
+    Route::post('/product/import','ProductController@importProduct')->name('product.import');
 
-Route::resource('/attributes','AttributeController')
-->middleware('permission:attributes|attribute-create|attribute-edit|attribute-delete');
+    Route::resource('/attributes','AttributeController')
+    ->middleware('permission:attributes|attribute-create|attribute-edit|attribute-delete');
 
-Route::resource('/attribute-options','AttributeOptionController')->middleware('permission:attribute-options|attribute-option-create|attribute-option-edit|attribute-option-delete');
+    Route::resource('/attribute-options','AttributeOptionController')->middleware('permission:attribute-options|attribute-option-create|attribute-option-edit|attribute-option-delete');
 
-Route::resource('/product-models','ProductModelController');//->middleware('permission:product-models|product-model-create|product-model-edit|product-model-delete');
-//Route::get('product-category','ProductController@proCat');
-});
+    Route::resource('/product-models','ProductModelController');//->middleware('permission:product-models|product-model-create|product-model-edit|product-model-delete');
+    //Route::get('product-category','ProductController@proCat');
+    });
 
     Route::prefix('/fixed-assets')->group(function (){
         Route::get('/category', 'CategoryController@index')
@@ -510,145 +513,145 @@ Route::resource('/product-models','ProductModelController');//->middleware('perm
 
     });
 
-Route::group(['prefix' => 'admin','as'=>'admin.'], function() {
-    Route::resource('users','UserController')
-    ->middleware('permission:user-list|user-create|user-edit|user-delete');
+    Route::group(['prefix' => 'admin','as'=>'admin.'], function() {
+        Route::resource('users','UserController')
+        ->middleware('permission:user-list|user-create|user-edit|user-delete');
 
-    Route::get('deleted-users','UserController@deleted')
-    ->name('users.deleted')
-    ->middleware('permission:user-list|user-create|user-edit|user-delete');
+        Route::get('deleted-users','UserController@deleted')
+        ->name('users.deleted')
+        ->middleware('permission:user-list|user-create|user-edit|user-delete');
 
-    Route::get('restore-user/{id}','UserController@restore')
-    ->middleware('permission:user-list|user-create|user-edit|user-delete');
+        Route::get('restore-user/{id}','UserController@restore')
+        ->middleware('permission:user-list|user-create|user-edit|user-delete');
 
-    Route::get('/users-data','UserController@usersDataLoad');
-    Route::get('check-user/{id}','UserController@checkUser');
-});
+        Route::get('/users-data','UserController@usersDataLoad');
+        Route::get('check-user/{id}','UserController@checkUser');
+    });
 
-Route::group(['prefix' => 'acl','as'=>'acl.'], function() {
+    Route::group(['prefix' => 'acl','as'=>'acl.'], function() {
 
-    Route::resource('roles','Spatie\RoleController')->middleware('permission:role-list|role-create|role-edit|role-delete');
-    Route::get('/roles-data','Spatie\RoleController@rolesData');
+        Route::resource('roles','Spatie\RoleController')->middleware('permission:role-list|role-create|role-edit|role-delete');
+        Route::get('/roles-data','Spatie\RoleController@rolesData');
 
-    Route::resource('permission','Spatie\AclPermissionController')
-    ->middleware('permission:permission-list|permission-create|permission-edit|permission-delete');
+        Route::resource('permission','Spatie\AclPermissionController')
+        ->middleware('permission:permission-list|permission-create|permission-edit|permission-delete');
 
-    Route::get('/approval', 'Spatie\AclPermissionController@approvalSettings')
-    ->name('approval-settings');
+        Route::get('/approval', 'Spatie\AclPermissionController@approvalSettings')
+        ->name('approval-settings');
 
-    Route::resource('menu','Menu\MenuController')
-    ->middleware('permission:menu-list|menu-create|menu-edit|menu-delete');
+        Route::resource('menu','Menu\MenuController')
+        ->middleware('permission:menu-list|menu-create|menu-edit|menu-delete');
 
-    Route::resource('sub-menu','Menu\SubMenuController')
-    ->middleware('permission:sub-menu-list|sub-menu-create|sub-menu-edit|sub-menu-delete');
+        Route::resource('sub-menu','Menu\SubMenuController')
+        ->middleware('permission:sub-menu-list|sub-menu-create|sub-menu-edit|sub-menu-delete');
 
-//Route::resource('sub-sub-menu','Menu\SubSubMenuController');//->middleware('permission:menu');
-Route::resource('project-menu','\App\Http\Controllers\Myproject\Menu\ProjectMenuController');//->middleware('permission:menu-list|menu-create|menu-edit|menu-delete');
-Route::resource('project-sub-menu','\App\Http\Controllers\Myproject\Menu\ProjectSubMenuController');//->middleware('permission:sub-menu-list|sub-menu-create|sub-menu-edit|sub-menu-delete');
+        //Route::resource('sub-sub-menu','Menu\SubSubMenuController');//->middleware('permission:menu');
+        Route::resource('project-menu','\App\Http\Controllers\Myproject\Menu\ProjectMenuController');//->middleware('permission:menu-list|menu-create|menu-edit|menu-delete');
+        Route::resource('project-sub-menu','\App\Http\Controllers\Myproject\Menu\ProjectSubMenuController');//->middleware('permission:sub-menu-list|sub-menu-create|sub-menu-edit|sub-menu-delete');
 
-//Route::resource('project-sub-sub-menu','App\Myproject\Menu\ProjectSubSubMenuController');//->middleware('permission:menu');
+        //Route::resource('project-sub-sub-menu','App\Myproject\Menu\ProjectSubSubMenuController');//->middleware('permission:menu');
 
-Route::resource('accounting-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsMenuController');//->middleware('permission:accounts-menu-list|accounts-menu-create|accounts-menu-edit|accounts-menu-delete');
-Route::resource('accounting-sub-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsSubMenuController');//->middleware('permission:accounts-sub-menu-list|accounts-sub-menu-create|accounts-sub-menu-edit|accounts-sub-menu-delete');
-});
+        Route::resource('accounting-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsMenuController');//->middleware('permission:accounts-menu-list|accounts-menu-create|accounts-menu-edit|accounts-menu-delete');
+        Route::resource('accounting-sub-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsSubMenuController');//->middleware('permission:accounts-sub-menu-list|accounts-sub-menu-create|accounts-sub-menu-edit|accounts-sub-menu-delete');
+    });
 
-Route::prefix('purchase')->as('purchase.')->group(function (){
+    Route::prefix('purchase')->as('purchase.')->group(function (){
 
-    Route::get('order-list',[
-        'middleware'=>'permission:po-list',
-        'as'=>'order-index',
-        'uses'=>'Purchase\PurchaseController@index'
-    ]);
+        Route::get('order-list',[
+            'middleware'=>'permission:po-list',
+            'as'=>'order-index',
+            'uses'=>'Purchase\PurchaseController@index'
+        ]);
 
-    Route::get('po-cancelled-list',[
-        'middleware'=>'permission:po-list',
-        'as'=>'po.cancelled.list',
-        'uses'=>'Purchase\PurchaseController@cancelledList'
-    ]);
+        Route::get('po-cancelled-list',[
+            'middleware'=>'permission:po-list',
+            'as'=>'po.cancelled.list',
+            'uses'=>'Purchase\PurchaseController@cancelledList'
+        ]);
 
-    Route::get('quotation-items/{quotation_id}',[
-        'as'=>'quotation.item.show',
-        'uses'=>'QuotationController@quotationItems'
-    ]);
+        Route::get('quotation-items/{quotation_id}',[
+            'as'=>'quotation.item.show',
+            'uses'=>'QuotationController@quotationItems'
+        ]);
 
-    Route::get('send-po-to-supplier/{order}',[
-        'middleware'=>'permission:send-po-to-supplier',
-        'as'=>'send.po.to.supplier',
-        'uses'=>'Purchase\PurchaseController@sendPoToSupplier'
-    ]);
+        Route::get('send-po-to-supplier/{order}',[
+            'middleware'=>'permission:send-po-to-supplier',
+            'as'=>'send.po.to.supplier',
+            'uses'=>'Purchase\PurchaseController@sendPoToSupplier'
+        ]);
 
-    Route::get('order-list/{id}/show',[
-        //'middleware'=>'permission:purchase-order-show',
-        'as'=>'order-list.show',
-        'uses'=>'Purchase\PurchaseController@show'
-    ]);
+        Route::get('order-list/{id}/show',[
+            //'middleware'=>'permission:purchase-order-show',
+            'as'=>'order-list.show',
+            'uses'=>'Purchase\PurchaseController@show'
+        ]);
 
-    Route::get('cancel-work-order/{id}',[
-        'middleware'=>'permission:po-cancel',
-        'as'=>'cancel.po',
-        'uses'=>'Purchase\PurchaseController@workOrderCancel'
-    ]);
-    Route::get('restore-work-order/{id}',[
-        'middleware'=>'permission:restore-po',
-        'as'=>'restore.po',
-        'uses'=>'Purchase\PurchaseController@workOrderRestore'
-    ]);
+        Route::get('cancel-work-order/{id}',[
+            'middleware'=>'permission:po-cancel',
+            'as'=>'cancel.po',
+            'uses'=>'Purchase\PurchaseController@workOrderCancel'
+        ]);
+        Route::get('restore-work-order/{id}',[
+            'middleware'=>'permission:restore-po',
+            'as'=>'restore.po',
+            'uses'=>'Purchase\PurchaseController@workOrderRestore'
+        ]);
 
-    Route::get('order-list/revise/{id}/po',[
-        'as'=>'order-list.revise.po',
-        'uses'=>'Purchase\PurchaseController@revisePo'
-    ]);
+        Route::get('order-list/revise/{id}/po',[
+            'as'=>'order-list.revise.po',
+            'uses'=>'Purchase\PurchaseController@revisePo'
+        ]);
 
-    Route::get('unit-wise-requisition/{hrUnitId}/{quotationId}','Purchase\PurchaseController@unitWiseRequisition');
-    Route::post('requisition-wise-item-qty','Purchase\PurchaseController@requisitionWiseItemsQty');
+        Route::get('unit-wise-requisition/{hrUnitId}/{quotationId}','Purchase\PurchaseController@unitWiseRequisition');
+        Route::post('requisition-wise-item-qty','Purchase\PurchaseController@requisitionWiseItemsQty');
 
-    Route::put('order-list/revise/{id}/po/update', 'Purchase\PurchaseController@revisePoUpdate')
-        ->name('revise.po.update');
+        Route::put('order-list/revise/{id}/po/update', 'Purchase\PurchaseController@revisePoUpdate')
+            ->name('revise.po.update');
 
-});
+    });
 
-//GRN Route
-Route::prefix('grn')->as('grn.')->group(function (){
-    Route::get('po-list',[
-        'middleware'=>'permission:grn-po-list',
-        'as'=>'po.list',
-        'uses'=>'Grn\GRNController@poListIndex'
-    ]);
+    //GRN Route
+    Route::prefix('grn')->as('grn.')->group(function (){
+        Route::get('po-list',[
+            'middleware'=>'permission:grn-po-list',
+            'as'=>'po.list',
+            'uses'=>'Grn\GRNController@poListIndex'
+        ]);
 
-    Route::post('po-list-scan', 'Grn\GRNController@scan');
+        Route::post('po-list-scan', 'Grn\GRNController@scan');
 
-    Route::get('grn-list/create/{id}',[
-        'middleware'=>'permission:grn-add|grn-generate',
-        'as'=>'grn-list.create',
-        'uses'=>'Grn\GRNController@create'
-    ]);
-    Route::get('po-wise-grn-list',[
-        'middleware'=>'permission:po-wise-grn-list',
-        'as'=>'po-wise-grn-list.purchaseOrderListAgainstGrn',
-        'uses'=>'Grn\GRNController@purchaseOrderListAgainstGrn'
-    ]);
+        Route::get('grn-list/create/{id}',[
+            'middleware'=>'permission:grn-add|grn-generate',
+            'as'=>'grn-list.create',
+            'uses'=>'Grn\GRNController@create'
+        ]);
+        Route::get('po-wise-grn-list',[
+            'middleware'=>'permission:po-wise-grn-list',
+            'as'=>'po-wise-grn-list.purchaseOrderListAgainstGrn',
+            'uses'=>'Grn\GRNController@purchaseOrderListAgainstGrn'
+        ]);
 
-    Route::resource('grn-process','Grn\GRNController')
-        ->middleware('permission:grn-list|grn-add|grn-edit|grn-delete|grn-search|billing-wise-po-attachment-list|upload-po-attachment');
+        Route::resource('grn-process','Grn\GRNController')
+            ->middleware('permission:grn-list|grn-add|grn-edit|grn-delete|grn-search|billing-wise-po-attachment-list|upload-po-attachment');
 
-    Route::post('grn-process-search',[
-        'as'=>'grn-process.search',
-        'uses'=>'Grn\GRNController@grnProcessSearch'
-    ]);
+        Route::post('grn-process-search',[
+            'as'=>'grn-process.search',
+            'uses'=>'Grn\GRNController@grnProcessSearch'
+        ]);
 
-    Route::resource('gate-in-slip', 'Grn\GateInSlipController');
-    Route::resource('gate-out', 'Grn\GateOutController');
-    Route::resource('gate-out-list', 'Grn\GateOutListController')
-    ->middleware('permission:gate-out-list');
+        Route::resource('gate-in-slip', 'Grn\GateInSlipController');
+        Route::resource('gate-out', 'Grn\GateOutController');
+        Route::resource('gate-out-list', 'Grn\GateOutListController')
+        ->middleware('permission:gate-out-list');
 
-    Route::resource('service-confirmation', 'ServiceConfirmationController')
-    ->middleware('permission:service-confirmation');
+        Route::resource('service-confirmation', 'ServiceConfirmationController')
+        ->middleware('permission:service-confirmation');
 
-    Route::resource('confirmed-services', 'ConfirmedServicesController')
-    ->middleware('permission:confirmed-services');
-});
+        Route::resource('confirmed-services', 'ConfirmedServicesController')
+        ->middleware('permission:confirmed-services');
+    });
 
-//GRN stock in controller
+    //GRN stock in controller
     Route::get('qce-list','Grn\GRNStockInController@index')
     ->name('stockin.grn.list')
     ->middleware('permission:grn-stock-in-list');
@@ -669,141 +672,141 @@ Route::prefix('grn')->as('grn.')->group(function (){
     ->name('grn.stock.in.store');
 
     //End GRN stock in controller
-Route::prefix('quality-ensure')->as('quality.')->group(function (){
+    Route::prefix('quality-ensure')->as('quality.')->group(function (){
 
-    Route::get('ensure-check/{id}',[
-        'middleware'=>'permission:quality-ensure',
-        'as'=>'ensure.check',
-        'uses'=>'Quality\QualityEnsureController@ensureCheck'
-    ]);
+        Route::get('ensure-check/{id}',[
+            'middleware'=>'permission:quality-ensure',
+            'as'=>'ensure.check',
+            'uses'=>'Quality\QualityEnsureController@ensureCheck'
+        ]);
 
-    Route::get('ensure-check-get-faqs/{id}','Quality\QualityEnsureController@getFaqs');
+        Route::get('ensure-check-get-faqs/{id}','Quality\QualityEnsureController@getFaqs');
 
-    Route::post('ensure-status-save',[
-        'as'=>'ensure.status.save',
-        'uses'=>'Quality\QualityEnsureController@save'
-    ]);
+        Route::post('ensure-status-save',[
+            'as'=>'ensure.status.save',
+            'uses'=>'Quality\QualityEnsureController@save'
+        ]);
 
-    Route::get('approved-list','Quality\QualityEnsureController@index')
-    ->name('ensure.approved.list')
-    ->middleware('permission:quality-ensure-approval-list');
+        Route::get('approved-list','Quality\QualityEnsureController@index')
+        ->name('ensure.approved.list')
+        ->middleware('permission:quality-ensure-approval-list');
 
-    Route::get('approved-list/{id}','Quality\QualityEnsureController@grnWiseApprovedItemList')
-    ->name('ensure.approved.single.list')
-    ->middleware('permission:quality-ensure-approval-list');
+        Route::get('approved-list/{id}','Quality\QualityEnsureController@grnWiseApprovedItemList')
+        ->name('ensure.approved.single.list')
+        ->middleware('permission:quality-ensure-approval-list');
 
-    Route::get('return-list','Quality\QualityEnsureController@returnlList')
-    ->name('ensure.return.list')
-    ->middleware('permission:quality-ensure-return-list');
+        Route::get('return-list','Quality\QualityEnsureController@returnlList')
+        ->name('ensure.return.list')
+        ->middleware('permission:quality-ensure-return-list');
 
-    Route::get('return-list/{id}','Quality\QualityEnsureController@grnWiseReturnItemList')
-    ->name('ensure.return.single.list')
-    ->middleware('permission:quality-ensure-return-list');
+        Route::get('return-list/{id}','Quality\QualityEnsureController@grnWiseReturnItemList')
+        ->name('ensure.return.single.list')
+        ->middleware('permission:quality-ensure-return-list');
 
-    Route::get('return-change-list','Quality\QualityEnsureController@returnChangeList')
-    ->name('ensure.return.change.list')
-    ->middleware('permission:quality-ensure-return-change-list');
+        Route::get('return-change-list','Quality\QualityEnsureController@returnChangeList')
+        ->name('ensure.return.change.list')
+        ->middleware('permission:quality-ensure-return-change-list');
 
-    Route::get('return-change-list/{id}','Quality\QualityEnsureController@grnWiseReturnChangeItemList')
-    ->name('ensure.return.change.single.list')
-    ->middleware('permission:quality-ensure-return-change-received-list');
+        Route::get('return-change-list/{id}','Quality\QualityEnsureController@grnWiseReturnChangeItemList')
+        ->name('ensure.return.change.single.list')
+        ->middleware('permission:quality-ensure-return-change-received-list');
 
-    Route::post('return-change-save','Quality\QualityEnsureController@returnChangeReceived')
-    ->name('ensure.return.change.received');
+        Route::post('return-change-save','Quality\QualityEnsureController@returnChangeReceived')
+        ->name('ensure.return.change.received');
 
-    Route::get('approved-item-print-view/{id}/{type}',[
-        'as'=>'approved.item.print',
-        'uses'=>'Quality\QualityEnsureController@approvedItemPrint'
-    ])->middleware('permission:quality-ensure-approval-list');
+        Route::get('approved-item-print-view/{id}/{type}',[
+            'as'=>'approved.item.print',
+            'uses'=>'Quality\QualityEnsureController@approvedItemPrint'
+        ])->middleware('permission:quality-ensure-approval-list');
 
-    Route::get('return-item-print-view/{id}/{type}',[
-        'as'=>'return.item.print',
-        'uses'=>'Quality\QualityEnsureController@returnItemPrintView'
-    ])->middleware('permission:quality-ensure-return-list');
+        Route::get('return-item-print-view/{id}/{type}',[
+            'as'=>'return.item.print',
+            'uses'=>'Quality\QualityEnsureController@returnItemPrintView'
+        ])->middleware('permission:quality-ensure-return-list');
 
-    Route::get('return-replace-item-print-view/{id}/{type}',[
-        'as'=>'return.replace.item.print',
-        'uses'=>'Quality\QualityEnsureController@returnReplaceItemPrintView'
-    ])->middleware('permission:quality-ensure-return-change-list');
+        Route::get('return-replace-item-print-view/{id}/{type}',[
+            'as'=>'return.replace.item.print',
+            'uses'=>'Quality\QualityEnsureController@returnReplaceItemPrintView'
+        ])->middleware('permission:quality-ensure-return-change-list');
 
-});
+    });
 
-Route::prefix('/billing-audit')->as('billing-audit.')->group(function (){
+    Route::prefix('/billing-audit')->as('billing-audit.')->group(function (){
 
-    Route::get('po-list',[
-        'middleware'=>'permission:upload-po-attachment',
-        'as'=>'po.list',
-        'uses'=>'BillingController@index'
-    ]);
+        Route::get('po-list',[
+            'middleware'=>'permission:upload-po-attachment',
+            'as'=>'po.list',
+            'uses'=>'BillingController@index'
+        ]);
 
-    Route::post('po-list-attachment-upload',[
-        //'middleware'=>'permission:upload-po-attachment',
-        'as'=>'po.list.attachment-upload',
-        'uses'=>'BillingController@attachmentUploadForm'
-    ]);
+        Route::post('po-list-attachment-upload',[
+            //'middleware'=>'permission:upload-po-attachment',
+            'as'=>'po.list.attachment-upload',
+            'uses'=>'BillingController@attachmentUploadForm'
+        ]);
 
-    Route::get('po-invoice-list/{id}',[
-        'middleware'=>'permission:upload-po-attachment',
-        'as'=>'po.invoice.list',
-        'uses'=>'BillingController@poInvoiceList'
-    ]);
+        Route::get('po-invoice-list/{id}',[
+            'middleware'=>'permission:upload-po-attachment',
+            'as'=>'po.invoice.list',
+            'uses'=>'BillingController@poInvoiceList'
+        ]);
 
-    Route::get('po-invoice-list-grn-details/{grn_id}',[
-        'as'=>'po.invoice.list.grn.list',
-        'uses'=>'BillingController@poInvoiceListGrndetails'
-    ]);
+        Route::get('po-invoice-list-grn-details/{grn_id}',[
+            'as'=>'po.invoice.list.grn.list',
+            'uses'=>'BillingController@poInvoiceListGrndetails'
+        ]);
 
-    Route::get('audit-po-invoice-list/{id}',[
-        'as'=>'audit.po.invoice.list',
-        'uses'=>'BillingController@auditPoInvoiceList'
-    ]);
+        Route::get('audit-po-invoice-list/{id}',[
+            'as'=>'audit.po.invoice.list',
+            'uses'=>'BillingController@auditPoInvoiceList'
+        ]);
 
-    Route::post('po-attachment-upload',[
-        'as'=>'po.attachment.upload',
-        'uses'=>'BillingController@billingAttachmentSubmit'
-    ]);
+        Route::post('po-attachment-upload',[
+            'as'=>'po.attachment.upload',
+            'uses'=>'BillingController@billingAttachmentSubmit'
+        ]);
 
-    Route::post('grn-attachment-upload',[
-        'as'=>'grn.attachment.upload',
-        'uses'=>'BillingController@grnAttachmentUpload'
-    ]);
+        Route::post('grn-attachment-upload',[
+            'as'=>'grn.attachment.upload',
+            'uses'=>'BillingController@grnAttachmentUpload'
+        ]);
 
-    Route::get('po-invoice-print/{id}',[
-        'middleware'=>'permission:upload-po-attachment|billing-wise-po-attachment-list|po-cash-approval-list',
-        'as'=>'po.invoice.print',
-        'uses'=>'BillingController@poInvoicePrint'
-    ]);
+        Route::get('po-invoice-print/{id}',[
+            'middleware'=>'permission:upload-po-attachment|billing-wise-po-attachment-list|po-cash-approval-list',
+            'as'=>'po.invoice.print',
+            'uses'=>'BillingController@poInvoicePrint'
+        ]);
 
-    Route::get('po-invoice-bills/{id}',[
-        'as'=>'po.invoice.bills',
-        'uses'=>'BillingController@poInvoiceBills'
-    ]);
+        Route::get('po-invoice-bills/{id}',[
+            'as'=>'po.invoice.bills',
+            'uses'=>'BillingController@poInvoiceBills'
+        ]);
 
-    Route::get('history/{id}',[
-        'middleware'=>'permission:billing-audit-history|upload-po-attachment',
-        'as'=>'po.history',
-        'uses'=>'BillingController@history'
-    ]);
+        Route::get('history/{id}',[
+            'middleware'=>'permission:billing-audit-history|upload-po-attachment',
+            'as'=>'po.history',
+            'uses'=>'BillingController@history'
+        ]);
 
-    Route::get('billing-po-attachment-list',[
-        'middleware'=>'permission:billing-wise-po-attachment-list',
-        'as'=>'po.attachment.list',
-        'uses'=>'BillingController@billingPOAttachmentList'
-    ]);
+        Route::get('billing-po-attachment-list',[
+            'middleware'=>'permission:billing-wise-po-attachment-list',
+            'as'=>'po.attachment.list',
+            'uses'=>'BillingController@billingPOAttachmentList'
+        ]);
 
-    Route::post('po-invoice-approved', 'BillingController@billingUpdateAction')
-    ->name('po.invoice.approved');
+        Route::post('po-invoice-approved', 'BillingController@billingUpdateAction')
+        ->name('po.invoice.approved');
 
-    Route::get('po-advance',[
-        'middleware'=>'permission:po-advance-audit',
-        'as'=>'po.advance.list',
-        'uses'=>'BillingController@billingPOAdvaneList'
-    ]);
+        Route::get('po-advance',[
+            'middleware'=>'permission:po-advance-audit',
+            'as'=>'po.advance.list',
+            'uses'=>'BillingController@billingPOAdvaneList'
+        ]);
 
-    Route::post('po-advance-approved', 'BillingController@poAdvanceUpdateAction')
-    ->name('po.advance.approved');
+        Route::post('po-advance-approved', 'BillingController@poAdvanceUpdateAction')
+        ->name('po.advance.approved');
 
-});
+    });
 
 
     // approval range setup

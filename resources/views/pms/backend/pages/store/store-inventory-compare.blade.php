@@ -24,6 +24,9 @@
                         <li><strong>{{__('Date')}} :</strong>
                             {{date('d-m-Y',strtotime($requisition->requisition_date))}}</li>
                         <li><strong>{{__('Reference No')}}:</strong> {{$requisition->reference_no}}</li>
+                        @if(isset($requisition->reference_requisition->reference_no))
+                        <li><strong>{{__('Reference Requisition No')}}:</strong> {{$requisition->reference_requisition->reference_no}}</li>
+                        @endif
                     </ul>
                 </div>
             </div>
@@ -45,7 +48,7 @@
                         <td>{{ isset($requisition->projectTask->subDeliverable->deliverable)?$requisition->projectTask->subDeliverable->deliverable->name:'' }}</td>
                         <td>{{ isset($requisition->projectTask->subDeliverable)?$requisition->projectTask->subDeliverable->name:'' }}</td>
                         <td>{{ isset($requisition->projectTask)?$requisition->projectTask->name:'' }}</td>
-                        
+
                     </tr>
                 </tbody>
             </table>

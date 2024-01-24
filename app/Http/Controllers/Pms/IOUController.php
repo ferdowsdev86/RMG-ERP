@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pms;
 
 use DB;
 use App\User;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
 use App\Http\Controllers\BaseController;
@@ -33,6 +34,7 @@ class IOUController extends BaseController
             array_push($includeUsers,auth()->user()->id);
             $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->whereIn('id',$includeUsers)->get();
         }
+        $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
         return view('pms.backend.pages.iou.index',$data);
     }
 
@@ -138,13 +140,14 @@ class IOUController extends BaseController
                 $iou_code = $this->generateIOUNO();
                 $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge([
                     'iou_code'=>$iou_code,
+                    'hr_unit_id'=>$request->hr_unit_id,
                     'created_by'=>auth()->user()->id,
                     'employee_id'=>auth()->user()->id,
                 ])->all());
                 $iou_data = IOU::with('po')->findOrFail($iou->id);
             }else{
                 $iou_data = IOU::with('po')->findOrFail($request->update_id);
-                $iou_data->update(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge(['updated_by'=>auth()->user()->id])->all());
+                $iou_data->update(collect($request->all())->only(['iou_date','total_amount','remarks','hr_unit_id'])->merge(['updated_by'=>auth()->user()->id])->all());
             }
             if($iou_data)
             {
@@ -201,7 +204,7 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $data['iou'] = IOU::with('po','employee','iou_approver')->findOrFail($id);
+            $data['iou'] = IOU::with('po','employee','iou_approver','unit')->findOrFail($id);
             if($data['iou'])
             {
                 $data['status'] = 'success';

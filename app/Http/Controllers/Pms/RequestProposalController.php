@@ -260,6 +260,7 @@ class RequestProposalController extends Controller
             ['unit', 'unit', 'text-center'],
             ['department', 'department', 'text-center'],
             ['requisition_by', 'requisition_by', 'text-center'],
+            ['reference_requisition', 'reference_requisition', 'text-center'],
             ['attachment', 'attachment', 'text-center'],
             ['actions', 'actions', 'text-center','width:15%']
         );
@@ -320,7 +321,8 @@ class RequestProposalController extends Controller
 
             $requisitions = Requisition::with([
                 'items.product.category.category',
-                'relUsersList.employee.unit'
+                'relUsersList.employee.unit',
+                'reference_requisition'
             ])
             ->when(strtotime($from)>0, function($query) use($from){
                 return $query->whereDate('requisition_date', '>=', $from);
@@ -343,6 +345,7 @@ class RequestProposalController extends Controller
             })->where(function($query){
                 return $query->where([
                     'status' => 1,
+                    'has_child' => 0,
                     'approved_id' => 1,
                     'is_send_to_rfp' => 'yes',
                     'delivery_status' => 'processing',
@@ -419,6 +422,9 @@ class RequestProposalController extends Controller
                 ->addColumn('requisition_by', function($values){
                     return isset($values->relUsersList->name)? $values->relUsersList->name :'';
                 })
+                ->addColumn('reference_requisition', function($values){
+                    return isset($values->reference_requisition->reference_no)? $values->reference_requisition->reference_no :'';
+                })
                 ->filterColumn('requisition_by', function ($query, $keyword) {
                     return $query->whereHas('relUsersList', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
@@ -437,14 +443,21 @@ class RequestProposalController extends Controller
                                 $attachment.='<a href="'. url($values->attachment) .'" target="_blank" class="btn btn-xs btn-primary"><i class="las la-paperclip"></i>Attachment</a>';
                             }
                         }
-
                         return $attachment;
                     })
                 ->addColumn('actions', function($values){
                     $actions = '';
                     $actions.='<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown"><span id="statusName'.$values->id.'"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></span></button><ul class="dropdown-menu">';
-                            $actions .='<li><a class="convertToRfp" data-src="'.route('pms.rfp.convert.to.rfp').'" onclick="convertToRfp($(this))" data-id="'.$values->id.'" title="Prepare to RFP" >Prepare To RFP</a></li>';
-                            $actions .='<li><a target="__blank" href="'.route('pms.rfp.send.to.purchase',$values->id).'" title="Direct Purchase">Direct Purchase</a></li>';
+                            if($values->has_child == 0)
+                            {
+                                $actions .='<li><a class="convertToRfp" data-src="'.route('pms.rfp.convert.to.rfp').'" onclick="convertToRfp($(this))" data-id="'.$values->id.'" title="Prepare to RFP" >Prepare To RFP</a></li>';
+                                $actions .='<li><a target="__blank" href="'.route('pms.rfp.send.to.purchase',$values->id).'" title="Direct Purchase">Direct Purchase</a></li>';
+                            }
+                            if(empty($values->parent_id))
+                            {
+                                $actions .='<li><a target="__blank" href="'.url('pms/revised-requisition',$values->id).'" title="Direct Purchase">Revised Requisition</a></li>';
+                            }
+
                     $actions.='</ul></div>';
                     return $actions;
                 })
@@ -1319,12 +1332,113 @@ class RequestProposalController extends Controller
             return $this->backWithError($th->getMessage());
         }
     }
+    public function revisedRequisition($req_id)
+    {
+        $req = Requisition::find($req_id);
+        $title = 'Revised Requisition';
 
-    /**
-    * Show the form for creating a new resource.
-    *
-    * @return \Illuminate\Http\Response
-    */
+        try {
+
+            $requisitionIds = getMergedRequisisionID([
+                'is_po_generate' => 'no',
+                'is_send_to_rfp' => 'yes',
+                'delivery_status' => 'processing',
+                'approved_id' => 1,
+                'status' => 1,
+            ],[
+                'is_po_generate' => 'no',
+                'is_send_to_rfp' => 'yes',
+                'delivery_status' => 'partial-delivered',
+                'approved_id' => 1,
+                'status' => 1,
+                'request_status' => 'rfp',
+            ]);
+
+            $requisitionItems = RequisitionItem::with([
+                'requisition',
+                'product.productUnit',
+                'product.attributes.attributeOption.attribute'
+            ])
+            ->whereHas('requisition', function($query) use($requisitionIds){
+                return $query->whereIn('id',$requisitionIds);
+            })
+            ->where('is_send','no')
+            ->where('po_generate','no')
+            ->where('requisition_id',$req_id)
+            ->get();
+
+            if ($requisitionItems->count() > 0) {
+                return view('pms.backend.pages.store.revised-requisition', compact('req','title','requisitionItems'));
+            }else{
+                return $this->backWithError('Already purchase this requisition.');
+            }
+
+        }catch (\Throwable $th){
+
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
+    protected function referenceNo($prefix)
+    {
+       $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
+       if(Requisition::where('reference_no',$refNo)->exists())
+       {
+           return $this->referenceNo($prefix);
+       }else{
+           return $refNo;
+       }
+    }
+
+    public function revisedRequisitionStore(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $requisition = Requisition::with('requisitionItems')->find($request->requisition_id);
+            $total_items = count($requisition->requisitionItems);
+            $count_items = 0;
+            $new_requisitions = [];
+            foreach ($request->formdata as $value) {
+                $prefix = 'RQ-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->unit->hr_unit_short_name.'-';
+                $refNo = $this->referenceNo($prefix);
+                $clonedRequisition = new Requisition;
+                $clonedRequisition->fill($requisition->toArray());
+                $clonedRequisition['requisition'] = uniqueStringGenerator();
+                $clonedRequisition['reference_no'] = $refNo;
+                $clonedRequisition['parent_id'] =  $requisition->id;
+                $clonedRequisition->save();
+                $new_requisitions[] = $clonedRequisition['reference_no'];
+                foreach ($value['requisition_item_id'] as $item) {
+                    $requisitionItem = RequisitionItem::find($item);
+                    $clonedRequisitionItem = new RequisitionItem;
+                    $clonedRequisitionItem->fill($requisitionItem->toArray());
+                    $clonedRequisitionItem['requisition_id'] = $clonedRequisition['id'];
+                    $clonedRequisitionItem['parent_id'] = $requisitionItem->id;
+                    if($clonedRequisitionItem->save())
+                    {
+                        $count_items++;
+                    }
+                }
+            }
+            if($count_items > 0)
+            {
+                $requisition->update(['has_child'=>1]);
+                $data['status'] = 'success';
+                $data['message'] = count($new_requisitions) > 0 ? implode(',',$new_requisitions).' New requisition created' : '';
+            }else{
+                $data['message'] = 'Failed to create requisition';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
+    }
+
+
     public function sendToPurchaseSubmit(Request $request){
 
         $this->validate($request, [
@@ -1638,7 +1752,7 @@ class RequestProposalController extends Controller
 
     public function storeAssignBy(Request $request)
     {
-      
+
         DB::beginTransaction();
         try {
 
@@ -1649,7 +1763,7 @@ class RequestProposalController extends Controller
             $product_attribute = $request->product_attribute;
             $assign_by = $request->assign_by;
 
-         foreach($product_id as $x => $val) 
+         foreach($product_id as $x => $val)
             {
             if($assign_by[$x]){
             DB::table('pms.assign_requisition')
@@ -1665,10 +1779,10 @@ class RequestProposalController extends Controller
                     'created_at' =>date("Y-m-d H:i:s")
                 ]
             );
-        } 
+        }
             }
 
-          
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

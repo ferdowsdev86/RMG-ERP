@@ -390,7 +390,7 @@ export default {
                setTimeout(() => {
                    $("#poPrintModal").modal('hide');
                    $("#printMe").click();
-                }, 1500);
+                }, 2000);
             }else{
                 $.notify('No Record Found!', 'error');
             }

@@ -11010,7 +11010,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   setTimeout(function () {
                     $("#poPrintModal").modal('hide');
                     $("#printMe").click();
-                  }, 1500);
+                  }, 2000);
                 } else {
                   $.notify('No Record Found!', 'error');
                 }

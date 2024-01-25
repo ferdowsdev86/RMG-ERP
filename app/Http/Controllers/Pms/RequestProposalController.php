@@ -274,7 +274,7 @@ class RequestProposalController extends Controller
         return $row;
     }
 
-    public function requisitionIndex(){
+    public function requisitionIndex(Request $request){
 
         $title = 'RFP Requisition List';
         $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
@@ -353,6 +353,10 @@ class RequestProposalController extends Controller
                 ])->orWhere('request_status','rfp');
             })->when(!datatableOrdering(), function($query){
                 return $query->orderby('reference_no', 'desc');
+            })->when(isset($request['columns'][7]['search']['value']) && !empty($request['columns'][7]['search']['value']),function($q) use ($request){
+                $q->whereHas('reference_requisition',function($r) use ($request){
+                    $r->where('reference_no','LIKE',"%".$request['columns'][7]['search']['value']."%");
+                });
             });
 
             if (request()->ajax()) {

@@ -1068,6 +1068,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
             confirmBillRecieve(data, k) {
+                this.btnLoader = false;
                 this.iou_list = [];
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.bill_receive_type = data.subject.bill_receive_type;

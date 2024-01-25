@@ -69,78 +69,85 @@ class ProvisionChargeController extends Controller
     public function store(Request $request)
     {
         $data['status']='error';
-        if($request->id)
-        {
-            $result = ImportCfCharge::find($request->id);
-
-            $result->update(
-            collect($request->all())->only(['file_id','import_master_id','bill_types','bill_date','grand_total'])->merge([
-                'updated_by'=> auth()->user()->id
-            ])->all());
-        }else{
-            $result = ImportCfCharge::create(
-            collect($request->all())->only(['file_id','import_master_id','bill_types','bill_date','grand_total'])->merge([
-                'bill_no' => date('ymdHis'),
-                'created_by'=> auth()->user()->id
-            ])->all());
-
-        }
-
-        if($result)
-        {
-            $import_master = ImportMaster::with('btb_master')->find($request->import_master_id);
-            $import_master->update(['cf_charge_status'=>'1']);
-            if(empty($request->id))
+        DB::beginTransaction();
+        try {
+            if($request->id)
             {
-                //3010305=Provision for LC Related charges
-                $default_coa = accountDefaultSettings();
-                $provision_lc_charge_coa_id = $default_coa['pro_lc_cha_acc_id'];
-                $exchange_rate = $this->financeService->current_exchange_rate('USD');
-                foreach ($result->bill_types as $key => $value) {
-                    if($value['amount'] > 0){
-                        $total_amount = number_format($value['amount'],2,'.','');
-                        $json_data = (object)[
-                            'source_point' => "GIT ".$value['name'],
-                            'show_json_data' => 1,
-                            'details' => [
-                                ['key'=> 'SOURCE','value'=> $value['name']],
-                                ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
-                                ['key'=> 'L/C NO.','value'=> $import_master->btb_master->lc_number],
-                                ['key'=> 'AMOUNT','value'=> $total_amount],
-                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->bill_date))],
-                                ['key'=> 'GIT','value'=> 'YES'],
-                            ],
-                            'subject_id' => $import_master->id,
-                            'subject_type' => 'git_'.str_replace(' ','_',str_replace('&','n',strtolower($value['name']))),
-                        ];
+                $result = ImportCfCharge::find($request->id);
 
-                        $item_data = [];
-                        array_push($item_data, [
-                            'cost_centre_id' => 2,
-                            'chart_of_account_id' => $value['coa_id'],
-                            'debit' => $total_amount,
-                            'credit' => 0,
-                            'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],
-                            'type' => 'git',
-                            'source' => $result->id,
-                        ]);
-                        array_push($item_data, [
-                            'cost_centre_id' => 2,
-                            'chart_of_account_id' => $provision_lc_charge_coa_id,
-                            'debit' => 0,
-                            'credit' => $total_amount,
-                            'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],
-                            'type' => 'git',
-                            'source' => $result->id
-                        ]);
-                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->bill_date)), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                $result->update(
+                collect($request->all())->only(['file_id','import_master_id','bill_types','bill_date','grand_total'])->merge([
+                    'updated_by'=> auth()->user()->id
+                ])->all());
+            }else{
+                $result = ImportCfCharge::create(
+                collect($request->all())->only(['file_id','import_master_id','bill_types','bill_date','grand_total'])->merge([
+                    'bill_no' => date('ymdHis'),
+                    'created_by'=> auth()->user()->id
+                ])->all());
+
+            }
+
+            if($result)
+            {
+                $import_master = ImportMaster::with('btb_master')->find($request->import_master_id);
+                $import_master->update(['cf_charge_status'=>'1']);
+                if(empty($request->id))
+                {
+                    //3010305=Provision for LC Related charges
+                    $default_coa = accountDefaultSettings();
+                    $provision_lc_charge_coa_id = $default_coa['pro_lc_cha_acc_id'];
+                    $exchange_rate = $this->financeService->current_exchange_rate('USD');
+                    foreach ($result->bill_types as $key => $value) {
+                        if($value['amount'] > 0){
+                            $total_amount = number_format($value['amount'],2,'.','');
+                            $json_data = (object)[
+                                'source_point' => "GIT ".$value['name'],
+                                'show_json_data' => 1,
+                                'details' => [
+                                    ['key'=> 'SOURCE','value'=> $value['name']],
+                                    ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                                    ['key'=> 'L/C NO.','value'=> $import_master->btb_master->lc_number],
+                                    ['key'=> 'AMOUNT','value'=> $total_amount],
+                                    ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->bill_date))],
+                                    ['key'=> 'GIT','value'=> 'YES'],
+                                ],
+                                'subject_id' => $import_master->id,
+                                'subject_type' => 'git_'.str_replace(' ','_',str_replace('&','n',strtolower($value['name']))),
+                            ];
+
+                            $item_data = [];
+                            array_push($item_data, [
+                                'cost_centre_id' => 2,
+                                'chart_of_account_id' => $value['coa_id'],
+                                'debit' => $total_amount,
+                                'credit' => 0,
+                                'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],
+                                'type' => 'git',
+                                'source' => $result->id,
+                            ]);
+                            array_push($item_data, [
+                                'cost_centre_id' => 2,
+                                'chart_of_account_id' => $provision_lc_charge_coa_id,
+                                'debit' => 0,
+                                'credit' => $total_amount,
+                                'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],
+                                'type' => 'git',
+                                'source' => $result->id
+                            ]);
+                            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->bill_date)), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                        }
                     }
                 }
+                $data['status']='success';
+                $data['message'] = "Data has been saved";
+            }else{
+                $data['message'] = "Failed to save data";
             }
-            $data['status']='success';
-            $data['message'] = "Data has been saved";
-        }else{
-            $data['message'] = "Failed to save data";
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
         }
         return response()->json($data);
     }

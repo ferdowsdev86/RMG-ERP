@@ -2,10 +2,11 @@
 
 namespace App\Models\Commercial;
 
-use App\Models\BillTracking\BillReceive;
+use App\Models\Commercial\CmEpz;
 use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\BillTracking\BillReceive;
 use App\Models\Commercial\CFImportBillChild;
 
 class CFImportBillMaster extends Model
@@ -18,7 +19,7 @@ class CFImportBillMaster extends Model
         'created_at', 'updated_at'
     ];
 
-    protected $with = ['import_master'];
+    protected $with = ['import_master','import_foc','cnf_agent','epz'];
 
     public function bill_types()
     {
@@ -32,6 +33,14 @@ class CFImportBillMaster extends Model
     public function import_foc()
     {
         return $this->belongsTo(ImportFoc::class,'import_foc_id','id');
+    }
+    public function cnf_agent()
+    {
+        return $this->belongsTo(CNFAgent::class,'cnf_agent_id','id');
+    }
+    public function epz()
+    {
+        return $this->belongsTo(CmEpz::class,'epz_id','id');
     }
     public function cm_file()
     {

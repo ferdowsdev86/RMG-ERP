@@ -532,7 +532,7 @@ class StoreController extends Controller
         })
         ->where([
             'status' => 1,
-            'is_send_to_rfp' => 'yes'
+            'is_send_to_rfp' => 'yes',
         ])
         ->whereNotIn('delivery_status', [
             'delivered',
@@ -540,7 +540,8 @@ class StoreController extends Controller
         ])
         ->when(!datatableOrdering(), function($query){
             return $query->orderby('reference_no', 'desc');
-        });
+        })->where('has_child',0);
+        // ->where('reference_no','RQ-24-MBM-000396');
 
         $options = [
             'confirm-delivery'=>auth()->user()->hasPermissionTo('confirm-delivery'),
@@ -615,6 +616,7 @@ class StoreController extends Controller
 
                 $stockQty=0;
                 if(isset($values->items)){
+
                     foreach($values->items as $item){
                         $stockQty += isset($item->product->relInventoryDetails)? collect($item->product->relInventoryDetails)
                         ->when(isset(auth()->user()->employee->as_unit_id), function($query){
@@ -622,7 +624,7 @@ class StoreController extends Controller
                         })->sum('qty'):0;
                     }
                 }
-
+                //  dd($stockQty,requisitionHasStock($values->id));
                 if($stockQty > 0 && requisitionHasStock($values->id)){
                     if($options['confirm-delivery'] && $values->items[0]->product->category->is_service == 0){
 
@@ -1017,7 +1019,7 @@ class StoreController extends Controller
     */
 
     public function confirmDeliverySubmit(Request $request){
-
+        dd($request->all());
         $this->validate($request, [
             'delivery_qty'  => "required|array|min:1",
             'delivery_date' => 'required|date',

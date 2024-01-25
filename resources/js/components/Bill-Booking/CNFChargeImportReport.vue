@@ -21,7 +21,7 @@
                                       data-original-title="Print Report"
                                       style="font-size: 14px"
                                   >
-                                      <i class="las la-print"></i>
+                                      <i class="las la-print text-white"></i>
                                   </button>
                                  <!--<a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel`"
                                       target="_blank"
@@ -55,69 +55,124 @@
                                   <tbody>
                                       <tr>
                                           <td style="text-transform:uppercase;text-align:center;padding-bottom:10px;">
-                                              <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 18px;border: 2px solid black;width: 190px;margin: 0 auto;">C&F Import Bill</h5>
+                                              <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 18px;border: 2px solid black;width: 300px;margin: 0 auto;">C&F Import Bill ({{ item.billData.type }})</h5>
                                               <p><b style="font-size: 13px;">Date : </b>{{ $parent.dateFormat(item.bill_of_date) }}</p>
                                           </td>
                                       </tr>
                                   </tbody>
                               </table>
-                               <table class="table table-bordered c-table" id="invoice_table" width="100%">
-                                  <tbody>
-                                      <tr>
-                                          <td width="9%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">File No.</b></td>
-                                          <td width="42%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.file_no }}</b></td>
-                                          <td width="30%" style="text-align:right;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">BL No.:</b></td>
-                                          <td width="20%" style="text-align:right;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.bl_no }}</b></td>
-                                      </tr>
-                                      <tr>
-                                          <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">B/E No.</b></td>
-                                          <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_no }}</b></td>
-                                          <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Cartons:</b></td>
-                                          <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.package }}</b></td>
-                                      </tr>
-                                      <tr>
-                                          <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Date</b></td>
-                                          <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_date }}</b></td>
-                                          <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">INV Value:</b></td>
-                                          <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">$ {{ item.billData.pkg_value }}</b></td>
-                                      </tr>
-                                  </tbody>
-                              </table>
-                              </br>
-                               <table class="table table-bordered c-table" id="invoice_table" width="100%">
-                                  <tbody>
-                                      <tr>
-                                          <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Micellaneous</b></td>
-                                      </tr>
-                                      <template v-for="(group,i) in groups">
-                                          <template v-for="(category,j) in group">
-                                              <tr :key="i+'_'+j">
-                                                  <td style="font-weight:bold;border-bottom:1px solid white;" colspan="3"><span v-if="i === 0">{{ alphabets[j] }}) </span>{{ category.cat_name }}</td>
-                                              </tr>
-                                              <tr v-for="(type,k) in category.type_list" :key="i+'_'+j+'_'+k">
-                                                  <td style="border-bottom:1px solid white;border-right:1px solid white;">{{ k+1 }}. {{ type.type_name }} </td>
-                                                  <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;border-right:1px solid white;" ><span v-if="parseInt(type.calculation) === 2">(Exc.) </span>TK</td>
-                                                  <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;">
-                                                      {{parseFloat(type.amount).toFixed(2)}}
-                                                  </td>
-                                              </tr>
-                                          </template>
-                                          <tr :key="i">
-                                              <td  style="text-align:right;border-right:1px solid white;" ><b style="font-size: 14px;">SUB TOTAL</b></td>
-                                              <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;" ><b style="font-size: 14px;">TK</b></td>
-                                              <td  style="text-align:right;border-left:1px solid white;" v-if="i === 0" ><b style="font-size: 14px;">{{ total_micellaneous_cost }}</b></td>
-                                              <td  style="text-align:right;border-left:1px solid white;" v-if="i === 1" ><b style="font-size: 14px;">{{ total_charge }}</b></td>
-                                          </tr>
-                                      </template>
+                              <template v-if="item.billData.type === 'Internal'">
 
-                                      <tr>
-                                          <td  style="text-align:right;border-right:1px solid white;"><b style="font-size: 14px;">GRAND TOTAL</b></td>
-                                          <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 14px;">TK</b></td>
-                                          <td  style="text-align:right;border-left:1px solid white;"><b style="font-size: 14px;">{{ grand_total }}</b></td>
-                                      </tr>
 
-                                  </tbody>
-                              </table>
+                                <table class="table table-bordered c-table" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td width="9%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">File No.</b></td>
+                                            <td width="42%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.file_no }}</b></td>
+                                            <td width="20%" style="text-align:right;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">BL No.:</b></td>
+                                            <td width="30%" style="text-align:right;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.bl_no }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">B/E No.</b></td>
+                                            <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_no }}</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Cartons:</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.package }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Date</b></td>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_date }}</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">INV Value:</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">$ {{ item.billData.pkg_value }}</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                </br>
+                                <table class="table table-bordered c-table" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Micellaneous</b></td>
+                                        </tr>
+                                        <template v-for="(group,i) in groups">
+                                            <template v-for="(category,j) in group">
+                                                <tr :key="i+'_'+j">
+                                                    <td style="font-weight:bold;border-bottom:1px solid white;" colspan="3"><span v-if="i === 0">{{ alphabets[j] }}) </span>{{ category.cat_name }}</td>
+                                                </tr>
+                                                <tr v-for="(type,k) in category.type_list" :key="i+'_'+j+'_'+k">
+                                                    <td style="border-bottom:1px solid white;border-right:1px solid white;">{{ k+1 }}. {{ type.type_name }} </td>
+                                                    <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;border-right:1px solid white;" ><span v-if="parseInt(type.calculation) === 2">(Exc.) </span>TK</td>
+                                                    <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;">
+                                                        {{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(type.amount)}}
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <tr :key="i">
+                                                <td  style="text-align:right;border-right:1px solid white;" ><b style="font-size: 14px;">SUB TOTAL</b></td>
+                                                <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;" ><b style="font-size: 14px;">TK</b></td>
+                                                <td  style="text-align:right;border-left:1px solid white;" v-if="i === 0" ><b style="font-size: 14px;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(total_micellaneous_cost) }}</b></td>
+                                                <td  style="text-align:right;border-left:1px solid white;" v-if="i === 1" ><b style="font-size: 14px;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(total_charge) }}</b></td>
+                                            </tr>
+                                        </template>
+
+                                        <tr>
+                                            <td  style="text-align:right;border-right:1px solid white;"><b style="font-size: 14px;">GRAND TOTAL</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 14px;">TK</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;"><b style="font-size: 14px;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(grand_total) }}</b></td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </template>
+                            <template v-else>
+                                <table class="table table-bordered c-table" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td width="15%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">C&F Agent</b></td>
+                                            <td width="35%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.cnf_agent_name }}</b></td>
+                                            <td width="20%" style="text-align:right;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">EPZ:</b></td>
+                                            <td width="30%" style="text-align:right;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.epz_name }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td width="9%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">File No.</b></td>
+                                            <td width="42%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.file_no }}</b></td>
+                                            <td width="20%" style="text-align:right;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">BL No.:</b></td>
+                                            <td width="30%" style="text-align:right;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.bl_no }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">B/E No.</b></td>
+                                            <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_no }}</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Cartons:</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.package }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Date</b></td>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_date }}</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">INV Value:</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">$ {{ item.billData.pkg_value }}</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                </br>
+                                <table class="table table-bordered table-sm" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align: center;font-weight: bold;text-transform: uppercase;">Particulars of Charges</td>
+                                            <td style="text-align: center;font-weight: bold;text-transform: uppercase;" colspan="2">Amount</td>
+                                        </tr>
+                                        <tr v-for="(type, i) in groups" :key="i">
+                                            <td width="75%" style="border-right: 1px solid white;"><span>{{ i+1 }}. </span>{{ type.type_name }}</td>
+                                            <td style="text-align: right;border-left: 1px solid white; border-right: 1px solid white;">Tk</td>
+                                            <td style="text-align: right; border-left: 1px solid white;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(type.amount)}}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td style="text-align: right;font-weight: bold;border-right: 1px solid white;">GRAND TOTAL</td>
+                                            <td style="text-align: right;font-weight: bold;border-left: 1px solid white; border-right: 1px solid white;" >Tk </td>
+                                            <td style="text-align: right;font-weight: bold;border-left: 1px solid white;" >{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(grand_total) }}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </template>
                           </div>
 
                       </div>
@@ -146,7 +201,7 @@
         async getCategories() {
             await axios.get('/bill_tracking/bill_receive/getCategories')
                 .then(response => {
-                    this.groups = response.data.internal_categories;
+                    this.groups = this.item.billData.type === 'Internal' ? response.data.internal_categories : response.data.external_categories;
                     this.calculateTotal();
                 })
                 .catch(error => {
@@ -159,32 +214,46 @@
               let total_charge = 0;
               let grand_total = 0;
 
-              Object.values(this.groups).forEach((group,key) => {
-                  Object.values(group).forEach((category) => {
-                      Object.values(category.type_list).forEach((type) => {
-                          let bill_child = this.item.billData.childs[type.type_id];
-                          type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
-                          type.calculation = bill_child ? bill_child.calculation : type.calculation;
-                          if(parseFloat(type.amount) > 0)
-                          {
-                              if(key === 0)
-                              {
-                                  total_micellaneous_cost += parseFloat(type.amount);
-                              }else{
-                                  total_charge += parseFloat(type.amount);
-                              }
-                              grand_total += parseFloat(type.amount);
-                              if(parseInt(type.calculation) === 2)
-                              {
-                                  grand_total -= parseFloat(type.amount);
-                              }
-                          }
-                      });
-                  });
-              });
-              this.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
-              this.total_charge = parseFloat(total_charge).toFixed(2);
-              this.grand_total = parseFloat(grand_total).toFixed(2);
+            if(this.item.billData.type === 'Internal')
+            {
+                Object.values(this.groups).forEach((group,key) => {
+                    Object.values(group).forEach((category) => {
+                        Object.values(category.type_list).forEach((type) => {
+                            let bill_child = this.item.billData.childs[parseInt(type.type_id)];
+                            type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
+                            type.calculation = bill_child ? bill_child.calculation : type.calculation;
+                            if(parseFloat(type.amount) > 0)
+                            {
+                                if(key === 0)
+                                {
+                                    total_micellaneous_cost += parseFloat(type.amount);
+                                }else{
+                                    total_charge += parseFloat(type.amount);
+                                }
+                                grand_total += parseFloat(type.amount);
+                                if(parseInt(type.calculation) === 2)
+                                {
+                                    grand_total -= parseFloat(type.amount);
+                                }
+                            }
+                        });
+                    });
+                });
+                this.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
+                this.total_charge = parseFloat(total_charge).toFixed(2);
+                this.grand_total = parseFloat(grand_total).toFixed(2);
+            }else{
+                Object.values(this.groups).forEach((type) => {
+                            let bill_child = this.item.billData.childs[parseInt(type.id)];
+                            type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
+                            if(parseFloat(type.amount) > 0)
+                            {
+                                grand_total += parseFloat(type.amount);
+                            }
+                });
+                this.grand_total = parseFloat(grand_total).toFixed(2);
+            }
+
           },
           printReport(){
                var base_url = window.location.origin;

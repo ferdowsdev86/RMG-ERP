@@ -157,7 +157,8 @@ class BillFinanceController extends Controller
                         {
                             $currentPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
                             $currentProcess = $approvalProcess[$currentPermission];
-                            if($currentProcess['serial'] == 4)
+
+                            if($currentProcess['serial'] == 5)
                             {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
                                 $nextProcess = $approvalProcess[$nextPermission];
@@ -165,6 +166,7 @@ class BillFinanceController extends Controller
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
                             }
+
                             $billReceive->status = 9;
                             $notification_data['url'] = url('/bill-finace');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";

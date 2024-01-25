@@ -8,6 +8,7 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
 use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Accounts\AccountDefaultSettings;
 
 class IOUController extends BaseController
@@ -138,9 +139,11 @@ class IOUController extends BaseController
             if(empty($request->update_id))
             {
                 $iou_code = $this->generateIOUNO();
+                $cost_center = CostCentre::where(['hr_unit_id'=>$request->hr_unit_id,'hr_department_id'=>auth()->user()->employee->as_department_id])->first();
                 $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge([
                     'iou_code'=>$iou_code,
                     'hr_unit_id'=>$request->hr_unit_id,
+                    'cost_center_id'=>$cost_center ? $cost_center->id : '',
                     'created_by'=>auth()->user()->id,
                     'employee_id'=>auth()->user()->id,
                 ])->all());

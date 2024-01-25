@@ -54,6 +54,7 @@ class RequisitionController extends Controller
             ['requisition_date', 'requisition_date', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
             ['status', 'status', 'text-center'],
+            ['reference_requisition', 'reference_requisition', 'text-center'],
             ['ijo_no', 'ijo_no', 'text-center'],
             ['iou_no', 'iou_no', 'text-center'],
             ['attachment', 'attachment', 'text-center'],
@@ -166,6 +167,9 @@ class RequisitionController extends Controller
                     }
                     $status .='</p>';
                     return $status;
+                })
+                ->editColumn('reference_requisition', function($requisition){
+                    return isset($requisition->reference_requisition->reference_no) ? $requisition->reference_requisition->reference_no : null;
                 })
                 ->editColumn('ijo_no', function($requisition){
                     $ijo_no = '';
@@ -761,7 +765,8 @@ class RequisitionController extends Controller
                 'relUsersList.employee.location',
                 'relUsersList.employee.department',
                 'relUsersList.employee.unit',
-                'items.material'
+                'items.material',
+                'reference_requisition'
             ])->findOrFail($id);
 
             $body = View::make('pms.backend.pages.requisitions.show',

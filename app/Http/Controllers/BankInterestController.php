@@ -55,23 +55,46 @@ class BankInterestController extends Controller
         $data['status']='error';
         try {
             $int_month = explode('-', $request->int_month);
-            $result = BankInterest::updateOrInsert([
-                'bank_id' => $request->bank_id,
-                'int_month' => $int_month[0],
-                'int_year' => $int_month[1],
-            ],
-            collect($request->all())->except(['id','int_month'])->merge([
-                'int_month' => $int_month[0],
-                'int_year' => $int_month[1],
-                'created_by'=>auth()->user()->id,
-                'created_at' => date('Y-m-d H:i:s')
-            ])->all());
+            $result = null;
+            if(!empty($request->id))
+            {
+                if(!BankInterest::where([
+                    'bank_id' => $request->bank_id,
+                    'int_month' => $int_month[0],
+                    'int_year' => $int_month[1],
+                ])->where('id','<>',$request->id)->exists()){
+                    $result = BankInterest::find($request->id)->update(collect($request->all())->except(['id','int_month'])->merge([
+                        'int_month' => $int_month[0],
+                        'int_year' => $int_month[1],
+                        'updated_by'=>auth()->user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ])->all());
+                }else{
+                    $data['message'] = 'This bank current month data already exist';
+                }
+
+            }else{
+                if(!BankInterest::where([
+                    'bank_id' => $request->bank_id,
+                    'int_month' => $int_month[0],
+                    'int_year' => $int_month[1],
+                ])->exists()){
+                    $result = BankInterest::create(collect($request->all())->except(['id','int_month'])->merge([
+                        'int_month' => $int_month[0],
+                        'int_year' => $int_month[1],
+                        'updated_by'=>auth()->user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ])->all());
+                }else{
+                    $data['message'] = 'This bank current month data already exist';
+                }
+            }
             if($result)
             {
                 $data['status']='success';
                 $data['message'] = "Data has been saved";
             }else{
-                $data['message'] = "Failed to save data";
+                $data['message'] = $data['message'];
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

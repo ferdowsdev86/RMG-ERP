@@ -52,6 +52,10 @@ class Requisition extends Model
     {
         return $this->belongsTo(Requisition::class, 'parent_id', 'id');
     }
+    public function has_child_requisition()
+    {
+        return $this->hasMany(Requisition::class, 'parent_id', 'id');
+    }
     public function relUsersList()
     {
         return $this->belongsTo(User::class, 'author_id', 'id');

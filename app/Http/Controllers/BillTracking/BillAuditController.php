@@ -238,16 +238,32 @@ class BillAuditController extends Controller
                 BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status'=>1]);
             }
 
-            if(!in_array($billReceive->bill_receive_type,[22]) && $billReceive->status == 7)
+            if($billReceive->status == 7)
             {
-                $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                if($journal['status'] == false)
+                if(in_array($billReceive->bill_receive_type,[22]))
                 {
-                    $data['type'] = 'error';
-                    $data['message'] = $journal['message'];
-                    DB::rollback();
-                    return response()->json($data);
+                    if($billReceive->subject->type == 'External')
+                    {
+                        $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                        if($journal['status'] == false)
+                        {
+                            $data['type'] = 'error';
+                            $data['message'] = $journal['message'];
+                            DB::rollback();
+                            return response()->json($data);
+                        }
+                    }
+                }else{
+                    $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                    if($journal['status'] == false)
+                    {
+                        $data['type'] = 'error';
+                        $data['message'] = $journal['message'];
+                        DB::rollback();
+                        return response()->json($data);
+                    }
                 }
+
             }
             $data['type'] = 'success';
             if(in_array($billReceive->status,[7,13]))

@@ -13,6 +13,7 @@ use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
 use App\Models\BillTracking\Setup\BillType;
+use App\Models\Commercial\CNFAgent;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
@@ -31,6 +32,7 @@ class BillTrackingService
         5 => 'App\Models\Commercial\Setup\ExportForwarder',
         6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
         7 => 'App\Models\Transport\TrVehicle',
+        8 => 'App\Models\Commercial\CNFAgent',
     ];
     public function __construct(FinanceService $financeService)
     {
@@ -228,7 +230,7 @@ class BillTrackingService
                 }else{
                     $data['message'] = 'No Insurance Data Found!';
                 }
-            }elseif ($billReceive->bill_receive_type == 22) {
+            }elseif ($billReceive->bill_receive_type == 22 && $billReceive->subject->type == 'Internal') {
 
                 $import_bill_master = $billReceive->subject;
                 $import_bill_child  = DB::table('mbmcomm.cf_import_bill_child')
@@ -869,6 +871,11 @@ class BillTrackingService
                 $supplier_name = $pms_supplier->name;
                 $credit_account_id = $pms_supplier->payable_account_id;
                 $stype = 2;
+            }elseif ($billType->supplier_type == 7) {
+                $cnf_agent = CNFAgent::findOrFail($billReceive->supplier_id);
+                $supplier_name = $cnf_agent->name;
+                $credit_account_id = $cnf_agent->payable_account_id;
+                $stype = 8;
             }
         }else{
             $supplier_name = $billReceive->supplier_name;

@@ -1113,7 +1113,7 @@
             </div>
         </div>
 
-        <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" @resoldTableData="getDataLoad" />
+        <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" :agents="billWiseSupplierList" :epzs="attributes.epzs" @hideModal="CNFChargeImport = false" @resoldTableData="getDataLoad" />
         <CNFChargeExportModal v-if="CNFChargeExport"  :fields="fields" @hideModal="CNFChargeExport = false" @resoldTableData="getDataLoad" />
 
         <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
@@ -1217,7 +1217,8 @@ export default {
                 bill_of_date:'',
                 coa_id:'',
                 supplier_name:'',
-                department_id:''
+                department_id:'',
+
             },
             fieldsEdit: {
                 id: "",
@@ -1486,11 +1487,7 @@ export default {
                     $(".app-loader").hide();
                     $.notify("Something wrong, please try again!", "error");
                     console.log(error);
-                }).finally(() => {
-                if (this.transportNameList.length == 0) {
-                    this.getTransportInfo()
-                }
-            });
+                });
         },
         expenseCost(data, k) {
             this.fieldsConfirm.id = data.id;

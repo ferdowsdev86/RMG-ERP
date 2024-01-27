@@ -73,9 +73,6 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
-                                                        </template>
 
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
@@ -1992,9 +1989,9 @@
             " aria-modal="true">
             <div role="document" class="modal-dialog modal-xl" style="width: 1000px !important">
                 <div class="modal-content">
-                    <div class="modal-header row m-0">
+                    <div class="modal-header row m-0 py-0 bg-primary">
                         <div class="col-md-12 px-0">
-                            <h4 class="modal-title text-primary">
+                            <h4 class="modal-title text-white">
                                 PO No. {{ po_size_gender.po_no }} Gender and Size
                             </h4>
                         </div>
@@ -2007,50 +2004,53 @@
                                height: 50vh;overflow: scroll;
                             ">
                             <div class="container">
-                                <div class="row m-0 p-0" v-show="po_size_gender.packing_data.length" v-for="(gender_size,i) in po_size_gender.packing_data" :key="i">
-                                    <div class="col-md-2">
-                                        <div class="form-group has-float-label">
-                                            <v-select v-model="gender_size.gender"  :options="attributes.po_gender_list" label="name" :reduce="
-                                                    (gender) => gender.name"  :id="`gender_${i}`" placeholder="Search Gender ...">
-                                            </v-select>
-                                            <label :for="`gender_${i}`">Gender</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2" >
-                                        <div class="form-group has-float-label">
-                                            <input type="text" class="form-control text-right" v-model="gender_size.cbm" :id="`cbm_${i}`" />
-                                            <label :for="`cbm_${i}`">CBM</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2" >
-                                        <div class="form-group has-float-label">
-                                            <input type="text" class="form-control text-right" v-model="gender_size.gross_weight" :id="`gross_weight_${i}`" />
-                                            <label :for="`gross_weight_${i}`">Gross Weight</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2" >
-                                        <div class="form-group has-float-label">
-                                            <input type="text" class="form-control text-right" v-model="gender_size.net_weight" :id="`net_weight_${i}`" />
-                                            <label :for="`net_weight_${i}`">Net Weight</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3" >
-                                        <div class="form-group has-float-label">
-                                            <v-select v-model="gender_size.pr_po_packing" multiple  :options="po_size_list" label="size_name" :reduce="
-                                                    (size) => size.size_id"  :id="`size_id_${i}`" placeholder="Search PO Size ...">
-                                            </v-select>
-                                            <label :for="`size_id_${i}`">Size</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1">
-                                        <div class="form-group has-float-label" v-if="parseInt(i) === 0">
-                                            <button type="button" class="btn btn-success btn-sm" @click="addMoreGenderSize(po_size_gender)"><i class="fa fa-plus-circle"></i></button>
-                                        </div>
-                                        <div class="form-group has-float-label" v-if="parseInt(i) !== 0">
-                                            <button type="button" class="btn btn-danger btn-sm" @click="removeGenderSize(i,po_size_gender)"><i class="fa fa-minus-circle"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
+                                <table class="table table-sm table-bordered">
+                                    <thead  class="text-center">
+                                        <tr>
+                                            <th>Gender</th>
+                                            <th style="width:80px;">Carton Qty</th>
+                                            <th style="width:80px;">CBM</th>
+                                            <th style="width:100px;">Gross Weight</th>
+                                            <th style="width:100px;">Net Weight</th>
+                                            <th>Size</th>
+                                            <th style="width:70px;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="po_size_gender.packing_data.length">
+                                            <tr v-for="(gender_size,i) in po_size_gender.packing_data" :key="i">
+                                                <td>
+                                                    <v-select v-model="gender_size.gender"  :options="attributes.po_gender_list" label="name" :reduce="
+                                                            (gender) => gender.name"  :id="`gender_${i}`" placeholder="Search Gender ...">
+                                                    </v-select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control text-right" style="margin: 0 auto;" v-model="gender_size.carton" :id="`carton_${i}`" />
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control text-right" style="margin: 0 auto;" v-model="gender_size.cbm" :id="`cbm_${i}`" />
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control text-right" style="margin: 0 auto;" v-model="gender_size.gross_weight" :id="`gross_weight_${i}`" />
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control text-right" style="margin: 0 auto;" v-model="gender_size.net_weight" :id="`net_weight_${i}`" />
+                                                </td>
+                                                <td>
+                                                    <v-select v-model="gender_size.pr_po_packing" multiple  :options="po_size_list" label="size_name" :reduce="
+                                                            (size) => size.size_id"  :id="`size_id_${i}`" placeholder="Search PO Size ...">
+                                                    </v-select>
+                                                </td>
+                                                <td class="text-center">
+                                                    <button v-if="parseInt(i) === 0" type="button" class="btn btn-success btn-sm" @click="addMoreGenderSize(po_size_gender)"><i class="fa fa-plus-circle"></i></button>
+                                                    <button  v-else type="button" class="btn btn-danger btn-sm" @click="removeGenderSize(i,po_size_gender)"><i class="fa fa-minus-circle"></i></button>
+
+                                                </td>
+                                            </tr>
+                                        </template>
+
+                                    </tbody>
+                                </table>
 
                             </div>
                         </div>
@@ -4455,7 +4455,7 @@ export default {
         },
         addMoreGenderSize(po_size_gender)
         {
-            po_size_gender.packing_data.push({gender:"",pr_po_packing:[],cbm:"",gross_weight:"",net_weight:""});
+            po_size_gender.packing_data.push({gender:"",pr_po_packing:[],carton:"",cbm:"",gross_weight:"",net_weight:""});
         },
         removeGenderSize(i,po_size_gender)
         {
@@ -4469,6 +4469,7 @@ export default {
             {
                 this.fields.po_list[this.po_index].packing_data = this.po_size_gender.packing_data;
                 this.fields.po_list[this.po_index].pk_status = 1;
+                this.fields.po_list[this.po_index].carton_qty = this.po_size_gender.packing_data.reduce((total, {carton}) => parseFloat(total) + parseFloat(carton), 0);
                 this.fields.po_list[this.po_index].cbm = this.po_size_gender.packing_data.reduce((total, {cbm}) => parseFloat(total) + parseFloat(cbm), 0);
                 this.fields.po_list[this.po_index].gross_weight = this.po_size_gender.packing_data.reduce((total, {gross_weight}) => parseFloat(total) + parseFloat(gross_weight), 0);
                 this.fields.po_list[this.po_index].net_weight = this.po_size_gender.packing_data.reduce((total, {net_weight}) => parseFloat(total) + parseFloat(net_weight), 0);

@@ -472,6 +472,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
+        Route::post('/forwarding-data-store', 'ExportDocumentController@forwarding_data_store');
 
     });
 

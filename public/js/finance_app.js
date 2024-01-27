@@ -2871,11 +2871,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       btnLoader: false,
+      btnDisable: true,
       dialog: false,
       printForm: false,
       damageForm: false,
+      confirmDialog: false,
+      chequeDateEditMode: false,
+      newChequeBookPage: false,
+      newChequeBookPageNo: '',
+      damage_reason: '',
       modalType: 'Print',
       modalTitle: '',
+      cheque_date: '',
       fields: {},
       files: [],
       consignments: [],
@@ -3120,47 +3127,120 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.viewData = {};
       this.viewData = _objectSpread({}, data);
       this.dialog = true;
-      this.damageForm = false;
+      this.chequeDateEditMode = false;
+      this.newChequeBookPage = false;
+      this.newChequeBookPageNo = '';
       this.printForm = true;
+      this.cheque_date = data.cheque_date;
       this.modalType = 'Print';
-      this.modalTitle = "Print Cheque";
+      this.modalTitle = "Cheque Page NO. ".concat(data.cheque_book_page.page_number);
     },
     damageItem: function damageItem(data) {
       this.viewData = {};
       this.viewData = _objectSpread({}, data);
-      this.dialog = true;
-      this.printForm = false;
-      this.damageForm = true;
-      this.modalType = 'Damage';
-      this.modalTitle = "Damage Cheque";
+      this.confirmDialog = true;
+      this.btnDisable = true;
+      this.btnLoader = false;
     },
-    save: function save() {
+    changeChequeDamageStatus: function changeChequeDamageStatus() {
       var _this4 = this;
-      this.btnLoader = true;
-      this.errors = {};
-      axios.post('bill-type', this.fields).then(function (res) {
-        _this4.btnLoader = false;
-        $.notify(res.data.message, res.data.status);
-        if (res.data.status === 'success') {
-          _this4.dialog = false;
-          _this4.getListData();
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) {
+            switch (_context3.prev = _context3.next) {
+              case 0:
+                if (!_this4.btnDisable) {
+                  _context3.next = 2;
+                  break;
+                }
+                return _context3.abrupt("return");
+              case 2:
+                _context3.prev = 2;
+                _this4.btnDisable = true;
+                _this4.btnLoader = true;
+                _context3.next = 7;
+                return axios.post('cheque-damage-status-update', {
+                  id: _this4.viewData.id,
+                  cheque_book_page_id: _this4.viewData.cheque_book_page.id,
+                  damage_reason: _this4.damage_reason
+                }).then(function (res) {
+                  _this4.btnLoader = false;
+                  $.notify(res.data.message, res.data.status);
+                  if (res.data.status === 'success') {
+                    _this4.getListData();
+                    _this4.confirmDialog = false;
+                    _this4.newChequeBookPageNo = res.data.page_no;
+                    _this4.newChequeBookPage = true;
+                  }
+                })["catch"](function (err) {
+                  console.log(err);
+                });
+              case 7:
+                _context3.next = 12;
+                break;
+              case 9:
+                _context3.prev = 9;
+                _context3.t0 = _context3["catch"](2);
+                console.log(_context3.t0);
+              case 12:
+                _context3.prev = 12;
+                _this4.btnDisable = false;
+                return _context3.finish(12);
+              case 15:
+              case "end":
+                return _context3.stop();
+            }
+          }
+        }, _callee3, null, [[2, 9, 12, 15]]);
+      }))();
+    },
+    chequeDateUpdate: function chequeDateUpdate() {
+      var _this5 = this;
+      if (this.cheque_date) {
+        var currentDate = new Date();
+        var chequeDate = new Date(this.cheque_date);
+        if (chequeDate < currentDate) {
+          $.notify("Please select the current date or a date in the future.", "error");
         } else {
-          _this4.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+          this.btnLoader = true;
+          axios.post('cheque-date-update', {
+            id: this.viewData.id,
+            cheque_date: this.cheque_date
+          }).then(function (res) {
+            _this5.btnLoader = false;
+            $.notify(res.data.message, res.data.status);
+            if (res.data.status === 'success') {
+              _this5.viewData.cheque_date = _this5.cheque_date;
+              _this5.chequeDateEditMode = false;
+            }
+          })["catch"](function (err) {
+            console.log(err);
+          });
+        }
+      }
+    },
+    printCheque: function printCheque() {
+      var _this6 = this;
+      axios.post('cheque-print-status-update', {
+        cheque_book_page_id: this.viewData.cheque_book_page.id
+      }).then(function (res) {
+        if (res.data.status === 'success') {
+          _this6.viewData.cheque_date = _this6.cheque_date;
+          _this6.viewData.cheque_book_page.print_status = 1;
+          var base_url = window.location.origin;
+          var print = new SimplePrint({
+            styles: [
+            // base_url + "/assets/css/bootstrap-5-2-0.css",
+            base_url + "/assets/css/print/finance/cheque-book.css"]
+          });
+          print.render(document.getElementById("printArea"));
+        } else {
+          $.notify('Error on print!', 'error');
         }
       })["catch"](function (err) {
         console.log(err);
       });
     },
-    printCheque: function printCheque() {
-      var base_url = window.location.origin;
-      var print = new SimplePrint({
-        styles: [
-        // base_url + "/assets/css/bootstrap-5-2-0.css",
-        base_url + "/assets/css/print/finance/cheque-book.css"]
-      });
-      print.render(document.getElementById("printArea"));
-    },
-    damageCheque: function damageCheque() {},
     dateFormat: function dateFormat(date) {
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MM-YYYY');
     },
@@ -5309,22 +5389,31 @@ var render = function render() {
         domProps: {
           innerHTML: _vm._s(row.bank_account.name + "<br>" + row.bank_account.bank_name + "<br>" + row.bank_account.number)
         }
-      })] : column.key === "supplier" ? [_vm._v("\n                                                            " + _vm._s(row.subject.name) + "\n                                                        ")] : column.key === "cheque_book_no" ? [_vm._v("\n                                                            " + _vm._s(row.cheque_book_page.cheque_book.book_number) + "\n                                                        ")] : column.key === "cheque_book_page_no" ? [_vm._v("\n                                                            " + _vm._s(row.cheque_book_page.page_number) + "\n                                                        ")] : column.key === "cheque_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.cheque_date)) + "\n                                                        ")] : column.key === "amount" ? [_vm._v("\n                                                            " + _vm._s(new Intl.NumberFormat("en-IN").format(row.amount)) + "\n                                                        ")] : column.key === "status" ? [parseInt(row.cheque_book_page.print_status) === 1 ? [_c("span", {
-        staticClass: "btn btn-info btn-sm"
-      }, [_vm._v("Printed")])] : parseInt(row.cheque_book_page.is_damaged) === 1 ? [_c("span", {
+      })] : column.key === "supplier" ? [_vm._v("\n                                                            " + _vm._s(row.subject.name) + "\n                                                        ")] : column.key === "cheque_book_no" ? [_vm._v("\n                                                            " + _vm._s(row.cheque_book_page.cheque_book.book_number) + "\n                                                        ")] : column.key === "cheque_book_page_no" ? [_vm._v("\n                                                            " + _vm._s(row.cheque_book_page.page_number) + "\n                                                        ")] : column.key === "cheque_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.cheque_date)) + "\n                                                        ")] : column.key === "amount" ? [_vm._v("\n                                                            " + _vm._s(new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2
+      }).format(row.amount)) + "\n                                                        ")] : column.key === "status" ? [parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 0 ? [_c("span", {
+        staticClass: "btn btn-primary btn-sm"
+      }, [_c("i", {
+        staticClass: "fa fa-print",
+        attrs: {
+          "aria-hidden": "true"
+        }
+      }), _vm._v(" Printed")])] : parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 1 ? [_c("span", {
         staticClass: "btn btn-danger btn-sm"
-      }, [_vm._v("Damaged")])] : [_c("span", {
+      }, [_c("i", {
+        staticClass: "fa fa-exclamation-triangle"
+      }), _vm._v("Damaged")])] : [_c("span", {
         staticClass: "btn btn-warning btn-sm"
-      }, [_vm._v("Pending")])]] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
+      }, [_c("i", {
+        staticClass: "fa fa-clock-o",
+        attrs: {
+          "aria-hidden": "true"
+        }
+      }), _vm._v(" Pending")])]] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
-      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
-        tag: "component",
-        attrs: {
-          value: row[column.key]
-        }
-      })] : column.type === "action" ? [_c("div", {
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "action" ? [_c("div", {
         staticClass: "btn-group"
       }, [_c("a", {
         attrs: {
@@ -5355,7 +5444,7 @@ var render = function render() {
           }
         }
       }, [_c("i", {
-        staticClass: "ace-icon fa fa-eye bigger-120"
+        staticClass: "ace-icon fa fa-eye text-primary bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
       }, [_vm._v("View")])]), _vm._v(" "), parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) !== 1 ? _c("a", {
@@ -5369,7 +5458,7 @@ var render = function render() {
           }
         }
       }, [_c("i", {
-        staticClass: "ace-icon fa fa-minus-circle bigger-120"
+        staticClass: "fa fa-exclamation-triangle text-danger bigger-120"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
       }, [_vm._v("Damage")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
@@ -5505,7 +5594,101 @@ var render = function render() {
     staticStyle: {
       padding: "10px 0 0 0"
     }
+  }, [parseInt(_vm.viewData.cheque_book_page.print_status) === 0 ? _c("div", {
+    staticClass: "row mb-5"
   }, [_c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_vm.chequeDateEditMode ? [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.cheque_date,
+      expression: "cheque_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "cheque_date"
+    },
+    domProps: {
+      value: _vm.cheque_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.cheque_date = $event.target.value;
+      }
+    }
+  })] : [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.cheque_date,
+      expression: "cheque_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "cheque_date",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.cheque_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.cheque_date = $event.target.value;
+      }
+    }
+  })], _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cheque_date"
+    }
+  }, [_vm._v("Date")])], 2)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_vm.chequeDateEditMode ? _c("button", {
+    staticClass: "btn btn-sm btn-danger",
+    attrs: {
+      type: "button",
+      title: "Close"
+    },
+    on: {
+      click: function click($event) {
+        _vm.chequeDateEditMode = !_vm.chequeDateEditMode;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-window-close"
+  })]) : _vm._e(), _vm._v(" "), !_vm.chequeDateEditMode ? _c("button", {
+    staticClass: "btn btn-sm btn-primary",
+    attrs: {
+      type: "button",
+      title: "Edit"
+    },
+    on: {
+      click: function click($event) {
+        _vm.chequeDateEditMode = !_vm.chequeDateEditMode;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-edit"
+  })]) : _c("button", {
+    staticClass: "btn btn-sm btn-success",
+    attrs: {
+      type: "button",
+      title: "Update"
+    },
+    on: {
+      click: _vm.chequeDateUpdate
+    }
+  }, [_vm.btnLoader ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-check-square"
+  })])])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "card",
     staticStyle: {
       "z-index": "9 !important"
@@ -5513,44 +5696,108 @@ var render = function render() {
   }, [_c("div", {
     staticStyle: {
       width: "190mm",
-      height: "88mm",
+      height: "89mm",
       border: "1px solid #bbb",
-      position: "relative"
+      position: "relative",
+      "font-weight": "bold"
     },
     attrs: {
       id: "printArea"
     }
-  }, [_c("div", {
+  }, [_vm.viewData.type == "cheque" ? _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "20mm",
+      left: "1mm",
+      "font-size": "12px",
+      "border-top": "1px solid black",
+      "border-bottom": "1px solid black",
+      rotate: "-35deg"
+    }
+  }, [_vm._v("A/C PAYEE")]) : _vm._e(), _vm._v(" "), _c("div", {
     staticStyle: {
       position: "absolute",
       top: "18mm",
-      right: "10mm",
-      "letter-spacing": "4mm"
+      right: "14mm",
+      "letter-spacing": "4.3mm",
+      "font-size": "12px"
     }
   }, [_vm._v(_vm._s(_vm.chequeDateFormat(_vm.viewData.cheque_date)))]), _vm._v(" "), _c("div", {
     staticStyle: {
       position: "absolute",
-      top: "30mm",
-      left: "20mm",
-      "text-transform": "uppercase"
+      top: "33mm",
+      left: "16mm",
+      "text-transform": "uppercase",
+      "font-size": "12px"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.subject.name))]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.viewData.type == "cheque" ? _vm.viewData.subject.name : "CASH"))]), _vm._v(" "), _c("div", {
     staticStyle: {
       position: "absolute",
-      top: "42mm",
-      left: "35mm",
+      top: "40mm",
+      left: "32mm",
       width: "80mm",
-      "text-transform": "uppercase"
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "20px"
     }
-  }, [_vm._v("\n                                       " + _vm._s(_vm.convertNumberToWords(parseFloat(_vm.viewData.amount).toFixed(2), "BDT")) + "\n                                    ")]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                       " + _vm._s(_vm.convertNumberToWords(parseFloat(_vm.viewData.amount).toFixed(2), "BDT")) + " ONLY\n                                    ")]), _vm._v(" "), _c("div", {
     staticStyle: {
       position: "absolute",
       top: "45mm",
-      right: "50mm"
+      right: "45mm",
+      "font-size": "12px"
     }
   }, [_c("span", [_vm._v("= ")]), _c("span", [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
     minimumFractionDigits: 2
-  }).format(_vm.viewData.amount)))])])])]), _vm._v(" "), _c("div", {
+  }).format(_vm.viewData.amount)))])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "54mm",
+      left: "85mm",
+      "font-size": "10px",
+      "text-align": "center"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0 0 10mm 0",
+      padding: "0",
+      "font-size": "10px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.bank_account.name))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0",
+      padding: "0",
+      "font-size": "10px"
+    }
+  }, [_vm._v("Authorized Signature")])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      position: "absolute",
+      top: "54mm",
+      left: "140mm",
+      "font-size": "10px",
+      "text-align": "center"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      margin: "0 0 10mm 0",
+      padding: "0",
+      "font-size": "10px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.bank_account.name))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0",
+      padding: "0",
+      "font-size": "10px"
+    }
+  }, [_vm._v("Authorized Signature")])]), _vm._v(" "), parseInt(_vm.viewData.cheque_book_page.print_status) === 1 && parseInt(_vm.viewData.cheque_book_page.is_damaged) === 0 ? _c("div", {
+    attrs: {
+      id: "print-text"
+    }
+  }, [_vm._v("PRINTED")]) : _vm._e(), _vm._v(" "), parseInt(_vm.viewData.cheque_book_page.is_damaged) === 1 ? _c("div", {
+    attrs: {
+      id: "damage-text"
+    }
+  }, [_vm._v("DAMAGED")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "row pt-3"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -5567,7 +5814,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close")]), _vm._v(" "), parseInt(_vm.viewData.cheque_book_page.print_status) === 0 ? _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -5575,16 +5822,169 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.modalType === "Print" ? _vm.printCheque() : _vm.damageCheque();
+        return _vm.printCheque();
       }
     }
-  }, [_vm.modalType === "Damage" ? [_vm.btnLoader ? _c("i", {
+  }, [_c("i", {
+    staticClass: "las la-print"
+  }), _vm._v(" Print")]) : _vm._e()])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.confirmDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-md right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12 text-center py-5"
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-black"
+  }, [_vm._v("Are you sure you want to void the check on page " + _vm._s(_vm.viewData.cheque_book_page.page_number) + " of this checkbook and replace it with a new page?")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.damage_reason,
+      expression: "damage_reason"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      height: "120px !important"
+    },
+    domProps: {
+      value: _vm.damage_reason
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.damage_reason = $event.target.value;
+      }, function ($event) {
+        _vm.btnDisable = _vm.damage_reason.length > 0 ? false : true;
+      }]
+    }
+  }), _vm._v(" "), _c("label", [_vm._v("Damage Reason")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12 text-right py-5"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: function click($event) {
+        _vm.confirmDialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-window-close"
+  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      disabled: _vm.btnDisable,
+      "data-original-title": "Back"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.changeChequeDamageStatus();
+      }
+    }
+  }, [_vm.btnLoader ? _c("i", {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
-    staticClass: "las la-check"
-  })] : [_c("i", {
-    staticClass: "las la-print"
-  })], _vm._v("\n                                        " + _vm._s(_vm.modalType === "Print" ? "Print" : "Update"))], 2)])])])])])])])]) : _vm._e()]);
+    staticClass: "fa fa-check-square"
+  }), _vm._v(" Yes, Please Proceed")])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.newChequeBookPage ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-md",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12 text-center py-5"
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-black"
+  }, [_vm._v("Your cheque book new page no is " + _vm._s(_vm.newChequeBookPageNo))])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12 text-center pb-5"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: function click($event) {
+        _vm.newChequeBookPage = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-window-close"
+  }), _vm._v(" Close")])])])])])])])])]) : _vm._e()]);
 };
 var staticRenderFns = [];
 render._withStripped = true;
@@ -10927,7 +11327,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-0b48ac32]{display: none;}\n.wd100[data-v-0b48ac32]{width: 100px !important;}\n.form-control[data-v-0b48ac32]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-0b48ac32]{\r\n    color:black !important;\n}\n.vs__search[data-v-0b48ac32]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-0b48ac32] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-0b48ac32] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0b48ac32] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0b48ac32] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-0b48ac32]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0b48ac32],#charge_section td[data-v-0b48ac32]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0b48ac32]{border: 1px solid #eee;}\n.cursor-pointer[data-v-0b48ac32]{\r\n    cursor: pointer;\n}\n.font12[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-0b48ac32]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-0b48ac32]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-0b48ac32] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0b48ac32] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0b48ac32] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0b48ac32] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-0b48ac32]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-0b48ac32] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-0b48ac32]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-0b48ac32] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-0b48ac32]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-0b48ac32] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-0b48ac32]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-0b48ac32] {\r\n    position: relative;\n}\n.icon-input i[data-v-0b48ac32] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-0b48ac32]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-0b48ac32] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-0b48ac32] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0b48ac32] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0b48ac32] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0b48ac32] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-0b48ac32] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0b48ac32]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-0b48ac32] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-0b48ac32]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-0b48ac32] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0b48ac32] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-0b48ac32] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-0b48ac32],\r\ntable#app-table td[data-v-0b48ac32] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-0b48ac32] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-0b48ac32] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-0b48ac32] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-0b48ac32]{display: none;}\n.wd100[data-v-0b48ac32]{width: 100px !important;}\n.form-control[data-v-0b48ac32]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-0b48ac32]{\r\n    color:black !important;\n}\n.vs__search[data-v-0b48ac32]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-0b48ac32] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-0b48ac32] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0b48ac32] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0b48ac32] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-0b48ac32]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0b48ac32],#charge_section td[data-v-0b48ac32]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0b48ac32]{border: 1px solid #eee;}\n.cursor-pointer[data-v-0b48ac32]{\r\n    cursor: pointer;\n}\n.font12[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-0b48ac32]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-0b48ac32]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-0b48ac32] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0b48ac32] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0b48ac32] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0b48ac32] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-0b48ac32]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-0b48ac32] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-0b48ac32]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-0b48ac32] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-0b48ac32]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-0b48ac32] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-0b48ac32]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-0b48ac32] {\r\n    position: relative;\n}\n.icon-input i[data-v-0b48ac32] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-0b48ac32]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-0b48ac32] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-0b48ac32] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0b48ac32] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0b48ac32] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0b48ac32] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-0b48ac32] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0b48ac32]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-0b48ac32] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-0b48ac32]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-0b48ac32] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0b48ac32] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-0b48ac32] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-0b48ac32],\r\ntable#app-table td[data-v-0b48ac32] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-0b48ac32] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-0b48ac32] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-0b48ac32] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\n#damage-text[data-v-0b48ac32]\r\n{\r\n    color: red;\r\n    font-weight: bold;\r\n    font-size: 45px;\r\n    transform: rotate(-50deg);\r\n    -webkit-transform: rotate(-50deg);\r\n    opacity: 0.4;\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 30%;\r\n    border: 10px double red;\n}\n#print-text[data-v-0b48ac32]\r\n{\r\n    color: #089bab;\r\n    font-weight: bold;\r\n    font-size: 45px;\r\n    transform: rotate(-50deg);\r\n    -webkit-transform: rotate(-50deg);\r\n    opacity: 0.4;\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 30%;\r\n    border: 10px double #089bab;\n}\r\n\r\n", ""]);
 
 // exports
 

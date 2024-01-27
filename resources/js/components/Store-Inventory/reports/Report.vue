@@ -404,8 +404,38 @@
                                                 <tr v-for="(result, k) in results" :key="k">
                                                     <td colspan="1" style="border: 1px solid #ccc;">{{ result.clr_addt_name }} ({{ result.clr_name }})</td>
                                                     <td colspan="1" style="border: 1px solid #ccc;">
-                                                        {{ result.result }}
-                                                        <template v-if="result.id == null">
+                                                        <div>
+                                                            <div>{{ result.result }}</div>
+                                                            <template v-if="result.id == null">
+                                                                <div style="display: inline-flex;">
+                                                                    <div style="padding: 0 10px;">
+                                                                        <input type="radio" :id="`pass_${k}`" :name="`result_${k}`" v-model="results[k].is_passed" value="1" checked />
+                                                                        <label :for="`pass_${k}`">Pass</label>
+                                                                    </div>
+
+                                                                    <div>
+                                                                        <input type="radio" :id="`fail_${k}`" :name="`result_${k}`" v-model="results[k].is_passed" value="0" />
+                                                                        <label :for="`fail_${k}`">Fail</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div>
+                                                                    <button
+                                                                        type="button"
+                                                                        class="btn btn-sm btn-primary hidden-print"
+                                                                        @click="passThisChallanByClr(k)"
+                                                                        data-toggle="tooltip"
+                                                                        data-placement="top"
+                                                                        title=""
+                                                                        :data-original-title="getData.input.clr_id == null ? 'Pass This Challan' : 'Pass This Color'"
+                                                                        style="font-size: 14px"
+                                                                    >
+                                                                        Generate Result
+                                                                    </button>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+
+                                                        <!-- <template v-if="result.id == null">
                                                             <button
                                                                 type="button"
                                                                 class="btn btn-sm btn-primary hidden-print"
@@ -418,7 +448,7 @@
                                                             >
                                                                 Generate Result
                                                             </button>
-                                                        </template>
+                                                        </template> -->
                                                     </td>
                                                     <td colspan="1">
                                                         <template v-if="result.binable_status == 'non binable'">
@@ -925,7 +955,9 @@ export default {
                 .then(response => {
                     let res = response.data.data;
 
+                    // console.log(res);
                     let index = this.results.findIndex(result => result.id == res.id);
+                    // console.log(index)
                     if (index != -1) {
                         this.results[index].is_passed = res.is_passed;
                         this.results[index].result = "Pass";
@@ -988,7 +1020,7 @@ export default {
                     params: self.fields,
                 })
                 .then((response) => {
-                    console.log("response.data.data", response.data.data);
+                    // console.log("response.data.data", response.data.data);
                     self.resultData = [];
                     if (response.data.type === "success") {
 
@@ -1048,10 +1080,11 @@ export default {
                             self.getData = response.data;
                             self.resultData = response.data.data;
                             self.summary = response.data.summary;
+                            let results = response.data.results;
                             self.results = response.data.results; //response.data.results;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-                            console.log(self.results);
+                            // console.log(self.results);
 
                             if (self.staticReports.includes(self.getData.input.report_type)) {
                                 //Check report name exist
@@ -1122,14 +1155,15 @@ export default {
             print.render(document.getElementById("printarea"));
         },
 
-        async passThisChallanByClr(clr) {
+        async passThisChallanByClr(resultKey) {
             if (confirm(`Are you sure to generate four point inspection result for this color challan?`)) {
                 this.passChallanLoading = true;
                 let url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'
                 // this.$parent.fields.clr_id = clr
                 let fields = this.fields;
-                fields.clr_id = clr
-                await axios.post(url, fields)
+                // fields.clr_id = clr
+                let result = this.results[resultKey];
+                await axios.post(url, { ...fields, ...{result: result}})
                     .then(res => {
                         $.notify(res.data.message, res.data.type);
                         this.results = this.results.map(result => {

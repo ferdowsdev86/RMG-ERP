@@ -247,7 +247,6 @@
                                             PO NO.- {{ [...new Set(item.po_info.map(item => item.po_no))].join(', ') }} <br/>
                                             JOB NO.- {{ [...new Set(item.po_info.map(item => item.job_no))].join(', ') }}<br/>
                                             STYLE NO.- {{ [...new Set(item.po_info.map(item => item.stl_no))].join(', ') }}<br/>
-                                            ART. CODE :<br/>
                                             HS CODE- {{ item.hs_code }}
                                         </td>
                                     </tr>

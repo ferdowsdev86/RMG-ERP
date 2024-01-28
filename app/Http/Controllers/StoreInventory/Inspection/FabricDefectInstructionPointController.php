@@ -52,24 +52,28 @@ class FabricDefectInstructionPointController extends Controller
             }
             
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-            ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
-            ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-            ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
-            ->leftJoin('users as u','f.inspected_by','u.id')
-            ->when($challan_no,function($q) use ($challan_no){
-                $q->where('g.id',$challan_no);
-            })
-            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-                $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
-            })
-            ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
-            DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
-            DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
-            DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
-            'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'))
-            ->where('f.result',1)
-            ->groupBy('g.id')
-            ->orderByDesc('f.id');
+                        ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
+                        ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
+                        ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                        ->leftJoin('users as u','f.inspected_by','u.id')
+                        ->leftJoin('mbm_store_inventory.st_inspection_results as r', 'r.id', 'f.st_inspection_result_id')
+                        ->when($challan_no,function($q) use ($challan_no){
+                            $q->where('g.id',$challan_no);
+                        })
+                        ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                            $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
+                        })
+                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                        DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
+                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'),
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
+                        )
+                        ->where('f.result',1)
+                        ->groupBy('g.id')
+                        ->orderByDesc('f.id');
 
             if($limit == -1)
             {
@@ -77,6 +81,7 @@ class FabricDefectInstructionPointController extends Controller
             }
             // dd($query->get());
             $query = $query->paginate($limit);
+            // dd($query);
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     

@@ -12,8 +12,8 @@
                                     :filterable="false"
                                     @search="onSearchInvoice"
                                     :options="challans"
-                                    label="challan_no"
-                                    :reduce="(challan) => challan.id"
+                                    label="label"
+                                    :reduce="(challan) => challan.value"
                                     placeholder="Choose Challan No. ..."
                                 ></v-select>
                                 <label for="challan_no">Challan No.</label>

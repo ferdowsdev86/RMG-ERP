@@ -27,12 +27,13 @@ class FabricRollResource extends JsonResource
             'name' => $this->name,
             'inspection_status_label' => $this->inspection_status_label,
             'inspection_status' => $this->inspection_status,
-            'result_label' => $this->result_label,
+            'result_label' => $this->result,
             'result_bg' => $this->result_bg,
             'total_point' => $this->total_point,
             'avg_point' => $this->avg_point,
             'challan_no' => $this->challan_no,
             'inspection_date' => $this->inspection_date,
+            // 'is_passed' => $this->is_passed
         ];
     }
 }

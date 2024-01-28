@@ -50,6 +50,7 @@ class FourPointInspectionController extends Controller
                         ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
                         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
                         ->leftJoin('users as u','f.inspected_by','u.id')
+                        ->leftJoin('mbm_store_inventory.st_inspection_results as r', 'r.id', 'f.st_inspection_result_id')
                         ->when($challan_no,function($q) use ($challan_no){
                             $q->where('g.id',$challan_no);
                         })
@@ -61,9 +62,12 @@ class FourPointInspectionController extends Controller
                         })
                         ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE 'Pending' END AS inspection_status_label"),
-                        DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE 'Pending' END AS result_label"),
-                        DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
-                        'f.inspection_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'));
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE 'Pending' END AS result_label"),
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
+                        'f.inspection_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'), 
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
+                    );
 
             if ($request->has('clr_name')) {
                 $query->where('c.clr_name', 'like', '%'.$request->clr_name.'%');
@@ -92,12 +96,12 @@ class FourPointInspectionController extends Controller
             }
             if ($request->has('result_label')) {
                 if ($request->result_label == 1) {
-                    $query->where('f.result', $request->result_label);
+                    $query->where('r.is_passed', $request->result_label);
                 }
                 else if ($request->result_label == 0) {
-                    $query->where('f.result', $request->result_label);
+                    $query->where('r.is_passed', $request->result_label);
                 } else if ($request->result_label == 2) {
-                    $query->where('f.result', null);
+                    $query->where('r.is_passed', null);
                 }
             }
 
@@ -108,6 +112,8 @@ class FourPointInspectionController extends Controller
                 $limit = $query->count();
             }
             $query = $query->paginate($limit);
+
+            // dd($query);
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     

@@ -97,13 +97,13 @@ class XHRController extends Controller
     {
         if ($request->has('type') && $request->has('category')) {
             if ($request->type == 'machinary') {
-                $items = DB::table("st_dir_machinary_rcv")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
+                $items = DB::table("st_dir_machinary_stock")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
             }
             if ($request->type == 'material') {
-                $items = DB::table("st_dir_material_rcv")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
+                $items = DB::table("st_dir_material_stocks")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
             }
             if ($request->type == 'stationary') {
-                $items = DB::table("st_dir_stationary_rcv")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
+                $items = DB::table("st_dir_stationary_stock")->select('item_name as label')->where('category', $request->category)->where('item_name', 'LIKE', '%'.$request->s.'%')->get();
             }
 
             return $items;

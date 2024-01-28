@@ -34,28 +34,43 @@ class IOUController extends BaseController
     public function index()
     {
         $data['title'] = 'IOU List';
+        $data['departments'] = department_by_id();
+        $data['units'] = unit_by_id();
+        $data['users'] = User::permission(['Bill Approval Settlement','Bill Approval Finance'])->get();
         return view('accounting.backend.pages.iou.index',$data);
     }
 
     public function dataTable(Request $request)
     {
         if($request->ajax()){
-            // dd($request->all());
-            // if (!empty($request->buyer_id)) {
-            //     $this->model->setBuyerID($request->buyer_id);
-            // }
-            // if (!empty($request->stl_no)) {
-            //     $this->model->setStlNo($request->stl_no);
-            // }
-            // if (!empty($request->product)) {
-            //     $this->model->setProduct($request->product);
-            // }
-            // if (!empty($request->brand)) {
-            //     $this->model->setBrand($request->brand);
-            // }
-            // if (!empty($request->smv)) {
-            //     $this->model->setSMV($request->smv);
-            // }
+            $departments = department_by_id();
+            if (!empty($request->iou_no)) {
+                $this->model->setIOUCode($request->iou_no);
+            }
+            if (!empty($request->unit_id)) {
+                $this->model->setUnitID($request->unit_id);
+            }
+            if (!empty($request->department_id)) {
+                $this->model->setDepartmentID($request->department_id);
+            }
+            if (!empty($request->iou_from_date)) {
+                $this->model->setFromDate($request->iou_from_date);
+            }
+            if (!empty($request->iou_to_date)) {
+                $this->model->setToDate($request->iou_to_date);
+            }
+            if (!empty($request->paid_from_date)) {
+                $this->model->setPaidFromDate($request->paid_from_date);
+            }
+            if (!empty($request->paid_to_date)) {
+                $this->model->setPaidToDate($request->paid_to_date);
+            }
+            if (!empty($request->user_id) && count(collect($request->user_id)->filter()->all()) > 0) {
+                $this->model->setUserID($request->user_id);
+            }
+            if (!empty($request->paidby) && count(collect($request->paidby)->filter()->all()) > 0) {
+                $this->model->setPaidBy($request->paidby);
+            }
             $this->set_datatable_default_properties($request);//set datatable default properties
             $list = $this->model->getDatatableListFinance();//get table data
             $data = [];
@@ -75,11 +90,10 @@ class IOUController extends BaseController
                 $row[] = $no;
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = date('d-M-y',strtotime($value->finance_sent_dt)).'<br>'.date('h:i:s A',strtotime($value->finance_sent_dt));
-                $row[] = isset($value->cost_center->unit) ? $value->cost_center->unit->hr_unit_name : '';
-                $row[] = optional($value->cost_center)->name;
+                $row[] = $value->hr_unit_short_name;
                 $row[] = number_format($value->total_amount,2,'.',',');
-                $row[] = optional($value->employee)->name.'<br> ('.optional($value->employee)->associate_id.')';
-                $row[] = optional($value->hod)->name.'<br> ('.optional($value->hod)->associate_id.')';
+                $row[] = $value->emp_name.'<br> ('.$value->emp_associate_id.')<br>'.(isset($departments[$value->as_department_id]) ? $departments[$value->as_department_id]['hr_department_name'] : '');
+                $row[] = $value->hod_name.'<br> ('.$value->hod_associate_id.')';
 
                 if(auth()->user()->canany(['Finance IOU Approve']) && $value->approval_status == 0){
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
@@ -90,10 +104,8 @@ class IOUController extends BaseController
                 }else{
                     $row[] = $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
                 }
-                $row[] = $value->approval_status != 0 ? optional($value->approver)->name.'<br> ('.optional($value->approver)->associate_id.')' : '';
-                $row[] = $value->approved_date ? date('d-M-y',strtotime($value->approved_date)) : '';
-                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '') : '';
-                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->approved_date ? date('d-M-y',strtotime($value->approved_date)).'<br>'.date('h:i:s A',strtotime($value->approved_date)) : '') : '';
+                $row[] = $value->approval_status != 0 ? $value->approver_name.'<br> ('.$value->approver_associate_id.')<br>' .date('d-M-y',strtotime($value->approved_date)).'<br>'.date('h:i:s A',strtotime($value->approved_date)) : '';
+                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? $value->paidby_name.'<br> ('.$value->paidby_associate_id.')<br>' .date('d-M-y',strtotime($value->paid_date)).'<br>'.date('h:i:s A',strtotime($value->paid_date)) : '';
                 $row[] = action_button($action);//custom helper function for action button
                 $data[] = $row;
             }
@@ -106,12 +118,12 @@ class IOUController extends BaseController
     {
         try{
 
-            $iou_data = IOU::with('po','receiver')->find($id);
+            $iou_data = IOU::with('po','receiver','unit')->find($id);
             $cost_center = CostCentre::find(collect($iou_data->po)->first()->cost_centre_id);
             $company = Company::where('id', $cost_center->company_id)->first();
             $accountDefaultSettings = accountDefaultSettings();
             $data = [
-                'title' => 'IOU Advance Entry',
+                'title' => 'IOU Payment Entry',
                 'accountDefaultSettings' => $accountDefaultSettings,
                 'systemCurrency' => systemCurrency($accountDefaultSettings['currency_id'], $accountDefaultSettings),
                 'company' => $company,
@@ -156,7 +168,6 @@ class IOUController extends BaseController
                     ->update([
                         'status' =>"audited",
                     ]);
-
 
                 $rate = getExchangeRates($request->pcr_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
@@ -269,5 +280,18 @@ class IOUController extends BaseController
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function departmentWiseEmployee(Request $request)
+    {
+        $departmentID = isset($request->department_id) ? $request->department_id : '';
+        $users = DB::table('users as u')
+        ->join('hr_as_basic_info as e','u.associate_id','e.associate_id')
+        ->when(!empty($departmentID),function($q) use ($departmentID){
+            $q->where('e.as_department_id',$departmentID);
+        })
+        ->selectRaw("u.id,CONCAT(u.name,' | ',u.associate_id) as name")
+        ->get();
+        return response()->json($users);
     }
 }

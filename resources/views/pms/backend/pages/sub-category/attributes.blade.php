@@ -39,11 +39,11 @@
                                 <select name="productAttributes[]" id="attributes" class="form-control rounded select2" multiple data-placeholder="Choose Attributes" onchange="updateAttributes()">
                                     @if(isset($attributes[0]))
                                     @foreach($attributes as $key => $attribute)
-                                        <option value="{{ $attribute->id }}" {{ in_array($attribute->id, isset($categoryAttributes[0]) ? $categoryAttributes : []) ? 'selected' : '' }}>{{ $attribute->name }}</attribute>
+                                        <option value="{{ $attribute->id }}" {{ in_array($attribute->id, isset($categoryAttributes[0]) ? $categoryAttributes : []) ? 'selected' : '' }}>{{ $attribute->name }}</option>
                                     @endforeach
                                     @endif
                                 </select>
-                            </div> 
+                            </div>
                         </div>
                         <div class="form-group row">
                         @php
@@ -56,7 +56,7 @@
                         @php
                             $categoryAttribute = $categoryAttributes->where('attribute_id', $attribute->id)->first();
 
-                            $options = (isset($categoryAttribute->id) && !empty($categoryAttribute->options) ? json_decode($categoryAttribute->options, true) : []); 
+                            $options = (isset($categoryAttribute->id) && !empty($categoryAttribute->options) ? json_decode($categoryAttribute->options, true) : []);
                         @endphp
                             <div class="col-md-6 mb-3 attributes attribute-{{ $attribute->id }}" style="display: none">
                                 <div class="row">
@@ -76,7 +76,7 @@
                                                                 @endforeach
                                                                 @endif
                                                             </select>
-                                                        </div> 
+                                                        </div>
                                                     </div>
                                                     <div class="col-md-3 pl-0">
                                                         <label class="mb-1" for="attribute-serial-{{ $attribute->id }}">
@@ -84,7 +84,7 @@
                                                         </label>
                                                         <div class="input-group input-group-md mb-3 d-">
                                                             <input type="number" name="attributeSerials[{{ $attribute->id }}]" id="attribute-serial{{ $attribute->id }}" value="{{ isset($categoryAttribute->serial) ? $categoryAttribute->serial : 1 }}" class="form-control text-right" min="1">
-                                                        </div> 
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -130,13 +130,13 @@
         $(".attribute-active").click(function()
         {
         $("#attributes").prop('disabled', false);
-        });  
+        });
 
         $(".supplier-active").click(function()
         {
         $("#attributes").prop('disabled', true);
         });
-        
+
     }
 </script>
 @endsection

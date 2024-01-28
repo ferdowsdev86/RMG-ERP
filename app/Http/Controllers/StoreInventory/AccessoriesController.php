@@ -41,11 +41,11 @@ class AccessoriesController extends Controller
                 "gd.id"
             )
             ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
-            // ->leftJoin(
-            //     "mr_order_entry as ord",
-            //     "ord.order_id",
-            //     "gd.order_id"
-            // )
+            ->leftJoin(
+                "mr_order_entry as ord",
+                "ord.order_id",
+                "gd.order_id"
+            )
             ->leftJoin(
                 "mr_style as stl",
                 "stl.stl_id",
@@ -77,6 +77,7 @@ class AccessoriesController extends Controller
                 "a.mr_cat_item_id",
                 "g.mr_supplier_id",
                 "stl.stl_no",
+                "ord.order_code",
                 "g.mr_buyer_b_id",
                 "g.challan_no",
                 "a.stl_id as mr_style_stl_id",
@@ -215,7 +216,8 @@ class AccessoriesController extends Controller
 
         DB::beginTransaction();
         try {
-            $unit_id = DB::table('mbm_store_inventory.st_warehouse')->where('id', $input['ware_house_id'])->pluck('unit_id')->first();
+            // dd($input);
+            $unit_id = DB::table('mbm_store_inventory.st_warehouse')->where('id', $input['warehouse_id'])->pluck('unit_id')->first();
             // get gate in details
             $getGid = DB::table('mbm_store_inventory.gate_in_details as gd')
                 ->select('gd.id', 'gd.cm_pi_details_id', 'gd.pi_id')

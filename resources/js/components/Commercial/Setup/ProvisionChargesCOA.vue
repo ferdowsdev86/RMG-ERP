@@ -84,9 +84,6 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
-                                                        </template>
 
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
@@ -510,8 +507,6 @@ export default {
                     {
                         if(this.fields.imp_exp)
                         {
-                            if(this.fields.provision_status)
-                            {
                                 this.btnLoader = true;
                                 axios.post('provision-charges-coa',this.fields)
                                 .then(res => {
@@ -526,9 +521,6 @@ export default {
                                 .catch(err=>{
                                     console.log(err);
                                 });
-                            }else{
-                                $.notify('Is provision is required','error');
-                            }
                         }else{
                             $.notify('Import/Export is required','error');
                         }

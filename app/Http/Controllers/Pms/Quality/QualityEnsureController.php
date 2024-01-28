@@ -233,7 +233,6 @@ class QualityEnsureController extends Controller
      */
     public function save(Request $request)
     {
-
         $model = GoodsReceivedItem::findOrFail($request->id);
 
         $product = Product::findOrFail($model->product_id);
@@ -439,6 +438,10 @@ class QualityEnsureController extends Controller
                         $requisitionItem->qc_qty = $this_qc_qty;
                         $requisitionItem->save();
 
+                        if($requisitionItem->parent_id)
+                        {
+                            $referemceRequisitionItem = RequisitionItem::find($requisitionItem->parent_id)->update(['qc_qty' =>  $this_qc_qty]);
+                        }
                         $qc_qty = ($qc_qty - $this_qc_qty);
                     }
                 }
@@ -446,7 +449,12 @@ class QualityEnsureController extends Controller
                     $requisitionItem = RequisitionItem::whereIn('requisition_id', $requisitions)->where('product_id', $goodsReceivedItem->product_id)->first();
                     $requisitionItem->qc_qty = ($requisitionItem->qc_qty+round($qc_qty));
                     $requisitionItem->save();
-
+                    if($requisitionItem->parent_id)
+                    {
+                        $referemceRequisitionItem = RequisitionItem::find($requisitionItem->parent_id);
+                        $referemceRequisitionItem->qc_qty = ($referemceRequisitionItem->qc_qty+round($qc_qty));
+                        $referemceRequisitionItem->save();
+                    }
                     // array_push($array, [
                     //     'percentage' => $percentage,
                     //     'r' => $requisitionItem->qty,

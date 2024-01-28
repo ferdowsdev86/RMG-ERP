@@ -3,23 +3,37 @@ namespace App\Services\BillTracking;
 
 use DB;
 use App\Models\PmsModels\IOUPO;
+use App\Models\PmsModels\Suppliers;
+use App\Models\Transport\TrVehicle;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Transport\TrSupplier;
 use App\Models\PmsModels\IOUAdjustment;
+use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
 use App\Models\BillTracking\Setup\BillType;
+use App\Models\Commercial\CNFAgent;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
-use App\Models\PmsModels\Suppliers;
-use App\Models\Transport\TrVehicle;
+use App\Models\PmsModels\Accounts\ChequeBookPage;
+use App\Models\PmsModels\Accounts\ChequeRegister;
 
 class BillTrackingService
 {
     protected $financeService;
     protected const PAYMENT_TYPE = [1 => 'cash',2=>'bank-transfer',3=>'others-gl'];
+    protected const SUPPLIER_TYPE = [
+        1 => 'App\Models\Merch\Supplier',
+        2 => 'App\Models\PmsModels\Suppliers',
+        3 => 'App\Models\Transport\TrSupplier',
+        4 => 'App\Models\Commercial\Setup\ShippingCompany',
+        5 => 'App\Models\Commercial\Setup\ExportForwarder',
+        6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        7 => 'App\Models\Transport\TrVehicle',
+        8 => 'App\Models\Commercial\CNFAgent',
+    ];
     public function __construct(FinanceService $financeService)
     {
         $this->financeService = $financeService;
@@ -50,7 +64,7 @@ class BillTrackingService
         return $query;
     }
 
-    public function journal($billReceive)
+    public function journal($billReceive,$approval)
     {
         $data['status'] = false;
         DB::beginTransaction();
@@ -59,6 +73,8 @@ class BillTrackingService
             $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            $bill_rcv_credit_acc_id = $bill_rcv_credit_account =  '';
+
             $iouData = '';
             $total_aj_amount = 0;
             if($billReceive->iou_id)
@@ -70,7 +86,7 @@ class BillTrackingService
 
                 if(!$iou_po->isEmpty())
                 {
-                    $bill_amount = $billReceive->amount;
+                    $bill_amount = $billReceive->amount + ($billReceive->receivable_amount ? $billReceive->receivable_amount : 0);
                     foreach  ($iou_po as $key => $value) {
                         if($bill_amount > 0)
                         {
@@ -96,145 +112,20 @@ class BillTrackingService
                 $iou_data->save();
                 $iouData = $iou_data;
             }
-// dd($billReceive->amount,$total_aj_amount,$billReceive->employee_return_amount);
-            if($billReceive->bill_receive_type == 1)
+
+            if($billReceive->payment_method == 1)
             {
-                $supplier = $this->supplier_info($billReceive);
-                $debit_acc_id = $supplier['credit_account_id'];
-                $credit_acc_id = $iouData ? $iouData->dr_coa_id : $billReceive->coa_id;
-
-                if($debit_acc_id && $credit_acc_id)
-                {
-                    $comm_invoice = !$billReceive->com_invoice->isEmpty() ? implode(', ',collect($billReceive->com_invoice)->pluck('invoice_no')->all()) : '';
-                    $invoice = !$billReceive->invoice->isEmpty() ? implode(', ',collect($billReceive->invoice)->pluck('invoice')->all()) : '';
-                    $trucks = !$billReceive->truck_no->isEmpty() ? implode(', ',collect($billReceive->truck_no)->pluck('truck_no')->all()) : '';
-
-                    $json_details = [];
-                    $json_details[] =  ['key'=> 'Bill No.','value'=> $billReceive->invoice_no];
-                    if($comm_invoice)
-                    {
-                        $json_details[] =  ['key'=> 'Invoice No.','value'=> $comm_invoice];
-                    }
-                    // if($invoice)
-                    // {
-                    //     $json_details[] =  ['key'=> 'Invoice No.','value'=> $invoice];
-                    // }
-                    if($trucks)
-                    {
-                        $json_details[] =  ['key'=> 'Truck No.','value'=> $trucks];
-                    }
-                    if($supplier['supplier_name'])
-                    {
-                        $json_details[] =  ['key'=> $supplier['supplier_category'],'value'=> $supplier['supplier_name']];
-                    }
-                    if($iouData)
-                    {
-                        $json_details[] =   ['key'=> 'IOU NO.','value'=> $iouData->iou_code];
-                        $json_details[] =  ['key'=> 'EMPLOYEE','value'=> $iouData->employee->name.' ['.$iouData->employee->associate_id.']'];
-                    }
-                    $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
-                    $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
-                    $json_data = (object)[
-                        'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
-                        'show_json_data' => 1,
-                        'details' => $json_details,
-                        'subject_id' => $billReceive->id,
-                        'subject_type' => 'bill_settlement',
-                    ];
-
-                    $item_data = [];
-
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $debit_acc_id,
-                        'debit' => $billReceive->amount,
-                        'credit' => 0,
-                        'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
-                        'type' => 'bill_settlement',
-                        'source' => $billReceive->id
-                    ]);
-
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' =>  $credit_acc_id,
-                        'debit' => 0,
-                        'credit' => $billReceive->amount,
-                        'narration' => $iouData ? "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."] Employee  ". $iouData->employee->name.' ['.$iouData->employee->associate_id.']'  : $billReceive->bill->bill_type." bill Settlement :: ".$billReceive->acc_head->name." [Bill NO:: ".$billReceive->invoice_no."]",
-                        'type' => 'bill_settlement',
-                        'source' => $billReceive->id,
-                    ]);
-
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
-                    if($billReceive->supplier_id)
-                    {
-                        if($billReceive->bill_receive_type == 1 && $billReceive->tr_bill_type->ledger == 1)
-                        {
-                            if(!$billReceive->invoice->isEmpty())
-                            {
-                                foreach ($billReceive->invoice as $key => $value) {
-                                    $supplier_ledger = (object)[
-                                        'supplier_id' => $billReceive->supplier_id,
-                                        'date' => date('Y-m-d'),
-                                        'debit' => $value->amount,
-                                        'credit' => 0,
-                                        'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
-                                        'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
-                                        'notes' => $value->description,
-                                        'bank_account_id' => 0,
-                                        'supplier_payment_id' => 0,
-                                        'exchange_rate_id' =>  $exchangeRateId,
-                                        'supplier_type'=> $supplier['supplier_type']
-                                    ];
-                                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
-                                }
-                            }
-                        }else{
-                            $supplier_ledger = (object)[
-                                'supplier_id' => $billReceive->supplier_id,
-                                'date' => date('Y-m-d'),
-                                'debit' => $billReceive->amount,
-                                'credit' => 0,
-                                'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
-                                'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
-                                'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
-                                'bank_account_id' => 0,
-                                'supplier_payment_id' => 0,
-                                'exchange_rate_id' =>  $exchangeRateId,
-                                'supplier_type'=> $supplier['supplier_type']
-                            ];
-                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
-                        }
-
-                    }
-
-                    if($iouData)
-                    {
-                        EmployeeLedger::create([
-                            'employee_id' => $iouData->employee_id,
-                            'date' => date('Y-m-d'),
-                            'debit' => 0,
-                            'credit' => $billReceive->amount,
-                            'payment_type' => 'cash',
-                            'payment_details' => 'IOU Adjustment',
-                            'notes' => "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."]",
-                            'bank_account_id' => 0,
-                            'exchange_rate_id' => $exchangeRateId,
-                            'subject_type' => 'App\Models\PmsModels\IOU',
-                            'subject_id'   => $iouData->id
-                        ]);
-                    }
-
-                    if($journal['success'] == true)
-                    {
-                        $data['status'] = true;
-                    }else{
-                        $data['message'] = 'Failed!';
-                    }
-                }else{
-                    $data['message'] = 'Failed! No Ledger Account Found';
-                }
-
-            }elseif ($billReceive->bill_receive_type == 13) {
+                $bill_rcv_credit_acc_id  = $default_coa['cash_in_hand_account'];
+                $bill_rcv_credit_account =  "Cash in hand for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
+            }elseif($billReceive->payment_method == 2){
+                $pms_bank = DB::table('pms.bank_accounts')->select('bank_name','number','chart_of_account_id')->where('id',$billReceive->bank_id)->first();
+                $bill_rcv_credit_acc_id  = $pms_bank->chart_of_account_id;
+                $bill_rcv_credit_account =  $pms_bank->bank_name.' ('.$pms_bank->number.')'." for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]";
+            }else{
+                $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
+                $bill_rcv_credit_account = 'IOU '.($iouData ? $iouData->iou_code.' Adjustment '.$iouData->employee->name.' ['.$iouData->employee->associate_id.']'."for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]" : '');
+            }
+            if ($billReceive->bill_receive_type == 13) {
 
                 $supplier = $this->supplier_info($billReceive);
                 $debit_acc_id = $supplier['credit_account_id'];
@@ -339,7 +230,7 @@ class BillTrackingService
                 }else{
                     $data['message'] = 'No Insurance Data Found!';
                 }
-            }elseif ($billReceive->bill_receive_type == 22) {
+            }elseif ($billReceive->bill_receive_type == 22 && $billReceive->subject->type == 'Internal') {
 
                 $import_bill_master = $billReceive->subject;
                 $import_bill_child  = DB::table('mbmcomm.cf_import_bill_child')
@@ -380,7 +271,8 @@ class BillTrackingService
                     if($type->amount > 0 && (isset($type->coa_id) && !empty($type->payable_coa_id)))
                     {
                         $provision_cost = isset($import_provision_journal[$type->coa_id]) ? $import_provision_journal[$type->coa_id] : 0;
-                        $misc_cost_diff = $provision_cost - $type->amount;
+                        $misc_cost_diff = $provision_cost > 0 ? $provision_cost - $type->amount : 0;
+
                         $total_amount = number_format($type->amount,2,'.','');
                         $json_data = (object)[
                             'source_point' => "C&F Import Charge (".$type->name.") Settlement",
@@ -457,7 +349,7 @@ class BillTrackingService
             }else{
                 $supplier = $this->supplier_info($billReceive);
                 $debit_acc_id = $supplier['credit_account_id'];
-                $credit_acc_id = $iouData ? $iouData->dr_coa_id : $billReceive->coa_id;
+                $credit_acc_id = $bill_rcv_credit_acc_id;
 
                 if($debit_acc_id && $credit_acc_id)
                 {
@@ -487,8 +379,17 @@ class BillTrackingService
                     {
                         $json_details[] =   ['key'=> 'IOU NO.','value'=> $iouData->iou_code];
                         $json_details[] =  ['key'=> 'EMPLOYEE','value'=> $iouData->employee->name.' ['.$iouData->employee->associate_id.']'];
+                        $json_details[] =   ['key'=> 'IOU AMOUNT','value'=> $billReceive->total_iou_amount];
                     }
                     $json_details[] =  ['key'=> 'AMOUNT','value'=> $billReceive->amount];
+                    if($billReceive->payable_amount > 0)
+                    {
+                        $json_details[] =  ['key'=> 'PAYABLE AMOUNT','value'=> $billReceive->payable_amount];
+                    }
+                    if($billReceive->receivable_amount > 0)
+                    {
+                        $json_details[] =  ['key'=> 'RECEIVABLE AMOUNT','value'=> $billReceive->receivable_amount];
+                    }
                     $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
                     $json_data = (object)[
                         'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
@@ -511,58 +412,109 @@ class BillTrackingService
                     ]);
 
 
-                    if($billReceive->employee_return_amount > 0)
+                    if($billReceive->payable_amount > 0)
                     {
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $credit_acc_id,
+                            'chart_of_account_id' =>  $credit_acc_id,
                             'debit' => 0,
-                            'credit' => $total_aj_amount,
-                            'narration' => "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."] Employee  ". $iouData->employee->name.' ['.$iouData->employee->associate_id.']',
-                            'type' => 'bill_cash_return',
+                            'credit' => $billReceive->amount -  $billReceive->payable_amount,
+                            'narration' => $bill_rcv_credit_account,
+                            'type' => 'bill_settlement',
+                            'source' => $billReceive->id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $default_coa['cash_in_hand_account'],
+                            'debit' => 0,
+                            'credit' => $billReceive->payable_amount,
+                            'narration' => "Cash payment to Employee  ". $iouData->employee->name." [".$iouData->employee->associate_id."] for bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                            'type' => 'bill_settlement',
+                            'source' => $billReceive->id
+                        ]);
+                    }elseif($billReceive->receivable_amount > 0){
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' =>  $credit_acc_id,
+                            'debit' => 0,
+                            'credit' => $billReceive->amount + $billReceive->receivable_amount,
+                            'narration' => $bill_rcv_credit_account,
+                            'type' => 'bill_settlement',
+                            'source' => $billReceive->id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $default_coa['cash_in_hand_account'],
+                            'debit' => $billReceive->receivable_amount,
+                            'credit' => 0,
+                            'narration' => "Cash received for IOU $iouData->iou_code Adjustment from Employee ". $iouData->employee->name." [".$iouData->employee->associate_id."] to bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                            'type' => 'bill_settlement',
                             'source' => $billReceive->id
                         ]);
 
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' =>  $billReceive->coa_id,
-                            'debit' => 0,
-                            'credit' => $billReceive->employee_return_amount,
-                            'narration' => $billReceive->acc_head->name." payment to Employee  ". $iouData->employee->name." [".$iouData->employee->associate_id."] :: [Bill NO:: ".$billReceive->invoice_no."]",
-                            'type' => 'bill_cash_return',
-                            'source' => $billReceive->id,
-                        ]);
                     }else{
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' =>  $credit_acc_id,
                             'debit' => 0,
                             'credit' => $billReceive->amount,
-                            'narration' => $iouData ? "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."] Employee  ". $iouData->employee->name.' ['.$iouData->employee->associate_id.']'  : $billReceive->bill->bill_type." bill Settlement :: ".$billReceive->acc_head->name." [Bill NO:: ".$billReceive->invoice_no."]",
+                            'narration' => $bill_rcv_credit_account,
                             'type' => 'bill_settlement',
                             'source' => $billReceive->id,
                         ]);
                     }
-
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement', $item_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+
                     if($billReceive->supplier_id)
                     {
+                        $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');
                         $supplier_ledger = (object)[
                             'supplier_id' => $billReceive->supplier_id,
                             'date' => date('Y-m-d'),
                             'debit' => $billReceive->amount,
                             'credit' => 0,
                             'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
-                            'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
-                            'notes' => $billReceive->bill->bill_type." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
+                            'payment_details' => $bill_type_text.' Bill Settlement',
+                            'notes' => $bill_type_text." Bill Settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
                             'bank_account_id' => 0,
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchangeRateId,
                             'supplier_type'=> $supplier['supplier_type']
                         ];
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
+
+                        if($billReceive->bank_id){
+                            $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->where('cb.bank_account_id',$billReceive->bank_id)
+                            ->whereNull('cbp.entry_id')
+                            ->select('cbp.id')
+                            ->orderBy('cbp.id','asc')
+                            ->first();
+
+                            if($cheque_book_page)
+                            {
+                                $register = ChequeRegister::create([
+                                    'bank_account_id' => $billReceive->bank_id,
+                                    'entry_id' => $journal['entry']->id,
+                                    'supplier_ledger_id' => $supplier_ledger_data['id'],
+                                    // 'cheque_number' => $cheque_number,
+                                    'cheque_date' => date('Y-m-d'),
+                                    'source' => 'bank-payment',
+                                    'type' => 'cheque',
+                                    'debit_credit' => 'C',
+                                    'amount' => $billReceive->amount,
+                                    'narration' => $approval->comment,
+                                    'cheque_book_page_id' => $cheque_book_page->id,
+                                    'subject_type' => self::SUPPLIER_TYPE[$supplier['supplier_type']],
+                                    'subject_id' => $billReceive->supplier_id,
+                                ]);
+                                ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                                BillReceive::find($billReceive->id)->update(['cheque_register_id'=>$register->id]);
+                            }
+                        }
                     }
-                    if($iouData)
+                    if($iouData && $total_aj_amount > 0)
                     {
                         EmployeeLedger::create([
                             'employee_id' => $iouData->employee_id,
@@ -577,23 +529,25 @@ class BillTrackingService
                             'subject_type' => 'App\Models\PmsModels\IOU',
                             'subject_id'   => $iouData->id
                         ]);
+                        // if($billReceive->receivable_amount > 0)
+                        // {
+                        //     EmployeeLedger::create([
+                        //         'employee_id' => $iouData->employee_id,
+                        //         'date' => date('Y-m-d'),
+                        //         'debit' => 0,
+                        //         'credit' => $billReceive->receivable_amount,
+                        //         'payment_type' => 'cash',
+                        //         'payment_details' => 'Cash Adjustment',
+                        //         'notes' => "Cash received :: [Bill NO:: ".$billReceive->invoice_no."]",
+                        //         'bank_account_id' => 0,
+                        //         'exchange_rate_id' => $exchangeRateId,
+                        //         'subject_type' => 'App\Models\BillTracking\BillReceive',
+                        //         'subject_id'   => $billReceive->id
+                        //     ]);
+                        // }
                     }
-                    if($billReceive->employee_return_amount > 0)
-                    {
-                        EmployeeLedger::create([
-                            'employee_id' => $iouData->employee_id,
-                            'date' => date('Y-m-d'),
-                            'debit' => $billReceive->employee_return_amount,
-                            'credit' => 0,
-                            'payment_type' => 'cash',
-                            'payment_details' => 'Bill Payment',
-                            'notes' => $billReceive->acc_head->name." payment :: [Bill NO:: ".$billReceive->invoice_no."]",
-                            'bank_account_id' => 0,
-                            'exchange_rate_id' => $exchangeRateId,
-                            'subject_type' => 'App\Models\BillTracking\BillReceive',
-                            'subject_id'   => $billReceive->id
-                        ]);
-                    }
+                    BillReceive::find($billReceive->id)->update(['coa_id'=>$credit_acc_id]);
+
 
                     if($journal['success'] == true)
                     {
@@ -917,6 +871,11 @@ class BillTrackingService
                 $supplier_name = $pms_supplier->name;
                 $credit_account_id = $pms_supplier->payable_account_id;
                 $stype = 2;
+            }elseif ($billType->supplier_type == 7) {
+                $cnf_agent = CNFAgent::findOrFail($billReceive->supplier_id);
+                $supplier_name = $cnf_agent->name;
+                $credit_account_id = $cnf_agent->payable_account_id;
+                $stype = 8;
             }
         }else{
             $supplier_name = $billReceive->supplier_name;

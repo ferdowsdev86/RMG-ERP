@@ -166,6 +166,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         Route::resource('/accessories', AccessoriesController::class);
         Route::get('/accessories_final_inventory-roll', 'AccessoriesController@rollList');
+        // bin inventory
+        Route::get('/bin_inventory', 'FinalInventoryController@binIndex');
+        Route::post('/bin_inventory_store', 'FinalInventoryController@binStore');
     });
 
 
@@ -237,6 +240,9 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
     Route::get('po-search', 'StoreInventory\Reports\ReportBuilderController@po_search');
     Route::get('order-search', 'StoreInventory\Reports\ReportBuilderController@order_search');
     Route::get('invoice-comment/{gate_in_id}', 'StoreInventory\Reports\ReportBuilderController@inspection_comment');
+    Route::get('po-search', 'StoreInventory\Reports\ReportBuilderController@po_search');
+    Route::get('challan-item', 'StoreInventory\Reports\ReportBuilderController@challanItem');
+    Route::get('challan-inventory', 'StoreInventory\Reports\ReportBuilderController@challanInv');
 });
 
 // issue pending
@@ -311,3 +317,4 @@ Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventor
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
     Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });
+// 

@@ -462,6 +462,7 @@ class DirectIssueController extends Controller
         $buyer_id = $request->buyer_id ?? "";
         $style_id = $request->style_id ?? "";
         $unit_id = $request->unit_id ?? "";
+        $search_order = $request->search_order ?? "";
         $query = DB::table('st_dir_material_stocks')
             ->select('id', 'category', 'hr_unit_id', 'uom', 'mr_buyer_id', 'item_name', 'mr_style_no', 'clr_name', 'size', 'shade', 'art_name', 'stock_qty', 'mr_order_no', 'mr_po_no', 'unit_price')
             ->where('mr_buyer_id', $buyer_id)
@@ -471,6 +472,9 @@ class DirectIssueController extends Controller
             $query->where('category', [2,3]);
         }elseif($request->type == 1){
             $query->where('category', [1]);
+        }
+        if($search_order != ''){
+            $query->where('mr_order_no', 'like', '%'.$search_order.'%');
         }
         $data = $query->get();
         if($request->stage == '1'){

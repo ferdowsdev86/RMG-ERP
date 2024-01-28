@@ -24,7 +24,8 @@ class RequisitionItem extends Model
         'particulars',
         'import_bill_tc_id',
         'amount',
-        'price'
+        'price',
+        'parent_id'
     ];
 
     public function requisition()

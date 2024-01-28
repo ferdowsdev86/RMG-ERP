@@ -74,17 +74,17 @@
                                                                 {{ dateFormat(row.cheque_date) }}
                                                             </template>
                                                             <template v-else-if="column.key === 'amount'">
-                                                                {{ new Intl.NumberFormat('en-IN').format(row.amount) }}
+                                                                {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
                                                             </template>
                                                             <template v-else-if="column.key === 'status'">
-                                                                <template v-if="parseInt(row.cheque_book_page.print_status) === 1">
-                                                                    <span class="btn btn-info btn-sm">Printed</span>
+                                                                <template v-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 0">
+                                                                    <span class="btn btn-primary btn-sm"><i class="fa fa-print" aria-hidden="true"></i> Printed</span>
                                                                 </template>
-                                                                <template v-else-if="parseInt(row.cheque_book_page.is_damaged) === 1">
-                                                                    <span class="btn btn-danger btn-sm">Damaged</span>
+                                                                <template v-else-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 1">
+                                                                    <span class="btn btn-danger btn-sm"><i class="fa fa-exclamation-triangle"></i>Damaged</span>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <span class="btn btn-warning btn-sm">Pending</span>
+                                                                    <span class="btn btn-warning btn-sm"><i class="fa fa-clock-o" aria-hidden="true"></i> Pending</span>
                                                                 </template>
                                                             </template>
                                                             <template v-else>
@@ -97,9 +97,6 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
-                                                        </template>
 
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
@@ -108,10 +105,10 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewItem(row)"><i class="ace-icon fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                                        @click="viewItem(row)"><i class="ace-icon fa fa-eye text-primary bigger-120"></i> <span class="text-black">View</span>
                                                                     </a>
                                                                     <a v-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="damageItem(row)"><i class="ace-icon fa fa-minus-circle bigger-120"></i> <span class="text-black">Damage</span>
+                                                                        @click="damageItem(row)"><i class="fa fa-exclamation-triangle text-danger bigger-120"></i> <span class="text-black">Damage</span>
                                                                     </a>
                                                                 </div>
                                                             </div>
@@ -179,27 +176,52 @@
                     <div class="modal-body" style="padding-top: 0;">
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 10px 0 0 0;">
-                                <div class="card" style="z-index: 9 !important">
-                                    <div style="width:190mm;height:88mm;border:1px solid #bbb;position: relative;" id="printArea">
-                                        <div style="position: absolute;top: 18mm;right: 10mm;letter-spacing: 4mm;">{{ chequeDateFormat(viewData.cheque_date) }}</div>
-                                        <div style="position: absolute;top: 30mm;left: 20mm;text-transform: uppercase;">{{ viewData.subject.name }}</div>
-                                        <div style="position: absolute;top: 42mm;left: 35mm;width:80mm;text-transform: uppercase;">
-                                           {{ convertNumberToWords(parseFloat(viewData.amount).toFixed(2),'BDT')}}
+                                <div class="row mb-5" v-if="parseInt(viewData.cheque_book_page.print_status) === 0" >
+                                    <div class="col-md-3">
+                                        <div class="form-group has-float-label">
+                                            <template v-if="chequeDateEditMode">
+                                                <input type="date" v-model="cheque_date" class="form-control" id="cheque_date" />
+                                            </template>
+                                            <template v-else>
+                                                <input type="text" v-model="cheque_date" class="form-control" id="cheque_date" readonly />
+                                            </template>
+
+                                            <label for="cheque_date">Date</label>
                                         </div>
-                                        <div style="position: absolute;top: 45mm;right: 50mm;"><span>= </span><span>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(viewData.amount) }}</span></div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" title="Close" class="btn btn-sm btn-danger" v-if="chequeDateEditMode" @click="chequeDateEditMode = !chequeDateEditMode"><i class="fa fa-window-close"></i></button>
+                                        <button type="button" v-if="!chequeDateEditMode" title="Edit" class="btn btn-sm btn-primary" @click="chequeDateEditMode = !chequeDateEditMode"><i class="fa fa-edit"></i></button>
+                                        <button type="button" v-else title="Update" class="btn btn-sm btn-success" @click="chequeDateUpdate"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-square"></i></button>
+                                    </div>
+                                </div>
+                                <div class="card" style="z-index: 9 !important">
+                                    <div style="width:190mm;height:89mm;border:1px solid #bbb;position: relative;font-weight: bold;" id="printArea">
+                                        <div style="position: absolute;top: 20mm;left: 1mm;font-size: 12px;border-top: 1px solid black;border-bottom: 1px solid black;rotate: -35deg;" v-if="viewData.type == 'cheque'">A/C PAYEE</div>
+                                        <div style="position: absolute;top: 18mm;right: 14mm;letter-spacing: 4.3mm;font-size: 12px;">{{ chequeDateFormat(viewData.cheque_date) }}</div>
+                                        <div style="position: absolute;top: 33mm;left: 16mm;text-transform: uppercase;font-size: 12px;">{{ viewData.type == 'cheque' ? viewData.subject.name :'CASH' }}</div>
+                                        <div style="position: absolute;top: 40mm;left: 32mm;width:80mm;text-transform: uppercase;font-size: 12px;line-height: 20px;">
+                                           {{ convertNumberToWords(parseFloat(viewData.amount).toFixed(2),'BDT')}} ONLY
+                                        </div>
+                                        <div style="position: absolute;top: 45mm;right: 45mm;font-size: 12px;"><span>= </span><span>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(viewData.amount) }}</span></div>
+                                        <div style="position: absolute;top: 54mm;left: 85mm;font-size: 10px;text-align: center;">
+                                            <p style="margin: 0 0 10mm 0;padding:0;font-size: 10px;">{{ viewData.bank_account.name }}</p>
+                                            <p style="margin: 0;padding:0;font-size: 10px;">Authorized Signature</p>
+                                        </div>
+                                        <div style="position: absolute;top: 54mm;left: 140mm;font-size: 10px;text-align: center;">
+                                            <p style="margin: 0 0 10mm 0;padding:0;font-size: 10px;">{{ viewData.bank_account.name }}</p>
+                                            <p style="margin: 0;padding:0;font-size: 10px;">Authorized Signature</p>
+                                        </div>
+                                        <div id="print-text" v-if="parseInt(viewData.cheque_book_page.print_status) === 1 && parseInt(viewData.cheque_book_page.is_damaged) === 0">PRINTED</div>
+                                        <div id="damage-text" v-if="parseInt(viewData.cheque_book_page.is_damaged) === 1">DAMAGED</div>
                                     </div>
                                 </div>
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Print' ? printCheque() : damageCheque()">
-                                            <template v-if="modalType === 'Damage'">
-                                                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>
-                                            </template>
-                                            <template v-else>
-                                                <i class="las la-print"></i>
-                                            </template>
-                                            {{ modalType === 'Print' ? 'Print' : 'Update' }}</button>
+                                        <button v-if="parseInt(viewData.cheque_book_page.print_status) === 0" type="button" id="splTrackDone"
+                                         class="btn btn-primary btn-sm text-white" @click="printCheque()">
+                                           <i class="las la-print"></i> Print</button>
                                     </div>
                                 </div>
                             </div>
@@ -209,7 +231,63 @@
             </div>
         </div>
 
+        <div id="splTrack-modal" v-if="confirmDialog" tabindex="-1"  role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
+             style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
+             aria-modal="true">
+            <div role="document" class="modal-dialog modal-md right-modal-width">
+                <div class="modal-content">
 
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12 text-center py-5">
+                                    <h4 class="font-weight-bold text-black">Are you sure you want to void the check on page {{ viewData.cheque_book_page.page_number }} of this checkbook and replace it with a new page?</h4>
+
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group has-float-label has-required">
+                                        <textarea v-model="damage_reason" class="form-control" @input="btnDisable = damage_reason.length > 0 ? false : true" style="height:120px !important;"></textarea>
+                                        <label>Damage Reason</label>
+                                    </div>
+                                </div>
+                                <div class="col-12 text-right py-5">
+                                    <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                            data-original-title="Back" class="btn btn-danger btn-sm" @click="confirmDialog = false"><i class="fa fa-window-close"></i> Close</button>
+
+                        <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :disabled="btnDisable"
+                            data-original-title="Back" class="btn btn-success btn-sm"
+                            @click="changeChequeDamageStatus()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-square"></i> Yes, Please Proceed</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div id="splTrack-modal" v-if="newChequeBookPage" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
+             style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
+             aria-modal="true">
+            <div role="document" class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-12 text-center py-5">
+                                        <h4 class="font-weight-bold text-black">Your cheque book new page no is {{ newChequeBookPageNo }}</h4>
+                                    </div>
+                                    <div class="col-12 text-center pb-5">
+                                        <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                               data-original-title="Back" class="btn btn-danger btn-sm" @click="newChequeBookPage = false"><i class="fa fa-window-close"></i> Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -220,11 +298,18 @@ export default {
     data() {
         return {
             btnLoader:false,
+            btnDisable:true,
             dialog: false,
             printForm: false,
             damageForm: false,
+            confirmDialog: false,
+            chequeDateEditMode: false,
+            newChequeBookPage: false,
+            newChequeBookPageNo:'',
+            damage_reason:'',
             modalType:'Print',
             modalTitle:'',
+            cheque_date:'',
             fields:{},
             files: [],
             consignments: [],
@@ -450,57 +535,107 @@ export default {
             this.viewData = {};
             this.viewData = {...data};
             this.dialog = true;
-            this.damageForm = false;
+            this.chequeDateEditMode= false;
+            this.newChequeBookPage= false;
+            this.newChequeBookPageNo='';
             this.printForm = true;
+            this.cheque_date = data.cheque_date;
             this.modalType = 'Print';
-            this.modalTitle = `Print Cheque`;
+            this.modalTitle = `Cheque Page NO. ${data.cheque_book_page.page_number}`;
         },
         damageItem(data){
             this.viewData = {};
             this.viewData = {...data};
-            this.dialog = true;
-            this.printForm = false;
-            this.damageForm = true;
-            this.modalType = 'Damage';
-            this.modalTitle = `Damage Cheque`;
+            this.confirmDialog = true;
+            this.btnDisable = true;
+            this.btnLoader = false;
         },
+        async changeChequeDamageStatus()
+        {
+            if(this.btnDisable)
+            {
+                return;
+            }
+            try {
+                this.btnDisable = true;
+                this.btnLoader = true;
+                await axios.post('cheque-damage-status-update',{id:this.viewData.id,cheque_book_page_id:this.viewData.cheque_book_page.id,damage_reason:this.damage_reason})
+                .then(res => {
+                    this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.getListData();
+                        this.confirmDialog=false;
+                        this.newChequeBookPageNo = res.data.page_no;
+                        this.newChequeBookPage = true;
 
-        save(){
-            this.btnLoader = true;
-            this.errors = {};
-            axios.post('bill-type',this.fields)
-            .then(res => {
-                this.btnLoader = false;
-                $.notify(res.data.message,res.data.status);
-                if(res.data.status === 'success')
-                {
-                    this.dialog=false;
-                    this.getListData();
-                }else{
-                    this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            } catch (error) {
+                console.log(error);
+            } finally {
+                this.btnDisable = false;
+            }
+
+        },
+        chequeDateUpdate()
+        {
+            if(this.cheque_date)
+            {
+                const currentDate = new Date();
+                const chequeDate = new Date(this.cheque_date);
+
+                if (chequeDate < currentDate) {
+                    $.notify("Please select the current date or a date in the future.","error");
+                } else {
+                    this.btnLoader = true;
+                    axios.post('cheque-date-update',{id:this.viewData.id,cheque_date:this.cheque_date})
+                    .then(res => {
+                        this.btnLoader = false;
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.viewData.cheque_date =  this.cheque_date;
+                            this.chequeDateEditMode = false;
+                        }
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
                 }
-
-            })
-            .catch(err=>{
-                console.log(err);
-            });
-
+            }
         },
+
         printCheque()
         {
-            var base_url = window.location.origin;
-            var print = new SimplePrint({
-                styles: [
-                    // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/finance/cheque-book.css",
-                ],
-            });
-            print.render(document.getElementById("printArea"));
-        },
-        damageCheque()
-        {
+            axios.post('cheque-print-status-update',{cheque_book_page_id:this.viewData.cheque_book_page.id})
+                .then(res => {
+                    if(res.data.status === 'success')
+                    {
+                        this.viewData.cheque_date = this.cheque_date;
+                        this.viewData.cheque_book_page.print_status = 1;
+                        var base_url = window.location.origin;
+                        var print = new SimplePrint({
+                            styles: [
+                                // base_url + "/assets/css/bootstrap-5-2-0.css",
+                                base_url + "/assets/css/print/finance/cheque-book.css",
+                            ],
+                        });
+                        print.render(document.getElementById("printArea"));
+                    }else{
+                        $.notify('Error on print!','error');
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
 
         },
+
         dateFormat(date)
         {
             return moment(date).format('DD-MM-YYYY');
@@ -949,4 +1084,31 @@ table#app-table tr th {
     background: #2fa360 !important;
     color: #fff !important;
 }
+#damage-text
+{
+    color: red;
+    font-weight: bold;
+    font-size: 45px;
+    transform: rotate(-50deg);
+    -webkit-transform: rotate(-50deg);
+    opacity: 0.4;
+    position: absolute;
+    top: 35%;
+    left: 30%;
+    border: 10px double red;
+}
+#print-text
+{
+    color: #089bab;
+    font-weight: bold;
+    font-size: 45px;
+    transform: rotate(-50deg);
+    -webkit-transform: rotate(-50deg);
+    opacity: 0.4;
+    position: absolute;
+    top: 35%;
+    left: 30%;
+    border: 10px double #089bab;
+}
+
 </style>

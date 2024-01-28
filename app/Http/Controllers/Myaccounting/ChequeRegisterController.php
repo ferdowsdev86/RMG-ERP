@@ -9,6 +9,7 @@ use \App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use \App\Models\PmsModels\Accounts\Tag;
+use App\Models\BillTracking\BillReceive;
 use \App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\SupplierLedgers;
 use \App\Models\PmsModels\SupplierPayment;
@@ -21,12 +22,13 @@ use \App\Models\PmsModels\Accounts\FiscalYear;
 use \App\Models\PmsModels\Accounts\BankAccount;
 use \App\Models\PmsModels\Accounts\CurrencyType;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
-use \App\Models\PmsModels\Purchase\PurchaseOrder;
 
+use \App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Accounts\ChequeBookPage;
 use \App\Models\PmsModels\Accounts\ChartOfAccount;
+
 use \App\Models\PmsModels\Accounts\ChequeRegister;
 use \App\Models\PmsModels\Accounts\AdvanceCategory;
-
 use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
@@ -275,5 +277,105 @@ class ChequeRegisterController extends Controller
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
+    }
+
+    public function chequeDateUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $result = ChequeRegister::find($request->id)->update([
+                'cheque_date'=>$request->cheque_date,
+                'cheque_date_updated_by' => auth()->user()->id,
+                'cheque_date_update_datetime' => date('Y-m-d H:i:s')
+            ]);
+            if($result)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Date updated';
+            }else{
+                $data['message'] = 'Failed to update date';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function chequePrintStatusUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $result = ChequeBookPage::find($request->cheque_book_page_id)->update([
+                'print_status'=>1,
+                'print_by' => auth()->user()->id,
+                'print_datetime' => date('Y-m-d H:i:s')
+            ]);
+            if($result)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Print status updated';
+            }else{
+                $data['message'] = 'Failed to update date';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function chequeDamageStatusUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            $result = ChequeBookPage::find($request->cheque_book_page_id)->update([
+                'is_damaged'=>1,
+                'damage_reason' => $request->damage_reason,
+                'damaged_by' => auth()->user()->id,
+                'damaged_at' => date('Y-m-d H:i:s')
+            ]);
+            if($result)
+            {
+                $chequeRegister = ChequeRegister::find($request->id);
+                $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                ->where('cb.bank_account_id',$chequeRegister->bank_account_id)
+                ->whereNull('cbp.entry_id')
+                ->select('cbp.*')
+                ->orderBy('cbp.id','asc')
+                ->first();
+
+                if($cheque_book_page)
+                {
+                    $register = ChequeRegister::create([
+                        'bank_account_id' => $chequeRegister->bank_account_id,
+                        'entry_id' => $chequeRegister->entry_id,
+                        'supplier_ledger_id' => $chequeRegister->supplier_ledger_id,
+                        'cheque_date' => $chequeRegister->cheque_date,
+                        'source' => $chequeRegister->source,
+                        'type' => $chequeRegister->type,
+                        'debit_credit' => $chequeRegister->debit_credit,
+                        'amount' => $chequeRegister->amount,
+                        'narration' => $chequeRegister->narration,
+                        'cheque_book_page_id' => $cheque_book_page->id,
+                        'subject_type' => $chequeRegister->subject_type,
+                        'subject_id' => $chequeRegister->subject_id,
+                    ]);
+                    ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$chequeRegister->entry_id]);
+                    BillReceive::where(['cheque_register_id'=>$request->id])->update(['cheque_register_id'=>$register->id]);
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'New cheque registered';
+                $data['page_no'] = $cheque_book_page->page_number;
+            }else{
+                $data['message'] = 'Failed to update date';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

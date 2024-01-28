@@ -281,6 +281,7 @@ export default {
                 {value:4,key:'Freight Forwarder'},
                 {value:5,key:'Insurance Company'},
                 {value:6,key:'Purchase Supplier'},
+                {value:7,key:'C&F Agents'},
             ],
             section_type:[
                 {value:1,key:'Commercial Import'},

@@ -17,6 +17,7 @@ use DB,Validator, Str, DataTables;
 use App\Models\PmsModels\Menu\Menu;
 use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
+use App\Models\Hr\Unit;
 use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Auth;
 use App\Models\MyProject\ProjectTask;
@@ -53,6 +54,7 @@ class RequisitionController extends Controller
             ['requisition_date', 'requisition_date', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
             ['status', 'status', 'text-center'],
+            ['reference_requisition', 'reference_requisition', 'text-center'],
             ['ijo_no', 'ijo_no', 'text-center'],
             ['iou_no', 'iou_no', 'text-center'],
             ['attachment', 'attachment', 'text-center'],
@@ -165,6 +167,9 @@ class RequisitionController extends Controller
                     }
                     $status .='</p>';
                     return $status;
+                })
+                ->editColumn('reference_requisition', function($requisition){
+                    return isset($requisition->reference_requisition->reference_no) ? $requisition->reference_requisition->reference_no : null;
                 })
                 ->editColumn('ijo_no', function($requisition){
                     $ijo_no = '';
@@ -448,7 +453,7 @@ class RequisitionController extends Controller
             // $projects = Project::whereIn("id", array_keys(collect($projects)->groupBy('id')->toArray()))->get();
 
             $unitId = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
-
+            $units = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
             $commercial_services = DB::table('mbmcomm.import_bill_category_types as ibct')
             ->join('pms.chart_of_accounts as coa','ibct.coa_id','coa.id')
             ->select('ibct.id','ibct.type_name as name','ibct.coa_id',DB::raw("null as amount"))
@@ -457,7 +462,7 @@ class RequisitionController extends Controller
             ->get();
 
             return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories',
-             'unitId', 'task','commercial_services','userList','merch_products'));
+             'unitId', 'task','commercial_services','userList','merch_products','units'));
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -575,6 +580,7 @@ class RequisitionController extends Controller
         {
             $request->validate([
                 // 'remarks' => 'required',
+                'hr_unit_id' => 'required',
                 'product_id' => 'required',
                 'product_id.*' => 'required',
             ]);
@@ -713,9 +719,9 @@ class RequisitionController extends Controller
 
             if ($edit==false){
                 if(isset($request->where_to_go) && $request->where_to_go == 'back'){
-                    return $this->backWithSuccess($refNo.' Requisition has been successfully applied');
+                    return $this->backWithSuccess($refNo.' Requisition has been successfully created');
                 }
-                return $this->redirectBackWithSuccess($refNo.' Requisition has been successfully applied','pms.requisition.requisition.index');
+                return $this->redirectBackWithSuccess($refNo.' Requisition has been successfully created','pms.requisition.requisition.index');
             }else{
                 return $requisition;
             }
@@ -759,7 +765,8 @@ class RequisitionController extends Controller
                 'relUsersList.employee.location',
                 'relUsersList.employee.department',
                 'relUsersList.employee.unit',
-                'items.material'
+                'items.material',
+                'reference_requisition'
             ])->findOrFail($id);
 
             $body = View::make('pms.backend.pages.requisitions.show',
@@ -878,8 +885,9 @@ class RequisitionController extends Controller
             ->leftJoin('uom','io.uom_id','uom.id')
             ->select('i.id','i.item_name','uom.measurement_short_name as uom')
             ->get();
-
-                return view('pms.backend.pages.requisitions.edit', compact('title', 'categories', 'fixedAssetCategories', 'merch_products','cwipCategories', 'requisition','projects', 'deliverables', 'category_id','modifiedName','task','commercial_services'));
+            $units = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
+                return view('pms.backend.pages.requisitions.edit', compact('title', 'categories', 'fixedAssetCategories', 'merch_products','cwipCategories',
+                 'requisition','projects', 'deliverables', 'category_id','modifiedName','task','commercial_services','units'));
             }catch (\Throwable $th){
                 return $this->backWithError($th->getMessage());
             }
@@ -893,13 +901,6 @@ class RequisitionController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Requisition  $requisition
-     * @return \Illuminate\Http\Response
-     */
 
     public function update(Request $request, Requisition $requisition)
     {
@@ -1318,7 +1319,7 @@ class RequisitionController extends Controller
                 $update = $requisition->update([
                    'status' => $newStatus,
                    'approved_id' => $newApproved,
-                    'admin_remark' => $request->admin_remark,
+                   'admin_remark' => $request->admin_remark,
                    'updated_at' => date('Y-m-d H:i:s'),
                    'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'no' : 'yes') : 'no',
                    'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'processing' : 'rfp') : 'processing',
@@ -1527,7 +1528,7 @@ class RequisitionController extends Controller
                         {
                             $user = User::with('employee')->find($requisition->created_by);
                             $department_id = $user->employee->as_department_id;
-                            $unit_id = $user->employee->as_unit_id;
+                            $unit_id = $requisition->hr_unit_id;
                             $cost_center = CostCentre::where(['hr_unit_id'=>$unit_id,'hr_department_id'=>$department_id])->first();
                             $iou_code = $this->generateIOUNO();
                             $iou = IOU::create([
@@ -1539,6 +1540,7 @@ class RequisitionController extends Controller
                                 // 'iou_approval_status' => 0,
                                 // 'iou_approved_by' => auth()->user()->id,
                                 'cost_center_id' => $cost_center ? $cost_center->id : null,
+                                'hr_unit_id' => $requisition->hr_unit_id,
                                 'employee_id' => $requisition->created_by,
                                 'created_by'  =>   $requisition->created_by,
                                 'is_service'  => 1,

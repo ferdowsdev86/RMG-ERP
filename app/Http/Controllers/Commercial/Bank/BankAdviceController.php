@@ -62,6 +62,7 @@ class BankAdviceController extends Controller
                 if($bank_advice_master)
                 {
                     foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
+
                         $advice_child = CmBankAdviceChild::create([
                             'cm_bank_advice_master_id' => $bank_advice_master->id,
                             'payment_planning_child_id' =>$value['planning_child_id'],
@@ -787,14 +788,19 @@ class BankAdviceController extends Controller
 
             $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$value['invoice_id']])->orderByDesc('id')->first();
             $invoice_receivable_amount = $invoice_receivable ? $invoice_receivable['debit'] : 0;
+
             $gain = $loss = 0;
-            if($total_amount > $invoice_receivable_amount)
+            if($invoice_receivable_amount > 0)
             {
-                $gain = number_format($total_amount - $invoice_receivable_amount,2,'.','');
-                $total_amount += $gain;
-            }elseif($total_amount < $invoice_receivable_amount){
-                $loss = number_format($invoice_receivable_amount - $total_amount ,2,'.','');
-                $total_amount += $loss;
+                if($total_amount > $invoice_receivable_amount)
+                {
+                    $gain = number_format($total_amount - $invoice_receivable_amount,2,'.','');
+
+                    $total_amount += $gain;
+                }elseif($total_amount < $invoice_receivable_amount){
+                    $loss = number_format($invoice_receivable_amount - $total_amount ,2,'.','');
+                    $total_amount += $loss;
+                }
             }
 
             array_push($item_data, [

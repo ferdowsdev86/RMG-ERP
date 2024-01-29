@@ -780,7 +780,7 @@ class BillReceiveController extends Controller
                     BillTrackingTruck::insert($trucks);
                 }
             }
-// dd($input->commercial_invoice);
+
             if (count($input->commercial_invoice) != 0) {
                 DB::table('mbm_bt.bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
                 foreach ($input->commercial_invoice as $q) {

@@ -2,27 +2,28 @@
 
 namespace App\Http\Controllers\Pms\Quality;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
-
-use App\Models\PmsModels\InventoryModels\InventoryActionControl;
-use App\Models\PmsModels\Product;
-use App\Models\PmsModels\Warehouses;
-use App\Models\PmsModels\PurchaseReturn;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\PmsModels\Purchase\PurchaseOrderItem;
-use App\Models\PmsModels\Grn\GoodsReceivedNote;
-use App\Models\PmsModels\Grn\GoodsReceivedSummary;
-use App\Models\PmsModels\Grn\GoodsReceivedItem;
-use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
-use App\Models\PmsModels\Grn\Faq;
-use App\Models\PmsModels\Grn\ReturnChangeFaq;
-use App\Models\PmsModels\RequisitionItem;
-
-use Illuminate\Support\Facades\Mail;
 use DataTables;
+use Illuminate\Http\Request;
 use DB,Auth,Session,redirect;
+
+use App\Models\PmsModels\Grn\Faq;
+use App\Models\PmsModels\Product;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Warehouses;
+use Illuminate\Support\Facades\Mail;
+use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\PurchaseReturn;
+use App\Models\PmsModels\RequisitionItem;
+use Illuminate\Database\Eloquent\Builder;
+use App\Models\PmsModels\Grn\ReturnChangeFaq;
+use App\Models\PmsModels\Grn\GoodsReceivedItem;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+
+use App\Models\PmsModels\Grn\GoodsReceivedSummary;
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
+use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 
 
 class QualityEnsureController extends Controller
@@ -192,18 +193,25 @@ class QualityEnsureController extends Controller
                 'relPurchaseOrder.relQuotation.relSuppliers.SupplierRatings',
                 'relPurchaseOrder.relQuotation.exchangeRate.currency',
                 'relPurchaseOrder.relQuotation',
+                'relGoodsReceivedItems.relMaterial',
                 'relGoodsReceivedItems.relProduct.productUnit',
                 'relGoodsReceivedItems.relProduct.category.category',
                 'relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
-                'relGoodsReceivedItems.relPurchaseOrderReturns'
+                'relGoodsReceivedItems.relPurchaseOrderReturns',
+
             ])
             ->where('id',$id)
             ->first();
 
+            $purchaseOrder = PurchaseOrder::with(['purchaseOrderRequisitions' ])->find($grn->purchase_order_id);
+
+            $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
+
             $grn->rel_goods_received_items = $grn->relGoodsReceivedItems->whereIn('quality_ensure',['pending']);
             $wareHouses = Warehouses::select('name','id')->get();
             $faqs = Faq::where('status','active')->get();
-            return view('pms.backend.pages.quality.pending-index',compact('title','grn','wareHouses','faqs'));
+
+            return view('pms.backend.pages.quality.pending-index',compact('title','grn','wareHouses','faqs','requisition'));
         }catch(\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -233,9 +241,10 @@ class QualityEnsureController extends Controller
      */
     public function save(Request $request)
     {
+
         $model = GoodsReceivedItem::findOrFail($request->id);
 
-        $product = Product::findOrFail($model->product_id);
+        // $product = Product::findOrFail($model->product_id);
 
         if(isset($model->id) && $request->quality_ensure==='approved'){
 
@@ -251,6 +260,8 @@ class QualityEnsureController extends Controller
                 ]);
 
                 $model = GoodsReceivedItem::findOrFail($request->id);
+                $model->is_material = $request->is_material;
+                $model->update();
 
                 $prefix='QE-AP-'.date('y', strtotime(date('Y-m-d'))).'-'.(auth()->user()->employee->unit->hr_unit_short_name).'-';
                 $refNo=uniqueCode(18,$prefix,'pms.goods_received_items_stock_in','id');
@@ -268,6 +279,7 @@ class QualityEnsureController extends Controller
                 $GRItemsStockIn->vat = $model->vat;
                 $GRItemsStockIn->total_amount = $model->total_amount;
                 $GRItemsStockIn->is_grn_complete = 'no';
+                $GRItemsStockIn->is_material = $request->is_material;
                 $GRItemsStockIn->save();
 
                 $message = '<span class="notification-links" data-src="'.route('pms.grn.grn-process.show',$model->relGoodsReceivedNote->id).'?view" data-title="Gate-In Details">Reference No:'.$model->relGoodsReceivedNote->reference_no.'. Waiting for the GRN.</span>';

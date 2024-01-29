@@ -28,7 +28,8 @@ class GoodsReceivedItemStockIn extends Model
         'vat_percentage',
         'vat',
         'total_amount',
-        'is_grn_complete'
+        'is_grn_complete',
+        'is_material'
     ];
     protected $dates = [
         'created_at', 'updated_at'

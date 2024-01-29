@@ -59,10 +59,10 @@
                     </div>
                     <div class="col-md-6 pb-0" v-if="!loader"></div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
-                        <div class="icon-input col-md-4 p-0">
+                        <!-- <div class="icon-input col-md-4 p-0">
                             <input class="form-control float-right" autofocus ref="barcode" style="width: 250px;" type="text" v-model="barcode" @input="getfabricRollData" @keyup="getfabricRollData" placeholder="Search By Challan..." />
                             <i class="fa fa-barcode"></i>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
                 <div class="row" v-if="loader">
@@ -117,7 +117,7 @@
                                         <td class="text-center">
                                             {{item.challan_no }}<br />
                                             <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
-                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getfabricRollData(item.challan_no)"><i class="las la-edit"></i></a>
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getfabricRollData(item)"><i class="las la-edit"></i></a>
                                         </td>
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
@@ -207,6 +207,7 @@
                                                         <tbody>
                                                             <tr>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">Roll No</th>
+                                                                <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">Supplier Roll No</th>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">YDS/MTR</th>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">DECLARATION WEIGHT</th>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">PHYSICAL WEIGHT(g.m/cm2)</th>
@@ -215,6 +216,7 @@
                                                             </tr>
                                                             <tr v-for="(rollData,i) in fabricInputs.rollDatalist" :key="i">
                                                                 <td class="text-center">{{ rollData.roll_no }}</td>
+                                                                <td class="text-center">{{ rollData.sup_roll_no }}</td>
                                                                 <td class="text-center">{{ rollData.fabric_length }}</td>
                                                                 <td style="padding: 3px 0 !important;"><input type="number" class="form-control" v-model="rollData.declaration_weight" @input="totalCalculation()" /></td>
                                                                 <td class="text-center"><input type="number" class="form-control" v-model="rollData.physical_weight" @input="totalCalculation()" /></td>
@@ -279,7 +281,7 @@
                                                         <td style="width: 35%;">{{ viewData.b_shortname }}</td>
 
                                                         <td style="width: 25%;"><b>FABRIC WEIGHT</b></td>
-                                                        <td style="width: 25%;">{{viewData.fab_weight}}</td>
+                                                        <td style="width: 25%;">{{viewData.fab_weight}} GSM</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>STYLE/PO</b></td>
@@ -301,20 +303,22 @@
                                             <table class="table table-bordered" style="width: 100%;">
                                                 <tbody>
                                                     <tr>
-                                                        <th class="sticky_head text-center bg-primary text-white" width="16%" id="tableTD">Roll No</th>
-                                                        <th class="sticky_head text-center bg-primary text-white" width="16%" id="tableTD">YDS/MTR</th>
-                                                        <th class="sticky_head text-center bg-primary text-white" width="16%" id="tableTD">DECLARATION WEIGHT</th>
-                                                        <th class="sticky_head text-center bg-primary text-white" width="16%" id="tableTD">PHYSICAL WEIGHT(g.m/cm2)</th>
-                                                        <th class="sticky_head text-center bg-primary text-white" width="16%" id="tableTD">(+/-) WEIGHT</th>
-                                                        <th class="sticky_head text-center bg-primary text-white" width="16%" id="tableTD">REMARKS</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">Roll No</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">Sup. Roll No</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">YDS/MTR</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">DECLARATION WEIGHT</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">PHYSICAL WEIGHT(g.m/cm2)</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">(+/-) WEIGHT</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">REMARKS</th>
                                                     </tr>
                                                     <tr v-for="(rollData,i) in viewData.rollDatalist" :key="i">
-                                                        <td style="padding: 3px 0 !important;" class="text-center" id="tableTD">{{rollData.roll_no }}</td>
-                                                        <td style="padding: 3px 0 !important;" class="text-center" id="tableTD">{{rollData.fabric_length }}</td>
-                                                        <td class="text-center" id="tableTD">{{ rollData.declaration_weight }}</td>
-                                                        <td style="padding: 3px 0 !important;" class="text-center" id="tableTD">{{rollData.physical_weight}}</td>
-                                                        <td style="padding: 3px 0 !important;" class="text-center" id="tableTD">{{ rollData.weight }}</td>
-                                                        <td class="text-center" id="tableTD">{{ rollData.weight_remarks }}</td>
+                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.roll_no }}</td>
+                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.sup_roll_no }}</td>
+                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.fabric_length }}</td>
+                                                        <td class="text-center">{{ rollData.declaration_weight }}</td>
+                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.physical_weight}}</td>
+                                                        <td style="padding: 3px 0 !important;" class="text-center">{{ rollData.weight }}</td>
+                                                        <td class="text-center">{{ rollData.weight_remarks }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -486,12 +490,12 @@
                 print.render(document.getElementById("printarea"));
             },
 
-            getfabricRollData(barcode = null) {
+            getfabricRollData(fabric) {
                 this.formLoading = true;
                 this.fabricInputs = {};
-                let _barcode = barcode == null ? this.barcode : barcode
+                // let _barcode = barcode == null ? this.barcode : item.challan;
                 axios
-                    .get(`/store_inventory/inspection/fabric-weight-record/${_barcode}`)
+                    .get(`/store_inventory/inspection/fabric-weight-record-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}&clr_id=${fabric.clr_id}`)
                     .then((res) => {
                         if (res.data.type == "success") {
                             this.fabricInputs = res.data.inspection_fabrics;
@@ -528,10 +532,10 @@
             showInspectionDetails(fabric) {
                 this.viewData = {};
                 axios
-                    .get(`/store_inventory/inspection/fabric-weight-record/${fabric.challan_no}`)
+                    .get(`/store_inventory/inspection/fabric-weight-record-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}&clr_id=${fabric.clr_id}`)
                     .then((response) => {
                         this.viewData = response.data.inspection_fabrics;
-                        console.log(this.viewData.defect_points);
+                        // console.log(this.viewData.defect_points);
                         this.viewModal = true;
                     })
                     .catch((error) => {

@@ -99,13 +99,12 @@
                                 </tr>
                                 <tr>
                                     <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
-                                        <p><b>{{ $sales->mr_buyer->b_name }}</b></p>
                                         <p>
                                             @if ($sales->buyer_address)
-                                            <p>{{ $sales->buyer_address->address.', '.$sales->buyer_address->city.' - '.$sales->buyer_address->zip }}<br>
+                                            <p>{!! $sales->buyer_address->address.', '.$sales->buyer_address->city.' - '.$sales->buyer_address->zip !!}<br>
                                                 {{ $sales->buyer_address->country_name }}.</p>
                                             @else
-                                            <p>{{ $sales->mr_buyer->b_address }}<br>
+                                            <p>{!! $sales->mr_buyer->b_address !!}<br>
                                                 {{ $sales->mr_buyer->b_country }}.</p>
                                             @endif
                                         </p>
@@ -128,7 +127,7 @@
                                 <tr>
                                     <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
                                         <p><b>{{ $sales->mr_unit->hr_unit_name }}</b></p>
-                                        <p>{{ $sales->mr_unit->hr_unit_address }}<br>
+                                        <p>{!! $sales->mr_unit->hr_unit_address !!}<br>
                                             TEL: {{ $sales->mr_unit->hr_unit_telephone }} <br>
                                             </p>
                                     </td>

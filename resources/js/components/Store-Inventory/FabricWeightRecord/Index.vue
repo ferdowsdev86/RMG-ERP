@@ -270,6 +270,13 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
+                                                        <td style="width: 15%;"><b>Challan No. </b></td>
+                                                        <td style="width: 35%;">{{ viewData.challan_no }}</td>
+
+                                                        <td style="width: 25%;"><b>Invoice No.</b></td>
+                                                        <td style="width: 25%;">{{ viewData.inv_no }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td style="width: 15%;"><b>ORDER FILE NO </b></td>
                                                         <td style="width: 35%;"></td>
 

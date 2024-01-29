@@ -347,6 +347,7 @@ $(document).ready(function(){
             "url": "{{url('accounting/iou-data')}}",
             "type": "POST",
             "data": function (data) {
+                data.iou_no = $("#form-filter #iou_no").val();
                 data.iou_from_date = $("#form-filter #iou_from_date").val();
                 data.iou_to_date = $("#form-filter #iou_to_date").val();
                 data.paid_from_date = $("#form-filter #paid_from_date").val();

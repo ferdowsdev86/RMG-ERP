@@ -2331,6 +2331,8 @@ class ManagementReportBuilderController extends Controller
         })
         ->get();
 
+
+
         if(!$incentive_one_not_submitted_invoices->isEmpty())
         {
             $incentive_one_not_submitted_invoices = collect($incentive_one_not_submitted_invoices)->groupBy('file_no')->map(function($q){
@@ -2376,6 +2378,7 @@ class ManagementReportBuilderController extends Controller
             $q->whereIn('em.buyer_id',$buyer_ids);
         })
         ->get();
+
 
         if(!$incentive_four_not_submitted_invoices->isEmpty())
         {
@@ -2424,12 +2427,11 @@ class ManagementReportBuilderController extends Controller
             return collect($q)->groupBy('file_incentive');
         });
 
-        // dd($incentives);
 
         $oracle_incentives = collect($oracleDB->table('EXPORT_CASH_INCENTIVE AS eci')
-        ->leftJoin('INSENTIVE_CHILD as ic','eci.invno','ic.invno')
+        ->join('INSENTIVE_CHILD as ic','eci.invno','ic.invno')
         ->select('eci.fno as file_no','eci.pct as incentive_type','ic.insentive_ref',
-        'eci.ram as rim_value',
+        'eci.ram as rim_value','eci.invno',
         'eci.actual_fread_amo as fread_amount','eci.insurance_charge as insurance_amount',
         'eci.value as total_invoice_value','eci.rdt'
          )
@@ -2442,7 +2444,7 @@ class ManagementReportBuilderController extends Controller
             $q->is_missed = $q->rdt < date('Y-m-d') ? 1 : 2;//1=Yes,2=No
             return $q;
         });
-
+        // dd(collect($oracle_incentives)->where('file_no','CB475'));
         foreach ($files as $key => $file) {
 
             $file->one_percent_applied_invoices = isset($incentives[$file->file_no]) ?( isset($incentives[$file->file_no][$file->file_no.'_1']) ?  collect($incentives[$file->file_no][$file->file_no.'_1'])->sum('total_invoice') : 0) : 0;

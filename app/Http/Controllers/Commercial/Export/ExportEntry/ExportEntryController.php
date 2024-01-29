@@ -1242,7 +1242,7 @@ class ExportEntryController extends Controller
                             {
                                 $d->carton    = round(collect($s)->sum('carton_qty'));
                             }else{
-                                $d->carton    = collect($s)->first()->carton;
+                                $d->carton    = collect($s)->where('carton','>',0)->first()->carton;
                             }
                             $d->net_weight    = $style_data->sum('net_weight');
                             $d->gross_weight  = $style_data->sum('gross_weight');
@@ -1276,7 +1276,7 @@ class ExportEntryController extends Controller
                             $d->carton = round(collect($p)->sum('carton_qty'));
                         }else{
                             $d->carton = collect($p)->groupBy('headline')->map(function($h){
-                                return ['carton'=>$h->first()->carton];
+                                return ['carton'=>collect($h)->where('carton','>',0)->first()->carton];
                             })->sum('carton');
                         }
 
@@ -1306,6 +1306,7 @@ class ExportEntryController extends Controller
                 $export->total_packing_value_in_words = convert_number_to_words($export->packing_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
                 $export->packing_data_length = count($packing_data);
                 $export->gender = collect($packing_list)->pluck('gender')->unique()->filter()->count();
+
             }else{
                 $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($po, $key) {
                     $packing = (object) [];
@@ -1652,7 +1653,7 @@ class ExportEntryController extends Controller
                         $headline->carton = round(collect($psize)->where('headline', $hl)->sum('carton_qty'));
                     }else{
                         $headline->carton = collect($psize)->where('headline', $hl)->groupBy('gender')->map(function($q){
-                            return ['carton_qty' => $q->first()->carton];
+                            return ['carton_qty' => collect($q)->where('carton','>',0)->first()->carton];
                         })->sum('carton_qty');
                     }
 
@@ -1684,7 +1685,7 @@ class ExportEntryController extends Controller
                             {
                                 $d->carton = round(collect($s)->sum('carton_qty'));
                             }else{
-                                $d->carton = collect($s)->first()->carton;
+                                $d->carton = collect($s)->where('carton','>',0)->first()->carton;
                             }
 
                             $d->net_weight    = $style_data->sum('net_weight');

@@ -356,7 +356,7 @@
                                         <td class=xl8924916 style='border-top:none;border-left:none'>VOLUME (CBM)</td>
                                     </tr>
                                     <tr height=22 style='mso-height-source:userset;height:16.3pt' v-for="(po,i) in item.po_info" :key="i">
-                                        <td height=22 class=xl14024916 style='height:16.3pt'>{{ po.po_no }}</td>
+                                        <td height=22 class=xl14024916 style='height:16.3pt'>{{ po.job_no }}</td>
                                         <td class=xl14024916 style='border-left:none'>{{ po.stl_no }}</td>
                                         <td class=xl14024916 style='border-left:none'>{{ po.inv_qty }}</td>
                                         <td class=xl14024916 style='border-left:none'>{{ po.carton_qty }}</td>

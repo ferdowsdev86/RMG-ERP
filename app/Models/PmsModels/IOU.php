@@ -169,7 +169,6 @@ class IOU extends BaseModel
                 });
             }
 
-
         //search query
         if (!empty($this->_iou_code)) {
             $query->where('iou_code', 'like', '%' . $this->_iou_code . '%');

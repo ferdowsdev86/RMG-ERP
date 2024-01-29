@@ -277,7 +277,7 @@
                         <div class="row">
                             <div class="col-4 pb-0">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                    <v-select :disabled="fields.id ? true : false" v-model="fields.bill_receive_type" :options="billTypeList" @input="set_bill_type()"
+                                    <v-select v-model="fields.bill_receive_type" id="bill_receive_type" :options="billTypeList" @input="set_bill_type()"
                                                 label="bill_type" :reduce="(bill_type) => bill_type.id"
                                                 placeholder="Choose Bill Receive..."></v-select>
                                     <label :for="'bill_receive_type'">Bill Type</label>
@@ -285,10 +285,10 @@
                             </div>
                             <div class="col-2 pb-0" v-if="parseInt(fields.bill_receive_type) === 1">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                    <v-select v-model="fields.transport_bill_type" :options="attributes.transport_bill_types"
+                                    <v-select v-model="fields.transport_bill_type" id="transport_bill_type" :options="attributes.transport_bill_types"
                                                 label="name" :reduce="(bill_type) => bill_type.id"
                                                 placeholder="Choose Bill Name..."></v-select>
-                                    <label :for="'bill_receive_type'">Bill Name</label>
+                                    <label :for="'transport_bill_type'">Bill Name</label>
                                 </div>
                             </div>
                             <div class="col-2 pb-0" v-if="parseInt(fields.bill_receive_type) === 1">
@@ -377,7 +377,7 @@
                                                             placeholder="Select Please..."></v-select>
                                                     <label for="supplier_id">Supplier</label>
                                                 </div>
-                                                <a @click="custom_supplier = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
+                                                <a @click="custom_supplier = true;fields.supplier_id = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
                                             </div>
                                         </template>
                                     </template>
@@ -728,11 +728,8 @@
         <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
              style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
              aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-md">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title text-primary"></h4>
-                    </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
@@ -747,18 +744,18 @@
                                             <label for="merchandiser_id">Merchandiser</label>
                                         </div>
                                     </div>
+                                    <div class="col-md-12 text-center pt-3">
+                                        <button type="button" class="btn btn-danger btn-sm mr-5 text-white" @click="confirmDialog = false">
+                                        <i class="fa fa-times" aria-hidden="true"></i> Close</button>
+
+                                        <button type="button" class="btn btn-success btn-sm text-white" :disabled="btnDisable"
+                                        @click="statusChange()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Confirm</button>
+
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-                               data-original-title="Back" class="btn btn-success btn-sm"
-                               @click="statusChange()">Confirm</a>
-
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-                               data-original-title="Back" class="btn btn-danger btn-sm" @click="confirmDialog = false">Close</a>
-                        </div>
                     </form>
                 </div>
             </div>
@@ -1144,6 +1141,7 @@ export default {
             commentBox: false,
             historyModal: false,
             btnLoader: false,
+            btnDisable: false,
             expenseDialog: false,
             confirmDialog: false,
             invoiceDialog: false,
@@ -1199,6 +1197,7 @@ export default {
             fields: {
                 id: "",
                 invoice: "",
+                invoice_no:"",
                 bill_receive_type: "",
                 transport_bill_type: "",
                 amount: "",
@@ -1287,7 +1286,7 @@ export default {
                         orderable: true
                     },
                     {
-                        title: 'Bill No',
+                        title: 'Invoice No',
                         type: 'text',
                         key: 'invoice_no',
                         isVisible: true,
@@ -1609,6 +1608,8 @@ export default {
             this.fieldsEdit.index = k;
         },
         confirmBillReceive(data, k) {
+            this.btnDisable = false;
+            this.btnLoader  = false;
             this.fieldsConfirm.id = data.id;
             // this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
             this.fieldsConfirm.status = data.status;
@@ -1635,6 +1636,10 @@ export default {
         },
 
         statusChange() {
+            if(this.btnDisable)
+            {
+                return;
+            }
             let flag = false;
             if([10].includes(parseInt(this.fieldsConfirm.bill_receive_type)))
             {
@@ -1645,11 +1650,14 @@ export default {
             }
             if(!flag)
             {
-
+                this.btnDisable = true;
+                this.btnLoader =true;
                 axios.patch("/bill-receive/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    this.btnDisable = false;
+                    this.btnLoader  = false;
                     if(response.data.status === 'success')
                     {
-                        this.options.responseData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
+                        // this.options.responseData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
                         this.options.responseData[this.fieldsConfirm.index].status = response.data.value.status;
                         this.confirmDialog = false;
                     }
@@ -1671,12 +1679,6 @@ export default {
                     edit_truck_no.push({text: data.truck_no[i].truck_no});
                 }
             }
-
-            // if (Object.values(data.com_invoice).length) {
-            //     for (let i = 0; i < Object.values(data.com_invoice).length; i++) {
-            //         edit_commercial_invoice.push({text: data.com_invoice[i].commercial_invoice});
-            //     }
-            // }
 
             this.fields.id = data.id;
             this.fields.invoice_no = data.invoice_no;
@@ -1767,51 +1769,13 @@ export default {
                 formData.append("fields", JSON.stringify(this.fields));
                 formData.append("_method", "PATCH");
                 formData.append("fields", JSON.stringify(this.fields));
+                this.btnLoader = true;
                 axios.post("/bill-receive/" + this.fields.id, formData, config).then((response) => {
+                    this.btnLoader = false;
                     if (response.data.status === true) {
-                        // const k = this.fields.index;
-                        // this.options.responseData[k].invoice = response.data.value.invoice;
-                        // this.options.responseData[k].bill_receive_type = response.data.value.bill_receive_type;
-                        // this.options.responseData[k].amount = response.data.value.amount;
-                        // this.options.responseData[k].remarks = response.data.value.remarks;
-                        // this.options.responseData[k].file_path = response.data.value.file_path;
-                        // this.options.responseData[k].truck_no = response.data.value.truck_no;
-                        // this.options.responseData[k].com_invoice = response.data.value.com_invoice;
-                        // this.options.responseData[k].unit = response.data.value.unit;
-                        // this.options.responseData[k].unit_id = response.data.value.unit_id;
-                        // this.options.responseData[k].supplier_id = response.data.value.supplier_id;
-                        // this.options.responseData[k].coa_id = response.data.value.coa_id;
-                        // this.options.responseData[k].bill_of_date = response.data.value.bill_of_date;
-                        // this.options.responseData[k].supplier = response.data.value.supplier;
-                        // this.options.responseData[k].supplier_name = response.data.value.supplier_name;
-                        // this.options.responseData[k].bill = response.data.value.bill;
-                        // this.options.responseData[k].currency = response.data.value.currency;
-                        // this.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
-
-                        // this.fields = {
-                        //     id: "",
-                        //     invoice: "",
-                        //     bill_receive_type: "",
-                        //     amount: "",
-                        //     remarks: "",
-                        //     commercial_invoice: "",
-                        //     truck_no: "",
-                        //     supplier_id: "",
-                        //     unit_id: "",
-                        //     currency: "",
-                        //     truck: "",
-                        //     invoice_information: [{invoice: "", invoice_date: ""}],
-                        // };
-                        // this.inputField = {
-                        //     files: [],
-                        // };
-
-                        // this.truck_no = [];
-                        // this.commercial_invoice = [];
                         this.getDataLoad();
                         this.billReceiveDialog = false;
                         $(".close").click();
-
                     }
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
                 });
@@ -1975,6 +1939,11 @@ export default {
         set_bill_type(){
             this.insurance = false;
             this.insuranceList = false;
+            this.fields.supplier_id =  '';
+            this.fields.supplier_name =  '';
+            if(this.fields.bill_receive_type !== '1'){
+               this.fields.transport_bill_type = '';
+            }
             if(this.fields.bill_receive_type=='22'){
                 $("#billReceiveDialog").modal("hide");
                 this.CNFChargeImport = true;

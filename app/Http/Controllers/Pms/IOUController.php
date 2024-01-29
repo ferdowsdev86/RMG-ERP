@@ -52,7 +52,7 @@ class IOUController extends BaseController
             if (!empty($request->iou_to_date)) {
                 $this->model->setToDate($request->iou_to_date);
             }
-            if (!empty($request->user_id) && count(collect($request->user_i)->filter()->all()) > 0) {
+            if (!empty($request->user_id) && count(collect($request->user_id)->filter()->all()) > 0) {
                 $this->model->setUserID($request->user_id);
             }
             if ($request->iou_approval_status != '') {
@@ -87,9 +87,9 @@ class IOUController extends BaseController
                 if(auth()->user()->hasRole('Super Admin'))
                 {
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
-                    <option value='0' data-id='$value->id'>Pending</option>
-                    <option value='1' data-id='$value->id'>Approve</option>
-                    <option value='2' data-id='$value->id'>Reject</option>
+                    <option value='0' data-id='$value->id' ".($value->iou_approval_status == 0 ? 'selected' : '').">Pending</option>
+                    <option value='1' data-id='$value->id' ".($value->iou_approval_status == 1 ? 'selected' : '').">Approve</option>
+                    <option value='2' data-id='$value->id' ".($value->iou_approval_status == 2 ? 'selected' : '').">Reject</option>
                     </select>";
                 }elseif(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0 && auth()->user()->id != $value->created_by){
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>

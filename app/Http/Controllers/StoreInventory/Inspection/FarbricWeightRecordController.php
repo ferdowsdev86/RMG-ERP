@@ -107,10 +107,10 @@ class FarbricWeightRecordController extends Controller
             throw new UserDisplayableException("Color information required.");
         }
 
-        if (strlen(request()->clr_id) == 0) {
-            throw new UserDisplayableException("Color information required.");
-        }
-
+        // if (strlen(request()->clr_id) == 0) {
+        //     throw new UserDisplayableException("Color information required.");
+        // }
+// dd(request()->clr_id);
         $data['type'] = 'error';
         try {
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
@@ -135,8 +135,13 @@ class FarbricWeightRecordController extends Controller
                                     'f.fab_weight'
                                 )
                                     ->where('g.challan_no',$challanNo)
-                                    ->where('f.clr_id', request()->clr_id)
+                                    ->when(strlen(request()->clr_id) > 0, function($q) {
+                                        $q->where('f.clr_id', request()->clr_id); 
+                                    })
+                                    // ->where('f.clr_id', request()->clr_id)
                                     ->first();
+
+            // dd($inspection_fabrics);
 
             $rollDatalist = DB::table('mbm_store_inventory.st_inspection_fabric')
                                 ->select('id',

@@ -2315,7 +2315,7 @@ class ManagementReportBuilderController extends Controller
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
-        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
+        ->select('em.total_invoice_value','des.incentive_type','f.file_no','em.invoice_no','bac.rim_value',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
         'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
         DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))) * 0.01,2),',','') as incentive_value")
@@ -2331,7 +2331,7 @@ class ManagementReportBuilderController extends Controller
         })
         ->get();
 
-
+        // dd($incentive_one_not_submitted_invoices);
 
         if(!$incentive_one_not_submitted_invoices->isEmpty())
         {
@@ -2362,7 +2362,7 @@ class ManagementReportBuilderController extends Controller
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
-        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value',
+        ->select('em.total_invoice_value','des.incentive_type','f.file_no','bac.rim_value','em.invoice_no',
         'em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',DB::raw("DATE_ADD(bac.rdt, INTERVAL 179 DAY) as rdt"),
         DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))),2),',','') as net_fob_value"),
         DB::raw("REPLACE(FORMAT((bac.rim_value - (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0))) * 0.04,2),',','') as incentive_value")
@@ -2379,7 +2379,7 @@ class ManagementReportBuilderController extends Controller
         })
         ->get();
 
-
+// dd($incentive_one_not_submitted_invoices,$incentive_four_not_submitted_invoices);
         if(!$incentive_four_not_submitted_invoices->isEmpty())
         {
             $incentive_four_not_submitted_invoices = collect($incentive_four_not_submitted_invoices)->groupBy('file_no')->map(function($q){

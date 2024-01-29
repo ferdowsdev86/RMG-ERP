@@ -37,7 +37,7 @@
 			<div class="">
 				<div class="panel panel-info">
 					<div class="panel-body">
-							
+
 						{!! Form::open(['route' => 'pms.grn.stock.in.store',  'files'=> true, 'id'=>'', 'class' => '']) !!}
 
 						<div class="row">
@@ -71,9 +71,13 @@
 										@if($key==0)
 										<td rowspan="{{$grn_stock_in_lists->count()}}">{{isset($values->relGoodsReceivedItems->relGoodsReceivedNote->reference_no)? ucfirst($values->relGoodsReceivedItems->relGoodsReceivedNote->reference_no):''}}</td>
 										@endif
+                                        @if($requisition->type == 3)
+                                        <td>{{isset($values->relGoodsReceivedItems->relMaterial->category)?$values->relGoodsReceivedItems->relMaterial->category->mcat_name:''}}</td>
+                                        <td>{{isset($values->relGoodsReceivedItems->relMaterial)?$values->relGoodsReceivedItems->relMaterial->item_name:''}}</td>
+                                        @else
 										<td>{{isset($values->relGoodsReceivedItems->relProduct->category->name)?$values->relGoodsReceivedItems->relProduct->category->name:''}}</td>
 										<td>{{isset($values->relGoodsReceivedItems->relProduct->name)?$values->relGoodsReceivedItems->relProduct->name:''}} {{ getProductAttributesFaster($values->relGoodsReceivedItems->relProduct) }}</td>
-										
+                                        @endif
 										<td class="text-right">{{number_format($values->unit_amount,2)}}</td>
 										<td><input type="text" name="id[{{$values->id}}]" value="{{$values->received_qty}}" readonly class="form-control rounded text-center"></td>
 										<td class="text-right">{{number_format($values->total_amount,2)}}</td>
@@ -92,6 +96,7 @@
 									@endif
 								</tbody>
 								<input type="hidden" name="goods_received_note_id" value="{{$id}}">
+								<input type="hidden" name="is_material" value="{{$requisition->type == 3 ? 1 : 0}}">
 							</table>
 							<div class="col-12 py-2">
 								<button type="submit" class="btn btn-success float-right">Submit</button>

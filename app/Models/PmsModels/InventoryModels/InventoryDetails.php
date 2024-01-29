@@ -22,6 +22,7 @@ class InventoryDetails extends Model
         'qty',
         'total_price',
         'status',
+        'is_material'
     ];
 
     //relation between category and inventory summaries.

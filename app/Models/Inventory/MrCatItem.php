@@ -14,6 +14,7 @@ class MrCatItem extends Model
         return $this->hasMany(MrOrderBomCostingBooking::class);
     }
     protected $with = ['category','item_uom'];
+
     public function category()
     {
         return $this->belongsTo(MrMatarialCatagory::class,'mcat_id','mcat_id');

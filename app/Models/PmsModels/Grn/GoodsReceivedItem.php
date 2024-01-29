@@ -2,11 +2,12 @@
 
 namespace App\Models\PmsModels\Grn;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\PmsModels\PurchaseReturn;
 use App\Models\PmsModels\Product;
+use App\Models\Inventory\MrCatItem;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\PmsModels\PurchaseReturn;
 use App\Models\PmsModels\Grn\ReturnChangeFaq;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GoodsReceivedItem extends Model
 {
@@ -23,7 +24,8 @@ class GoodsReceivedItem extends Model
         'vat',
         'total_amount',
         'quality_ensure',
-        'received_qty'
+        'received_qty',
+        'is_material'
     ];
     protected $dates = [
         'created_at', 'updated_at'
@@ -43,6 +45,10 @@ class GoodsReceivedItem extends Model
     public function relProduct()
     {
         return $this->hasOne(Product::class, 'id', 'product_id');
+    }
+    public function relMaterial()
+    {
+        return $this->hasOne(MrCatItem::class, 'id', 'product_id');
     }
 
     public function relGoodsReceivedItemStockIn()

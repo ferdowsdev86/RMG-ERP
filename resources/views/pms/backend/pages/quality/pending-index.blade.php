@@ -89,16 +89,30 @@
                                         <tbody>
                                             <?php $sumOfLeftQty=0; $sumOfUnitPrice=0; ?>
                                             @foreach($grn->rel_goods_received_items as $key=>$item)
-                                            <?php 
+                                            <?php
                                             $sumOfLeftQty +=($item->qty-$item->received_qty);
                                             $sumOfUnitPrice +=$item->sub_total;
+                                            $is_material = 0;
+                                            if($requisition->type == 3)
+                                            {
+                                                $category_id = isset($item->relMaterial->mcat_id)?$item->relMaterial->mcat_id:'';
+                                                $category_name = isset($item->relMaterial->category)?$item->relMaterial->category->mcat_name:'';
+                                                $product_name = isset($item->relMaterial)?$item->relMaterial->item_name:'';
+                                                $unit_name =  isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:'';
+                                                $is_material = 1;
+                                            }else{
+                                                $category_id = $item->relProduct->category_id;
+                                                $category_name = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
+                                                $product_name = (isset($item->relProduct->name)?$item->relProduct->name:'').getProductAttributesFaster($item->relProduct);
+                                                $unit_name = isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'';
+                                            }
                                         ?>
 
                                         <tr id="removeApprovedRow{{$item->id}}">
                                             <td>{{$key+1}}</td>
-                                            <td>{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
-                                            <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}</td>
-                                            <td>{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}</td>
+                                            <td>{{$category_name}}</td>
+                                            <td>{{$product_name}}</td>
+                                            <td>{{$unit_name}}</td>
                                             <td class="text-right">{{number_format($item->unit_amount,2)}}</td>
                                             <td class="text-center">{{number_format($item->qty,0)}}</td>
                                             <td class="text-right">{{number_format($item->sub_total,2)}}</td>
@@ -114,7 +128,7 @@
                                                             @if($item->quality_ensure=='pending')
                                                             @can('quality-ensure-approved')
                                                             <li>
-                                                                <a href="javascript:void(0)" title="Click Here To Approved" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $item->relProduct->category_id }}" data-status="approved">{{ __('Approved')}}
+                                                                <a href="javascript:void(0)" title="Click Here To Approved" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-status="approved" data-material="{{$is_material}}">{{ __('Approved')}}
                                                                 </a>
                                                             </li>
                                                             @endcan
@@ -122,14 +136,14 @@
 
                                                             @can('quality-ensure-return')
                                                             <li>
-                                                                <a href="javascript:void(0)" title="Click Here To Return" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $item->relProduct->category_id }}" data-qty="{{$item->qty}}" data-title="Return Qty" data-status="return">{{ __('Return')}}
+                                                                <a href="javascript:void(0)" title="Click Here To Return" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-qty="{{$item->qty}}" data-material="{{$is_material}}" data-title="Return Qty" data-status="return">{{ __('Return')}}
                                                                 </a>
                                                             </li>
                                                             @endcan
 
                                                             @can('quality-ensure-return-change')
                                                             <li>
-                                                                <a href="javascript:void(0)" title="Click Here To Replace" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $item->relProduct->category_id }}" data-qty="{{$item->qty}}" data-title="Replace Qty" data-status="return-change">{{ __('Replace')}}
+                                                                <a href="javascript:void(0)" title="Click Here To Replace" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-qty="{{$item->qty}}" data-material="{{$is_material}}" data-title="Replace Qty" data-status="return-change">{{ __('Replace')}}
                                                                 </a>
                                                             </li>
                                                             @endcan
@@ -187,7 +201,7 @@
                              </div>
                              <div class="col-md-4">
                                  <label for="received_qty">Received Qty :</label>
-                                 <input type="number" class="form-control" placeholder="0" name="received_qty" id="receivedQty" onchange="checkReceivedQuantity($(this))" onkeyup="checkReceivedQuantity($(this))" min="0" max="9999999" value="0"> 
+                                 <input type="number" class="form-control" placeholder="0" name="received_qty" id="receivedQty" onchange="checkReceivedQuantity($(this))" onkeyup="checkReceivedQuantity($(this))" min="0" max="9999999" value="0">
                              </div>
                              <div class="col-md-4">
                                 <label for="return_qty" id="dataTitle"> Qty :</label>
@@ -235,7 +249,7 @@
 
             let id = $(this).attr('data-id');
             let quality_ensure = $(this).attr('data-status');
-            
+
             if(quality_ensure==='return-change' || quality_ensure==='return'){
 
                 $('#goodsReceiveItemsId').val(id);
@@ -254,11 +268,11 @@
                     $('#faq-view').html(response);
                     removeRequired();
                 });
-                
+
                 return $('#qualityensureModal').modal('show').on('hidden.bs.modal', function (e) {
                     let form = document.querySelector('#qualityensureModal').querySelector('form').reset();
                 });
-                
+
             }else if(quality_ensure==='approved'){
                 swal({
                     title: "{{__('Are you sure?')}}",
@@ -280,7 +294,7 @@
                             url: "{{ url('pms/quality-ensure/ensure-status-save') }}",
                             type: 'POST',
                             dataType: 'json',
-                            data: {_token: "{{ csrf_token() }}", id:id,quality_ensure:quality_ensure},
+                            data: {_token: "{{ csrf_token() }}", id:id,quality_ensure:quality_ensure,is_material:$(this).attr('data-material')},
                         })
                         .done(function(response) {
                             if(response.success){
@@ -329,7 +343,7 @@
         element.val(dataQty-1);
     }else{
         element.parent().next().find('input').val(dataQty-receivedQty);
-    } 
+    }
 }
 </script>
 @endsection

@@ -66,6 +66,7 @@ class ReportBuilderController extends Controller
         } catch (\Exception $e) {
             $data['oracle_files'] = [];
         }
+        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->orderBy('file_no','asc')->get();
         return view('merch.reports.index', compact('data'));
     }
 
@@ -213,6 +214,18 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'cutting_to_ship') {
                 $data = $this->cuttingToShipReport($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'sales_turnover') {
+                $data = $this->salesTurnoverReport($input);
                 $result['input'] = $input;
                 $result['data'] = $data;
                 $urldata = http_build_query($input) . "\n";
@@ -450,6 +463,89 @@ class ReportBuilderController extends Controller
 
         // dd($collection);
         return $collection;
+    }
+
+    private function salesTurnoverReport($input)
+    {
+        $units = collect(unit_by_id())->pluck('hr_unit_id','hr_unit_short_name')->all();
+        $unitIds = isset($input['unit']) && count($input['unit']) > 0 ? array_values(array_intersect_key($units, array_flip($input['unit']))) : [];
+        $buyersIds = isset($input['buyer']) && count($input['buyer']) > 0 ? $input['buyer'] : [];
+        $fileIds = isset($input['file_id']) && count($input['file_id']) > 0 ? $input['file_id'] : [];
+        $exports = DB::table('mbmcomm.export_master as e')
+
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->leftJoin('hr_unit as unit','f.hr_unit','=','unit.hr_unit_id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+            ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+            ->select('e.id',
+            'f.file_no','e.invoice_no','e.exp_no',DB::raw("COALESCE(b.short_code,leanb.short_code) as bank"),
+            'unit.hr_unit_short_name as unit', 'byr.b_shortname as buyer','e.elc_no',
+            'e.item',
+            // 'e.garment_description','e.fabric_description',
+            DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as pkg"),
+            'ssm.shipping_mode_name as shipping_mode',DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+            'c.cnt_name as destination','e.total_invoice_qty as qty',
+            DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
+            DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),
+            DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_date"),
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),
+           'e.bl_no',DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_date"),
+            DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
+            // DB::raw("(REPLACE(FORMAT(IFNULL(ba.fc_amount,0),2),',','')) as fc_amount"),
+            // DB::raw("(REPLACE(FORMAT(IFNULL(ba.cd_amount,0),2),',','')) as cd_amount"),
+            // DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcy_amount,0),2),',','')) as fcy_amount"),
+            // DB::raw("(REPLACE(FORMAT(IFNULL(ba.fcc_charge,0),2),',','')) as fcc_charge"),
+            // DB::raw("(REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate"),
+            DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt")
+            )
+            ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+            ->whereNotNull('ba.rdt')
+            ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
+                $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
+            })
+            ->when(count($fileIds) > 0,function($q) use ($fileIds){
+                $q->whereIn('e.file_id',$fileIds);
+            })
+            ->when(count($buyersIds) > 0,function($q) use ($buyersIds){
+                $q->whereIn('e.buyer_id',$buyersIds);
+            })
+            ->when(count($unitIds) > 0,function($q) use ($unitIds){
+                $q->whereIn('f.hr_unit',$unitIds);
+            });
+
+            if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+            {
+                foreach ($input['export_search_dates'] as $value) {
+                    // dd($value);
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+
+                    $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
+                        $column = ($value->search_key != 'rdt' ? "e." : "ba.").$value->search_key;
+                        $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                    });
+                }
+            }
+        $exports = $exports->orderBy('e.id','asc')->get();
+        $data['export'] = $exports;
+        $data['total_invoice_value'] = number_format(collect($exports)->sum('value'),2,'.',',');
+        $data['total_ram_value'] = number_format(collect($exports)->sum('ram'),2,'.',',');
+        $data['total_qty'] = collect($exports)->sum('qty');
+        $data['run_time']     = date('l, F d Y').' '.date('h:i A');
+        return $data;
     }
 
     protected function style_wash_types()
@@ -1138,7 +1234,7 @@ class ReportBuilderController extends Controller
 
         // dd($monthlyOrder);
         $MonthlyOracleOrders = $this->getMonthlyOracleOrders($unit, $input, $year, $month);
-        
+
         $orderId = collect($monthlyOrder)->pluck('order_id');
 
 
@@ -1209,7 +1305,7 @@ class ReportBuilderController extends Controller
             ->whereIn('a.mr_order_entry_order_id', $orderId)
             ->get()->groupBy('mbm_order');
         $mbmPoList = $this->getOraPoList($mbmorderId);
-        
+
         $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
 
         if (isset($input['po_no']) && $input['po_no'] != '') {
@@ -1839,7 +1935,7 @@ class ReportBuilderController extends Controller
             return $wn;
         });
         // total qty
-        
+
         $getOrder = collect($getData)->groupBy('mr_buyer_b_id', true)
             ->map(function($b, $bk)use($weeks, $buyer){
                 $groupWise = (object)[];
@@ -3802,7 +3898,7 @@ class ReportBuilderController extends Controller
                 ->orderByDesc('a.po_ex_fty')
                 ->get());
             $oracleOrderList = $this->getOraCapacityPoInfo($order_no);
-            
+
             $orderListData = $erpOrderList->merge($oracleOrderList)->map(function ($q) use ($wash_types, $input) {
                 $q->wash_type = '';
                 $q->wash_type_data = '';

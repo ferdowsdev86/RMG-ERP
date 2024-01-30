@@ -59,10 +59,10 @@
                     </div>
                     <div class="col-md-6 pb-0" v-if="!loader"></div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
-                        <div class="icon-input col-md-4 p-0">
+                        <!-- <div class="icon-input col-md-4 p-0">
                             <input class="form-control float-right" autofocus ref="barcode" style="width: 250px;" type="text" v-model="barcode" @input="getfabricRollData" @keyup="getfabricRollData" placeholder="Search By Challan..." />
                             <i class="fa fa-barcode"></i>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
                 <div class="row" v-if="loader">
@@ -114,7 +114,11 @@
                                 <template v-if="tableData.length">
                                     <tr v-for="(item,i) in tableData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{item.challan_no }}</a></td>
+                                        <td class="text-center">
+                                            {{item.challan_no }}<br />
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getfabricRollData(item)"><i class="las la-edit"></i></a>
+                                        </td>
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
                                         <td class="text-center">{{ item.act_yds }}</td>
@@ -722,16 +726,18 @@
                 print.render(document.getElementById("printarea"));
             },
 
-            getfabricRollData() {
+            getfabricRollData(fabric) {
                 this.formLoading = true;
                 this.fabricInputs = {};
 
+                // let _barcode = barcode == null ? this.barcode : barcode;
+
                 axios
-                    .get(`/store_inventory/inspection/fabric-defect-instruction-point/${this.barcode}`)
+                    .get(`/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
                     .then((res) => {
                         if (res.data.type == "success") {
                             this.fabricInputs = res.data.inspection_fabrics;
-                            console.log(this.fabricInputs);
+                            // console.log(this.fabricInputs);
                             this.fabricEditModal = true;
                             this.formLoading = false;
                         } else {
@@ -761,10 +767,10 @@
             showInspectionDetails(fabric) {
                 this.viewData = {};
                 axios
-                    .get(`/store_inventory/inspection/fabric-defect-instruction-point/${fabric.challan_no}`)
+                    .get(`/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
                     .then((response) => {
                         this.viewData = response.data.inspection_fabrics;
-                        console.log(this.viewData.defect_points);
+                        // console.log(this.viewData.defect_points);
                         this.viewModal = true;
                     })
                     .catch((error) => {
@@ -774,7 +780,7 @@
             },
 
             qualityAttributes(type, status) {
-                console.log(status, type);
+                // console.log(status, type);
                 if (type == "selvedge_center_shading") {
                     this.fabricInputs.selvedge_center_shading = parseInt(status);
                 } else if (type == "print_check_bowing") {

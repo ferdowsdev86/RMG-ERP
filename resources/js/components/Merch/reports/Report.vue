@@ -3019,7 +3019,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                
+
                             </div>
 
                             <table class="table table-bordered table-hover table-head example-test" border="1" cellpadding="5" id="example">
@@ -3284,6 +3284,147 @@
         </div>
         <!-- End :: Order TO Ship Report -->
 
+        <!-- Start :: Sales Turnover -->
+         <!-- Start :: Export Monitoring Report -->
+         <div v-else-if="fields.report_type === 'sales_turnover'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row pt-5">
+                    <div class="col-sm-12" id="printExportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <table  class="table table-borderless">
+                                    <tbody>
+                                        <tr>
+                                                <td style="border:1px solid white;">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printMonitoringReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                                </td>
+                                                <td colspan="2" style="text-align:center;border:1px solid white;">
+                                                    <h5
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: capitalize;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td style="border:1px solid white;"></td>
+                                            </tr>
+                                            <tr>
+                                                <td width="25%" style="border:1px solid white;font-weight:bold;">Run Time: {{resultData.run_time}}</td>
+                                                <td width="25%" style="border:1px solid white;font-weight:bold;text-align:center;">Total Qty: {{resultData.total_qty}}</td>
+                                                <td width="25%" style="border:1px solid white;font-weight:bold;text-align:center;">Total Invoice Value: {{resultData.total_invoice_value}}</td>
+                                                <td width="25%" style="border:1px solid white;font-weight:bold;text-align:right;">Total Ram: {{resultData.total_ram_value}}</td>
+                                            </tr>
+                                    </tbody>
+                                </table>
+                                <div class="report-section-fixed">
+                                    <table class="table table-bordered" style="width:100%;margin:0 !important;">
+                                        <tbody style="white-space:nowrap;">
+                                            <tr>
+                                                <td class="sticky-head" style="text-align:center;"><b>SL</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>UNIT</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>BANK</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>FILE NO</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>INVOICE NO</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>INVOICE DATE</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>ELC NO</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>EX FACTORY DATE</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>VSL SAIL DATE</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>SHIPPING MODE</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>ITEM</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>QTY</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>CTN</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>INVOICE VALUE</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>RAM</b></td>
+                                                <td class="sticky-head" style="text-align:center;"><b>RDT</b></td>
+                                            </tr>
+                                            <tr v-if="Object.values(resultData.export).length === 0">
+                                                <td colspan="17" style="text-align:center;color:red;">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+
+                                                <template v-for="(data, k) in Object.values(resultData.export)">
+                                                    <tr :key="k" >
+                                                        <td style="text-align:center;">{{k+1}}</td>
+                                                        <td style="text-align:center;">{{data.unit}}</td>
+                                                        <td style="text-align:center;">{{data.buyer}}</td>
+                                                        <td style="text-align:center;">{{data.bank}}</td>
+                                                        <td style="text-align:center;">{{data.file_no}}</td>
+                                                        <td style="text-align:center;color:#089baa;font-weight:bold;cursor:pointer;" @click="showInvoicePO(data)" title="Show Invoice PO List">{{data.invoice_no}}</td>
+                                                        <td style="text-align:center;">{{data.invoice_date}}</td>
+                                                        <td style="text-align:center;">{{data.elc_no}}</td>
+                                                        <td style="text-align:center;">{{data.ex_factory_date}}</td>
+                                                        <td style="text-align:center;">{{data.vessel_sail}}</td>
+                                                        <td style="text-align:center;">{{data.shipping_mode}}</td>
+                                                        <td style="text-align:center;">{{data.item}}</td>
+                                                        <td style="text-align:center;">{{data.qty}}</td>
+                                                        <td style="text-align:center;">{{data.pkg}}</td>
+                                                        <td style="text-align:center;">{{data.value}}</td>
+                                                        <td style="text-align:center;">{{data.ram}}</td>
+                                                        <td style="text-align:center;">{{data.rdt}}</td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Export Monitoring Report -->
+
+        <!-- End :: Sales Turnover -->
 
         <!-- Start :: Dynamic Report Builder (Arman)-->
         <div v-else>
@@ -3879,6 +4020,12 @@
             :params="reservation_search_params"
             @hideModal="reservationModal = false"
         />
+        <InvoicePOList
+            v-if="invoicePoModal"
+            :item="invoice_data"
+            @hideModal="invoicePoModal = false"
+        />
+
     </div>
 </template>
 <script>
@@ -4016,6 +4163,7 @@ import ReservationModal from "./ReservationModal.vue";
 import OrderMonitoringReport from "./OrderMonitoringReport.vue";
 import BomMonitoringDetailReport from "./BomMonitoringDetailReport.vue";
 import OrderToShipReport from "./OrderToShipReport.vue";
+import InvoicePOList from "./InvoicePOList.vue";
 // import ContextMenu from '../../ContextMenu/ContextMenu.vue';
 // import ContextMenuItem from '../../ContextMenu/ContextMenuItem';
 export default {
@@ -4028,6 +4176,7 @@ export default {
         OrderMonitoringReport,
         BomMonitoringDetailReport,
         OrderToShipReport,
+        InvoicePOList,
         // ContextMenu,
         // ContextMenuItem,
     },
@@ -4045,6 +4194,8 @@ export default {
             reservationModal: false,
             washTypeModal: false,
             washTypeModalTitle: false,
+            invoicePoModal: false,
+            invoice_data:{},
             tnaData: [],
             tnaActionData: [],
             tnaDetails: [],
@@ -4071,7 +4222,8 @@ export default {
                 "bom_monitoring_detail_report",
                 "shipment_plan",
                 "cutting_to_ship",
-                "order_to_ship"
+                "order_to_ship",
+                "sales_turnover"
             ],
             order_details_search_params: {},
             reservation_search_params: {},
@@ -5269,6 +5421,32 @@ export default {
         },
         onClickPlanStyle(data, value){
             data.status = value;
+        },
+        printMonitoringReport()
+        {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/sales-turnover.css",
+                ],
+            });
+
+            print.render(document.getElementById("printExportMonitoringArea"));
+        },
+        showInvoicePO(data)
+        {
+            this.invoice_data = {};
+            this.invoicePoModal = true;
+            try {
+                axios
+                    .get("/commercial/export/export-entry/show/" + data.id)
+                    .then((response) => {
+                        this.invoice_data = {...response.data,ram:data.ram,rdt:data.rdt,file_no:data.file_no};
+                    });
+            } catch (e) {
+                console.log(e);
+            }
         }
     },
     mounted() {
@@ -5413,5 +5591,10 @@ export default {
 }
 @page {
     size: landscape;
+}
+.sticky-head{
+    position: sticky;
+    top:0;
+    background: white;
 }
 </style>

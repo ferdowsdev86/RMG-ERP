@@ -130,7 +130,6 @@
                                                     "
                                                     placeholder="Choose Buyer..."
                                                 ></v-select>
-                                                <label for="buyer">Buyer</label>
                                             </div>
                                         </div>
                                     </div>
@@ -138,6 +137,49 @@
                             </div>
                         </div>
                         <!-- End :: Buyer Select Box -->
+
+                        <!-- Start :: File Select Box -->
+                        <div
+                            class="row pt-4"
+                            v-if="fields.report_type === 'sales_turnover'" >
+                            <div class="col-sm-3">
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    @click="openNav('file_id', 'click')"
+                                    @mouseover="openNav('file_id', 'mouseover')"
+                                    @mouseleave="
+                                        openNav('file_id', 'mouseleave')
+                                    "
+                                >
+                                    File No.
+                                </button>
+                            </div>
+                            <div class="col-sm-9 input-col z-index-2">
+                                <div class="row w-100">
+                                    <div class="col-sm-12">
+                                        <div class="sidepanel z-index-3 w-100" v-if="showAttributes.file_id.show">
+                                            <div  class="form-group has-float-label" >
+
+                                                <v-select
+                                                    v-model="fields.file_id"
+                                                    :options="attributes.erp_files" multiple
+                                                    label="file_no"
+                                                    :reduce="(file) => file.id"
+                                                    placeholder="Type To Search File No. ..."
+                                                >
+                                                    <template slot="no-options"
+                                                        >Type To Search File No.
+                                                        ...</template
+                                                    >
+                                                </v-select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End :: File Select Box -->
+
                         <!-- start :: product type Select Box -->
                         <div class="row pt-3" v-if="prodTypeSection">
                             <div class="col-sm-3">
@@ -761,6 +803,55 @@
                                 </v-select>
                                 <label for="file_no">File No.</label>
                             </div>
+                            <!-- Start :: Commercial Export Dates -->
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'sales_turnover'">
+                                <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
+                                    :options="export_search_dates" label="key"
+                                    :reduce="
+                                        (dates) => dates.value
+                                    " id="dates"
+                                    placeholder="Choose Dates..."
+                                ></v-select>
+                                <label for="dates">Dates</label>
+                            </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'sales_turnover'">
+                                <template v-for="(dates,i) in fields.export_search_dates">
+                                    <div class="col-md-12" :key="i">
+                                        <div class="row">
+                                            <div class="col py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input
+                                                        type="date"
+                                                        v-model="dates.from_value"
+                                                        @change="setExportFromDate(i)"
+                                                        class="report_date datepicker form-control"
+                                                        :id="dates.from_value"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label :for="dates.from_value">{{ dates.from_key }}</label>
+                                                </div>
+                                            </div>
+                                            <div class="col py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input
+                                                        type="date"
+                                                        v-model="dates.to_value"
+                                                        @change="setExportToDate(i)"
+                                                        class="report_date datepicker form-control"
+                                                        :id="dates.to_value"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label :for="dates.to_value">{{ dates.to_key }}</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                            <!-- End :: Commercial Export Dates -->
+
                             <div
                                 class="column_section"
                                 v-if="
@@ -776,7 +867,8 @@
                                     fields.report_type !== 'sample' &&
                                     fields.report_type !== 'bom_monitoring' &&
                                     fields.report_type !== 'bom_monitoring_detail_report' &&
-                                    fields.report_type !== 'cutting_to_ship'
+                                    fields.report_type !== 'cutting_to_ship' &&
+                                    fields.report_type !== 'sales_turnover'
                                 "
                             >
                                 <hr class="mt-2" />
@@ -886,6 +978,7 @@ export default {
                 unit: { show: false },
                 buyer: { show: false },
                 prod_type: { show: false },
+                file_id: { show: false },
             },
             brands: [],
             product_types: [],
@@ -899,6 +992,7 @@ export default {
                 report_type: "style_details",
                 cutting_to_ship_type: '1',
                 unit: [],
+                file_id: [],
                 prod_type: [],
                 buyer: [],
                 brand: [],
@@ -929,6 +1023,7 @@ export default {
                 tna_template: "",
                 range_type: 'po',
                 monitoring_type: null,
+                export_search_dates:[],
                 columns: [
                     { sl: 1, name: "buyer" },
                     { sl: 2, name: "style" },
@@ -941,6 +1036,13 @@ export default {
                     { sl: 9, name: "gender" },
                 ],
             },
+            export_dates_checked:[],
+            export_search_dates:[
+                {key:'Invoice Date',value:'invoice_date'},
+                {key:'Ex Factory Date',value:'ex_factory_date'},
+                {key:'Vsl Sail',value:'vessel_sail'},
+                {key:'RDT',value:'rdt'}
+            ],
             availableColumn: [
                 { sl: 1, name: "buyer" },
                 { sl: 2, name: "style" },
@@ -971,6 +1073,7 @@ export default {
                 { key: "BOM Monitoring Detail Report", value: "bom_monitoring_detail_report" },
                 { key: "Cutting To Ship", value: "cutting_to_ship" },
                 { key: "Order To Ship Monitoring", value: "order_to_ship" },
+                { key: "Sales Turnover", value: "sales_turnover" },
             ],
         };
     },
@@ -982,6 +1085,32 @@ export default {
         },
     },
     methods: {
+        setExportSearchDates(){
+            this.fields.export_search_dates = [];
+            Object.values(this.export_dates_checked).forEach((item) => {
+                let date = this.export_search_dates.filter((date) => {
+                        return (date.value === item);
+                    })[0];
+                let from_date_key = 'From '+date.key;
+                let to_date_key = 'To '+date.key;
+                this.fields.export_search_dates.push({search_key:date.value,from_key:from_date_key,to_key:to_date_key,from_value:'',to_value:''});
+            });
+        },
+        setExportFromDate(i) {
+            if (this.fields.export_search_dates[i].from_value) {
+                this.fields.export_search_dates[i].to_value = this.fields.export_search_dates[i].from_value;
+            }
+        },
+        setExportToDate(i) {
+            if (this.fields.export_search_dates[i].from_value && this.fields.export_search_dates[i].to_value) {
+                if (
+                    Date.parse(this.fields.export_search_dates[i].to_value) <
+                    Date.parse(this.fields.export_search_dates[i].from_value)
+                ) {
+                    $.notify(`${fields.export_search_dates[i].to_key} must be greater than or equal ${fields.export_search_dates[i].from_key}`,"error");
+                }
+            }
+        },
         //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields
         openNav(type, category) {
             let flag = 0;

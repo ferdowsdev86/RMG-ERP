@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
+use App\Exceptions\UserDisplayableException;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\Common\CommonService;
@@ -89,56 +90,68 @@ class FarbricInspectionSubsidiaryController extends Controller
         
     }
 
-    public function inspection_data($challanNo)
+    public function inspection_data($challanNo = false)
     {
+        if (!$challanNo) {
+            if (!request()->challan_no) {
+                throw new UserDisplayableException('Challan information required');
+            }
+
+            if (strlen(request()->challan_no) == 0) {
+                throw new UserDisplayableException('Challan information required');
+            }
+
+            $challanNo = request()->challan_no;
+        }
+
         $data['type'] = 'error';
         try {
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-            ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
-            ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
-            ->leftJoin('mbm_store_inventory.fabric_inspection_report_subsidiary as fsub','f.inspection_id', 'fsub.inspection_id')
-            ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
-            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
-            ->leftJoin('uom AS um', 'm.uom', 'um.id')
-            ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-            ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
-            ->leftJoin('users as u','f.inspected_by','u.id')
-            ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
-            DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
-            WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
-            'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
-            'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
-            'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
-            'f.inspection_id','f.inspection_date',
-            'fsub.selvedge_center_shading_roll_check',
-            'fsub.selvedge_center_shading_defective_roll',
-            'fsub.running_shading_defective_roll',
-            'fsub.running_shading_roll_check',
-            'fsub.print_check_bowing_defective_roll',
-            'fsub.print_check_bowing_roll_check',
-            'fsub.selvedge_wavy_defective_roll',
-            'fsub.selvedge_wavy_roll_check',
-            'fsub.id as fsub_id',
-            'fsub.inspection_report_date as inspection_report_date',
-            'fsub.prepared_by as prepared_by'
-           )
-            ->where('g.challan_no',$challanNo)
-            ->first();
+                                    ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
+                                    ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
+                                    ->leftJoin('mbm_store_inventory.fabric_inspection_report_subsidiary as fsub','f.inspection_id', 'fsub.inspection_id')
+                                    ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+                                    ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                                    ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+                                    ->leftJoin('uom AS um', 'm.uom', 'um.id')
+                                    ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+                                    ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                                    ->leftJoin('users as u','f.inspected_by','u.id')
+                                    ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                                    DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
+                                    WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
+                                    'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+                                    'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+                                    'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
+                                    'f.inspection_id','f.inspection_date',
+                                    'fsub.selvedge_center_shading_roll_check',
+                                    'fsub.selvedge_center_shading_defective_roll',
+                                    'fsub.running_shading_defective_roll',
+                                    'fsub.running_shading_roll_check',
+                                    'fsub.print_check_bowing_defective_roll',
+                                    'fsub.print_check_bowing_roll_check',
+                                    'fsub.selvedge_wavy_defective_roll',
+                                    'fsub.selvedge_wavy_roll_check',
+                                    'fsub.id as fsub_id',
+                                    'fsub.inspection_report_date as inspection_report_date',
+                                    'fsub.prepared_by as prepared_by'
+                                )
+                                    ->where('g.challan_no', $challanNo)
+                                    ->first();
 
           
 
-            if($inspection_fabrics)
-            {
+            if($inspection_fabrics) {
                 $data['inspection_fabrics'] = $inspection_fabrics;
                 $data['type'] = 'success';
-            }else{
+            } else {
                 $data['message'] = "No Data Found";
             }
 
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
+        
         return response()->json($data);
     }
 

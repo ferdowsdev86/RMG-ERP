@@ -304,43 +304,43 @@ class FinalInventoryController extends Controller
 
 
         $st_inspection_fabric_info = DB::table('mbm_store_inventory.st_inspection_fabric')
-        ->select(
-            'mbm_store_inventory.st_inspection_fabric.*',
-            'mbm_store_inventory.gate_in_details.gate_in_id',
-            'mbm_store_inventory.gate_in_details.clr_id',
-            'mbm_store_inventory.gate_in_details.id as gate_in_details_id',
-            'mbm_store_inventory.gate_in_details.cm_pi_details_id',
-            'mbm_store_inventory.gate_in_details.pi_uom_id',
-            'mbm_store_inventory.gate_in_details.order_id',
-            'mbm_store_inventory.gate_in_details.mr_cat_item_id',
-            'mbm_store_inventory.gate_in.challan_no',
-            'mbm_store_inventory.gate_in.mr_supplier_id',
-            'mbm_store_inventory.gate_in.mr_buyer_b_id',
-            'mbm_store_inventory.gate_in.mr_style_stl_id',
-            'mbm_store_inventory.gate_in.unit_id',
-            'mr_style.stl_no',
-            'mr_order_entry.order_code',
-            // 'mr_purchase_order.po_no'
-        )
-            ->when($request->filled('search'), function ($q) use ($request){
-                $q->where(function ($q) use ($request){
-                    $q->where('mbm_store_inventory.st_inspection_fabric.roll_no', 'like', "%{$request->search}%")
-                        ->orWhere('mbm_store_inventory.gate_in.challan_no', 'like', "%{$request->search}%");
-                });
-            })
-            ->when($request->filled('factory_roll_no'), function ($q) use ($request){
-                    $q->where('mbm_store_inventory.st_inspection_fabric.roll_no', $request->factory_roll_no);
-            })
-        ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
-        ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
-        ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.st_inspection_fabric.stl_id')
-        ->leftJoin('mr_order_entry','mr_order_entry.order_id','mbm_store_inventory.st_inspection_fabric.order_id')
-        // ->leftJoin('mbm_store_inventory.po_roll as pr', 'mbm_store_inventory.st_inspection_fabric.id', 'pr.st_inspection_fabric_id')
-        // ->leftJoin('mr_purchase_order', 'pr.po_id', 'mr_purchase_order.po_id')
-        ->where('mbm_store_inventory.st_inspection_fabric.result',1)
-            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
-                $q->orderBy($request->orderBy, $request->orderDir);
-            })->get();
+                                        ->select(
+                                            'mbm_store_inventory.st_inspection_fabric.*',
+                                            'mbm_store_inventory.gate_in_details.gate_in_id',
+                                            'mbm_store_inventory.gate_in_details.clr_id',
+                                            'mbm_store_inventory.gate_in_details.id as gate_in_details_id',
+                                            'mbm_store_inventory.gate_in_details.cm_pi_details_id',
+                                            'mbm_store_inventory.gate_in_details.pi_uom_id',
+                                            'mbm_store_inventory.gate_in_details.order_id',
+                                            'mbm_store_inventory.gate_in_details.mr_cat_item_id',
+                                            'mbm_store_inventory.gate_in.challan_no',
+                                            'mbm_store_inventory.gate_in.mr_supplier_id',
+                                            'mbm_store_inventory.gate_in.mr_buyer_b_id',
+                                            'mbm_store_inventory.gate_in.mr_style_stl_id',
+                                            'mbm_store_inventory.gate_in.unit_id',
+                                            'mr_style.stl_no',
+                                            'mr_order_entry.order_code',
+                                            // 'mr_purchase_order.po_no'
+                                        )
+                                            ->when($request->filled('search'), function ($q) use ($request){
+                                                $q->where(function ($q) use ($request){
+                                                    $q->where('mbm_store_inventory.st_inspection_fabric.roll_no', 'like', "%{$request->search}%")
+                                                        ->orWhere('mbm_store_inventory.gate_in.challan_no', 'like', "%{$request->search}%");
+                                                });
+                                            })
+                                            ->when($request->filled('factory_roll_no'), function ($q) use ($request){
+                                                    $q->where('mbm_store_inventory.st_inspection_fabric.roll_no', $request->factory_roll_no);
+                                            })
+                                        ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
+                                        ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
+                                        ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.st_inspection_fabric.stl_id')
+                                        ->leftJoin('mr_order_entry','mr_order_entry.order_id','mbm_store_inventory.st_inspection_fabric.order_id')
+                                        // ->leftJoin('mbm_store_inventory.po_roll as pr', 'mbm_store_inventory.st_inspection_fabric.id', 'pr.st_inspection_fabric_id')
+                                        // ->leftJoin('mr_purchase_order', 'pr.po_id', 'mr_purchase_order.po_id')
+                                        ->where('mbm_store_inventory.st_inspection_fabric.binable',1)
+                                        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                                            $q->orderBy($request->orderBy, $request->orderDir);
+                                        })->get();
 
         $st_inventory_info = StInventory::where('inspection_type','Fabric')->get()->keyby('item_inspection_id');
 

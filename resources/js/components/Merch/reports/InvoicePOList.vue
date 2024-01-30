@@ -205,8 +205,7 @@
                 var print = new SimplePrint({
                     styles: [
                         // base_url + "/assets/css/bootstrap-5-2-0.css",
-                        base_url + "/assets/css/print/commercial/" + (parseInt(this.item.mr_buyer_b_id) ===
-                            49 ? "gstar-export-invoice.css" : "export-invoice.css"),
+                        base_url + "/assets/css/print/commercial/export-invoice.css",
                     ],
                 });
                 print.render(document.getElementById("printArea"));

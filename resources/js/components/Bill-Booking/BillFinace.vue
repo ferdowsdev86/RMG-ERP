@@ -121,13 +121,13 @@
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
-                                                <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                <td :style="`text-align:${column.textAlign};white-space:${['action'].includes(column.type) || ['sent_date','approved_date'].includes(column.key) ? 'nowrap' : 'normal'}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
                                                     </template>
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'unit'">
-                                                            {{ row.subject.unit.hr_unit_name }}
+                                                            {{ row.subject.unit.hr_unit_short_name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'department'">
                                                             {{ row.subject.department.hr_department_name }}
@@ -383,7 +383,8 @@
                         </div>
                         <div class="modal-footer text-right">
                             <template v-if="attributes.finance_admin || attributes.finance_reviewer">
-                                <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</a>
+                                <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                                 class="btn btn-success btn-sm" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</a>
                             </template>
                             <template v-else>
                                 <a v-if="fieldsConfirm.payment_method" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Save</a>

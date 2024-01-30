@@ -136,7 +136,7 @@
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <tr v-else v-for="(row, row_index) in options.responseData"
                                                 :key="row_index">
-                                                <td :style="`text-align:${column.textAlign}`"
+                                                <td :style="`text-align:${column.textAlign};white-space:${column.type === 'action' ? 'nowrap' : 'normal'}`"
                                                     v-for="(column, column_index) in options.columns"
                                                     :key="column_index">
                                                     <template v-if="column.type === 'sl'">
@@ -167,24 +167,25 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'approved_by'">
 
-                                                            <template v-if="attributes.audit_admin">
+                                                            <!-- <template v-if="attributes.audit_admin"> -->
                                                                 <template v-if="row.creator !== null">
                                                                     <span
                                                                         v-html="`${row.creator.name}<br>(${row.creator.associate_id})`"></span>
                                                                 </template>
-                                                            </template>
+                                                            <!-- </template>
                                                             <template v-else>
                                                                 <template v-if="row.approver !== null">
                                                                     <span
                                                                         v-html="`${row.approver.name}<br>(${row.approver.associate_id})`"></span>
                                                                 </template>
-                                                            </template>
+                                                            </template> -->
                                                         </template>
                                                         <template v-else-if="column.key === 'approved_date'">
-                                                            <template
-                                                                v-if="attributes.audit_admin">{{ row.created_at ? dateFormat(row.created_at) : '' }}</template>
+                                                            <!-- <template v-if="attributes.audit_admin"> -->
+                                                                {{ row.created_at ? dateFormat(row.created_at) : '' }}
+                                                            <!-- </template>
                                                             <template v-else>
-                                                                {{ row.updated_at ? dateFormat(row.updated_at) : '' }}</template>
+                                                                {{ row.updated_at ? dateFormat(row.updated_at) : '' }}</template> -->
 
                                                         </template>
                                                         <template v-else>
@@ -290,7 +291,7 @@
         <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
             style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
             aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-md">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Bill Receive Audit</h4>
@@ -303,7 +304,7 @@
                                         <b>Bill Audit &nbsp;&nbsp;: </b>
                                     </div>
 
-                                    <div class="col-1 text-right mr-0 pr-1">
+                                    <div class="col-2 text-right mr-0 pr-1">
                                         <b class="text-success">Approve </b>
                                     </div>
 
@@ -311,15 +312,13 @@
                                         <input type="checkbox" id="passCheckbox" @input="selectBillStatus(1,$event)" />
                                     </div>
 
-                                    <div class="col-1 text-right mr-0 pr-1">
+                                    <div class="col-2 text-right mr-0 pr-1">
                                         <b class="text-danger">Reject </b>
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
                                         <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
                                     </div>
-                                    <div class="col-5"></div>
-
                                     <div class="col-12">
                                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                             <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment"
@@ -331,12 +330,11 @@
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
-                                title="" data-original-title="Back" class="btn btn-success btn-sm"
-                                @click="statusChange">Confirm</a>
+                            <button type="button" class="btn btn-danger btn-sm text-white" @click="closeButton"><i class="fa fa-times" aria-hidden="true"></i> Close</button>
+                            <button  type="button" v-if="confirmButton" class="btn btn-success btn-sm text-white"
+                                @click="statusChange" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</button>
 
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-                                data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+
                         </div>
                     </form>
                 </div>
@@ -476,10 +474,10 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
-
+                btnLoader: false,
+                btnDisable: false,
                 options: {},
                 billAuditDialog: false,
-
                 dialogDelete: false,
                 viewDialog: false,
                 dialogView: true,
@@ -597,7 +595,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             textAlign:'center'
                         },
                         {
-                            title: this.attributes.audit_admin ? "Reviewed By" : "Approved By",
+                            title: "Approved By",
                             type: "text",
                             key: "approved_by",
                             isVisible: true,
@@ -605,7 +603,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             textAlign:'center'
                         },
                         {
-                            title: this.attributes.audit_admin ? "Review Date" : "Approved Date",
+                            title: "Approved Date",
                             type: "text",
                             key: "approved_date",
                             isVisible: true,
@@ -867,13 +865,22 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
             confirmBillAudit(data, k) {
+                this.btnDisable = false;
+                this.btnLoader  = false;
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
             },
             statusChange() {
-
+                if(this.btnDisable)
+                {
+                    return;
+                }
+                this.btnDisable = true;
+                this.btnLoader =true;
                 axios.patch("/bill-audit/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    this.btnDisable = false;
+                    this.btnLoader  = false;
                     $.notify(response.data.message,response.data.type);
                     if (response.data.type === 'success') {
                         this.getListData();

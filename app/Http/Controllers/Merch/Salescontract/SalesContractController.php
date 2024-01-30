@@ -2572,6 +2572,7 @@ class SalesContractController extends Controller
             $total_value = $sales->total_value;
             // dd($amend->toArray());
             $lastPopAmend = $amend->toArray();
+        
             array_pop($lastPopAmend);
 
             $secondLastAmend_contract_qty =
@@ -2582,12 +2583,12 @@ class SalesContractController extends Controller
             $qty_difference = $total_qty - $secondLastAmend_contract_qty;
             $value_difference = $total_value - $secondLastAmend_contract_value;
             if ($sales->last_amend_no != 0) {
-                if ($qty_difference >= 0 && $value_difference >= 0) {
+                if ($qty_difference >= 0) {
                     $amendment_condition_levis =
                         "Amend on " .
                         date("F j, Y", strtotime($sales->elc_amend_date)) .
                         " due to increased qty & value.";
-                } elseif ($qty_difference < 0 && $value_difference < 0) {
+                } elseif ($qty_difference < 0) {
                     $amendment_condition_levis =
                         "Amend on " .
                         date("F j, Y", strtotime($sales->elc_amend_date)) .
@@ -5432,37 +5433,26 @@ class SalesContractController extends Controller
                         $lastAmend_contract_value =
                             collect($lastPopAmend)->sum("contract_value") ?? 0;
                         $qty_difference = $total_qty - $lastAmend_contract_qty;
-                        $value_difference =
-                            $total_value - $lastAmend_contract_value;
+                        
+                        $value_difference = $total_value - $lastAmend_contract_value;
+                       
                         if ($sales->last_amend_no != 0) {
-                            if (
-                                $qty_difference >= 0 &&
-                                $value_difference >= 0
-                            ) {
+                            if ($qty_difference >= 0) {
                                 $amendment_condition_levis =
                                     "Amend on " .
-                                    date(
-                                        "F j, Y",
-                                        strtotime($sales->elc_amend_date)
-                                    ) .
+                                    date("F j, Y", strtotime($sales->elc_amend_date)) .
                                     " due to increased qty & value.";
-                            } elseif (
-                                $qty_difference < 0 &&
-                                $value_difference < 0
-                            ) {
+                            } elseif ($qty_difference < 0) {
                                 $amendment_condition_levis =
                                     "Amend on " .
-                                    date(
-                                        "F j, Y",
-                                        strtotime($sales->elc_amend_date)
-                                    ) .
+                                    date("F j, Y", strtotime($sales->elc_amend_date)) .
                                     " due to reduced qty & value.";
                             }
                         }
 
-                        // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
+                      
                     }
-                    // dd($total_qty,$total_value,$sales->last_amend_no,$sales->elc_amend_date);
+                 
 
                     // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
                     $replace_key = [
@@ -5598,7 +5588,7 @@ class SalesContractController extends Controller
                     $users = User::permission(
                         "Sales Contract Approval Notification"
                     )->get();
-                    // dd($users);
+                    
                     if (!$users->isEmpty()) {
                         foreach ($users as $user) {
                             $user->notify(

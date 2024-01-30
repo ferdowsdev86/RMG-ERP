@@ -18,6 +18,7 @@ class InventorySummary extends Model
         'buffer_inventory',
         'total_price',
         'status',
+        'is_material'
     ];
 
     //relation between category and inventory summaries.

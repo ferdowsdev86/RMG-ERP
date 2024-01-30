@@ -283,6 +283,7 @@ class ManagementReportBuilderController extends Controller
         ->select('e.total_invoice_value',DB::raw("IFNULL(ba.rim_value,0) as rim_value"),
         DB::raw("CASE WHEN IFNULL(ba.rim_value,0) > 0 THEN 0 ELSE e.total_invoice_value END as due_value"),
         DB::raw("(CASE WHEN e.cm_sales_contract_id = 0 THEN cpi.cm_sales_contract_id ELSE e.cm_sales_contract_id END) as contract_id"),'e.total_invoice_qty')
+        // ->whereIn('e.lc_type',[1,2])
         ->get())->groupBy('contract_id')->map(function($q){
             $sc = (object)[];
             $sc->invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.','');
@@ -821,6 +822,7 @@ class ManagementReportBuilderController extends Controller
             )
             ->whereNotNull('e.vessel_sail')
             ->whereNotNull('e.ex_factory_date')
+            ->whereIn('e.lc_type',[1,2])
             ->where('e.dad_status',2)
             ->when($unit_id != '',function($q) use ($unit_id){
                 $q->where('f.hr_unit',$unit_id);
@@ -1069,6 +1071,7 @@ class ManagementReportBuilderController extends Controller
                 ->whereNotNull('e.vessel_sail')
                 ->whereNotNull('e.ex_factory_date')
                 ->where('e.dad_status',2)
+                ->whereIn('e.lc_type',[1,2])
                 ->when($unit_id != '',function($q) use ($unit_id){
                     $q->where('f.hr_unit',$unit_id);
                 })
@@ -1258,6 +1261,7 @@ class ManagementReportBuilderController extends Controller
                 ->whereNotNull('e.ex_factory_date')
                 ->whereNotNull('e.invoice_date')
                 ->whereNull('e.vessel_sail')
+                ->whereIn('e.lc_type',[1,2])
                 ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND (des.cnt_name = 'Turkey'
                 OR des.cnt_name = 'India'
                 OR des.cnt_name = 'Pakistan'
@@ -1418,6 +1422,7 @@ class ManagementReportBuilderController extends Controller
             ELSE DATE_ADD(e.ex_factory_date, INTERVAL 10 DAY) END) as exp_fty_date"),
             )
             ->whereNotNull('ba.rdt')
+            ->whereIn('e.lc_type',[1,2])
             ->whereBetween('ba.rdt',[$start,$end])
             ->when($unit_id != '',function($q) use ($unit_id){
                 $q->where('f.hr_unit',$unit_id);
@@ -1592,6 +1597,7 @@ class ManagementReportBuilderController extends Controller
                 ELSE DATE_ADD(e.ex_factory_date, INTERVAL 10 DAY) END) as exp_fty_date"),
                 )
                 ->whereNotNull('ba.rdt')
+                ->whereIn('e.lc_type',[1,2])
                 ->whereBetween('ba.rdt',[$from_date,$to_date])
                 ->get();
 
@@ -1806,6 +1812,7 @@ class ManagementReportBuilderController extends Controller
                     ->whereNotNull('e.vessel_sail')
                     ->whereNotNull('e.ex_factory_date')
                     ->where('e.dad_status',2)
+                    ->whereIn('e.lc_type',[1,2])
                     ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND (des.cnt_name = 'Turkey'
                     OR des.cnt_name = 'India'
                     OR des.cnt_name = 'Pakistan'
@@ -2049,6 +2056,7 @@ class ManagementReportBuilderController extends Controller
                         ->whereNotNull('e.vessel_sail')
                         ->whereNotNull('e.ex_factory_date')
                         ->where('e.dad_status',2)
+                        ->whereIn('e.lc_type',[1,2])
                         // ->where([['h.hr_unit_short_name',$erp_unit],['f.file_no',$file],['mr_buyer.b_shortname',$erp_buyer]])
                         // ->whereRaw("COALESCE(b.short_code,leanb.short_code) = ?",$erp_bank)
                         ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND (des.cnt_name = 'Turkey'
@@ -2235,6 +2243,7 @@ class ManagementReportBuilderController extends Controller
                 ->whereNotNull('e.ex_factory_date')
                 ->whereNotNull('e.invoice_date')
                 ->whereNull('e.vessel_sail')
+                ->whereIn('e.lc_type',[1,2])
                 ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND (des.cnt_name = 'Turkey'
                     OR des.cnt_name = 'India'
                     OR des.cnt_name = 'Pakistan'
@@ -2322,6 +2331,7 @@ class ManagementReportBuilderController extends Controller
         )
         ->where('em.incentive_1','0')
         ->whereNotNull('bac.rim_value')
+        ->whereIn('em.lc_type',[1,2])
         // ->whereRaw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) >= ?",[date('Y-m-d')])
         ->when(count($file_id) > 0,function($q) use ($file_id){
             $q->whereIn('em.file_id',$file_id);
@@ -2370,6 +2380,7 @@ class ManagementReportBuilderController extends Controller
         ->where('des.incentive_type',4)
         ->where('em.incentive_4','0')
         ->whereNotNull('bac.rim_value')
+        ->whereIn('em.lc_type',[1,2])
         // ->whereRaw("DATE_ADD(bac.rdt, INTERVAL 180 DAY) >= ?",[date('Y-m-d')])
         ->when(count($file_id) > 0,function($q) use ($file_id){
             $q->whereIn('em.file_id',$file_id);
@@ -2379,7 +2390,7 @@ class ManagementReportBuilderController extends Controller
         })
         ->get();
 
-// dd($incentive_one_not_submitted_invoices,$incentive_four_not_submitted_invoices);
+        // dd($incentive_one_not_submitted_invoices,$incentive_four_not_submitted_invoices);
         if(!$incentive_four_not_submitted_invoices->isEmpty())
         {
             $incentive_four_not_submitted_invoices = collect($incentive_four_not_submitted_invoices)->groupBy('file_no')->map(function($q){
@@ -3352,6 +3363,7 @@ class ManagementReportBuilderController extends Controller
                     ->whereNotNull('e.vessel_sail')
                     ->whereNotNull('e.ex_factory_date')
                     ->where('e.dad_status',2)
+                    ->whereIn('e.lc_type',[1,2])
                     // ->where([['h.hr_unit_short_name',$erp_unit],['f.file_no',$file],['mr_buyer.b_shortname',$erp_buyer]])
                     // ->whereRaw("COALESCE(b.short_code,leanb.short_code) = ?",$erp_bank)
                     ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND (des.cnt_name = 'Turkey'
@@ -3676,7 +3688,7 @@ class ManagementReportBuilderController extends Controller
                  WHEN e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL THEN 'XBD'
                  WHEN e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2 THEN 'SFP'
                  WHEN e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 1 THEN 'RIM'
-                 END) as stage
+                 END) as stage,e.lc_type
             ")
         ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
         des.cnt_name = 'Turkey'
@@ -3706,6 +3718,7 @@ class ManagementReportBuilderController extends Controller
         OR des.cnt_name = 'Canada'
         ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
         ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
+        // ->whereIn('e.lc_type',[1,2])
         ->when($unit_id != '',function($q) use ($unit_id){
             $q->where('file.hr_unit',$unit_id);
         })
@@ -3716,12 +3729,11 @@ class ManagementReportBuilderController extends Controller
 
         if($date_type == 1)
         {
-            $master_data = collect($master_data)->groupBy('po_id')->map(function($q){
+            $master_data = collect($master_data)->whereNotIn('lc_type',[3,4])->groupBy('po_id')->map(function($q){
                 $po = (object)[];
                 $po = collect($q)->first();
                 $po->unit   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('unit')->all()[0] : '';
                 $po->bank   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('bank')->all()[0] : '';
-                // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
                 $po->invoice_list = collect($q)->where('export_master_id','<>',0)->map(function($inv){
                     return (object)[
                         'inv_no' => $inv->invno,
@@ -3739,7 +3751,7 @@ class ManagementReportBuilderController extends Controller
             });
 
         }else{
-            $master_data = collect($master_data)->whereBetween('export_expected_dt',[$from_date,$to_date])->groupBy('po_id')->map(function($q){
+            $master_data = collect($master_data)->whereNotIn('lc_type',[3,4])->whereBetween('export_expected_dt',[$from_date,$to_date])->groupBy('po_id')->map(function($q){
                 $po = (object)[];
                 $po = collect($q)->first();
                 // $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');

@@ -119,6 +119,7 @@ class BillReceiveController extends Controller
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
         $data['super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['user_id'] = auth()->user()->id;
         return view('bill-tracking.bill_recieve', compact('data'));
     }
 
@@ -334,6 +335,8 @@ class BillReceiveController extends Controller
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,
+                'iou_adjust' => $input->iou_adjust,
+                'iou_id' => $input->iou_id,
                 'supplier_type' => $supplierType,
                 'bill_of_date' => $input->bill_of_date ? $input->bill_of_date : date('Y-m-d'),
                 'created_by' => auth()->user()->id,
@@ -735,7 +738,7 @@ class BillReceiveController extends Controller
             }else{
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
-            $collection = collect($input)->only(['bill_receive_type','amount','currency','unit_id','remarks','invoice_no','bill_of_date'])
+            $collection = collect($input)->only(['bill_receive_type','amount','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust'])
             ->merge([
                 'department_id' => $departmentId,
                 'cost_center' => $cost_center ? $cost_center->id : null,

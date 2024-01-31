@@ -363,30 +363,29 @@ class FileController extends Controller
 	        ->where('status', 1)
 	        ->get()
 	        ->keyBy('associate_id');
-	    $getSalary = DB::table('hr_monthly_salary')
-	    	->select('as_id', 'basic', 'house', 'medical', 'transport', 'food')
-	    	->where('unit_id', $input['unit'])
-	    	->where('month', $month)
-	    	->where('year', $year)
-	    	->get()
-	    	->keyBy('as_id');
-
-	    // dd($getSalary, $input, $month, $year);
-		$getIncrement = collect($getIncrement)->map(function($q) use ($getEmployee, $incrementHistory, $promotionHistory, $getSalary){
+	    
+	    $salaryStru = DB::table('hr_salary_structure')
+	    ->select('basic', 'house_rent', 'medical', 'transport', 'food', DB::raw('house_rent+medical+transport+food as others'))
+	    	->whereDate('created_at', '<', $lastDate)
+	    	->orderBy('id', 'desc')
+	    	->first();
+	    // dd($salaryStru);
+	    
+		$getIncrement = collect($getIncrement)->map(function($q) use ($getEmployee, $incrementHistory, $promotionHistory, $salaryStru){
 			$employee = $getEmployee[$q->associate_id]??'';
 			$salary = $getSalary[$q->associate_id]??'';
 			if($employee != ''){
+				$gross = $q->current_salary + $q->increment_amount;
 				$q->emp_type = $employee->as_emp_type_id;
 				$q->employee = $employee;
-				if($salary != ''){
-					if($salary->medical != $q->employee->ben_medical){
-						$q->employee->ben_basic = $salary->basic;
-						$q->employee->ben_house_rent = $salary->house;
-						$q->employee->ben_medical = $salary->medical;
-						$q->employee->ben_transport = $salary->transport;
-						$q->employee->ben_food = $salary->food;
-					}
+				if($salaryStru != ''){
+					$q->employee->ben_basic = ceil(($gross-$salaryStru->others)/$salaryStru->basic);
+					$q->employee->ben_house_rent = $gross - $q->employee->ben_basic - $salaryStru->others;
+					$q->employee->ben_medical = $salaryStru->medical;
+					$q->employee->ben_transport = $salaryStru->transport;
+					$q->employee->ben_food = $salaryStru->food;
 				}
+				$q->employee->ben_current_salary = $gross;
 				$q->inc_promotion = $incrementHistory[$q->associate_id]??'';
 				$q->promotion = $promotionHistory[$q->associate_id]??'';
 				return $q;

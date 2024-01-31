@@ -56,11 +56,11 @@ class GRNStockInController extends Controller
                 // ->whereHas('relPurchaseOrder', function($query){
                 //     return $query->where('is_send', 'yes');
                 // })
-                ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
-                    return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
-                        return $query->whereIn('hr_unit_id', $userUnits);
-                    });
-                })
+                // ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
+                //     return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
+                //         return $query->whereIn('hr_unit_id', $userUnits);
+                //     });
+                // })
                 ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){
                     return $query->where('is_grn_complete', 'no')
                                  ->where('received_qty', '>', 0);

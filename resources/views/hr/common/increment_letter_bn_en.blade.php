@@ -230,7 +230,7 @@
                     <p id="dear_name" style="text-transform:capitalize; margin-top:8px">{{ $inc->employee->as_gender == 'Male'?'Mr.':'Ms.' }} </p>
 
                     <p style="">We are pleased to inform you that, management appreciates your efforts towards organization. <br><br>
-                    We are glad by awarding you a salary increase of <strong id="increment_amount" style="text-transform:capitalize">{{ bn_money($inc->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($inc->increment_amount).' Only)' }}</strong> <strong id="pro_designation"> {{ $promotionContent }}</strong>. Your present Gross salary will be <strong id="grand_salary">{{ bn_money($inc->employee->ben_current_salary) }}</strong>/- with effective from <strong id="effective_date">{{ date('d-F-Y', strtotime($inc->effective_date)) }}</strong>. The upgraded salary breakdown will as below: </p>
+                    We are glad by awarding you a salary increase of <strong id="increment_amount" style="text-transform:capitalize">{{ bn_money($inc->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($inc->increment_amount).' Only)' }}</strong> <strong id="pro_designation"> {{ $promotionContent }}</strong>. Your present Gross salary will be <strong id="grand_salary">{{ bn_money($inc->current_salary+ $inc->increment_amount) }}</strong>/- with effective from <strong id="effective_date">{{ date('d-F-Y', strtotime($inc->effective_date)) }}</strong>. The upgraded salary breakdown will as below: </p>
 
                     <br>
                     <div class="salary-break-down" style="margin-left: 20%;">
@@ -267,7 +267,7 @@
                             </tr>
                             <tr>
                                 <td style="width: 40%;"><b>In word </b></td>
-                                <td><p style="justify-content:space-between;font-weight:bold;">:&nbsp; &nbsp; &nbsp;&nbsp; <span id="salary_inword" style="text-transform:capitalize">{{ 'Taka '.$nLakh->numToWord($inc->employee->ben_current_salary).' Only' }}</span></p></td>
+                                <td><p style="justify-content:space-between;font-weight:bold;">:&nbsp; &nbsp; &nbsp;&nbsp; <span id="salary_inword" style="text-transform:capitalize">{{ 'Taka '.$nLakh->numToWord($inc->current_salary+ $inc->increment_amount).' Only' }}</span></p></td>
                             </tr>
                         </table>
                     </div>

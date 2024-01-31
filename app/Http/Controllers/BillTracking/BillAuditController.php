@@ -236,7 +236,7 @@ class BillAuditController extends Controller
                                 BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status'=>1]);
                             }
 
-                            if($billReceive->status == 7)
+                            if($billReceive->status == 7 && $billReceive->supplier_id)
                             {
                                 if(in_array($billReceive->bill_receive_type,[22]))
                                 {

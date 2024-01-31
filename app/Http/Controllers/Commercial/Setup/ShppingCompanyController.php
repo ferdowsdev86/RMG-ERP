@@ -31,7 +31,7 @@ class ShppingCompanyController extends Controller
 
     public function list(Request $request)
     {
-        $query = ShippingCompany::select('id','ship_company_name','short_name','license_no','created_by','created_at','updated_at','status','updated_by');
+        $query = ShippingCompany::select('id','ship_company_name','short_name','license_no','created_by','created_at','updated_at','status','updated_by','address');
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -59,7 +59,8 @@ class ShppingCompanyController extends Controller
 
 
         $validator = Validator::make($request->all(), [
-            "short_name" => "required"
+            "short_name" => "required",
+            "address" => "required"
         ]);
 
         if ($validator->fails()) {
@@ -131,7 +132,8 @@ class ShppingCompanyController extends Controller
 
         $validator = Validator::make($request->all(), [
             "ship_company_name" => "required",
-            "short_name" => "required"
+            "short_name" => "required",
+            "address" => "required"
         ]);
 
         if ($validator->fails()) {

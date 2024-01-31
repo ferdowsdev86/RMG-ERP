@@ -71,7 +71,7 @@ class FarbricWeightRecordController extends Controller
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
                         )
-                        ->where('f.result',1)
+                        ->where('f.inspection_status',1)
                         ->groupBy(['r.clr_id', 'g.id'])
                         ->orderByDesc('f.id');
 
@@ -79,9 +79,9 @@ class FarbricWeightRecordController extends Controller
             {
                 $limit = $query->count();
             }
-            // dd($query->get());
+            
             $query = $query->paginate($limit);
-            // dd(DB::getQueryLog());
+            
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     
@@ -110,7 +110,7 @@ class FarbricWeightRecordController extends Controller
         // if (strlen(request()->clr_id) == 0) {
         //     throw new UserDisplayableException("Color information required.");
         // }
-// dd(request()->clr_id);
+        
         $data['type'] = 'error';
         try {
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
@@ -133,32 +133,30 @@ class FarbricWeightRecordController extends Controller
                                     'f.weight_record_prepared_by',
                                     'f.weight_record_date',
                                     'f.fab_weight'
-                                )
+                                    )
                                     ->where('g.challan_no',$challanNo)
                                     ->when(strlen(request()->clr_id) > 0, function($q) {
                                         $q->where('f.clr_id', request()->clr_id); 
                                     })
-                                    // ->where('f.clr_id', request()->clr_id)
+                                    ->where('f.inspection_status', 1)
                                     ->first();
-
-            // dd($inspection_fabrics);
 
             $rollDatalist = DB::table('mbm_store_inventory.st_inspection_fabric')
                                 ->select('id',
-                                'inspection_id',
-                                'roll_no',
-                                'sup_roll_no',
-                                'fabric_length',
-                                'declaration_weight',
-                                'physical_weight',
-                                'weight',
-                                'fab_weight',
-                                'weight_remarks',
-                                'weight_record_date',
-                                'weight_record_prepared_by',
+                                        'inspection_id',
+                                        'roll_no',
+                                        'sup_roll_no',
+                                        'fabric_length',
+                                        'declaration_weight',
+                                        'physical_weight',
+                                        'weight',
+                                        'fab_weight',
+                                        'weight_remarks',
+                                        'weight_record_date',
+                                        'weight_record_prepared_by',
                                 )
                                 ->where('inspection_id', $inspection_fabrics->inspection_id)
-                                ->where('inspection_status', true)
+                                ->where('inspection_status', 1)
                                 ->where('clr_id', request()->clr_id)
                                 ->get();
                                 
@@ -178,16 +176,6 @@ class FarbricWeightRecordController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -195,76 +183,29 @@ class FarbricWeightRecordController extends Controller
      */
     public function store(Request $request)
     {
-        //
         $data['type'] = 'error';
         DB::beginTransaction();
        
         try {
-            foreach($request->rollDatalist as $val)
-            {
-           $inspectionFabric = InspectionFabric::findOrFail($val['id']);
-           $inspectionFabric->declaration_weight = $val['declaration_weight'];
-           $inspectionFabric->physical_weight = $val['physical_weight'];
-           $inspectionFabric->weight = $val['weight'];
-           $inspectionFabric->weight_remarks = $val['weight_remarks'];
-           $inspectionFabric->fab_weight = $request->fab_weight;
-           $inspectionFabric->weight_record_date = $request->weight_record_date;
-           $inspectionFabric->weight_record_prepared_by = $request->weight_record_prepared_by;
-           $inspectionFabric->save();
-           }
-           $data['type'] = 'success';
-           $data['message'] = 'Insert Successfully';
+            foreach($request->rollDatalist as $val) {
+                $inspectionFabric = InspectionFabric::findOrFail($val['id']);
+                $inspectionFabric->declaration_weight = $val['declaration_weight'];
+                $inspectionFabric->physical_weight = $val['physical_weight'];
+                $inspectionFabric->weight = $val['weight'];
+                $inspectionFabric->weight_remarks = $val['weight_remarks'];
+                $inspectionFabric->fab_weight = $request->fab_weight;
+                $inspectionFabric->weight_record_date = $request->weight_record_date;
+                $inspectionFabric->weight_record_prepared_by = $request->weight_record_prepared_by;
+                $inspectionFabric->save();
+            }
+            $data['type'] = 'success';
+            $data['message'] = 'Insert Successfully';
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
+
         return response()->json($data);
-    }
-
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

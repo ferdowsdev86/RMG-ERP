@@ -338,6 +338,8 @@ class FileController extends Controller
 		// dd($getEmployee);
 		$startDate = date('Y-m-d', strtotime($input['year_month'].'-01'));
 		$lastDate = date('Y-m-t', strtotime($input['year_month'].'-01'));
+		$month = date('m', strtotime($startDate));
+		$year = date('Y', strtotime($startDate));
 		$getIncrement = DB::table('hr_increment')
 			->select('associate_id', 'current_salary', 'increment_type', 'increment_amount', 'amount_type', 'effective_date')
 			->where('effective_date', '>=', $startDate)
@@ -361,12 +363,30 @@ class FileController extends Controller
 	        ->where('status', 1)
 	        ->get()
 	        ->keyBy('associate_id');
+	    $getSalary = DB::table('hr_monthly_salary')
+	    	->select('as_id', 'basic', 'house', 'medical', 'transport', 'food')
+	    	->where('unit_id', $input['unit'])
+	    	->where('month', $month)
+	    	->where('year', $year)
+	    	->get()
+	    	->keyBy('as_id');
 
-		$getIncrement = collect($getIncrement)->map(function($q) use ($getEmployee, $incrementHistory, $promotionHistory){
+	    // dd($getSalary, $input, $month, $year);
+		$getIncrement = collect($getIncrement)->map(function($q) use ($getEmployee, $incrementHistory, $promotionHistory, $getSalary){
 			$employee = $getEmployee[$q->associate_id]??'';
+			$salary = $getSalary[$q->associate_id]??'';
 			if($employee != ''){
 				$q->emp_type = $employee->as_emp_type_id;
 				$q->employee = $employee;
+				if($salary != ''){
+					if($salary->medical != $q->employee->ben_medical){
+						$q->employee->ben_basic = $salary->basic;
+						$q->employee->ben_house_rent = $salary->house;
+						$q->employee->ben_medical = $salary->medical;
+						$q->employee->ben_transport = $salary->transport;
+						$q->employee->ben_food = $salary->food;
+					}
+				}
 				$q->inc_promotion = $incrementHistory[$q->associate_id]??'';
 				$q->promotion = $promotionHistory[$q->associate_id]??'';
 				return $q;

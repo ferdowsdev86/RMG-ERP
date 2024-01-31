@@ -367,8 +367,8 @@ class GRNController extends Controller
             //     return $query->where('is_service', 0);
             // })
             ->where([
-                'id' => $id,
-                'is_send' => 'yes'
+                'id' => $id
+                // 'is_send' => 'yes'
             ])
             ->first();
 

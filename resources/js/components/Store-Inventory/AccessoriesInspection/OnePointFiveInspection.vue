@@ -958,13 +958,17 @@ export default {
                         this.sample_plan_list = res.data.sample_plan_list;
                         this.inspectionEditModal = true;
                         this.formLoading = false;
-                    }else{
+                    } else {
                         $.notify(res.data.message,res.data.type);
                     }
 
                 })
                 .catch(e => {
                     console.log(e);
+                    // console.log(e.response && e.response.data && e.response.data.message)
+                    if (e.response && e.response.data && e.response.data.message) {
+                        $.notify(e.response.data.message, "error");
+                    }
                 });
             }
 

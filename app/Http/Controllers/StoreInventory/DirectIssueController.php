@@ -497,7 +497,7 @@ class DirectIssueController extends Controller
                     }
                     return false !== stristr(strtolower($item->item_name), strtolower($request->search_item));
                 });
-            $data = collect($data)->take(50);
+            $data = collect($data)->take(100);
         }
         return $data;
     }

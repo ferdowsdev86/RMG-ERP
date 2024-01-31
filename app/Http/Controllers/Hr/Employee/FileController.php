@@ -373,6 +373,7 @@ class FileController extends Controller
 	    
 		$getIncrement = collect($getIncrement)->map(function($q) use ($getEmployee, $incrementHistory, $promotionHistory, $salaryStru){
 			$employee = $getEmployee[$q->associate_id]??'';
+			$salary = $getSalary[$q->associate_id]??'';
 			if($employee != ''){
 				$gross = $q->current_salary + $q->increment_amount;
 				$q->emp_type = $employee->as_emp_type_id;

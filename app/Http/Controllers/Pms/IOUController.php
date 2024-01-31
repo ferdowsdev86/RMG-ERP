@@ -8,6 +8,7 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
 use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Accounts\AccountDefaultSettings;
 
 class IOUController extends BaseController
@@ -51,7 +52,7 @@ class IOUController extends BaseController
             if (!empty($request->iou_to_date)) {
                 $this->model->setToDate($request->iou_to_date);
             }
-            if (!empty($request->user_id) && count(collect($request->user_i)->filter()->all()) > 0) {
+            if (!empty($request->user_id) && count(collect($request->user_id)->filter()->all()) > 0) {
                 $this->model->setUserID($request->user_id);
             }
             if ($request->iou_approval_status != '') {
@@ -86,9 +87,9 @@ class IOUController extends BaseController
                 if(auth()->user()->hasRole('Super Admin'))
                 {
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
-                    <option value='0' data-id='$value->id'>Pending</option>
-                    <option value='1' data-id='$value->id'>Approve</option>
-                    <option value='2' data-id='$value->id'>Reject</option>
+                    <option value='0' data-id='$value->id' ".($value->iou_approval_status == 0 ? 'selected' : '').">Pending</option>
+                    <option value='1' data-id='$value->id' ".($value->iou_approval_status == 1 ? 'selected' : '').">Approve</option>
+                    <option value='2' data-id='$value->id' ".($value->iou_approval_status == 2 ? 'selected' : '').">Reject</option>
                     </select>";
                 }elseif(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0 && auth()->user()->id != $value->created_by){
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
@@ -138,9 +139,11 @@ class IOUController extends BaseController
             if(empty($request->update_id))
             {
                 $iou_code = $this->generateIOUNO();
+                $cost_center = CostCentre::where(['hr_unit_id'=>$request->hr_unit_id,'hr_department_id'=>auth()->user()->employee->as_department_id])->first();
                 $iou = IOU::create(collect($request->all())->only(['iou_date','total_amount','remarks'])->merge([
                     'iou_code'=>$iou_code,
                     'hr_unit_id'=>$request->hr_unit_id,
+                    'cost_center_id'=>$cost_center ? $cost_center->id : '',
                     'created_by'=>auth()->user()->id,
                     'employee_id'=>auth()->user()->id,
                 ])->all());

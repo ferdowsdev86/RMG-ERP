@@ -367,6 +367,7 @@ class ExportEntryController extends Controller
                                     ->whereIn('id',$gsize['pr_po_packing'])
                                     ->update([
                                         'gender'=>$gsize['gender'],
+                                        'carton' => $gsize['carton'],
                                         'invoice_cbm' => $gsize['cbm'],
                                         'invoice_gross_weight' => $gsize['gross_weight'],
                                         'invoice_net_weight' => $gsize['net_weight']
@@ -789,6 +790,7 @@ class ExportEntryController extends Controller
                                         ->whereIn('id',$gsize['pr_po_packing'])
                                         ->update([
                                             'gender'=>$gsize['gender'],
+                                            'carton' => $gsize['carton'],
                                             'invoice_cbm' => $gsize['cbm'],
                                             'invoice_gross_weight' => $gsize['gross_weight'],
                                             'invoice_net_weight' => $gsize['net_weight']
@@ -901,6 +903,7 @@ class ExportEntryController extends Controller
     public function show(int $id)
     {
         $export = ExportMaster::export_info($id);
+
         $export->shipping_mode_name = str_replace(['/Ship', 'Land/'], ['', ''], $export->shipping_mode_name);
         if (empty($export->address)) {
             $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $export->mr_buyer_b_id)->orderBy('id', 'asc')->first();
@@ -1176,7 +1179,7 @@ class ExportEntryController extends Controller
                     'c.fabric_description',
                     'c.garment_description',
                     // DB::raw("(SELECT IFNULL(SUM(pp.kits),0) FROM mbm_production.pr_po_packing as pp WHERE pp.po_id = c.mr_purchase_order_id) as total_po_kits"),
-                    'ps.carton_qty',
+                    'ps.carton_qty','ps.carton',
                     'c.carton_qty as ctn_qty',
                     'ps.invoice_net_weight as net_weight',
                     'ps.invoice_gross_weight as gross_weight',
@@ -1213,13 +1216,13 @@ class ExportEntryController extends Controller
                 // })->values();
 
             if (!$packing_list->isEmpty() && collect($packing_list)->whereNotNull('gender')->count() > 0) {
-                $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($po, $key) {
+                $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($po, $key) use ($export){
                     $packing = (object) [];
                     $packing->po_no = $key;
-                    $packing->po_head_list = collect($po)->groupBy('style')->map(function ($p, $pk) {
+                    $packing->po_head_list = collect($po)->groupBy('style')->map(function ($p, $pk) use ($export){
                         $packing_list = (object) [];
                         $packing_list->style = $pk;
-                        $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) {
+                        $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) use ($export){
                             $style_data = collect($s)->groupBy('id')->map(function($g){
                                 $gdata = collect($g)->first();
                                 return (object)[
@@ -1235,7 +1238,12 @@ class ExportEntryController extends Controller
                             $d->description   = $sk."' ".str_replace($sk."'",'',collect($s)->first()->garment_description);
                             $d->composition   = collect($s)->first()->fabric_description;
                             $d->value         = number_format($d->qty * $d->unit_price, 2, '.', '');
-                            $d->carton        = round(collect($s)->sum('carton_qty'));
+                            if(date('Y-m-d',strtotime($export->invoice_date)) <= '2024-01-25')
+                            {
+                                $d->carton    = round(collect($s)->sum('carton_qty'));
+                            }else{
+                                $d->carton    = collect($s)->where('carton','>',0)->first()->carton;
+                            }
                             $d->net_weight    = $style_data->sum('net_weight');
                             $d->gross_weight  = $style_data->sum('gross_weight');
                             $d->cbm           = $style_data->sum('cbm');
@@ -1251,7 +1259,7 @@ class ExportEntryController extends Controller
                         $packing_list->cbm            = collect($packing_list->list)->sum('cbm');
                         return $packing_list;
                     })->values();
-                    $packing->po_list = collect($po)->sortBy('gender_sorting')->groupBy('gender')->map(function ($p, $pk) {
+                    $packing->po_list = collect($po)->sortBy('gender_sorting')->groupBy('gender')->map(function ($p, $pk) use ($export){
                         $style_data = collect($p)->groupBy('id')->map(function($g){
                             $gdata = collect($g)->first();
                             return (object)[
@@ -1263,7 +1271,15 @@ class ExportEntryController extends Controller
                         $d = (object) [];
                         $d->gender = $pk;
                         $d->qty = collect($p)->sum('qty');
-                        $d->carton = round(collect($p)->sum('carton_qty'));
+                        if(date('Y-m-d',strtotime($export->invoice_date)) <= '2024-01-25')
+                        {
+                            $d->carton = round(collect($p)->sum('carton_qty'));
+                        }else{
+                            $d->carton = collect($p)->groupBy('headline')->map(function($h){
+                                return ['carton'=>collect($h)->where('carton','>',0)->first()->carton];
+                            })->sum('carton');
+                        }
+
                         $d->net_weight    = $style_data->sum('net_weight');
                         $d->gross_weight  = $style_data->sum('gross_weight');
                         $d->cbm           = $style_data->sum('cbm');
@@ -1290,6 +1306,7 @@ class ExportEntryController extends Controller
                 $export->total_packing_value_in_words = convert_number_to_words($export->packing_value, $export->currency_name ? $export->currency_name : 'USD') . ' ONLY';
                 $export->packing_data_length = count($packing_data);
                 $export->gender = collect($packing_list)->pluck('gender')->unique()->filter()->count();
+
             }else{
                 $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($po, $key) {
                     $packing = (object) [];
@@ -1580,7 +1597,7 @@ class ExportEntryController extends Controller
                     'c.fabric_description',
                     DB::raw("CONCAT(ps.gender,' ',c.garment_description) as garment_description"),
                     // DB::raw("(SELECT IFNULL(SUM(pp.kits),0) FROM mbm_production.pr_po_packing as pp WHERE pp.po_id = c.mr_purchase_order_id) as total_po_kits"),
-                    'ps.carton_qty',
+                    'ps.carton_qty','ps.carton',
                     'ps.invoice_net_weight as net_weight',
                     'ps.invoice_gross_weight as gross_weight',
                     'ps.invoice_cbm as cbm',
@@ -1620,18 +1637,26 @@ class ExportEntryController extends Controller
 
         if (!$packing_list->isEmpty()) {
             $pack_sizes = collect($packing_list)->groupBy('po_no');
-            $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($p,$po_no) use ($pack_sizes) {
+            $packing_data = collect($packing_list)->sortBy('headline_sorting')->groupBy('po_no')->map(function ($p,$po_no) use ($pack_sizes,$export) {
                 $packing_list = (object) [];
                 $psize = isset($pack_sizes[$po_no]) ? $pack_sizes[$po_no] : [];
                 $sizes = count($psize) > 0 ? collect($psize)->sortBy('size')->pluck('size')->unique()->values()->all() : [];
                 sort($sizes,SORT_NUMERIC);
                 $packing_list->sizes = $sizes;
                 $packing_list->sizes_count = count($sizes);
-                $heading = collect($p)->groupBy('headline')->map(function ($h,$hl) use ($psize, $sizes) {
+                $heading = collect($p)->groupBy('headline')->map(function ($h,$hl) use ($psize, $sizes,$export) {
 
                     $headline = (object) [];
                     $headline->title = $hl;
-                    $headline->carton = round(collect($psize)->where('headline', $hl)->sum('carton_qty'));
+                    if(date('Y-m-d',strtotime($export->invoice_date)) <= '2024-01-25')
+                    {
+                        $headline->carton = round(collect($psize)->where('headline', $hl)->sum('carton_qty'));
+                    }else{
+                        $headline->carton = collect($psize)->where('headline', $hl)->groupBy('gender')->map(function($q){
+                            return ['carton_qty' => collect($q)->where('carton','>',0)->first()->carton];
+                        })->sum('carton_qty');
+                    }
+
                     $headline->qty = collect($psize)->where('headline', $hl)->sum('qty');
 
                     $headline->sizes = [];
@@ -1644,7 +1669,7 @@ class ExportEntryController extends Controller
                     }
                     $headline->sizes_count = count($headline->sizes);
                     $headline->gender_list = collect($psize)
-                        ->where('headline', $hl)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) {
+                        ->where('headline', $hl)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) use ($export){
                             $style_data = collect($s)->groupBy('id')->map(function($g){
                                 $gdata = collect($g)->first();
                                 return (object)[
@@ -1656,7 +1681,13 @@ class ExportEntryController extends Controller
                             $d = (object) [];
                             $d->gender = $sk;
                             $d->qty = collect($s)->sum('qty');
-                            $d->carton = round(collect($s)->sum('carton_qty'));
+                            if(date('Y-m-d',strtotime($export->invoice_date)) <= '2024-01-25')
+                            {
+                                $d->carton = round(collect($s)->sum('carton_qty'));
+                            }else{
+                                $d->carton = collect($s)->where('carton','>',0)->first()->carton;
+                            }
+
                             $d->net_weight    = $style_data->sum('net_weight');
                             $d->gross_weight  = $style_data->sum('gross_weight');
                             $d->cbm           = $style_data->sum('cbm');
@@ -3691,7 +3722,7 @@ class ExportEntryController extends Controller
                 $data['sizes'] = DB::table('mbm_production.pr_po_packing as pp')
                 ->join('mr_product_size as s', 'pp.mr_product_size_id', 's.id')
                 ->where('pp.export_child_po_info_id',$id)
-                ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.gender','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
+                ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.gender','pp.carton','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
                 ->get();
                 if($data['sizes']->isEmpty())
                 {
@@ -3705,6 +3736,7 @@ class ExportEntryController extends Controller
                 $gender = (Object)[];
                 $gender->gender = $g;
                 $gender->pr_po_packing = collect($q)->pluck('size_id')->all();
+                $gender->carton = collect($q)->first()->carton;
                 $gender->cbm = collect($q)->first()->invoice_cbm;
                 $gender->gross_weight = collect($q)->first()->invoice_gross_weight;
                 $gender->net_weight = collect($q)->first()->invoice_net_weight;
@@ -3726,7 +3758,7 @@ class ExportEntryController extends Controller
         ->join('mr_product_size as s', 'pp.mr_product_size_id', 's.id')
         ->where('pp.po_id',$po_id)
         ->whereNull('pp.export_child_po_info_id')
-        ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.gender','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
+        ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.gender','pp.carton','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
         ->get();
     }
 }

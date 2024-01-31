@@ -86,7 +86,6 @@
                                             @foreach($purchaseOrder->relPurchaseOrderItems as $key => $item)
 
                                             @php
-
                                                 $subtotal = $item->sub_total_price;
                                                 $sumOfSubtoal += $subtotal;
                                                 $vatCalculation = ($item->vat > 0 ? $item->vat : 0);

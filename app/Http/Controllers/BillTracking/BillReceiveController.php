@@ -10,6 +10,7 @@ use App\Models\Merch\Supplier;
 use Validator, Excel, ZipArchive;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
+use App\Models\Commercial\CNFAgent;
 use App\Models\PmsModels\Suppliers;
 use App\Models\Transport\TrVehicle;
 use App\Http\Controllers\Controller;
@@ -76,6 +77,7 @@ class BillReceiveController extends Controller
         5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
         6 => 'App\Models\Transport\TrVehicle',
         7 => 'App\Models\PmsModels\Suppliers',
+        8 => 'App\Models\Commercial\CNFAgent',
     ];
 
     /**
@@ -99,13 +101,15 @@ class BillReceiveController extends Controller
         $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
         $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
         $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
-        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier);
+        $cnf_agents = CNFAgent::select('id', 'name',DB::raw("'7' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\CNFAgent' as subject_type"))->get()->toArray();
+        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
 
         $data['supplier'] = $suppliers;
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
         $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
         $data['departments'] = HrDepartment::select('hr_department_id','hr_department_name')->get();
+        $data['epzs'] = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
 
         $data['merchandisers'] = User::whereHas('employee',function($q){
             $q->where('as_department_id',53);
@@ -115,87 +119,10 @@ class BillReceiveController extends Controller
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
         $data['super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['user_id'] = auth()->user()->id;
         return view('bill-tracking.bill_recieve', compact('data'));
     }
 
-    public function transportInfo()
-    {
-        // $transportSupplierData = [
-        //     [
-        //         "id" => "3274",
-        //         "name" => "Perfect Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "Perfect Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3275",
-        //         "name" => "Oriental Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "Oriental Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3276",
-        //         "name" => "Jony Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "Jony Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3277",
-        //         "name" => "Sonali Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "Sonali Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3278",
-        //         "name" => "Shymoli Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "Shymoli Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3279",
-        //         "name" => "Driver Unnoyon Somiti",
-        //         "cod" => "",
-        //         "supplier" => "Driver Unnoyon Somiti",
-        //     ],
-        //     [
-        //         "id" => "3280",
-        //         "name" => "Arnisha Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "Arnisha Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3281",
-        //         "name" => "MBM Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "MBM Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3282",
-        //         "name" => "Arafat Alim Transport Ltd",
-        //         "cod" => "",
-        //         "supplier" => "Arafat Alim Transport Ltd",
-        //     ],
-        //     [
-        //         "id" => "3283",
-        //         "name" => "APL Logistics Ltd",
-        //         "cod" => "",
-        //         "supplier" => "APL Logistics Ltd",
-        //     ],
-        // ];
-        // $suppliers = DB::connection("oracle")
-        //     ->table("comp_lb")
-        //     ->select(
-        //         "id",
-        //         "name",
-        //         "cod",
-        //         DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
-        //     )
-        //     ->get();
-
-        // return collect($suppliers)
-        //     ->merge($transportSupplierData)->unique('id')
-        //     ->all();
-    }
 
     public function list(Request $request)
     {
@@ -408,8 +335,10 @@ class BillReceiveController extends Controller
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
                 'supplier_name' => $input->supplier_name,
+                'iou_adjust' => $input->iou_adjust,
+                'iou_id' => $input->iou_id,
                 'supplier_type' => $supplierType,
-                'bill_of_date' => $request->bill_of_date ?? date('Y-m-d'),
+                'bill_of_date' => $input->bill_of_date ? $input->bill_of_date : date('Y-m-d'),
                 'created_by' => auth()->user()->id,
             ];
 
@@ -576,7 +505,7 @@ class BillReceiveController extends Controller
                 $description = 'Bill';
                 $getProcess = BillReceive::getBillProcess();
             }
-            $billReceive->save();
+
 
             $flag = 1;
             if($getProcess != null && count($getProcess->active_process) > 0){
@@ -585,8 +514,13 @@ class BillReceiveController extends Controller
                 if(in_array($billReceive->bill_receive_type,[10]))
                 {
                     $users = User::where('id',$request->merchandiser_id)->get();
-                }elseif (auth()->user()->canany(['Bill Approval Approver'])) {
-                    $users = User::where('associate_id',auth()->user()->employee->reporting_to)->get();
+                }elseif (auth()->user()->canany(['Bill Approval Approver','Own Bill Approver'])) {
+                    if(auth()->user()->canany(['Own Bill Approver']))
+                    {
+                        $users = User::where('id',auth()->user()->id)->get();
+                    }else{
+                        $users = User::where('associate_id',auth()->user()->employee->reporting_to)->get();
+                    }
                 }elseif (in_array(auth()->user()->employee->as_department_id,[56])) {
                     $users = User::with('employee')->permission($firstStage->permission)->whereHas('employee',function($q) use ($billReceive){
                         $q->where('as_department_id',$billReceive->department_id);
@@ -595,17 +529,8 @@ class BillReceiveController extends Controller
                     $users = User::where('associate_id',auth()->user()->employee->reporting_to)->get();
                 }
 
-                // $users = in_array($request->bill_receive_type,[10]) ? User::where('id',$request->merchandiser_id)->get() : User::with('employee')->permission($firstStage->permission)->whereHas('employee',function($q) use ($billReceive){
-                //     $q->where('as_department_id',$billReceive->department_id);
-                // })->get();
-
-                $userIds = array_column($users->toArray(), 'id');
-                if(count($users) == 0 || in_array(auth()->user()->id, $userIds)){
-                    if(isset($getProcess->active_process[1])){
-                        $firstStage = $getProcess->active_process[1];
-                    }else{
-                        $flag = 0;
-                    }
+                if($users->isEmpty()){
+                    $flag = 0;
                 }
                 if($flag == 0){
                     $data['message'] = 'No approval person found!';
@@ -624,47 +549,65 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
-
-                // $mail_notification_data = $approval;
-                // $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
-                // $mail_notification_data['mail_subject'] = $billReceive->invoice_no.' TT Payment Approval Notification';
-                // $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
-                // pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
-
-                $notified_users = [];
-                // $users = in_array($request->bill_receive_type,[10,15]) ? User::where('id',$request->merchandiser_id)->get() : User::permission($firstStage->permission)->get();
-                if(!$users->isEmpty())
+                $billReceive->save();
+                $approve_data_exist = false;
+                if(in_array($billReceive->status,[1,3]))
                 {
-                    foreach ($users as $user) {
-                        array_push($notified_users,$user->id);
-                        // $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
-                        // $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                        $notification_data = [];
-                        $notification_data['url'] = url('/bill-tracking-approval');
-                        $notification_data['title'] = "New ".strtolower($bill_name)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-                        $user->notify(new BillSubmissionNotification($notification_data));
+                    if(in_array($billReceive->bill_receive_type,[10]))
+                    {
+                        $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                        ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver'])
+                        ->whereIn('status',[0,1])
+                        ->where('subject_id',$id)->exists();
+                    }else{
+                        $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                        ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver','Own Bill Approver'])
+                        ->whereIn('status',[0])
+                        ->where('subject_id',$id)->exists();
                     }
+
+                }elseif ($billReceive->status == 10) {
+                    $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                    ->whereIn('permission',['Cost and Freight Bill Reviewer','Bill Approval Reviewer'])
+                    ->whereIn('status',[0,1])
+                    ->where('subject_id',$id)->exists();
                 }
-                $approval['notified_id'] = implode(",",$notified_users);
-                MrCommonApproval::insertOrIgnore($approval);
-                BillReceiveHistory::create([
-                    'bill_recieve_id' =>  $billReceive->id,
-                    'status' => 2,
-                    'receive_status' => $receive_status,
-                    'comment' => $comment,
-                    'date' => date('Y-m-d'),
-                    'created_by' => auth()->user()->id,
-                    'created_at' => date('Y-m-d H:i:s'),
-                    'notified_id' => $approval['notified_id']
-                ]);
+                // dd($approve_data_exist,$users);
+                if($approve_data_exist)
+                {
+                    $notified_users = [];
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            array_push($notified_users,$user->id);
+                            $notification_data = [];
+                            $notification_data['url'] = url('/bill-tracking-approval');
+                            $notification_data['title'] = "New ".strtolower($bill_name)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
+                            $user->notify(new BillSubmissionNotification($notification_data));
+                        }
+                    }
+                    $approval['notified_id'] = implode(",",$notified_users);
+                    MrCommonApproval::insertOrIgnore($approval);
+                    BillReceiveHistory::create([
+                        'bill_recieve_id' =>  $billReceive->id,
+                        'status' => 2,
+                        'receive_status' => $receive_status,
+                        'comment' => $comment,
+                        'date' => date('Y-m-d'),
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'notified_id' => $approval['notified_id']
+                    ]);
+                }
+
                 Cache::forget('typewise_approval_count');
             }
 
-            if($billReceive)
+            if(in_array($billReceive->status,[1,3,10]))
             {
                 $data['status'] = 'success';
                 $data['message'] = $comment;
-                $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')->findOrFail($id);
+                $data["value"] = $billReceive;
             }else{
                 $data['message'] = 'Failed to send!';
             }
@@ -705,6 +648,7 @@ class BillReceiveController extends Controller
     {
         $data['status'] = false;
         $input = json_decode($request->fields);
+
         $vehicle_model_type = '';
         if($input->bill_receive_type == 1)
         {
@@ -766,12 +710,12 @@ class BillReceiveController extends Controller
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
             }
-            return $data;
+            return response()->json($data);
         }
         if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],['invoice_no',$input->invoice_no]])->exists())
         {
             $data["message"][] = 'This invoice no already submiited!';
-            return $data;
+            return response()->json($data);
         }
         $billType = BillType::find($input->bill_receive_type);
 
@@ -780,18 +724,29 @@ class BillReceiveController extends Controller
             if(count($input->commercial_invoice) == 0 && !in_array($input->bill_receive_type,[1,13]))
             {
                 $data["message"][] = $billType->section_type == 2 ? 'Commercial Invoice Is Required' : 'Commercial BL No Is Required';
-                return $data;
+                return response()->json($data);
             }
         }
         DB::beginTransaction();
         try {
             $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
             $cost_center = CostCentre::where(['hr_unit_id'=>$input->unit_id,'hr_department_id'=>$departmentId])->first();
-            $collection = collect($input)->only(['amount','currency','unit_id','supplier_id','remarks','invoice_no','bill_of_date'])
+            $supplierType = '';
+            if($vehicle_model_type)
+            {
+                $supplierType = $vehicle_model_type;
+            }else{
+                $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
+            }
+            $collection = collect($input)->only(['bill_receive_type','amount','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust'])
             ->merge([
                 'department_id' => $departmentId,
                 'cost_center' => $cost_center ? $cost_center->id : null,
-                'updated_by'=>auth()->user()->id
+                'updated_by'=>auth()->user()->id,
+                'supplier_name' => $input->supplier_name ? $input->supplier_name : '',
+                'supplier_id' => $input->supplier_id ? $input->supplier_id : '',
+                'supplier_type' => $supplierType,
+                'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : ''
             ]);
             $billReceive = BillReceive::findOrFail($id);
             if($input->bill_receive_type == 13)//Insurance Charge Import
@@ -828,7 +783,7 @@ class BillReceiveController extends Controller
                     BillTrackingTruck::insert($trucks);
                 }
             }
-// dd($input->commercial_invoice);
+
             if (count($input->commercial_invoice) != 0) {
                 DB::table('mbm_bt.bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
                 foreach ($input->commercial_invoice as $q) {
@@ -1051,20 +1006,37 @@ class BillReceiveController extends Controller
         DB::beginTransaction();
         try {
             $input = json_decode($request->fields);
-
-            $bill_no_exist_check = DB::table('mbmcomm.cf_import_bill_master')->where('bill_no', $input->bill_no)->when(!empty($input->subject_id), function ($q) use ($input) {
+            $bill_no_exist_check = DB::table('mbmcomm.cf_import_bill_master')
+            ->where('file_id',$input->file_id)
+            ->where('bill_type',$input->bill_type)
+            ->when(!empty($input->subject_id), function ($q) use ($input) {
                 $q->where('id', '<>', $input->subject_id);
-            })->exists();
-            if ($bill_no_exist_check) {
-                $data['message'] = "This B/E Number already exist!";
+            });
+            if($input->bill_type == 1)
+            {
+                $bill_no_exist_check->where('import_master_id',$input->import_master_id);
+            }else{
+                $bill_no_exist_check->where('import_foc_id',$input->import_master_id);
+            }
+            if($input->type == 'External')
+            {
+                $bill_no_exist_check->where('cnf_agent_id',$input->cnf_agent_id);
+            }
+            if ($bill_no_exist_check->exists()) {
+                $data['message'] = "This Bill already submitted!";
                 return response()->json($data);
             }
 
-            $collection = collect($input)->only(['bill_no', 'file_id', 'import_master_id','type']);
+            $collection = collect($input)->only(['bill_no', 'file_id','cnf_agent_id','type','bill_type','epz_id']);
 
-            $collection = empty($input->subject_id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge([
+            $collection = empty($input->subject_id) ? $collection->merge([
+                'created_by' => auth()->user()->id,
+                'import_master_id' => $input->bill_type == 1 ? $input->import_master_id : 0,
+                'import_foc_id' => $input->bill_type == 2 ? $input->import_master_id : 0
+            ]) : $collection->merge([
                 'updated_by' => auth()->user()->id
             ]);
+
 
             $grand_total = 0;
             if($input->type == 'Internal')
@@ -1082,7 +1054,8 @@ class BillReceiveController extends Controller
                 $grand_total = $input->external->grand_total;
             }
 
-            if (!empty($input->subject_id)) {
+
+            if (isset($input->subject_id) && !empty($input->subject_id)) {
                 $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($input->subject_id);
                 $bill_master->update($collection->all());
             } else {
@@ -1092,7 +1065,12 @@ class BillReceiveController extends Controller
 
             if ($bill_master) {
                 if (empty($input->id)) {
-                    DB::table('mbmcomm.import_master')->where('id', $input->import_master_id)->update(['cf_bill_status' => '1']);
+                    if($input->bill_type == 1)
+                    {
+                        DB::table('mbmcomm.import_master')->where('id', $input->import_master_id)->update(['cf_bill_status' => '1']);
+                    }else{
+                        DB::table('mbmcomm.import_foc')->where('id', $input->import_master_id)->update(['cf_bill_status' => '1']);
+                    }
                 }
 
                 $file = CmFile::find($input->file_id);
@@ -1107,11 +1085,14 @@ class BillReceiveController extends Controller
                     'unit_id' => $file->hr_unit,
                     'cost_center' => $cost_center ? $cost_center->id : null,
                     'file_path' => $request->hasFile("files") ? 1 : null,
-                    'bill_of_date' => date('Y-m-d'),
+                    'bill_of_date' => $input->bill_of_date ?? date('Y-m-d'),
                     'created_by' => auth()->user()->id,
                     'subject_id' => $bill_master->id,
-                    'subject_type' => 'App\Models\Commercial\CFImportBillMaster'
+                    'subject_type' => 'App\Models\Commercial\CFImportBillMaster',
+                    'supplier_id' => $input->cnf_agent_id,
+                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\CNFAgent' : ''
                 ];
+
                 if(empty($input->id))
                 {
                     $billData['code'] = 'BL'.date('ymdHis');
@@ -1160,7 +1141,6 @@ class BillReceiveController extends Controller
                                 'imp_bill_type_id' => $type->id,
                                 'calculation' => $type->calculation,
                                 'amount' => $type->amount,
-                                'coa_id' => isset($type->account_id) ? $type->account_id : null,
                                 'created_by' => auth()->user()->id
                             ];
 

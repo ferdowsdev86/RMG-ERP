@@ -135,7 +135,7 @@ class ExportMaster extends Model
                 'ud.ud_no', DB::raw('DATE_FORMAT(ud.ud_date,"%d-%m-%Y") as ud_date'), 'sd.documents_address', 'a.inspection_charge', 'a.total_discount_amount', 'a.invoice_value',
                 'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'), 'a.elc_no', DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
                 'user.name as user_name', 'designation.hr_designation_name as designation_name', 'a.measurements', 'a.us_transaction_value',
-                'a.ex_factory_date', 'a.io_no', 'a.pci_details'
+                'a.ex_factory_date', 'a.io_no', 'a.pci_details','a.forwarding_data'
             )
             ->where('a.id', $id)
             ->first();

@@ -61,15 +61,40 @@ class ProvisionChargesCOAController extends Controller
         $data['status']='error';
         try {
 
-            $result = ImportBillCategoryType::updateOrCreate(
-                ['id' => $request->id,'type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id],
-                collect($request->all())->merge([
-                    'created_by'=> auth()->user()->id,
-                    'updated_by'=> $request->id ? auth()->user()->id : null,
-                    'created_at' => date('Y-m-d H:i:s'),
-                    'updated_at' => $request->id ? date('Y-m-d H:i:s') : null,
-                ])->all()
-            );
+            if($request->id)
+            {
+                if(!ImportBillCategoryType::where(['type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id])
+                ->where('id','<>',$request->id)->exists())
+                {
+                    $result = ImportBillCategoryType::find($request->id)->update(
+                        collect($request->all())->merge([
+                            'created_by'=> auth()->user()->id,
+                            'updated_by'=> $request->id ? auth()->user()->id : null,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'updated_at' => $request->id ? date('Y-m-d H:i:s') : null,
+                        ])->all()
+                    );
+                }else{
+                    $data['message'] = "This type is already exist";
+                }
+
+            }else{
+                if(!ImportBillCategoryType::where(['type_name'=>$request->type_name,'imp_bill_cat_id'=>$request->imp_bill_cat_id])->exists())
+                {
+                    $result = ImportBillCategoryType::create(
+                        collect($request->all())->merge([
+                            'created_by'=> auth()->user()->id,
+                            'updated_by'=> $request->id ? auth()->user()->id : null,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'updated_at' => $request->id ? date('Y-m-d H:i:s') : null,
+                        ])->all()
+                    );
+                }else{
+                    $data['message'] = "This type is already exist";
+                }
+
+            }
+
             if($result)
             {
                 $data['status']='success';

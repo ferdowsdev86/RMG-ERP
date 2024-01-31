@@ -12,7 +12,7 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
-class ReportBuilderExport implements FromView, WithHeadingRow,ShouldAutoSize,WithEvents
+class ReportBuilderExport implements FromView, WithHeadingRow,ShouldAutoSize,WithEvents,WithColumnFormatting
 {
     use Exportable;
 
@@ -34,6 +34,8 @@ class ReportBuilderExport implements FromView, WithHeadingRow,ShouldAutoSize,Wit
             return view('merch.reports.capacity-utilization-excel', $fields);
         } else if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "cutting_to_ship") {
             return view('merch.reports.cutting_to_ship_excel', $fields);
+        } else if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "sales_turnover") {
+            return view('merch.reports.sales_turnover', $fields);
         } else if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "order_po_details") {
             $wash_columns = [];
             $wash_types = collect($fields['data'])->pluck('wash_type')->filter()->unique()->values()->all();
@@ -74,6 +76,13 @@ class ReportBuilderExport implements FromView, WithHeadingRow,ShouldAutoSize,Wit
         }
     }
 
+    public function columnFormats(): array
+    {
+        return [
+            'O' => NumberFormat::FORMAT_CURRENCY_USD,
+            'P' => NumberFormat::FORMAT_CURRENCY_USD,
+        ];
+    }
 
     public function registerEvents(): array
     {

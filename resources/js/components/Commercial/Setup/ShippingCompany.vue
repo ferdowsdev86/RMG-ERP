@@ -74,6 +74,29 @@
                                                         <small v-if="errors.license_no" class="text-danger">{{ errors.license_no[0] }}</small>
                                                     </div>
                                                 </div>
+                                                <div class="col-12">
+                                            <label for="address"><span style="color: red;">*</span>Address</label>
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
+                                                <editor
+                                                    v-model="fields.address"
+                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                    :init="{
+                                                            height: 250,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                                />
+                                            </div>
+                                        </div>
                                             </div>
                                         </div>
                                     </div>
@@ -91,8 +114,12 @@
     </div>
 </template>
 <script>
+import Editor from "@tinymce/tinymce-vue";
     export default {
         name: "shippingCompany",
+        components: {
+            editor: Editor,
+        },
         data() {
             return {
                 url: window.location.origin,
@@ -110,7 +137,7 @@
                     ship_company_name: "",
                     short_name: "",
                     license_no: "",
-
+                    address:"",
                 },
                 search: "",
                 headers: [
@@ -142,6 +169,14 @@
                     {
                         text: "License NO",
                         value: "license_no",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Address",
+                        value: "address",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -245,6 +280,7 @@
                     ship_company_name: data.ship_company_name,
                     short_name: data.short_name,
                     license_no: data.license_no,
+                    address: data.address,
                     index: k,
                 };
                 this.modalType = "Edit";
@@ -261,9 +297,11 @@
                             this.filteredData[k].ship_company_name = response.data.value.ship_company_name;
                             this.filteredData[k].short_name = response.data.value.short_name;
                             this.filteredData[k].license_no = response.data.value.license_no;
+                            this.filteredData[k].address = response.data.value.address;
                             this.fields = {
                                 ship_company_name: "",
                                 short_name: "",
+                                address:""
                             };
                             this.dialog = false;
                         }
@@ -297,7 +335,7 @@
         },
     };
 </script>
-<style>
+<style scoped>
     .vs__search,
     .vs__search:focus {
         -webkit-appearance: none;

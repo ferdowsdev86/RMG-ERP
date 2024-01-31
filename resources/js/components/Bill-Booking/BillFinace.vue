@@ -265,7 +265,7 @@
 
         <!-- Start :: confirm Dialog Modal -->
         <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-md">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Finance Bill Recieve</h4>
@@ -315,20 +315,33 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-12" v-if="fieldsConfirm.payment_method === 3">
-                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <v-select  v-model="fieldsConfirm.iou_id" @input="setIOUData"
-                                                            :options="iou_list" label="iou_code" id="iou_id" :reduce="(iou) => iou.id"
-                                                            placeholder="Select Please..."/>
-                                                <label :for="'iou_id'">IOU</label>
+
+                                        <template v-if="fieldsConfirm.payment_method === 3">
+                                            <div class="col-12 pb-0">
+                                                <div class="form-group has-float-label has-required">
+                                                <label>IOU Adjustment Type</label>
+                                                <div style="padding: 5px 10px;border: 1px solid #ced4da;border-radius: 5px;display: flex;">
+                                                    <input type="radio" name="iou_manual_auto" id="iou_manual" v-model="fieldsConfirm.iou_adjust" value="2" :checked="parseInt(fieldsConfirm.iou_adjust) === 2"> Manually
+                                                    <input type="radio" name="iou_manual_auto" class="ml-3" id="iou_auto" v-model="fieldsConfirm.iou_adjust" value="1" :checked="parseInt(fieldsConfirm.iou_adjust) === 1"> Automatically
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="col-md-12">
+                                            </div>
+                                            <div class="col-12 pb-0" v-if="parseInt(fieldsConfirm.iou_adjust) === 2">
+                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <v-select  v-model="fieldsConfirm.iou_id" @input="setIOUData"
+                                                                :options="iou_list" label="iou_code" id="iou_id" :reduce="(iou) => iou.id"
+                                                                placeholder="Select Please..."/>
+                                                    <label :for="'iou_id'">IOU</label>
+                                                </div>
+                                            </div>
+                                        </template>
+
+                                        <div class="col-md-12 pb-0">
                                             <table class="table table-bordered table-sm">
                                                 <tbody>
                                                     <tr>
-                                                        <td class="text-right" style="width:70%;"><b>Bill Amount</b></td>
-                                                        <td class="text-right" style="width:30%;">
+                                                        <td class="text-right" style="width:50%;"><b>Bill Amount</b></td>
+                                                        <td class="text-right" style="width:50%;">
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
                                                                 <input type="number" class="form-control text-right" v-model="fieldsConfirm.amount" min="0" disabled>
@@ -382,15 +395,16 @@
                             </div>
                         </div>
                         <div class="modal-footer text-right">
+                            <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm text-white" @click="closeButton"><i class="fa fa-times"></i>Close</button>
                             <template v-if="attributes.finance_admin || attributes.finance_reviewer">
-                                <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
-                                 class="btn btn-success btn-sm" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</a>
+                                <button type="button" :disabled="btnDisable" v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                                 class="btn btn-success btn-sm text-white" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</button>
                             </template>
                             <template v-else>
-                                <a v-if="fieldsConfirm.payment_method" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Save</a>
+                                <button type="button" v-if="fieldsConfirm.payment_method" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm text-white" @click="statusChange" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
 
                             </template>
-                           <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+
                         </div>
                     </form>
                 </div>
@@ -650,6 +664,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 reportDialog: false,
                 confirmDialog: false,
                 btnLoader: false,
+                btnDisable: false,
                 insuranceView:false,
                 CNFChargeImportView:false,
                 CNFChargeExportView:false,
@@ -702,7 +717,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     amount:0,
                     created_by:'',
                     comment:'',
-                    unit_id:''
+                    unit_id:'',
+                    iou_adjust:'',
+                    iou_manual_auto:'',
                 },
                 search_params: {
                     unit: [],
@@ -1070,6 +1087,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             },
             confirmBillRecieve(data, k) {
                 this.btnLoader = false;
+                this.btnDisable = false;
                 this.iou_list = [];
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.bill_receive_type = data.subject.bill_receive_type;
@@ -1080,13 +1098,27 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.fieldsConfirm.receivable_amount = '';
                 this.fieldsConfirm.payable_amount = '';
                 this.fieldsConfirm.total_iou_amount = '';
-                this.fieldsConfirm.payment_method = '';
-                this.fieldsConfirm.iou_id = '';
+                this.fieldsConfirm.iou_adjust = parseInt(data.subject.iou_adjust);
+                this.fieldsConfirm.payment_method = parseInt(data.subject.iou_adjust) == 2 ? 3 : '';
+                this.fieldsConfirm.iou_id = parseInt(data.subject.iou_id) > 0 ? parseInt(data.subject.iou_id) : '';
+                this.fieldsConfirm.iou_manual_auto = parseInt(data.subject.iou_adjust) == 1 ? 1 : '';
                 this.fieldsConfirm.coa_id = '';
                 this.fieldsConfirm.bank_id = '';
                 this.fieldsConfirm.comment = '';
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
+                if(this.fieldsConfirm.iou_id && parseInt(data.subject.iou_adjust) == 2)
+                {
+                    this.getSetIOUData();
+                }
+            },
+            getSetIOUData(){
+                this.getIOUList().then(() => {
+                    this.setIOUData();
+                }) .catch(error => {
+                    // Handle any errors that might have occurred during the IOU list fetch
+                    console.error('Error getting IOU list:', error);
+                });
             },
             resetIOUData()
             {
@@ -1101,8 +1133,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.fieldsConfirm.receivable_amount = '';
                 this.fieldsConfirm.payable_amount = '';
                 this.fieldsConfirm.total_iou_amount = '';
-                const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
 
+                const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
+                console.log(this.fieldsConfirm.iou_id);
                 if(iou)
                 {
                     this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
@@ -1121,28 +1154,75 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.itemID = item.id;
             },
             statusChange() {
-                this.btnLoader = true;
-                axios.patch("/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                    this.btnLoader = false;
-                    $.notify(response.data.message,response.data.type);
-                    if (response.data.type === 'success') {
-                        this.getListData();
-                        this.commentBox = false;
-                        this.confirmButton = false;
-                        this.confirmDialog = false;
+                let flag = false;
+                if(this.fieldsConfirm.payment_method === 3)
+                {
+                    if(this.iou_list.length === 0)
+                    {
+                        flag = true;
+                        $.notify('No IOU Data Found','error');
+                    }else if(this.fieldsConfirm.iou_adjust === 2 && !this.fieldsConfirm.iou_id)
+                    {
+                        flag = true;
+                        $.notify('Please select IOU','error');
                     }
+                }else if(this.fieldsConfirm.payment_method === 2 && !this.fieldsConfirm.bank_id)
+                {
+                    flag = true;
+                    $.notify('Please select bank','error');
+                }
+                if(!flag)
+                {
+                    if(this.btnDisable)
+                    {
+                        return;
+                    }
+                    this.btnDisable = true;
+                    this.btnLoader = true;
+                    axios.patch("/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                        this.btnLoader = false;
+                        this.btnDisable = false;
+                        $.notify(response.data.message,response.data.type);
+                        if (response.data.type === 'success') {
+                            this.getListData();
+                            this.commentBox = false;
+                            this.confirmButton = false;
+                            this.confirmDialog = false;
+                        }
 
-                });
+                    });
+                }
+
             },
             getIOUList()
             {
-                if(this.fieldsConfirm.created_by)
-                {
-                    this.iou_list = [];
-                    axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by).then((response) => {
-                        this.iou_list = response.data;
-                    });
-                }
+                return new Promise((resolve, reject) => {
+                    if (this.fieldsConfirm.created_by) {
+                        axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by)
+                            .then(response => {
+                                this.iou_list = response.data;
+                                console.log(this.iou_list);
+                                resolve(); // Resolve the promise after successful fetch
+                            })
+                            .catch(error => {
+                                console.error('Error fetching IOU list:', error);
+                                reject(error); // Reject the promise on error
+                            });
+                    } else {
+                        reject('No created_by value specified'); // Reject the promise if created_by is not set
+                    }
+                });
+                // if(this.fieldsConfirm.created_by)
+                // {
+                //     return new Promise(resolve => {
+                //         this.iou_list = [];
+                //         axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by).then((response) => {
+                //             this.iou_list = response.data;
+                //             console.log(this.iou_list);
+                //         });
+                //         resolve();
+                //     });
+                // }
             },
             dateFormat(date)
             {

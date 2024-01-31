@@ -431,20 +431,6 @@
                                 </div>
                             </div>
 
-                            <!-- <div class="col-6 pb-0">
-                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                    <v-select  v-model="fields.coa_id"
-                                                :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
-                                                :selectable="acc => acc.selectable"
-                                                placeholder="Select Account..."/>
-                                    <label :for="'coa_id'">Payment Head</label>
-                                </div>
-                            </div> -->
-                            <!--
-                            <div class="col-6 pb-0" style="margin-bottom: 0px;">
-
-                            </div> -->
-
                             <div class="col-3 pb-0" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label">
                                     <input type="file" class="form-control"
@@ -453,7 +439,6 @@
                                             multiple="multiple"/>
                                     <label :for="'file_path'">File</label>
                                 </div>
-
                             </div>
 
                             <div class="col-3" style="margin-top: 0px;">
@@ -463,6 +448,22 @@
                                                     v-model="fields.remarks"></textarea>
                                         <label :for="'remarks'">Remarks</label>
                                     </div>
+                                </div>
+                            </div>
+                            <div class="col-2" style="margin-top: 0px;">
+                                <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                    <v-select  v-model="fields.iou_adjust" @input="fields.iou_id = fields.iou_adjust === 1 ? '' : fields.iou_id"
+                                                :options="iou_adjust" label="key" id="iou_adjust" :reduce="(iou) => iou.value"
+                                                placeholder="Select Please..."/>
+                                    <label :for="'iou_adjust'">IOU Adjustment</label>
+                                </div>
+                            </div>
+                            <div class="col-2"  style="margin-top: 0px;" v-if="fields.iou_adjust === 2">
+                                <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                    <v-select  v-model="fields.iou_id"
+                                                :options="iou_list" label="iou_code" id="iou_id" :reduce="(iou) => iou.id"
+                                                placeholder="Select Please..."/>
+                                    <label :for="'iou_id'">IOU</label>
                                 </div>
                             </div>
                             <div class="col-6 border border-dark mb-2" v-if="modalType=='Update' && fields.bill_receive_file.length > 0"
@@ -1158,7 +1159,7 @@ export default {
             totalDesserts: 0,
             // options: {},
             filterTypeInput: "",
-
+            iou_adjust:[{key:'No',value:1},{key:'Yes',value:2}],
             enableExcel: false,
             billReceiveDialog: false,
             billReceiveHistoryDialog: false,
@@ -1194,6 +1195,7 @@ export default {
                 {key: 0, value: "USD"},
                 {key: 1, value: "TK"},
             ],
+            iou_list:[],
             fields: {
                 id: "",
                 invoice: "",
@@ -1217,6 +1219,8 @@ export default {
                 coa_id:'',
                 supplier_name:'',
                 department_id:'',
+                iou_id:'',
+                iou_adjust:1,
 
             },
             fieldsEdit: {
@@ -1381,6 +1385,7 @@ export default {
         this.billTypeList = this.attributes.billType;
         // this.transportNameList = this.attributes.transportName;
         this.unitList = this.attributes.unitList;
+        this.getIOUList();
 
         let self = this;
         self.urldata = "billReceive/excel";
@@ -1579,6 +1584,8 @@ export default {
                 bill_receive_type: "",
                 transport_bill_type: "",
                 department_id: "",
+                iou_id: "",
+                iou_adjust:1,
                 invoice_no: "",
                 bill_of_date: this.attributes.current_date,
                 amount: "",
@@ -1699,6 +1706,8 @@ export default {
             this.fields.commercial_invoice = data.com_invoice.length > 0 ? data.com_invoice : [];
             this.fields.supplier_id = data.supplier_id ? parseInt(data.supplier_id) : '';
             this.fields.subject_id = data.subject_id;
+            this.fields.iou_id = parseInt(data.iou_id);
+            this.fields.iou_adjust = parseInt(data.iou_adjust);
             this.fields.bill_receive_file = data.bill_receive_file;
             this.fields.index = k;
 
@@ -1717,6 +1726,17 @@ export default {
                 this.modalType = "Update";
                 this.modalTitle = `Edit Bill`;
                 this.supplierInvoice = true;
+            }
+        },
+
+        getIOUList()
+        {
+            if(this.attributes.user_id)
+            {
+                this.iou_list = [];
+                axios.get("/employee-iou-list/" + this.attributes.user_id).then((response) => {
+                    this.iou_list = response.data;
+                });
             }
         },
 

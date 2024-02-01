@@ -11,27 +11,24 @@ use App\Http\Resources\StoreInventory\AccessoriesListResource;
 
 class OnePointFiveInspectionController extends Controller
 {
-   public function index()
+    public function index()
     {
         return view('store_inventory.inspection.one-point-five-inspection');
     }
 
-    function list(Request $request) {
-        // DB::enableQueryLog();
-        // dd($request->all());
+    function list(Request $request)
+    {
         $data['type'] = 'error';
         try {
             $limit = 15;
-            if($request->has('limit') && !empty($request->limit))
-            {
+            if($request->has('limit') && !empty($request->limit)) {
                 $limit = $request->limit == "All" ? -1 : $request->limit;
             }
             $from_date = $to_date = "";
             $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
 
             $acc_code = $request->has('acc_code') && !empty($request->acc_code) ? $request->acc_code : '';
-            if($request->has('from_date') && $request->has('to_date'))
-            {
+            if($request->has('from_date') && $request->has('to_date')) {
                 if(!empty($request->from_date) && !empty($request->to_date))
                 {
                     $from_date = $request->from_date;
@@ -39,36 +36,35 @@ class OnePointFiveInspectionController extends Controller
                 }
             }
             $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
-            ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
-            ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
-            ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
-            ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
-            ->leftJoin('mbm_store_inventory.st_inspection_master as m', function($join) {
-                $join->on('a.inspection_id', 'm.id')->where('m.type', '<>', 1);
-            })
-            ->leftJoin('mbm_store_inventory.gate_in as g','gd.gate_in_id','g.id')
-            // ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'a.gi_child_id', 'gid.id')
-            ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gd.cm_pi_details_id')
-            ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
-            ->leftJoin('mr_material_color as mmc', 'gd.clr_id', 'mmc.clr_id')
-            ->leftJoin('mr_article as art', 'bomb.mr_article_id', 'art.id')
-            ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
-            ->leftJoin('mr_tape_color AS t', 'a.tape_id', 't.id')
-            ->leftJoin('mr_supplier_shades AS sh', 'a.shade_id', 'sh.id')
-            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
-            ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
-            ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-            ->leftJoin('users as u','a.inspected_by','u.id')
-            ->when($challan_no,function($q) use ($challan_no){
-                $q->where('g.id',$challan_no);
-            })
-            ->when($acc_code,function($q) use ($acc_code){
-                $q->where('a.acc_code','LIKE',"%{$acc_code}%");
-            })
-            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-                $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
-            });
+                        ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
+                        ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
+                        ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
+                        ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
+                        ->leftJoin('mbm_store_inventory.st_inspection_master as m', function($join) {
+                            $join->on('a.inspection_id', 'm.id')->where('m.type', '<>', 1);
+                        })
+                        ->leftJoin('mbm_store_inventory.gate_in as g','gd.gate_in_id','g.id')
+                        ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gd.cm_pi_details_id')
+                        ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
+                        ->leftJoin('mr_material_color as mmc', 'gd.clr_id', 'mmc.clr_id')
+                        ->leftJoin('mr_article as art', 'bomb.mr_article_id', 'art.id')
+                        ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
+                        ->leftJoin('mr_tape_color AS t', 'a.tape_id', 't.id')
+                        ->leftJoin('mr_supplier_shades AS sh', 'a.shade_id', 'sh.id')
+                        ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                        ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+                        ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
+                        ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+                        ->leftJoin('users as u','a.inspected_by','u.id')
+                        ->when($challan_no,function($q) use ($challan_no){
+                            $q->where('g.id',$challan_no);
+                        })
+                        ->when($acc_code,function($q) use ($acc_code){
+                            $q->where('a.acc_code','LIKE',"%{$acc_code}%");
+                        })
+                        ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                            $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
+                        });
 
             if ($request->has('unit') && strlen($request->unit) > 0) {
                 $query = $query->where('h.hr_unit_short_name','LIKE','%'.$request->unit.'%');
@@ -96,13 +92,26 @@ class OnePointFiveInspectionController extends Controller
             
             if ($request->has('color') && strlen($request->color) > 0) {
                 $query = $query->where('mmc.clr_name','LIKE','%'.$request->color.'%')
-                ->orWhere('mmc.clr_code','LIKE','%'.$request->color.'%')
-                ->orWhere('mmc.clr_addt_name','LIKE','%'.$request->color.'%');
+                                ->orWhere('mmc.clr_code','LIKE','%'.$request->color.'%')
+                                ->orWhere('mmc.clr_addt_name','LIKE','%'.$request->color.'%');
             }
 
-            // if ($request->has('po') && strlen($request->po) > 0) {
-            //     $query = $query->where('po.po_no','LIKE','%'.$request->po.'%');
-            // }
+            if ($request->has('po') && strlen($request->po) > 0) {
+                $poIds = DB::table("mr_purchase_order as po")->select('po_id')->where('po_no', 'LIKE', '%'.$request->po.'%')->get()->pluck('po_id')->toArray();
+                if (count($poIds) > 0) {
+                    $gateInDetailsIds = DB::table("mbm_store_inventory.st_accessories_details as sad")
+                                            ->distinct()
+                                            ->select( "sad.gate_in_details_id")
+                                            ->whereIn('sad.po_id', $poIds)->get()->pluck('gate_in_details_id')->toArray();
+                // dd($gateInDetailsIds);
+                    
+                    if (count($gateInDetailsIds) > 0) {
+                        $query->whereIn("gd.id", $gateInDetailsIds);
+                    }
+                } else {
+                    $query->where("gd.id", NULL);
+                }
+            }
 
             if ($request->has('art_name') && strlen($request->art_name) > 0) {
                 $query = $query->where('art.art_name','LIKE','%'.$request->art_name.'%');
@@ -116,50 +125,59 @@ class OnePointFiveInspectionController extends Controller
                 $query = $query->where('sh.shade_name','LIKE','%'.$request->shade.'%');
             }
 
+            if ($request->has('status') && $request->status == 1) {
+                $query = $query->where('a.one_pt_five_status', 1);
+            }
+
+            if ($request->has('status') && $request->status == 2) {
+                $query = $query->where('a.one_pt_five_status', NULL);
+            }
+
             $query = $query->distinct();
-            $query = $query->select(
-                'art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status', 'o.order_id', 'o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
-                'gd.clr_id', 'gd.order_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name',
-            DB::raw("CONCAT_WS('-', gd.clr_id, gd.order_id) as clr_odr_grp"),
-            DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
-            DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
-            'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
-            'a.one_pt_five_status','i.item_name', 'i.item_code','a.received_qty as receive_qty','u.name', 'o.order_code')
-            ->orderByDesc('a.id');
+            
+            $query = $query->select('gd.id as gate_in_details_id',
+                                'art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status', 'o.order_id', 'o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
+                                'gd.clr_id', 'gd.order_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name',
+                            DB::raw("CONCAT_WS('-', gd.clr_id, gd.order_id) as clr_odr_grp"),
+                            DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
+                            DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
+                            'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
+                            'a.one_pt_five_status','i.item_name', 'i.item_code','a.received_qty as receive_qty','u.name', 'o.order_code')
+                            ->orderByDesc('a.id');
 
             $odrs = [];
-            $query->get()->map(function ($row) use (&$odrs) {
+            $gate_in_ids = [];
+            $query->get()->map(function ($row) use (&$odrs, &$gate_in_ids) {
                 if ($row->order_id != 0) {
                     $odrs[] = $row->order_id;
                 }
+
+                $gate_in_ids[$row->gate_in_details_id] = $row->gate_in_details_id;
             });
 
-            $poNos = DB::table('mr_purchase_order')->select('po_no', 'mr_order_entry_order_id')->whereIn('mr_order_entry_order_id', $odrs)->get()->groupBy('mr_order_entry_order_id');
-            // dd($poNos);
-            $PoList = [];
-            collect($poNos->toArray())->map(function ($po, $key) use (&$PoList) {
-                $PoList[$key] = collect($po)->pluck('po_no')->first() ;
-            });
-            // dd($PoList);
-            $results = collect($query->get())->map(function ($x, $key) use ($PoList) {
-                $x->po_no = $PoList[$x->order_id] ?? null;
+            $pos = DB::table("mbm_store_inventory.st_accessories_details as sad")
+                        ->select("po.po_no", "sad.gate_in_details_id")
+                        ->join("mr_purchase_order as po", "po.po_id", "sad.po_id")
+                        ->whereIn('sad.gate_in_details_id', $gate_in_ids)->get()->keyBy('gate_in_details_id')->toArray();
+
+            $results = collect($query->get())->map(function ($x, $key) use ($pos) {
+                $x->po_no = $pos[$x->gate_in_details_id]->po_no ?? null;
+
                 return $x;
             })->filter()->values();
-            // dd($results);
 
             if($limit == -1)
             {
                 $limit = $results->count();
             }
-
+            
             $results = $results->paginate($limit);
             
             return AccessoriesListResource::collection($results);
-        }catch (\Throwable $th) {
+        } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
             return response()->json($data);
         }
-
     }
 
     protected function sample_plan_qty($qty,$buyer_id=null){
@@ -207,47 +225,56 @@ class OnePointFiveInspectionController extends Controller
 
     public function inspection_data($barcode)
     {
-
+        $status = 400;
         $data['type'] = 'error';
         try {
+            // DB::enableQueryLog();
             $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
-            ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
-            ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
-            ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
-            ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
-            ->leftJoin('mr_purchase_order as po', 'gd.order_id', 'po.mr_order_entry_order_id')
-            ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
-            ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-            ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.gate_in_id', 'g.id')
-            ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
-            ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
-            ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
-            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
-            ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
-            ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-            ->leftJoin('users as u','a.inspected_by','u.id')
-            ->leftJoin('mbmcomm.import_master as im','g.import_master_id','im.id')
-            ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            ->leftJoin('cm_file as file','btb.file_id','file.id')
-            ->where(function($q){
-                $q->where('m.type','LIKE',"%2%")
-                  ->orWhere('m.type','LIKE',"%3%");
-            })
-            ->where('a.acc_code',$barcode)
-            ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
-            DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
-            DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
-            'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no', 'po.po_no',
-            'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt',
-            'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')
-            ->first();
+                                    ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
+                                    ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
+                                    ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
+                                    // ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
+                                    // ->leftJoin('mr_purchase_order as po', 'gd.order_id', 'po.mr_order_entry_order_id')
+                                    ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
+                                    ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
+                                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.gate_in_id', 'g.id')
+                                    ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
+                                    ->leftJoin('mr_order_bom_costing_booking as bomb', 'bomb.id', 'cpd.mr_order_bom_costing_booking_id')
+                                    ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
+                                    ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                                    ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+                                    ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
+                                    ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+                                    ->leftJoin('users as u','a.inspected_by','u.id')
+                                    ->leftJoin('mbmcomm.import_master as im','g.import_master_id','im.id')
+                                    ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+                                    ->leftJoin('cm_file as file','btb.file_id','file.id')
+                                    ->leftJoin('mr_material_color as mmc', 'gd.clr_id', 'mmc.clr_id')
+                                    ->where(function($q){
+                                        $q->where('m.type','LIKE',"%2%")
+                                        ->orWhere('m.type','LIKE',"%3%");
+                                    })
+                                    ->where('a.acc_code',$barcode)
+                                    ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five', 'gd.id as gate_in_details_id', 'mmc.clr_name','mmc.clr_code','mmc.clr_addt_name', 'b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
+                                    DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
+                                    DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
+                                    'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no', 'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt', 'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')->first();
+            
+            $pos = DB::table("mbm_store_inventory.st_accessories_details as sad")
+                        ->select("po.po_no", "sad.gate_in_details_id", "o.order_code")
+                        ->join("mr_purchase_order as po", "po.po_id", "sad.po_id")
+                        ->join("mr_order_entry as o", "o.order_id", "po.mr_order_entry_order_id")
+                        ->where('sad.gate_in_details_id', $inspection_data->gate_in_details_id)->get()->keyBy('gate_in_details_id')->toArray();
+                        
+            if (count($pos) > 0) {
+                $inspection_data->po_no = $pos[$inspection_data->gate_in_details_id]->po_no;
+                $inspection_data->order_code = $pos[$inspection_data->gate_in_details_id]->order_code;
+            }
 
             if($inspection_data)
             {
                 $inspection_data->inspection_date = $inspection_data->inspection_date ?? date('Y-m-d');
 
-                // dd($inspection_data);
                 $sample_plan_data = $this->sample_plan_qty($inspection_data->receive_qty,$inspection_data->b_id);
 
 
@@ -286,14 +313,16 @@ class OnePointFiveInspectionController extends Controller
                 $data['inspection_data'] = $inspection_data;
                 $data['sample_plan_list'] = $this->sample_plan_list($inspection_data->receive_qty,$inspection_data->b_id);
                 $data['type'] = 'success';
-            }else{
+            } else {
                 $data['message'] = "No Data Found";
             }
-
+            $status = 200;
         } catch (\Throwable $th) {
+            $status = 400;
             $data['message'] = $th->getMessage();
         }
-        return response()->json($data);
+
+        return response()->json($data, $status);
     }
 
     public function store(Request $request)

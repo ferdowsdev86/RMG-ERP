@@ -12,8 +12,8 @@
                                     :filterable="false"
                                     @search="onSearchInvoice"
                                     :options="challans"
-                                    label="challan_no"
-                                    :reduce="(challan) => challan.id"
+                                    label="label"
+                                    :reduce="(challan) => challan.value"
                                     placeholder="Choose Challan No. ..."
                                 ></v-select>
                                 <label for="challan_no">Challan No.</label>
@@ -59,10 +59,10 @@
                     </div>
                     <div class="col-md-6 pb-0" v-if="!loader"></div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
-                        <div class="icon-input col-md-4 p-0">
+                        <!-- <div class="icon-input col-md-4 p-0">
                             <input class="form-control float-right" autofocus ref="barcode" style="width: 250px;" type="text" v-model="barcode" @input="getfabricRollData" @keyup="getfabricRollData" placeholder="Search By Challan..." />
                             <i class="fa fa-barcode"></i>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
                 <div class="row" v-if="loader">
@@ -114,7 +114,11 @@
                                 <template v-if="tableData.length">
                                     <tr v-for="(item,i) in tableData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{item.challan_no }}</a></td>
+                                        <td class="text-center">
+                                            {{item.challan_no }}<br />
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getfabricRollData(item)"><i class="las la-edit"></i></a>
+                                        </td>
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
                                         <td class="text-center">{{ item.act_yds }}</td>
@@ -595,13 +599,12 @@
                 print.render(document.getElementById("printarea"));
             },
 
-            getfabricRollData() {
+            getfabricRollData(fabric) {
                 let self = this;
                 this.formLoading = true;
                 this.fabricInputs = {};
-
                 axios
-                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary/${this.barcode}`)
+                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
                     .then((res) => {
                         if (res.data.type == "success") {
                             self.fabricInputs = res.data.inspection_fabrics;
@@ -637,7 +640,7 @@
                 let self = this;
                 this.viewData = {};
                 axios
-                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary/${fabric.challan_no}`)
+                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
                     .then((response) => {
                         this.viewData = response.data.inspection_fabrics;
 

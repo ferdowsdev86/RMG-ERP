@@ -14,6 +14,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('store_receive_pi_goods', 'ReportBuilderController@store_receive_pi_goods');
 
         Route::get('get-color-by-challan', 'ReportBuilderController@getColorByChallan');
+
+        Route::patch('four-point-inspection/mark-as-binable', 'ReportBuilderController@markAsBinable');
     });
 
     // search
@@ -129,21 +131,24 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* Start :: Fabric Defect Instruction Point */
         Route::get('fabric-defect-instruction-point', 'FabricDefectInstructionPointController@index');
         Route::get('fabric-defect-instruction-point-table-data', 'FabricDefectInstructionPointController@list');
-        Route::get('fabric-defect-instruction-point/{barcode}', 'FabricDefectInstructionPointController@inspection_data');
+        // Route::get('fabric-defect-instruction-point/{barcode}', 'FabricDefectInstructionPointController@inspection_data');
+        Route::get('fabric-defect-instruction-point-by-challan', 'FabricDefectInstructionPointController@inspection_data');
         Route::post('fabric-defect-instruction-point/store', 'FabricDefectInstructionPointController@store');
         /* End :: Fabric Defect Instruction Point */
 
          /* Start :: Fabric Inspection Subsidiary */
          Route::get('fabric-inspection-subsidiary', 'FarbricInspectionSubsidiaryController@index');
          Route::get('fabric-inspection-subsidiary-table-data', 'FarbricInspectionSubsidiaryController@list');
-         Route::get('fabric-inspection-subsidiary/{barcode}', 'FarbricInspectionSubsidiaryController@inspection_data');
+        //  Route::get('fabric-inspection-subsidiary/{barcode}', 'FarbricInspectionSubsidiaryController@inspection_data');
+         Route::get('fabric-inspection-subsidiary-by-challan', 'FarbricInspectionSubsidiaryController@inspection_data');
          Route::post('fabric-inspection-subsidiary/store', 'FarbricInspectionSubsidiaryController@store');
          /* End :: Fabric Inspection Subsidiary */
 
         /* Start :: Fabric Weight Record */
         Route::get('fabric-weight-record', 'FarbricWeightRecordController@index');
         Route::get('fabric-weight-record-table-data', 'FarbricWeightRecordController@list');
-        Route::get('fabric-weight-record/{barcode}', 'FarbricWeightRecordController@inspection_data');
+        // Route::get('fabric-weight-record/{barcode}', 'FarbricWeightRecordController@inspection_data');
+        Route::get('fabric-weight-record-by-challan', 'FarbricWeightRecordController@inspection_data');
         Route::post('fabric-weight-record/store', 'FarbricWeightRecordController@store');
         /* End :: Fabric Weight Record */
     });
@@ -164,6 +169,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         Route::resource('/accessories', AccessoriesController::class);
         Route::get('/accessories_final_inventory-roll', 'AccessoriesController@rollList');
+        // bin inventory
+        Route::get('/bin_inventory', 'FinalInventoryController@binIndex');
+        Route::post('/bin_inventory_store', 'FinalInventoryController@binStore');
     });
 
 
@@ -195,8 +203,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     Route::get('erp-stock', 'StockController@eprStock');
-    Route::get('get-erp-stock', 'StockController@postStock');
-    Route::post('get-erp-stock', 'StockController@postStock');
+    Route::get('erp-inventory-stock', 'StockController@eprInventoryStock');
+    Route::post('erp-inventory-stock', 'StockController@eprInventoryStock');
+    Route::get('xhr-get-erp-stock-items', 'StockController@erpStockItems');
+
+    Route::get('inventory-transaction', 'StockController@getInventoryTransaction');
+    Route::get('xhr-inventory-transaction', 'StockController@postInventoryTransaction');
+    Route::post('xhr-inventory-transaction', 'StockController@postInventoryTransaction');
     Route::get('get-erp-stock-items', 'StockController@getErpStockItems');
 
     // Stock
@@ -230,6 +243,9 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
     Route::get('po-search', 'StoreInventory\Reports\ReportBuilderController@po_search');
     Route::get('order-search', 'StoreInventory\Reports\ReportBuilderController@order_search');
     Route::get('invoice-comment/{gate_in_id}', 'StoreInventory\Reports\ReportBuilderController@inspection_comment');
+    Route::get('po-search', 'StoreInventory\Reports\ReportBuilderController@po_search');
+    Route::get('challan-item', 'StoreInventory\Reports\ReportBuilderController@challanItem');
+    Route::get('challan-inventory', 'StoreInventory\Reports\ReportBuilderController@challanInv');
 });
 
 // issue pending
@@ -304,3 +320,4 @@ Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventor
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
     Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });
+// 

@@ -532,7 +532,7 @@ class StoreController extends Controller
         })
         ->where([
             'status' => 1,
-            'is_send_to_rfp' => 'yes'
+            'is_send_to_rfp' => 'yes',
         ])
         ->whereNotIn('delivery_status', [
             'delivered',
@@ -540,7 +540,8 @@ class StoreController extends Controller
         ])
         ->when(!datatableOrdering(), function($query){
             return $query->orderby('reference_no', 'desc');
-        });
+        })->where('has_child',0);
+        // ->where('reference_no','RQ-24-MBM-000396');
 
         $options = [
             'confirm-delivery'=>auth()->user()->hasPermissionTo('confirm-delivery'),
@@ -615,6 +616,7 @@ class StoreController extends Controller
 
                 $stockQty=0;
                 if(isset($values->items)){
+
                     foreach($values->items as $item){
                         $stockQty += isset($item->product->relInventoryDetails)? collect($item->product->relInventoryDetails)
                         ->when(isset(auth()->user()->employee->as_unit_id), function($query){
@@ -622,7 +624,7 @@ class StoreController extends Controller
                         })->sum('qty'):0;
                     }
                 }
-
+                //  dd($stockQty,requisitionHasStock($values->id));
                 if($stockQty > 0 && requisitionHasStock($values->id)){
                     if($options['confirm-delivery'] && $values->items[0]->product->category->is_service == 0){
 
@@ -863,7 +865,8 @@ class StoreController extends Controller
                 'relUsersList.employee.unit',
                 'relUsersList.employee.department',
                 'relUsersList.employee.location',
-                'projectTask.subDeliverable.deliverable.project'
+                'projectTask.subDeliverable.deliverable.project',
+                'reference_requisition'
             ])
             // ->when(isset(auth()->user()->employee->as_unit_id), function($query){
             //     return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);
@@ -908,18 +911,18 @@ class StoreController extends Controller
             $requisition['requisition_qty']=$requisition->items->sum('qty');
 
             $requisition->relRequisitionDelivery->each(function ($item,$i){
-             
+
                 $item['delivery_qty']= $item->relDeliveryItems->sum('delivery_qty');
             });
             $requisition['total_delivery_qty']=$requisition->relRequisitionDelivery->sum('delivery_qty');
 
             $purchaseUser = [ '21E020033C','97G020005C','22E020040C','18A020006C','16H020026C','21F020036C','97F020003C','23K020046C'];
 
-            
+
 
             $userList=User::select('users.name','users.id')->whereIn('associate_id',$purchaseUser)->get();
 
-           
+
 
             return view('pms.backend.pages.store.store-inventory-assign', compact('title','requisition','userList'));
 
@@ -1016,7 +1019,7 @@ class StoreController extends Controller
     */
 
     public function confirmDeliverySubmit(Request $request){
-
+        dd($request->all());
         $this->validate($request, [
             'delivery_qty'  => "required|array|min:1",
             'delivery_date' => 'required|date',

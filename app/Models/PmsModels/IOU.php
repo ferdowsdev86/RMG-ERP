@@ -2,9 +2,11 @@
 namespace App\Models\PmsModels;
 
 use App\User;
-use App\Models\BaseModel;
+use App\Models\Hr\Unit;
 use App\Models\Employee;
+use App\Models\BaseModel;
 use App\Models\PmsModels\IOUPO;
+use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Accounts\Currency;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Accounts\FiscalYear;
@@ -66,6 +68,10 @@ class IOU extends BaseModel
     {
         return $this->belongsTo(CostCentre::class,'cost_center_id','id');
     }
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class,'hr_unit_id','hr_unit_id');
+    }
 
     public function currency()
     {
@@ -89,14 +95,36 @@ class IOU extends BaseModel
     protected $_iou_code;
     protected $_iou_from_date;
     protected $_iou_to_date;
+    protected $_paid_from_date;
+    protected $_paid_to_date;
     protected $_status;
     protected $_iou_approval_status;
     protected $_approval_status;
+    protected $_hr_unit_id;
+    protected $_department_id;
+    protected $_user_id = [];
+    protected $_paid_by = [];
 
     //methods to set custom search property value
     public function setIOUCode($iou_code)
     {
         $this->_iou_code = $iou_code;
+    }
+    public function setUserID($user_id)
+    {
+        $this->_user_id = $user_id;
+    }
+    public function setPaidBy($paid_by)
+    {
+        $this->_paid_by = $paid_by;
+    }
+    public function setUnitID($hr_unit_id)
+    {
+        $this->_hr_unit_id = $hr_unit_id;
+    }
+    public function setDepartmentID($department_id)
+    {
+        $this->_department_id = $department_id;
     }
     public function setFromDate($iou_from_date)
     {
@@ -105,6 +133,14 @@ class IOU extends BaseModel
     public function setToDate($iou_to_date)
     {
         $this->_iou_to_date = $iou_to_date;
+    }
+    public function setPaidFromDate($paid_from_date)
+    {
+        $this->_paid_from_date = $paid_from_date;
+    }
+    public function setPaidToDate($paid_to_date)
+    {
+        $this->_paid_to_date = $paid_to_date;
     }
     public function setIOUApprovalStatus($iou_approval_status)
     {
@@ -119,23 +155,20 @@ class IOU extends BaseModel
     private function get_datatable_query()
     {
         $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','iou_approval_status','status', 'approval_status', null];
-        $includeUsers = User::with('employee')->whereHas('employee',function($q){
-            $q->where('reporting_to',auth()->user()->associate_id);
-        })->pluck('id')->toArray();
 
-        $query = self::with(['ijo','employee:id,name,associate_id'])
-        ->where(function($q)  use ($includeUsers){
+        $query = self::with(['ijo','employee:id,name,associate_id']);
+
             if(!auth()->user()->hasRole('Super Admin'))
             {
-                if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
-                {
-                    $q->where('created_by',auth()->user()->id)->orWhereIn('created_by',$includeUsers);
-                }elseif (auth()->user()->hasRole('Employee')) {
-                    $q->where('created_by',auth()->user()->id);
-                }
+                $includeUsers = User::with('employee')->whereHas('employee',function($q){
+                    $q->where('reporting_to',auth()->user()->associate_id);
+                })->pluck('id')->toArray();
+                array_push($includeUsers,auth()->user()->id);
+                $query->where(function($q)  use ($includeUsers){
+                    $q->whereIn('created_by',$includeUsers);
+                });
             }
 
-        });
         //search query
         if (!empty($this->_iou_code)) {
             $query->where('iou_code', 'like', '%' . $this->_iou_code . '%');
@@ -144,6 +177,9 @@ class IOU extends BaseModel
             $query->whereBetween('iou_date', [$this->_iou_from_date,$this->_iou_to_date]);
         }
 
+        if (!empty($this->_user_id) && count($this->_user_id) > 0) {
+            $query->whereIn('created_by', $this->_user_id);
+        }
         if ($this->_iou_approval_status != '') {
             $query->where('iou_approval_status', $this->_iou_approval_status);
         }
@@ -183,34 +219,59 @@ class IOU extends BaseModel
     /******************************************
      * * * End :: Custom Datatable Code * * *
     *******************************************/
+    protected $forder = ['iou.id' => 'desc'];
     private function get_datatable_query_finance()
     {
         $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','employee','status', 'approval_status', null];
 
-        $query = self::with(['ijo','hod:id,name,associate_id','approver:id,name,associate_id','employee:id,name,associate_id','cost_center'])
-        ->where([['iou_approval_status',1],['status',1]]);
+        $query = DB::table('pms.iou as iou')
+        ->join('users as employee','iou.employee_id','employee.id')
+        ->join('hr_as_basic_info as employee_info','employee.associate_id','employee_info.associate_id')
+        ->join('users as hod','iou.iou_approved_by','hod.id')
+        ->leftJoin('users as approver','iou.approved_by','approver.id')
+        ->leftJoin('users as paidby','iou.paid_by','paidby.id')
+        ->leftJoin('hr_unit as unit','iou.hr_unit_id','unit.hr_unit_id')
+        ->selectRaw("iou.id,iou.iou_code,iou.finance_sent_dt,employee.name as emp_name,employee.associate_id as emp_associate_id,
+        hod.name as hod_name,hod.associate_id as hod_associate_id,employee_info.as_department_id,unit.hr_unit_short_name,unit.hr_unit_name,
+        approver.name as approver_name,approver.associate_id as approver_associate_id,
+        paidby.name as paidby_name,paidby.associate_id as paidby_associate_id,
+        iou.approval_status,iou.approved_date,iou.paid_date,iou.cr_coa_id,iou.total_amount
+        ")
+        ->where([['iou.iou_approval_status',1],['iou.status',1]]);
+
+        // self::with(['ijo','hod:id,name,associate_id','approver:id,name,associate_id','employee:id,name,associate_id','cost_center','unit'])
+        // ->where([['iou_approval_status',1],['status',1]]);
 
         //search query
         if (!empty($this->_iou_code)) {
-            $query->where('iou_code', 'like', '%' . $this->_iou_code . '%');
+            $query->where('iou.iou_code', 'like', '%' . $this->_iou_code . '%');
         }
-        if (!empty($this->_iou_date)) {
-            $query->where('iou_date', $this->_iou_date);
+        if (!empty($this->_iou_from_date) && !empty($this->_iou_to_date)) {
+            $query->whereBetween('iou.finance_sent_dt', [$this->_iou_from_date.' 00:00:01',$this->_iou_to_date.' 23:59:59']);
+        }
+        if (!empty($this->_paid_from_date) && !empty($this->_paid_to_date)) {
+            $query->whereBetween('iou.paid_date', [$this->_paid_from_date.' 00:00:01',$this->_paid_to_date.' 23:59:59']);
         }
 
-        if (!empty($this->_status)) {
-            $query->where('status', $this->_status);
+        if (!empty($this->_user_id) && count($this->_user_id) > 0) {
+            $query->whereIn('iou.created_by', $this->_user_id);
         }
-        if (!empty($this->_approved_status)) {
-            $query->where('approved_status', $this->_approved_status);
+        if (!empty($this->_paid_by) && count($this->_paid_by) > 0) {
+            $query->whereIn('iou.paid_by', $this->_paid_by);
         }
-        $query->orderBy('approval_status','asc');
+        if (!empty($this->_hr_unit_id)) {
+            $query->where('iou.hr_unit_id', $this->_hr_unit_id);
+        }
+        if (!empty($this->_department_id)) {
+            $query->where('employee_info.as_department_id', $this->_department_id);
+        }
+        $query->orderBy('iou.approval_status','asc');
 
         //order by data fetching code
         if (isset($this->orderValue) && isset($this->dirValue)) { //orderValue is the index number of table header and dirValue is asc or desc
             $query->orderBy($this->column_order[$this->orderValue], $this->dirValue); //fetch data order by matching column
-        } else if (isset($this->order)) {
-            $query->orderBy(key($this->order), $this->order[key($this->order)]);
+        } else if (isset($this->forder)) {
+            $query->orderBy(key($this->forder), $this->forder[key($this->forder)]);
         }
         return $query;
     }
@@ -226,12 +287,12 @@ class IOU extends BaseModel
 
     public function count_filtered_finance()
     {
-        $query = $this->get_datatable_query();
+        $query = $this->get_datatable_query_finance();
         return $query->get()->count();
     }
 
     public function count_all_finance()
     {
-        return self::toBase()->get()->count();
+        return self::toBase()->where([['iou_approval_status',1],['status',1]])->get()->count();
     }
 }

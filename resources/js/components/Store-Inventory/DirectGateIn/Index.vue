@@ -268,92 +268,94 @@
                 </div>
             </div>
             <!-- View  modal -->
-            <v-dialog v-model="view_modal" persistent max-width="600px">
-                <v-card>
-                    <v-card-title class="modal-card-title">
-                        <h6 class="font-weight-bold modal-h4 text-center">
-                            Gate IN Information
-                        </h6>
-                        <v-spacer></v-spacer>
-                        <button type="button" class="btn btn-danger btn-sm" @click="view_modal = false">
-                            <i class="fa fa-times" aria-hidden="true"></i>
-                        </button>
-                    </v-card-title>
+            <v-app>
+                <v-dialog v-model="view_modal" persistent max-width="600px">
+                    <v-card>
+                        <v-card-title class="modal-card-title">
+                            <h6 class="font-weight-bold modal-h4 text-center">
+                                Gate IN Information
+                            </h6>
+                            <v-spacer></v-spacer>
+                            <button type="button" class="btn btn-danger btn-sm" @click="view_modal = false">
+                                <i class="fa fa-times" aria-hidden="true"></i>
+                            </button>
+                        </v-card-title>
 
-                    <v-card-text class="card-padding">
-                        <v-container>
+                        <v-card-text class="card-padding">
+                            <v-container>
 
-                            <div class="row">
-                                <table class="table table-bordered table-hover table-sm">
-                                    <tbody>
-                                        <tr>
-                                            <th scope="row">
-                                                Challan No
+                                <div class="row">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th scope="row">
+                                                    Challan No
 
-                                            </th>
-                                            <td>{{ view_data.challan_no }}</td>
-                                            <th scope="col">Gate In NO</th>
-                                            <td>{{ view_data.gate_in_code }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row">
-                                                Item
+                                                </th>
+                                                <td>{{ view_data.challan_no }}</td>
+                                                <th scope="col">Gate In NO</th>
+                                                <td>{{ view_data.gate_in_code }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">
+                                                    Item
 
-                                            </th>
-                                            <td>{{ view_data.item == '1' ? 'Fabric' : "Accessories" }}</td>
-                                            <th scope="col">Receive Date</th>
-                                            <td>{{ view_data.receive_date }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row">
-                                                Buyer
+                                                </th>
+                                                <td>{{ view_data.item == '1' ? 'Fabric' : "Accessories" }}</td>
+                                                <th scope="col">Receive Date</th>
+                                                <td>{{ view_data.receive_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">
+                                                    Buyer
 
-                                            </th>
-                                            <td>{{ view_data.b_name }}</td>
-                                            <th scope="col">Supplier</th>
-                                            <td>{{ view_data.sup_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row">
-                                                Unit
-                                            </th>
-                                            <td>{{ view_data.hr_unit_short_name }}</td>
-                                            <th scope="col">Created By</th>
-                                            <td>{{ view_data.creator_name }}</td>
-                                        </tr>
+                                                </th>
+                                                <td>{{ view_data.b_name }}</td>
+                                                <th scope="col">Supplier</th>
+                                                <td>{{ view_data.sup_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">
+                                                    Unit
+                                                </th>
+                                                <td>{{ view_data.hr_unit_short_name }}</td>
+                                                <th scope="col">Created By</th>
+                                                <td>{{ view_data.creator_name }}</td>
+                                            </tr>
 
-                                    </tbody>
-                                </table>
-                                <table class="table table-bordered table-hover table-sm">
-                                    <thead style="background: #089bab;">
-                                        <tr>
-                                            <th scope="col">SL.</th>
-                                            <th scope="col">PI NO</th>
-                                            <th scope="col">Category</th>
-                                            <th scope="col">Booking NO</th>
-                                            <th scope="col">Mode</th>
-                                            <th scope="col">Send By</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-if="Object.values(view_data.child_data).length == 0">
-                                            <td colspan="6" style="text-align: center;"> NO Data Found!</td>
-                                        </tr>
-                                        <tr v-else v-for="(c_d, index) in view_data.child_data" :key="index">
-                                            <th scope="row">{{ index + 1 }}</th>
-                                            <td>{{ c_d.pi_no }}</td>
-                                            <td>{{ c_d.pi_category }}</td>
-                                            <td>{{ c_d.booking_no }}</td>
-                                            <td>{{ c_d.shipping_mode_name }}</td>
-                                            <td>{{ c_d.sender }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </v-container>
-                    </v-card-text>
-                </v-card>
-            </v-dialog>
+                                        </tbody>
+                                    </table>
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead style="background: #089bab;">
+                                            <tr>
+                                                <th scope="col">SL.</th>
+                                                <th scope="col">PI NO</th>
+                                                <th scope="col">Category</th>
+                                                <th scope="col">Booking NO</th>
+                                                <th scope="col">Mode</th>
+                                                <th scope="col">Send By</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="Object.values(view_data.child_data).length == 0">
+                                                <td colspan="6" style="text-align: center;"> NO Data Found!</td>
+                                            </tr>
+                                            <tr v-else v-for="(c_d, index) in view_data.child_data" :key="index">
+                                                <th scope="row">{{ index + 1 }}</th>
+                                                <td>{{ c_d.pi_no }}</td>
+                                                <td>{{ c_d.pi_category }}</td>
+                                                <td>{{ c_d.booking_no }}</td>
+                                                <td>{{ c_d.shipping_mode_name }}</td>
+                                                <td>{{ c_d.sender }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </v-container>
+                        </v-card-text>
+                    </v-card>
+                </v-dialog>
+            </v-app>
             <!-- View modal -->
         </div>
         <CreateModal v-if="createModal" @hideModal="createModal = false" @tableReset="tableValue" />

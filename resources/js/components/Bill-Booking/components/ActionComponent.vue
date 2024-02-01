@@ -1,11 +1,11 @@
 <template>
     <div>
-        <a v-if="(item.status == 0)"
+        <a v-if="([0,2,4,6,8].includes(parseInt(item.status)))"
            class="btn btn-xs btn-primary text-white"
            @click="$parent.confirmBillReceive(item, index)">
             <i class="fa fa-paper-plane-o bigger-120"></i>
         </a>
-        <a v-if="(item.status == 0)"
+        <a v-if="([0,2,4,6,8].includes(parseInt(item.status)))"
            class="btn btn-xs btn-info text-white"
            @click="$parent.editbillReceive(item, index)">
             <i class="ace-icon fa fa-pencil bigger-120"></i>

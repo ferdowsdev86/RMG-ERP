@@ -260,10 +260,11 @@
                 .done(function(response) {
                     if(response.success){
                         $('#status'+id).html('<span class="btn btn-sm btn-success">'+response.new_text+'</span>');
-                        notify(response.message,'success');
+                        window.location.reload();
                         sendButton.parent().find('.requisition-edit').remove();
                         sendButton.parent().find('.requisition-delete').remove();
                         sendButton.remove();
+
                     }else{
                         notify(response.message,'error');
                     }

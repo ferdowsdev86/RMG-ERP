@@ -233,7 +233,12 @@ class RevisionController extends Controller
                         $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                         $q->po_size_details = collect($size_details)->groupBy('clr_name', true)
                             ->map(function($z){
-                                return $z;
+                                return collect($z)->map(function($s){
+                                    $s->pi_revision_price = $s->pi_price;
+                                    $s->pi_revision_value = $s->pi_value;
+                                    return $s;
+                                });
+                                // return $z;
                             });
                     }else{
                         $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];

@@ -9,13 +9,11 @@ Vue.component("fabric-defect-instruction-point",require("../components/Store-Inv
 Vue.component("fabric-inspection-report",require("../components/Store-Inventory/FabricInspectionReport/Index.vue").default);
 Vue.component("fabric-weight-record",require("../components/Store-Inventory/FabricWeightRecord/Index.vue").default);
 
-
 Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric_inspection/Create.vue").default);
 Vue.component("final-inventory",require("../components/Store-Inventory/final_inventory/Index.vue").default);
 Vue.component("accessories-inventory",require("../components/Store-Inventory/accessories_inventory/Index.vue").default);
 Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
 Vue.component("store-inventory-warehouse-inventory",require("../components/Store-Inventory/WarehouseInventory/Index.vue").default);
-
 
 //setup
 Vue.component('store-inventory-defect-point', require('./../components/Store-Inventory/Setup/DefectPoint.vue').default);
@@ -80,6 +78,10 @@ Vue.component('sub-store-requisition-list', require('./../components/Store-Inven
 // Direct Store Report
 Vue.component("direct-store-report",require("../components/Store-Inventory/DirectStoreReport/Index.vue").default);
 Vue.component("erp-stock-report",require("../components/Store-Inventory/ERPStockReport/Index.vue").default);
+Vue.component("inventory-transaction",require("../components/Store-Inventory/ERPStockReport/InventoryTransaction.vue").default);
 
 // Receive n Issue Transaction Report
 Vue.component("receive-n-issue-transaction-report", require("../components/Store-Inventory/ReceiveNIssueTransactionReport/Index.vue").default);
+
+// bin inventory
+Vue.component('store-inv-bin', require('./../components/Store-Inventory/final_inventory/BinAssign.vue').default);

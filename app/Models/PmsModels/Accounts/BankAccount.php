@@ -11,6 +11,7 @@ class BankAccount extends Model
 	protected $table = 'pms.bank_accounts';
 	protected $primaryKey = 'id';
     protected $guarded = [];
+    protected $with = ['unit'];
 
     protected $fillable = [
         'code',

@@ -14,8 +14,9 @@ class InventoryActionControl extends Model
     protected $qty;
     protected $status;
     protected $reference;
+    protected $is_material;
 
-    public function __construct($product, $warehouses, $totalPrice, $qty, $status, $reference)
+    public function __construct($product, $warehouses, $totalPrice, $qty, $status, $reference,$is_material)
     {
         $this->product = $product;
         $this->warehouses = $warehouses;
@@ -23,6 +24,7 @@ class InventoryActionControl extends Model
         $this->qty = $qty;
         $this->status = $status;
         $this->reference = $reference;
+        $this->is_material = $is_material;
         $this->insertInventorySummaries();
         $this->storeInventoryDetails();
         $this->storeInventoryLog();
@@ -30,9 +32,14 @@ class InventoryActionControl extends Model
 
 
     public function insertInventorySummaries()
-    {   
+    {
 
-        $model =InventorySummary::where(['category_id'=>$this->product->category->id,'product_id'=>$this->product->id])->first();
+        if($this->is_material == 1)
+        {
+            $model = InventorySummary::where(['category_id'=> $this->product->mcat_id,'product_id'=>$this->product->id,'is_material'=>$this->is_material])->first();
+        }else{
+            $model = InventorySummary::where(['category_id'=> $this->product->category->id,'product_id'=>$this->product->id])->first();
+        }
 
         if (count((array)$model)>0) {
             $summary=$model;
@@ -43,17 +50,25 @@ class InventoryActionControl extends Model
             $summary->qty = $this->qty;
             $summary->unit_price = ($this->totalPrice/$this->qty);
             $summary->total_price = $this->totalPrice;
-        }   
+        }
 
-        $summary->category_id = $this->product->category->id;
+        $summary->category_id = $this->is_material == 1 ? $this->product->mcat_id : $this->product->category->id;
         $summary->product_id = $this->product->id;
+        $summary->is_material = $this->is_material;
         $summary->status = $this->status;
         $summary->save();
     }
 
     public function storeInventoryDetails()
     {
-        $model =InventoryDetails::where(['category_id'=>$this->product->category->id,'product_id'=>$this->product->id,'warehouse_id'=>$this->warehouses->id])->first();
+        if($this->is_material == 1)
+        {
+            $model =InventoryDetails::where(['category_id'=>$this->product->mcat_id,'product_id'=>$this->product->id,'warehouse_id'=>$this->warehouses->id,'is_material'=>$this->is_material])->first();
+        }else{
+
+            $model =InventoryDetails::where(['category_id'=>$this->product->category->id,'product_id'=>$this->product->id,'warehouse_id'=>$this->warehouses->id])->first();
+        }
+
 
         if (count((array)$model)>0) {
             $detail = $model;
@@ -65,11 +80,12 @@ class InventoryActionControl extends Model
             $detail->qty = $this->qty;
             $detail->unit_price = ($this->totalPrice/$this->qty);
             $detail->total_price = $this->totalPrice;
-        }   
+        }
 
-        $detail->category_id = $this->product->category->id;
+        $detail->category_id = $this->is_material == 1 ? $this->product->mcat_id : $this->product->category->id;
         $detail->product_id = $this->product->id;
         $detail->warehouse_id = $this->warehouses->id;
+        $detail->is_material = $this->is_material;
         $detail->hr_unit_id = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
 
         $detail->status = $this->status;
@@ -80,7 +96,7 @@ class InventoryActionControl extends Model
     public function storeInventoryLog()
     {
         $log = new InventoryLogs();
-        $log->category_id = $this->product->category->id;
+        $log->category_id = $this->is_material == 1 ? $this->product->mcat_id : $this->product->category->id;
         $log->product_id = $this->product->id;
         $log->warehouse_id = $this->warehouses->id;
         $log->hr_unit_id = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
@@ -88,10 +104,11 @@ class InventoryActionControl extends Model
         $log->qty = $this->qty;
         $log->total_price = $this->totalPrice;
         $log->status = $this->status;
+        $log->is_material = $this->is_material;
         $log->type = 'in';
         $log->reference = $this->reference;
         $log->save();
     }
 
-    
+
 }

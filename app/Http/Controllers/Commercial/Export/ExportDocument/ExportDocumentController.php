@@ -115,16 +115,26 @@ class ExportDocumentController extends Controller
                 'byr.b_id',
                 'byr.b_name','byr.b_shortname',
                 'c.cnt_name',
-                DB::raw("DATE_FORMAT(e.cus_noting,'%d-%b-%y') as cus_noting_dt"),
-                DB::raw("DATE_FORMAT(e.assessment_date,'%d-%b-%y') as assessment_dt"),
-                DB::raw("DATE_FORMAT(e.examine_date,'%d-%b-%y') as examine_dt"),
-                DB::raw("DATE_FORMAT(e.exp_release_date,'%d-%b-%y') as exp_release_dt"),
-                DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_dt"),
-                DB::raw("DATE_FORMAT(e.shipping_bill_date,'%d-%b-%y') as shipping_bill_dt"),
-                DB::raw("DATE_FORMAT(e.lc_receive_date,'%d-%b-%y') as lc_receive_dt"),
-                DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_dt"),
-                DB::raw("DATE_FORMAT(e.bl_release_date,'%d-%b-%y') as bl_release_dt"),
-                DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_dt")
+                DB::raw("DATE_FORMAT(e.cus_noting,'%Y-%m-%d') as cus_noting_dt"),
+                DB::raw("DATE_FORMAT(e.assessment_date,'%Y-%m-%d') as assessment_dt"),
+                DB::raw("DATE_FORMAT(e.examine_date,'%Y-%m-%d') as examine_dt"),
+                DB::raw("DATE_FORMAT(e.exp_release_date,'%Y-%m-%d') as exp_release_dt"),
+                DB::raw("DATE_FORMAT(e.ex_factory_date,'%Y-%m-%d') as ex_factory_dt"),
+                DB::raw("DATE_FORMAT(e.shipping_bill_date,'%Y-%m-%d') as shipping_bill_dt"),
+                DB::raw("DATE_FORMAT(e.lc_receive_date,'%Y-%m-%d') as lc_receive_dt"),
+                DB::raw("DATE_FORMAT(e.bl_date,'%Y-%m-%d') as bl_dt"),
+                DB::raw("DATE_FORMAT(e.bl_release_date,'%Y-%m-%d') as bl_release_dt"),
+                DB::raw("DATE_FORMAT(e.bl_surrender_date,'%Y-%m-%d') as bl_surrender_dt"),
+                "e.cus_noting",
+                "e.assessment_date",
+                "e.examine_date",
+                "e.exp_release_date",
+                "e.ex_factory_date",
+                "e.shipping_bill_date",
+                "e.lc_receive_date",
+                "e.bl_date",
+                "e.bl_release_date",
+                "e.bl_surrender_date"
             )
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($o) use ($request) {
@@ -164,49 +174,48 @@ class ExportDocumentController extends Controller
         DB::beginTransaction();
         try {
             $old_data = DB::table('mbmcomm.export_master')->select('bl_no')->where('id', $id)->first();
-            DB::table('mbmcomm.export_master')
-                ->where('id', $id)
+            ExportMaster::find($id)
                 ->update([
-                    'cus_noting' => $request->cus_noting,
-                    'assessment_date' => $request->assessment_date,
-                    'examine_date' => $request->examine_date,
-                    'exp_release_date' => $request->exp_release_date,
-                    'ex_factory_date' => $request->ex_factory_date,
-                    'feeder_mode' => $request->feeder_mode,
-                    'shipping_bill_no' => $request->shipping_bill_no,
-                    'shipping_bill_date' => $request->shipping_bill_date,
-                    'shipping_discount' => $request->shipping_discount,
+                    // 'cus_noting' => $request->cus_noting,
+                    // 'assessment_date' => $request->assessment_date,
+                    // 'examine_date' => $request->examine_date,
+                    // 'exp_release_date' => $request->exp_release_date,
+                    // 'ex_factory_date' => $request->ex_factory_date,
+                    // 'feeder_mode' => $request->feeder_mode,
+                    // 'shipping_bill_no' => $request->shipping_bill_no,
+                    // 'shipping_bill_date' => $request->shipping_bill_date,
+                    // 'shipping_discount' => $request->shipping_discount,
                     'passbook_vol_no' => $request->passbook_vol_no,
                     'passbook_page_no' => $request->passbook_page_no,
-                    'feeder_amount' => $request->feeder_amount,
-                    'lc_receive_date' => $request->lc_receive_date,
-                    'bl_no' => $request->bl_no,
-                    'bl_date' => $request->bl_date,
-                    'bl_release_date' => $request->bl_release_date,
-                    'bl_surrender_date' => $request->bl_surrender_date,
-                    'import_from_epz' => $request->import_from_epz,
+                    // 'feeder_amount' => $request->feeder_amount,
+                    // 'lc_receive_date' => $request->lc_receive_date,
+                    // 'bl_no' => $request->bl_no,
+                    // 'bl_date' => $request->bl_date,
+                    // 'bl_release_date' => $request->bl_release_date,
+                    // 'bl_surrender_date' => $request->bl_surrender_date,
+                    // 'import_from_epz' => $request->import_from_epz,
                     'updated_by' => auth()->user()->id
                 ]);
             $updated_data = DB::table('mbmcomm.export_master')->where('id', $id)->first();
 
             if (
-                empty($updated_data->cus_noting) &&
-                empty($updated_data->assessment_date) &&
-                empty($updated_data->examine_date) &&
-                empty($updated_data->exp_release_date) &&
-                empty($updated_data->ex_factory_date) &&
-                empty($updated_data->feeder_mode) &&
-                empty($updated_data->shipping_bill_no) &&
-                empty($updated_data->shipping_bill_date) &&
-                empty($updated_data->shipping_discount) &&
+                // empty($updated_data->cus_noting) &&
+                // empty($updated_data->assessment_date) &&
+                // empty($updated_data->examine_date) &&
+                // empty($updated_data->exp_release_date) &&
+                // empty($updated_data->ex_factory_date) &&
+                // empty($updated_data->feeder_mode) &&
+                // empty($updated_data->shipping_bill_no) &&
+                // empty($updated_data->shipping_bill_date) &&
+                // empty($updated_data->shipping_discount) &&
                 empty($updated_data->passbook_vol_no) &&
-                empty($updated_data->passbook_page_no) &&
-                empty($updated_data->feeder_amount) &&
-                empty($updated_data->lc_receive_date) &&
-                empty($updated_data->bl_no) &&
-                empty($updated_data->bl_date) &&
-                empty($updated_data->bl_release_date) &&
-                empty($updated_data->bl_surrender_date)
+                empty($updated_data->passbook_page_no)
+                // empty($updated_data->feeder_amount) &&
+                // empty($updated_data->lc_receive_date) &&
+                // empty($updated_data->bl_no) &&
+                // empty($updated_data->bl_date) &&
+                // empty($updated_data->bl_release_date) &&
+                // empty($updated_data->bl_surrender_date)
             ) {
                 DB::table('mbmcomm.export_master')
                     ->where('id', $id)
@@ -214,23 +223,24 @@ class ExportDocumentController extends Controller
                         'doc_info_status' => 0 // incomplete
                     ]);
             } else if (
-                !empty($updated_data->cus_noting) &&
-                !empty($updated_data->assessment_date) &&
-                !empty($updated_data->examine_date) &&
-                !empty($updated_data->exp_release_date) &&
-                !empty($updated_data->ex_factory_date) &&
-                !empty($updated_data->feeder_mode) &&
-                !empty($updated_data->shipping_bill_no) &&
-                !empty($updated_data->shipping_bill_date) &&
-                !empty($updated_data->shipping_discount) &&
+                // !empty($updated_data->cus_noting) &&
+                // !empty($updated_data->assessment_date) &&
+                // !empty($updated_data->examine_date) &&
+                // !empty($updated_data->exp_release_date) &&
+                // !empty($updated_data->ex_factory_date) &&
+                // !empty($updated_data->feeder_mode) &&
+                // !empty($updated_data->shipping_bill_no) &&
+                // !empty($updated_data->shipping_bill_date) &&
+                // !empty($updated_data->shipping_discount) &&
                 !empty($updated_data->passbook_vol_no) &&
-                !empty($updated_data->passbook_page_no) &&
-                !empty($updated_data->feeder_amount) &&
-                !empty($updated_data->lc_receive_date) &&
-                !empty($updated_data->bl_no) &&
-                !empty($updated_data->bl_date) &&
-                !empty($updated_data->bl_release_date) &&
-                !empty($updated_data->bl_surrender_date)
+                !empty($updated_data->passbook_page_no)
+                // &&
+                // !empty($updated_data->feeder_amount) &&
+                // !empty($updated_data->lc_receive_date) &&
+                // !empty($updated_data->bl_no) &&
+                // !empty($updated_data->bl_date) &&
+                // !empty($updated_data->bl_release_date) &&
+                // !empty($updated_data->bl_surrender_date)
             ) {
                 DB::table('mbmcomm.export_master')
                     ->where('id', $id)
@@ -267,15 +277,25 @@ class ExportDocumentController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    public function forwarding_data_store(Request $request)
     {
-        //
+        $data['status'] = 'error';
+        try {
+
+            $export = ExportMaster::find($request->id);
+            $forwarding_data = collect($request->all())->except('id')->merge(['updated_by' => auth()->user()->id,'updated_at'=>date('Y-m-d H:i:s')])->all();
+            if($export->update(['forwarding_data' => json_encode($forwarding_data)]))
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Saved';
+            }else{
+                $data['message'] = 'Failed to save';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
     }
 
     public function billOfLading(Request $request, $id)

@@ -23,7 +23,8 @@ class FourPointInspectionController extends Controller
         return view('store_inventory.inspection.four-point-inspection');
     }
 
-    function list(Request $request) {
+    function list(Request $request)
+    {
         $data['type'] = 'error';
         try {
             $limit = 15;
@@ -43,34 +44,76 @@ class FourPointInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
+            // DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-            ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
-            ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-            ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
-            ->leftJoin('users as u','f.inspected_by','u.id')
-            ->when($challan_no,function($q) use ($challan_no){
-                $q->where('g.id',$challan_no);
-            })
-            ->when($roll_no,function($q) use ($roll_no){
-                $q->where('f.roll_no','LIKE',"%{$roll_no}%");
-            })
-            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-                $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
-            })
-            ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
-            DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
-            DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
-            DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
-            'f.inspection_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'))
-            ->orderByDesc('f.id');
+                        ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
+                        ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
+                        ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                        ->leftJoin('users as u','f.inspected_by','u.id')
+                        ->leftJoin('mbm_store_inventory.st_inspection_results as r', 'r.id', 'f.st_inspection_result_id')
+                        ->when($challan_no,function($q) use ($challan_no){
+                            $q->where('g.id',$challan_no);
+                        })
+                        ->when($roll_no,function($q) use ($roll_no){
+                            $q->where('f.roll_no','LIKE',"%{$roll_no}%");
+                        })
+                        ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                            $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
+                        })
+                        ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                        DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE 'Pending' END AS inspection_status_label"),
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE 'Pending' END AS result_label"),
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
+                        'f.inspection_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'), 
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
+                    );
 
+            if ($request->has('clr_name')) {
+                $query->where('c.clr_name', 'like', '%'.$request->clr_name.'%');
+            }
+            if ($request->has('lot_no')) {
+                $query->where('f.lot_no', 'like', '%'.$request->lot_no.'%');
+            }
+            if ($request->has('sup_roll_no')) {
+                $query->where('f.sup_roll_no', 'like', '%'.$request->sup_roll_no.'%');
+            }
+            if ($request->has('act_yds')) {
+                $query->where('f.act_yds', 'like', '%'.$request->act_yds.'%');
+            }
+            if ($request->has('inv_width')) {
+                $query->where('f.inv_width', 'like', '%'.$request->inv_width.'%');
+            }
+            if ($request->has('act_width')) {
+                $query->where('f.act_width', 'like', '%'.$request->act_width.'%');
+            }
+            if ($request->has('inspection_status_label')) {
+                if ($request->inspection_status_label == 2) {
+                    $query->where('f.inspection_status', '<>', 1);
+                } else {
+                    $query->where('f.inspection_status', $request->inspection_status_label);
+                }
+            }
+            if ($request->has('result_label')) {
+                if ($request->result_label == 1) {
+                    $query->where('r.is_passed', $request->result_label);
+                }
+                else if ($request->result_label == 0) {
+                    $query->where('r.is_passed', $request->result_label);
+                } else if ($request->result_label == 2) {
+                    $query->where('r.is_passed', null);
+                }
+            }
+
+            $query->orderByDesc('f.id');
             
             if($limit == -1)
             {
                 $limit = $query->count();
             }
-            // dd($query->get());
             $query = $query->paginate($limit);
+
+            // dd($query);
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     
@@ -204,7 +247,17 @@ class FourPointInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            InspectionFabric::whereIn('id', $request->inspectionIds)->update(['remarks' => $request->remarks]);
+            // dd($request->all());
+
+            $results = DB::table("mbm_store_inventory.st_inspection_fabric")->whereIn('id', $request->inspectionIds)->select('st_inspection_result_id')->get()->pluck("st_inspection_result_id")->toArray();
+
+            $result = array_unique($results);
+            
+            $resultId = $result[0];
+
+            DB::table("mbm_store_inventory.st_inspection_results")->where('id', $resultId)->update(['notes' => $request->remarks]);
+
+            // InspectionFabric::whereIn('id', $request->inspectionIds)->update(['remarks' => $request->remarks]);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Comment updated successfully';

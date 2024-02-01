@@ -125,7 +125,7 @@ class IncrementController extends Controller
         ->where('status', 1)
         ->get()
         ->keyBy('associate_id');
-
+        $salaryStructure = DB::table('hr_salary_structure')->select('id', 'basic', 'created_at', 'house_rent', 'medical', 'transport', 'food', DB::raw('house_rent+medical+transport+food as others'))->get();
         $perm = check_permission('Manage Increment');
 
         return DataTables::of($data)
@@ -142,13 +142,28 @@ class IncrementController extends Controller
             ->addColumn('effective_date', function($data){
                 return date('Y-m-d', strtotime($data->effective_date));
             })
-            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department, $incrementHistory, $promotionHistory, $unit) {
+            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department, $incrementHistory, $promotionHistory, $unit, $salaryStructure) {
                 $button = '<div class=\"btn-group\">';
                 if($perm){
 
                     //$button .= "<a type=\"button\" href=".url('hr/payroll/increment_edit/'.$data->id)." class=\"btn btn-sm btn-primary\"><i class=\"fa fa-pencil\"></i></a>";
                     if($data->status == 1){
+                        // dd($salaryStructure);
+                        $gross = $data->current_salary + $data->increment_amount;
                         
+                        if($data->effective_date != '' && $data->effective_date != '1970-01-01'){
+                            $salaryStru = $salaryStructure->where('created_at', '<', $data->effective_date)->sortByDesc('id')->first();
+                            
+                            if($salaryStru != ''){
+                                $data->ben_current_salary = $gross;
+                                $data->ben_basic = ceil(($gross-$salaryStru->others)/$salaryStru->basic);
+                                $data->ben_house_rent = $gross - $data->ben_basic - $salaryStru->others;
+                                $data->ben_medical = $salaryStru->medical;
+                                $data->ben_transport = $salaryStru->transport;
+                                $data->ben_food = $salaryStru->food;
+                            }
+                        }
+
                         $inType = $data->increment_type==2?'Yearly':'Special';
                         $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
                         $na = explode(' ', $data->as_name);
@@ -195,8 +210,8 @@ class IncrementController extends Controller
                             'food_allowance' => bn_money($data->ben_food),
                             'medical_allowance' => bn_money($data->ben_medical),
                             'conveyance_allowance' => bn_money($data->ben_transport),
-                            'salary_inword' => 'Taka '.$nLakh->numToWord($data->ben_current_salary).' Only',
-                            'grand_total' => bn_money($data->ben_current_salary),
+                            'salary_inword' => 'Taka '.$nLakh->numToWord($data->current_salary + $data->increment_amount).' Only',
+                            'grand_total' => bn_money($data->current_salary + $data->increment_amount),
                             'inType' => $inType,
                             'pro_designation' => $promotionContent,
                             'pro_head' => $pro_head,

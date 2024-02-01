@@ -183,6 +183,13 @@
                         divider: true,
                     },
                     {
+                        text: "Order code",
+                        value: "order_code",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Receive Qty",
                         value: "receive_qty",
                         align: "center",

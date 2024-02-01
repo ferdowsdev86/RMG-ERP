@@ -110,46 +110,61 @@
 
                                     $vat_amount = $item->vat;
                                     $total_vat_amount += $vat_amount;
+
+                                    $product_id = $item->product_id;
                                     @endphp
                                     @if($leftQty > 0)
                                     <tr class="grnItemContent">
                                         <td class="text-center">{{$key+1}}</td>
+                                        @if($requisition->type == 3)
+                                        <td>{{isset($item->relMaterial->category)?$item->relMaterial->category->mcat_name:''}}</td>
+                                        <td>
+                                            {{isset($item->relMaterial->item_name)?$item->relMaterial->item_name:''}}
+                                            <input type="hidden" name="product_id[]" class="form-control" value="{{$product_id}}">
+                                        </td>
+
+                                        <td>
+                                            {{isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:''}}
+                                        </td>
+                                        @else
                                         <td>{{isset($item->relProduct->category)?$item->relProduct->category->name:''}}</td>
                                         <td>
                                             {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
-                                            <input type="hidden" name="product_id[]" class="form-control" value="{{isset($item->relProduct->id)?$item->relProduct->id:0}}">
+                                            <input type="hidden" name="product_id[]" class="form-control" value="{{$product_id}}">
                                         </td>
 
                                         <td>
                                             {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
                                         </td>
+                                        @endif
+
 
                                         {{-- <td>
                                             <input type="text" name="unit_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" value="{{$item->unit_price}}" readonly placeholder="0">
                                         </td> --}}
                                         <td class="text-center">
                                             {{$item->qty}}
-                                            <input type="hidden" value="{{$leftQty}}" id="main_qty_{{isset($item->relProduct->id)?$item->relProduct->id:0}}">
+                                            <input type="hidden" value="{{$leftQty}}" id="main_qty_{{$product_id}}">
                                         </td>
-                                        <td class="text-center" id="pre_rcv_qty_{{isset($item->relProduct->id)?$item->relProduct->id:0}}">
+                                        <td class="text-center" id="pre_rcv_qty_{{$product_id}}">
                                             {{$receiveQty}}
                                         </td>
                                         <td class="text-center">
-                                            <input type="number" name="qty[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" data-id="{{isset($item->relProduct->id)?$item->relProduct->id:0}}" value="{{$leftQty}}" placeholder="0" oninput="this.value = Math.abs(this.value)">
+                                            <input type="number" name="qty[{{$product_id}}]"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0" oninput="this.value = Math.abs(this.value)">
                                         </td>
 
-                                        <td class="text-center" id="left_qty_{{isset($item->relProduct->id)?$item->relProduct->id:0}}"></td>
+                                        <td class="text-center" id="left_qty_{{$product_id}}"></td>
 
 
-                                        <input type="hidden" name="unit_amount[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" value="{{round($unit_amount,2)}}" required readonly class="form-control calculateSumOfSubtotal" id="sub_total_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" placeholder="0">
+                                        <input type="hidden" name="unit_amount[{{$product_id}}]" value="{{round($unit_amount,2)}}" required readonly class="form-control calculateSumOfSubtotal" id="sub_total_price_{{$product_id}}" placeholder="0">
 
-                                        <input type="hidden" name="discount_percentage[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" class="form-control readonly rounded discountPercentage" id="discount_percentage_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" readonly value="{{$item->discount_percentage}}">
+                                        <input type="hidden" name="discount_percentage[{{$product_id}}]" class="form-control readonly rounded discountPercentage" id="discount_percentage_{{$product_id}}" readonly value="{{$item->discount_percentage}}">
 
-                                        <input type="hidden" name="item_discount_amount[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" id="item_wise_discount_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" class="itemWiseDiscount" value="{{$discount_amount}}">
+                                        <input type="hidden" name="item_discount_amount[{{$product_id}}]" id="item_wise_discount_{{$product_id}}" class="itemWiseDiscount" value="{{$discount_amount}}">
 
-                                        <input type="hidden" name="vat_percentage[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" id="vat_percentage_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" data-id="{{isset($item->relProduct->id)?$item->relProduct->id:0}}" value="{{$item->vat_percentage}}" class="form-control calculateProductVat" readonly>
+                                        <input type="hidden" name="vat_percentage[{{$product_id}}]" id="vat_percentage_{{$product_id}}" data-id="{{$product_id}}" value="{{$item->vat_percentage}}" class="form-control calculateProductVat" readonly>
 
-                                        <input type="hidden" name="sub_total_vat_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{isset($item->relProduct->id)?$item->relProduct->id:0}}" placeholder="0.00" value="{{$vat_amount}}">
+                                        <input type="hidden" name="sub_total_vat_price[{{$product_id}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{$product_id}}" placeholder="0.00" value="{{$vat_amount}}">
                                     </tr>
                                     @endif
                                     @endforeach

@@ -16,6 +16,7 @@ use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Leave;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
+use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendacneSynRepository;
@@ -62,7 +63,8 @@ class TestXYZController extends Controller
         // return "success";
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
-        return $this->storeDirBulkUpdate();
+        
+        // return $this->leaveEntry();
         return "";
     }
 
@@ -3512,23 +3514,32 @@ class TestXYZController extends Controller
 
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
+        /*$getData = [];
+        $update = [];
+        foreach ($getData as $key => $value) {
+            $update[] = DB::table('hr_buyer_att_ceil2')
+                ->where('as_id', $value['as_id'])
+                ->where('in_date', '2023-10-27')
+                ->update([
+                    'in_time'=> date('Y-m-d H:i:s', strtotime($value['in_time'])),
+                    'out_time'=> date('Y-m-d H:i:s', strtotime($value['out_time'])),
+                    'att_status'=>'p',
+                    'remarks'=> 'General',
+                    'ot_hour' => 0,
+                    'additional_flag' => 2,
+                ]);
+        }
+
+        dd($update);*/
+
+
+
+
+        $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
-        $insert = [
-            1966,
-            1969,
-            3123,
-            3129,
-            10175,
-            17589,
-            18100,
-            28751,
-            30261,
-            30270,
-            30286
-        ];
-        // dd($insert);
-        $date = '2023-12-01';
+        $insert = [];
+        
+        $date = '2023-10-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
@@ -5866,13 +5877,53 @@ class TestXYZController extends Controller
 
     public function leaveEntry()
     {
-        $data = '';
-        $checkEarnLeave = DB::table('hr_earned_leave')->select('id', 'associate_id', 'carried', 'earned', 'enjoyed', 'paid')->where('leave_year', 2023)->whereIn('associate_id', $data)->get()->keyBy('associate_id');
+        $data = [];
+        $basicData = DB::table('hr_as_basic_info')
+            ->select('associate_id', 'as_doj',DB::raw("DATEDIFF('2024-01-06', as_doj) as days_left"))
+            ->whereIn('associate_id', $data)
+            ->get()
+            ->keyBy('associate_id');
+        // dd($basicData);
+        $checkEarnLeave = DB::table('hr_earned_leave')->select('id', 'associate_id', 'carried', 'earned', 'enjoyed', 'paid')->where('leave_year', 2024)->whereIn('associate_id', $data)->get()->keyBy('associate_id');
+        // dd($checkEarnLeave);
         $notFound = [];
         $found = [];
         $leaveEntry = [];
-        $dates = ['2023-08-16', '2023-08-17'];
+        $dates = ['2024-01-06'];
         foreach ($data as $key => $value) {
+            // dd($value);
+            $bInfo = $basicData[$value];
+            $earn = $checkEarnLeave[$value]??'';
+            if($bInfo->days_left > 364 && $earn != '' && ($earn->carried + $earn->earned)-($earn->enjoyed+$earn->paid) >= 1){
+                $found[] = $earn;
+                foreach ($dates as $key => $dt) {
+                    $leaveEntry[] = [
+                        'leave_ass_id' => $value,
+                        'leave_type'   => 'Earned',
+                        'leave_from'   => $dt,
+                        'leave_to'     => $dt,
+                        'leave_status' => 1,
+                        'leave_applied_date' => date('Y-m-d'),
+                        'leave_comment'=> '',
+                        'created_by' => auth()->user()->id
+                    ];
+                }
+            }else{
+                $notFound[] = $value;
+                foreach ($dates as $key => $dt) {
+                    $leaveEntry[] = [
+                        'leave_ass_id' => $value,
+                        'leave_type'   => 'Casual',
+                        'leave_from'   => $dt,
+                        'leave_to'     => $dt,
+                        'leave_status' => 1,
+                        'leave_applied_date' => date('Y-m-d'),
+                        'leave_comment'=> '',
+                        'created_by' => auth()->user()->id
+                    ];
+                }
+            }
+            /*dd($bInfo);
             $earn = $checkEarnLeave[$value]??'';
             if($earn == ''){
                 $notFound[] = $value;
@@ -5890,7 +5941,7 @@ class TestXYZController extends Controller
                 }
             }else{
                 $checkLeave = ($earn->carried + $earn->earned)-($earn->enjoyed+$earn->paid);
-                if($checkLeave >= 2){
+                if($checkLeave >= 1){
                     $found[] = $earn;
                     foreach ($dates as $key => $dt) {
                         $leaveEntry[] = [
@@ -5920,9 +5971,9 @@ class TestXYZController extends Controller
                         ];
                     }
                 }
-            }
+            }*/
         }
-
+        // dd($leaveEntry, $found, $notFound);
         DB::table('hr_leave')->insert($leaveEntry);
         dd(count($leaveEntry));
     }

@@ -57,6 +57,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('cheque-register','Myaccounting\ChequeRegisterController');//->middleware('permission:cheque-register');
     Route::get('cheque-register-data','Myaccounting\ChequeRegisterController@dataTable');
+    Route::post('cheque-date-update','Myaccounting\ChequeRegisterController@chequeDateUpdate');
+    Route::post('cheque-print-status-update','Myaccounting\ChequeRegisterController@chequePrintStatusUpdate');
+    Route::post('cheque-damage-status-update','Myaccounting\ChequeRegisterController@chequeDamageStatusUpdate');
     //--------Cheque Register End-------//
 
     //--------Reports Start-------//
@@ -168,6 +171,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('iou-data', 'Myaccounting\IOUController@dataTable');
     Route::post('iou-update', 'Myaccounting\IOUController@update');
     Route::get('iou-approval-status/{id}', 'Myaccounting\IOUController@approval_iou');
+    Route::get('department-wise-employee-list', 'Myaccounting\IOUController@departmentWiseEmployee');
 
     Route::get('employee-ledger', 'Myaccounting\EmployeeLedgerController@index')->middleware('permission:Employee Ledger');
     Route::post('employee-ledger-data', 'Myaccounting\EmployeeLedgerController@report_data');

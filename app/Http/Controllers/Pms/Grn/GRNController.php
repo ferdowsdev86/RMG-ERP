@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\Pms\Grn;
 
-use App\Http\Controllers\Controller;
-use App\Models\PmsModels\InventoryModels\InventoryActionControl;
-use App\Models\PmsModels\Product;
-use App\Models\PmsModels\Warehouses;
+use DB, Auth, DataTables;
 use Illuminate\Http\Request;
+use App\Models\PmsModels\Product;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Warehouses;
+use Illuminate\Support\Facades\Mail;
+use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\PurchaseReturn;
+use App\Models\PmsModels\Grn\GoodsReceivedItem;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
+use App\Models\PmsModels\PurchaseReturnGateOut;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
-use App\Models\PmsModels\Grn\GoodsReceivedNote;
-use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
-use App\Models\PmsModels\PurchaseReturn;
-use App\Models\PmsModels\PurchaseReturnGateOut;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
-use Illuminate\Support\Facades\Mail;
-use DB, Auth, DataTables;
+use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 
 class GRNController extends Controller
 {
@@ -59,6 +60,9 @@ class GRNController extends Controller
                     'relGoodsReceivedItems'
                 ])
                 ->whereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
+                    return $query->where('is_service', 0);
+                })
+                ->orWhereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems.material', function($query){
                     return $query->where('is_service', 0);
                 })
                 ->when(!auth()->user()->hasRole('Gate Permission'), function($query){
@@ -320,10 +324,7 @@ class GRNController extends Controller
         ]);
 
         if($request->type == "in"){
-            $order = PurchaseOrder::whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
-                return $query->where('is_service', 0);
-            })
-            ->where('reference_no', $request->po_reference)
+            $order = PurchaseOrder::where([['reference_no', $request->po_reference],['is_service','<>',1]])
             ->first();
             if(isset($order->id)){
                 return redirect('pms/grn/grn-list/create/'.$order->id);
@@ -352,19 +353,26 @@ class GRNController extends Controller
             $purchaseOrder = PurchaseOrder::with([
                 'Unit',
                 'relPurchaseOrderItems.relReceiveProduct',
+                'relPurchaseOrderItems.relMaterial',
                 'relPurchaseOrderItems.relProduct.category.category',
                 'relPurchaseOrderItems.relProduct.productUnit',
                 'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
-                'relQuotation.relSuppliers'
+                'relQuotation.relSuppliers',
+                'purchaseOrderRequisitions'
             ])
-            ->whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
-                return $query->where('is_service', 0);
-            })
+            // ->whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
+            //     return $query->where('is_service', 0);
+            // })
+            // ->orWhereHas('purchaseOrderRequisitions.requisition.requisitionItems.material', function($query){
+            //     return $query->where('is_service', 0);
+            // })
             ->where([
-                'id' => $id,
-                'is_send' => 'yes'
+                'id' => $id
+                // 'is_send' => 'yes'
             ])
             ->first();
+
+            $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
 
 
             if(!isset($purchaseOrder->id)){
@@ -409,7 +417,7 @@ class GRNController extends Controller
             $title = "Gate-In Recieve";
             $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.$purchaseOrder->Unit->hr_unit_short_name.'-';
 
-            return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','prefix', 'gateOuts'));
+            return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','prefix', 'gateOuts','requisition'));
 
         }catch(Throwable $th){
             return $this->backWithWarning($th->getMessage());

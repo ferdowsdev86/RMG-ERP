@@ -11,15 +11,7 @@ class ChequeBookPage extends Model
 	protected $table = 'pms.cheque_book_pages';
 	protected $primaryKey = 'id';
     protected $guarded = [];
-    protected $fillable = [
-        'cheque_book_id',
-        'page_number',
-        'is_damaged',
-        'damaged_at',
-        'damage_reason',
-        'created_by',
-        'updated_by',
-    ];
+
     protected $dates = [
         'created_at', 'updated_at'
     ];

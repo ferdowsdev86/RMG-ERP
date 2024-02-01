@@ -26,6 +26,7 @@ class ExportShippingDocumentController extends Controller
         ->select(
             'e.*',
             'b.name',
+            DB::raw("DATE_FORMAT(e.created_at,'%d-%b-%Y') as submit_date")
         )
         ->get();
 

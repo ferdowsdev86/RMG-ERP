@@ -20,6 +20,7 @@ class Currency extends Model
         'created_by',
         'updated_by',
         'deleted_at',
+        'mr_currency_id'
     ];
     protected $dates = [
         'created_at', 'updated_at'

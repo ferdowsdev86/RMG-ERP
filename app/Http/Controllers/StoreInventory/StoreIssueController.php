@@ -359,8 +359,8 @@ class StoreIssueController extends Controller
         if(isset($value['size_id']) && $value['size_id'] != null){
             $query->where('size_id', $value['size_id']);
         }
-        if(isset($value['size_length']) && $value['size_length'] != null){
-            $query->where('size_length', $value['size_length']);
+        if(isset($value['size_length_size']) && $value['size_length_size'] != null){
+            $query->where('size_length', $value['size_length_size']);
         }
         if(isset($value['tape_id']) && $value['tape_id'] != null){
             $query->where('tape_id', $value['tape_id']);
@@ -635,12 +635,13 @@ class StoreIssueController extends Controller
         }
 
         try {
-            $orderLists = DB::table('mr_order_entry')
-                ->select('mr_order_entry.order_id', 'mr_order_entry.order_code')
-                ->where('mr_buyer_b_id', intval($request->buyer_id));
+            $orderLists = DB::table('mr_order_entry as o')
+                ->select('o.order_id', 'o.order_code', 'o.mr_style_stl_id as stl_id', 's.stl_no')
+                ->where('o.mr_buyer_b_id', intval($request->buyer_id))
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id');
 
             if ($request->has('search') && strlen($request->search) > 0) {
-                $orderLists = $orderLists->where('mr_order_entry.order_code', 'LIKE', '%'.$request->search.'%');
+                $orderLists = $orderLists->where('o.order_code', 'LIKE', '%'.$request->search.'%');
             }
 
             $orderLists = $orderLists->limit(intval($request->limit))->get();
@@ -914,6 +915,7 @@ class StoreIssueController extends Controller
                 $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
                 $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
                 $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_length_size = $q->size_length;
                 $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
@@ -945,6 +947,9 @@ class StoreIssueController extends Controller
         $data['type'] = 'error';
         $validator = Validator::make($request->all(), [
             'issue_date' => 'required',
+            'employee_id' => 'required',
+            'floor_id' => 'required',
+            'line_id' => 'required',
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -1098,7 +1103,7 @@ class StoreIssueController extends Controller
                     }
                 }
             }
-
+            
             // unit_name, buyer_name, stl_no, order_code
             $request->unit_name = unit_by_id()[$request->unit_id]['hr_unit_short_name'];
             $request->buyer_name = buyer_by_id()[$request->buyer_id]->b_shortname;

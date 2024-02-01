@@ -58,20 +58,20 @@
                                                 >
                                                     <i class="las la-print"></i>
                                                 </button>
-
-                                                    <button
-                                                        v-if="parseInt(resultData.inspection_result) !== 1 && parseInt(resultData.inspection_result) !== 2"
+                                                <!-- v-if="parseInt(resultData.inspection_result) !== 1 && parseInt(resultData.inspection_result) !== 2" -->
+                                                    <!-- <button
+                                                        v-if="displayResultRenerateBtn"
                                                         type="button"
                                                         class="btn btn-sm btn-primary hidden-print"
                                                         @click="passThisChallan"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title=""
-                                                        data-original-title="Pass This Challan"
+                                                        :data-original-title="getData.input.clr_id == null ? 'Pass This Challan' : 'Pass This Color'"
                                                         style="font-size: 14px"
                                                     >
                                                         <i v-if="passChallanLoading" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-circle"></i> Generate Result
-                                                    </button>
+                                                    </button> -->
 
 
                                                 <!-- <button
@@ -368,12 +368,17 @@
                                                             <li> = {{ resultData.total_point }}% <span style="margin-left:10px; font-size: 7pt;">Average defect point per 100 square yds</span></li>
                                                         </ul>
                                                         <ul style="list-style:none;width:115px;padding-top: 9px;margin-left: 10px; font-size: 7pt;" class="mb-0">
-                                                            <li v-if="parseInt(resultData.inspection_result) === 1" style="display: flex;align-items: center; font-size: 7pt;">
+                                                            <li style="display: flex;align-items: center; font-size: 7pt;">
+                                                                <template v-if="printResult">
+                                                                    <span v-html="printResult"></span>
+                                                                </template>
+                                                            </li>
+                                                            <!-- <li v-if="parseInt(resultData.inspection_result) === 1" >
                                                                 <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>
                                                             </li>
                                                             <li v-if="parseInt(resultData.inspection_result) === 2" style="display: flex;align-items: center; font-size: 7pt;">
                                                                 <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
-                                                            </li>
+                                                            </li> -->
                                                         </ul>
                                                     </div>
                                                 </td>
@@ -383,33 +388,127 @@
                                 </div>
 
                                 <div class="col-md-12 pt-0 pb-0">
+                                    <table class="table table-bordered" style="width: 100%;" :class="results.length == 1 ? 'hidden-print' : ''">
+                                        <template v-if="results.length > 0">
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="3"><h4>Result</h4></th>
+                                                </tr>
+                                                <tr>
+                                                    <th colspan="1">Color</th>
+                                                    <th colspan="1">Result</th>
+                                                    <th colspan="1">Binable</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(result, k) in results" :key="k">
+                                                    <td colspan="1" style="border: 1px solid #ccc;">{{ result.clr_addt_name }} ({{ result.clr_name }})</td>
+                                                    <td colspan="1" style="border: 1px solid #ccc;">
+                                                        <div>
+                                                            <div>{{ result.result }}</div>
+                                                            <template v-if="result.id == null">
+                                                                <div style="display: inline-flex;">
+                                                                    <div style="padding: 0 10px;">
+                                                                        <input type="radio" :id="`pass_${k}`" :name="`result_${k}`" v-model="results[k].is_passed" value="1" checked />
+                                                                        <label :for="`pass_${k}`">Pass</label>
+                                                                    </div>
+
+                                                                    <div>
+                                                                        <input type="radio" :id="`fail_${k}`" :name="`result_${k}`" v-model="results[k].is_passed" value="0" />
+                                                                        <label :for="`fail_${k}`">Fail</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div>
+                                                                    <button
+                                                                        type="button"
+                                                                        class="btn btn-sm btn-primary hidden-print"
+                                                                        @click="passThisChallanByClr(k)"
+                                                                        data-toggle="tooltip"
+                                                                        data-placement="top"
+                                                                        title=""
+                                                                        :data-original-title="getData.input.clr_id == null ? 'Pass This Challan' : 'Pass This Color'"
+                                                                        style="font-size: 14px"
+                                                                    >
+                                                                        Generate Result
+                                                                    </button>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+
+                                                        <!-- <template v-if="result.id == null">
+                                                            <button
+                                                                type="button"
+                                                                class="btn btn-sm btn-primary hidden-print"
+                                                                @click="passThisChallanByClr(result.clr_id)"
+                                                                data-toggle="tooltip"
+                                                                data-placement="top"
+                                                                title=""
+                                                                :data-original-title="getData.input.clr_id == null ? 'Pass This Challan' : 'Pass This Color'"
+                                                                style="font-size: 14px"
+                                                            >
+                                                                Generate Result
+                                                            </button>
+                                                        </template> -->
+                                                    </td>
+                                                    <td colspan="1">
+                                                        <template v-if="result.binable_status == 'non binable'">
+                                                            <button class="btn btn-sm btn-warning" @click="markAsBinable(result.id)">Mark as Binable</button>
+                                                        </template>
+                                                        <template v-else-if="result.binable_status == 'binable'">
+                                                            <span class="badge badge-sm badge-success">Binable</span>
+                                                        </template>
+                                                        <template v-else>
+                                                            <span class="badge badge-sm badge-default">N/a</span>
+                                                        </template>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </template>
+                                    </table>
                                     <table class="table table-borderless footer-table pt-0 pb-0">
                                         <tbody>
+                                            
                                             <tr style="align-items: center;">
-                                                <td width="10%" style="font-size: 7pt;"><b style="font-size: 7pt;">Comment:</b></td>
-                                                <td width="25%" style="font-size: 7pt;">{{ resultData.comment }}</td>
-                                                <td class="pb-1" width="5%" style="font-size: 7pt;padding-top: 0px;"><b style="font-size: 7pt;">Remarks:</b></td>
-                                                <td width="60%" style="font-size: 7pt;margin-left:15px;">
-                                                    <div class="form-group row mb-0" v-if="!editing">
-                                                        <div class="col-md-9" style="padding-left: 20px;">
-                                                            <p class="form-control border-1" style="align-items: center;border-radius: 5px;background-color: #d7dbda;margin-top: 0px;">
-                                                                {{ resultData.fabric_inspection[0][0].remarks || ' ' }}
-                                                            </p>
+                                                <template v-if="results.length > 1">
+                                                    <td width="10%" style="font-size: 7pt;"><b style="font-size: 7pt;">Comment:</b></td>
+                                                    <td width="25%" style="font-size: 7pt;">
+                                                        
+                                                            <span>{{ resultData.comment }}</span>
+                                                        <!-- <template v-if="results.length == 1">
+                                                            <span>{{ results[0].notes }}</span>
+                                                        </template> -->
+                                                    </td>
+                                                </template>
+                                                <template v-else>
+                                                    <td colspan="2"></td>
+                                                </template>
+                                                <template v-if="results.length == 1">
+                                                    <td class="pb-1" width="5%" style="font-size: 7pt;padding-top: 0px;"><b style="font-size: 7pt;">Remarks:</b></td>
+                                                    <td width="60%" style="font-size: 7pt;margin-left:15px;">
+                                                        <div class="form-group row mb-0" v-if="!editing">
+                                                            <div class="col-md-9" style="padding-left: 20px;">
+                                                                <p class="form-control border-1" style="align-items: center;border-radius: 5px;background-color: #d7dbda;margin-top: 0px;">
+                                                                    {{ results[0].notes || ' ' }}
+                                                                </p>
+                                                            </div>
+                                                            <div class="col-md-3">
+                                                                <button type="button" class="btn btn-primary btn-sm ml-2 hidden-print" @click="startEditing" style="height: fit-content;">Edit</button>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-md-3">
-                                                            <button type="button" class="btn btn-primary btn-sm ml-2 hidden-print" @click="startEditing" style="height: fit-content;">Edit</button>
+                                                        <div class="form-group row mb-0" v-else>
+                                                            <div class="col-md-9">
+                                                                <input type="text" v-model="editedRemarks" class="form-control" />
+                                                            </div>
+                                                            <div class="col-md-3">
+                                                                <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" @click="editComment" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
+                                                                <button type="button" class="btn btn-secondary btn-sm ml-2 hidden-print" @click="cancelEdit" style="height: fit-content;">Cancel</button>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="form-group row mb-0" v-else>
-                                                        <div class="col-md-9">
-                                                            <input type="text" v-model="editedRemarks" class="form-control" />
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <button type="button" class="btn btn-success btn-sm ml-2 hidden-print" @click="editComment" style="height: fit-content;" :disabled="updating">{{updating ? 'Saving ...' : 'Save'}}</button>
-                                                            <button type="button" class="btn btn-secondary btn-sm ml-2 hidden-print" @click="cancelEdit" style="height: fit-content;">Cancel</button>
-                                                        </div>
-                                                    </div>
-                                                </td>
+                                                    </td>
+                                                </template>
+                                                <template v-else>
+                                                    <td colspan="2"></td>
+                                                </template>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -478,6 +577,15 @@
                 ></Accessories_status_Report>
             </div>
             <!-- End :: accessories_status -->
+            <!-- Start :: initial_inventory -->
+            <div v-else-if="fields.report_type === 'initial_inventory'">
+                <InitialInventoryReport
+                    :data="getData.data"
+                    :fields="fields"
+                    :attributes="attributes"
+                ></InitialInventoryReport>
+            </div>
+            <!-- End :: initial_inventory -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -727,6 +835,7 @@ import ERPIssueReport from "./ERPIssueReport";
 import ERPReceiveReport from "./ERPReceiveReport";
 import DirectIssueReport from "./DirectIssueReport";
 import DirectReceiveReport from "./DirectReceiveReport";
+import InitialInventoryReport from "./InitialInventoryReport";
 
 
 export default {
@@ -738,15 +847,15 @@ export default {
         ERPIssueReport,
         ERPReceiveReport,
         DirectIssueReport,
-        DirectReceiveReport
-       
+        DirectReceiveReport,
+        InitialInventoryReport
     },
     data() {
         return {
             base_url: window.location.origin,
             loader: true,
             availableColumnSection: false,
-            resultData: [],
+            // resultData: [],
             summary: {},
             getData: [],
             sort: {
@@ -756,7 +865,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received'],
+            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received', 'initial_inventory'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [
@@ -767,9 +876,10 @@ export default {
                     ]
                 ]
             },
+            results: [],
             editing: false,
             editedRemarks: "",
-            apiUrl: window.location.origin + "/store_inventory/inspection/four-point-inspection-comment-update",
+            // apiUrl: window.location.origin + "/store_inventory/inspection/four-point-inspection-comment-update",
             updating: false
         };
     },
@@ -826,30 +936,67 @@ export default {
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
+
+        displayResultRenerateBtn() {
+            let index = this.results.findIndex(result => result.id == null);
+            
+            return index == -1 ? false : true;
+            // return false;
+        },
+        printResult() {
+            return this.results.length > 1 ? false : this.results.length == 1 && this.results[0].result == 'Pass' ? '<span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>' : this.results.length == 1 && this.results[0].result == 'Fail' ? '<span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>' : '';
+        }
     },
 
     methods: {
+        markAsBinable(resultId) {
+
+            axios.patch(`${window.location.origin}/store_inventory/reports/four-point-inspection/mark-as-binable`, { result_id: resultId })
+                .then(response => {
+                    let res = response.data.data;
+
+                    // console.log(res);
+                    let index = this.results.findIndex(result => result.id == res.id);
+                    // console.log(index)
+                    if (index != -1) {
+                        this.results[index].is_passed = res.is_passed;
+                        this.results[index].result = "Pass";
+                        this.results[index].binable = "1";
+                        this.results[index].binable_status = "binable";
+                    }
+
+                    $.notify(response.data.message, response.data.type);
+                })
+                .catch(error => {
+                    console.log(error)
+                });
+        },
         startEditing() {
             this.editing = true;
             this.editedRemarks = this.resultData.fabric_inspection[0][0].remarks;
         },
         async editComment() {
-            try {
-                this.updating = true;
-                const inspectionIds = this.resultData.fabric_inspection[0].map(item => item.id);
-                const response = await axios.post(this.apiUrl, {
-                    inspectionIds: inspectionIds,
-                    remarks: this.editedRemarks,
-                });
-                this.resultData.fabric_inspection[0][0].remarks = this.editedRemarks;
-                this.editing = false;
-                $.notify(response.data.message, response.data.type);
-                this.updating = false;
-            } catch (error) {
-                console.error("Error saving comment:", error);
-                $.notify('Update Failed!.', 'danger');
-                this.updating = false;
+            // console.log(this.results.length);
+            if (this.results.length == 1) {
+                try {
+                    this.updating = true;
+                    const inspectionIds = this.resultData.fabric_inspection[0].map(item => item.id);
+                    const response = await axios.post(`${window.location.origin}/store_inventory/inspection/four-point-inspection-comment-update`, {
+                        inspectionIds: inspectionIds,
+                        remarks: this.editedRemarks,
+                        clr_id: this.results[0].clr_id
+                    });
+                    this.resultData.fabric_inspection[0][0].remarks = this.editedRemarks;
+                    this.editing = false;
+                    $.notify(response.data.message, response.data.type);
+                    this.updating = false;
+                } catch (error) {
+                    console.error("Error saving comment:", error);
+                    $.notify('Update Failed!.', 'danger');
+                    this.updating = false;
+                }
             }
+            
         },
         cancelEdit() {
             this.editing = false;
@@ -873,7 +1020,7 @@ export default {
                     params: self.fields,
                 })
                 .then((response) => {
-                    console.log("response.data.data", response.data.data);
+                    // console.log("response.data.data", response.data.data);
                     self.resultData = [];
                     if (response.data.type === "success") {
 
@@ -933,14 +1080,13 @@ export default {
                             self.getData = response.data;
                             self.resultData = response.data.data;
                             self.summary = response.data.summary;
+                            let results = response.data.results;
+                            self.results = response.data.results; //response.data.results;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
+                            // console.log(self.results);
 
-                            if (
-                                self.staticReports.includes(
-                                    self.getData.input.report_type
-                                )
-                            ) {
+                            if (self.staticReports.includes(self.getData.input.report_type)) {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }
@@ -1009,18 +1155,57 @@ export default {
             print.render(document.getElementById("printarea"));
         },
 
+        async passThisChallanByClr(resultKey) {
+            if (confirm(`Are you sure to generate four point inspection result for this color challan?`)) {
+                this.passChallanLoading = true;
+                let url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'
+                // this.$parent.fields.clr_id = clr
+                let fields = this.fields;
+                // fields.clr_id = clr
+                let result = this.results[resultKey];
+                await axios.post(url, { ...fields, ...{result: result}})
+                    .then(res => {
+                        $.notify(res.data.message, res.data.type);
+                        this.results = this.results.map(result => {
+                            if(result.clr_id == res.data.data.results[0].clr_id) {
+                                result.binable = res.data.data.results[0].binable;
+                                result.binable_status = res.data.data.results[0].binable_status;
+                                result.id = res.data.data.results[0].id;
+                                result.is_passed = res.data.data.results[0].is_passed;
+                                result.result = res.data.data.results[0].result;
+                            }
+                             
+                            return result;
+                        });
+                        // let index = this.results.findIndex(r => r.clr_id = res.data.data.results[0].clr_id);
+                        // this.results[index] = res.data.data.results[0];
+                        // // this.results = res.data.data.results;
+                        this.passChallanLoading = false;
+                        this.getData.data.inspection_result = res.data.data.report.inspection_result;
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            }
+        },
+
         async passThisChallan() {
+            // let confirmMsg = this.getData.input.clr_id != null ? ``
+
             if (confirm(`Are you sure to generate four point inspection result for this ${this.resultData.challan_no} challan?`)) {
                 this.passChallanLoading = true;
                 let url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'
                 await axios.post(url, this.fields)
                     .then(res => {
-                        this.passChallanLoading = false
-                        if(parseInt(res.data.report.inspection_result) === 1 || parseInt(res.data.report.inspection_result) === 2)
-                        {
-                            this.getData.data.inspection_result = res.data.report.inspection_result;
-                            $.notify('This challan all Fabric inspection done.', 'success');
-                        }
+                        $.notify(res.data.message, res.data.type);
+                        this.results = res.data.data.results;
+                        this.passChallanLoading = false;
+                        this.getData.data.inspection_result = res.data.data.report.inspection_result;
+                        // if(parseInt(res.data.report.inspection_result) === 1 || parseInt(res.data.report.inspection_result) === 2)
+                        // {
+                        //     this.getData.data.inspection_result = res.data.data.report.inspection_result;
+                        //     $.notify('This challan all Fabric inspection done.', 'success');
+                        // }
                     })
                     .catch(err => {
                         console.error(err)

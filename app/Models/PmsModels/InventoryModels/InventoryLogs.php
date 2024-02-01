@@ -22,6 +22,7 @@ class InventoryLogs extends Model
         'total_price',
         'status',
         'type',
+        'is_material'
     ];
 
       //relation between category and inventory summaries.

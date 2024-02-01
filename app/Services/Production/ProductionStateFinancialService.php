@@ -463,15 +463,15 @@ class ProductionStateFinancialService extends BaseService
                 $poInfo = $formData['operation_data']['details']['wash']['po_info'];
                 $productionQty = intval($formData['operation_data']['details']['wash']['prod_qty']);
 
-                $debitAccount = $this->journalMap[$formData['operation']]['details']['wash']['debit'];
-                $creditAccount = $this->journalMap[$formData['operation']]['details']['wash']['credit'];
+                $debitAccount = $this->journalMap()[$formData['operation']]['details']['wash']['debit'];
+                $creditAccount = $this->journalMap()[$formData['operation']]['details']['wash']['credit'];
                 $narration = $this->narrations[$operationOut]['details']['wash'] ? $this->narrations[$operationOut]['details']['wash'] : 'WIP :: ';
                 /*$sew_wash_cost = $formData['operation_data']['details']['wash']['sew_wash_cost']??0;
                 if($sew_wash_cost > 0){
                     $washCmInfo = $formData['operation_data']['details']['wash']['wash_cm_info'];
                     $name = 'wash cm';
-                    $washDebitAccount = $this->journalMap[$formData['operation']]['details']['wash_cm']['debit'];
-                    $washCreditAccount = $this->journalMap[$formData['operation']]['details']['wash_cm']['credit'];
+                    $washDebitAccount = $this->journalMap()[$formData['operation']]['details']['wash_cm']['debit'];
+                    $washCreditAccount = $this->journalMap()[$formData['operation']]['details']['wash_cm']['credit'];
                     $narrationWash = 'WIP :: Sewing to Wash CM';
 
                     $journalInfo = $this->_generateJournalInfo($sew_wash_cost, $washDebitAccount, $washCreditAccount, $unitName, $productionDate, $productionQty, $name, $washCmInfo, $washInfo);
@@ -495,8 +495,8 @@ class ProductionStateFinancialService extends BaseService
                 $poInfo = $formData['operation_data']['details']['nonwash']['po_info'];
                 $productionQty = intval($formData['operation_data']['details']['wash']['prod_qty']);
 
-                $debitAccount = $this->journalMap[$formData['operation']]['details']['nonwash']['debit'];
-                $creditAccount = $this->journalMap[$formData['operation']]['details']['nonwash']['credit'];
+                $debitAccount = $this->journalMap()[$formData['operation']]['details']['nonwash']['debit'];
+                $creditAccount = $this->journalMap()[$formData['operation']]['details']['nonwash']['credit'];
                 // dump($operationOut);
                 // dd($this->narrations[$operationOut]['details']);
                 $narration = $this->narrations[$operationOut]['details']['nonwash'] ? $this->narrations[$operationOut]['details']['nonwash'] : 'WIP :: ';
@@ -512,8 +512,8 @@ class ProductionStateFinancialService extends BaseService
             $poInfo = $formData['operation_data']['po_info'];
             $productionQty = intval($formData['operation_data']['prod_qty']);
 
-            $debitAccount = $this->journalMap[$formData['operation']]['debit'];
-            $creditAccount = $this->journalMap[$formData['operation']]['credit'];
+            $debitAccount = $this->journalMap()[$formData['operation']]['debit'];
+            $creditAccount = $this->journalMap()[$formData['operation']]['credit'];
             $narration = $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ';
 
             if ($formData['operation'] == 'wash') {
@@ -521,8 +521,8 @@ class ProductionStateFinancialService extends BaseService
                 $wash_cm_cost = $formData['operation_data']['wash_cm_cost']??0;
                 if($wash_cm_cost > 0){
                     $name = 'wash cm';
-                    $washDebitAccount = $this->journalMap['wash_cm']['debit'];
-                    $washCreditAccount = $this->journalMap['wash_cm']['credit'];
+                    $washDebitAccount = $this->journalMap()['wash_cm']['debit'];
+                    $washCreditAccount = $this->journalMap()['wash_cm']['credit'];
                     $narrationWash = 'WIP :: Sewing to Wash CM';
                     // dd($wash_cm_cost, $washDebitAccount, $washCreditAccount, $unitName, $productionDate, $productionQty, $name, $poInfo, $washInfo);
                     $journalInfo = $this->_generateJournalInfo($wash_cm_cost, $washDebitAccount, $washCreditAccount, $unitName, $productionDate, $productionQty, $name, $poInfo, $washInfo);

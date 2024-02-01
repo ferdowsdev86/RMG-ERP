@@ -1167,7 +1167,12 @@ class StyleService
                     $style->CM = $style->CM == null?0:number_format((float)$style->CM, 4, '.', '');
                     $oraStl->wsh = $oraStl->wsh == null?0:$oraStl->wsh;
                     $style->WSH = $style->WSH == null?0:$style->WSH;
-                    if($style->BYR_STYLE != $oraStl->byr_style || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess || $style->GARMENT_TYPE != $oraStl->garment_type){
+                    // $byrSty = str_replace(["\n", ' ', '?', '&', '_', '‐', "'", '"'], '', $oraStl->byr_style);
+                    // $erpSty = str_replace(["\n", ' ', '?', '&', '_', '‐', "'", '"'], '', $style->BYR_STYLE);
+                    $byrSty = preg_replace("/[^a-zA-Z0-9\s]/", "", $oraStl->byr_style);
+                    $erpSty = preg_replace("/[^a-zA-Z0-9\s]/", "", $style->BYR_STYLE);
+
+                    if($byrSty != $erpSty || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess || $style->GARMENT_TYPE != $oraStl->garment_type){
                         $style->AUTO_CODE = $oraStl->auto_code;
                         $update[] = $style;
                     }

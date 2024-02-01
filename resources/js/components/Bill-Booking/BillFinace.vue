@@ -1,90 +1,271 @@
 <template>
     <div class="row">
         <div class="col-sm-12">
+
             <div class="panel panel-info">
-                <div class="row p-2">
-                    <div class="col-md-6"></div>
-                    <div class="col-md-4 text-right"></div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
+                                            label="bill_type" :reduce="bill=>bill.id"
+                                            :id="'bill_type_id'"></v-select>
+                                <label :for="'bill_type_id'">Bill Type</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.unit_id" :options="attributes.units"
+                                            label="hr_unit_name" :reduce="unit=>unit.hr_unit_id"
+                                            :id="'unit_id'"></v-select>
+                                <label :for="'unit_id'">Unit</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.department_id" :options="attributes.departments"
+                                            label="hr_department_name" :reduce="department=>department.hr_department_id"
+                                            :id="'department_id'"></v-select>
+                                <label :for="'department_id'">Department</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.user_id" :options="attributes.users"
+                                            label="name" :reduce="users=>users.id"
+                                            :id="'user_id'"></v-select>
+                                <label :for="'user_id'">Employee</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control" id="invoice_no" type="text" v-model.lazy="options.filter.invoice_no" />
+                                <label for="invoice_no">Invoice No.</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-required has-float-label">
+                                <label>Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group has-required has-float-label">
+                                <label>Amount</label>
+                                <div class="custom-input-div">
+                                    <div style="position: relative;margin-right: 5px;">
+                                        <input class="form-control text-right" id="min_amount" type="text" min="1"
+                                         v-model.lazy="options.filter.min_amount"
+                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                        <span class="amount-head">Min</span>
+                                    </div>
+                                    <div style="position: relative;">
+                                        <input class="form-control text-right" id="max_amount" type="text" min="1"
+                                            v-model.lazy="options.filter.max_amount"
+                                            style="height: 28px !important;margin-top: 5px;" />
+                                        <span class="amount-head">Max</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-10">
+                            <div class="btn-group" role="group">
+                                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                </div>
+                            </div>
+                            <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                        </div>
+
+                        <!-- <div class="col-sm-12 col-md-2">
+                            <div class="form-group has-search">
+                                <span class="fa fa-search form-control-feedback"></span>
+                                <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+
+                            </div>
+                        </div> -->
+                    </div>
+                    <br/>
+                    <template>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-12">
+                                <div class="table-container">
+                                    <table class="table table-bordered table-sm" id="app-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                    {{ column.title }}
+
+                                                    <template v-if="column.orderable">
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                                <td :style="`text-align:${column.textAlign};white-space:${['action'].includes(column.type) || ['sent_date','approved_date'].includes(column.key) ? 'nowrap' : 'normal'}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                    <template v-if="column.type === 'sl'">
+                                                        {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'text'">
+                                                        <template v-if="column.key === 'unit'">
+                                                            {{ row.subject.unit.hr_unit_short_name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'department'">
+                                                            {{ row.subject.department.hr_department_name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'bill_type'">
+                                                            {{ row.subject.bill.bill_type+ (row.subject.tr_bill_type !== null ? ' ('+row.subject.tr_bill_type?.name+')' : '') }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'invoice_no'">
+                                                            {{ row.subject.invoice_no }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'amount'">
+                                                            {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'sent_by'">
+                                                            <span v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})`"></span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'sent_date'">
+                                                            {{ dateFormat(row.created_at) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'approved_by'">
+                                                            <template v-if="attributes.finance_admin">
+                                                                <template v-if="row.creator !== null">
+                                                                    <span v-html="`${row.creator?.name}<br>(${row.creator?.associate_id})`"></span>
+                                                                </template>
+                                                            </template>
+                                                            <template v-else-if="attributes.finance_reviewer">
+                                                                <template v-if="row.creator !== null">
+                                                                    <span v-html="`${row.creator?.name}<br>(${row.creator?.associate_id})`"></span>
+                                                                </template>
+                                                            </template>
+
+                                                            <template v-else-if="attributes.finance_user">
+                                                                <template v-if="row.creator !== null">
+                                                                    <span v-html="`${row.creator?.name}<br>(${row.creator?.associate_id})`"></span>
+                                                                </template>
+                                                            </template>
+
+                                                        </template>
+                                                        <template v-else-if="column.key === 'approved_date'">
+                                                            <template v-if="attributes.finance_admin">
+                                                                {{ row.created_at ? dateFormat(row.created_at) : '' }}
+                                                            </template>
+                                                            <template v-else-if="attributes.finance_reviewer">
+                                                                {{ row.created_at ? dateFormat(row.created_at) : '' }}
+                                                            </template>
+
+                                                            <template v-else-if="attributes.finance_user">
+                                                                {{ row.created_at ? dateFormat(row.created_at) : '' }}
+                                                            </template>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'link'">
+                                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'object'">
+                                                        {{ column.modifier(row[column.key], row) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'action'">
+
+                                                        <template v-if="attributes.finance_admin">
+                                                            <a v-if="parseInt(row.status) === 0" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                                            <a v-if="parseInt(row.status) === 1" class="btn btn-xs btn-success text-white"><i class="fa fa-check-circle-o bigger-120"></i></a>
+                                                            <a v-if="parseInt(row.status) === 2" class="btn btn-xs btn-danger text-white"><i class="fa fa-times-circle-o bigger-120"></i></a>
+                                                        </template>
+                                                        <template v-else-if="attributes.finance_reviewer">
+                                                            <a v-if="parseInt(row.status) === 0" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                                            <a v-if="parseInt(row.status) === 1" class="btn btn-xs btn-success text-white"><i class="fa fa-check-circle-o bigger-120"></i></a>
+                                                            <a v-if="parseInt(row.status) === 2" class="btn btn-xs btn-danger text-white"><i class="fa fa-times-circle-o bigger-120"></i></a>
+                                                        </template>
+                                                        <template v-else-if="attributes.finance_user">
+                                                            <a v-if="parseInt(row.status) === 0" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(row,  options.responseData.indexOf(row))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                                            <a v-if="parseInt(row.status) === 1" class="btn btn-xs btn-success text-white"><i class="fa fa-check-circle-o bigger-120"></i></a>
+                                                        </template>
+                                                        <a @click="viewBillRecieve(row,  options.responseData.indexOf(row))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                        <a  v-if="row.subject.file_path" type="button" class="btn btn-xs text-white article-update btn-success hidden-print"
+                                                            target="_blank" :href="row.subject.file_path ? '/billReceive/zipDownload/' +row.subject.id : '#'">
+                                                            <i class="ace-icon fa fa-download bigger-120"></i>
+                                                        </a>
+                                                        <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
+
+                                                    </template>
+                                                    <template v-else-if="column.type === 'custom-html'">
+                                                        <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row row-pagination pt-3" v-if="options.loader === false">
+                            <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination justify-content-end">
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                                <i class="las la-angle-left"></i>
+                                            </a>
+                                        </li>
+
+                                        <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                            <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                    {{ pagination.label }}
+                                                </a>
+                                            </li>
+                                        </template>
+
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                                <i class="las la-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+
+
+                    </template>
                 </div>
-
-                <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Finance Bill List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
-                                    </v-card-title>
-                                </div>
-                                <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) +1 }}
-                                        </template>
-
-                                        <template #item.supplier="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.transport_name?item.transport_name.transport_name:''}}</a>
-                                        </template>
-
-                                        <template #item.expense_head="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.acc_head!=null?item.acc_head.head_name:''}}</a>
-                                        </template>
-                                        <template #item.cost_center="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.costcenter!=null?item.costcenter.hr_department_name:''}}</a>
-                                        </template>
-
-                                        <template #item.status="{ item }">
-                                            <a v-if="item.status == 7" class="btn btn-xs btn-primary text-white" @click="confirmBillRecieve(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
-                                            <a v-else-if="item.status == 8" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))">
-                                                <i class="lar la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status == 9" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed" @click="statusChange(item, tableData.indexOf(item))">
-                                                <i class="las la-check-circle text-green f-25"></i>
-                                            </a>
-                                        </template>
-
-                                        <template v-slot:item.actions="{ item }">
-                                            <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
-                                                <i class="fa fa-file-text"></i>
-                                            </a> -->
-                                            <!-- <a class="btn btn-xs btn-info text-white" target="_blank" @click="journalView(item)">
-                                                <i class="fa fa-file-text"></i>
-                                            </a> -->
-                                            <a @click="viewBillRecieve(item, tableData.indexOf(item))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                            <a
-                                                v-if="item.file_path"
-                                                type="button"
-                                                class="btn btn-xs text-white article-update btn-success hidden-print"
-                                                target="_blank"
-                                                :href="
-                                                        item.file_path
-                                                            ? '/billReceive/zipDownload/' +
-                                                              item.id
-                                                            : '#'
-                                                    "
-                                            >
-                                                <i class="ace-icon fa fa-download bigger-120"></i>
-                                            </a>
-                                            <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
-                                        </template>
-                                    </v-data-table>
-                                </div>
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
-                </v-app>
             </div>
         </div>
 
         <!-- Start :: confirm Dialog Modal -->
         <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-md">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Finance Bill Recieve</h4>
@@ -93,87 +274,137 @@
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <div class="row">
-                                    <div class="col-3 text-right">
-                                        <b>Finance Bill &nbsp;&nbsp;: </b>
-                                    </div>
 
-                                    <div class="col-2 text-right mr-0 pr-1">
-                                        <b class="text-success">Approval</b>
-                                    </div>
-
-                                    <div class="col-1 mt-1 ml-0 pl-0">
-                                        <input type="checkbox" id="passCheckbox" @input="selectBillStatus(1,$event)" />
-                                    </div>
-
-                                    <div class="col-1 text-right mr-0 pr-1">
-                                        <b class="text-danger">Fail</b>
-                                    </div>
-
-                                    <div class="col-1 mt-1 ml-0 pl-0">
-                                        <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
-                                    </div>
-
-                                    <div class="col-12" v-if="commentBox">
-                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                            <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
-                                            <label for="comment">Comment</label>
+                                    <template v-if="attributes.finance_admin || attributes.finance_reviewer">
+                                        <div class="col-3 text-right">
+                                            <b>Finance Bill &nbsp;&nbsp;: </b>
                                         </div>
-                                    </div>
-                                    <div class="col-12" v-if="confirmButton && !commentBox">
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select  v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : null"
-                                                        :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
-                                                        placeholder="Select Please..."/>
-                                            <label :for="'payment_method'">Payment Method</label>
+                                        <div class="col-2 text-right mr-0 pr-1">
+                                            <b class="text-success">Approve</b>
                                         </div>
-                                    </div>
 
-                                    <div class="col-12" v-if="fieldsConfirm.payment_method === 3">
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select  v-model="fieldsConfirm.iou_id" @input="setIOUData"
-                                                        :options="iou_list" label="iou_code" id="iou_id" :reduce="(iou) => iou.id"
-                                                        placeholder="Select Please..."/>
-                                            <label :for="'iou_id'">IOU</label>
+                                        <div class="col-1 mt-1 ml-0 pl-0">
+                                            <input type="checkbox" id="passCheckbox" @input="selectBillStatus(1,$event)" />
                                         </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <table class="table table-bordered table-sm">
-                                            <tbody>
-                                                <tr>
-                                                    <td class="text-right" style="width:75%;"><b>Bill Amount</b></td>
-                                                    <td class="text-right" style="width:25%;"><b> {{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.amount) }}</b></td>
-                                                </tr>
-                                                <tr v-if="parseFloat(fieldsConfirm.tatal_iou_amount) > 0">
-                                                    <td class="text-right"><b>IOU Amount</b></td>
-                                                    <td class="text-right"><b>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.tatal_iou_amount) }}</b></td>
-                                                </tr>
-                                                <tr v-if="parseFloat(fieldsConfirm.tatal_iou_amount) > 0">
-                                                    <td class="text-right"><b>Adjustment Amount</b></td>
-                                                    <td class="text-right"><b>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.tatal_iou_amount) ? parseFloat(fieldsConfirm.tatal_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
-                                                </tr>
-                                                <tr v-if="parseFloat(fieldsConfirm.employee_return_amount) > 0">
-                                                    <td class="text-right"><b>Employee Return Amount</b></td>
-                                                    <td class="text-right"><b>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(fieldsConfirm.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(fieldsConfirm.employee_return_amount) }}</b></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
 
-                                    <div class="col-12" v-if="[1,2].includes(fieldsConfirm.payment_method) || parseFloat(fieldsConfirm.employee_return_amount) > 0">
-                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select  v-model="fieldsConfirm.coa_id"
-                                                        :options="attributes.chart_of_accounts" label="value" id="coa_id" :reduce="(acc) => acc.id"
-                                                        :selectable="acc => acc.selectable"
-                                                        placeholder="Select Please..."/>
-                                            <label :for="'coa_id'">Payment Head</label>
+                                        <div class="col-1 text-right mr-0 pr-1">
+                                            <b class="text-danger">Reject</b>
                                         </div>
-                                    </div>
+
+                                        <div class="col-1 mt-1 ml-0 pl-0">
+                                            <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2,$event)" />
+                                        </div>
+
+
+                                    </template>
+                                    <template v-if="attributes.finance_user">
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select  v-model="fieldsConfirm.payment_method" @input="fieldsConfirm.payment_method === 3 ? getIOUList() : resetIOUData()"
+                                                            :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
+                                                            placeholder="Select Please..."/>
+                                                <label :for="'payment_method'">Payment Method</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12" v-if="[2].includes(fieldsConfirm.payment_method)">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select  v-model="fieldsConfirm.bank_id"
+                                                            :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
+                                                            placeholder="Select Please..."/>
+                                                <label for="bank_id">Bank</label>
+                                            </div>
+                                        </div>
+
+
+                                        <template v-if="fieldsConfirm.payment_method === 3">
+                                            <div class="col-12 pb-0">
+                                                <div class="form-group has-float-label has-required">
+                                                <label>IOU Adjustment Type</label>
+                                                <div style="padding: 5px 10px;border: 1px solid #ced4da;border-radius: 5px;display: flex;">
+                                                    <input type="radio" name="iou_manual_auto" id="iou_manual" v-model="fieldsConfirm.iou_adjust" value="2" :checked="parseInt(fieldsConfirm.iou_adjust) === 2"> Manually
+                                                    <input type="radio" name="iou_manual_auto" class="ml-3" id="iou_auto" v-model="fieldsConfirm.iou_adjust" value="1" :checked="parseInt(fieldsConfirm.iou_adjust) === 1"> Automatically
+                                                </div>
+                                            </div>
+                                            </div>
+                                            <div class="col-12 pb-0" v-if="parseInt(fieldsConfirm.iou_adjust) === 2">
+                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <v-select  v-model="fieldsConfirm.iou_id" @input="setIOUData"
+                                                                :options="iou_list" label="iou_code" id="iou_id" :reduce="(iou) => iou.id"
+                                                                placeholder="Select Please..."/>
+                                                    <label :for="'iou_id'">IOU</label>
+                                                </div>
+                                            </div>
+                                        </template>
+
+                                        <div class="col-md-12 pb-0">
+                                            <table class="table table-bordered table-sm">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="text-right" style="width:50%;"><b>Bill Amount</b></td>
+                                                        <td class="text-right" style="width:50%;">
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.amount" min="0" disabled>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) >= 0">
+                                                        <td class="text-right"><b>IOU Amount</b></td>
+                                                        <td class="text-right">
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.total_iou_amount" min="0" disabled>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    <!-- <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) > 0">
+                                                        <td class="text-right"><b>Adjustment Amount</b></td>
+                                                        <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.total_iou_amount) ? parseFloat(fieldsConfirm.total_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
+                                                    </tr> -->
+                                                    <tr v-if="parseFloat(fieldsConfirm.payable_amount) >= 0">
+                                                        <td class="text-right"><b>Payable Amount</b></td>
+                                                        <td class="text-right">
+                                                           <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.payable_amount" min="0" disabled>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr v-if="parseFloat(fieldsConfirm.receivable_amount) >= 0">
+                                                        <td class="text-right"><b>Receivable Amount</b></td>
+                                                        <td class="text-right">
+                                                            <div style="display: flex;align-items: center;">
+                                                                <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
+                                                                <input type="number" class="form-control text-right" v-model="fieldsConfirm.receivable_amount" min="0">
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+
+                                    </template>
+                                    <div class="col-12">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
+                                                <label for="comment">Comment</label>
+                                            </div>
+                                        </div>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer text-right">
-                            <a v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</a>
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                            <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm text-white" @click="closeButton"><i class="fa fa-times"></i>Close</button>
+                            <template v-if="attributes.finance_admin || attributes.finance_reviewer">
+                                <button type="button" :disabled="btnDisable" v-if="confirmButton" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                                 class="btn btn-success btn-sm text-white" @click="statusChange"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i>Confirm</button>
+                            </template>
+                            <template v-else>
+                                <button type="button" v-if="fieldsConfirm.payment_method" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm text-white" @click="statusChange" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>Save</button>
+
+                            </template>
+
                         </div>
                     </form>
                 </div>
@@ -274,6 +505,7 @@
             </div>
         </div>
         <!-- End :: Report Dialog Modal -->
+
         <!-- Start :: Expense Dialog Modal -->
         <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
@@ -332,7 +564,7 @@
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
-                                            <td>{{ viewData.bill_receive_type ? billTypeList.find(item => parseInt(item.id) === parseInt(viewData.bill_receive_type))?.bill_type : "" }}</td>
+                                            <td>{{  viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '') }}</td>
                                             <td><b>Supplier Invoice No</b></td>
                                             <td>{{ viewData.invoice_no }}</td>
                                             <td><b>Supplier Invoice Date</b></td>
@@ -350,9 +582,9 @@
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
                                             <td><b>Amount</b></td>
-                                            <td>{{ attributes.currencies.find(item => parseInt(item.id) === parseInt(viewData.currency)).currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
+                                            <td>{{ viewData.currency_data.currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
                                             <td><b>Unit</b></td>
-                                            <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id)).hr_unit_short_name }}</td>
+                                            <td>{{ viewData.unit.hr_unit_name }}</td>
                                         </tr>
                                         <tr>
                                             <td><b>Bill Submitted By</b></td>
@@ -432,6 +664,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 reportDialog: false,
                 confirmDialog: false,
                 btnLoader: false,
+                btnDisable: false,
                 insuranceView:false,
                 CNFChargeImportView:false,
                 CNFChargeExportView:false,
@@ -472,93 +705,158 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     status: "",
                     expense_head: "",
                     cost_center: "",
+                    bank_id:'',
                     coa_id:'',
                     bill_receive_type:'',
                     payment_method:'',
                     iou_id:'',
-                    employee_return_amount:0,
-                    total_iou_amount:0,
+                    payable_amount:'',
+                    receivable_amount:'',
+                    total_iou_amount:'',
                     currency:'',
-                    amount:0
+                    amount:0,
+                    created_by:'',
+                    comment:'',
+                    unit_id:'',
+                    iou_adjust:'',
+                    iou_manual_auto:'',
                 },
                 search_params: {
                     unit: [],
                     items: [],
                 },
                 viewData: {},
-                search: "",
-                headers: [
-                    {
-                        text: "SL",
-                        align: "center",
-                        sortable: false,
-                        value: "index",
-                        divider: true,
-                        class: "custom-header",
-                    },
-                    {
-                        text: "Unit",
-                        value: "unit.hr_unit_short_name",
-                        align: "center",
-                        //   width: "20%",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "Bill Tracking No",
-                        value: "code",
-                        align: "center",
-                        //   width: "20%",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
-                        text: "Amount",
-                        value: "amount",
-                        align: "center",
-                        divider: true,
-                    },
-                    {
-                        text: "Date",
-                        value: "bill_of_date",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Status",
-                        value: "status",
-                        align: "center",
-                        divider: true,
-                    },
-                    {
-                        text: "Sent By",
-                        value: "submitted_by.name",
-                        align: "center",
-                        divider: true,
-                    },
-
-                    {
-                        text: "Actions",
-                        value: "actions",
-                        align: "center",
-                        sortable: false,
-                        divider: true,
-                    },
-                ],
-                tableData: [],
                 unitList: [],
                 errors: {},
+                delayTimeout:null,
+                top: "0px",
+                left: "0px",
+                defaultOrder: "",
+                checkPerPage: "",
+                oldRowIndex: "",
+                showPerPage: [10, 15, 25, 50, 100, "All"],
+                dataUrl: window.location.origin + "/bill-finance-list",
+                options: {
+                    loader: false,
+                    title: "Custom Datatable",
+                    responseData: [],
+                    columns: [
+                        {
+                            title: "SL",
+                            type: "sl",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Unit",
+                            type: "text",
+                            key: "unit",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Department",
+                            type: "text",
+                            key: "department",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Bill Type",
+                            type: "text",
+                            key: "bill_type",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Invoice No.",
+                            type: "text",
+                            key: "invoice_no",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Amount",
+                            type: "text",
+                            key: "amount",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Sent By",
+                            type: "text",
+                            key: "sent_by",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: "Sent Date",
+                            type: "text",
+                            key: "sent_date",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: this.attributes.finance_reviewer ? "Audited By" : (this.attributes.finance_admin ? "Reviewed By" : "Approved By"),
+                            type: "text",
+                            key: "approved_by",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+                        {
+                            title: this.attributes.finance_reviewer ? "Audit Date" : (this.attributes.finance_admin ? "Reviewed Date" : "Approved Date"),
+                            type: "text",
+                            key: "approved_date",
+                            isVisible: true,
+                            orderable: false,
+                            textAlign:'center'
+                        },
+
+                        {
+                            title: "Action",
+                            type: "action",
+                            key: "actions",
+                            isVisible: true,
+                            orderable: false,
+                            componentName: "action-button",
+                            textAlign:'center'
+                        },
+                    ],
+                    meta: {},
+                    links: {},
+                    request: {
+                        per_page: 15,
+                        search: "",
+                        orderBy: "",
+                        orderDir: "",
+                    },
+                    exports: {
+                        csv: "",
+                        excel: "",
+                        pdf: "",
+                        print: "",
+                    },
+                    filter: {
+                        bill_type_id:'',
+                        unit_id:'',
+                        department_id:'',
+                        user_id:'',
+                        from_date:'',
+                        to_date:'',
+                        invoice_no:'',
+                        min_amount:'',
+                        max_amount:''
+                    },
+                },
             };
         },
         props: ["attributes"],
@@ -573,101 +871,169 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             this.transportNameViewList = this.attributes.transportNameView;
 
         },
-        watch: {
-            options: {
-                handler() {
-                    this.getDataLoad();
-                },
-                deep: true,
-            },
-            search() {
-                this.getDataLoad();
-            },
+        mounted() {
+            this.getListData();
         },
-        computed: {
-            filteredData() {
-                let conditions = [];
-
-                if (conditions.length > 0) {
-                    return this.tableData.filter((data) => {
-                        return conditions.every((condition) => {
-                            return condition(data);
-                        });
-                    });
-                }
-                return this.tableData;
+        watch: {
+            "options.request.per_page": function () {
+                this.getListData();
             },
+            "options.request.search": function () {
+
+                clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        this.getListData();
+                    }, 700);
+            },
+            "options.filter.bill_type_id": function () {
+                this.getListData();
+            },
+            "options.filter.unit_id": function () {
+                this.getListData();
+            },
+            "options.filter.department_id": function () {
+                this.getListData();
+            },
+            "options.filter.user_id": function () {
+                this.getListData();
+            },
+            "options.filter.invoice_no": function () {
+                this.getListData();
+            },
+            "options.filter.from_date": function () {
+
+                if (this.options.filter.from_date && this.options.filter.to_date) {
+                    if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                        $.notify("The to date must be greater than or equal from date", "error");
+                        this.options.filter.to_date = this.options.filter.from_date;
+                    } else {
+                        this.getListData();
+                    }
+                }
+            },
+            "options.filter.to_date": function () {
+
+                if (this.options.filter.from_date && this.options.filter.to_date) {
+                    if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                        $.notify("The to date must be greater than or equal from date", "error");
+                        this.options.filter.to_date = this.options.filter.from_date;
+                    } else {
+                        this.getListData();
+                    }
+                }
+            },
+            "options.filter.min_amount": function () {
+
+                if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
+                    if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+                        this.getListData();
+                    } else {
+                        $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
+                    }
+                }
+            },
+            "options.filter.max_amount": function () {
+
+                if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
+                    if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+                        this.getListData();
+                    } else {
+                        $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
+                    }
+                }
+            },
+
         },
         methods: {
-            getDataLoad() {
-                this.loading = true;
-                let self = this;
-                const { sortBy, sortDesc, page, itemsPerPage } = this.options;
-                axios
-                    .get(this.url + "/bill-receive-list", {
-                        params: {
-                            search: self.search,
-                            columns: self.headers,
-                            status: [7,8,9],
-                            sortBy: sortBy[0],
-                            sortDesc: sortDesc[0],
-                            page: page,
-                            itemsPerPage: itemsPerPage,
-                        },
+            //Start::DataTable
+            async getListData(url) {
+                this.options.loader = true;
+                this.options.responseData = [];
+                this.options.meta = {};
+                this.options.links = {};
+                await axios
+                    .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                    .then((res) => {
+                        this.options.responseData = res.data.data;
+                        this.options.links = res.data.links;
+                        this.options.meta = res.data.meta;
+                        this.options.loader = false;
                     })
-                    .then((response) => {
-                        // console.log(response.data);
-                        self.tableData = response.data.data;
-                        self.totalDesserts = response.data.meta.total;
-                        self.loading = false;
-                    })
-                    .catch((error) => {
-                        $(".app-loader").hide();
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
             },
-            expenseCostChange() {
-                axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                    console.log(this.filteredData[this.fieldsConfirm.id]);
-
-                    if (response.data.status == "success") {
-                        this.filteredData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
-                        this.filteredData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
-                        this.filteredData[this.fieldsConfirm.index].acc_head = response.data.value.acc_head;
-                        this.filteredData[this.fieldsConfirm.index].costcenter = response.data.value.costcenter;
-                        $.notify("Successfully Done!", "success");
-                    } else {
-                        this.filteredData.splice(this.fieldsConfirm.index, 1);
-                        $.notify("Something Wrong !", "error");
-                    }
-
-                    this.expenseDialog = false;
-
-                    this.fieldsConfirm = {
-                        id: "",
-                        receive_status: "",
-                        status: "",
-                        expense_head: "",
-                        cost_center: "",
-                        bill_receive_type:'',
-                        coa_id:'',
-                        payment_method:'',
-                        iou_id:''
-                    };
+            setOrderable(orderBy, orderDir) {
+                this.options.request.orderBy = orderBy;
+                this.options.request.orderDir = orderDir;
+                this.getListData();
+            },
+            loadPerPageData(value) {
+                this.checkPerPage = value;
+                this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+            },
+            resetColumnHide() {
+                this.options.columns.map((item) => {
+                    return (item.isVisible = true);
                 });
             },
-            expenseCost(data, k) {
-                this.fieldsConfirm.id = data.id;
-                this.fieldsConfirm.expense_head = data.expense_head;
-                this.fieldsConfirm.cost_center = parseInt(data.cost_center);
-                this.fieldsConfirm.index = k;
-                this.expenseDialog = true;
+            async exportData(url, type) {
+                let params = {
+                    columns: this.options.columns,
+                    filter: Object.assign(this.options.filter, this.options.request),
+                };
+
+                if (type === "print") {
+                    this.printFunction(url + "&q=" + JSON.stringify(params));
+                } else {
+                    window.open(url + "&q=" + JSON.stringify(params), "_blank");
+                }
             },
-            uploadFile(e) {
-                this.file1 = e.target.files[0];
-                console.log(this.file1);
+            printFunction(url) {
+                window.open(url, "_blank", "height=600,width=800");
             },
+            refreshTable() {
+                this.options.request.search = "";
+                for (let keyIndex in this.options.filter) {
+                    if (this.options.filter.hasOwnProperty(keyIndex)) {
+                        if (keyIndex === "status") {
+                            this.options.filter[keyIndex] = 1;
+                        } else {
+                            this.options.filter[keyIndex] = "";
+                        }
+                    }
+                }
+                this.getListData();
+            },
+            orderable(column) {
+                if (this.defaultOrder === "") {
+                    this.defaultOrder = "desc";
+                    this.setOrderable(column.key, this.defaultOrder);
+                } else if (this.defaultOrder === "desc") {
+                    this.defaultOrder = "asc";
+                    this.setOrderable(column.key, this.defaultOrder);
+                } else {
+                    this.defaultOrder = "";
+                    this.setOrderable(column.key, this.defaultOrder);
+                }
+            },
+            openDropDown(row_index) {
+                this.closeAction();
+                this.$nextTick(function () {
+                    let e = event;
+                    $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
+                });
+
+                document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+            },
+            closeAction() {
+                let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+                for (let i = 0; i < dropdownCollection.length; ++i) {
+                    let item = dropdownCollection[i];
+                    item.classList.remove("show");
+                }
+            },
+            //End::DataTable
 
             closeButton() {
                 this.commentBox = false;
@@ -677,6 +1043,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.reportDialog = false;
             },
             selectBillStatus(status, element) {
+                this.fieldsConfirm.comment = '';
                 if (element.target.checked && status == 2) {
                     this.commentBox = true;
                     this.confirmButton = true;
@@ -695,59 +1062,91 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             },
 
             viewBillRecieve(data, k) {
-                this.viewData = {...data,billData:{}};
-                if(parseInt(data.bill_receive_type) == 22){
+                this.viewData = {...data.subject,billData:{}};
+                if(parseInt(data.subject.bill_receive_type) == 22){
 
                     axios
-                        .get("/commercial/import/cf_import_bill_show/" + data.subject_id)
+                        .get("/commercial/import/cf_import_bill_show/" + data.subject.subject_id)
                         .then((response) => {
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeImportView = true;
                         });
-                }else if(parseInt(data.bill_receive_type) == 23){
+                }else if(parseInt(data.subject.bill_receive_type) == 23){
                     axios
-                        .get("/commercial/export/cf_export_bill_show/" + data.subject_id)
+                        .get("/commercial/export/cf_export_bill_show/" + data.subject.subject_id)
                         .then((response) => {
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeExportView = true;
                         });
 
-                }else if(parseInt(data.bill_receive_type) == 13){
+                }else if(parseInt(data.subject.bill_receive_type) == 13){
                     this.insuranceView = true;
                 }else{
                     this.viewDialog = true;
                 }
             },
             confirmBillRecieve(data, k) {
+                this.btnLoader = false;
+                this.btnDisable = false;
                 this.iou_list = [];
                 this.fieldsConfirm.id = data.id;
-                this.fieldsConfirm.head_code = data.expense_head;
-                this.fieldsConfirm.cost_center = data.cost_center;
-                this.fieldsConfirm.bill_receive_type = data.bill_receive_type;
-                this.fieldsConfirm.amount = data.amount;
-                this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
-                this.fieldsConfirm.status = data.bill_receive_history.status;
-                this.fieldsConfirm.created_by = data.created_by;
-                this.fieldsConfirm.currency = data.currency;
-                this.fieldsConfirm.amount = data.amount;
-                this.fieldsConfirm.employee_return_amount = 0;
-                this.fieldsConfirm.tatal_iou_amount = 0;
-                this.fieldsConfirm.payment_method = '';
-                this.fieldsConfirm.iou_id = '';
+                this.fieldsConfirm.bill_receive_type = data.subject.bill_receive_type;
+                this.fieldsConfirm.unit_id = data.subject.unit_id;
+                this.fieldsConfirm.amount = data.subject.amount;
+                this.fieldsConfirm.currency = data.subject.currency_data;
+                this.fieldsConfirm.created_by = data.subject.created_by;
+                this.fieldsConfirm.receivable_amount = '';
+                this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.total_iou_amount = '';
+                this.fieldsConfirm.iou_adjust = parseInt(data.subject.iou_adjust);
+                this.fieldsConfirm.payment_method = parseInt(data.subject.iou_adjust) == 2 ? 3 : '';
+                this.fieldsConfirm.iou_id = parseInt(data.subject.iou_id) > 0 ? parseInt(data.subject.iou_id) : '';
+                this.fieldsConfirm.iou_manual_auto = parseInt(data.subject.iou_adjust) == 1 ? 1 : '';
                 this.fieldsConfirm.coa_id = '';
+                this.fieldsConfirm.bank_id = '';
+                this.fieldsConfirm.comment = '';
                 this.fieldsConfirm.index = k;
                 this.confirmDialog = true;
+                if(this.fieldsConfirm.iou_id && parseInt(data.subject.iou_adjust) == 2)
+                {
+                    this.getSetIOUData();
+                }
+            },
+            getSetIOUData(){
+                this.getIOUList().then(() => {
+                    this.setIOUData();
+                }) .catch(error => {
+                    // Handle any errors that might have occurred during the IOU list fetch
+                    console.error('Error getting IOU list:', error);
+                });
+            },
+            resetIOUData()
+            {
+                this.fieldsConfirm.bank_id = '';
+                this.fieldsConfirm.coa_id = '';
+                this.fieldsConfirm.receivable_amount = '';
+                this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.total_iou_amount = '';
             },
             setIOUData()
             {
-                this.fieldsConfirm.employee_return_amount = 0;
-                this.fieldsConfirm.tatal_iou_amount = 0;
+                this.fieldsConfirm.receivable_amount = '';
+                this.fieldsConfirm.payable_amount = '';
+                this.fieldsConfirm.total_iou_amount = '';
+
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
-                console.log(iou);
+                console.log(this.fieldsConfirm.iou_id);
                 if(iou)
                 {
-                    this.fieldsConfirm.tatal_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
-                    this.fieldsConfirm.employee_return_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.tatal_iou_amount)).toFixed(2);
+                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
+                    let cash_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.total_iou_amount)).toFixed(2);
+                    if(parseFloat(cash_amount) > 0)
+                    {
+                        this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
+                    }else if(parseFloat(cash_amount) < 0)
+                    {
+                        this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+                    }
                 }
             },
             journalView(item){
@@ -755,49 +1154,81 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 this.itemID = item.id;
             },
             statusChange() {
-                this.btnLoader = true;
-                axios.patch("/bill-finace/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                    this.btnLoader = false;
-
-                    if (response.data.status == 'success') {
-                        this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                let flag = false;
+                if(this.fieldsConfirm.payment_method === 3)
+                {
+                    if(this.iou_list.length === 0)
+                    {
+                        flag = true;
+                        $.notify('No IOU Data Found','error');
+                    }else if(this.fieldsConfirm.iou_adjust === 2 && !this.fieldsConfirm.iou_id)
+                    {
+                        flag = true;
+                        $.notify('Please select IOU','error');
                     }
-                    $.notify(response.data.message,response.data.status);
+                }else if(this.fieldsConfirm.payment_method === 2 && !this.fieldsConfirm.bank_id)
+                {
+                    flag = true;
+                    $.notify('Please select bank','error');
+                }
+                if(!flag)
+                {
+                    if(this.btnDisable)
+                    {
+                        return;
+                    }
+                    this.btnDisable = true;
+                    this.btnLoader = true;
+                    axios.patch("/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                        this.btnLoader = false;
+                        this.btnDisable = false;
+                        $.notify(response.data.message,response.data.type);
+                        if (response.data.type === 'success') {
+                            this.getListData();
+                            this.commentBox = false;
+                            this.confirmButton = false;
+                            this.confirmDialog = false;
+                        }
 
-                    this.commentBox = false;
-                    this.confirmButton = false;
-                    this.confirmDialog = false;
+                    });
+                }
 
-                    this.fieldsConfirm = {
-                        id: "",
-                        status: "",
-                        comment: "",
-                        index: "",
-                    };
-                });
             },
             getIOUList()
             {
-                if(this.fieldsConfirm.created_by)
-                {
-                    this.iou_list = [];
-                    axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by).then((response) => {
-                        this.iou_list = response.data;
-                    });
-                }
+                return new Promise((resolve, reject) => {
+                    if (this.fieldsConfirm.created_by) {
+                        axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by)
+                            .then(response => {
+                                this.iou_list = response.data;
+                                console.log(this.iou_list);
+                                resolve(); // Resolve the promise after successful fetch
+                            })
+                            .catch(error => {
+                                console.error('Error fetching IOU list:', error);
+                                reject(error); // Reject the promise on error
+                            });
+                    } else {
+                        reject('No created_by value specified'); // Reject the promise if created_by is not set
+                    }
+                });
+                // if(this.fieldsConfirm.created_by)
+                // {
+                //     return new Promise(resolve => {
+                //         this.iou_list = [];
+                //         axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by).then((response) => {
+                //             this.iou_list = response.data;
+                //             console.log(this.iou_list);
+                //         });
+                //         resolve();
+                //     });
+                // }
             },
             dateFormat(date)
             {
                 return moment(date).format('DD-MMM-YY');
             }
-            // getTransportInfo() {
-            //     axios.get(this.url + "/transport-info").then(res => {
-            //         this.transportNameList = res.data
-            //     }).catch((err) => {
-            //         console.log(err)
-            //     })
-            //
-            // }
+
         },
     };
 </script>
@@ -828,4 +1259,52 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         z-index: 1;
         height: 20px;
     }
+    .has-search .form-control-feedback {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: 2.375rem;
+    height: 2.375rem;
+    line-height: 2.2rem;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 20px !important;
+    padding-left: 30px !important;
+}
+    .custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+    }
+    .amount-head{
+    position: absolute;
+    top: 6px;
+    left: 1px !important;
+    height: 25px;
+    width: 30px;
+    background: white;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
 </style>

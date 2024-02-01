@@ -41,11 +41,11 @@ class AccessoriesController extends Controller
                 "gd.id"
             )
             ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
-            // ->leftJoin(
-            //     "mr_order_entry as ord",
-            //     "ord.order_id",
-            //     "gd.order_id"
-            // )
+            ->leftJoin(
+                "mr_order_entry as ord",
+                "ord.order_id",
+                "gd.order_id"
+            )
             ->leftJoin(
                 "mr_style as stl",
                 "stl.stl_id",
@@ -77,6 +77,7 @@ class AccessoriesController extends Controller
                 "a.mr_cat_item_id",
                 "g.mr_supplier_id",
                 "stl.stl_no",
+                "ord.order_code",
                 "g.mr_buyer_b_id",
                 "g.challan_no",
                 "a.stl_id as mr_style_stl_id",
@@ -215,6 +216,8 @@ class AccessoriesController extends Controller
 
         DB::beginTransaction();
         try {
+            // dd($input);
+            $unit_id = DB::table('mbm_store_inventory.st_warehouse')->where('id', $input['warehouse_id'])->pluck('unit_id')->first();
             // get gate in details
             $getGid = DB::table('mbm_store_inventory.gate_in_details as gd')
                 ->select('gd.id', 'gd.cm_pi_details_id', 'gd.pi_id')
@@ -352,7 +355,9 @@ class AccessoriesController extends Controller
                                 [
 
                                     'qty' => $updated_stock_qty,
-                                    'updated_by' => auth()->user()->id
+                                    'updated_by' => auth()->user()->id,
+                                    'bin_id' => $input['bin_id'],
+                                    'unit_id' => $unit_id
                                 ]
                             );
 
@@ -372,7 +377,9 @@ class AccessoriesController extends Controller
                                     'size_length' => $accesories_detail_info[$i]->size_length,
                                     'item_type' => 2,
                                     'acc_type' => 1,
-                                    'created_by' => auth()->user()->id
+                                    'created_by' => auth()->user()->id,
+                                    'bin_id' => $input['bin_id'],
+                                    'unit_id' => $unit_id
                                 ]
                             );
                         }
@@ -482,7 +489,9 @@ class AccessoriesController extends Controller
                             ->update(
                                 [
                                     'qty' => $updated_stock_qty,
-                                    'updated_by' => auth()->user()->id
+                                    'updated_by' => auth()->user()->id,
+                                    'bin_id' => $input['bin_id'],
+                                    'unit_id' => $unit_id
                                 ]
                             );
 
@@ -504,7 +513,9 @@ class AccessoriesController extends Controller
                                     'tex_id' => $accesories_detail_info[$i]->tex_id,
                                     'item_type' => 2,
                                     'acc_type' => 1,
-                                    'created_by' => auth()->user()->id
+                                    'created_by' => auth()->user()->id,
+                                    'bin_id' => $input['bin_id'],
+                                    'unit_id' => $unit_id
                                 ]
                             );
                         }
@@ -597,7 +608,9 @@ class AccessoriesController extends Controller
                                 ->update(
                                     [
                                         'qty' => $updated_stock_qty,
-                                        'updated_by' => auth()->user()->id
+                                        'updated_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
                             }else{
@@ -613,7 +626,9 @@ class AccessoriesController extends Controller
                                         'depends_on' => $depends_on,
                                         'item_type' => 2,
                                         'acc_type' => 1,
-                                        'created_by' => auth()->user()->id
+                                        'created_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
                             }
@@ -700,7 +715,9 @@ class AccessoriesController extends Controller
                                 ->update(
                                     [
                                         'qty' => $updated_stock_qty,
-                                        'updated_by' => auth()->user()->id
+                                        'updated_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
 
@@ -717,7 +734,9 @@ class AccessoriesController extends Controller
                                         'depends_on' => $depends_on,
                                         'item_type' => 2,
                                         'acc_type' => 1,
-                                        'created_by' => auth()->user()->id
+                                        'created_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
                             }
@@ -807,7 +826,9 @@ class AccessoriesController extends Controller
                                 ->update(
                                     [
                                         'qty' => $updated_stock_qty,
-                                        'updated_by' => auth()->user()->id
+                                        'updated_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
 
@@ -826,7 +847,9 @@ class AccessoriesController extends Controller
                                         'depends_on' => $depends_on,
                                         'item_type' => 2,
                                         'acc_type' => 1,
-                                        'created_by' => auth()->user()->id
+                                        'created_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
                             }
@@ -916,7 +939,9 @@ class AccessoriesController extends Controller
                                 ->update(
                                     [
                                         'qty' => $updated_stock_qty,
-                                        'updated_by' => auth()->user()->id
+                                        'updated_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
 
@@ -935,7 +960,9 @@ class AccessoriesController extends Controller
                                         'depends_on' => $depends_on,
                                         'item_type' => 2,
                                         'acc_type' => 1,
-                                        'created_by' => auth()->user()->id
+                                        'created_by' => auth()->user()->id,
+                                        'bin_id' => $input['bin_id'],
+                                        'unit_id' => $unit_id
                                     ]
                                 );
                             }

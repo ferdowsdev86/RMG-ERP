@@ -13,8 +13,8 @@
                                     :filterable="false"
                                     @search="onSearchInvoice"
                                     :options="challans"
-                                    label="challan_no"
-                                    :reduce="(challan) => challan.id"
+                                    label="label"
+                                    :reduce="(challan) => challan.value"
                                     placeholder="Choose Challan No. ..."
                                 ></v-select>
                                 <label for="challan_no">Challan No.</label>
@@ -122,7 +122,7 @@
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0 float-right">
                             <input autofocus ref="barcode" class="form-control float-right" style="width: 250px" type="text"
-                                v-model="barcode" @input="getInspectionData" @keyup="getInspectionData" placeholder="Search By Barcode..." />
+                                v-model="barcode" @input="getInspectionDataBySearch" @keyup="getInspectionDataBySearch" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>
                     </div>
@@ -157,44 +157,58 @@
                                         Challan No.
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'unit')].value" @keyup.enter="searchByFilter" placeholder="Unit" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'unit')].value" @keyup.enter="searchByFilter(1)" placeholder="Unit" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
                                         Acc Code
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'buyer')].value" @keyup.enter="searchByFilter" placeholder="Buyer" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'buyer')].value" @keyup.enter="searchByFilter(1)" placeholder="Buyer" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'supplier')].value" @keyup.enter="searchByFilter" placeholder="Supplier" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'supplier')].value" @keyup.enter="searchByFilter(1)" placeholder="Supplier" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'item')].value" @keyup.enter="searchByFilter" placeholder="Item" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'item')].value" @keyup.enter="searchByFilter(1)" placeholder="Item" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'style')].value" @keyup.enter="searchByFilter" placeholder="Style" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'style')].value" @keyup.enter="searchByFilter(1)" placeholder="Style" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'color')].value" @keyup.enter="searchByFilter" placeholder="Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'color')].value" @keyup.enter="searchByFilter(1)" placeholder="Color" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter(1)" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter(1)" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter(1)" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'tap_color')].value" @keyup.enter="searchByFilter" placeholder="Tap Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'tap_color')].value" @keyup.enter="searchByFilter(1)" placeholder="Tap Color" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">
-                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'shade')].value" @keyup.enter="searchByFilter" placeholder="Shade" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <input type="text" v-model="columns[columns.findIndex(item => item.key == 'shade')].value" @keyup.enter="searchByFilter(1)" placeholder="Shade" style="background-color: rgb(255, 255, 255);" class="form-control">
                                     </td>
                                     <td class="sticky_head text-center">Received Qty</td>
                                     <td class="sticky_head text-center">Checked Qty</td>
-                                    <td class="sticky_head text-center">Status</td>
+                                    <td class="sticky_head text-center" style="width: 130px;">
+                                        <v-select
+                                            class="style-chooser"
+                                            v-model="columns[columns.findIndex(item => item.key == 'status')].value"
+                                            id="status"
+                                            :filterable="false"
+                                            :options="[{ 'label': 'Done', 'value': 1 }, { 'label': 'Not Done', 'value':  2 }]"
+                                            label="label"
+                                            :reduce="(status) => status.value"
+                                            @input="searchByFilter(1)"
+                                            placeholder="Choose a status"
+                                            style="min-width: 130px;"
+                                        ></v-select>
+                                        <!-- <input type="text" v-model="columns[columns.findIndex(item => item.key == 'status')].value" @keyup.enter="searchByFilter" placeholder="Status" style="background-color: rgb(255, 255, 255);" class="form-control"> -->
+                                    </td>
                                     <td class="sticky_head text-center">Total Point</td>
                                     <td class="sticky_head text-center">Result</td>
                                     <td class="sticky_head text-center">Inspection Date</td>
@@ -211,7 +225,13 @@
                                         <td class="text-center">{{ i+1 }}</td>
                                         <td class="text-center">{{ item.challan_no }}</td>
                                         <td class="text-center">{{ item.unit_name }}</td>
-                                        <td class="text-center"><a class="text-primary" @click="showInspectionDetails(item)">{{ item.acc_code }}</a></td>
+                                        <td class="text-center">
+                                            <!-- <a class="text-primary" @click="showInspectionDetails(item)"> -->
+                                                {{ item.acc_code }}
+                                            <!-- </a> -->
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
+                                            <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getInspectionData(item.acc_code)"><i class="las la-edit"></i></a>
+                                        </td>
                                         <td class="text-center">{{ item.buyer }}</td>
                                         <td class="text-center">{{ item.supplier }}</td>
                                         <td class="text-center">{{ item.item_name }}</td>
@@ -224,7 +244,7 @@
                                         <td class="text-center">{{ item.shade_name }}</td>
                                         <td class="text-center">{{ item.receive_qty }}</td>
                                         <td class="text-center">{{ item.checked_qty }}</td>
-                                        <td class="text-center" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : '' }}</td>
+                                        <td class="text-center" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : 'Not Done' }}</td>
                                         <td class="text-center">{{ item.total_point }}</td>
                                         <td class="text-center" :class="item.result_bg">{{ item.result }}</td>
                                         <td class="text-center">{{ item.inspection_date }}</td>
@@ -335,9 +355,13 @@
                                                     </tr>
                                                     <tr>
                                                         <td><b>PO</b></td>
-                                                        <td>{{ fields.po_no??'-' }}</td>
+                                                        <td>{{ fields.po_no }}</td>
+                                                        <td><b>Color</b></td>
+                                                        <td>{{ fields.clr_name }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>Description</b></td>
-                                                        <td>{{ fields.stl_description??'-' }}</td>
+                                                        <td colspan="3">{{ fields.stl_description }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -573,6 +597,12 @@
 
                                                     </tr>
                                                     <tr>
+                                                        <td><b>PO</b></td>
+                                                        <td>{{ viewData.po_no }}</td>
+                                                        <td><b>Color</b></td>
+                                                        <td>{{ viewData.clr_name }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>Description</b></td>
                                                         <td colspan="3">{{ viewData.stl_description }}</td>
                                                     </tr>
@@ -799,6 +829,7 @@ export default {
                 { 'key': 'art_name', 'title': 'Article', 'value': null },
                 { 'key': 'tap_color', 'title': 'Tap Color', 'value': null },
                 { 'key': 'shade', 'title': 'Shade', 'value': null },
+                { 'key': 'status', 'title': 'Status', 'value': null },
             ]
         };
     },
@@ -807,8 +838,9 @@ export default {
     },
 
     methods: {
-        searchByFilter () {
+        searchByFilter (page) {
             this.loader = true;
+            this.pagination.current_page = page;
             const query = $.param(this.query);
             let filterNotNull = this.columns.filter(item => item.value != null);
             let filter = {};
@@ -844,7 +876,7 @@ export default {
             axios
                 .get("/store_inventory/inspection/aql-one-point-five-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
-                    console.log("res.data.data", res.data.data);
+                    // console.log("res.data.data", res.data.data);
                     this.tableData = res.data.data;
                     if(res.data.meta)
                     {
@@ -907,15 +939,18 @@ export default {
             print.render(document.getElementById("printArea"));
         },
 
+        getInspectionDataBySearch() {
+            this.getInspectionData(this.barcode);
+        },
 
-        getInspectionData()
+        getInspectionData(barcode)
         {
             this.formLoading = true;
             this.fields = {};
-            if(this.barcode.length >= 9)
+            if(barcode.length >= 9)
             {
                 axios
-                .get(`/store_inventory/inspection/aql-one-point-five-inspection/${this.barcode}`)
+                .get(`/store_inventory/inspection/aql-one-point-five-inspection/${barcode}`)
                 .then(res => {
                     if(res.data.type == 'success')
                     {
@@ -923,13 +958,17 @@ export default {
                         this.sample_plan_list = res.data.sample_plan_list;
                         this.inspectionEditModal = true;
                         this.formLoading = false;
-                    }else{
+                    } else {
                         $.notify(res.data.message,res.data.type);
                     }
 
                 })
                 .catch(e => {
                     console.log(e);
+                    // console.log(e.response && e.response.data && e.response.data.message)
+                    if (e.response && e.response.data && e.response.data.message) {
+                        $.notify(e.response.data.message, "error");
+                    }
                 });
             }
 
@@ -1146,6 +1185,18 @@ export default {
     },
 };
 </script>
+
+<style>
+.style-chooser .vs__search::placeholder,
+.style-chooser .vs__dropdown-toggle,
+.style-chooser .vs__dropdown-menu {
+  color: #6c7585;
+}
+.style-chooser .vs__dropdown-menu .vs__dropdown-option {
+    color: #2a2e31;
+}
+</style>
+
 <style scoped>
 .sticky_head{
     position: sticky;

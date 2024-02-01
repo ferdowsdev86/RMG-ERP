@@ -161,7 +161,8 @@ class CFImportBillController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $bill_master = CFImportBillMaster::with('import_master','import_foc','cm_file','has_bill_child')->findOrFail($id);
+            $bill_master = CFImportBillMaster::with(['import_master','import_foc','cm_file','has_bill_child','cnf_agent','epz'])->findOrFail($id);
+
             if($bill_master)
             {
                 $bill = (object)[];
@@ -169,13 +170,17 @@ class CFImportBillController extends Controller
                 $bill->import_master_id = $bill_master->bill_type == 1 ? $bill_master->import_master_id : $bill_master->import_foc_id;
                 $bill->bill_no = $bill_master->bill_no;
                 $bill->bill_type = $bill_master->bill_type;
+                $bill->type = $bill_master->type;
+                $bill->cnf_agent_id = (int) $bill_master->cnf_agent_id;
+                $bill->epz_id = (int) $bill_master->epz_id;
                 $bill->bill_date = date('d-M-Y',strtotime($bill_master->created_at));
                 $bill->total_micellaneous_cost = $bill_master->total_micellaneous_cost;
                 $bill->total_charge = $bill_master->total_charge;
                 $bill->grand_total = $bill_master->grand_total;
                 $bill->file_id = $bill_master->file_id;
                 $bill->file_no = $bill_master->cm_file->file_no;
-
+                $bill->cnf_agent_name = $bill_master->type == 'External' ? $bill_master->cnf_agent['name'] : '';
+                $bill->epz_name = $bill_master->type == 'External' ? $bill_master->epz['name'] : '';
                 $bill->bl_no = $bill_master->bill_type == 1 ? $bill_master->import_master->transp_doc_no1 : $bill_master->import_foc->bl_no;
                 $bill->bl_date = $bill_master->bill_type == 1 ? $bill_master->import_master->transp_doc_date : $bill_master->import_foc->bl_date;
                 $bill->package = $bill_master->bill_type == 1 ? $bill_master->import_master->package : $bill_master->import_foc->package;

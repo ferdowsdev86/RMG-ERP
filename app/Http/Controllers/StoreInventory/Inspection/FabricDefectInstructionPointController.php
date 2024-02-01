@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Services\Common\CommonService;
 use Illuminate\Support\Facades\DB;
-use App\Models\StoreInventory\InspectionFabricDefectInstructionPoint;
+use App\Http\Controllers\Controller;
+use App\Services\Common\CommonService;
+use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\InspectionFabricDefect;
 use App\Http\Resources\StoreInventory\FabricRollResource;
+use App\Models\StoreInventory\InspectionFabricDefectInstructionPoint;
 
 class FabricDefectInstructionPointController extends Controller
 {
@@ -52,24 +53,28 @@ class FabricDefectInstructionPointController extends Controller
             }
             
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-            ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
-            ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-            ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
-            ->leftJoin('users as u','f.inspected_by','u.id')
-            ->when($challan_no,function($q) use ($challan_no){
-                $q->where('g.id',$challan_no);
-            })
-            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-                $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
-            })
-            ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
-            DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
-            DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
-            DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
-            'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'))
-            ->where('f.result',1)
-            ->groupBy('g.id')
-            ->orderByDesc('f.id');
+                        ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
+                        ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
+                        ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                        ->leftJoin('users as u','f.inspected_by','u.id')
+                        ->leftJoin('mbm_store_inventory.st_inspection_results as r', 'r.id', 'f.st_inspection_result_id')
+                        ->when($challan_no,function($q) use ($challan_no){
+                            $q->where('g.id',$challan_no);
+                        })
+                        ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                            $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
+                        })
+                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                        DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+                        // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
+                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'),
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
+                        DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
+                        )
+                        ->where('f.result',1)
+                        ->groupBy('g.id')
+                        ->orderByDesc('f.id');
 
             if($limit == -1)
             {
@@ -77,6 +82,7 @@ class FabricDefectInstructionPointController extends Controller
             }
             // dd($query->get());
             $query = $query->paginate($limit);
+            // dd($query);
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     
@@ -85,61 +91,66 @@ class FabricDefectInstructionPointController extends Controller
         
     }
 
-    public function inspection_data($challanNo)
+    public function inspection_data($challanNo = false)
     {
+        if (!$challanNo) {
+            if (!request()->challan_no) {
+                throw new UserDisplayableException('Challan information required');
+            }
+
+            if (strlen(request()->challan_no) == 0) {
+                throw new UserDisplayableException('Challan information required');
+            }
+
+            $challanNo = request()->challan_no;
+        }
+
         $data['type'] = 'error';
         try {
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-            ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
-            ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
-            ->leftJoin('mbm_store_inventory.fabric_defect_instruction_point as fdip', 'f.inspection_id', 'fdip.inspection_id')
-            ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
-            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
-            ->leftJoin('uom AS um', 'm.uom', 'um.id')
-            ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-            ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
-            ->leftJoin('users as u','f.inspected_by','u.id')
-            ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
-            DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
-            WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
-            'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
-            'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
-            'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
-            'f.inspection_id','f.inspection_date','fdip.relaxation_time','fdip.selvedge_wavy','fdip.shade_color','fdip.print_check_bowing','fdip.running_shading','fdip.selvedge_center_shading','fdip.selvedge_wavy_remarks','fdip.shade_color_remarks','fdip.print_check_bowing_remarks','fdip.running_shading_remarks','fdip.selvedge_center_shading_remarks','fdip.id as fdip_id','fdip.defect_instruction_point_date as defect_instruction_point_date')
-            ->where('g.challan_no',$challanNo)
-            ->first();
+                                    ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
+                                    ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
+                                    ->leftJoin('mbm_store_inventory.fabric_defect_instruction_point as fdip', 'f.inspection_id', 'fdip.inspection_id')
+                                    ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+                                    ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                                    ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+                                    ->leftJoin('uom AS um', 'm.uom', 'um.id')
+                                    ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+                                    ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                                    ->leftJoin('users as u','f.inspected_by','u.id')
+                                    ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                                    DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
+                                    WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
+                                    'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+                                    'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+                                    'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
+                                    'f.inspection_id','f.inspection_date','fdip.relaxation_time','fdip.selvedge_wavy','fdip.shade_color','fdip.print_check_bowing','fdip.running_shading','fdip.selvedge_center_shading','fdip.selvedge_wavy_remarks','fdip.shade_color_remarks','fdip.print_check_bowing_remarks','fdip.running_shading_remarks','fdip.selvedge_center_shading_remarks','fdip.id as fdip_id','fdip.defect_instruction_point_date as defect_instruction_point_date')
+                                    ->where('g.challan_no', $challanNo)
+                                    ->first();
 
-          
-
-            if($inspection_fabrics)
-            {
+            if($inspection_fabrics) {
                 $inspection_fabrics->inspection_date = $inspection_fabrics->inspection_date ?? date('Y-m-d');
-
             
                 $fabric_defects = DB::table('mbm_store_inventory.st_defect_point as dp')
-                ->leftJoin('mbm_store_inventory.st_inspection_fabric_defect as fd','dp.id','fd.defect_point_id')
-                ->select('dp.id','dp.name as defect_name','fd.solution','fd.id as fabric_defect_id')
-                ->where('fd.ins_fab_id',$inspection_fabrics->id)
-                ->where('dp.status',1)
-                ->orderBy('dp.id','asc')
-                ->get();
-                
-             
+                                    ->leftJoin('mbm_store_inventory.st_inspection_fabric_defect as fd','dp.id','fd.defect_point_id')
+                                    ->select('dp.id','dp.name as defect_name','fd.solution','fd.id as fabric_defect_id')
+                                    ->where('fd.ins_fab_id',$inspection_fabrics->id)
+                                    ->where('dp.status',1)
+                                    ->orderBy('dp.id','asc')
+                                    ->get();
                
                 $inspection_fabrics->defect_points = $fabric_defects;
-              
-              
 
                 $data['inspection_fabrics'] = $inspection_fabrics;
                 $data['type'] = 'success';
-            }else{
+            } else {
                 $data['message'] = "No Data Found";
             }
 
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
+
         return response()->json($data);
     }
 

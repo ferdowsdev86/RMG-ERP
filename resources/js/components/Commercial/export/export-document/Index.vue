@@ -101,6 +101,12 @@
                                                                             class="text-warning fa fa-file-text bigger-120"></i>
                                                                         <span class="text-black">MENA COC</span>
                                                                     </a>
+                                                                    <a type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="dhlForwardingView(row.id)"><i
+                                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">DHL Forwarding</span>
+                                                                    </a>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->
@@ -155,9 +161,10 @@
                     </div>
                 </div>
         </div>
-
+        <DHLForwarding v-if="dhlForwarding" :item="dhlForwardingData" @hideModal="dhlForwarding = false" />
 <FormModal v-if="FormModal" :item="formData" @hideModal="FormModal = false"  @getData="setData"/>
 <BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
+
 <BenificiaryAttestationModal v-if="benisiciaryAttestationData" :data="benisiciaryAttestationData" @hideModal="benisiciaryAttestationData = null" />
 <MenaCocModal v-if="menaCocData" :data="menaCocData" @hideModal="menaCocData = null" />
     </div><!-- /.page-content -->
@@ -168,13 +175,14 @@ import FormModal from './FormModal';
 import BillOfDraftModal from './BIllOfDraftModal';
 import BenificiaryAttestationModal from './BenificiaryAttestationModal';
 import MenaCocModal from './MenaCocModal';
+import DHLForwarding from './DHLForwarding';
 export default {
     name: "CustomInfo",
     components: {
         FormModal,
         BillOfDraftModal,
         BenificiaryAttestationModal,
-        MenaCocModal
+        MenaCocModal,DHLForwarding
     },
     data() {
         return {
@@ -187,9 +195,11 @@ export default {
             tableClass:false,
             FormModal:false,
             BillOfDraftModal:false,
+            dhlForwarding:false,
             tableData:[],
             formData:[],
             billOfDraftData:[],
+            dhlForwardingData:{},
             editIndex:"",
             search: "",
             delayTimeout:null,
@@ -641,6 +651,20 @@ export default {
             // this.filteredData[k].bl_surrender_date = value.bl_surrender_date;
             // this.filteredData[k].import_from_epz = value.import_from_epz;
 
+        },
+        dhlForwardingView(id)
+        {
+            this.dhlForwardingData = {};
+            try {
+                axios
+                    .get("/commercial/export/export-entry/show/" + id)
+                    .then((response) => {
+                        this.dhlForwardingData = response.data;
+                        this.dhlForwarding = true;
+                    });
+            } catch (e) {
+                console.log(e);
+            }
         }
 
     }

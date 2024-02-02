@@ -90,7 +90,7 @@
                                 <table class="table table-bordered c-table" width="100%">
                                     <tbody>
                                         <tr>
-                                            <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Micellaneous</b></td>
+                                            <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Miscellaneous</b></td>
                                         </tr>
                                         <template v-for="(group,i) in groups">
                                             <template v-for="(category,j) in group">

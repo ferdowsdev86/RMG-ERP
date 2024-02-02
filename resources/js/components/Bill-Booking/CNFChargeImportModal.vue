@@ -199,7 +199,7 @@
                                                                 <input style="font-size:14px;" @keydown.enter="focusNext($event)" type="text" v-model="type.amount"
                                                                     @input="calculateTotal()"
                                                                     class="form-control text-right input_size bg-white"
-                                                                    :id="`miscellaneous_${i + '_' + j + '_' + k}`"></input>
+                                                                    :id="`miscellaneous_${i + '_' + j + '_' + k}`"/>
                                                             </td>
                                                         </tr>
                                                     </template>

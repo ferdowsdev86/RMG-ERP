@@ -1271,6 +1271,7 @@ class ChalanController extends Controller
                 ->select('a.*', 'by.b_name', 'b.hs_code', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
                 ->get();
 
+
             $data['buyer_list'] = collect($import_child_pi)
                 ->pluck('b_name')
                 ->first();
@@ -1344,7 +1345,8 @@ class ChalanController extends Controller
                 ->first();
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date', 'bc.last_ship_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date',
+                 'bc.last_ship_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
@@ -1364,18 +1366,27 @@ class ChalanController extends Controller
                 collect($data['btb_list'])
                 ->sortByDesc("id")
                 ->take(4) : null;
-            $data['insurance_covernote'] = collect($data['insurance_covernote'])->map(function ($item, $key) {
 
-                $marine_cover_date = explode('-', $item->marine_cover_date);
-                if ($item->marine_cover_no) {
-                    $item->covernote_no = isset($item->marine_cover_date) ? $item->mc_code . '-' . $item->marine_cover_no . '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
-                } else {
-                    $item->covernote_no = '';
-                }
+            $pi_btb_child_ids = DB::table('mbmcomm.btb_child_pi')
+            ->whereIn('cm_pi_master_id',collect($import_child_pi)->pluck('cm_pi_master_id')->unique()->filter()->all())
+            ->pluck('btb_child_id')->unique()->toArray();
 
-                return $item;
-            });
+            $data['insurance_mc'] = collect(DB::table("mbmcomm.btb_child_insurance")
+            ->whereIn('btb_child_id',$pi_btb_child_ids)
+            ->selectRaw("CONCAT(CONCAT(mc_code,'-',marine_cover_no),'/',DATE_FORMAT(marine_cover_date,'%m/%Y')) as mc_code")
+            ->get())->chunk(2);
 
+            // $data['insurance_covernote'] = collect($data['insurance_covernote'])->map(function ($item, $key) {
+
+            //     $marine_cover_date = explode('-', $item->marine_cover_date);
+            //     if ($item->marine_cover_no) {
+            //         $item->covernote_no = isset($item->marine_cover_date) ? $item->mc_code . '-' . $item->marine_cover_no . '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+            //     } else {
+            //         $item->covernote_no = '';
+            //     }
+
+            //     return $item;
+            // });
             // master ids
             $master_ids = $data['btb_list']->pluck('id') ?? [];
             $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')

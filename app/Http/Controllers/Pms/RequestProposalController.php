@@ -1456,9 +1456,17 @@ class RequestProposalController extends Controller
         // Transaction Start Here
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $prefix = $request->prefix;
-            $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
+            $replacements = [
+                'MBM-2' => 'MBM2',
+                'CEW-1' => 'CEW1',
+                'FCL-1' => 'FCL1',
+                'FCL-2' => 'FCL2',
+                'CEW-2' => 'CEW2'
+            ];
+            $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
+            $refNo = uniqueCode(14,'RP-24-CEW1-','pms.request_proposals','id');
             if(RequestProposal::where('reference_no',$refNo)->exists())
             {
                 $ref_no = explode('-',$refNo);

@@ -3167,36 +3167,57 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         key: "amount",
         isVisible: true,
         orderable: true,
-        textAlign: 'center'
+        textAlign: 'right'
       }, {
-        title: "Bill Sent By",
+        title: "Bill Sent By & Date",
         type: "text",
         key: "sent_by",
         isVisible: true,
         orderable: true,
         textAlign: 'center'
-      }, {
-        title: "Bill Sent Date",
-        type: "text",
-        key: "sent_date",
-        isVisible: true,
-        orderable: true,
-        textAlign: 'center'
-      }, {
-        title: "Approved By",
+      },
+      // {
+      //     title: "Bill Sent Date",
+      //     type: "text",
+      //     key: "sent_date",
+      //     isVisible: true,
+      //     orderable: true,
+      //     textAlign:'center'
+      // },
+      {
+        title: "Approved By & Date",
         type: "text",
         key: "approved_by",
         isVisible: true,
         orderable: true,
         textAlign: 'center'
-      }, {
-        title: "Approved Date",
+      },
+      // {
+      //     title: "Approved Date",
+      //     type: "text",
+      //     key: "approved_date",
+      //     isVisible: true,
+      //     orderable: true,
+      //     textAlign:'center'
+      // },
+      {
+        title: "Audited By & Date",
         type: "text",
-        key: "approved_date",
+        key: "audited_by",
         isVisible: true,
         orderable: true,
         textAlign: 'center'
-      }, {
+      },
+      // {
+      //     title: "Audit Date",
+      //     type: "text",
+      //     key: "audit_date",
+      //     isVisible: true,
+      //     orderable: true,
+      //     textAlign:'center'
+      // },
+
+      {
         title: "Action",
         type: "action",
         key: "actions",
@@ -3228,7 +3249,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         to_date: '',
         invoice_no: '',
         min_amount: '',
-        max_amount: ''
+        max_amount: '',
+        amount: '',
+        causer_id: ''
       }
     });
   },
@@ -3260,7 +3283,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     "options.filter.user_id": function optionsFilterUser_id() {
       this.getListData();
     },
+    "options.filter.causer_id": function optionsFilterCauser_id() {
+      this.getListData();
+    },
     "options.filter.invoice_no": function optionsFilterInvoice_no() {
+      this.getListData();
+    },
+    "options.filter.amount": function optionsFilterAmount(value) {
+      if (value) {
+        this.options.filter.amount = parseFloat(String(value).replace(/,/g, ""));
+      }
       this.getListData();
     },
     "options.filter.from_date": function optionsFilterFrom_date() {
@@ -4036,7 +4068,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         if (this.iou_list.length === 0) {
           flag = true;
           $.notify('No IOU Data Found', 'error');
-        } else if (this.fieldsConfirm.iou_adjust === 2 && !this.fieldsConfirm.iou_id) {
+        }
+        if (parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id) {
           flag = true;
           $.notify('Please select IOU', 'error');
         }
@@ -17355,6 +17388,33 @@ var render = function render() {
   }, [_vm._v("Employee")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 pb-0"
   }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.audit_users,
+      label: "name",
+      reduce: function reduce(users) {
+        return users.id;
+      },
+      id: "user_id"
+    },
+    model: {
+      value: _vm.options.filter.causer_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.options.filter, "causer_id", $$v);
+      },
+      expression: "options.filter.causer_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "user_id"
+    }
+  }, [_vm._v("Auditor")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 pb-0"
+  }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
   }, [_c("input", {
     directives: [{
@@ -17450,7 +17510,7 @@ var render = function render() {
     staticClass: "col-md-3 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
-  }, [_c("label", [_vm._v("Amount")]), _vm._v(" "), _c("div", {
+  }, [_c("label", [_vm._v("Amount Range")]), _vm._v(" "), _c("div", {
     staticClass: "custom-input-div"
   }, [_c("div", {
     staticStyle: {
@@ -17522,7 +17582,38 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("span", {
     staticClass: "amount-head"
-  }, [_vm._v("Max")])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Max")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 pb-0 pt-0"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.amount,
+      expression: "options.filter.amount",
+      modifiers: {
+        lazy: true
+      }
+    }],
+    staticClass: "form-control",
+    attrs: {
+      id: "amount",
+      type: "text"
+    },
+    domProps: {
+      value: _vm.options.filter.amount
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "amount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "amount"
+    }
+  }, [_vm._v("Amount")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-10"
@@ -17621,17 +17712,33 @@ var render = function render() {
       return _c("td", {
         key: column_index,
         style: "text-align:".concat(column.textAlign, ";white-space:").concat(column.type === "action" ? "nowrap" : "normal")
-      }, [column.type === "sl" ? [_vm._v("\n                                                    " + _vm._s(parseInt(_vm.options.meta.from) + (parseInt(row_index) + 1)) + "\n                                                ")] : column.type === "text" ? [column.key === "unit" ? [_vm._v("\n                                                        " + _vm._s(row.subject.unit.hr_unit_name) + "\n                                                    ")] : column.key === "department" ? [_vm._v("\n                                                        " + _vm._s(row.subject.department.hr_department_name) + "\n                                                    ")] : column.key === "bill_type" ? [_vm._v("\n                                                        " + _vm._s(row.subject.bill.bill_type + (row.subject.tr_bill_type !== null ? " (" + ((_row$subject$tr_bill_ = row.subject.tr_bill_type) === null || _row$subject$tr_bill_ === void 0 ? void 0 : _row$subject$tr_bill_.name) + ")" : "")) + "\n                                                    ")] : column.key === "invoice_no" ? [_vm._v("\n                                                        " + _vm._s(row.subject.invoice_no) + "\n                                                    ")] : column.key === "amount" ? [_vm._v("\n                                                        " + _vm._s(row.subject.currency_data.currency_symbol + " " + new Intl.NumberFormat("en-IN", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                    " + _vm._s(parseInt(_vm.options.meta.from) + (parseInt(row_index) + 1)) + "\n                                                ")] : column.type === "text" ? [column.key === "unit" ? [_c("span", {
+        attrs: {
+          title: row.subject.unit.hr_unit_name
+        }
+      }, [_vm._v(_vm._s(row.subject.unit.hr_unit_short_name))])] : column.key === "department" ? [_vm._v("\n                                                        " + _vm._s(row.subject.department.hr_department_name) + "\n                                                    ")] : column.key === "bill_type" ? [_vm._v("\n                                                        " + _vm._s(row.subject.bill.bill_type + (row.subject.tr_bill_type !== null ? " (" + ((_row$subject$tr_bill_ = row.subject.tr_bill_type) === null || _row$subject$tr_bill_ === void 0 ? void 0 : _row$subject$tr_bill_.name) + ")" : "")) + "\n                                                    ")] : column.key === "invoice_no" ? [_vm._v("\n                                                        " + _vm._s(row.subject.invoice_no) + "\n                                                    ")] : column.key === "amount" ? [_c("span", {
+        staticStyle: {
+          "float": "left"
+        }
+      }, [_vm._v(_vm._s(row.subject.currency_data.currency_symbol))]), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "float": "right"
+        }
+      }, [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
         minimumFractionDigits: 2
-      }).format(row.subject.amount)) + "\n                                                    ")] : column.key === "sent_by" ? [_c("span", {
+      }).format(row.subject.amount)))])] : column.key === "sent_by" ? [_c("span", {
         domProps: {
-          innerHTML: _vm._s("".concat(row.subject.submitted_by.name, "<br>(").concat(row.subject.submitted_by.associate_id, ")"))
+          innerHTML: _vm._s("".concat(row.subject.submitted_by.name, "<br>(").concat(row.subject.submitted_by.associate_id, ")<br>").concat(_vm.dateFormat(row.created_at)))
         }
-      })] : column.key === "sent_date" ? [_vm._v("\n                                                        " + _vm._s(_vm.dateFormat(row.created_at)) + "\n                                                    ")] : column.key === "approved_by" ? [row.creator !== null ? [_c("span", {
+      })] : column.key === "approved_by" ? [row.creator !== null ? [_c("span", {
         domProps: {
-          innerHTML: _vm._s("".concat(row.creator.name, "<br>(").concat(row.creator.associate_id, ")"))
+          innerHTML: _vm._s("".concat(row.creator.name, "<br>(").concat(row.creator.associate_id, ")<br>").concat(row.created_at ? _vm.dateFormat(row.created_at) : ""))
         }
-      })] : _vm._e()] : column.key === "approved_date" ? [_vm._v("\n                                                            " + _vm._s(row.created_at ? _vm.dateFormat(row.created_at) : "") + "\n                                                        ")] : [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")]] : column.type === "link" ? [_c("a", {
+      })] : _vm._e()] : column.key === "audited_by" ? [row.approver !== null ? [_c("span", {
+        domProps: {
+          innerHTML: _vm._s("".concat(row.approver.name, "<br>(").concat(row.approver.associate_id, ")<br>").concat(row.updated_at ? _vm.dateFormat(row.updated_at) : ""))
+        }
+      })] : _vm._e()] : [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
@@ -24383,7 +24490,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "font-size": "16px"
     }
-  }, [_vm._v("Micellaneous")])])]);
+  }, [_vm._v("Miscellaneous")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

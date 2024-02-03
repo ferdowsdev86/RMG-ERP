@@ -85,7 +85,7 @@
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <editor
                                                     v-model="fields.delivery_address"
-                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                    api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
                                                     :init="{
                                                             height: 250,
                                                             menubar: false,
@@ -123,7 +123,7 @@
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <editor
                                                     v-model="fieldsEdit.delivery_address"
-                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                    api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
                                                     :init="{
                                                             height: 250,
                                                             menubar: false,

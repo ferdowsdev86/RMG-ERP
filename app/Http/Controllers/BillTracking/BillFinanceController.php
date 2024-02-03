@@ -122,7 +122,6 @@ class BillFinanceController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
             if($approval->status == 0)
             {
@@ -301,7 +300,6 @@ class BillFinanceController extends Controller
                             return response()->json($data);
                         }
                     }
-
                 }else{
                     $data['message'] = 'Failed to update!';
                 }

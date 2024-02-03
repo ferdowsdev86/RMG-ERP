@@ -69,9 +69,9 @@
 
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">TOTAL&nbsp;LC&nbsp;VALUE</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.total_amend_value}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(inputField.total_amend_value)}}</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">CONSIGNMENT&nbsp;VALUE</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.pkg_value }}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(inputField.pkg_value) }}</th>
                             </tr>
 
                             <tr>
@@ -108,7 +108,7 @@
                             </tr>
                         </tbody>
                     </table>
-                    <!-- 
+                    <!--
                         <div class="row">
                             <div class="col-2" style="font-size: 12px; ">NAME&nbsp;OF&nbsp;UNIT&nbsp;:</div>
                             <div class="col-10 text-left" style="font-size: 12px;" >{{inputField.unit}}</div>
@@ -153,7 +153,13 @@
                                 <tr>
                                     <th colspan="2" style="border: 1px solid #b7b5b5 !important; height: 25px !important; text-align: center;">INSURANCE&nbsp;COVERNOTE&nbsp;NUMBER</th>
                                 </tr>
-                                <tr>
+                                <template v-if="data.insurance_mc.length > 0">
+                                    <tr v-for="(value,i) in data.insurance_mc" :key="i">
+                                        <td  style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important; width: 50%;" v-for="(mc,j) in value" :key="i+'_'+j">{{ mc.mc_code }}</td>
+                                    </tr>
+                                </template>
+                                <template v-else><tr><td style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important; width: 50%;"></td></tr></template>
+                                <!-- <tr>
                                     <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important; width: 50%;">
                                         {{ inputField.insurance_covernote[0] != null ? inputField.insurance_covernote[0].covernote_no : '' }}
                                     </th>
@@ -164,7 +170,7 @@
                                 <tr>
                                     <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote[2] != null ? inputField.insurance_covernote[2].covernote_no : '' }}</th>
                                     <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote[3] != null ? inputField.insurance_covernote[3].covernote_no : '' }}</th>
-                                </tr>
+                                </tr> -->
                             </tbody>
                         </table>
                     </div>
@@ -225,7 +231,7 @@
                     </table>
 
                     <!-- <div class="row">
-                           
+
                             <div class="col-3" style="font-size: 12px; ">CONTAINER TYPE :</div>
                             <div class="col-2"  style="font-size: 12px;" v-if="inputField.fcl==1">FCL</div>
                             <div class="col-2"  style="font-size: 12px;" v-if="inputField.fcl==0">LCL</div>
@@ -441,10 +447,10 @@
 
             if (Object.values(this.resultData.import_child_container).length > 3) {
                 this.inputField.container = this.resultData.import_child_container.slice(-3);
-               
+
             } else {
                 this.inputField.container = Object.values(this.resultData.import_child_container);
-              
+
             }
 
             this.inputField.container_size_one = this.inputField.container[0] ? this.inputField.container[0].container_name.concat("/", this.inputField.container[0].container_size) : "";

@@ -35,6 +35,13 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
+                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                <v-select v-model="options.filter.causer_id" :options="attributes.audit_users" label="name"
+                                    :reduce="users=>users.id" :id="'user_id'"></v-select>
+                                <label :for="'user_id'">Auditor</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control" id="invoice_no" type="text"
                                     v-model.lazy="options.filter.invoice_no" />
@@ -56,7 +63,7 @@
                         </div>
                         <div class="col-md-3 pb-0">
                             <div class="form-group has-required has-float-label">
-                                <label>Amount</label>
+                                <label>Amount Range</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="min_amount" type="text" min="1"
@@ -71,6 +78,13 @@
                                         <span class="amount-head">Max</span>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 pb-0 pt-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control" id="amount" type="text"
+                                    v-model.lazy="options.filter.amount" />
+                                <label for="amount">Amount</label>
                             </div>
                         </div>
                     </div>
@@ -144,7 +158,7 @@
                                                     </template>
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'unit'">
-                                                            {{ row.subject.unit.hr_unit_name }}
+                                                            <span :title="row.subject.unit.hr_unit_name">{{ row.subject.unit.hr_unit_short_name }}</span>
                                                         </template>
                                                         <template v-else-if="column.key === 'department'">
                                                             {{ row.subject.department.hr_department_name }}
@@ -156,38 +170,33 @@
                                                             {{ row.subject.invoice_no }}
                                                         </template>
                                                         <template v-else-if="column.key === 'amount'">
-                                                            {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
+                                                            <span style="float: left;">{{row.subject.currency_data.currency_symbol}}</span>
+                                                            <span style="float: right;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount)}}</span>
+                                                            <!-- {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }} -->
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
                                                             <span
-                                                                v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})`"></span>
+                                                                v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})<br>${ dateFormat(row.created_at) }`"></span>
                                                         </template>
-                                                        <template v-else-if="column.key === 'sent_date'">
+                                                        <!-- <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.created_at) }}
-                                                        </template>
+                                                        </template> -->
                                                         <template v-else-if="column.key === 'approved_by'">
-
-                                                            <!-- <template v-if="attributes.audit_admin"> -->
                                                                 <template v-if="row.creator !== null">
-                                                                    <span
-                                                                        v-html="`${row.creator.name}<br>(${row.creator.associate_id})`"></span>
+                                                                    <span v-html="`${row.creator.name}<br>(${row.creator.associate_id})<br>${row.created_at ? dateFormat(row.created_at) : ''}`"></span>
                                                                 </template>
-                                                            <!-- </template>
-                                                            <template v-else>
-                                                                <template v-if="row.approver !== null">
-                                                                    <span
-                                                                        v-html="`${row.approver.name}<br>(${row.approver.associate_id})`"></span>
-                                                                </template>
-                                                            </template> -->
                                                         </template>
-                                                        <template v-else-if="column.key === 'approved_date'">
-                                                            <!-- <template v-if="attributes.audit_admin"> -->
+                                                        <!-- <template v-else-if="column.key === 'approved_date'">
                                                                 {{ row.created_at ? dateFormat(row.created_at) : '' }}
-                                                            <!-- </template>
-                                                            <template v-else>
-                                                                {{ row.updated_at ? dateFormat(row.updated_at) : '' }}</template> -->
-
+                                                        </template> -->
+                                                        <template v-else-if="column.key === 'audited_by'">
+                                                                <template v-if="row.approver !== null">
+                                                                    <span v-html="`${row.approver.name}<br>(${row.approver.associate_id})<br>${ row.updated_at ? dateFormat(row.updated_at) : '' }`"></span>
+                                                                </template>
                                                         </template>
+                                                        <!-- <template v-else-if="column.key === 'audit_date'">
+                                                                {{ row.updated_at ? dateFormat(row.updated_at) : '' }}
+                                                        </template> -->
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -576,40 +585,56 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             key: "amount",
                             isVisible: true,
                             orderable: true,
-                            textAlign:'center'
+                            textAlign:'right'
                         },
                         {
-                            title: "Bill Sent By",
+                            title: "Bill Sent By & Date",
                             type: "text",
                             key: "sent_by",
                             isVisible: true,
                             orderable: true,
                             textAlign:'center'
                         },
+                        // {
+                        //     title: "Bill Sent Date",
+                        //     type: "text",
+                        //     key: "sent_date",
+                        //     isVisible: true,
+                        //     orderable: true,
+                        //     textAlign:'center'
+                        // },
                         {
-                            title: "Bill Sent Date",
-                            type: "text",
-                            key: "sent_date",
-                            isVisible: true,
-                            orderable: true,
-                            textAlign:'center'
-                        },
-                        {
-                            title: "Approved By",
+                            title: "Approved By & Date",
                             type: "text",
                             key: "approved_by",
                             isVisible: true,
                             orderable: true,
                             textAlign:'center'
                         },
+                        // {
+                        //     title: "Approved Date",
+                        //     type: "text",
+                        //     key: "approved_date",
+                        //     isVisible: true,
+                        //     orderable: true,
+                        //     textAlign:'center'
+                        // },
                         {
-                            title: "Approved Date",
+                            title: "Audited By & Date",
                             type: "text",
-                            key: "approved_date",
+                            key: "audited_by",
                             isVisible: true,
                             orderable: true,
                             textAlign:'center'
                         },
+                        // {
+                        //     title: "Audit Date",
+                        //     type: "text",
+                        //     key: "audit_date",
+                        //     isVisible: true,
+                        //     orderable: true,
+                        //     textAlign:'center'
+                        // },
 
                         {
                             title: "Action",
@@ -644,7 +669,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         to_date:'',
                         invoice_no:'',
                         min_amount:'',
-                        max_amount:''
+                        max_amount:'',
+                        amount:'',
+                        causer_id:'',
                     },
                 },
             };
@@ -679,7 +706,17 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             "options.filter.user_id": function () {
                 this.getListData();
             },
+            "options.filter.causer_id": function () {
+                this.getListData();
+            },
             "options.filter.invoice_no": function () {
+                this.getListData();
+            },
+            "options.filter.amount": function (value) {
+                if(value)
+                {
+                    this.options.filter.amount = parseFloat(String(value).replace(/,/g, ""));
+                }
                 this.getListData();
             },
 
@@ -816,6 +853,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
             //End::DataTable
+
             closeButton() {
                 this.commentBox = false;
                 this.confirmButton = false;

@@ -30,7 +30,8 @@ class ExportForwarderController extends Controller
 
     public function list(Request $request)
     {
-     $query = ExportForwarder::select('id','name','address','license_no','created_by','updated_by','created_at','updated_at','deleted_at');
+     $query = DB::table('mbmcomm.export_forwarder')->select('id','name','address',
+     'license_no','created_by','updated_by','created_at','updated_at','deleted_at');
 	 return $this->commService->sortPaginate($query, $request);
     }
 
@@ -72,13 +73,13 @@ class ExportForwarderController extends Controller
         DB::beginTransaction();
         try {
             $getId = array();
-          
+
             if($request->exportForwarderAddress==null)
             {
                 $data["message"] = "Address required !!!!";
                 return $data;
             }
-                foreach($request->exportForwarderAddress as $x => $val) 
+                foreach($request->exportForwarderAddress as $x => $val)
                  {
                     if(DB::table('mbmcomm.export_forwarder')->where('name',$request->name)->where('address',$val['export_forwarder'])->whereNull('deleted_at')->exists())
                     {
@@ -93,12 +94,12 @@ class ExportForwarderController extends Controller
                         $exportForwarder->save();
                         $getId[] = $exportForwarder->id;
                  }
-       
+
 
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
 
-          
+
             $data["value"] = ExportForwarder::whereIn('id', $getId)
             ->where('name', $request->name)
             ->where('license_no', $request->license_no)
@@ -150,7 +151,7 @@ class ExportForwarderController extends Controller
             "name" => "required",
             "address" => "required",
             "license_no"=> "required",
-          
+
         ]);
 
         if ($validator->fails()) {
@@ -167,7 +168,7 @@ class ExportForwarderController extends Controller
             }
         }
 
-      
+
         DB::beginTransaction();
         try {
 
@@ -178,7 +179,7 @@ class ExportForwarderController extends Controller
 
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-            
+
             $data["value"] = ExportForwarder::findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {

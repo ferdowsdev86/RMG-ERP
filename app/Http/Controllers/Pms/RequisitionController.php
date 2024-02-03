@@ -594,9 +594,11 @@ class RequisitionController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
-            $refNo = $this->referenceNo($request->prefix);
 
+            $unitList = unit_by_id();
+            $prefix = 'RQ-'.date('y', strtotime(date('Y-m-d'))).'-'.$unitList[$request->hr_unit_id]['hr_unit_short_name'].'-';
+            $refNo = $this->referenceNo($prefix);
+            // dd($request->all());
             //Task Budget Validation
             if(!in_array($request->type,[1,2,3]))
             {

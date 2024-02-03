@@ -23,6 +23,9 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
+                                        <template v-slot:item.address="{ item }">
+                                            <div v-html="item.address" style="line-height: 1;" class="address"></div>
+                                        </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editExportForwarder(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a class="btn btn-xs btn-danger text-white" @click="deleteExportForwarder(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
@@ -217,7 +220,7 @@
                     {
                         text: "Address",
                         value: "address",
-                        align: "center",
+                        align: "left",
                         //   width: "25%",
                         filterable: true,
                         divider: true,
@@ -427,4 +430,5 @@
         z-index: 1;
         height: 20px;
     }
+    .address p{margin: 0;}
 </style>

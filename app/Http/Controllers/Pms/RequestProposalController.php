@@ -277,8 +277,10 @@ class RequestProposalController extends Controller
     public function requisitionIndex(Request $request){
 
         $title = 'RFP Requisition List';
-        $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
-        $to = request()->has('to') ? request()->get('to') : date('Y-m-t');
+        // $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
+        // $to = request()->has('to') ? request()->get('to') : date('Y-m-t');
+        $from = null;
+        $to = null;
         $category_id = request()->has('category_id') ? request()->get('category_id') : 0;
         $department_id = request()->has('department_id') ? request()->get('department_id') : 0;
         $requisition_by = request()->has('requisition_by') ? request()->get('requisition_by') : 0;

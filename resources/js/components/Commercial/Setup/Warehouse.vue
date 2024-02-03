@@ -23,6 +23,9 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
+                                        <template v-slot:item.warehouse_address="{ item }">
+                                            <div v-html="item.warehouse_address" style="line-height: 1;" class="address"></div>
+                                        </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editWarehouseAddress(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a class="btn btn-xs btn-danger text-white" @click="deleteWarehouseAddress(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
@@ -150,7 +153,7 @@
                 </div>
             </div>
             <!-- End :: Add Edit Modal -->
-        
+
             <!-- Update Check modal -->
             <div id="splTrack-modal" v-if="dialogUpdateCheck" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
                 <div role="document" class="modal-dialog modal-lg">
@@ -231,7 +234,7 @@
                     {
                         text: "Warehouse Address",
                         value: "warehouse_address",
-                        align: "center",
+                        align: "left",
                         //   width: "25%",
                         filterable: true,
                         divider: true,
@@ -461,4 +464,5 @@
         z-index: 1;
         height: 20px;
     }
+    .address p{margin: 0;}
 </style>

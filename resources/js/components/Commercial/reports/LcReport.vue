@@ -371,7 +371,7 @@
                                     <div class="form-group has-float-label" v-if="editButton">
                                         <editor
                                             v-model="lcReportForeignDefaultHtml"
-                                            api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
+                                            api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                             :init="{
                                                     height: 500,
                                                     menubar: false,
@@ -394,7 +394,7 @@
                                     <div class="form-group has-float-label" v-if="editButton">
                                         <editor
                                             v-model="lcReportLocalDefaultHtml"
-                                            api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
+                                            api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                             :init="{
                                                     height: 500,
                                                     menubar: false,

@@ -85,7 +85,7 @@
                                                         <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
                                                         <editor
                                                             v-model="exportForwarderAddress.export_forwarder"
-                                                            api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
+                                                            api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                                             :init="{
                                                             height: 250,
                                                             menubar: false,
@@ -137,7 +137,7 @@
                                                 <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
                                                 <editor
                                                     v-model="fieldsEdit.address"
-                                                    api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
+                                                    api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                                     :init="{
                                                             height: 250,
                                                             menubar: false,

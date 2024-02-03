@@ -276,7 +276,7 @@
                                                 <div class="col-md-12 px-0">
                                                     <div class="form-group has-float-label">
                                                         <Editor v-model="fields.description"
-                                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                                    api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
                                                                     :init="{
                                                                         height: 250,
                                                                         menubar: false,

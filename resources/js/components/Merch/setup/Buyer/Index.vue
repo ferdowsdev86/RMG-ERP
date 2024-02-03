@@ -835,7 +835,7 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                                         style="margin-bottom: 0px">
                                                                                         <editor v-model="fields.terms_conditions_one"
-                                                                                                    api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
+                                                                                                    api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                                                                                     :init="{
                                                                                                         height: 500,
                                                                                                         menubar: false,
@@ -870,7 +870,7 @@
                                                                             <div class="form-group has-float-label has-required"
                                                                                 style="margin-bottom: 0px">
                                                                                 <editor v-model="fields.terms_conditions_two"
-       api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
+       api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
        :init="{
          height: 500,
          menubar: false,
@@ -905,7 +905,7 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                                 style="margin-bottom: 0px">
                                                                                 <editor v-model="fields.terms_conditions_three"
-       api-key="3ph1nqg7lqyxipz839b0mv0hd8e9n7cmjx0bvk3qpxmccyrv"
+       api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
        :init="{
          height: 500,
          menubar: false,

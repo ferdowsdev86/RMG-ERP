@@ -163,6 +163,22 @@
                                                         >Letter Print</span
                                                     >
                                                 </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Bank Noc"
+                                                    @click="
+                                                        viewInvoiceList(item)
+                                                    "
+                                                    ><i
+                                                        class="text-success fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Bank NOC</span
+                                                    >
+                                                </a>
                                             </div>
                                         </div>
                                     </template>
@@ -189,6 +205,11 @@
                     :item="viewLetterPrintData"
                     @hideModal="letterPrintModal = false"
                 />
+                <NocModal
+                    v-if="invoice_noc_modal"
+                    :item="invoice_data"
+                    @hideModal="invoice_noc_modal = false"
+                />
             </v-app>
         </div>
     </div>
@@ -198,6 +219,7 @@
 import CreateModal from "./Create";
 import EditModal from "./Edit";
 import LetterPrintModal from "./LetterPrint";
+import NocModal from "./NocModal";
 
 export default {
     name: "Payment_planning_List",
@@ -205,10 +227,13 @@ export default {
         CreateModal,
         EditModal,
         LetterPrintModal,
+        NocModal
     },
     data() {
         return {
             // filterIlcNbrInput: "",
+            invoice_noc_modal:false,
+            invoice_data:{},
             search: "",
             headers: [
                 {
@@ -370,6 +395,19 @@ export default {
                             this.editData = response.data;
                             self.editModal = true;
                         }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewInvoiceList(data) {
+            this.invoice_data = {};
+            try {
+                axios
+                    .get(`/commercial/bank/payment_planning/payment-invoice-list/${data.id}`)
+                    .then((response) => {
+                            this.invoice_data = response.data;
+                            this.invoice_noc_modal = true;
                     });
             } catch (e) {
                 console.log(e);

@@ -39,13 +39,14 @@ class BillAuditController extends Controller
         $data['users'] = User::selectRaw("id,CONCAT(name,' | ',associate_id) as name")->get();
         $data['audit_admin'] = auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']) ?? false;
         $data['audit_user'] = auth()->user()->canany(['Cost and Freight Bill Audit','Bill Approval Audit']) ?? false;
+        $data['audit_users'] = User::permission(['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head'])->get();
         return view('bill-tracking.bill_audit',compact('data'));
     }
 
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','creator','approver'])
-        ->where('status',0)
+        // ->where('status',0)
         ->whereIn('approval_name',['cf_bill','bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head'])
         ->where('notified_id','LIKE',"%".auth()->user()->id."%")
@@ -61,6 +62,11 @@ class BillAuditController extends Controller
         ->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('invoice_no','LIKE',"%".$request->invoice_no."%");
+            });
+        })
+        ->when(isset($request->amount) && !empty($request->amount),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('amount',$request->amount);
             });
         })
         ->when(isset($request->from_date) && !empty($request->from_date) && isset($request->to_date) && !empty($request->to_date),function($q) use ($request){
@@ -85,6 +91,9 @@ class BillAuditController extends Controller
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->where('created_by',$request->user_id);
             });
+        })
+        ->when(isset($request->causer_id) && !empty($request->causer_id),function($q) use ($request){
+            $q->where('causer_id',$request->causer_id);
         })
         ->when(isset($request->min_amount) && !empty($request->min_amount) && isset($request->max_amount) && !empty($request->max_amount),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){

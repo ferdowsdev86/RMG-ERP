@@ -808,9 +808,9 @@ class RequestProposalController extends Controller
         $suppliers = [];
         if(count($products) > 0){
             $suppliers = Suppliers::where('status', 'Active')
-            ->whereHas('products', function($query) use($products) {
-                return $query->distinct()->whereIn('product_id', $products);
-            }, '=', count($products))
+            // ->whereHas('products', function($query) use($products) {
+            //     return $query->distinct()->whereIn('product_id', $products);
+            // }, '=', count($products))
             ->get();
         }
 

@@ -48,7 +48,7 @@ class InventoryTransaction implements FromView, WithHeadingRow,ShouldAutoSize
         $data = $this->data;
         $heading = $this->heading;
 
-        return view('store_inventory.ErpStockReport.inventort-transaction', compact('data', 'heading'));
+        return view('store_inventory.ErpStockReport.inventory-transaction', compact('data', 'heading'));
     }
 
     /**

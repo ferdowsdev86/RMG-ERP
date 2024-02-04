@@ -145,7 +145,7 @@
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="bill_no"
                                                 v-model="inputField.bill_no">
-                                            <label for="bill_no">B/E NO.</label>
+                                            <label for="bill_no">BE/Invoice No.</label>
                                         </div>
                                     </div>
 
@@ -257,6 +257,7 @@
                                             <thead class="bg-primary text-white">
                                                 <tr>
                                                     <th class="text-center text-uppercase">Particulars of Charges</th>
+                                                    <th class="text-center  text-uppercase"></th>
                                                     <th class="text-center  text-uppercase">Amount</th>
                                                 </tr>
                                             </thead>
@@ -270,6 +271,7 @@
                                                             label="value" :reduce="(acc) => acc.id"
                                                             :selectable="acc => acc.selectable" placeholder="Select Account..." />
                                                     </td> -->
+                                                    <td class="text-right"><b>TK</b></td>
                                                     <td style="border-left:1px solid white;">
                                                         <input style="font-size:14px;" type="text" @keydown.enter="focusNext($event)" v-model="type.amount"
                                                             @input="calculateExtTotal()"
@@ -279,11 +281,26 @@
                                                 </tr>
                                             </tbody>
                                             <tfoot>
-                                                <tr class="bg-primary">
-                                                    <td class="text-right"><b style="font-size: 14px;">GRAND TOTAL</b>
+                                                <tr>
+                                                    <td class="text-right"><b style="font-size: 14px;">TOTAL</b> </td>
+                                                    <td class="text-right"><b>TK</b></td>
+                                                    <td class="text-right">
+                                                        <b style="font-size: 14px;">{{ inputField.external.sub_total }}</b>
                                                     </td>
-                                                    <td class="text-right" style="border-left:1px solid #089bab;">
-                                                        <b style="font-size: 14px;">Tk {{ inputField.external.grand_total }}</b>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-right"><b style="font-size: 14px;">ITC LESS (-)</b> </td>
+                                                    <td class="text-right"><b>TK</b></td>
+                                                    <td class="text-right">
+
+                                                        <b style="font-size: 14px;"><input type="text" v-model="inputField.external.discount_amount" @input="inputField.external.grand_total = parseFloat(inputField.external.sub_total || 0) - parseFloat(inputField.external.discount_amount || 0)" min="0" class="form-control bg-white text-right"></b>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-right"><b style="font-size: 14px;">GRAND TOTAL</b> </td>
+                                                    <td class="text-right"><b>TK</b></td>
+                                                    <td class="text-right">
+                                                        <b style="font-size: 14px;">{{ inputField.external.grand_total }}</b>
                                                     </td>
                                                 </tr>
                                             </tfoot>
@@ -348,6 +365,8 @@ export default {
                 },
                 external: {
                     category: [],
+                    sub_total: '',
+                    discount_amount: '',
                     grand_total: '',
                 },
             }
@@ -375,11 +394,28 @@ export default {
                     inputs[index + 1].focus();
             }
         },
+        sortExternalCategories(category)
+        {
+            return category.sort(function(a, b) {
+                // Convert both type_names to lowercase for case-insensitive sorting
+                let typeA = a.type_name.toLowerCase();
+                let typeB = b.type_name.toLowerCase();
+
+                // Compare type names
+                if (typeA < typeB) {
+                    return -1;
+                } else if (typeA > typeB) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            });
+},
         async getCategories() {
             await axios.get('/bill_tracking/bill_receive/getCategories')
                 .then(response => {
                     this.inputField.internal.category_groups = response.data.internal_categories;
-                    this.inputField.external.category = response.data.external_categories;
+                    this.inputField.external.category = this.sortExternalCategories(response.data.external_categories);
                     this.chart_of_accounts = response.data.chart_of_accounts;
                     if(this.fields.id)
                     {
@@ -457,6 +493,8 @@ export default {
                             this.inputField.internal.grand_total = parseFloat(grand_total).toFixed(2);
                         }else{
                             this.inputField.external.grand_total= bill.grand_total;
+                            let sub_total = 0;
+                            let discount_amount = 0;
                             let grand_total = 0;
                             Object.values(this.inputField.external.category).forEach((type) => {
                                 console.log(bill.childs,type);
@@ -468,7 +506,9 @@ export default {
                                 }
 
                             });
-                            this.inputField.external.grand_total = parseFloat(grand_total).toFixed(2);
+                            this.inputField.external.sub_total = parseFloat(grand_total).toFixed(2);
+                            this.inputField.external.discount_amount = parseFloat(bill.discount_amount || 0).toFixed(2);
+                            this.inputField.external.grand_total = parseFloat(grand_total - bill.discount_amount).toFixed(2);
                         }
 
                         this.errors = {};
@@ -563,14 +603,16 @@ export default {
             this.inputField.internal.grand_total = parseFloat(grand_total).toFixed(2);
         },
         calculateExtTotal() {
+            let sub_total = 0;
             let grand_total = 0;
 
             Object.values(this.inputField.external.category).forEach((type, key) => {
                 if (parseFloat(type.amount) > 0) {
-                    grand_total += parseFloat(type.amount);
+                    sub_total += parseFloat(type.amount);
                 }
             });
-            this.inputField.external.grand_total = parseFloat(grand_total).toFixed(2);
+            this.inputField.external.sub_total = parseFloat(sub_total).toFixed(2);
+            this.inputField.external.grand_total = (parseFloat(this.inputField.external.sub_total) - parseFloat(this.inputField.external.discount_amount || 0)).toFixed(2);
         },
         save() {
             if(this.btn_disabled)

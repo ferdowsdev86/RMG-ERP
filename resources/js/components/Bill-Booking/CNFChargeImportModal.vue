@@ -508,7 +508,7 @@ export default {
                             });
                             this.inputField.external.sub_total = parseFloat(grand_total).toFixed(2);
                             this.inputField.external.discount_amount = parseFloat(bill.discount_amount || 0).toFixed(2);
-                            this.inputField.external.grand_total = parseFloat(grand_total - bill.discount_amount).toFixed(2);
+                            this.inputField.external.grand_total = parseFloat(grand_total) - parseFloat(bill.discount_amount || 0).toFixed(2);
                         }
 
                         this.errors = {};

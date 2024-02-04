@@ -564,6 +564,14 @@ class RequisitionController extends Controller
 
      protected function referenceNo($prefix)
      {
+        $replacements = [
+            'MBM-2' => 'MBM2',
+            'CEW-1' => 'CEW1',
+            'FCL-1' => 'FCL1',
+            'FCL-2' => 'FCL2',
+            'CEW-2' => 'CEW2'
+        ];
+        $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
         $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
         if(Requisition::where('reference_no',$refNo)->exists())
         {
@@ -1360,6 +1368,14 @@ class RequisitionController extends Controller
                     {
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'processing');
                         $prefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->relUsersList->employee->unit->hr_unit_short_name.'-';
+                        $replacements = [
+                            'MBM-2' => 'MBM2',
+                            'CEW-1' => 'CEW1',
+                            'FCL-1' => 'FCL1',
+                            'FCL-2' => 'FCL2',
+                            'CEW-2' => 'CEW2'
+                        ];
+                        $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
                         $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
                         $requestProposal = RequestProposal::create([
                             'type' => 'direct-purchase',
@@ -1393,6 +1409,14 @@ class RequisitionController extends Controller
                         ]);
 
                         $prefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($requisition->hr_unit_id)->hr_unit_short_name.'-';
+                        $replacements = [
+                            'MBM-2' => 'MBM2',
+                            'CEW-1' => 'CEW1',
+                            'FCL-1' => 'FCL1',
+                            'FCL-2' => 'FCL2',
+                            'CEW-2' => 'CEW2'
+                        ];
+                        $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
                         $prefNo = uniqueCode(17,$prefix,'pms.purchase_orders','id');
                         $po_data              = PurchaseOrder::create([
                             'quotation_id'    => $quotation->id,

@@ -1468,7 +1468,7 @@ class RequestProposalController extends Controller
                 'CEW-2' => 'CEW2'
             ];
             $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
-            $refNo = uniqueCode(14,'RP-24-CEW1-','pms.request_proposals','id');
+            $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
             if(RequestProposal::where('reference_no',$refNo)->exists())
             {
                 $ref_no = explode('-',$refNo);

@@ -266,6 +266,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::get('internal-job-order', 'IJOController@index')
     ->name('ijo.index');
+    
     Route::post('internal-job-order-data', 'IJOController@dataTable');
     Route::get('internal-job-order-edit/{id}','IJOController@edit')
         ->name('po.cash.approval.edit');
@@ -562,6 +563,8 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'order-index',
             'uses'=>'Purchase\PurchaseController@index'
         ]);
+
+        Route::get('ijo-list', 'IJOListController@index');
 
         Route::get('po-cancelled-list',[
             'middleware'=>'permission:po-list',

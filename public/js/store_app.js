@@ -7048,6 +7048,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         })["catch"](function (e) {
           console.log(e);
+          // console.log(e.response && e.response.data && e.response.data.message)
+          if (e.response && e.response.data && e.response.data.message) {
+            $.notify(e.response.data.message, "error");
+          }
         });
       }
     },

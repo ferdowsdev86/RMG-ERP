@@ -608,6 +608,7 @@ class RequisitionController extends Controller
             $rprefix = $prefix[0].'-'.$prefix[1].'-'.($units[$request->hr_unit_id]['hr_unit_short_name']).'-';
             $refNo = $this->referenceNo($rprefix);
 
+            // dd($request->all());
             //Task Budget Validation
             if(!in_array($request->type,[1,2,3]))
             {

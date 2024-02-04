@@ -1456,8 +1456,10 @@ class RequestProposalController extends Controller
         // Transaction Start Here
         DB::beginTransaction();
         try {
-
+            $requisition = Requisition::with('unit')->where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])->first();
             $prefix = $request->prefix;
+            $prefix = collect(explode('-',$request->prefix))->filter()->all();
+            $rprefix = $prefix[0].'-'.$prefix[1].'-'.($requisition->unit->hr_unit_short_name).'-';
             $replacements = [
                 'MBM-2' => 'MBM2',
                 'CEW-1' => 'CEW1',
@@ -1465,19 +1467,17 @@ class RequestProposalController extends Controller
                 'FCL-2' => 'FCL2',
                 'CEW-2' => 'CEW2'
             ];
-            $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
-            $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
+            $rprefix = str_replace(array_keys($replacements), array_values($replacements), $rprefix);
+            $refNo = uniqueCode(14,$rprefix,'pms.request_proposals','id');
             if(RequestProposal::where('reference_no',$refNo)->exists())
             {
                 $ref_no = explode('-',$refNo);
                 $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
             }
-            //update requistion id
-            $requisition = Requisition::where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])
-            ->update(['delivery_status'=>'rfp','updated_by'=>auth()->user()->id,
-                'updated_at'=>date('Y-m-d h:i')]);
 
-            $requisition = Requisition::find($request->requisition_id);
+            //update requistion id
+            $requisition->update(['delivery_status'=>'rfp','updated_by'=>auth()->user()->id,'updated_at'=>date('Y-m-d h:i')]);
+
             $requestProposal = RequestProposal::create([
                 'type' => 'direct-purchase',
                 'reference_no'=>$refNo,
@@ -1485,8 +1485,8 @@ class RequestProposalController extends Controller
             ]);
 
             //Generate Quotation
-            $prefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->relUsersList->employee->unit->hr_unit_short_name.'-';
-            $refNo=uniqueCode(15,$prefix,'pms.quotations','id');
+            $eprefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements), $requisition->unit->hr_unit_short_name).'-';
+            $erefNo=uniqueCode(15,$eprefix,'pms.quotations','id');
 
             $quotationFilePath='';
             if ($request->hasFile('quotation_file'))
@@ -1497,7 +1497,7 @@ class RequestProposalController extends Controller
             $quotation=Quotations::create([
                 'supplier_id'=>$request->supplier_id,
                 'request_proposal_id'=>$requestProposal->id,
-                'reference_no'=>$refNo,
+                'reference_no'=>$erefNo,
                 'quotation_date'=>date('Y-m-d',strtotime($request->request_date)),
                 'total_price'=>$request->sum_of_subtoal,
                 'discount'=>$request->discount==null?0:$request->discount,
@@ -1514,12 +1514,13 @@ class RequestProposalController extends Controller
             ]);
 
 
-            $prefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($requisition->hr_unit_id)->hr_unit_short_name.'-';
-            $prefNo = uniqueCode(17,$prefix,'pms.purchase_orders','id');
+            $pprefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements), $requisition->unit->hr_unit_short_name).'-';
+            $pprefNo = uniqueCode(17,$pprefix,'pms.purchase_orders','id');
+
             $po_data              = PurchaseOrder::create([
                 'quotation_id'    => $quotation->id,
                 'hr_unit_id'      => $requisition->hr_unit_id,
-                'reference_no'    => $prefNo,
+                'reference_no'    => $pprefNo,
                 'po_date'         => date('Y-m-d h:i:s'),
                 'estimate_total_price' => $request->sum_of_subtoal,
                 'total_price'     => $request->sum_of_subtoal,
@@ -1657,7 +1658,7 @@ class RequestProposalController extends Controller
             // }
 
             DB::commit();
-            return $this->redirectBackWithSuccess($prefNo.' successfully created','pms.ijo.index');
+            return $this->redirectBackWithSuccess($pprefNo.' successfully created','pms.ijo.index');
         }catch (\Throwable $th){
             DB::rollback();
             return $this->backWithError($th->getMessage());

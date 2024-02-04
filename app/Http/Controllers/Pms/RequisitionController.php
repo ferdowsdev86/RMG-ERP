@@ -603,7 +603,10 @@ class RequisitionController extends Controller
         DB::beginTransaction();
         try {
             // dd($request->all());
-            $refNo = $this->referenceNo($request->prefix);
+            $units = unit_by_id();
+            $prefix = collect(explode('-',$request->prefix))->filter()->all();
+            $rprefix = $prefix[0].'-'.$prefix[1].'-'.($units[$request->hr_unit_id]['hr_unit_short_name']).'-';
+            $refNo = $this->referenceNo($rprefix);
 
             //Task Budget Validation
             if(!in_array($request->type,[1,2,3]))
@@ -1318,7 +1321,7 @@ class RequisitionController extends Controller
         DB::beginTransaction();
         try {
               // dd($request->all());
-            $requisition = Requisition::with(['requisitionItems','relUsersList'])->where('id',$request->id)->first();
+            $requisition = Requisition::with(['requisitionItems','relUsersList','unit'])->where('id',$request->id)->first();
             if(isset($requisition->id)){
                 $newStatus = $request->status;
                 $newText = $newStatus == 1 ? 'Acknowledge' : (($newStatus == 2)? 'Halt' : 'Pending');
@@ -1365,7 +1368,7 @@ class RequisitionController extends Controller
                     }else
                     {
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'processing');
-                        $prefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->relUsersList->employee->unit->hr_unit_short_name.'-';
+
                         $replacements = [
                             'MBM-2' => 'MBM2',
                             'CEW-1' => 'CEW1',
@@ -1373,7 +1376,8 @@ class RequisitionController extends Controller
                             'FCL-2' => 'FCL2',
                             'CEW-2' => 'CEW2'
                         ];
-                        $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
+                        $prefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements),$requisition->unit->hr_unit_short_name).'-';
+                        // $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
                         $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
                         $requestProposal = RequestProposal::create([
                             'type' => 'direct-purchase',
@@ -1382,14 +1386,14 @@ class RequisitionController extends Controller
                             'request_date'=>date('Y-m-d'),
                         ]);
 
-                        $prefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->relUsersList->employee->unit->hr_unit_short_name.'-';
-                        $refNo=uniqueCode(15,$prefix,'pms.quotations','id');
+                        $eprefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements),$requisition->unit->hr_unit_short_name).'-';
+                        $erefNo=uniqueCode(15,$eprefix,'pms.quotations','id');
                         $supplier = Suppliers::where('deletable', 'no')->first();
                         $supplier_payment_terms_id = SupplierPaymentTerm::where('supplier_id', $supplier->id)->first()->id;
                         $quotation = Quotations::create([
                             'supplier_id'=>$supplier->id,
                             'request_proposal_id'=>$requestProposal->id,
-                            'reference_no'=>$refNo,
+                            'reference_no'=>$erefNo,
                             'quotation_date'=>date('Y-m-d'),
                             'total_price'=> $requisition->total_amount,
                             'discount'=>0,
@@ -1406,20 +1410,12 @@ class RequisitionController extends Controller
                             'created_by' => $requisition->created_by
                         ]);
 
-                        $prefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($requisition->hr_unit_id)->hr_unit_short_name.'-';
-                        $replacements = [
-                            'MBM-2' => 'MBM2',
-                            'CEW-1' => 'CEW1',
-                            'FCL-1' => 'FCL1',
-                            'FCL-2' => 'FCL2',
-                            'CEW-2' => 'CEW2'
-                        ];
-                        $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
-                        $prefNo = uniqueCode(17,$prefix,'pms.purchase_orders','id');
+                        $pprefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements),$requisition->unit->hr_unit_short_name).'-';
+                        $pprefNo = uniqueCode(17,$pprefix,'pms.purchase_orders','id');
                         $po_data              = PurchaseOrder::create([
                             'quotation_id'    => $quotation->id,
                             'hr_unit_id'      => $requisition->hr_unit_id,
-                            'reference_no'    => $prefNo,
+                            'reference_no'    => $pprefNo,
                             'po_date'         => date('Y-m-d h:i:s'),
                             'total_price'     => $requisition->total_amount,
                             'estimate_total_price' => $requisition->total_amount,

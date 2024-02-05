@@ -4,11 +4,23 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row">
-                            <div class="col-md-8 text-left d-flex">
+                            <div class="col-md-5 text-left d-flex">
                                 <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.invoice_no}} Invoice Details</h5>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group has-float-label"  v-if="parseInt(item.mr_buyer_b_id) === 51">
+                                    <label class="mr-2">Weight List Format</label>
+                                    <div style="display:flex;align-items: center;
+    border: 1px solid #d7d7d7;
+    padding: 3px;
+    border-radius: 5px;">
+                                        <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> Regular
+                                        <input type="radio" style="margin-left:10px;" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> Buyer
+                                    </div>
+                                </div>
                             </div>
                             <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
                                 <label class="switch mr-2" v-if="parseInt(item.mr_buyer_b_id) === 49">
@@ -20,6 +32,7 @@
                                     <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> CM
                                     <input type="radio" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> FOB
                                 </div>
+
                                 <button v-if="parseInt(item.mr_buyer_b_id) === 51"
                                     type="button"
                                     class="btn btn-sm btn-info hidden-print"
@@ -1002,13 +1015,24 @@
                                                     <template v-if="(parseInt(weightReportData.total_column) - parseInt(pdata.total_column)) > 0 && m === 0">
                                                         <td style="font-weight:bold;"  :rowspan="heading.rowspan" v-for="(s,sk) in (parseInt(weightReportData.total_column) - parseInt(pdata.total_column))" :key="i+'_'+sk"></td>
                                                     </template>
+
                                                     <td style="text-align:center;font-weight:bold;">{{size.gender}}</td>
                                                     <td style="text-align:center;font-weight:bold;">{{size.size_range}}</td>
-                                                    <td style="text-align:center;font-weight:bold;">{{size.qty}} Pcs</td>
-                                                    <td style="text-align:center;font-weight:bold;">{{size.carton}} Ctn</td>
-                                                    <td style="text-align:center;font-weight:bold;">{{parseFloat(size.net_weight).toFixed(2)}} Kgs</td>
-                                                    <td style="text-align:center;font-weight:bold;">{{parseFloat(size.gross_weight).toFixed(2)}} Kgs</td>
-                                                    <td style="text-align:center;font-weight:bold;">{{parseFloat(size.cbm).toFixed(2)}} CBM</td>
+                                                    <td style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN').format(size.qty)}} Pcs</td>
+
+                                                    <template v-if="parseInt(view_type) === 1">
+                                                        <td style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN').format(size.carton)}} Ctn</td>
+                                                        <td style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(size.net_weight)}} Kgs</td>
+                                                        <td style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(size.gross_weight)}} Kgs</td>
+                                                        <td style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(size.cbm)}} CBM</td>
+                                                    </template>
+                                                    <template v-else>
+                                                        <td  v-if="m === 0" :rowspan="heading.rowspan" style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN').format(heading.carton)}} Ctn</td>
+                                                        <td  v-if="m === 0" :rowspan="heading.rowspan" style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(heading.net_weight)}} Kgs</td>
+                                                        <td  v-if="m === 0" :rowspan="heading.rowspan" style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(heading.gross_weight)}} Kgs</td>
+                                                        <td  v-if="m === 0" :rowspan="heading.rowspan" style="text-align:center;font-weight:bold;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(heading.cbm)}} CBM</td>
+                                                    </template>
+
                                                 </tr>
                                             </template>
 
@@ -3251,7 +3275,7 @@ export default {
         {
             this.viewWeightListReport(this.item.id);
         }
-
+        this.view_type=1;
     },
     methods: {
         printReport(){

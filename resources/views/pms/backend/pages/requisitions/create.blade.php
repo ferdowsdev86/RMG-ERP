@@ -169,7 +169,7 @@
                                                     <div class="input-group input-group-md mb-3 d-">
                                                         <select name="sub_category_id[]" id="sub_category_id_1"
                                                             style="width: 100%" class="form-control subcategory"
-                                                            onchange="getProduct($(this))">
+                                                            >
                                                         </select>
                                                         <!-- <select name="sub_category_id[]" id="sub_category_id_1"
                                                             style="width: 100%" class="form-control subcategory">
@@ -793,8 +793,8 @@
             if(p_id !== ''){
                 initial = 'auto';
                 setTimeout(function(){
-                    $('#sub_category_id_' + incrementNumber).val(sc_id);
-                    $('#product_' + incrementNumber).val(p_id);
+                    $('#sub_category_id_' + incrementNumber).val(sc_id).trigger('change');
+                    $('#product_' + incrementNumber).val(p_id).trigger('change');
                     changeSelectedProductIds();
                 }, 500);
                 p_id = '';

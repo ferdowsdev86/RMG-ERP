@@ -297,28 +297,39 @@ class PoService
             $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
         } else if (strpos($pages[0]->getText(), 'PPK PO ') !== false) {
             // size breakdown for details table
+            $ppkPoFlag = 1;
             $sizeBreakdown = $this->levPPKsizeBreakdown($pages, $summery['value']);
             if ($sizeBreakdown['type'] == 'error') {
-                return $sizeBreakdown;
-            }
-            if($sizeBreakdown['color'] != ''){
-
-                $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
-                $colorCode = $sizeBreakdown['color'];
-                $colorCodeExpl = explode('-', $colorCode);
-                if(isset($colorCodeExpl[1])){
-                    $colorId = $getClr[$colorCode] ?? '';
-                    if ($colorId == '') {
-                        $colorId = $this->po->insertColor($colorCode);
+                if($sizeBreakdown['message'] == 'Size not found!'){
+                    $sizeBreakdown = $this->levOldSizeBreakdown($pages);
+                    if ($sizeBreakdown['type'] == 'error') {
+                        return $sizeBreakdown;
                     }
-                    $summery['value']['clr_id'] = $colorId;
-                    $summery['value']['color_code'] = $colorCodeExpl[1];
+                    $ppkPoFlag = 0;
+                }else{
+                    return $sizeBreakdown;
                 }
-            }  
+            }
+            if($ppkPoFlag == 1){
+                if($sizeBreakdown['color'] != ''){
+                    $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
+                    $colorCode = $sizeBreakdown['color'];
+                    $colorCodeExpl = explode('-', $colorCode);
+                    if(isset($colorCodeExpl[1])){
+                        $colorId = $getClr[$colorCode] ?? '';
+                        if ($colorId == '') {
+                            $colorId = $this->po->insertColor($colorCode);
+                        }
+                        $summery['value']['clr_id'] = $colorId;
+                        $summery['value']['color_code'] = $colorCodeExpl[1];
+                    }
+                }  
 
-            $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
-            $summery['value']['selling_fob'] = $sizeBreakdown['carton_qty'] > 0?$summery['value']['selling_fob']/$sizeBreakdown['carton_qty']:$summery['value']['selling_fob'];
-            $summery['value']['carton_qty'] = $sizeBreakdown['carton_qty'];
+                $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
+                $summery['value']['selling_fob'] = $sizeBreakdown['carton_qty'] > 0?$summery['value']['selling_fob']/$sizeBreakdown['carton_qty']:$summery['value']['selling_fob'];
+                $summery['value']['carton_qty'] = $sizeBreakdown['carton_qty'];
+            }
+            
         } else {
             // size breakdown for details table
             $sizeBreakdown = $this->levOldSizeBreakdown($pages);
@@ -337,6 +348,7 @@ class PoService
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
+        
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
         return $this->po->poAutoInsert($dataFormat, $otherInfo);

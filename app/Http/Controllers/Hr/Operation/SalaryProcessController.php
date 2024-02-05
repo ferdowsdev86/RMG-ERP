@@ -493,9 +493,14 @@ class SalaryProcessController extends Controller
             $aduitHistory['comment'] = $input['comment'];
             SalaryAuditHistory::create($aduitHistory); 
             // create financial journal
-            if($input['status'] == 1 && $aduitHistory['stage'] == 3){
-                // dd($aduitHistory);
-            } 
+            if($input['status'] == 1){
+                if($aduitHistory['stage'] == 2){
+                    // dd($aduitHistory);
+                } else if($aduitHistory['stage'] == 3){
+                    // dd($aduitHistory);
+                }
+            }
+            // dd($aduitHistory);
             $data['type'] = 'success';
             $data['message'] = 'Audit Successfully Done';
             $unit = $input['unit'];

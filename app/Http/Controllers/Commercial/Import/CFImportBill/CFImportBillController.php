@@ -176,6 +176,8 @@ class CFImportBillController extends Controller
                 $bill->bill_date = date('d-M-Y',strtotime($bill_master->created_at));
                 $bill->total_micellaneous_cost = $bill_master->total_micellaneous_cost;
                 $bill->total_charge = $bill_master->total_charge;
+                $bill->sub_total = $bill_master->sub_total;
+                $bill->discount_amount = $bill_master->discount_amount;
                 $bill->grand_total = $bill_master->grand_total;
                 $bill->file_id = $bill_master->file_id;
                 $bill->file_no = $bill_master->cm_file->file_no;

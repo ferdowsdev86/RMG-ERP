@@ -46,7 +46,7 @@ class BillAuditController extends Controller
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','creator','approver'])
-        // ->where('status',0)
+
         ->whereIn('approval_name',['cf_bill','bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head'])
         ->where('notified_id','LIKE',"%".auth()->user()->id."%")
@@ -158,12 +158,12 @@ class BillAuditController extends Controller
                         $notification_data = [];
                         if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
                         {
-
-                            $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
-                            $nextProcess = $approvalProcess[$nextPermission];
-                            if($nextProcess->max_amount > 0 && ($billReceive->amount > $nextProcess->max_amount))
+                            if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit']))
                             {
-                                $nextPermission = $approvalProcessKeys[array_search($nextPermission,$approvalProcessKeys)+1];
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
+                                $nextProcess = $approvalProcess[$nextPermission];
+                            }elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head'])){
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
                             }
                             $billReceive->status = 7;
@@ -205,7 +205,7 @@ class BillAuditController extends Controller
                             $data['message'] = 'No approval person found!';
                             return response()->json($data);
                         }
-                        // dd($nextProcess,$users);
+
                         if($nextProcess != null && $approve_data_exist)
                         {
                             $approval = array(

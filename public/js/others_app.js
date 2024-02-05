@@ -2508,6 +2508,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
         }
       }
+      this.getListData();
     },
     orderable: function orderable(column) {
       if (this.defaultOrder === "") {
@@ -5504,6 +5505,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         },
         external: {
           category: [],
+          sub_total: '',
+          discount_amount: '',
           grand_total: ''
         }
       }
@@ -5525,6 +5528,22 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         inputs[index + 1].focus();
       }
     },
+    sortExternalCategories: function sortExternalCategories(category) {
+      return category.sort(function (a, b) {
+        // Convert both type_names to lowercase for case-insensitive sorting
+        var typeA = a.type_name.toLowerCase();
+        var typeB = b.type_name.toLowerCase();
+
+        // Compare type names
+        if (typeA < typeB) {
+          return -1;
+        } else if (typeA > typeB) {
+          return 1;
+        } else {
+          return 0;
+        }
+      });
+    },
     getCategories: function getCategories() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -5535,7 +5554,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _context.next = 2;
                 return axios.get('/bill_tracking/bill_receive/getCategories').then(function (response) {
                   _this.inputField.internal.category_groups = response.data.internal_categories;
-                  _this.inputField.external.category = response.data.external_categories;
+                  _this.inputField.external.category = _this.sortExternalCategories(response.data.external_categories);
                   _this.chart_of_accounts = response.data.chart_of_accounts;
                   if (_this.fields.id) {
                     _this.editItem();
@@ -5606,6 +5625,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             _this2.inputField.internal.grand_total = parseFloat(grand_total).toFixed(2);
           } else {
             _this2.inputField.external.grand_total = bill.grand_total;
+            var sub_total = 0;
+            var discount_amount = 0;
             var _grand_total = 0;
             Object.values(_this2.inputField.external.category).forEach(function (type) {
               console.log(bill.childs, type);
@@ -5615,7 +5636,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _grand_total += parseFloat(type.amount);
               }
             });
-            _this2.inputField.external.grand_total = parseFloat(_grand_total).toFixed(2);
+            _this2.inputField.external.sub_total = parseFloat(_grand_total).toFixed(2);
+            _this2.inputField.external.discount_amount = parseFloat(bill.discount_amount || 0).toFixed(2);
+            _this2.inputField.external.grand_total = parseFloat(_grand_total) - parseFloat(bill.discount_amount || 0).toFixed(2);
           }
           _this2.errors = {};
           // this.loader = false;
@@ -5700,13 +5723,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.inputField.internal.grand_total = parseFloat(grand_total).toFixed(2);
     },
     calculateExtTotal: function calculateExtTotal() {
+      var sub_total = 0;
       var grand_total = 0;
       Object.values(this.inputField.external.category).forEach(function (type, key) {
         if (parseFloat(type.amount) > 0) {
-          grand_total += parseFloat(type.amount);
+          sub_total += parseFloat(type.amount);
         }
       });
-      this.inputField.external.grand_total = parseFloat(grand_total).toFixed(2);
+      this.inputField.external.sub_total = parseFloat(sub_total).toFixed(2);
+      this.inputField.external.grand_total = (parseFloat(this.inputField.external.sub_total) - parseFloat(this.inputField.external.discount_amount || 0)).toFixed(2);
     },
     save: function save() {
       var _this6 = this;
@@ -5791,6 +5816,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       total_micellaneous_cost: 0,
       total_charge: 0,
       grand_total: 0,
+      sub_total: 0,
+      discount_amount: 0,
       alphabets: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'],
       groups: []
     };
@@ -5799,6 +5826,22 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.getCategories();
   },
   methods: {
+    sortExternalCategories: function sortExternalCategories(category) {
+      return category.sort(function (a, b) {
+        // Convert both type_names to lowercase for case-insensitive sorting
+        var typeA = a.type_name.toLowerCase();
+        var typeB = b.type_name.toLowerCase();
+
+        // Compare type names
+        if (typeA < typeB) {
+          return -1;
+        } else if (typeA > typeB) {
+          return 1;
+        } else {
+          return 0;
+        }
+      });
+    },
     getCategories: function getCategories() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -5808,7 +5851,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               case 0:
                 _context.next = 2;
                 return axios.get('/bill_tracking/bill_receive/getCategories').then(function (response) {
-                  _this.groups = _this.item.billData.type === 'Internal' ? response.data.internal_categories : response.data.external_categories;
+                  _this.groups = _this.item.billData.type === 'Internal' ? response.data.internal_categories : _this.sortExternalCategories(response.data.external_categories);
                   _this.calculateTotal();
                 })["catch"](function (error) {
                   console.log(error);
@@ -5859,7 +5902,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             grand_total += parseFloat(type.amount);
           }
         });
-        this.grand_total = parseFloat(grand_total).toFixed(2);
+        this.sub_total = parseFloat(grand_total).toFixed(2);
+        this.discount_amount = parseFloat(this.item.billData.discount_amount || 0).toFixed(2);
+        this.grand_total = (parseFloat(this.sub_total) - parseFloat(this.discount_amount || 0)).toFixed(2);
       }
     },
     printReport: function printReport() {
@@ -23611,7 +23656,7 @@ var render = function render() {
     attrs: {
       "for": "bill_no"
     }
-  }, [_vm._v("B/E NO.")])])])]), _vm._v(" "), _vm.inputField.type == "Internal" ? _c("div", {
+  }, [_vm._v("BE/Invoice No.")])])])]), _vm._v(" "), _vm.inputField.type == "Internal" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12"
@@ -23745,7 +23790,7 @@ var render = function render() {
       staticStyle: {
         "font-weight": "bold"
       }
-    }, [_c("span", [_vm._v(_vm._s(i + 1) + ". ")]), _vm._v(_vm._s(type.type_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+    }, [_c("span", [_vm._v(_vm._s(i + 1) + ". ")]), _vm._v(_vm._s(type.type_name) + "\n                                                ")]), _vm._v(" "), _vm._m(7, true), _vm._v(" "), _c("td", {
       staticStyle: {
         "border-left": "1px solid white"
       }
@@ -23780,18 +23825,48 @@ var render = function render() {
         }]
       }
     })])]);
-  }), 0), _vm._v(" "), _c("tfoot", [_c("tr", {
-    staticClass: "bg-primary"
-  }, [_vm._m(7), _vm._v(" "), _c("td", {
-    staticClass: "text-right",
-    staticStyle: {
-      "border-left": "1px solid #089bab"
-    }
+  }), 0), _vm._v(" "), _c("tfoot", [_c("tr", [_vm._m(8), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
   }, [_c("b", {
     staticStyle: {
       "font-size": "14px"
     }
-  }, [_vm._v("Tk " + _vm._s(_vm.inputField.external.grand_total))])])])])])])]) : _vm._e()]], 2)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.inputField.external.sub_total))])])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.external.discount_amount,
+      expression: "inputField.external.discount_amount"
+    }],
+    staticClass: "form-control bg-white text-right",
+    attrs: {
+      type: "text",
+      min: "0"
+    },
+    domProps: {
+      value: _vm.inputField.external.discount_amount
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField.external, "discount_amount", $event.target.value);
+      }, function ($event) {
+        _vm.inputField.external.grand_total = parseFloat(_vm.inputField.external.sub_total || 0) - parseFloat(_vm.inputField.external.discount_amount || 0);
+      }]
+    }
+  })])])]), _vm._v(" "), _c("tr", [_vm._m(12), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v(_vm._s(_vm.inputField.external.grand_total))])])])])])])]) : _vm._e()]], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm mr-2",
@@ -23957,7 +24032,47 @@ var staticRenderFns = [function () {
     staticClass: "text-center text-uppercase"
   }, [_vm._v("Particulars of Charges")]), _vm._v(" "), _c("th", {
     staticClass: "text-center text-uppercase"
+  }), _vm._v(" "), _c("th", {
+    staticClass: "text-center text-uppercase"
   }, [_vm._v("Amount")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("TK")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v("TOTAL")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("TK")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v("ITC LESS (-)")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("TK")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -23968,6 +24083,12 @@ var staticRenderFns = [function () {
       "font-size": "14px"
     }
   }, [_vm._v("GRAND TOTAL")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("TK")])]);
 }];
 render._withStripped = true;
 
@@ -24362,7 +24483,49 @@ var render = function render() {
     }, [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
       minimumFractionDigits: 2
     }).format(type.amount)))])]);
-  })], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_c("td", {
+  })], 2), _vm._v(" "), _c("tfoot", [parseFloat(_vm.discount_amount) > 0 ? [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-right": "1px solid white"
+    }
+  }, [_vm._v("TOTAL")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-left": "1px solid white",
+      "border-right": "1px solid white"
+    }
+  }, [_vm._v("Tk ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-left": "1px solid white"
+    }
+  }, [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: 2
+  }).format(_vm.sub_total)))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-right": "1px solid white"
+    }
+  }, [_vm._v("ITC LESS (-)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-left": "1px solid white",
+      "border-right": "1px solid white"
+    }
+  }, [_vm._v("Tk ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-left": "1px solid white"
+    }
+  }, [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: 2
+  }).format(_vm.discount_amount)))])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-align": "right",
       "font-weight": "bold",
@@ -24383,7 +24546,28 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
     minimumFractionDigits: 2
-  }).format(_vm.grand_total)))])])])])]], 2)])])])]);
+  }).format(_vm.grand_total)))])])] : [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-right": "1px solid white"
+    }
+  }, [_vm._v("GRAND TOTAL")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-left": "1px solid white",
+      "border-right": "1px solid white"
+    }
+  }, [_vm._v("Tk ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "font-weight": "bold",
+      "border-left": "1px solid white"
+    }
+  }, [_vm._v(_vm._s(new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: 2
+  }).format(_vm.grand_total)))])])]], 2)])]], 2)])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

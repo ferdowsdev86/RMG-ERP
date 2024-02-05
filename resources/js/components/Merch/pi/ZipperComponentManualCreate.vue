@@ -525,14 +525,14 @@
             submitForm() {
                 let flag = 0;
                 this.fields.contract_id = this.contract_id;
-                if (this.comsumptionFlag) {
-                    $.notify("The booking consumption can't exceed the unit consumption!", "error");
-                    flag = 1;
-                }
-                if (this.priceFlag) {
-                    $.notify("The booking price can't exceed the unit price!", "error");
-                    flag = 1;
-                }
+                // if (this.comsumptionFlag) {
+                //     $.notify("The booking consumption can't exceed the unit consumption!", "error");
+                //     flag = 1;
+                // }
+                // if (this.priceFlag) {
+                //     $.notify("The booking price can't exceed the unit price!", "error");
+                //     flag = 1;
+                // }
                 if (this.fields.block_pi_id && this.fields.block_remaining_value<0) {
                     $.notify("The Block Remaining Value can't less than Zero!", 'error');
                     flag = 1;

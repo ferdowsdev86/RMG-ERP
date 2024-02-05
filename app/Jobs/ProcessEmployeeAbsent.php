@@ -69,8 +69,32 @@ class ProcessEmployeeAbsent implements ShouldQueue
             ->pluck('as_id')
             ->toArray(); 
             $arrayDiff = array_diff($getEmp, $getData);
+            $getEmployees = Employee::whereIn('as_id', $arrayDiff)->get()->keyBy('as_id');
+            $getShift = [];
+            if($date == date('Y-m-d') && count($arrayDiff) > 0){
+                $day_of_date = Carbon::parse($date)->format('j');
+                $day_num = "day_".$day_of_date;
+                $getShift= DB::table("hr_shift_roaster")
+                ->where('shift_roaster_month', $month)
+                ->where('shift_roaster_year', $year)
+                ->whereIn("shift_roaster_user_id", $arrayDiff)
+                ->select([
+                    $day_num,
+                    'hr_shift.hr_shift_start_time',
+                    'shift_roaster_user_id'
+                ])
+                ->leftJoin('hr_shift', function($q) use($day_num) {
+                    $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
+                    // $q->where('hr_shift.hr_shift_unit_id', $unitId);
+                })
+                ->orderBy('hr_shift.hr_shift_id', 'desc')
+                ->get()
+                ->keyBy('shift_roaster_user_id');
+                // dd($arrayDiff, $getShift);
+            }
             foreach ($arrayDiff as $key => $value) {
-                $getEmployee = Employee::where('as_id', $value)->first();
+                // $getEmployee = Employee::where('as_id', $value)->first();
+                $getEmployee = $getEmployees[$value]??null;
                 if($getEmployee != null){
                     $flag = 0;
                     $eligible = 1;
@@ -90,10 +114,10 @@ class ProcessEmployeeAbsent implements ShouldQueue
                     }
                     if($eligible  == 1){
                         
-                        if($flag == 1){
+                        if($date == date('Y-m-d')){
                             $unitId = $getEmployee->as_unit_id;
                                 
-                            $day_of_date = Carbon::parse($date)->format('j');
+                            /*$day_of_date = Carbon::parse($date)->format('j');
                             $day_num = "day_".$day_of_date;
                             $shift= DB::table("hr_shift_roaster")
                             ->where('shift_roaster_month', $month)
@@ -108,17 +132,20 @@ class ProcessEmployeeAbsent implements ShouldQueue
                                 $q->where('hr_shift.hr_shift_unit_id', $unitId);
                             })
                             ->orderBy('hr_shift.hr_shift_id', 'desc')
-                            ->first();
-                            
+                            ->first();*/
+                            $shift = $getShift[$getEmployee->as_id]??'';
                             if(!empty($shift) && $shift->$day_num != null){
                                 $cShifStartTime = strtotime(date("H:i", strtotime($shift->hr_shift_start_time)));
                             }
                             else{
                                 $cShifStartTime = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_start_time'])));
                             }
-                            if($cShifStartTime > '16:00'){
+                            if($shiftDateTime > date('Y-m-d 16:00') && date('Y-m-d H:i') < date('Y-m-d 16:00')){
                                 $shiftFlag = 1;
                             }
+                            // if($shiftDateTime > date('Y-m-d 16:00')){
+                            //     $shiftFlag = 1;
+                            // }
                         }
 
                         if($date >= $getEmployee->as_doj && $shiftFlag == 0){

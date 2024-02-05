@@ -64,7 +64,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->gazetteBenefitUpload();
+        // return $this->manualAbsentCheck();
         return "";
     }
 
@@ -914,12 +914,12 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2023-12-';
+        $date = '2024-01-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-12-01', '2023-12-31'])
+            ->whereBetween('bill_date', ['2024-01-01', '2024-01-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
@@ -937,10 +937,10 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 22:59:59')
-            ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
+            ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.shift_start', '=', $day.' 09:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -4914,6 +4914,169 @@ class TestXYZController extends Controller
             ]);
         }
         return "done";
+    }
+
+    public function manualAbsentCheck()
+    {
+        $unit = 2;
+        $dates = ['2024-02-05'];
+        $tableName = get_att_table($unit);
+        if($unit == 1){
+            $getEmp = DB::table('hr_as_basic_info')
+            ->select('as_id')
+            ->where('as_status', 1)
+            ->whereIn('as_unit_id', [1, 4, 5, 9])
+            ->pluck('as_id')
+            ->toArray();
+        }else{
+          $getEmp = DB::table('hr_as_basic_info')
+            ->select('as_id')
+            ->where('as_status', 1)
+            ->where('as_unit_id', $unit)
+            ->pluck('as_id')
+            ->toArray();  
+        }
+        // dd($getEmp);
+        $getYearMonth = [];
+        $absentIds = [];
+        foreach($dates as $date){
+            $year = Carbon::parse($date)->format('Y');
+            $month = Carbon::parse($date)->format('m');
+            $getYearMonth[] = $year.'-'.$month;
+            $getData = DB::table($tableName)
+            ->select('as_id')
+            ->where('in_date', $date)
+            ->pluck('as_id')
+            ->toArray(); 
+            $arrayDiff = array_diff($getEmp, $getData);
+            $getEmployees = Employee::whereIn('as_id', $arrayDiff)->get()->keyBy('as_id');
+            $getShift = [];
+            if($date == date('Y-m-d') && count($arrayDiff) > 0){
+                $day_of_date = Carbon::parse($date)->format('j');
+                $day_num = "day_".$day_of_date;
+                $getShift= DB::table("hr_shift_roaster")
+                ->where('shift_roaster_month', $month)
+                ->where('shift_roaster_year', $year)
+                ->whereIn("shift_roaster_user_id", $arrayDiff)
+                ->select([
+                    $day_num,
+                    'hr_shift.hr_shift_start_time',
+                    'shift_roaster_user_id'
+                ])
+                ->leftJoin('hr_shift', function($q) use($day_num) {
+                    $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
+                    // $q->where('hr_shift.hr_shift_unit_id', $unitId);
+                })
+                ->orderBy('hr_shift.hr_shift_id', 'desc')
+                ->get()
+                ->keyBy('shift_roaster_user_id');
+                // dd($arrayDiff, $getShift);
+            }
+            // dd($getEmployees);
+            foreach ($arrayDiff as $key => $value) {
+                // $getEmployee = Employee::where('as_id', $value)->first();
+                $getEmployee = $getEmployees[$value]??null;
+                if($getEmployee != null){
+                    $flag = 0;
+                    $eligible = 1;
+                    $shiftFlag = 0;
+
+                    // check rejoin date for maternity/left employee
+                    if($getEmployee->as_status_date != null){
+                        $sDate = $getEmployee->as_status_date;
+                        $sYear = Carbon::parse($sDate)->format('Y');
+                        $sMonth = Carbon::parse($sDate)->format('m');
+
+                        if($sYear == $year && $month == $sMonth){
+                            if($date < $sDate){
+                                $eligible = 0;
+                            }
+                        }
+                    }
+                    if($eligible  == 1){
+                        
+                        if($date == date('Y-m-d')){
+                            $unitId = $getEmployee->as_unit_id;
+                                
+                            /*$day_of_date = Carbon::parse($date)->format('j');
+                            $day_num = "day_".$day_of_date;
+                            $shift= DB::table("hr_shift_roaster")
+                            ->where('shift_roaster_month', $month)
+                            ->where('shift_roaster_year', $year)
+                            ->where("shift_roaster_user_id", $getEmployee->as_id)
+                            ->select([
+                                $day_num,
+                                'hr_shift.hr_shift_start_time'
+                            ])
+                            ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
+                                $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
+                                $q->where('hr_shift.hr_shift_unit_id', $unitId);
+                            })
+                            ->orderBy('hr_shift.hr_shift_id', 'desc')
+                            ->first();*/
+                            $shift = $getShift[$getEmployee->as_id]??'';
+
+                            if(!empty($shift) && $shift->$day_num != null){
+                                $cShifStartTime = strtotime(date("H:i", strtotime($shift->hr_shift_start_time)));
+                                $shiftDateTime = date("Y-m-d H:i", strtotime($date.' '.$shift->hr_shift_start_time));
+                            }
+                            else{
+                                $cShifStartTime = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_start_time'])));
+                                $shiftDateTime = date("Y-m-d H:i", strtotime($date.' '.$getEmployee->shift['hr_shift_start_time']));
+                            }
+                            if($shiftDateTime > date('Y-m-d 16:00') && date('Y-m-d H:i') < date('Y-m-d 16:00')){
+                                $shiftFlag = 1;
+                            }
+                            // if($shiftDateTime > date('Y-m-d 14:00')){
+                            //     $shiftFlag = 1;
+                            // }
+                            // dd($shiftDateTime, date('Y-m-d 16:00'), $shiftDateTime > date('Y-m-d 16:00'));
+                        }
+
+                        if($date >= $getEmployee->as_doj && $shiftFlag == 0){
+                            $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemarkMulti($year, $month, $getEmployee->associate_id, $date, ['Holiday', 'OT']);
+                            if($getHoliday == null && $getEmployee->shift_roaster_status == 0){
+                                $getHoliday = YearlyHolyDay::getCheckUnitDayWiseHolidayStatusMulti($getEmployee->as_unit_id, $date, [0, 2]);
+                            }
+                            
+                            if($getHoliday == null){
+                                $getLeave = DB::table('hr_leave')
+                                ->where('leave_ass_id', $getEmployee->associate_id)
+                                ->where('leave_from', '<=', $date)
+                                ->where('leave_to', '>=', $date)
+                                ->where('leave_status',1)
+                                ->first();
+                                //
+                                $getAbsent = DB::table('hr_absent')
+                                ->where('associate_id', $getEmployee->associate_id)
+                                ->where('hr_unit', $getEmployee->as_unit_id)
+                                ->where('date', $date)
+                                ->first();
+                                
+                                if($getLeave == ''){
+                                    $absentIds[] = $getEmployee->associate_id;
+                                    // $status = $this->absentCreate($getEmployee->associate_id, $getEmployee->as_unit_id, $date);
+                                    // if($status == 'success'){ 
+                                    //     $yearMonth = $year.'-'.$month; 
+                                    //     if($month == date('m')){
+                                    //         $totalDay = date('d');
+                                    //     }else{
+                                    //         $totalDay = Carbon::parse($yearMonth)->daysInMonth;
+                                    //     }
+                                    //     $queue = (new ProcessUnitWiseSalary($this->tableName, $month, $year, $getEmployee->as_id, $totalDay))
+                                    //             ->onQueue('salarygenerate')
+                                    //             ->delay(Carbon::now()->addSeconds(2));
+                                    //             dispatch($queue);
+                                    // }
+                                }
+                            }
+                        } 
+                    }
+
+                }
+            }
+        }
+        dd($absentIds);
     }
 
     public function manualAbsentProcess()

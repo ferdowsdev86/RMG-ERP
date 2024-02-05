@@ -248,7 +248,25 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
-        // dd($summery);
+        $getSeason = $request->season_code;
+        if(strlen($getSeason) == 4){
+            $seasonCode = substr($getSeason, 0, 2);
+            $poSeCode = $seasonCode == 'H1'?1:3;
+            $seasonYear = substr($getSeason, -2);
+            $poSeaon = $seasonYear.$poSeCode;
+            if($poSeaon != $summery['value']['season_code']){
+                return [
+                    'type' => 'error',
+                    'message' => $poSeaon.' - '.$summery['value']['season_code'].' Mismatch of PO season and style season!',
+                ];
+            }
+        }else{
+            return [
+                'type' => 'error',
+                'message' => 'System could not get PO season!',
+            ];
+        }
+        
         if ($summery['type'] == 'error') {
             return $summery;
         }
@@ -355,6 +373,7 @@ class PoService
                 }
                 $getRegularInfo = $getRegularEx[1];
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+                
                 // po price
                 $remNewLine = preg_replace('/([\r\n\t])/', '', $page->getText());
                 if(strpos($remNewLine, 'EA(Carton)') !== false){
@@ -422,6 +441,14 @@ class PoService
                 if ($countryId == '') {
                     $countryId = $this->po->insertCountry($countryName, null);
                 }
+                // item description
+                if (strpos($page->getText(), 'Tarif Code') !== false) {
+                    $productDes = explode('Tarif Code', $page->getText());
+                    if(isset($productDes[1])){
+                        $productDes = array_values(array_filter(preg_split('/\r\n|\r|\n|\t/', $productDes[1])));
+                        $summery['item_description'] = $productDes[0]??'';
+                    }
+                }
                 // po price
                 if(isset($getRegularEx[1])){
                     $priceSection = explode('DAYS AT DC', $getRegularEx[1]);
@@ -435,7 +462,7 @@ class PoService
                         }
                     }
                 }
-
+                $summery['season_code'] = preg_replace("/[^0-9]/", "",$summery['season_code']);
                 $summery['po_delivery_country'] = $countryId;
                 $dataFormat['value'] = $summery;
                 $dataFormat['type'] = 'success';
@@ -537,12 +564,12 @@ class PoService
             // get description
             if (isset($styleColor[2])) {
                 $getDescriptionEx = preg_replace('/([\r\n\t\s])/', ' ', $styleColor[2]);
-
                 $getDesExp = explode($exFactoryDate, $getDescriptionEx);
-
+                $pattern = '/(\d{2}).(\d{2}).(\d{4})/';
+                $getDesExp[0] = trim(preg_replace($pattern, '', $getDesExp[0]));
                 $getDes = explode(' ', $getDesExp[0]);
                 if (count($getDes) > 1) {
-                    $summery['item_description'] = $getDes[0];
+                    $summery['item_description'] = $getDesExp[0]; // $getDes[0];
                 }
             }
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
@@ -613,7 +640,7 @@ class PoService
             if ($countryId == '') {
                 $countryId = $this->po->insertCountry($getCodeSplic[0], null);
             }
-
+            $summery['season_code'] = preg_replace("/[^0-9]/", "",$summery['season_code']);
             $summery['po_delivery_country'] = $countryId;
             $dataFormat['value'] = $summery;
             $dataFormat['type'] = 'success';

@@ -136,9 +136,11 @@ class ProcessEmployeeAbsent implements ShouldQueue
                             $shift = $getShift[$getEmployee->as_id]??'';
                             if(!empty($shift) && $shift->$day_num != null){
                                 $cShifStartTime = strtotime(date("H:i", strtotime($shift->hr_shift_start_time)));
+                                $shiftDateTime = date("Y-m-d H:i", strtotime($date.' '.$shift->hr_shift_start_time));
                             }
                             else{
                                 $cShifStartTime = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_start_time'])));
+                                $shiftDateTime = date("Y-m-d H:i", strtotime($date.' '.$getEmployee->shift['hr_shift_start_time']));
                             }
                             if($shiftDateTime > date('Y-m-d 16:00') && date('Y-m-d H:i') < date('Y-m-d 16:00')){
                                 $shiftFlag = 1;

@@ -735,6 +735,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         }
                     }
                 }
+                this.getListData();
             },
             orderable(column) {
                 if (this.defaultOrder === "") {

@@ -30,7 +30,7 @@
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
                                         <ThreadComponentEdit :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes"
-                                                             :pi_categories="pi_categories" />
+                                                             :pi_categories="pi_categories" :units="attributes.units" />
                                     </div>
                                 </div>
                             </div>

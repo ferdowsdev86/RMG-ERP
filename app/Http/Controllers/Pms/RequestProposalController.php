@@ -1058,15 +1058,19 @@ class RequestProposalController extends Controller
     }
 
     public function storeSeparate(Request $request){
+
+       
         $this->validate($request, [
             'request_date' => ['required', 'date'],
-            'reference_no' => ['required','max:15','unique:pms.request_proposals'],
+            'reference_no' => ['required','max:15'],
             'supplier_id' => ['required'],
             "supplier_id.*"  => "exists:pms.suppliers,id",
             "requisition_item_id"    => "required|min:1",
         ]);
 
         $proposalType=$request->has('type')?'online':'manual';
+
+       
 
         DB::beginTransaction();
         try {
@@ -1083,6 +1087,8 @@ class RequestProposalController extends Controller
             ])
             ->whereIn('id', $request->requisition_item_id)
             ->get();
+
+           
 
             $error_count = 0;
             $messages = '<ul class="pl-0 text-white">';
@@ -1108,12 +1114,15 @@ class RequestProposalController extends Controller
             }
             $messages .= '</ul>';
 
-            if($error_count > 0){
-                return response()->json([
-                    'success' => false,
-                    'message' => $messages
-                ]);
-            }
+            $requestProposalDefine = [];
+
+            // if($error_count > 0){
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => $messages
+            //     ]);
+            // }
+
             //Check for Appropiete Suppliers
 
             $requestProposal = RequestProposal::create([
@@ -1122,13 +1131,23 @@ class RequestProposalController extends Controller
                 'request_date'=>date('Y-m-d',strtotime($request->request_date)),
             ]);
 
+
             foreach ($request->supplier_id as $key=>$supplier_id){
-                if(isset($array[$supplier_id]) && $array[$supplier_id] == 0){
+
+                // if(isset($array[$supplier_id]) && $array[$supplier_id] == 0){
                     $requestProposalDefine[]=[
                         'request_proposal_id'=>$requestProposal->id,
                         'supplier_id'=>$supplier_id,
                     ];
-                }
+                // }
+            }
+
+            if(count($requestProposalDefine) == 0)
+            {
+                return response()->json([
+                            'success' => false,
+                            'message' => $messages
+                        ]);
             }
 
             $qty = [];
@@ -1169,6 +1188,8 @@ class RequestProposalController extends Controller
                 }
             }
 
+
+
             $requisitionIdArray = array_values(array_unique(RequisitionItem::where(['is_send'=>'no'])
             ->whereIn('id', $request->requisition_item_id)
             ->pluck('requisition_id')->toArray()));
@@ -1199,6 +1220,7 @@ class RequestProposalController extends Controller
             //$this->mailSendToSuppliers($requestProposal->id,$request->supplier_id,$proposalType);
 
             //DB Commit
+            // dd('okay');
             DB::commit();
 
             session()->flash('alert-type', 'success');

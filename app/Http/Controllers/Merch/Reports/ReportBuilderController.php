@@ -853,7 +853,7 @@ class ReportBuilderController extends Controller
                     'a.mr_buyer_b_id as buyer',
                     'a.order_id',
                     'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id',
-                    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
+                    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),'c.gender', 'c.stl_description as style_description'
                     // oracle_db()->select("SELECT fno AS file_no from mbm_order WHERE erp_id=? ",['a.order_id'])
                     // DB::raw('null as file_no')
                 )
@@ -1298,7 +1298,7 @@ class ReportBuilderController extends Controller
 
         $erppoList = DB::table('mr_purchase_order as a')
             ->select('a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty',
-            'a.po_ex_fty', 'c.clr_name','cnt.cnt_name as country',)
+            'a.po_ex_fty', 'c.clr_name','cnt.cnt_name as country','a.item_description')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
@@ -1657,6 +1657,7 @@ class ReportBuilderController extends Controller
                     WHEN b.order_month = "12" THEN "Dec"
                     ELSE 0
                     END) AS month'),
+                    'a.item_description as po_description'
                     // DB::raw('substring(b.order_year,3,2) as year')
                 )
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')

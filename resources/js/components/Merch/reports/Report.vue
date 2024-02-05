@@ -2101,11 +2101,14 @@
                                         <th>Ex-Factory Date</th>
                                         <th>Pcd Date</th>
                                         <th>CM</th>
+                                        <th>SMV</th>
+                                        <th>SAH</th>
                                         <th>Wash CM</th>
                                         <th>Wash Type</th>
                                         <th>Total FOB</th>
                                         <th>Po Number</th>
                                         <th>Po Color</th>
+                                        <th>Po Description</th>
                                         <th>Po Ex-Factory Date</th>
                                         <th>Po Quantity</th>
                                         <th>Total Po</th>
@@ -2165,6 +2168,8 @@
                                                             {{ item.pcd_date }}
                                                         </td>
                                                         <td>{{ item.cm }}</td>
+                                                        <td>{{ item.smv }}</td>
+                                                        <td>{{ item.sah }}</td>
                                                         <td>
                                                             {{ item.wash_cm }}
                                                         </td>
@@ -2193,6 +2198,7 @@
                                                             {{ item.orderFob }}
                                                         </td>
 
+                                                        <td>{{ "-" }}</td>
                                                         <td>{{ "-" }}</td>
                                                         <td>{{ "-" }}</td>
                                                         <td>{{ "-" }}</td>
@@ -2405,6 +2411,32 @@
                                                                     : 1
                                                             "
                                                         >
+                                                            {{ item.smv }}
+                                                        </td>
+                                                        <td
+                                                            v-if="index == 0"
+                                                            :rowspan="
+                                                                item.poList
+                                                                    .length > 0
+                                                                    ? item
+                                                                          .poList
+                                                                          .length
+                                                                    : 1
+                                                            "
+                                                        >
+                                                            {{ item.sah }}
+                                                        </td>
+                                                        <td
+                                                            v-if="index == 0"
+                                                            :rowspan="
+                                                                item.poList
+                                                                    .length > 0
+                                                                    ? item
+                                                                          .poList
+                                                                          .length
+                                                                    : 1
+                                                            "
+                                                        >
                                                             {{ item.wash_cm }}
                                                         </td>
                                                         <td
@@ -2454,6 +2486,9 @@
                                                         <td>{{ po.po_no }}</td>
                                                         <td>
                                                             {{ po.clr_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ po.item_description }}
                                                         </td>
                                                         <td>
                                                             {{ po.po_ex_fty }}
@@ -4694,6 +4729,8 @@ export default {
                 return 'W_CM';
             }else if(text.name === 'wash_type' && this.fields.report_type === 'pcd_incorrect'){
                 return 'W_Type';
+            }else if(text.name === 'style_description'){
+                return 'style_description';
             }else{
                 return text.name.replace(/(?:_)/g, " ");
             }

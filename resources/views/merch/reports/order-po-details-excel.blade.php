@@ -28,6 +28,8 @@
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Ex-Factory Date</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Pcd Date</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">CM</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">SMV</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">SAH</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Wash CM</th>
             @if (count($wash_columns) > 0)
             @foreach ($wash_columns as $value)
@@ -37,6 +39,7 @@
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total FOB</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Number</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Color</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Description</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Ex-Factory Date</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Quantity</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total Po</th>
@@ -70,6 +73,8 @@
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->ex_factory_date ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->pcd_date ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->cm ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->smv ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->sah ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->wash_cm ?? '' }}</td>
             @foreach ($wash_columns as $value)
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">
@@ -86,10 +91,12 @@
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{'-'}}</td>
             @elseif (count($item->poList) == 1)
             @foreach ($item->poList as $po)
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->po_no ?? 0 }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->clr_name ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->item_description ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->po_ex_fty ?? 0 }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}">{{ $po->po_qty ?? 0 }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->total_po }}</td>
@@ -100,6 +107,7 @@
             @if (!$flag)
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_no ?? 0 }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->clr_name ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->item_description ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_ex_fty ?? 0 }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_qty ?? 0 }}</td>
             @if ($loop->first)
@@ -111,6 +119,7 @@
         <tr>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_no ?? 0 }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->clr_name ?? 0 }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->item_description ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_ex_fty ?? 0 }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_qty ?? 0 }}</td>
             @if ($loop->first)

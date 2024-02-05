@@ -63,6 +63,7 @@ class ReportBuilderController extends Controller
         $data['generator_name'] = auth()->user()->name;
         $data['export_prc_from_date'] = date('Y-01-01');
         $data['export_prc_to_date'] = date('Y-m-d');
+
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -2396,16 +2397,19 @@ class ReportBuilderController extends Controller
 
     public function po_wise_export_report($input)
     {
+        $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->select('hs_code','id')->get())->all();
         $po_list = DB::table('mbmcomm.export_child_po_info as a')
         ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
         ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
         ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
         ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+
         ->leftJoin('hr_unit as unit','a.production_unit_id','=','unit.hr_unit_id')
         // ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
 
         ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
         ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->leftJoin('hr_unit as funit','f.hr_unit','=','funit.hr_unit_id')
         ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
 
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
@@ -2416,17 +2420,18 @@ class ReportBuilderController extends Controller
         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
-        ->select(
-            'f.file_no','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
+        ->select('a.mr_purchase_order_id as po_id',
+            'f.file_no','funit.hr_unit_short_name as unit','e.buyer_id','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
             'o.order_code as order_no','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
-            DB::raw("REPLACE(FORMAT((a.value - (d.po_qty * a.unit_price)),2),',','') as excess_short_value"),
+            DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),
             'c.cnt_name as destination','d.country_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit',
             DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
-            'br.br_name as brand'
+            'br.br_name as brand','a.fabric_description','a.garment_description',
+            'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id'
         )
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
             $q->whereIn('e.file_id',$input['file_no']);
@@ -2457,6 +2462,41 @@ class ReportBuilderController extends Controller
         ->orderBy('f.file_no','asc')
         ->orderBy('e.invoice_no','asc')
         ->get();
+
+        $ovs_po = collect($po_list)->where('buyer_id',51)->pluck('po_id')->all();
+
+        $packing_info = collect(DB::table("mbm_production.pr_po_packing")->whereIn('po_id',$ovs_po)->selectRaw("po_id,gender")->get())->groupBy('po_id')->map(function($q){
+            return collect($q)->groupBy('gender')->map(function($g){
+                return $g->first()->gender;
+            })->values();
+        })->all();
+
+        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info){
+            if($q->buyer_id == 51)
+            {
+                $q->garment_description = isset($packing_info[$q->po_id]) ? implode(', ',collect($packing_info[$q->po_id])->map(function($g) use ($q){
+                    return $g."' ".$q->garment_description;
+                })->all()) : $q->garment_description;
+                $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+            }elseif ($q->buyer_id == 44) {
+                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value),2,'.','');
+            }else{
+                $q->after_discount_ship_value = $q->ship_value;
+            }
+
+            if($q->hs_code_id)
+            {
+                $hscodes = explode(',',$q->hs_code_id);
+                $filteredData = array_filter($hs_codes, function ($item) use ($hscodes) {
+                    return in_array($item->id, $hscodes);
+                });
+                $q->hs_code = implode(', ', array_column($filteredData, 'hs_code'));
+            }else{
+                $q->hs_code = '';
+            }
+            $q->excess_short_value = number_format($q->ship_value - $q->excess_short_value,2,'.','');
+            return $q;
+        });
         return $po_list;
     }
 

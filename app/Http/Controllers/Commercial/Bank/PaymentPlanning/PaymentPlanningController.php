@@ -522,12 +522,12 @@ class PaymentPlanningController extends Controller
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>{strtoupper($master_data->bank_name)} OBJECTION CERTIFICATE</title>
+                <style>body {font-family: 'Arial', sans-serif;}</style>
             </head>
             <body>
                 <div>
-                    <p style="margin-top:50px;font-size:14px;"><b>REF:</b></p>
+                    <p style="margin-top:50px;font-size:14px;"><b style="font-size:14px;">REF:<br>DATE:</b></p>
                     <p style="font-size:14px;">{$ship_company_name}<br/>{$ship_company_address}</p>
-                    <p style="font-size:14px;"><b>{$date}</b></p>
                     <p style="font-size:14px;">Dear Sir</p>
                     <p><b style="font-size:14px;">NO OBJECTION CERTIFICATE</b></p>
                     <p style="text-align:justify;font-size:14px;">This is to certify that we have received payment through favoring our customer <b>{$master_data->hr_unit_name}</b>, {$master_data->hr_unit_address} against export of readymade ‘garments with the following details:</p>
@@ -558,6 +558,7 @@ class PaymentPlanningController extends Controller
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>{strtoupper($master_data->bank_name)} OBJECTION CERTIFICATE</title>
+                <style>body {font-family: 'Arial', sans-serif;}</style>
             </head>
             <body>
                 <div>
@@ -593,6 +594,7 @@ class PaymentPlanningController extends Controller
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>{strtoupper($master_data->bank_name)} OBJECTION CERTIFICATE</title>
+                <style>body {font-family: 'Arial', sans-serif;}</style>
             </head>
             <body>
                 <div>

@@ -193,14 +193,14 @@
                                             </td>
                                             <td>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <input type="number" @if($modifiedName) readonly name="old_qty[]" value="{{ old('qty',$requisitionItem->requisition_qty) }}" @else name="qty[]" value="{{ old('qty',$requisitionItem->qty) }}" @endif  min="1" max="99999999" id="qty_{{$key}}" onKeyPress="if(this.value.length==6) return false;" class="form-control {{ !$modifiedName ? 'requisition-qty' : ''  }}" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required {{($requisition->status==1)?'readonly':''}}>
+                                                    <input type="number" @if($modifiedName) readonly name="old_qty[]" value="{{ old('qty',$requisitionItem->requisition_qty) }}" @else name="qty[]" value="{{ old('qty',$requisitionItem->qty) }}" @endif  min="1"  id="qty_{{$key}}"  class="form-control {{ !$modifiedName ? 'requisition-qty' : ''  }}" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required {{($requisition->status==1)?'readonly':''}}>
                                                 </div>
                                             </td>
 
                                             @can('department-requisition-edit')
                                             <td>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <input type="number" name="qty[]" min="1" max="99999999" id="qty_{{$key}}" onKeyPress="if(this.value.length==6) return false;" class="form-control requisition-qty" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ old('qty',$requisitionItem->qty) }}">
+                                                    <input type="number" name="qty[]" min="1" id="qty_{{$key}}"  class="form-control requisition-qty" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ old('qty',$requisitionItem->qty) }}">
                                                 </div>
                                             </td>
                                             @endcan
@@ -554,7 +554,7 @@
             '                                            </td><td class="product-uom text-center"></td>\n' +
             '                                            <td>\n' +
             '                                                <div class="input-group input-group-md mb-3 d-">\n' +
-            '                                                    <input type="number" name="qty[]" min="1" max="99999999" id="qty_'+x+'" onKeyPress="if(this.value.length==6) return false;" class="form-control requisition-qty" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ old("qty") }}">\n' +
+            '                                                    <input type="number" name="qty[]" min="1"  id="qty_'+x+'"  class="form-control requisition-qty" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ old("qty") }}">\n' +
             '                                                </div>\n' +
             '                                            </td>\n'+'@if($modifiedName)\n' +
             '<td></td>\n'+'@endif\n' +

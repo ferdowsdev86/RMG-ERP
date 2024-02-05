@@ -1049,6 +1049,8 @@ class BillReceiveController extends Controller
                 $grand_total = $input->internal->grand_total;
             }else{
                 $collection = collect($collection)->merge([
+                    'sub_total' => $input->external->sub_total,
+                    'discount_amount' => $input->external->discount_amount,
                     'grand_total' => $input->external->grand_total,
                 ]);
                 $grand_total = $input->external->grand_total;

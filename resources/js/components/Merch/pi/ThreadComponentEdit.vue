@@ -40,13 +40,13 @@
                 </div>
             </div>
 
-            <div class="col-xs-12 col-sm-2">
+            <!-- <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label mb-0">
                     <input type="file" class="form-control" id="pi-file" placeholder="PI file"
                            @change="fileChange"/>
                     <label for="pi-file">PI Upload</label>
                 </div>
-            </div>
+            </div> -->
             <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label mb-0">
                     <input type="text" class="form-control" id="hs_code"
@@ -56,10 +56,22 @@
             </div>
 
             <div class='col-sm-2'>
-                <div class="form-group has-float-label">
+                <!-- <div class="form-group has-float-label">
                     <input type="text" class="form-control" id="order-no" :value="pidata.unit_name"
                            placeholder="Order No" autocomplete="off" readonly>
                     <label for="order-no">Unit</label>
+                </div> -->
+                <div class="form-group has-float-label has-required">
+                    <v-select v-model="pidata.unit_id" :options="units"
+                    label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
+                    placeholder="Choose Unit..." id="unit">
+                        <template slot="option.hr_unit_id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline">
+                                <p>{{ option.hr_unit_short_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="unit">Unit </label>
                 </div>
             </div>
             <div class='col-sm-2'>
@@ -423,7 +435,7 @@
 <script>
 export default {
     name: "ThreadComponentEdit",
-    props: ['pidata', 'inputs', 'pi_categories', 'ship_modes'],
+    props: ['pidata', 'inputs', 'pi_categories', 'ship_modes', 'units'],
     data() {
         return {
             url: window.location.origin,
@@ -452,6 +464,7 @@ export default {
         this.pidata.total_pi_value = total_pi_value;
         this.pidata.tt_foc_type = parseInt(this.pidata.tt_foc_type);
         this.pidata.tt_payment_type = parseInt(this.pidata.tt_payment_type);
+        this.pidata.unit_id = parseInt(this.pidata.unit_id);
         axios.get("/merch/get_block_pi/", {
                 params: {
                   buyer_id: this.pidata.mr_buyer_b_id

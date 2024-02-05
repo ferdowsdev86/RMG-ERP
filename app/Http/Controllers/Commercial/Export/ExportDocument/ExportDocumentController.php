@@ -255,7 +255,7 @@ class ExportDocumentController extends Controller
                     ]);
             }
 
-            if($old_data->bl_no == null || $old_data->bl_no == ''){
+            /*if($old_data->bl_no == null || $old_data->bl_no == ''){
                 // journal create
                 $default_coa = accountDefaultSettings();
                 $accountInfo = [];
@@ -263,7 +263,7 @@ class ExportDocumentController extends Controller
                 $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
                 $accountInfo['des'] = 'GITE to COGS';
                 $this->createChallanJournal($updated_data, $accountInfo, $request);
-            }
+            }*/
             DB::commit();
             $this->logFileWrite("Export Document Updated", $id);
             $data['value'] = $updated_data;

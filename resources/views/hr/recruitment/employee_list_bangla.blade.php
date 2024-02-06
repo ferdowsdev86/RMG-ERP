@@ -200,6 +200,7 @@
 								<th>Salary</th>
 								<th>Contact No</th>
 								<th>Account NO</th>
+								<th>Status Date</th>
 							</tr>
 						</thead>
 		
@@ -256,8 +257,8 @@ $(document).ready(function()
 		});
 		
 		
-		var exportColName = ['','associate_id','as_name','as_name','hr_designation_name','as_oracle_code','as_rfid_code','Date of Join','Unit','Location','Floor','Line','Department','Section','Subsection','Employee Type','Gender','as_gender','OT Status','Grade','Shift', 'Education', 'Father Name', 'Mother Name', 'Spouse Name', 'Permanent Village', 'Permanent Po','hr_bn_present_road','Present House', 'hr_bn_present_po','Salary','Contuct No','Account No'];
-     var exportCol = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32];
+		var exportColName = ['','associate_id','as_name','as_name','hr_designation_name','as_oracle_code','as_rfid_code','Date of Join','Unit','Location','Floor','Line','Department','Section','Subsection','Employee Type','Gender','as_gender','OT Status','Grade','Shift', 'Education', 'Father Name', 'Mother Name', 'Spouse Name', 'Permanent Village', 'Permanent Po','hr_bn_present_road','Present House', 'hr_bn_present_po','Salary','Contuct No','Account No', 'Status Date'];
+     var exportCol = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33];
  
 
 	    var dt = $('#dataTables').DataTable({
@@ -326,7 +327,8 @@ $(document).ready(function()
 		        {data:'hr_bn_present_po', name: 'hr_bn_present_po'},
 		        {data:'salary', name: 'salary'},
 		        {data:'as_contact', name: 'as_contact'},
-		        {data:'bank_no', name: 'bank_no'}
+		        {data:'bank_no', name: 'bank_no'},
+		        {data:'as_status_date', name: 'as_status_date'}
 		    ],
 	        buttons: [   
               // {

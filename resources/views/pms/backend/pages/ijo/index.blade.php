@@ -76,7 +76,7 @@
         <div class="page-content">
             <div class="panel panel-info">
                 <div class="panel-body table-responsive">
-                    <table id="dataTable" class="table table-bordered table-sm dtable">
+                    <table id="dataTable" class="table table-bordered table-sm dtable" style="width:100%;">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white">SL.</th>

@@ -59,12 +59,12 @@ class IJOController extends BaseController
                 $row[] = $no;
                 $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold" data-src="'.route('pms.purchase.order-list.show',$value->id).'">'.$value->reference_no.'</a>';
                 $row[] = date('Y-m-d', strtotime($value->po_date));
-                $row[] = $value->name.' ('.$value->code.')';
+                $row[] = $value->supplier_name.' <br>('.$value->code.')';
                 $row[] = $value->quotation_no;
                 $row[] = $value->total_price;
                 $row[] = $value->vat;
                 $row[] = $value->gross_price;
-                $row[] = $value->name.' ('.$value->associate_id.')';
+                $row[] = $value->name.' <br>('.$value->associate_id.')';
                 $row[] = $value->iou_code;
                 $row[] = $action;//custom helper function for action button
                 $data[] = $row;

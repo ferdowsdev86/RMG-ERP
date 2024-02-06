@@ -493,7 +493,7 @@
 								<td class="text-right">
 									{{ bn_money(round($groupSal->incentiveAmount)) }}
 								</td>
-								@if(!empty(array_intersect([1,4,5], $input['unit'])))
+								@if(!empty(array_intersect([1,4,5,3], $input['unit'])))
 								<td class="text-right">
 									{{ bn_money(round($groupSal->cashPayable)) }}
 								</td>
@@ -530,7 +530,7 @@
 								<td class="text-right fwb">{{ bn_money(round($summary->totalNonotAmount)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalOtAmount)) }}</td>
 								<td class="text-right fwb" style="font-weight: bold">{{ bn_money(round($summary->totalIncentive)) }}</td>
-								@if(!empty(array_intersect([1,4,5], $input['unit'])))
+								@if(!empty(array_intersect([1,4,5,3], $input['unit'])))
 								<td class="text-right fwb">
 									{{ bn_money(round($summary->totalCash)) }}
 								</td>

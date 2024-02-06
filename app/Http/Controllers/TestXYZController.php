@@ -64,7 +64,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->manualAbsentCheck();
+        return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3522,14 +3522,16 @@ class TestXYZController extends Controller
 
         $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
-        $insert = [];
+        $insert = [
+            
+        ];
         
-        $date = '2023-10-01';
+        $date = '2024-01-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
         $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), ($insert)))
-        // ->onQueue('buyersalary')
+        ->onQueue('buyersalary')
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
     }
@@ -4919,7 +4921,7 @@ class TestXYZController extends Controller
     public function manualAbsentCheck()
     {
         $unit = 2;
-        $dates = ['2024-02-05'];
+        $dates = ['2024-02-06'];
         $tableName = get_att_table($unit);
         if($unit == 1){
             $getEmp = DB::table('hr_as_basic_info')
@@ -4936,9 +4938,7 @@ class TestXYZController extends Controller
             ->pluck('as_id')
             ->toArray();  
         }
-        // dd($getEmp);
         $getYearMonth = [];
-        $absentIds = [];
         foreach($dates as $date){
             $year = Carbon::parse($date)->format('Y');
             $month = Carbon::parse($date)->format('m');
@@ -4972,7 +4972,6 @@ class TestXYZController extends Controller
                 ->keyBy('shift_roaster_user_id');
                 // dd($arrayDiff, $getShift);
             }
-            // dd($getEmployees);
             foreach ($arrayDiff as $key => $value) {
                 // $getEmployee = Employee::where('as_id', $value)->first();
                 $getEmployee = $getEmployees[$value]??null;
@@ -4997,25 +4996,7 @@ class TestXYZController extends Controller
                         
                         if($date == date('Y-m-d')){
                             $unitId = $getEmployee->as_unit_id;
-                                
-                            /*$day_of_date = Carbon::parse($date)->format('j');
-                            $day_num = "day_".$day_of_date;
-                            $shift= DB::table("hr_shift_roaster")
-                            ->where('shift_roaster_month', $month)
-                            ->where('shift_roaster_year', $year)
-                            ->where("shift_roaster_user_id", $getEmployee->as_id)
-                            ->select([
-                                $day_num,
-                                'hr_shift.hr_shift_start_time'
-                            ])
-                            ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                                $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                                $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                            })
-                            ->orderBy('hr_shift.hr_shift_id', 'desc')
-                            ->first();*/
                             $shift = $getShift[$getEmployee->as_id]??'';
-
                             if(!empty($shift) && $shift->$day_num != null){
                                 $cShifStartTime = strtotime(date("H:i", strtotime($shift->hr_shift_start_time)));
                                 $shiftDateTime = date("Y-m-d H:i", strtotime($date.' '.$shift->hr_shift_start_time));
@@ -5027,10 +5008,6 @@ class TestXYZController extends Controller
                             if($shiftDateTime > date('Y-m-d 16:00') && date('Y-m-d H:i') < date('Y-m-d 16:00')){
                                 $shiftFlag = 1;
                             }
-                            // if($shiftDateTime > date('Y-m-d 14:00')){
-                            //     $shiftFlag = 1;
-                            // }
-                            // dd($shiftDateTime, date('Y-m-d 16:00'), $shiftDateTime > date('Y-m-d 16:00'));
                         }
 
                         if($date >= $getEmployee->as_doj && $shiftFlag == 0){
@@ -5052,10 +5029,9 @@ class TestXYZController extends Controller
                                 ->where('hr_unit', $getEmployee->as_unit_id)
                                 ->where('date', $date)
                                 ->first();
-                                
-                                if($getLeave == ''){
-                                    $absentIds[] = $getEmployee->associate_id;
-                                    // $status = $this->absentCreate($getEmployee->associate_id, $getEmployee->as_unit_id, $date);
+
+                                if($getLeave == '' && $getAbsent == ''){
+                                    $status = $this->absentCreate($getEmployee->associate_id, $getEmployee->as_unit_id, $date);
                                     // if($status == 'success'){ 
                                     //     $yearMonth = $year.'-'.$month; 
                                     //     if($month == date('m')){
@@ -5063,7 +5039,7 @@ class TestXYZController extends Controller
                                     //     }else{
                                     //         $totalDay = Carbon::parse($yearMonth)->daysInMonth;
                                     //     }
-                                    //     $queue = (new ProcessUnitWiseSalary($this->tableName, $month, $year, $getEmployee->as_id, $totalDay))
+                                    //     $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $getEmployee->as_id, $totalDay))
                                     //             ->onQueue('salarygenerate')
                                     //             ->delay(Carbon::now()->addSeconds(2));
                                     //             dispatch($queue);
@@ -5076,7 +5052,59 @@ class TestXYZController extends Controller
                 }
             }
         }
-        dd($absentIds);
+
+        // active employee salary generate
+        /*$getYearMonth = array_unique($getYearMonth);
+        foreach ($getYearMonth as $yearMonthV) {
+            $vYear = Carbon::parse($yearMonthV)->format('Y');
+            $vMonth = Carbon::parse($yearMonthV)->format('m');
+
+            if($vMonth == date('m')){
+                $totalDay = date('d');
+            }else{
+                $totalDay = Carbon::parse($yearMonthV)->daysInMonth;
+            }
+
+            foreach ($getEmp as $emp) {
+                $queuesal = 'salarygenerate';
+                if($unit == 2){
+                    $queuesal = 'ceilsalarygenerate';
+                }
+
+                $queue = (new ProcessUnitWiseSalary($this->tableName, $vMonth, $vYear, $emp, $totalDay))
+                ->onQueue($queuesal)
+                ->delay(Carbon::now()->addSeconds(10));
+                dispatch($queue);
+            }
+
+        }*/
+
+        // update cache
+        // cache_daily_operation($this->unitId);
+    }
+    public function absentCreate($associateId, $unitId, $date)
+    {
+        try {
+            $id = DB::table('hr_absent')
+            ->insertGetId([
+                'associate_id' => $associateId,
+                'hr_unit'  => $unitId,
+                'date'  => $date
+            ]); 
+
+            if(!empty($id)){
+                return 'success';
+            }else{
+                return 'error';
+            }
+        } catch (\Exception $e) {
+            /*$bug = $e->errorInfo[1];
+            // $bug1 = $e->errorInfo[2];
+            if($bug == 1062){
+                return 'duplicate';
+            }*/
+            return 'error';
+        }
     }
 
     public function manualAbsentProcess()

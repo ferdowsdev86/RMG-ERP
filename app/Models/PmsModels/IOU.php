@@ -86,6 +86,10 @@ class IOU extends BaseModel
     {
         return $this->belongsTo(User::class,'approved_by','id');
     }
+    public function paid_by()
+    {
+        return $this->belongsTo(User::class,'paid_by','id');
+    }
 
 
      /******************************************

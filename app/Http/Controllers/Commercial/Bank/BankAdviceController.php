@@ -847,7 +847,7 @@ class BankAdviceController extends Controller
                 'bank_account_id' => 0,
                 'supplier_payment_id' => 0,
                 'exchange_rate_id' =>  $exchangeRateId,
-                'supplier_type'=> 8 //buyer
+                'supplier_type'=> 9 //buyer
             ];
             $this->financeService->saveSupplierLedger($buyer_ledger,8);
 

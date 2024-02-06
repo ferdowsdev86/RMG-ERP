@@ -13,10 +13,7 @@
                             <div class="col-md-3">
                                 <div class="form-group has-float-label"  v-if="parseInt(item.mr_buyer_b_id) === 51">
                                     <label class="mr-2">Weight List Format</label>
-                                    <div style="display:flex;align-items: center;
-    border: 1px solid #d7d7d7;
-    padding: 3px;
-    border-radius: 5px;">
+                                    <div style="display:flex;align-items: center;border: 1px solid #d7d7d7;padding: 3px;border-radius: 5px;">
                                         <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> Regular
                                         <input type="radio" style="margin-left:10px;" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> Buyer
                                     </div>
@@ -775,22 +772,22 @@
                                     </tr>
                                     <tr>
                                         <td></td>
-                                        <td style="text-align:center;"><b>{{item.packing_carton}} CTN</b></td>
+                                        <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN').format(item.packing_carton)}} CTN</b></td>
                                         <td style="text-align:center;"><b>TOTAL</b></td>
-                                        <td style="text-align:right; padding-left:5px; padding-right:5px;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td style="text-align:right; padding-left:5px; padding-right:5px;"><b>{{new Intl.NumberFormat('en-IN').format(item.packing_qty)}} Pcs</b></td>
                                         <td></td>
-                                        <td style="text-align:right; padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{number_format(item.packing_value)}}</b></td>
+                                        <td style="text-align:right; padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.packing_value)}}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="5" style="text-align:right;padding-left:5px;padding-right:5px;"><b>LESS {{item.inspection_charge}}% INSPECTION CHARGE =</b></td>
-                                        <td style="text-align:right;padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{number_format(item.total_discount_amount)}}</b></td>
+                                        <td style="text-align:right;padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.total_discount_amount)}}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="2" style=""></td>
                                         <td style="text-align:center;"><b>TOTAL</b></td>
-                                        <td style="border-left:1px solid white;text-align:right;padding-left:5px;padding-right:5px;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td style="border-left:1px solid white;text-align:right;padding-left:5px;padding-right:5px;"><b>{{new Intl.NumberFormat('en-IN').format(item.packing_qty)}} Pcs</b></td>
                                         <td  style="border-left:1px solid white;"></td>
-                                        <td style="text-align:right;padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
+                                        <td style="text-align:right;padding-left:5px;padding-right:5px;"><b>{{ item.currency_symbol }}{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.total_invoice_value)}}</b></td>
                                     </tr>
                                     <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
                                 </tbody>
@@ -811,21 +808,39 @@
                                             <tr :key="i+'_'+j">
                                                 <td :rowspan="po.po_rowspan" style="white-space:nowrap;font-weight:bold;padding-left:5px;padding-right:5px;" v-if="j === 0">{{po.po_no}}</td>
                                                 <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{head.gender}}</td>
-                                                <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{head.qty}} Pcs</td>
-                                                <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{head.carton}} Ctn</td>
-                                                <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{parseFloat(head.net_weight).toFixed(2)}} Kgs</td>
-                                                <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{parseFloat(head.gross_weight).toFixed(2)}} Kgs</td>
-                                                <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{parseFloat(head.cbm).toFixed(2)}} CBM</td>
+                                                <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{new Intl.NumberFormat('en-IN').format(head.qty)}} Pcs</td>
+
+                                                <template v-if="parseInt(view_type) === 1">
+                                                    <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{new Intl.NumberFormat('en-IN').format(head.carton)}} Ctn</td>
+                                                    <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(head.net_weight)}} Kgs</td>
+                                                    <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(head.gross_weight)}} Kgs</td>
+                                                    <td style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(head.cbm)}} CBM</td>
+                                                </template>
+                                                <template v-else>
+                                                    <td v-if="j === 0" :rowspan="po.po_rowspan" style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">
+                                                        {{new Intl.NumberFormat('en-IN').format(po.carton)}} Ctn
+                                                    </td>
+                                                    <td v-if="j === 0" :rowspan="po.po_rowspan" style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">
+                                                        {{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(po.net_weight)}} Kgs
+                                                    </td>
+                                                    <td v-if="j === 0" :rowspan="po.po_rowspan" style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">
+                                                        {{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(po.gross_weight)}} Kgs
+                                                    </td>
+                                                    <td v-if="j === 0" :rowspan="po.po_rowspan" style="text-align:center;font-weight:bold;padding-left:5px;padding-right:5px;">
+                                                        {{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(po.cbm)}} CBM
+                                                    </td>
+                                                </template>
                                             </tr>
                                         </template>
                                     </template>
                                     <tr>
                                         <td style="text-align:center;" colspan="2"><b>Total</b></td>
-                                        <td style="text-align:center;"><b>{{item.packing_qty}} Pcs</b></td>
-                                        <td style="text-align:center;"><b>{{item.packing_carton}} Ctn</b></td>
+                                        <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN').format(item.packing_qty)}} Pcs</b></td>
+                                        <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN').format(item.packing_carton)}} Ctn</b></td>
                                         <td style="text-align:center;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} Kgs</b></td>
                                         <td style="text-align:center;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} Kgs</b></td>
                                         <td style="text-align:center;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+
                                     </tr>
                                 </tbody>
                             </table>
@@ -834,31 +849,31 @@
                                     <tr>
                                         <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;padding-left:5px;padding-right:5px;" :style="parseInt(item.packing_data_length) > 0 && parseInt(item.gender) > 1 ? '' : 'border-top:1px solid white;'"><b>Total Qty</b></td>
                                         <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;" :style="parseInt(item.packing_data_length) > 0 && parseInt(item.gender) > 1 ? '' : 'border-top:1px solid white;'"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;" :style="parseInt(item.packing_data_length) > 0 && parseInt(item.gender) > 1 ? '' : 'border-top:1px solid white;'"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;" :style="parseInt(item.packing_data_length) > 0 && parseInt(item.gender) > 1 ? '' : 'border-top:1px solid white;'"><b>{{new Intl.NumberFormat('en-IN').format(item.packing_qty)}} Pcs</b></td>
                                         <td width="78%" style="border-bottom: 1px solid white;" :style="parseInt(item.packing_data_length) > 0 && parseInt(item.gender) > 1 ? '' : 'border-top:1px solid white;'"></td>
                                     </tr>
                                     <tr>
                                         <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;padding-left:5px;padding-right:5px;"><b>Total Ctn</b></td>
                                         <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{item.packing_carton}} CTN</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{new Intl.NumberFormat('en-IN').format(item.packing_carton)}} CTN</b></td>
                                         <td width="78%" style="border-bottom: 1px solid white;"></td>
                                     </tr>
                                     <tr>
                                         <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;padding-left:5px;padding-right:5px;"><b>Total Net Wt.</b></td>
                                         <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.packing_net_weight)}} KGS</b></td>
                                         <td width="78%" style="border-bottom: 1px solid white;"></td>
                                     </tr>
                                     <tr>
                                         <td width="20%" style="border-right:1px solid white;border-bottom: 1px solid white;padding-left:5px;padding-right:5px;"><b>Total Gross Wt.</b></td>
                                         <td width="2%" style="border-right:1px solid white;border-bottom: 1px solid white;"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;border-bottom: 1px solid white;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.packing_gross_weight)}} KGS</b></td>
                                         <td width="78%" style="border-bottom: 1px solid white;"></td>
                                     </tr>
                                     <tr>
                                         <td width="20%" style="border-right:1px solid white;padding-left:5px;padding-right:5px;"><b>Total CBM</b></td>
                                         <td width="2%" style="border-right:1px solid white;"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;border-right:1px solid white;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+                                        <td width="20%" style="text-align:right;border-right:1px solid white;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.packing_cbm)}} CBM</b></td>
                                         <td width="78%"></td>
                                     </tr>
 
@@ -1039,21 +1054,21 @@
 
                                             <tr :key="i+'_3'">
                                                 <td :colspan="weightReportData.total_column+4" style="text-align:center;"><b>Total</b></td>
-                                                <td style="text-align:center;"><b>{{pdata.qty}} Pcs</b></td>
-                                                <td style="text-align:center;"><b>{{pdata.carton}} Ctn</b></td>
-                                                <td style="text-align:center;"><b>{{parseFloat(pdata.net_weight).toFixed(2)}} Kgs</b></td>
-                                                <td style="text-align:center;"><b>{{parseFloat(pdata.gross_weight).toFixed(2)}} Kgs</b></td>
-                                                <td style="text-align:center;"><b>{{parseFloat(pdata.cbm).toFixed(2)}} CBM</b></td>
+                                                <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN').format(pdata.qty)}} Pcs</b></td>
+                                                <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN').format(pdata.carton)}} Ctn</b></td>
+                                                <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(pdata.net_weight)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(pdata.gross_weight)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(pdata.cbm)}} CBM</b></td>
                                             </tr>
 
                                         </template>
                                         <tr>
                                             <td :colspan="weightReportData.total_column+4" style="text-align:center;"><b>Grand Total</b></td>
-                                            <td style="text-align:center;"><b>{{weightReportData.qty}} Pcs</b></td>
-                                            <td style="text-align:center;"><b>{{weightReportData.carton}} Ctn</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(weightReportData.net_weight).toFixed(2)}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(weightReportData.gross_weight).toFixed(2)}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(weightReportData.cbm).toFixed(2)}} CBM</b></td>
+                                            <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN').format(weightReportData.qty)}} Pcs</b></td>
+                                            <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN').format(weightReportData.carton)}} Ctn</b></td>
+                                            <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(weightReportData.net_weight)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(weightReportData.gross_weight)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(weightReportData.cbm)}} CBM</b></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1063,31 +1078,31 @@
                                         <tr>
                                             <td width="20%"><b>Total Qty</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{weightReportData.qty}} Pcs</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{new Intl.NumberFormat('en-IN').format(weightReportData.qty)}} Pcs</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total Ctn</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{weightReportData.carton}} CTN</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{new Intl.NumberFormat('en-IN').format(weightReportData.carton)}} CTN</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total Net Wt.</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.net_weight).toFixed(2)}} KGS</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(weightReportData.net_weight)}} KGS</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total Gross Wt.</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.gross_weight).toFixed(2)}} KGS</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(weightReportData.gross_weight)}} KGS</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                         <tr>
                                             <td width="20%"><b>Total CBM</b></td>
                                             <td width="2%"><b>:</b></td>
-                                            <td width="20%" style="text-align:right;"><b>{{parseFloat(weightReportData.cbm).toFixed(2)}} CBM</b></td>
+                                            <td width="20%" style="text-align:right;"><b>{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(weightReportData.cbm)}} CBM</b></td>
                                             <td width="78%"></td>
                                         </tr>
                                     </tbody>

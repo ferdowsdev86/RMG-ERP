@@ -2,6 +2,7 @@
 .print-hide,.hidden-print{display: none;}
 @media print {
     .print-hide,.hidden-print{display: none;}
+    .show{display: visible;}
     p{
     padding-left:2px !important;
     color:#000 !important;
@@ -10,8 +11,12 @@
     line-height: 1.2 !important;
     font-size: 10pt !important;
     }
+    #heading td,#ijo_list td,#approver_info td,
+    #heading p,#ijo_list p,#approver_info p,
+    #heading span,#ijo_list span,#approver_info span,
+    a, b,p,span,
+    #heading th,#ijo_list th,#approver_info th{font-size: 8pt !important;}
 
-    
     th{
         padding: -0.25rem;
         color:#000 !important;
@@ -31,7 +36,7 @@
         white-space: nowrap !important;
         }
 
- 
+
 
 
     .modal-body-content{
@@ -79,5 +84,5 @@
         color: #000 !important;
     }
 
-  
+
 }

@@ -347,7 +347,7 @@ class RequestProposalController extends Controller
             })->where(function($query){
                 return $query->where([
                     'status' => 1,
-                    'has_child' => 0,
+                    // 'has_child' => 0,
                     'approved_id' => 1,
                     'is_send_to_rfp' => 'yes',
                     'delivery_status' => 'processing',
@@ -355,7 +355,11 @@ class RequestProposalController extends Controller
                 ])->orWhere('request_status','rfp');
             })->when(!datatableOrdering(), function($query){
                 return $query->orderby('reference_no', 'desc');
-            })->when(isset($request['columns'][7]['search']['value']) && !empty($request['columns'][7]['search']['value']),function($q) use ($request){
+            })
+            ->when(isset($request['columns'][1]['search']['value']) && !empty($request['columns'][1]['search']['value']),function($q) use ($request){
+                $q->where('reference_no','LIKE',"%".$request['columns'][1]['search']['value']."%");
+            })
+            ->when(isset($request['columns'][7]['search']['value']) && !empty($request['columns'][7]['search']['value']),function($q) use ($request){
                 $q->whereHas('reference_requisition',function($r) use ($request){
                     $r->where('reference_no','LIKE',"%".$request['columns'][7]['search']['value']."%");
                 });
@@ -1059,7 +1063,7 @@ class RequestProposalController extends Controller
 
     public function storeSeparate(Request $request){
 
-       
+
         $this->validate($request, [
             'request_date' => ['required', 'date'],
             'reference_no' => ['required','max:15'],
@@ -1070,7 +1074,7 @@ class RequestProposalController extends Controller
 
         $proposalType=$request->has('type')?'online':'manual';
 
-       
+
 
         DB::beginTransaction();
         try {
@@ -1088,7 +1092,7 @@ class RequestProposalController extends Controller
             ->whereIn('id', $request->requisition_item_id)
             ->get();
 
-           
+
 
             $error_count = 0;
             $messages = '<ul class="pl-0 text-white">';

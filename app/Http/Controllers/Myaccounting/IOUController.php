@@ -236,9 +236,11 @@ class IOUController extends BaseController
     {
         $data['status'] = 'error';
         try {
-            $data['iou'] = IOU::with('po','employee','approver','debit_coa','credit_coa')->findOrFail($id);
+            $data['iou'] = IOU::with('po','employee','iou_approver','approver','paid_by','debit_coa','credit_coa','unit')->findOrFail($id);
             if($data['iou'])
             {
+                $data['iou']->iou_date = date('d-M-Y',strtotime( $data['iou']->iou_date));
+                $data['print_date'] = date('d-M-Y');
                 $data['status'] = 'success';
             }
         } catch (\Throwable $th) {

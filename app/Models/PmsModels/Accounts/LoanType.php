@@ -24,6 +24,16 @@ class LoanType extends Model
         'created_at', 'updated_at'
     ];
 
+    public static $type = [
+        1 => 'Short Term Loan',
+        2 => 'Long Term Loan',
+        3 => 'Lease'
+    ];
+
+    const TYPE_STL = 1;
+    const TYPE_LTL = 2;
+    const TYPE_LEASE = 3;
+
     public function loans()
     {
         return $this->hasMany(Loan::class);

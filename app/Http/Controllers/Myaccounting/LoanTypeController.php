@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Myaccounting;
 
-use App\Http\Controllers\Controller;
+use App;
 use Illuminate\Http\Request;
 
-use \App\Models\PmsModels\Accounts\LoanType;
+use Illuminate\Support\Facades\DB;
 
-use App,DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use \App\Models\PmsModels\Accounts\LoanType;
 
 class LoanTypeController extends Controller
 {

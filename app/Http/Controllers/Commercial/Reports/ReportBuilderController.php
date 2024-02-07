@@ -1775,8 +1775,11 @@ class ReportBuilderController extends Controller
 
     public function import_vat_return_report($input)
     {
+
         $data = collect([]);
         $from_date = $to_date = '';
+        $type = isset($input['consignment_type']) ? ($input['consignment_type'] == 1 ? 'Local' : 'Foreign') : 'Local';
+
         if(isset($input['from_date']) && !empty($input['from_date']))
         {
             $from_date = $input['from_date'];
@@ -1796,18 +1799,29 @@ class ReportBuilderController extends Controller
         ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','btb.lc_number as ilc_number',
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
-        'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        'be.entry_date as bed',DB::raw("COALESCE(im.hscode,be.hs_code) as hs_code"),'im.assessment as assesment_date','bnk.short_code as bank',DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
-        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
-        ->whereNotNull('im.assessment')
+        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id
+        WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
+
         ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
             $q->whereIn('btb.file_id',$input['file_no']);
-        })
-        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
-            $q->whereBetween('im.assessment',[$from_date,$to_date]);
-        })
-        ->orderBy('im.assessment')
-        ->get();
+        });
+        if($type == 'Foreign')
+        {
+            $consignments->whereNotNull('im.assessment')
+            ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+                $q->whereBetween('im.assessment',[$from_date,$to_date]);
+            })
+            ->orderBy('im.assessment','asc');
+        }else{
+            $consignments->whereNull('im.assessment')->where('btb.lc_status','Local')
+            ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+                $q->whereBetween('im.transp_doc_date',[$from_date,$to_date]);
+            })
+            ->orderBy('im.transp_doc_date','asc');
+        }
+        $consignments = $consignments->get();
 
         $focs = DB::table('mbmcomm.import_foc as imf')
         ->leftJoin('cm_file as f','imf.file_id','f.id')
@@ -1819,20 +1833,31 @@ class ReportBuilderController extends Controller
         'imf.package as pkg','imf.value','imf.quantity as fabric_qty',DB::raw("'-' as company"),DB::raw("'-' as ben"),
         DB::raw("'-' as bed"),DB::raw("'-' as hs_code"),'imf.assesment_date',DB::raw("'-' as bank"),DB::raw("CASE WHEN imf.item_id = '2' THEN 'ACC'
         WHEN imf.item_id = '1' THEN 'FAB' ELSE 'FAB & ACC' END AS item"),DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = imf.file_id LIMIT 1) as buyer"))
-        ->whereNotNull('imf.assesment_date')
+
         ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
             $q->whereIn('imf.file_id',$input['file_no']);
-        })
-        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
-            $q->whereBetween('imf.assesment_date',[$from_date,$to_date]);
-        })
-        ->orderBy('imf.assesment_date')
-        ->get();
+        });
+        if($type == 'Foreign')
+        {
+            $focs->whereNotNull('imf.assesment_date')
+            ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+                $q->whereBetween('imf.assesment_date',[$from_date,$to_date]);
+            })
+            ->orderBy('imf.assesment_date');
+        }else{
+            $focs->whereNull('imf.assesment_date')
+            ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+                $q->whereBetween('imf.bl_date',[$from_date,$to_date]);
+            })
+            ->orderBy('imf.bl_date','asc');
+        }
+        $focs = $focs->get();
         $data = $data->merge($consignments);
         $data = $data->merge($focs);
-
-        return collect($data)->sortBy(function($col) {
+        return $type == 'Foreign' ? collect($data)->sortBy(function($col) {
             return $col->assesment_date;
+        })->values() : collect($data)->sortBy(function($col) {
+            return $col->bl_date;
         })->values();
 
     }

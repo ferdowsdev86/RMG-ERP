@@ -56,6 +56,7 @@ class CalcShortTermLoan
     private function _generateShortTermLoanRow()
     {
         $startDate = $this->_draw_date;
+        
         for($i = 0; $i <= count($this->_quarter_end_dates) - 1; $i++) {
             $this->_days_in_quarter[$i] = $startDate->diffInDays($this->_quarter_end_dates[$i]);
             $startDate = Carbon::parse($this->_quarter_end_dates[$i]);
@@ -104,28 +105,51 @@ class CalcShortTermLoan
     {
         $year = $this->_draw_year;
         $quarterQuantity = ceil($this->_method_actual / $this->_daysInAQuarter);
-        
-        // generate available quarter end date
-        for($i = 0; $i <= 11; $i++) {
-            if (count($this->_quarter_end_dates) == $quarterQuantity) break;
 
+        // cheek draw month matches any quarter month
+        $quarterStartAtKey = array_search($this->_draw_month, $this->quarter_months);
+        // dd($this->_draw_month, $this->quarter_months, $quarterStartAtKey);
+        if ($quarterStartAtKey === false) throw new \App\Exceptions\UserDisplayableException("Something went wrong while calculating quarter dates");
+        
+        for ($i = $quarterStartAtKey; $i <= count($this->quarter_months) - 1; $i++) {
             $month = $this->quarter_months[$i];
             if ($i == 4) $year++;
             if ($i == 8) $year++;
             $date = Carbon::createFromDate($year, $month, 1)->lastOfMonth();
-            if ($date->gte($this->_draw_date)) {
+            if ($date->gte($this->_draw_date) && $date->lte($this->_maturity_date)) {
                 $this->_quarter_end_dates[] = $date->format('Y-m-d');
             }
         }
+        
+        if ($this->_quarter_end_dates[count($this->_quarter_end_dates) - 1] != $this->_maturity_date) {
+            $this->_quarter_end_dates[] = $this->_maturity_date;
+        }
+        // dd($this->_quarter_end_dates);
+        // dd($quarterStartAtKey,count($this->quarter_months),$this->quarter_months);
+        
+        // // generate available quarter end date
+        // for($i = 0; $i <= 11; $i++) {
+        //     if (count($this->_quarter_end_dates) == $quarterQuantity) break;
 
-        $lastKey = count($this->_quarter_end_dates) - 1;
+        //     $month = $this->quarter_months[$i];
+        //     if ($i == 4) $year++;
+        //     if ($i == 8) $year++;
+        //     $date = Carbon::createFromDate($year, $month, 1)->lastOfMonth();
+        //     if ($date->gte($this->_draw_date)) {
+        //         $this->_quarter_end_dates[] = $date->format('Y-m-d');
+        //     }
+        // }
 
-        $diffInDays = Carbon::parse($this->_quarter_end_dates[$lastKey])->diffInDays($this->_maturity_date);
-        if ($diffInDays != 0) {
-            $this->_quarter_end_dates[$lastKey] = $this->_maturity_date;
+        // $lastKey = count($this->_quarter_end_dates) - 1;
 
-            $this->_days_in_quarter[$lastKey] = $diffInDays;
-        };
+        // $diffInDays = Carbon::parse($this->_quarter_end_dates[$lastKey])->diffInDays($this->_maturity_date);
+        // if ($diffInDays != 0) {
+        //     $this->_quarter_end_dates[$lastKey] = $this->_maturity_date;
+
+        //     $this->_days_in_quarter[$lastKey] = $diffInDays;
+        // };
+
+        // dd($this->_quarter_end_dates, $this->_days_in_quarter);
     }
 
     private function _generateMonthEndDate()

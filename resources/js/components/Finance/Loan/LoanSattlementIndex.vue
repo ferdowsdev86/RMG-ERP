@@ -1,0 +1,378 @@
+<template>
+    <div>
+        <div class="row">
+            <div class="col">
+                <label for="loan-type">Loan Type</label>
+                
+                <v-select
+                    v-model="fields.loan_type"
+                    label="name"
+                    :reduce="item => item.value"
+                    :options="attributes.loan_types"
+                    id="loan_type"
+                    placeholder="Type to search Loan Type"
+                    @input="loanTypeChanged"
+                >
+                </v-select>
+            </div>
+            <div class="col">
+                <label for="loan-type">Loan</label>
+                
+                <v-select
+                    v-model="fields.loan"
+                    label="name"
+                    :reduce="item => item.id"
+                    :options="loans"
+                    id="loan_type"
+                    placeholder="Type to search Loan"
+                    @input="loanChanged"
+                >
+                </v-select>
+            </div>
+        </div>
+
+        <div class="row pt-5" v-if="loading" style="min-height: 300px;">
+            <div class="col">
+                <div id="container-loader">
+                    <div id="one"></div>
+                    <div id="two"></div>
+                    <div id="three"></div>
+                </div>
+                <div id="four"></div>
+                <div id="five"></div>
+                <div id="six"></div>
+                <div id="seven"></div>
+            </div>
+            
+        </div>
+        <div class="row pt-5" v-if="loan != null">
+            <div class="col">
+                <table class="table table-bordered table-sm">
+                    <thead>
+                        <tr>
+                            <th colspan="4" class="text-center">
+                                <h2>Loan Details</h2>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th>Name</th>
+                            <td>: {{ loan.name }}</td>
+                            <th>Code</th>
+                            <td>: {{ loan.code }}</td>
+                        </tr>
+                        <tr>
+                            <th>Draw Date</th>
+                            <td>: {{ loan.draw_date }}</td>
+                            <th>Maturity Date</th>
+                            <td>: {{ loan.maturity_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Settlement Date</th>
+                            <td>: {{ loan.satelment_date }}</td>
+                            <th>Method Actual</th>
+                            <td>: {{ loan.method_actual }}</td>
+                        </tr>
+                        <tr>
+                            <th>Principle Amount</th>
+                            <td>: {{ loan.principal }}</td>
+                            <th>Interest Rate</th>
+                            <td>: {{ loan.interest_rate }}%</td>
+                        </tr>
+                        <tr>
+                            <th>Interest Amount</th>
+                            <td>: {{ loan.interest_amount }}</td>
+                            <th>Daily Interest Amount</th>
+                            <td>: {{ loan.daily_interest_rate }}</td>
+                        </tr>
+                        
+                    </thead>
+                </table>
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th class="text-center" colspan="6">
+                                <h3>Pricipal Amount Payment</h3>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th>Name</th>
+                            <th>Code</th>
+                            <th>Principal Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                       <tr>
+                            <td>{{ loan.name }}</td>
+                            <td>{{ loan.code }}</td>
+                            <td>{{ loan.principal }}</td>
+                            <td><button type="btn btn-sm btn-info" v-if="loan.is_sattle == '0'" @click="confirmPayment()">Payment</button></td>
+                       </tr>
+                    </tbody>
+                </table>
+                <!-- <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th class="text-center" colspan="6">
+                                <h3>{{ fields.loan_type == 1 ? 'Quarterly' : fields.loan_type == 3 ? 'Monthly' : '' }} Interest Installments</h3>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th>Installment #</th>
+                            <th>Date</th>
+                            <th>Number of Days</th>
+                            <th>Interest Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template v-if="loan.interests.length > 0">
+                            <tr v-for="(interest, i) in loan.interests" :key="i">
+                                <td>{{ interest.installment_no }}</td>
+                                <td>{{ interest.installment_at }}</td>
+                                <td>{{ interest.num_of_days }}</td>
+                                <td>{{ interest.interest_amount }}</td>
+                                <td>{{ interest.journal_status.toUpperCase() }}</td>
+                                <td><button type="btn btn-sm btn-info" @click="confirmPayment(interest)">Payment</button></td>
+                            </tr>
+                        </template>
+                        <template v-else>
+                            <tr>
+                                <td colspan="5" class="text-center">No Quarterly Interest Found.</td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table> -->
+            </div>
+        </div>
+
+        <div v-if="loan" class="modal fade apps-modal apps-data-modal" id="paymentConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 50%; left: 17%; border-radius: 10px;min-height: 200px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <!-- <button type="button" class="close" aria-label="Close" @click="cancelConfirmation"><i class="fa fa-times"></i></button> -->
+                    <div class="content-area p-4" id="printable-area">
+                        <h4 class="font-weight-bold text-center">Principal Amount Payment</h4>
+                        <hr>
+                        <div id="loaded-content">
+                            <div class="item_section">
+                                <div class="row">
+                                    <div class="col pt-0" style="height:auto; overflow:auto; text-align: center;">Are you sure, you want to payment the principal amount {{ loan.principal }} for {{ loan.name }} [{{ loan.code }}]</div>
+                                </div>
+                                <template v-if="modalLoading">
+                                    <div class="col text-center">
+                                        <h4>Please wait...</h4>
+                                    </div>
+                                </template>
+                                <template v-else>
+                                    <div class="row mt-5">
+                                        <div class="col"></div>
+                                        <div class="col">
+                                            <button class="btn btn-danger btn-sm mr-3" style="min-width: 75px;" @click="cancelConfirmation">No</button>
+                                            <button class="btn btn-success btn-sm" style="min-width: 75px;" @click="acceptConfirmation">Confirm</button>
+                                        </div>
+                                        <div class="col"></div>
+                                    </div>
+                                </template>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "QuarterlyLoanProcessIndex",
+    data() {
+        return {
+            base_url: window.location.origin,
+            fields: {
+                loan_type: null,
+                loan: null,
+            },
+            loans: [],
+            loan: null,
+            loading: false,
+            modalLoading: false,
+            installment: null
+        };
+    },
+    props: ["attributes"],
+    methods: {
+        loanTypeChanged() {
+            this.fields.loan = null;
+            this.loan = null;
+            // if (this.fields.loan_type == '1') {
+                axios.post('/accounting/get-loans-by-type', { type: this.fields.loan_type })
+                    .then(response => {
+                        this.loans = response.data;
+                    })
+                    .catch(error => console.log(error));
+            // }
+        },
+        loanChanged() {
+            this.loan = null;
+            this.loading = true;
+
+            // if (this.fields.loan_type == '1') {
+                axios.get(`/accounting/loans/${this.fields.loan}`)
+                    .then(response => {
+                        this.loan = response.data.data.loan;
+                        this.loading = false;
+                    })
+                    .catch(error => {
+                        console.log(error);
+                        this.loading = false;
+                    });
+            // }
+        },
+        confirmPayment() {
+            console.log('hello')
+            // this.$nextTick(() => {
+                $("#paymentConfirmationModal").modal('show');
+            // });
+            
+        },
+        acceptConfirmation() {
+            this.modalLoading = true;
+            axios.post(`/accounting/loans/${this.loan.id}/paid`)
+                .then(response => {
+                    if (response.data.type == 'success') {
+                        this.loanChanged();
+                        $("#paymentConfirmationModal").modal('hide');
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch(error => {
+                    // console.log(error.response.data.message)
+                    this.modalLoading = false;
+                    if (error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, "error");
+                    }
+                });
+        },
+        cancelConfirmation() {
+            this.installment = null;
+            $("#paymentConfirmationModal").modal('hide');
+        },
+    }
+};
+</script>
+<style scoped>
+/* table,
+th,
+tr,
+td {
+    border: 1px solid black;
+} */
+.empty-cell {
+    border: none;
+    background: white;
+}
+.total {
+    background: yellow;
+}
+.delivery_date {
+    width: 100px !important;
+}
+.custom-control-label {
+    min-width: 45px;
+}
+
+.report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    overflow: auto;
+    top: 0;
+}
+
+#report-section table thead tr th {
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid #ccc;
+}
+.sticky-head {
+    position: sticky;
+    top: 0;
+    background: white;
+}
+
+#printArea table thead tr th {
+    border-bottom: none !important;
+}
+.custom-control {
+    padding-top: 4px;
+}
+
+.table-warning {
+    background-color: #fff271;
+}
+.table-danger {
+    background-color: #ff7775;
+}
+.table-success {
+    background-color: #4ac223;
+}
+@media print {
+    .text-block {
+        white-space: nowrap !important;
+        width: 80px !important;
+    }
+    .total {
+        background: yellow;
+    }
+    .delivery_date {
+        width: 100px !important;
+    }
+    .empty-cell {
+        border: none;
+    }
+}
+.text-block {
+    white-space: nowrap;
+    width: 80px;
+}
+.text-block-extra {
+    width: 200px;
+}
+.bg-yellow {
+    background: yellow;
+}
+.modal {
+    background: rgba(0, 0, 0, 0.5) !important;
+}
+.icon-input {
+    margin-bottom: 10px;
+    position: relative;
+    float: right;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.custom-table td{
+    white-space:nowrap;
+}
+
+.btn {
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.btn-info {
+    background: #02d1ff;
+}
+</style>

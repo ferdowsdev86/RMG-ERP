@@ -1431,14 +1431,22 @@ class RequestProposalController extends Controller
             $total_items = count($requisition->requisitionItems);
             $count_items = 0;
             $new_requisitions = [];
+            $replacements = [
+                'MBM-2' => 'MBM2',
+                'CEW-1' => 'CEW1',
+                'FCL-1' => 'FCL1',
+                'FCL-2' => 'FCL2',
+                'CEW-2' => 'CEW2'
+            ];
             foreach ($request->formdata as $value) {
-                $prefix = 'RQ-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->unit->hr_unit_short_name.'-';
+                $prefix = 'RQ-'.date('y', strtotime(date('Y-m-d'))).'-'.(str_replace(array_keys($replacements), array_values($replacements), $requisition->unit->hr_unit_short_name)).'-';
                 $refNo = $this->referenceNo($prefix);
                 $clonedRequisition = new Requisition;
                 $clonedRequisition->fill($requisition->toArray());
                 $clonedRequisition['requisition'] = uniqueStringGenerator();
                 $clonedRequisition['reference_no'] = $refNo;
                 $clonedRequisition['parent_id'] =  $requisition->id;
+                $clonedRequisition['has_child'] =  0;
                 $clonedRequisition->save();
                 $new_requisitions[] = $clonedRequisition['reference_no'];
                 foreach ($value['requisition_item_id'] as $item) {

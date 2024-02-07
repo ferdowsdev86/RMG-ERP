@@ -2,34 +2,35 @@
 
 namespace App\Http\Controllers\Pms;
 
-use App\Http\Controllers\Controller;
-
-use App\Models\PmsModels\Product;
-use App\Models\Hr\Department;
-use App\Models\PmsModels\Requisition;
-use App\Models\PmsModels\RequisitionDelivery;
-use App\Models\PmsModels\RequisitionDeliveryItem;
-use App\Models\PmsModels\RequisitionItem;
-use App\Models\PmsModels\RequisitionTracking;
-use App\Models\PmsModels\RequisitionType;
-use App\Models\PmsModels\Suppliers;
-use App\Models\PmsModels\Warehouses;
-use App\Models\PmsModels\Notification;
-use App\Models\PmsModels\Category;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\PmsModels\InventoryModels\InventorySummary;
-use App\Models\PmsModels\InventoryModels\InventoryDetails;
-use App\Models\PmsModels\InventoryModels\InventoryLogs;
-use App\Models\FixedAssets\FixedAssetBatch;
-use App\Models\FixedAssets\FixedAssetBatchItem;
-use App\Models\PmsModels\Accounts\CostCentre;
 use \App\User;
 
+use DataTables;
+use DB,Validator, Str;
 use Illuminate\Http\Request;
+use App\Models\Hr\Department;
+use App\Models\PmsModels\CcAgCoa;
+use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
+use App\Models\PmsModels\Suppliers;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Warehouses;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
-use DB,Validator, Str;
-use DataTables;
+use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\Notification;
+use App\Models\PmsModels\RequisitionItem;
+use App\Models\PmsModels\RequisitionType;
+use App\Models\FixedAssets\FixedAssetBatch;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\RequisitionDelivery;
+use App\Models\PmsModels\RequisitionTracking;
+
+use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\RequisitionDeliveryItem;
+use App\Models\PmsModels\InventoryModels\InventoryLogs;
+use App\Models\PmsModels\InventoryModels\InventoryDetails;
+use App\Models\PmsModels\InventoryModels\InventorySummary;
 
 class StoreController extends Controller
 {
@@ -508,9 +509,9 @@ class StoreController extends Controller
             'relUsersList.employee.department',
             'approvedBy',
         ])
-        ->when(isset(auth()->user()->employee->as_unit_id), function($query){
-            return $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
-        })
+        // ->when(isset(auth()->user()->employee->as_unit_id), function($query){
+        //     return $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
+        // })
         ->when(strtotime($from)>0, function($query) use($from){
             return $query->whereDate('requisition_date', '>=', $from);
         })
@@ -540,7 +541,8 @@ class StoreController extends Controller
         ])
         ->when(!datatableOrdering(), function($query){
             return $query->orderby('reference_no', 'desc');
-        })->where('has_child',0);
+        });
+        // ->where('has_child',0);
         // ->where('reference_no','RQ-24-MBM-000396');
 
         $options = [
@@ -940,20 +942,30 @@ class StoreController extends Controller
     public function confirmDelivery($id){
 
         //Make prefix for confirm delivery.
-        $prefix='CD-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-        $refNo=uniqueCode(14,$prefix,'pms.requisition_deliveries','id');
+
 
         $userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
         $userDepartments = auth()->user()->priorities->pluck('hr_department_id')->toArray();
         $userSections = auth()->user()->priorities->pluck('hr_section_id')->toArray();
 
         //Find requistion.
-        $requisition=Requisition::with('relUsersList')
+        $requisition=Requisition::with(['relUsersList','unit'])
         ->whereHas('relUsersList.employee', function($query) use($userUnits, $userDepartments, $userSections){
             return $query->whereIn('as_unit_id', $userUnits)
                          ->whereIn('as_department_id', $userDepartments);
         })
         ->findOrFail($id);
+
+        $prefix='CD-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->unit->hr_unit_short_name.'-';
+        $replacements = [
+            'MBM-2' => 'MBM2',
+            'CEW-1' => 'CEW1',
+            'FCL-1' => 'FCL1',
+            'FCL-2' => 'FCL2',
+            'CEW-2' => 'CEW2'
+        ];
+        $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
+        $refNo=uniqueCode(14,$prefix,'pms.requisition_deliveries','id');
         //Make title.
         $title = 'Store Inventory Confirm Delivery to: '.$requisition->relUsersList->name;
 
@@ -1003,8 +1015,7 @@ class StoreController extends Controller
                 }
             }
 
-            $costCentres = getCostCentres(true);
-
+            $costCentres = getUnitCostCentres(false);
             return view('pms.backend.pages.store.store-inventory-delivery', compact('title', 'requisitionItems', 'requisition', 'refNo', 'costCentres'));
 
         }catch (\Throwable $th){
@@ -1019,7 +1030,7 @@ class StoreController extends Controller
     */
 
     public function confirmDeliverySubmit(Request $request){
-        dd($request->all());
+// dd($request->all());
         $this->validate($request, [
             'delivery_qty'  => "required|array|min:1",
             'delivery_date' => 'required|date',
@@ -1052,20 +1063,23 @@ class StoreController extends Controller
             $requisitionId = $request->requisition_id;
             $requisition = Requisition::findOrFail($requisitionId);
 
-            if($requisition->purchaseOrders->count() > 0){
-                $cost_centre_id = $requisition->purchaseOrders[0]->purchaseOrder->cost_centre_id;
-            }else{
-                $cost_centre_id = CostCentre::where([
-                    'hr_unit_id' => $requisition->relUsersList->employee->as_unit_id,
-                    'hr_department_id' => $requisition->relUsersList->employee->as_department_id,
-                ])->first()->id;
-            }
+            $cc_ag_coa  = CcAgCoa::whereIn('cc_id',collect($request->cost_centre_id)->unique()->filter()->all())->get();
+
+            // if($requisition->purchaseOrders->count() > 0){
+            //     $cost_centre_id = $requisition->purchaseOrders[0]->purchaseOrder->cost_centre_id;
+            // }else{
+            //     $cost_centre_id = CostCentre::where([
+            //         'hr_unit_id' => $requisition->hr_unit_id,
+            //         'hr_department_id' => $requisition->relUsersList->employee->as_department_id,
+            //     ])->first()->id;
+            // }
 
             $project = isset($requisition->projectTask->id);
-            $purchaseOrder = PurchaseOrder::whereHas('purchaseOrderRequisitions', function($query) use($requisitionId){
+            $purchaseOrder = PurchaseOrder::with(['relPurchaseOrderItems','relPurchaseOrderItems.inventory_coa','relPurchaseOrderItems.cwip_coa'])->whereHas('purchaseOrderRequisitions', function($query) use($requisitionId){
                 return $query->where('requisition_id', $requisitionId);
             })
             ->first();
+
             $requisitionDelivery = $this->storeRequisitionDelivery($request);
 
             $itemTotalDeliveryQty = 0;
@@ -1080,7 +1094,7 @@ class StoreController extends Controller
 
                     //Prepare pre-requisite data.
                     $product = Product::where('id',$productId)->first();
-                    $requisitionItem = RequisitionItem::where('requisition_id', $requisitionId)
+                    $requisitionItem = RequisitionItem::with(['product','material','product.category'])->where('requisition_id', $requisitionId)
                     ->where('product_id', $productId)
                     ->first();
 
@@ -1105,13 +1119,13 @@ class StoreController extends Controller
 
                     $requisitionItem->update(['delivery_qty' => $itemTotalDeliveryQty]);
 
-                    $unitPrice = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) use($requisitionItem){
+                    $goodsReceivedStock = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) use($requisitionItem){
                         return $query->where('requisition_id', $requisitionItem->requisition_id);
                     })
                     ->whereHas('relGoodsReceivedItems', function($query) use($requisitionItem){
                         return $query->where('product_id', $requisitionItem->product_id);
                     })
-                    ->first()->unit_amount;
+                    ->first();
 
                     $requisitionDeliveryItem = RequisitionDeliveryItem::create([
                         'requisition_delivery_id' => $requisitionDelivery->id,
@@ -1120,25 +1134,54 @@ class StoreController extends Controller
                         'delivery_qty' => $deliveryQty,
                     ]);
 
-                    if($requisitionItem->product->category->is_fixed_asset == 0 && $requisitionItem->product->category->is_cwip == 0 && !$project && $deliveryQty > 0){
-                        array_push($ledgerItems, [
-                            'cost_centre_id' => $cost_centre_id,
-                            'chart_of_account_id' => (isset($requisitionItem->product->cogs_account_id) && $requisitionItem->product->cogs_account_id > 0 ? $requisitionItem->product->cogs_account_id : accountDefaultSettings()['cogs_account']),
-                            'debit' => $deliveryQty*$unitPrice,
-                            'credit' => 0,
-                            'narration' => "Product Delivery :: COGS Debit",
-                            'type' => 'product-delivery',
-                            'source' => $requisitionDeliveryItem->id
-                        ]);
-                        array_push($ledgerItems, [
-                            'cost_centre_id' => $cost_centre_id,
-                            'chart_of_account_id' => (isset($requisitionItem->product->inventory_account_id) && $requisitionItem->product->inventory_account_id > 0 ? $requisitionItem->product->inventory_account_id : accountDefaultSettings()['inventory_account']),
-                            'debit' => 0,
-                            'credit' => $deliveryQty*$unitPrice,
-                            'narration' => "Product Delivery :: Inventory Credit",
-                            'type' => 'product-delivery',
-                            'source' => $requisitionDeliveryItem->id
-                        ]);
+                    $is_cwip = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->cwip_asset_account_id : 0;
+
+                    if($is_cwip == 0 && !$project && $deliveryQty > 0){
+                        $cost_centre_id = $request->cost_centre_id[$productId];
+                        $cogs_coa ='';
+                        if($requisition->type == 3)
+                        {
+                            $cat_id = $requisitionItem->material->mcat_id;
+                            $cat_type = 'App\Models\Inventory\MrMatarialCatagory';
+                        }else{
+                            $cat_id = $requisitionItem->product->category_id;
+                            $cat_type = 'App\Models\PmsModels\Category';
+                        }
+                        $cogs = collect($cc_ag_coa)
+                            ->where('cc_id',$request->cost_centre_id[$productId])
+                            ->where('cat_id',$cat_id)->where('cat_type',$cat_type);
+                        if($cogs->count() > 0)
+                        {
+                            $cogs_coa = $cogs->first();
+                        }
+                        // dd($cogs_coa);
+
+                        $inventory_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_account_id : '';
+
+                        if($cogs_coa && $inventory_coa_id)
+                        {
+
+                            $unit_price = $goodsReceivedStock->total_amount/$goodsReceivedStock->received_qty;
+                            $amount = number_format($unit_price * $deliveryQty,2,'.','');
+                            array_push($ledgerItems, [
+                                'cost_centre_id' => $cost_centre_id,
+                                'chart_of_account_id' => $cogs_coa->coa_id,
+                                'debit' => $amount,
+                                'credit' => 0,
+                                'narration' => 'Product Delivery :: '.$cogs_coa->coa->name.' Debit',
+                                'type' => 'product-delivery',
+                                'source' => $requisitionDeliveryItem->id
+                            ]);
+                            array_push($ledgerItems, [
+                                'cost_centre_id' => $cost_centre_id,
+                                'chart_of_account_id' => $inventory_coa_id,
+                                'debit' => 0,
+                                'credit' => $amount,
+                                'narration' => "Product Delivery :: ".(collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_coa->name : '')." Credit",
+                                'type' => 'product-delivery',
+                                'source' => $requisitionDeliveryItem->id
+                            ]);
+                        }
                     }
 
                     $result = $this->updateInventoryAndLog($request, $product, $deliveryQty, $request->warehouse_id[$productId], $requisitionDelivery->reference_no);

@@ -1422,6 +1422,7 @@ class RequisitionController extends Controller
                             'estimate_total_price' => $requisition->total_amount,
                             'discount'        => 0,
                             'vat'             => 0,
+                            'is_send'         => 'yes',
                             'gross_price'     => $requisition->total_amount,
                             'estimate_gross_price'     => $requisition->total_amount,
                             'is_service'      => $requisition->type == 3 ? 0 : 1,

@@ -64,7 +64,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        return $this->buyerSalaryProcess();
+        // return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3384,7 +3384,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2023-12-01';
+        $start_date = '2024-01-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -3491,6 +3491,7 @@ class TestXYZController extends Controller
         }
         // process salary
         $queue = (new ProcessBuyerSalary($buyer, $month, $year, $asIds))
+        ->onQueue('buyersalary')
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
 
@@ -3520,7 +3521,7 @@ class TestXYZController extends Controller
 
 
 
-        $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
         $insert = [
             

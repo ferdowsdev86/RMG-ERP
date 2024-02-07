@@ -995,7 +995,7 @@ public function billingPOAdvaneList()
             'goods_received_note_id'  => "required|max:100",
             'bill_amount'  => "required|max:100",
             'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048',
-            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048'
+            // 'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048'
         ]);
 
         $model=PurchaseOrder::where('id',$request->purchase_order_id)->first();
@@ -1052,16 +1052,15 @@ public function billingPOAdvaneList()
                 if (isset($exising_attachment) && !empty($exising_attachment->invoice_file)) {
                     if(file_exists(public_path($exising_attachment->invoice_file))){
                         unlink(public_path($exising_attachment->invoice_file));
+                        $invoice_file=$this->fileUpload($request->file('invoice_file'),'upload/purchase-order/invoice');
                     }
 
                     if(file_exists(public_path($exising_attachment->vat_challan_file))){
                         unlink(public_path($exising_attachment->vat_challan_file));
+                        $vat_challan_file=$this->fileUpload($request->file('vat_challan_file'),'upload/purchase-order/vat-chalan');
                     }
                 }
 
-                $invoice_file=$this->fileUpload($request->file('invoice_file'),'upload/purchase-order/invoice');
-
-                $vat_challan_file=$this->fileUpload($request->file('vat_challan_file'),'upload/purchase-order/vat-chalan');
             }
 
             $PurchaseOrderAttachment=PurchaseOrderAttachment::updateOrCreate(

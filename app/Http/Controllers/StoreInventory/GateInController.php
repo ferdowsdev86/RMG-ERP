@@ -680,9 +680,10 @@ class GateInController extends Controller
         try {
             $permittedUnit = auth()->user()->unit_permissions();
             $query = DB::table('mbm_store_inventory.gate_in_details as gid')
-                        ->select('gi.receive_date', 'gi.id as gi_id', 'gi.unit_id', 'gi.mr_supplier_id', 'gi.mr_buyer_b_id', 'gi.inv_no', 'btb.lc_number', 'gid.pi_id', 'gid.clr_id', 'moe.order_code', 'gid.art_id', 'ms.stl_no', 'gid.mr_cat_item_id', 'gid.receive_qty', 'gi.package', 'gi.pkg_uom_id', 'gid.roll_qty', 'gid.garment_qty', 'gi.gate_in_code')
+                        ->select('gi.receive_date', 'gi.id as gi_id', 'gi.unit_id', 'gi.mr_supplier_id', 'gi.mr_buyer_b_id', 'gi.inv_no', 'btb.lc_number', 'gid.pi_id', 'gid.clr_id', 'moe.order_code', 'stl.stl_no as stl', 'gid.art_id', 'ms.stl_no', 'gid.mr_cat_item_id', 'gid.receive_qty', 'gi.package', 'gi.pkg_uom_id', 'gid.roll_qty', 'gid.garment_qty', 'gi.gate_in_code', DB::raw("CASE WHEN gi.direct_status = 0 THEN 'Gate In' ELSE 'Direct Gate In' END as `gate_in_type`"))
                         ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'gid.gate_in_id')
                         ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'gid.order_id')
+                        ->leftJoin('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
                         ->leftJoin('mr_style as ms', 'ms.stl_id', 'gid.stl_id')
                         ->leftJoin('mbmcomm.import_master as im', 'im.id', 'gi.import_master_id')
                         ->leftJoin('mbmcomm.btb_master as btb', 'btb.id', 'im.btb_master_id')
@@ -738,14 +739,10 @@ class GateInController extends Controller
             $results = $results->map(function ($result) use ($units, $pis, $uoms, $fabricGIds, $accessoriesGIds, $accessoriesDetails, $tapes, $sizes, $shades, $texs, $suppliers, $colors, $items, $buyers, $articles, &$serial, &$data) {
                 $result->unit = $units[$result->unit_id]['hr_unit_short_name'];
                 $result->supplier = $suppliers[$result->mr_supplier_id]->sup_name;
-
                 $result->category = isset($fabricGIds[$result->gi_id]) ? 'Fabric' : 'Accessories';
-
                 $result->invoice = $result->inv_no;
-
                 $result->pi = !is_null($result->pi_id) && isset($pis[$result->pi_id]) ? $pis[$result->pi_id]['pi_no'] : null; 
                 $result->booking = !is_null($result->pi_id) && isset($pis[$result->pi_id]) ? $pis[$result->pi_id]['total_pi_qty'] : null; 
-
                 $color = $colors[$result->clr_id]??null;
                 $clr_name = '';
                 if ($color) {
@@ -759,27 +756,20 @@ class GateInController extends Controller
                         $clr_name .= '-'.$color->clr_addt_name;
                     }
                 }
-               
                 $result->color = $clr_name;
-
                 $item = $items[$result->mr_cat_item_id];
-
                 $result->item = $item->item_name;
                 $result->description = $item->description;
-
                 $result->category = $item->mcat_id == '1' ? 'Fabric' : 'Accessories'; 
-
                 $result->buyer = $buyers[$result->mr_buyer_b_id]->b_shortname;
                 $result->article = $result->art_id ? $articles[$result->art_id]->art_name : null;
                 $result->construction = $result->art_id ? $articles[$result->art_id]->construction : null;
                 $result->composition = $result->art_id ? $articles[$result->art_id]->composition : null;
-
                 $result->tape = isset($accessoriesDetails[$result->gi_id]) && isset($tapes[$accessoriesDetails[$result->gi_id]['tape_id']]) ? $tapes[$accessoriesDetails[$result->gi_id]['tape_id']]->tape_color : null;
                 $result->size = isset($accessoriesDetails[$result->gi_id]) && isset($sizes[$accessoriesDetails[$result->gi_id]['size_id']]) ? $sizes[$accessoriesDetails[$result->gi_id]['size_id']]->mr_product_pallete_name : null;
                 $result->shade = isset($accessoriesDetails[$result->gi_id]) && isset($shades[$accessoriesDetails[$result->gi_id]['shade_id']]) ? $shades[$accessoriesDetails[$result->gi_id]['shade_id']]->shade_name : null;
                 $result->tex = isset($accessoriesDetails[$result->gi_id]) && isset($shades[$accessoriesDetails[$result->gi_id]['tex_id']]) ? $texs[$accessoriesDetails[$result->gi_id]['tex_id']]->tex_name : null;
                 $result->po = isset($accessoriesDetails[$result->gi_id]) ? $accessoriesDetails[$result->gi_id]['po_no'] : null;
-
                 $result->serial = $serial;
 
                 $serial++;
@@ -791,8 +781,9 @@ class GateInController extends Controller
                     'Category' => $result->category,
                     'Supplier' => $result->supplier,
                     'Buyer' => $result->buyer,
+                    'Gate In Type' => $result->gate_in_type,
                     'Invoice' => $result->invoice,
-                    'Style' => $result->stl_no,
+                    'Style' => $result->stl_no ?? $result->stl,
                     'PO' => $result->po,
                     'PI' => $result->pi,
                     'Order' => $result->order_code,

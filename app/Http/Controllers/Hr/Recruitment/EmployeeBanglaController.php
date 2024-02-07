@@ -128,7 +128,8 @@ class EmployeeBanglaController extends Controller
                 'b.as_name',
                 'bn.hr_bn_father_name',
                 'b.as_contact',
-                'ben.bank_no'
+                'ben.bank_no', 
+                'b.as_status_date'
             ])
             ->leftJoin('hr_area AS a', 'a.hr_area_id', '=', 'b.as_area_id')
             ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', '=', 'b.associate_id')
@@ -170,7 +171,7 @@ class EmployeeBanglaController extends Controller
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->orderBy('ben.ben_current_salary','DESC')
             ->get();
-// dd($data);
+        // dd($data);
         $perm = false;
         if(auth()->user()->can('Manage Employee') || auth()->user()->hasRole('Super Admin')){
             $perm = true; 
@@ -256,6 +257,10 @@ class EmployeeBanglaController extends Controller
                 return $user->emp_adv_info_pres_house_no.', '.$user->emp_adv_info_pres_road.', '.$user->emp_adv_info_pres_po;
                 
             })
+            ->addColumn('as_status_date', function($user){
+                return $user->as_status != 1?$user->as_status_date:'';
+                
+            })
             ->editColumn('action', function ($user) use($perm) {
 
                   $return = "<a href=></a> ";
@@ -272,7 +277,7 @@ class EmployeeBanglaController extends Controller
                 return $return;
             })
             ->rawColumns([
-                
+                'as_status_date',
                 'as_status',
                 'age',
                 'action',

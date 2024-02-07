@@ -2,6 +2,7 @@
 
 namespace App\Packages\Loan;
 
+use Illuminate\Support\Facades\Log;
 use App\Models\PmsModels\Accounts\Loan;
 
 class CreateInterestQuarterNMonth
@@ -10,7 +11,8 @@ class CreateInterestQuarterNMonth
     {
         // Quarterly
         foreach($data['data']['short_term_loan_interest']['quarterly'] as $item) {
-            $data['loan']->interests()->create($item);
+            $x = $data['loan']->interests()->create($item);
+            Log::debug(print_r($x->toArray(), true));
         }
 
         // Monthly

@@ -90,7 +90,7 @@
                                 <table class="table table-bordered c-table" width="100%">
                                     <tbody>
                                         <tr>
-                                            <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Micellaneous</b></td>
+                                            <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Miscellaneous</b></td>
                                         </tr>
                                         <template v-for="(group,i) in groups">
                                             <template v-for="(category,j) in group">
@@ -165,11 +165,31 @@
                                         </tr>
                                     </tbody>
                                     <tfoot>
-                                        <tr>
+                                        <template v-if="parseFloat(discount_amount) > 0">
+                                            <tr>
+                                                <td style="text-align: right;font-weight: bold;border-right: 1px solid white;">TOTAL</td>
+                                                <td style="text-align: right;font-weight: bold;border-left: 1px solid white; border-right: 1px solid white;" >Tk </td>
+                                                <td style="text-align: right;font-weight: bold;border-left: 1px solid white;" >{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(sub_total) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="text-align: right;font-weight: bold;border-right: 1px solid white;">ITC LESS (-)</td>
+                                                <td style="text-align: right;font-weight: bold;border-left: 1px solid white; border-right: 1px solid white;" >Tk </td>
+                                                <td style="text-align: right;font-weight: bold;border-left: 1px solid white;" >{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(discount_amount) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="text-align: right;font-weight: bold;border-right: 1px solid white;">GRAND TOTAL</td>
+                                                <td style="text-align: right;font-weight: bold;border-left: 1px solid white; border-right: 1px solid white;" >Tk </td>
+                                                <td style="text-align: right;font-weight: bold;border-left: 1px solid white;" >{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(grand_total) }}</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
                                             <td style="text-align: right;font-weight: bold;border-right: 1px solid white;">GRAND TOTAL</td>
                                             <td style="text-align: right;font-weight: bold;border-left: 1px solid white; border-right: 1px solid white;" >Tk </td>
                                             <td style="text-align: right;font-weight: bold;border-left: 1px solid white;" >{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(grand_total) }}</td>
                                         </tr>
+                                        </template>
+
                                     </tfoot>
                                 </table>
                             </template>
@@ -190,6 +210,8 @@
               total_micellaneous_cost: 0,
               total_charge: 0,
               grand_total: 0,
+              sub_total: 0,
+              discount_amount: 0,
               alphabets:['A','B','C','D','E','F','G','H','I'],
               groups:[]
           };
@@ -198,10 +220,27 @@
          this.getCategories();
       },
       methods: {
+        sortExternalCategories(category)
+        {
+            return category.sort(function(a, b) {
+                // Convert both type_names to lowercase for case-insensitive sorting
+                let typeA = a.type_name.toLowerCase();
+                let typeB = b.type_name.toLowerCase();
+
+                // Compare type names
+                if (typeA < typeB) {
+                    return -1;
+                } else if (typeA > typeB) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            });
+        },
         async getCategories() {
             await axios.get('/bill_tracking/bill_receive/getCategories')
                 .then(response => {
-                    this.groups = this.item.billData.type === 'Internal' ? response.data.internal_categories : response.data.external_categories;
+                    this.groups = this.item.billData.type === 'Internal' ? response.data.internal_categories : this.sortExternalCategories(response.data.external_categories);
                     this.calculateTotal();
                 })
                 .catch(error => {
@@ -244,14 +283,16 @@
                 this.grand_total = parseFloat(grand_total).toFixed(2);
             }else{
                 Object.values(this.groups).forEach((type) => {
-                            let bill_child = this.item.billData.childs[parseInt(type.id)];
-                            type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
-                            if(parseFloat(type.amount) > 0)
-                            {
-                                grand_total += parseFloat(type.amount);
-                            }
+                    let bill_child = this.item.billData.childs[parseInt(type.id)];
+                    type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
+                    if(parseFloat(type.amount) > 0)
+                    {
+                        grand_total += parseFloat(type.amount);
+                    }
                 });
-                this.grand_total = parseFloat(grand_total).toFixed(2);
+                this.sub_total = parseFloat(grand_total).toFixed(2);
+                this.discount_amount = parseFloat(this.item.billData.discount_amount || 0).toFixed(2);
+                this.grand_total = (parseFloat(this.sub_total) - parseFloat(this.discount_amount || 0)).toFixed(2);
             }
 
           },

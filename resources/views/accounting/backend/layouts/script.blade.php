@@ -496,9 +496,20 @@
             });
             navigator.msSaveOrOpenBlob( blob, filename);
         }else{
-            downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
-            downloadLink.download = filename;
-            downloadLink.click();
+            // alert('ok');
+            // downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+            // downloadLink.download = filename;
+            // downloadLink.click();
+
+            var myBlob =  new Blob( [$(".export-table").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = filename;
+            a.click();
+            //adding some delay in removing the dynamically created link solved the problem in FireFox
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         }
     }
 </script>

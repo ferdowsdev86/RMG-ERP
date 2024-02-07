@@ -15,6 +15,7 @@ use App\Exceptions\UserDisplayableException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\ErpStore\ErpStockReport;
+use App\Exports\StoreInventory\ErpStore\InventoryTransaction;
 use App\Exports\StoreInventory\ErpStore\ReceiveIssueTransactionReport;
 
 class StockController extends Controller
@@ -510,7 +511,7 @@ class StockController extends Controller
 
             if ($request->has('action')) {
                 $heading = [];
-                return Excel::download(new ErpStockReport(
+                return Excel::download(new InventoryTransaction(
                     $data, 
                     [
                         'title' => $title,
@@ -591,7 +592,6 @@ class StockController extends Controller
 
     public function eprInventoryStock(Request $request)
     {
-        // dd($request->all());
         try {
             if (!$request->has('unit') || is_null($request->unit)) {
                 throw new UserDisplayableException("Please provide a Unit.");
@@ -898,12 +898,17 @@ class StockController extends Controller
 
             if ($request->has('action')) {
                 $heading = [];
+                // dd($category);
+                $stocks = $stocks->map(function($stock) {
+                    // dd($stock);
+                    return collect($stock)->toArray();
+                });
 
                 return Excel::download(new ErpStockReport(
                     $stocks->toArray(), 
                     [
                         'title' => $title,
-                        'category' => $category,
+                        'category' => $category??'',
                         'item' => $item
                     ]
                 ), "erp-stock-report-of-$unit_name.xlsx");

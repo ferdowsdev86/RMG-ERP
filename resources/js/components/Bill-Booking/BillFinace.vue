@@ -1161,7 +1161,8 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     {
                         flag = true;
                         $.notify('No IOU Data Found','error');
-                    }else if(this.fieldsConfirm.iou_adjust === 2 && !this.fieldsConfirm.iou_id)
+                    }
+                    if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id)
                     {
                         flag = true;
                         $.notify('Please select IOU','error');

@@ -836,6 +836,21 @@ class BankAdviceController extends Controller
             ];
 
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
+            $buyer_ledger = (object)[
+                'supplier_id' => $value['buyer_id'],
+                'date' => date('Y-m-d'),
+                'debit' => 0,
+                'credit' => number_format($total_amount,2,'.',''),
+                'payment_type' => 'bank-transfer',
+                'payment_details' => 'Trade Receivable',
+                'notes' => $value['invoice_no']." trade receivable credit",
+                'bank_account_id' => 0,
+                'supplier_payment_id' => 0,
+                'exchange_rate_id' =>  $exchangeRateId,
+                'supplier_type'=> 9 //buyer
+            ];
+            $this->financeService->saveSupplierLedger($buyer_ledger,8);
+
             $export_master = ExportMaster::findOrFail($value['invoice_id']);
 
             if($export_master->type == 2)

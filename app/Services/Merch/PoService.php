@@ -248,7 +248,25 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
-        // dd($summery);
+        $getSeason = $request->season_code;
+        if(strlen($getSeason) == 4){
+            $seasonCode = substr($getSeason, 0, 2);
+            $poSeCode = $seasonCode == 'H1'?1:3;
+            $seasonYear = substr($getSeason, -2);
+            $poSeaon = $seasonYear.$poSeCode;
+            if($poSeaon != $summery['value']['season_code']){
+                return [
+                    'type' => 'error',
+                    'message' => $poSeaon.' - '.$summery['value']['season_code'].' Mismatch of PO season and style season!',
+                ];
+            }
+        }else{
+            return [
+                'type' => 'error',
+                'message' => 'System could not get PO season!',
+            ];
+        }
+        
         if ($summery['type'] == 'error') {
             return $summery;
         }
@@ -279,28 +297,39 @@ class PoService
             $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
         } else if (strpos($pages[0]->getText(), 'PPK PO ') !== false) {
             // size breakdown for details table
+            $ppkPoFlag = 1;
             $sizeBreakdown = $this->levPPKsizeBreakdown($pages, $summery['value']);
             if ($sizeBreakdown['type'] == 'error') {
-                return $sizeBreakdown;
-            }
-            if($sizeBreakdown['color'] != ''){
-
-                $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
-                $colorCode = $sizeBreakdown['color'];
-                $colorCodeExpl = explode('-', $colorCode);
-                if(isset($colorCodeExpl[1])){
-                    $colorId = $getClr[$colorCode] ?? '';
-                    if ($colorId == '') {
-                        $colorId = $this->po->insertColor($colorCode);
+                if($sizeBreakdown['message'] == 'Size not found!'){
+                    $sizeBreakdown = $this->levOldSizeBreakdown($pages);
+                    if ($sizeBreakdown['type'] == 'error') {
+                        return $sizeBreakdown;
                     }
-                    $summery['value']['clr_id'] = $colorId;
-                    $summery['value']['color_code'] = $colorCodeExpl[1];
+                    $ppkPoFlag = 0;
+                }else{
+                    return $sizeBreakdown;
                 }
-            }  
+            }
+            if($ppkPoFlag == 1){
+                if($sizeBreakdown['color'] != ''){
+                    $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
+                    $colorCode = $sizeBreakdown['color'];
+                    $colorCodeExpl = explode('-', $colorCode);
+                    if(isset($colorCodeExpl[1])){
+                        $colorId = $getClr[$colorCode] ?? '';
+                        if ($colorId == '') {
+                            $colorId = $this->po->insertColor($colorCode);
+                        }
+                        $summery['value']['clr_id'] = $colorId;
+                        $summery['value']['color_code'] = $colorCodeExpl[1];
+                    }
+                }  
 
-            $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
-            $summery['value']['selling_fob'] = $sizeBreakdown['carton_qty'] > 0?$summery['value']['selling_fob']/$sizeBreakdown['carton_qty']:$summery['value']['selling_fob'];
-            $summery['value']['carton_qty'] = $sizeBreakdown['carton_qty'];
+                $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
+                $summery['value']['selling_fob'] = $sizeBreakdown['carton_qty'] > 0?$summery['value']['selling_fob']/$sizeBreakdown['carton_qty']:$summery['value']['selling_fob'];
+                $summery['value']['carton_qty'] = $sizeBreakdown['carton_qty'];
+            }
+            
         } else {
             // size breakdown for details table
             $sizeBreakdown = $this->levOldSizeBreakdown($pages);
@@ -319,6 +348,7 @@ class PoService
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
+        
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
         return $this->po->poAutoInsert($dataFormat, $otherInfo);
@@ -355,6 +385,7 @@ class PoService
                 }
                 $getRegularInfo = $getRegularEx[1];
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+                
                 // po price
                 $remNewLine = preg_replace('/([\r\n\t])/', '', $page->getText());
                 if(strpos($remNewLine, 'EA(Carton)') !== false){
@@ -422,6 +453,14 @@ class PoService
                 if ($countryId == '') {
                     $countryId = $this->po->insertCountry($countryName, null);
                 }
+                // item description
+                if (strpos($page->getText(), 'Tarif Code') !== false) {
+                    $productDes = explode('Tarif Code', $page->getText());
+                    if(isset($productDes[1])){
+                        $productDes = array_values(array_filter(preg_split('/\r\n|\r|\n|\t/', $productDes[1])));
+                        $summery['item_description'] = $productDes[0]??'';
+                    }
+                }
                 // po price
                 if(isset($getRegularEx[1])){
                     $priceSection = explode('DAYS AT DC', $getRegularEx[1]);
@@ -435,7 +474,7 @@ class PoService
                         }
                     }
                 }
-
+                $summery['season_code'] = preg_replace("/[^0-9]/", "",$summery['season_code']);
                 $summery['po_delivery_country'] = $countryId;
                 $dataFormat['value'] = $summery;
                 $dataFormat['type'] = 'success';
@@ -537,12 +576,12 @@ class PoService
             // get description
             if (isset($styleColor[2])) {
                 $getDescriptionEx = preg_replace('/([\r\n\t\s])/', ' ', $styleColor[2]);
-
                 $getDesExp = explode($exFactoryDate, $getDescriptionEx);
-
+                $pattern = '/(\d{2}).(\d{2}).(\d{4})/';
+                $getDesExp[0] = trim(preg_replace($pattern, '', $getDesExp[0]));
                 $getDes = explode(' ', $getDesExp[0]);
                 if (count($getDes) > 1) {
-                    $summery['item_description'] = $getDes[0];
+                    $summery['item_description'] = $getDesExp[0]; // $getDes[0];
                 }
             }
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
@@ -613,7 +652,7 @@ class PoService
             if ($countryId == '') {
                 $countryId = $this->po->insertCountry($getCodeSplic[0], null);
             }
-
+            $summery['season_code'] = preg_replace("/[^0-9]/", "",$summery['season_code']);
             $summery['po_delivery_country'] = $countryId;
             $dataFormat['value'] = $summery;
             $dataFormat['type'] = 'success';
@@ -2316,6 +2355,7 @@ class PoService
     public function ovsSizeBreakDownFormat($texts, $request)
     {
         $summary = $this->ovsMainSummary($texts, $request);
+        // dd($summary);
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
         if($request->style == $summary['po_no']){
@@ -2372,6 +2412,7 @@ class PoService
                 $summary['po_delivery_country'] = $getCnt['country_id'];
                 // get all color section
                 $colors = $this->ovsSummaryColor($page, $summary['clr_codes'], $summary['po_colors']);
+                // dd($colors);
                 // shipment date
                 $shipEx = explode('Shipment Date', $page);
                 if(count($shipEx) > 1){
@@ -2631,8 +2672,14 @@ class PoService
         }else{
             $shipModeEx = explode('Means of Transport:', $texts);
             $shipExtract = 'Departure';
-            $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], $shipExtract));
-            $ship_mode = trim($shipModeExPos);
+            if(isset($shipModeEx[1])){
+                $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], $shipExtract));
+                $ship_mode = trim($shipModeExPos);
+            }else{
+                if(strpos($texts, 'SEA') !== false){
+                    $ship_mode = 'SEA';
+                }
+            }
         }
         if(strpos($ship_mode, 'SEA') !== false){
             $ship_mode = 'SEA';
@@ -2647,6 +2694,7 @@ class PoService
         }
         // colors
         $getColor = explode('Swatch', $texts);
+        // dd($getColor);
         $clrCode = [];
         $getPoColors = [];
         if(isset($getColor[1]) && strpos($getColor[1], 'Item Code') !== false){
@@ -2664,6 +2712,7 @@ class PoService
             if(isset($arrayClrCode[0])){
                 $clrCode = $arrayClrCode[0];
                 $clrCodeR = array_values(array_filter(preg_split('/\n|\t\n|\r\n?/', $getColorSub)));
+                // dd($clrCodeR);
                 foreach ($clrCodeR as $key => $value) {
                     $value = trim($value);
                     if($value != ''){
@@ -2680,7 +2729,22 @@ class PoService
                 }
             }
         }
-        
+
+        // if(count($getPoColors) != count($clrCode)){
+        if(count($getPoColors) == 1){
+            $replacePoClr = [];
+            $clrImport = implode('|', $clrCode);
+            foreach ($getPoColors as $key => $value) {
+                // $replacePoClr[] = preg_replace("[$clrImport]", '<br>', $value);
+                $poClr = preg_replace( "/$clrImport/", "¿", $value);
+                if(count($replacePoClr) == 0){
+                    $replacePoClr = array_values(array_filter(preg_split('/¿?/', $poClr)));
+                }else{
+                    array_merge($replacePoClr, array_values(array_filter(preg_split('/¿?/', $poClr))));
+                }
+            }
+            $getPoColors = [];
+        }
         $summary = [
             'po_no' => $po_no,
             'order_id' => $request->order_id,

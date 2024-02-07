@@ -85,7 +85,7 @@ class IJO extends BaseModel
             }
 
         })
-        ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code','u.name','u.associate_id',
+        ->select('po.*','q.reference_no as quotation_no','s.name as supplier_name','s.code','iou.iou_code','u.name','u.associate_id',
     DB::raw("(SELECT COUNT(grn.id) FROM pms.goods_received_notes AS grn WHERE grn.purchase_order_id = po.id) AS count_grn"));
 
         //search query

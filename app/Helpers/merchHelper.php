@@ -1,9 +1,10 @@
 <?php
 
-use App\Models\Merch\OrderEntry;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\Merch\OrderEntry;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 if(!function_exists('item_category_by_id')){
     function item_category_by_id()

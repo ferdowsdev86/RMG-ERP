@@ -241,7 +241,7 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                                         style="margin-bottom: 0px">
                                                                                         <editor v-model="fields.terms_conditions"
-                                                                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                                                                    api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                                                                                     :init="{
                                                                                                         height: 500,
                                                                                                         menubar: false,

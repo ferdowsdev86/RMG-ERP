@@ -106,7 +106,7 @@
                                                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                                         <editor
                                                                             v-model="contact.address"
-                                                                            api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                                            api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                                                             :init="{
                                                             height: 150,
                                                             menubar: false,
@@ -197,7 +197,7 @@
                                             <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
                                             <editor
                                                 v-model="fieldsEdit.address"
-                                                api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                                 :init="{
                                                             height: 250,
                                                             menubar: false,

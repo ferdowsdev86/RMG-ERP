@@ -45,7 +45,8 @@ class Loan extends Model
         'interest_amount',
         'currency_id',
         'purpose',
-        'year'
+        'year',
+        'is_sattle'
     ];
     protected $dates = [
         'created_at', 'updated_at'
@@ -55,6 +56,30 @@ class Loan extends Model
     const TYPE_LONG_TERM = 2;
     const TYPE_LEASE = 3;
 
+    /**
+     * ***********************************
+     *************************************
+     *************** SCOPE ***************
+     *************************************
+     * ***********************************
+     */
+    public function scopeType($query, int $typeId)
+    {
+        return $query->where('loan_type_id', $typeId);
+    }
+
+    public function scopeApproved($query)
+    {
+        return $query->where('status', 'approved');
+    }
+
+    /**
+     * ***********************************
+     *************************************
+     *********** RELATIONSHIP ************
+     *************************************
+     * ***********************************
+     */
     public function loanType()
     {
         return $this->belongsTo(LoanType::class);
@@ -89,8 +114,13 @@ class Loan extends Model
         return  $this->belongsTo(Currency::class);
     }
 
-
-
+    /**
+     * ***********************************
+     *************************************
+     *************** BOOT ****************
+     *************************************
+     * ***********************************
+     */
     public static function boot(){
         parent::boot();
         static::creating(function($query){

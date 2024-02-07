@@ -3,9 +3,10 @@
 namespace App\Models\PmsModels\Purchase;
 
 use App\Models\Inventory\MrCatItem;
-use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Grn\GoodsReceivedItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 
 class PurchaseOrderItem extends Model
 {
@@ -45,5 +46,15 @@ class PurchaseOrderItem extends Model
 
     public function relReceiveProduct(){
         return $this->hasMany(GoodsReceivedItem::class,'product_id','product_id');
+    }
+
+    public function inventory_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'inventory_account_id','id');
+    }
+
+    public function cwip_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'cwip_asset_account_id','id');
     }
 }

@@ -23,6 +23,9 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
+                                        <template v-slot:item.address="{ item }">
+                                            <div v-html="item.address" style="line-height: 1;" class="address"></div>
+                                        </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editShppingCompany(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                         </template>
@@ -80,7 +83,7 @@
                                                 <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
                                                 <editor
                                                     v-model="fields.address"
-                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                    api-key="faf0twj1mmowjxpb93929wl92zrhfrz3fk7q13nb8546k86o"
                                                     :init="{
                                                             height: 250,
                                                             menubar: false,
@@ -177,7 +180,7 @@ import Editor from "@tinymce/tinymce-vue";
                     {
                         text: "Address",
                         value: "address",
-                        align: "center",
+                        align: "left",
                         //   width: "20%",
                         filterable: true,
                         divider: true,
@@ -357,4 +360,5 @@ import Editor from "@tinymce/tinymce-vue";
         z-index: 1;
         height: 20px;
     }
+    .address p{margin: 0;}
 </style>

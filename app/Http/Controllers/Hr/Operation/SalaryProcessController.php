@@ -17,6 +17,8 @@ use App\Models\Hr\SalaryIndividualAudit;
 use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\EmployeeRepository;
+use App\Repository\Hr\SalaryRepository;
 use Auth, DB;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,6 +26,15 @@ use Illuminate\Support\Facades\Cache;
 
 class SalaryProcessController extends Controller
 {
+    protected $salary;
+    protected $employee;
+    public function __construct(SalaryRepository $salary, EmployeeRepository $employee)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->salary = $salary;
+        $this->employee = $employee;
+    }
+
     public function index()
     {
         //
@@ -493,9 +504,18 @@ class SalaryProcessController extends Controller
             $aduitHistory['comment'] = $input['comment'];
             SalaryAuditHistory::create($aduitHistory); 
             // create financial journal
-            if($input['status'] == 1 && $aduitHistory['stage'] == 3){
-                // dd($aduitHistory);
-            } 
+            if($input['status'] == 1){
+                $aduitHistory['year_month'] = $aduitHistory['year'].'-'.$aduitHistory['month'];
+                if($aduitHistory['stage'] == 2){
+                    // provision journal
+                    // $this->storeSalaryJournal($aduitHistory);
+                    // dd($aduitHistory);
+                } else if($aduitHistory['stage'] == 3){
+                    // final journal
+                    // dd($aduitHistory);
+                }
+            }
+            // dd('done', $aduitHistory);
             $data['type'] = 'success';
             $data['message'] = 'Audit Successfully Done';
             $unit = $input['unit'];
@@ -570,5 +590,34 @@ class SalaryProcessController extends Controller
             return "Something Wrong!, Please try again";
         }
         
+    }
+
+    public function storeSalaryJournal($request='')
+    {
+        $getSalary = $this->salary->getSalaryByMonthForUnit($request);
+        // dd($getSalary);
+        $sum  = (object)[];
+        $sum->totalOt           = $getSalary->where('ot_status', 1)->count();
+        $sum->totalNonot        = $getSalary->where('ot_status', 0)->count();
+        $sum->totalOtAdjust     = $getSalary->where('ot_status', 1)->sum('others_adjust')??0;
+        $sum->totalNonOtAdjust  = $getSalary->where('ot_status', 0)->sum('others_adjust')??0;
+        $sum->totalNonotAmount  = $getSalary->where('ot_status', 0)->sum('total_payable')-$sum->totalNonOtAdjust;
+        $sum->totalOtHour       = $getSalary->where('ot_status', 1)->sum('ot_hour');
+        $sum->totalGrossPay     = $getSalary->sum('gross');
+        $sum->totalSalary       = $getSalary->sum('total_payable');
+        $sum->tSalaryPayable    = $getSalary->sum('salary_payable');
+        $sum->totalCashSalary   = $getSalary->sum('cash_payable');
+        $sum->totalBankSalary   = $getSalary->sum('bank_payable');
+        $sum->totalStamp        = $getSalary->sum('stamp');
+        $sum->totalTax          = $getSalary->sum('tds');
+        $sum->totalAttBonus     = $getSalary->sum('attendance_bonus');
+        $sum->totalEmployees    = $getSalary->count();
+        $sum->totalAdjust       = $getSalary->sum('others_adjust')??0;
+        $sum->totalOTHourAmount = $getSalary->sum(function ($s) {
+                                    return ($s->ot_hour * $s->ot_rate);
+                                  });
+        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust);
+        dd($sum);
+        return $getSalary;
     }
 }

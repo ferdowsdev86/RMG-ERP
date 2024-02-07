@@ -217,6 +217,8 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
         Route::get('get_file_wise_export_info/{file_id}', 'PaymentPlanningController@get_file_wise_export_info');
         Route::get('get_bank_wise_branch/{bank_id}', 'PaymentPlanningController@get_bank_wise_branch');
         Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
+        Route::get('payment-invoice-list/{id}', 'PaymentPlanningController@payment_invoice_list');
+        Route::get('bank-noc', 'PaymentPlanningController@bank_noc');
     });
 
     Route::resource('bank-advice', 'BankAdviceController');

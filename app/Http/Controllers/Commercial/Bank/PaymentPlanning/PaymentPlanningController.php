@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Commercial\Bank\PaymentPlanning;
 
+use ZipArchive;
 use App\Models\Currency;
 use Illuminate\Http\Request;
 use App\Models\GlobalSetting\Bank;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\Commercial\ExportMaster;
 use App\Models\GlobalSetting\Branch;
+use Illuminate\Support\Facades\File;
+use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\Setup\CMFile;
 
 class PaymentPlanningController extends Controller
@@ -300,7 +302,7 @@ class PaymentPlanningController extends Controller
                                 //  ->orderBy('lb.bank_name','asc')
                                 ->orderBy('b.id','asc')
                                 ->get();
-                               
+
             $export_bills = $export_bills->map(function($bill) {
                 if (intval($bill->type) == ExportMaster::DISCOUNTING && intval($bill->discounting_status) == 1) {
                     return $bill;
@@ -384,5 +386,238 @@ class PaymentPlanningController extends Controller
             return $data;
         }
 
+    }
+
+    public function payment_invoice_list($id)
+    {
+        $data = $this->invoice_list($id);
+        $data['total_invoice'] = collect($data['child_data'])->count();
+        $data['child_data'] = collect($data['child_data'])->groupBy('group_code');
+        return response()->json($data);
+    }
+
+    protected function invoice_list($id)
+    {
+        $data['master_data'] = DB::table('mbmcomm.cm_export_payment_planning_master as a')
+            ->join('cm_file as f', 'a.file_id', 'f.id')
+            ->join('bank as b', 'a.bank_id', 'b.id')
+            ->join('hr_unit as u', 'f.hr_unit', 'u.hr_unit_id')
+            ->join('mr_buyer as byr', 'a.buyer_id', 'byr.b_id')
+            ->where('a.id', $id)
+            ->select('a.*', 'f.file_no','b.bank_name','byr.b_name','u.hr_unit_name','u.hr_unit_address')
+            ->first();
+
+        $data['child_data'] = DB::table('mbmcomm.cm_export_payment_planning_child as a')
+            ->join('mbmcomm.export_master as e', 'a.export_master_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'e.ship_mode_id', '=', 'sm.id')
+            ->leftJoin('mr_buyer_notify_parties as np', 'e.notify_party_id', '=', 'np.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
+            ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+            ->where('a.cm_export_payment_planning_master_id', $id)
+            ->select('a.*', 'e.invoice_no','e.exp_no','e.bl_no','e.elc_no',
+            DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%Y') as invoice_date"),
+            DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%Y') as exp_date"),
+            DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%Y') as elc_date"),
+            DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%Y') as bl_date"),
+            'e.total_invoice_value','e.ship_mode_id', 'sm.shipping_mode_name','e.total_invoice_value','e.total_invoice_qty',
+            'e.notify_party_id','np.name as np_name','np.address as np_address', 'e.shipping_company_id','sc.ship_company_name',
+            'sc.address as ship_company_address','e.country_id','des.cnt_name',DB::raw("CONCAT(CONCAT(CONCAT(e.shipping_company_id,'_',e.notify_party_id),'_',e.country_id),'_',e.ship_mode_id) AS group_code"))
+            ->get();
+        return $data;
+
+    }
+
+    public function bank_noc(Request $request)
+    {
+
+        $data = $this->invoice_list($request->id);
+        $data['child_data'] = collect($data['child_data'])->whereIn('id',$request->invoices)->groupBy('group_code');
+        $filePaths = [];
+
+        $BasePath = public_path('assets/files/bank_noc');
+
+        if (!File::isDirectory($BasePath)) {
+            File::makeDirectory($BasePath, 0777, true, true);
+        }
+        // Example: Generate three doc files
+        foreach ($data['child_data'] as $key => $child) {
+            $content = $this->doc_content($data['master_data'],$child);
+            // echo $content;
+            // exit;
+            // $fileName = "noc.doc";
+
+            // $filePath = storage_path($fileName);
+
+            // file_put_contents($filePath, $content);
+            // $filePaths[] = $filePath;
+            // $phpWord = new PhpWord();
+
+            // $section = $phpWord->addSection();
+            // $section->addText($content);
+
+            // Add HTML content
+            // $html = new HtmlDocument($content);
+            // $section->addHtml($html);
+            // $section->addHtml($content);
+
+            $fileName = "assets/files/bank_noc/document_$key.doc";
+            $filePath = public_path($fileName);
+            file_put_contents($filePath, $content);
+            // $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+            // $objWriter->save($filePath);
+
+            $filePaths[] = $filePath;
+        }
+
+        $zipFileName =  'assets/files/bank_noc/bank_noc.zip';
+        $zip = new ZipArchive;
+        $zip->open(public_path($zipFileName), ZipArchive::CREATE | ZipArchive::OVERWRITE);
+
+        foreach ($filePaths as $filePath) {
+            $fileName = pathinfo($filePath, PATHINFO_BASENAME);
+            $zip->addFile($filePath, $fileName);
+        }
+        $zip->close();
+        foreach ($filePaths as $filePath) {
+            unlink($filePath);
+        }
+        return response()->download(public_path($zipFileName))->deleteFileAfterSend(true);
+    }
+
+    protected function doc_content($master_data,$child_data)
+    {
+        $ship_company_name = $child_data[0]->ship_company_name;
+        $ship_company_address = strtoupper($child_data[0]->ship_company_address);
+        $np_name = $child_data[0]->np_name;
+        $np_address = $child_data[0]->np_address;
+        $date = date('d F, Y');
+        $invoices = '';
+        $scb_invoices = '';
+        $dbl_invoices = [];
+        $total_value = number_format(collect($child_data)->sum('total_invoice_value',2,'.',','));
+        foreach($child_data as $inv)
+        {
+            $invoices .= "<tr>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->elc_no<br/>$inv->elc_date</td>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->invoice_no<br/>$inv->invoice_date</td>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->exp_no<br/>$inv->exp_date</td>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->bl_no<br/>$inv->bl_date</td>
+            </tr>";
+            $scb_invoices .= "<tr>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->invoice_no</td>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->exp_no</td>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->bl_no</td>
+            <td style='border:1px solid black;text-align:center;padding:2px;font-size:12px;'>$inv->bl_date</td>
+            </tr>";
+            $dbl_invoices[] = "S/C No: $inv->elc_no dated ".date('d.m.Y',strtotime($inv->elc_date)).", export invoice no: $inv->invoice_no
+            dated ".date('d.m.Y',strtotime($inv->invoice_date)).", quantity $inv->total_invoice_qty PCs, BL No. $inv->bl_no dates ".date('d.m.Y',strtotime($inv->bl_date)).",
+            EXP. no. $inv->exp_no dated ".date('d.m.Y',strtotime($inv->exp_date));
+        }
+        if($master_data->bank_id==12)//HSBC
+        {
+            $htmlContent = <<<HTML
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>{strtoupper($master_data->bank_name)} OBJECTION CERTIFICATE</title>
+                <style>body {font-family: 'Arial', sans-serif;}</style>
+            </head>
+            <body>
+                <div>
+                    <p style="margin-top:50px;font-size:14px;"><b style="font-size:14px;">REF:<br>DATE:</b></p>
+                    <p style="font-size:14px;">{$ship_company_name}<br/>{$ship_company_address}</p>
+                    <p style="font-size:14px;">Dear Sir</p>
+                    <p><b style="font-size:14px;">NO OBJECTION CERTIFICATE</b></p>
+                    <p style="text-align:justify;font-size:14px;">This is to certify that we have received payment through favoring our customer <b>{$master_data->hr_unit_name}</b>, {$master_data->hr_unit_address} against export of readymade ‘garments with the following details:</p>
+                    <table  style="width: 100%; border-collapse: collapse;">
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">S/C No. & Date</td>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">Invoice No. & Date</td>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">EXP No. & Date</td>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">BL No. & Date</td>
+                        </tr>
+                        {$invoices}
+                    </tbody>
+                    </table>
+                    <p style="font-size:14px;">We have no objection if the goods are released to the <b>"{$np_name}"</b></p>
+                    <p style="text-align:justify;font-size:14px;">The document is provided at the request of the Client by the Hongkong and Shanghai Banking Corporation Limited, Bangladesh as per its records without any liability or obligation on the part of the Bank and/or any of its officials and/or informants. The Bank makes no representations or warranties for or on behalf of the Client in relation to any information contained in this letter.</p>
+                    <p style="font-size:14px;">Sincerely Yours,</p><br/><br/><br/><br/>
+                    <p style="font-size:14px;"><b>Authorized Signature</b></p>
+                </div>
+            </body>
+            </html>
+            HTML;
+        }elseif ($master_data->bank_id == 13) {//SCB
+            $htmlContent = <<<HTML
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>{strtoupper($master_data->bank_name)} OBJECTION CERTIFICATE</title>
+                <style>body {font-family: 'Arial', sans-serif;}</style>
+            </head>
+            <body>
+                <div>
+                    <p style="margin-top:100px;font-size:14px;"><b>REF:</b></p><br>
+                    <p style="font-size:14px;">{$ship_company_name}<br/>{$ship_company_address}</p><br/>
+                    <p style="text-align:center;"><b style="font-size:15px;">TO WHOM IT MAY CONCERN</b></p>
+                    <p style="font-size:14px;">This is to certify that we have received inward remittance in favour of our<br>{$master_data->hr_unit_name}<br/>against shipment made under their below details.</p>
+                    <table  style="width: 100%; border-collapse: collapse;">
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">Invoice No.</td>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">EXP No.</td>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">BL/AWB No.</td>
+                            <td style="border:1px solid black;text-align:center;font-weight:bold;padding:2px;font-size:13px;">BL/AWB Date</td>
+                        </tr>
+                        {$scb_invoices}
+                    </tbody>
+                    </table>
+                    <p style="font-size:14px;">We do not have any objection to release the cargo to consignee directly.</p><br>
+                    <p style="text-align:justify;font-size:14px;">For Standard Chartered Bank.</p>
+                    <br/><br/><br/>
+                    <p style="font-size:14px;"><b>Authorized Signature</b></p>
+                </div>
+            </body>
+            </html>
+            HTML;
+        }elseif ($master_data->bank_id == 16) {//DBL
+            $invoice = rtrim(implode(', ',$dbl_invoices),', ');
+            $htmlContent = <<<HTML
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>{strtoupper($master_data->bank_name)} OBJECTION CERTIFICATE</title>
+                <style>body {font-family: 'Arial', sans-serif;}</style>
+            </head>
+            <body>
+                <div>
+                    <p style="margin-top:60px;"><b style="font-size:14px;">REF:<br>DATE:</b></p>
+                    <br/><br/>
+                    <p style="text-align:center;"><b style="font-size:18px;">TO WHOM IT MAY CONCERN</b></p>
+                    <p style="text-align:justify;font-size:14px;">This is to certify that we have received payment for the value of USD {$total_value} on behalf of <b>{$master_data->hr_unit_name}</b>, {$master_data->hr_unit_address} against {$invoice}.
+                    <p style="text-align:justify;font-size:14px;">As we have received payment against this consignment, thus we have no objection if the goods delivered directly to: <b>"{$np_name}"</b>.</p>
+                    <br/><br/>
+                    <p style="text-align:center;"><b style="font-size:14px;">For Dhaka Bank PLC.</b></p><br><br><br><br>
+                    <table  style="width: 100%; border-collapse: collapse;">
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid white;text-align:center;font-weight:bold;padding:5px;"><p><b style="font-size:14px;">Authorized Signature</b></p></td>
+                            <td style="border:1px solid white;text-align:center;font-weight:bold;padding:5px;"><p><b style="font-size:14px;">Authorized Signature</b></p></td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </body>
+            </html>
+            HTML;
+        }
+        return $htmlContent;
     }
 }

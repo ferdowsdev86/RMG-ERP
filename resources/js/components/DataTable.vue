@@ -1,0 +1,680 @@
+<template>
+    <div>
+        <div class="row">
+            <div class="col-sm-12 col-md-10">
+                <div class="btn-group" role="group">
+                    <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                        <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
+                            class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page
+                            }}</a>
+                    </div>
+                </div>
+                <div class="btn-group column-hide-show" role="group">
+                    <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="lar la-eye-slash"></i>
+                    </button>
+                    <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;">
+                        <div class="dropdown-item">
+                            <h6 class="bold">
+                                You can show or hide your specific column
+                            </h6>
+                        </div>
+                        <hr />
+                        <div class="dropdown-item scroll">
+                            <div class="row pt-2">
+                                <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in columns" :key="column_index" style="padding-bottom: 0px; padding-top: 3px;">
+                                    <h6>{{ column.title }}</h6>
+                                    <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                        <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible" :id="column_index" :checked="column.isVisible" />
+                                        <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row">
+                        <div class="col-6"><button class="btn btn-sm btn-default " type="button" @click="clearColumnHide">Uncheck All</button></div>
+                        <div class="col-6"><button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">Clear</button></div>
+                        </div>
+                    </div>
+                </div>
+                <a href="javascript:void(0)" v-show="exports.excel" @click="exportData('excel')" class="btn btn-outline-warning btn-sm mr-1">
+                    EXCEL
+                </a>
+                <a href="javascript:void(0)" v-show="exports.print" @click="exportData('print')" class="btn btn-outline-secondary btn-sm mr-1">
+                    PRINT
+                </a>
+                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2 text-white"> <i
+                        class="la la-refresh"></i> Refresh </a>
+            </div>
+            <div class="col-sm-12 col-md-2">
+                <div class="form-group has-search">
+                    <span class="fa fa-search form-control-feedback"></span>
+                    <input type="search" class="form-control border-primary search-input" @input.prevent="search($event.target.value)"
+                        autofocus placeholder="Type here to search..." />
+                </div>
+            </div>
+        </div>
+        <br />
+        <template>
+            <div class="row">
+                <div class="col-sm-12 col-md-12">
+                    <div class="table-container">
+                        <table class="table table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeAction">
+                            <thead>
+                                <tr>
+                                    <th class="text-center table-title px-4 py-2" v-for="(column, index) in columns"
+                                        v-if="column.isVisible" :key="index">
+
+                                        <template v-if="column.isFilter">
+                                            <input
+                                                v-if="column.type === 'text' || column.type === 'date'" 
+                                                :type="column.type"
+                                                :placeholder="column.title" 
+                                                :style="{ width: column.width || '50px' }"
+                                                class="bg-white" 
+                                                @input="filter(column.key, $event.target.value)" 
+                                            />
+                                            <v-select
+                                                v-else-if="column.type === 'select'"
+                                                :options="column.options"
+                                                label="label"
+                                                placeholder="Select ..."
+                                                class="table-select text-custom"
+                                                @input="filter(column.key, $event ? $event.label : null)"
+                                                style="width: 67px;"
+                                            ></v-select>
+                                            <div class="btn-group column-hide-show" role="group" v-else-if="column.type === 'daterange'">
+                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    {{ column.title }} <i class="fa fa-calendar"></i>
+                                                </a>
+                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;">
+                                                    <div class="dropdown-item">
+                                                        <div class="row">
+                                                            <div class="col-md-3">
+                                                                <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                            </div>
+                                                            <div class="col-md-9">
+                                                                <input type="date" id="from" v-model="daterange.from" name="from" @input="filterRange()">
+                                                            </div>
+                                                        </div>
+                                                        <div class="row my-2">
+                                                            <div class="col-md-3">
+                                                                <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                            </div>
+                                                            <div class="col-md-9">
+                                                                <input type="date" id="to" name="to" v-model="daterange.to" @input="filterRange()">
+                                                            </div>
+                                                        </div>
+                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="resetRange()">Clear</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <template v-else>
+                                            {{ column.title }}
+                                        </template>
+                                        
+                                        <template v-if="column.orderable">
+                                            <span class="pull-right cursor-pointer position-absolute"
+                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                @click.prevent="orderable(column)">
+                                                &#8595;
+                                            </span>
+                                            <span class="pull-right cursor-pointer position-absolute"
+                                                v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                @click.prevent="orderable(column)">
+                                                &#8593;
+                                            </span>
+                                            <span class="pull-right cursor-pointer position-absolute" v-else @click.prevent="orderable(column)">
+                                                &#8593; &#8595;
+                                            </span>
+                                        </template>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <loader v-if="options.loader" :columns="columns" />
+                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
+                                    :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                    <td :style="`text-align:${column.textAlign}`" @click.prevent="closeAction" @contextmenu="openDropDown($event, row_index)"
+                                        v-for="(column, column_index) in columns" v-if="column.isVisible" :key="column_index">
+                                        <template v-if="column.type === 'sl'">
+                                            {{ options.meta.current_page > 1 ? options.meta.per_page * (options.meta.current_page - 1) + row_index + 1 : row_index + 1 }}
+                                        </template>
+                                        <template v-else-if="column.key === 'lock_status'">
+                                            <i class="las  f-25"
+                                                :class="row[column.key] ? 'la-check-circle text-green' : 'la-exclamation-triangle text-yellow'"></i>
+                                        </template>
+                                        <template v-else-if="column.key === 'paths'">
+                                            <span type="span" class="badge badge-sm "
+                                                :class="row[column.key] ? 'badge-success' : 'badge-danger'">{{
+                                                    row[column.key] ? 'Exist' :
+                                                    'Not Exist'
+                                                }}</span>
+                                        </template>
+                                        <template v-else-if="column.type === 'text' || column.type === 'select' || column.type === 'daterange'|| column.type === 'date'">
+                                            {{ row[column.key] }}
+                                        </template>
+                                        <template v-else-if="column.type === 'link'">
+                                            <a :href="column.url">{{ row[column.key] }}</a>
+                                        </template>
+                                        <template v-else-if="column.type === 'object'">
+                                            {{ column.modifier(row[column.key], row) }}
+                                        </template>
+                                        <template v-else-if="column.type === 'component'">
+                                            <component :is="column.componentName" :value="row[column.key]" />
+                                        </template>
+                                        <template v-else-if="column.type === 'action'">
+                                            <div class="btn-group">
+                                                <a type="button" data-toggle="dropdown" aria-haspopup="true"
+                                                    aria-expanded="true" title="Action">
+                                                    <i class="las la-cog icon-action action-icon-group"></i>
+                                                </a>
+                                                <div class="dropdown-menu dropdown-button-menu" :id="'open-dropdown-' + row_index">
+                                                    <div v-for="(action, action_index) in column.actions" :key="action_index">
+                                                        <a
+                                                            v-if="action.url" :href="baseUrl + '/' + action.url(row)"
+                                                            :target="action.target || '_self'"
+                                                            class="dropdown-item btn btn-sm hidden-print"
+                                                            :class="action.disabled(row)"
+                                                            :disabled="action.disabled(row)"
+                                                        >
+                                                            <i class="text-primary ace-icon fa" :class="action.icon"></i>
+                                                            <span class="text-black">{{ action.label }}</span>
+                                                        </a>
+                                                        <a v-else-if="action.action" class="dropdown-item btn btn-sm hidden-print" @click="action.action(row, row_index)">
+                                                            <i class="text-primary ace-icon fa" :class="action.icon"></i>
+                                                            <span class="text-black">{{ action.label }}</span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <template v-else-if="column.type === 'custom-html'">
+                                            <span :class="column.className"
+                                                v-html="column.render(row)"></span>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="row row-pagination pt-3" v-if="options.loader === false">
+                <div class="col-sm-6 col-md-6">
+                    <div class="dataTables_info" id="example_info" role="status" aria-live="polite">
+                        Showing 
+                        {{ (options.meta.current_page - 1) * options.meta.per_page + 1 }}
+                        to 
+                        {{ Math.min(options.meta.total, options.meta.current_page * options.meta.per_page) }}
+                        of 
+                        {{ options.meta.total }} entries
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-6">
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination justify-content-end">
+                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                <a class="page-link" @click.prevent="getListData(options.links.first)"> <i
+                                        class="las la-angle-double-left"></i> First </a>
+                            </li>
+                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                    <i class="las la-angle-left"></i>
+                                </a>
+                            </li>
+
+                            <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                <li class="page-item"
+                                    :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                    <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                        {{ pagination.label }}
+                                    </a>
+                                </li>
+                            </template>
+
+                            <li class="page-item"
+                                :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                    <i class="las la-angle-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item"
+                                :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i
+                                        class="las la-angle-double-right"></i> </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "DataTable",
+    data() {
+        return {
+            baseUrl: window.location.origin,
+            defaultOrder: "",
+            daterange: {
+                from: "",
+                to: ""
+            },
+            showPerPage: [10, 20, 30, 50, 100, "All"],
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 20,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                },
+                filter: {},
+            },
+            checkPerPage: "",
+            delayTimeout:null,
+        };
+    },
+    props: {
+        dataUrl: String,
+        columns: Array,
+        exports: Object,
+    },
+    mounted() {
+        this.getListData(); 
+        document.addEventListener('click', this.onClickOutside);
+    },
+    beforeDestroy() {
+        document.removeEventListener('click', this.onClickOutside);
+    },
+    watch: {
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.filter": function () {
+            this.getListData();
+        },
+    },
+    created() {
+        this.columns = this.columns;
+    },
+    computed: {},
+    methods: {
+        openDropDown(event, row_index) {
+            event.preventDefault();
+            this.closeAction();
+            const isFromBottom = event.clientY > window.innerHeight - 300;
+            var menus = document.querySelectorAll('.dropdown-menu');
+            menus.forEach((menu) => menu.classList.remove('show'));
+            var left = $(window).width() - (event.clientX + 90);
+            console.log("openDropDown", event.clientY, event.clientHeight);
+            if (isFromBottom) {
+                $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "-240px" });
+            }else{
+                $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "0px" });
+            }
+            document.getElementById('open-dropdown-' + row_index).classList.add('show');
+        },
+        closeAction() {
+            console.log("Closing dropdown");
+            var menus = document.querySelectorAll('.dropdown-menu');
+            menus.forEach((menu) => menu.classList.remove('show'));
+        },
+        onClickOutside(event) {
+            //console.log("outside click"); 
+            var menus = document.querySelectorAll('.dropdown-button-menu');
+            menus.forEach((menu) => menu.classList.remove('show'));
+        },
+        search(value) {
+            this.options.request.search = value;
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 1000);
+        },
+        resetRange() {
+            this.daterange = {
+                from: '',
+                to: '',
+            }
+        },
+        async filterRange() {
+            if(this.daterange.from != '' && this.daterange.to != ''){
+                const dataUrl = window.location.origin + this.dataUrl;
+                this.options.loader = true;
+                this.options.responseData = [];
+                this.options.meta = {};
+                this.options.links = {};
+                await axios
+                    .get(dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }, { range: this.daterange }) })
+                    .then((res) => {
+                        this.options.loader = false;
+                        this.options.responseData = res.data.data;
+                        this.options.links = res.data.links;
+                        this.options.meta = res.data.meta;
+                    })
+                    .catch((err) => {
+                        this.options.loader = false;
+                        console.log(err);
+                    });
+            }
+        },
+        clearColumnHide() {
+            this.columns.map((item) => {
+                item.isVisible = false;
+            });
+        },
+        resetColumnHide() {
+            this.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        filter(name, value) {
+            this.options.request.filter = {
+                "name": name,
+                "value": value
+            }
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 1000);
+        },
+        updateInside(id, value) {
+            this.options.responseData = this.options.responseData.map(val => {
+                if (val.id === id) {
+                    return { ...val, ...value };
+                }
+                return val;
+            });
+        },
+        deleteInside(id) {
+            this.options.responseData = this.options.responseData.filter(val => val.id !== id);
+        },
+        reset() {
+            this.getListData();
+        },
+        async getListData(url) {
+            console.log("url", url);
+            const dataUrl = window.location.origin + this.dataUrl;
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }) })
+                .then((res) => {
+                    this.options.loader = false;
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                })
+                .catch((err) => {
+                    this.options.loader = false;
+                    console.log(err);
+                });
+        },
+        async exportData(type) {
+            const dataUrl = window.location.origin + this.dataUrl;
+            let params = {};
+            if(type == 'print'){
+                params = Object.assign(this.options.request, this.options.filter, { export: type }, { columns: JSON.stringify(this.columns) });
+            }else{
+                params = Object.assign(this.options.request, this.options.filter, { export: type });
+            }
+            await axios
+                .get(dataUrl, {
+                    params: params
+                })
+                .then((res) => {
+                    if (res.data.download) {
+                        window.open(res.data.download, '_blank');
+                    }else if (res.data.html) {
+                        const printWindow = window.open('', '_blank');
+                        printWindow.document.write(res.data.html);
+                        printWindow.document.close();
+                        printWindow.print();
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            this.options.request.filter = {}
+            this.getListData();
+        },
+        orderable(column) {
+            console.log("ok");
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove("show");
+            }
+        },
+    }
+};
+</script>
+
+<style scoped>
+table#app-table td:last-child {
+    position: relative !important;
+    z-index: unset !important;
+}
+a.dropdown-item[disabled] span, a.dropdown-item[disabled] i {
+    color: gray !important;
+}
+.text-custom {
+    color: #827979;
+}
+.vs__search, .vs__search:focus{
+    display: none !important;
+}
+.vs__actions {
+    display: inline-flex !important;
+    height: fit-content !important;
+}
+.vs__selected-options {
+    display: contents !important;
+}
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
+.table-title {
+    background-color: #089bab;
+    color: #ffffff;
+}
+
+.per_page {
+    border: 1px solid #089bab;
+}
+.page-item:first-child .page-link, .page-item:last-child .page-link {
+    display: flex;
+}
+.has-search {
+    margin-bottom: -5px !important;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    pointer-events: none;
+    color: #aaa;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-left: 2px;
+    border-radius: 50%;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    /*z-index: 2;*/
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 5px !important;
+    padding-left: 30px !important;
+}
+
+.scroll {
+    height: 140px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.scroll:active::-webkit-scrollbar-thumb,
+.scroll:focus::-webkit-scrollbar-thumb,
+.scroll:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    visibility: hidden;
+}
+
+.scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.row-pagination {
+    margin-top: 0px;
+}
+
+/*Scrollable and fixed column table*/
+.table-container {
+    width: 100%;
+    height: 550px;
+    overflow: scroll;
+}
+
+/* table#app-table tr th:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+} */
+
+/* table#app-table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table#app-table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #089bab;
+} */
+th.text-center.table-title {
+    vertical-align: middle;
+}
+input.vs__search {
+    display: none !important;
+}
+a#per-page-dropdown {
+    padding: 0 5px;
+    height: 30px !important;
+    border: 1px solid #c4e5e8;
+    border-radius: 5px !important;
+    line-height: 30px;
+}
+a#per-page-dropdown:hover {
+    background-color: white;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 30%;
+}
+</style>

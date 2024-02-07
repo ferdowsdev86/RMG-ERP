@@ -258,7 +258,7 @@
                                         <td class="xl13624916" style='text-wrap:balance;border-top:none;border-left:none;text-align:left;border-bottom:1.0pt solid black'>
                                             INVOICE NO.: {{ item.invoice_no }}<br/>
                                             EXP NO.: {{ item.exp_no }}<br/>
-                                            {{ parseInt(item.lc_type) === 2 ? 'ELC' : 'S/C' }} NO.: {{ item.elc_no }}
+                                            {{ parseInt(item.lc_type) === 2 ? 'L/C' : 'S/C' }} NO.: {{ item.elc_no }}
                                         </td>
                                         <td class="xl13624916" colspan="3" style='text-wrap:balance;border-top:none;border-left:none;text-align:left;border-right:1.0pt solid black;border-bottom:1.0pt solid black'>
                                         DATE: {{ item.invoice_date }}<br/>

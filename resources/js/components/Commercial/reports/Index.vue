@@ -554,6 +554,15 @@
                                 <input type="text" v-model="fields.to_address" class="form-control" id="to_address" autocomplete="off" />
                                 <label for="to_address">To Address </label>
                             </div>
+                            <div class="col-md-12 p-0" v-if="fields.report_type === 'import_vat_return'">
+                                <div class="form-group has-float-label">
+                                    <label>Type</label>
+                                    <div style="border: 1px solid #d7dbda;display: flex;padding: 5px;border-radius: 5px;">
+                                        <input type="radio" name="consignment_type" id="consignment_type_1" v-model="fields.consignment_type" value="1"> Local
+                                        <input type="radio" class="ml-3" name="consignment_type" id="consignment_type_2" v-model="fields.consignment_type" value="2"> Foreign
+                                    </div>
+                                </div>
+                            </div>
                             <div
                                 class="row mt-2"
                                 id="range-form"
@@ -1122,6 +1131,7 @@ export default {
                 item:"",
                 lc_app_type: 0,
                 lc_app_bank: 0,
+                consignment_type:1,
                 export_invoices:"",
                 columns: [
                     { sl: 1, name: "file_no" },

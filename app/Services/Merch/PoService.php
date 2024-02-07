@@ -2355,6 +2355,7 @@ class PoService
     public function ovsSizeBreakDownFormat($texts, $request)
     {
         $summary = $this->ovsMainSummary($texts, $request);
+        // dd($summary);
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
         if($request->style == $summary['po_no']){
@@ -2411,6 +2412,7 @@ class PoService
                 $summary['po_delivery_country'] = $getCnt['country_id'];
                 // get all color section
                 $colors = $this->ovsSummaryColor($page, $summary['clr_codes'], $summary['po_colors']);
+                // dd($colors);
                 // shipment date
                 $shipEx = explode('Shipment Date', $page);
                 if(count($shipEx) > 1){
@@ -2670,8 +2672,14 @@ class PoService
         }else{
             $shipModeEx = explode('Means of Transport:', $texts);
             $shipExtract = 'Departure';
-            $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], $shipExtract));
-            $ship_mode = trim($shipModeExPos);
+            if(isset($shipModeEx[1])){
+                $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], $shipExtract));
+                $ship_mode = trim($shipModeExPos);
+            }else{
+                if(strpos($texts, 'SEA') !== false){
+                    $ship_mode = 'SEA';
+                }
+            }
         }
         if(strpos($ship_mode, 'SEA') !== false){
             $ship_mode = 'SEA';
@@ -2686,6 +2694,7 @@ class PoService
         }
         // colors
         $getColor = explode('Swatch', $texts);
+        // dd($getColor);
         $clrCode = [];
         $getPoColors = [];
         if(isset($getColor[1]) && strpos($getColor[1], 'Item Code') !== false){
@@ -2703,6 +2712,7 @@ class PoService
             if(isset($arrayClrCode[0])){
                 $clrCode = $arrayClrCode[0];
                 $clrCodeR = array_values(array_filter(preg_split('/\n|\t\n|\r\n?/', $getColorSub)));
+                // dd($clrCodeR);
                 foreach ($clrCodeR as $key => $value) {
                     $value = trim($value);
                     if($value != ''){
@@ -2719,7 +2729,22 @@ class PoService
                 }
             }
         }
-        
+
+        // if(count($getPoColors) != count($clrCode)){
+        if(count($getPoColors) == 1){
+            $replacePoClr = [];
+            $clrImport = implode('|', $clrCode);
+            foreach ($getPoColors as $key => $value) {
+                // $replacePoClr[] = preg_replace("[$clrImport]", '<br>', $value);
+                $poClr = preg_replace( "/$clrImport/", "¿", $value);
+                if(count($replacePoClr) == 0){
+                    $replacePoClr = array_values(array_filter(preg_split('/¿?/', $poClr)));
+                }else{
+                    array_merge($replacePoClr, array_values(array_filter(preg_split('/¿?/', $poClr))));
+                }
+            }
+            $getPoColors = [];
+        }
         $summary = [
             'po_no' => $po_no,
             'order_id' => $request->order_id,

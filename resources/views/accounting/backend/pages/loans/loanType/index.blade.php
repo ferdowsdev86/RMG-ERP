@@ -6,6 +6,7 @@
         font-size: 14px;
         font-weight: 600;
     }
+    #table-content .btn-danger{display: none;}
 </style>
 @include('yajra.css')
 @endsection
@@ -24,13 +25,13 @@
             </ul>
         </div>
 
-        <div class="page-content">
+        <div class="page-content ">
             <div class="row">
                 <div class="col-md-12">
                     <a class="btn btn-sm btn-success pull-right ml-2" href="{{ url('accounting/loan-types/create') }}" style="float: right"><i class="la la-plus"></i>&nbsp;New Loan Type</a>
                 </div>
             </div>
-            <div class="panel panel-info mt-2 p-2">
+            <div class="panel panel-info mt-2 p-2" id="table-content">
                 @include('yajra.datatable')
             </div>
         </div>

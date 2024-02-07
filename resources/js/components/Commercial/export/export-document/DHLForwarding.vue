@@ -230,7 +230,7 @@
                                     </tr>
                                     <tr height=13 style='mso-height-source:userset;height:10.2pt'></tr>
                                     <tr height=23 style='mso-height-source:userset;height:18.0pt'>
-                                        <td class="xl13624916" style='height:18.0pt;border-top:none;text-align:left;border-bottom:1.0pt solid black'>
+                                        <td class="xl13624916" style='height:18.0pt;border-top:none;text-align:left;'>
                                             BENETTON<br/>
                                             ARTICLE :	 <br/>
                                             ART. CODE :	 <br/>
@@ -239,8 +239,8 @@
                                             QTY :	 	 <br/>
                                             ORDER NO :
                                         </td>
-                                        <td class="xl12924916" style='border-top:none;border-bottom:1.0pt solid black'>&nbsp;</td>
-                                        <td class="xl13624916" colspan="4" style='text-wrap:balance;border-top:none;border-left:none;text-align:left;border-right:1.0pt solid black;border-bottom:1.0pt solid black'>
+                                        <td class="xl12924916" style='border-top:none;'>&nbsp;</td>
+                                        <td class="xl13624916" colspan="4" style='text-wrap:balance;border-top:none;border-left:none;text-align:left;border-right:1.0pt solid black;'>
                                             SN NO: {{ fields.asn_no }}<br/>
                                             <span style="text-transform:uppercase;">{{ item.garment_description }}</span><br/>
                                             <span style="text-transform:uppercase;">{{ item.fabric_description }}</span><br/>
@@ -248,6 +248,22 @@
                                             JOB NO.- {{ [...new Set(item.po_info.map(item => item.job_no))].join(', ') }}<br/>
                                             STYLE NO.- {{ [...new Set(item.po_info.map(item => item.stl_no))].join(', ') }}<br/>
                                             HS CODE- {{ item.hs_code }}
+                                        </td>
+                                    </tr>
+                                    <tr height=23 style='mso-height-source:userset;height:18.0pt'>
+                                        <td class="xl13624916" style='height:18.0pt;border-top:none;text-align:left;border-bottom:1.0pt solid black'>
+
+                                        </td>
+                                        <td class="xl12924916" style='border-top:none;border-bottom:1.0pt solid black'>&nbsp;</td>
+                                        <td class="xl13624916" style='text-wrap:balance;border-top:none;border-left:none;text-align:left;border-bottom:1.0pt solid black'>
+                                            INVOICE NO.: {{ item.invoice_no }}<br/>
+                                            EXP NO.: {{ item.exp_no }}<br/>
+                                            {{ parseInt(item.lc_type) === 2 ? 'ELC' : 'S/C' }} NO.: {{ item.elc_no }}
+                                        </td>
+                                        <td class="xl13624916" colspan="3" style='text-wrap:balance;border-top:none;border-left:none;text-align:left;border-right:1.0pt solid black;border-bottom:1.0pt solid black'>
+                                        DATE: {{ item.invoice_date }}<br/>
+                                            DATE: {{ item.exp_date }}<br/>
+                                            DATE: {{ item.elc_date }}
                                         </td>
                                     </tr>
                                     <!-- <tr height=23 style='mso-height-source:userset;height:18.0pt'>

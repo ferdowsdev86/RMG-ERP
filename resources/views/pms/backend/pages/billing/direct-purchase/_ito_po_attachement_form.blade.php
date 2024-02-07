@@ -22,7 +22,7 @@
 					@endphp
 					@if($po->relGoodReceiveNote->count() > 0)
 						@foreach($po->relGoodReceiveNote as $key=>$grn)
-							@php 
+							@php
 							$billAmount +=  $grn->grn_amount;
 							@endphp
 							<tr>
@@ -44,7 +44,7 @@
 								<td class="text-center">Not Updated Yet</td>
 								<td class="capitalize text-center">{{$grn->received_status}}</td>
 							</tr>
-						
+
 						@endforeach
 					@endif
 					<tr>
@@ -89,8 +89,8 @@
 						<td>
 							{{isset($grnItem->relProduct->productUnit->unit_name)?$grnItem->relProduct->productUnit->unit_name:''}}
 						</td>
-						<td class="text-center">
-							<input type="text" step="any" class="form-control mask-money" min="0" name="unit_amount[{{$grnItem->goods_received_note_id}}][{{$grnItem->id}}]" value="{{$grnItem->unit_amount}}" onkeyup="calculateSubtotal({{$grnItem->id}},{{$grnItem->qty}})" onchange="calculateSubtotal({{$grnItem->id}},{{$grnItem->qty}})" id="unitAmount{{$grnItem->id}}">
+						<td class="text-center">{{$grnItem->unit_amount}}
+							<input type="hidden" step="any" class="form-control mask-money" min="0" name="unit_amount[{{$grnItem->goods_received_note_id}}][{{$grnItem->id}}]" value="{{$grnItem->unit_amount}}" onkeyup="calculateSubtotal({{$grnItem->id}},{{$grnItem->qty}})" onchange="calculateSubtotal({{$grnItem->id}},{{$grnItem->qty}})" id="unitAmount{{$grnItem->id}}">
 						</td>
 						<td class="text-center">{{$grnItem->qty}}</td>
 						<td class="text-right"><span id="subTotalPrice_{{$grnItem->id}}" class="calculateSumOfSubtotal">{{systemDoubleValue($grnItem->sub_total,2)}}</span></td>
@@ -137,7 +137,7 @@
 			</div>
 
 		</div>
-	</div> 
+	</div>
 </div>
 
 <div class="col-md-12">
@@ -154,7 +154,7 @@
 				<span class='label label-success' id="upload-vat-file-info"></span>
 			</div>
 		</div>
-	</div> 
+	</div>
 </div>
 
 <input type="hidden" readonly required name="purchase_order_id" id="purchase_order_id" value="{{ $po->id }}">

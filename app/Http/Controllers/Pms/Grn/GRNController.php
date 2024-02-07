@@ -415,7 +415,14 @@ class GRNController extends Controller
             }
 
             $title = "Gate-In Recieve";
-            $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.$purchaseOrder->Unit->hr_unit_short_name.'-';
+            $replacements = [
+                'MBM-2' => 'MBM2',
+                'CEW-1' => 'CEW1',
+                'FCL-1' => 'FCL1',
+                'FCL-2' => 'FCL2',
+                'CEW-2' => 'CEW2'
+            ];
+            $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.(str_replace(array_keys($replacements), array_values($replacements), $purchaseOrder->Unit->hr_unit_short_name)).'-';
 
             return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','prefix', 'gateOuts','requisition'));
 
@@ -466,18 +473,20 @@ class GRNController extends Controller
         try{
             $prefix = $request->prefix;
             $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
+
             if(GoodsReceivedNote::where('reference_no',$refNo)->exists())
             {
                 $ref_no = explode('-',$refNo);
-                $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
+                $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.$ref_no[3].'-'.($ref_no+1);
             }
             $challanFile='';
             if ($request->hasFile('challan_file')){
                 $challanFile=$this->fileUpload($request->file('challan_file'),'upload/grn/challan-file');
             }
 
-            $prefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $grnReferenceNo=uniqueCode(16,$prefix,'pms.goods_received_notes','id');
+            $gprefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-'.explode('-',$refNo)[3].'-';
+            $grnReferenceNo=uniqueCode(16,$gprefix,'pms.goods_received_notes','id');
+
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,
@@ -504,7 +513,7 @@ class GRNController extends Controller
                         $goodsReceiveItems[] = [
                             'goods_received_note_id' => $goodsReceivedNote->id,
                             'product_id' => $productId,
-                            // 'unit_amount' => $request->unit_price[$productId],
+                            'unit_amount' => $request->unit_price[$productId],
                             'qty' => $request->qty[$productId],
                             'sub_total' => $request->unit_amount[$productId],
                             'discount_percentage' => $request->discount_percentage[$productId],

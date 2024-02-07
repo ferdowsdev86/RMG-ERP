@@ -95,12 +95,20 @@
                                   v-else
                                   @click="exportData(options.exports[export_info], export_info)"
                                   class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase() }}</a>
+
                            </template>
                            <a href="javascript:void(0)"
                               @click.prevent="refreshTable"
                               class="btn btn-primary btn-sm rounded-pill mr-1">
                                <i class="la la-refresh"></i> Refresh
                            </a>
+                            <a href="/store_inventory/gate_in/download-details"
+                                target="_blank"
+                                class="btn btn-outline-dark btn-sm rounded-pill" 
+                                @click="downloanDetails">
+                                <i class="las la-cloud-download-alt"></i> 
+                                EXCEL DETAILS
+                            </a>
                        </div>
                        <div class="col-sm-12 col-md-2">
                            <div class="form-group has-search">
@@ -575,6 +583,10 @@ export default {
         },
     },
     methods: {
+        async downloanDetails() {
+            await axios.get('store_inventory/gate_in/download-details')
+
+        },
         async getListData(url) {
             this.options.loader = true
             this.options.responseData = [];

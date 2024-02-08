@@ -536,9 +536,9 @@ class DailyProductionController extends Controller
                 /*$lineLoadingPlan = DB::table('line_loading_plan')->select('id', 'po_id')->whereIn('po_id', $getPurchaseIds)->pluck('id', 'po_id');*/
                 $lineLoadingPlan = [];
                 $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
-                
+                // DB::enableQueryLog();
                 $query = DB::table('mr_purchase_order as p')
-                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
+                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
                             // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                             // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                             // ->where('export_status', '!=', 1)
@@ -549,7 +549,41 @@ class DailyProductionController extends Controller
                 if($poIds != '') {
                     $query->whereNotIn('p.po_id', $poIds);
                 }
-                $getPo = $query->get();
+                $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+
+                // dd(DB::getQueryLog());
+                // $getPo = $query->get();
+                if (!$request->has('search') || $request->search['req_type'] == null) {
+                    // $query = $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
+                    $getPo = $query->limit(10)->get();
+                } else {
+                    $getPo = $query->get();
+                    
+                    if (!is_null($request->search['po'])) {
+                        $getPo = $getPo->filter(function($po) use ($request) {
+                            return strpos($po->po_no, $request->search['po']) !== false;
+                        });
+                        // $query = $query->where('p.po_no', 'LIKE', '%'.$request->search['po'].'%');
+                    }
+                    if (!is_null($request->search['order'])) {
+                        $getPo = $getPo->filter(function($po) use ($request) {
+                            return strpos($po->order_code, $request->search['order']) !== false;
+                        });
+                        // $query = $query->where('o.order_code', 'LIKE', '%'.$request->search['order'].'%');
+                    }
+                    if (!is_null($request->search['style'])) {
+                        $getPo = $getPo->filter(function($po) use ($request) {
+                            return strpos($po->stl_no, $request->search['style']) !== false;
+                        });
+                        // $query = $query->where('stl.stl_no', 'LIKE', '%'.$request->search['style'].'%');
+                    }
+                    if (!is_null($request->search['date'])) {
+                        $getPo = $getPo->filter(function($po) use ($request) {
+                            return strpos($po->po_ex_fty, $request->search['date']) !== false;
+                        });
+                        // $query = $query->where('p.po_ex_fty', $request->search['date']);
+                    }
+                }
             }
 
             // get export information

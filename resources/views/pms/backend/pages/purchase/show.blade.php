@@ -17,6 +17,8 @@
 
                 <div class="well col-6">
                     <ul class="list-unstyled mb0">
+                        {{-- @dd($purchaseOrder->reference_no,(!strpos($purchaseOrder->reference_no, 'IJO') !== false)) --}}
+                        @if(!in_array('IJO',explode('-',$purchaseOrder->reference_no)))
                         <li>
                             <div class="ratings">
                                 <a href="{{route('pms.supplier.profile',$purchaseOrder->relQuotation->relSuppliers->id)}}" target="_blank"><span>Rating:</span></a>
@@ -27,6 +29,7 @@
                             </div>
                             <h5 class="review-count"></h5>
                         </li>
+                        @endif
                         <li><strong>{{__('Supplier') }} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->name)?$purchaseOrder->relQuotation->relSuppliers->name:''}}</li>
                         <li><strong>{{__('Code') }} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->code)?$purchaseOrder->relQuotation->relSuppliers->code:''}}</li>
                         <li><strong>{{__('Email')}} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->email)?$purchaseOrder->relQuotation->relSuppliers->email:''}}</li>
@@ -131,30 +134,30 @@
                 </tbody>
             </table>
             @else
-            <table class="table table-bordered table-hover">
+            <table class="table table-bordered table-hover" id="ijo_list">
                 <thead>
                     <tr class="text-center">
-                        <th>SL</th>
-                        <th>Category</th>
-                        <th>Product</th>
-                        <th>UOM</th>
+                        <th style="text-align: center;">SL</th>
+                        <th style="text-align: center;">Category</th>
+                        <th style="text-align: center;">Product</th>
+                        <th style="text-align: center;">UOM</th>
                         @if ($purchaseOrder->estimate_total_price > 0)
-                           <th>Esitamte Unit Price ({{ $currency }})</th>
+                           <th style="text-align: center;">Esitamte Unit Price ({{ $currency }})</th>
                         @endif
 
-                        <th>Unit Price ({{ $currency }})</th>
+                        <th style="text-align: center;">Unit Price ({{ $currency }})</th>
                         @if ($purchaseOrder->estimate_total_price > 0)
-                          <th>Esitmate Qty</th>
+                          <th style="text-align: center;">Esitmate Qty</th>
                         @endif
 
-                        <th>Qty</th>
+                        <th style="text-align: center;">Qty</th>
                         @if ($purchaseOrder->estimate_total_price > 0)
-                          <th>Estimate Subtotal ({{ $currency }})</th>
+                          <th style="text-align: center;">Estimate Subtotal ({{ $currency }})</th>
                         @endif
 
-                        <th>Subtotal ({{ $currency }})</th>
+                        <th style="text-align: center;">Subtotal ({{ $currency }})</th>
                         @if(!$same)
-                        <th>Subtotal ({{ $systemCurrency->code }})</th>
+                        <th style="text-align: center;">Subtotal ({{ $systemCurrency->code }})</th>
                         @endif
                     </tr>
                 </thead>
@@ -162,31 +165,31 @@
 
                     @foreach($purchaseOrder->relPurchaseOrderItems as $key=>$item)
                     <tr>
-                        <td class="text-center">{{$key+1}}</td>
-                        <td>{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
+                        <td class="text-center" style="text-align: center;">{{$key+1}}</td>
+                        <td style="text-align: center;">{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
                         <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}</td>
-                        <td>{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}</td>
-                        @if($item->estimate_unit_price > 0)<td class="text-right">{{systemMoneyFormat($item->estimate_unit_price)}}</td>@endif
-                        <td class="text-right">{{systemMoneyFormat($item->unit_price)}}</td>
-                        @if($item->estimate_qty > 0)<td class="text-center">{{systemMoneyFormat($item->qty)}}</td>@endif
-                        <td class="text-center">{{systemMoneyFormat($item->qty)}}</td>
-                        @if($item->estimate_sub_total_price > 0)<td class="text-right">{{systemMoneyFormat($item->estimate_sub_total_price)}}</td>@endif
-                        <td class="text-right">{{systemMoneyFormat($item->sub_total_price)}}</td>
+                        <td style="text-align: center;">{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}</td>
+                        @if($item->estimate_unit_price > 0)<td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->estimate_unit_price)}}</td>@endif
+                        <td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->unit_price)}}</td>
+                        @if($item->estimate_qty > 0)<td class="text-center" style="text-align: center;">{{systemMoneyFormat($item->qty)}}</td>@endif
+                        <td class="text-center" style="text-align: center;">{{systemMoneyFormat($item->qty)}}</td>
+                        @if($item->estimate_sub_total_price > 0)<td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->estimate_sub_total_price)}}</td>@endif
+                        <td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->sub_total_price)}}</td>
 
                         @if(!$same)
-                        <td class="text-right">{{systemMoneyFormat($item->sub_total_price*$exchangeRate)}}</td>
+                        <td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->sub_total_price*$exchangeRate)}}</td>
                         @endif
                     </tr>
                     @endforeach
 
                     <tr>
                         <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 6 : 5 }}" class="text-right">Total</td>
-                        @if($purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0)<td class="text-center">{{systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('qty'),2)}}</td>@endif
-                        <td class="text-center">{{systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('qty'),2)}}</td>
-                        @if($purchaseOrder->relPurchaseOrderItems->sum('estimate_sub_total_price') > 0)<td class="text-right">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('estimate_sub_total_price'))}}</td>@endif
-                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price'))}}</td>
+                        @if($purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0)<td class="text-center" style="text-align: center;">{{systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('qty'),2)}}</td>@endif
+                        <td class="text-center" style="text-align: center;">{{systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('qty'),2)}}</td>
+                        @if($purchaseOrder->relPurchaseOrderItems->sum('estimate_sub_total_price') > 0)<td class="text-right" style="text-align: right;">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('estimate_sub_total_price'))}}</td>@endif
+                        <td class="text-right" style="text-align: right;">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price'))}}</td>
                         @if(!$same)
-                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price')*$exchangeRate)}}</td>
+                        <td class="text-right" style="text-align: right;">{{systemMoneyFormat($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price')*$exchangeRate)}}</td>
                         @endif
                     </tr>
 
@@ -196,17 +199,17 @@
                     </tr> --}}
 
                     <tr>
-                        <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 9 : 6 }}" class="text-right">(+) Vat</td>
-                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->vat)}}</td>
+                        <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 9 : 6 }}" class="text-right" style="text-align: right;">(+) Vat</td>
+                        <td class="text-right" style="text-align: right;">{{systemMoneyFormat($purchaseOrder->vat)}}</td>
                         @if(!$same)
-                        <td class="text-right">{{systemMoneyFormat($purchaseOrder->vat*$exchangeRate)}}</td>
+                        <td class="text-right" style="text-align: right;">{{systemMoneyFormat($purchaseOrder->vat*$exchangeRate)}}</td>
                         @endif
                     </tr>
                     <tr>
-                        <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 9 : 6 }}" class="text-right"><strong>Total Amount</strong></td>
-                        <td class="text-right"><strong>{{systemMoneyFormat($purchaseOrder->gross_price)}}</strong></td>
+                        <td colspan="{{ $purchaseOrder->relPurchaseOrderItems->sum('estimate_qty') > 0 ? 9 : 6 }}" class="text-right" style="text-align: right;"><strong>Total Amount</strong></td>
+                        <td class="text-right" style="text-align: right;"><strong>{{systemMoneyFormat($purchaseOrder->gross_price)}}</strong></td>
                         @if(!$same)
-                        <td class="text-right"><strong>{{systemMoneyFormat($purchaseOrder->gross_price*$exchangeRate)}}</strong></td>
+                        <td class="text-right" style="text-align: right;"><strong>{{systemMoneyFormat($purchaseOrder->gross_price*$exchangeRate)}}</strong></td>
                         @endif
                     </tr>
                 </tbody>

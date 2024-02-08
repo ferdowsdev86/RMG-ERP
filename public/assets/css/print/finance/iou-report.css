@@ -15,7 +15,7 @@
     #heading p,#ijo_list p,#approver_info p,
     #heading span,#ijo_list span,#approver_info span,
     a, b,p,span,
-    #heading th,#ijo_list th,#approver_info th{font-size: 8pt !important;}
+    #heading th,#ijo_list th,#approver_info th,.list-unstyled li,label{font-size: 8pt !important;}
 
     th{
         padding: -0.25rem;

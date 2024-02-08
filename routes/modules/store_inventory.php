@@ -38,6 +38,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     Route::group(['prefix' => 'gate_in'], function () {
+        Route::get('download-details', 'GateInController@downloadDetails')->middleware('verify_same_origin');
         Route::resource('/', GateInController::class);
         Route::get('/list-data', 'GateInController@listData');
         Route::get('/gate-in-export-csv', 'GateInController@exportCsv');

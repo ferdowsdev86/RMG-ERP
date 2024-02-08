@@ -774,7 +774,7 @@
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content"
                     style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" data-title="close the modal" @click="lineData = null"><i
                             class="fa fa-times"></i></button>
                     <div class="content-area p-4">
 
@@ -818,7 +818,7 @@
                                                             <div class="form-group has-float-label select-search-group "
                                                                 style="margin-bottom:0 !important;">
                                                                 <input id="searchStyle" type="text" class="text form-control "
-                                                                    placeholder="Style" v-model="searchStyle" autocomplete="off">
+                                                                    placeholder="Style" v-model="searchStyle" @keyup.enter="searchOnServer" autocomplete="off">
                                                                 <label for="searchStyle">Style: </label>
                                                             </div>
                                                         </td>
@@ -826,14 +826,14 @@
                                                             <div class="form-group has-float-label select-search-group "
                                                                 style="margin-bottom:0 !important;">
                                                                 <input id="orderSearch" type="text" class="text form-control "
-                                                                    placeholder="Order" v-model="searchOrder" autocomplete="off">
+                                                                    placeholder="Order" v-model="searchOrder" @keyup.enter="searchOnServer" autocomplete="off">
                                                                 <label for="orderSearch">Order: </label>
                                                             </div>
                                                         </td>
                                                         <td>
                                                             <div class="form-group has-float-label select-search-group "
                                                                 style="margin-bottom:0 !important;">
-                                                                <input id="poSearch" type="text" class="text form-control" placeholder="PO"
+                                                                <input id="poSearch" type="text" class="text form-control" @keyup.enter="searchOnServer" placeholder="PO"
                                                                     v-model="searchPo" autocomplete="off">
                                                                 <label for="poSearch">PO: </label>
                                                             </div>
@@ -842,7 +842,7 @@
                                                             <div class="form-group has-float-label select-search-group "
                                                                 style="margin-bottom:0 !important;">
                                                                 <input id="pddSearch" type="text" class="text form-control"
-                                                                    placeholder="PO Ex-factory" v-model="searchPDD" autocomplete="off">
+                                                                    placeholder="PO Ex-factory" v-model="searchPDD" @keyup.enter="searchOnServer" autocomplete="off">
                                                                 <label for="pddSearch">PO Ex-factory: </label>
                                                             </div>
                                                         </td>
@@ -888,6 +888,13 @@
                                                                         @change="itemOnChange(po, $event)" :disabled="po.selection_status == 'exported'">
                                                                     <label class="custom-control-label control-labelbox"
                                                                         :for="'item-' + po.po_id"></label>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr v-if="poList.length > 0 && this.reqType == null">
+                                                            <td colspan="9" class="text-center">
+                                                                <div class="alert alert-primary" role="alert">
+                                                                    <div class="iq-alert-text">Please use search option followed by <strong>`Enter`</strong> Key for more.</div>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -1349,7 +1356,9 @@ export default {
             panelFlag: 1,
             print_po: {},
             shade_info: [],
-            empty_shade: { shade: '', qty: '' }
+            empty_shade: { shade: '', qty: '' },
+            lineData: null,
+            reqType: null,
         }
     },
     computed: {
@@ -1361,13 +1370,13 @@ export default {
                 }
             );
 
-            if ((this.searchOrder && this.searchOrder.lenght != 0) ||
-                (this.searchStyle && this.searchStyle.lenght != 0) || (this.searchPo && this.searchPo.lenght != 0) || (this.searchPDD && this.searchPDD.lenght != 0)) {
-                resultArray = resultArray.filter((item) => {
-                    return ((item.order_code?.toLowerCase().includes(this.searchOrder.toLowerCase().trim())) && (item.stl_no?.toLowerCase().includes(this.searchStyle.toLowerCase().trim())) && (item.po_no?.toLowerCase().includes(this.searchPo.toLowerCase().trim())) && (item.po_ex_fty?.toLowerCase().includes(this.searchPDD.toLowerCase().trim()))
-                    );
-                });
-            }
+            // if ((this.searchOrder && this.searchOrder.lenght != 0) ||
+            //     (this.searchStyle && this.searchStyle.lenght != 0) || (this.searchPo && this.searchPo.lenght != 0) || (this.searchPDD && this.searchPDD.lenght != 0)) {
+            //     resultArray = resultArray.filter((item) => {
+            //         return ((item.order_code?.toLowerCase().includes(this.searchOrder.toLowerCase().trim())) && (item.stl_no?.toLowerCase().includes(this.searchStyle.toLowerCase().trim())) && (item.po_no?.toLowerCase().includes(this.searchPo.toLowerCase().trim())) && (item.po_ex_fty?.toLowerCase().includes(this.searchPDD.toLowerCase().trim()))
+            //         );
+            //     });
+            // }
             return resultArray;
         },
         // displayHourlyOutputTable() {
@@ -1378,6 +1387,44 @@ export default {
         this.fields.production_date = this.attributes.current_date;
     },
     methods: {
+        searchOnServer() {
+
+            let searchParams = {
+                po: this.searchPo.length > 2 || this.searchPo.length == 0 ? this.searchPo : null,
+                order: this.searchOrder.length > 2 || this.searchOrder.length == 0  ? this.searchOrder : null,
+                style: this.searchStyle.length > 2 || this.searchStyle.length == 0  ? this.searchStyle : null,
+                date: this.searchPDD.length > 2 || this.searchPDD.length == 0  ? this.searchPDD : null
+            }
+            this.reqType = null;
+            if (this.searchPo.length > 2 || this.searchOrder.length > 2 || this.searchStyle.length > 2 || this.searchPDD.length > 0) { this.reqType = 'search'; }
+            searchParams.req_type = this.reqType;
+            
+            axios
+                .post(this.url + '/production-tracking/daily-production-po', { data: this.lineData, input: this.fields, search: searchParams })
+                .then(response => {
+                    if (response.data.type === 'success') {
+                        this.po_loading = false;
+                        // console.log(response.data.value);
+                        this.po_data = response.data.value;
+                        // this.closed_po = response.data.closed;
+                        // this.exported_po = response.data.exported;
+                        this.po_loading = false;
+                    } else {
+                        this.po_loading = false;
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch(error => {
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
+                    }
+                });
+        },
+
         notDeletable() {
             $.notify("Not delete-able", "warning");
         },
@@ -1523,6 +1570,8 @@ export default {
 
         },
         addNewPo(data, fk, lk) {
+            this.lineData = data;
+            // console.log(this.lineData);
             if (this.attributes.save_flag == 0) {
                 $.notify('You are not authorized for this operation');
                 return;
@@ -1675,6 +1724,7 @@ export default {
             // console.log(item)
         },
         okModal() {
+            this.lineData = null;
             let self = this;
             let fk = this.prev_item.fk;
             let lk = this.prev_item.lk;

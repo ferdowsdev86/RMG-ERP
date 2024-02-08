@@ -364,6 +364,12 @@ class RequestProposalController extends Controller
                     $r->where('reference_no','LIKE',"%".$request['columns'][7]['search']['value']."%");
                 });
             });
+            if(auth()->user()->employee->as_department_id == 57)
+            {
+                $requisitions = $requisitions->where([['dept_status',2],['pmd_user_id',auth()->user()->id]]);
+            }else{
+                $requisitions = $requisitions->where('dept_status',1);
+            }
 
             if (request()->ajax()) {
                 return Datatables::of($requisitions)

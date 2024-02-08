@@ -16480,21 +16480,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       empty_shade: {
         shade: '',
         qty: ''
-      }
+      },
+      lineData: null,
+      reqType: null
     };
   },
   computed: {
     poList: function poList() {
-      var _this = this;
       var resultArray = $.map(this.po_data, function (value, index) {
         return [value];
       });
-      if (this.searchOrder && this.searchOrder.lenght != 0 || this.searchStyle && this.searchStyle.lenght != 0 || this.searchPo && this.searchPo.lenght != 0 || this.searchPDD && this.searchPDD.lenght != 0) {
-        resultArray = resultArray.filter(function (item) {
-          var _item$order_code, _item$stl_no, _item$po_no, _item$po_ex_fty;
-          return ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this.searchOrder.toLowerCase().trim())) && ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this.searchStyle.toLowerCase().trim())) && ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchPo.toLowerCase().trim())) && ((_item$po_ex_fty = item.po_ex_fty) === null || _item$po_ex_fty === void 0 ? void 0 : _item$po_ex_fty.toLowerCase().includes(_this.searchPDD.toLowerCase().trim()));
-        });
-      }
+
+      // if ((this.searchOrder && this.searchOrder.lenght != 0) ||
+      //     (this.searchStyle && this.searchStyle.lenght != 0) || (this.searchPo && this.searchPo.lenght != 0) || (this.searchPDD && this.searchPDD.lenght != 0)) {
+      //     resultArray = resultArray.filter((item) => {
+      //         return ((item.order_code?.toLowerCase().includes(this.searchOrder.toLowerCase().trim())) && (item.stl_no?.toLowerCase().includes(this.searchStyle.toLowerCase().trim())) && (item.po_no?.toLowerCase().includes(this.searchPo.toLowerCase().trim())) && (item.po_ex_fty?.toLowerCase().includes(this.searchPDD.toLowerCase().trim()))
+      //         );
+      //     });
+      // }
       return resultArray;
     } // displayHourlyOutputTable() {
     //     return this.hourlyOutputData.length > 0;
@@ -16504,6 +16507,44 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.fields.production_date = this.attributes.current_date;
   },
   methods: {
+    searchOnServer: function searchOnServer() {
+      var _this = this;
+      var searchParams = {
+        po: this.searchPo.length > 2 || this.searchPo.length == 0 ? this.searchPo : null,
+        order: this.searchOrder.length > 2 || this.searchOrder.length == 0 ? this.searchOrder : null,
+        style: this.searchStyle.length > 2 || this.searchStyle.length == 0 ? this.searchStyle : null,
+        date: this.searchPDD.length > 2 || this.searchPDD.length == 0 ? this.searchPDD : null
+      };
+      this.reqType = null;
+      if (this.searchPo.length > 2 || this.searchOrder.length > 2 || this.searchStyle.length > 2 || this.searchPDD.length > 0) {
+        this.reqType = 'search';
+      }
+      searchParams.req_type = this.reqType;
+      axios.post(this.url + '/production-tracking/daily-production-po', {
+        data: this.lineData,
+        input: this.fields,
+        search: searchParams
+      }).then(function (response) {
+        if (response.data.type === 'success') {
+          _this.po_loading = false;
+          // console.log(response.data.value);
+          _this.po_data = response.data.value;
+          // this.closed_po = response.data.closed;
+          // this.exported_po = response.data.exported;
+          _this.po_loading = false;
+        } else {
+          _this.po_loading = false;
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+          $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+          setTimeout(function () {
+            window.location.replace("".concat(window.location.origin, "/login"));
+          }, 3000);
+        }
+      });
+    },
     notDeletable: function notDeletable() {
       $.notify("Not delete-able", "warning");
     },
@@ -16638,6 +16679,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     addNewPo: function addNewPo(data, fk, lk) {
       var _this5 = this;
+      this.lineData = data;
+      // console.log(this.lineData);
       if (this.attributes.save_flag == 0) {
         $.notify('You are not authorized for this operation');
         return;
@@ -16825,6 +16868,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       // console.log(item)
     },
     okModal: function okModal() {
+      this.lineData = null;
       var self = this;
       var fk = this.prev_item.fk;
       var lk = this.prev_item.lk;
@@ -49558,7 +49602,22 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "400px"
     }
-  }, [_vm._m(7), _vm._v(" "), _c("div", {
+  }, [_c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close",
+      "data-title": "close the modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.lineData = null;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })]), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -49566,7 +49625,7 @@ var render = function render() {
     staticClass: "item_section quick-bom-table"
   }, [_vm.po_loading ? _c("div", {
     staticClass: "animationLoading"
-  }, [_vm._m(8), _vm._v(" "), _c("div", {
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
     attrs: {
       id: "four"
     }
@@ -49610,6 +49669,10 @@ var render = function render() {
       value: _vm.searchStyle
     },
     on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchOnServer.apply(null, arguments);
+      },
       input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchStyle = $event.target.value;
@@ -49642,6 +49705,10 @@ var render = function render() {
       value: _vm.searchOrder
     },
     on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchOnServer.apply(null, arguments);
+      },
       input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchOrder = $event.target.value;
@@ -49674,6 +49741,10 @@ var render = function render() {
       value: _vm.searchPo
     },
     on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchOnServer.apply(null, arguments);
+      },
       input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchPo = $event.target.value;
@@ -49706,6 +49777,10 @@ var render = function render() {
       value: _vm.searchPDD
     },
     on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.searchOnServer.apply(null, arguments);
+      },
       input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchPDD = $event.target.value;
@@ -49723,9 +49798,9 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(9), _vm._v(" "), _c("tbody", {
+  }, [_vm._m(8), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
-  }, _vm._l(_vm.poList, function (po) {
+  }, [_vm._l(_vm.poList, function (po) {
     return _c("tr", {
       staticClass: "text-center",
       "class": po.selection_status == "exported" ? "bg-danger" : po.selection_status == "closed" ? "bg-warning" : ""
@@ -49774,7 +49849,7 @@ var render = function render() {
         "for": "item-" + po.po_id
       }
     })])])]);
-  }), 0)])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _vm.poList.length > 0 && this.reqType == null ? _c("tr", [_vm._m(9)]) : _vm._e()], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       "margin-top": "20px !important"
@@ -50395,19 +50470,6 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("button", {
-    staticClass: "close",
-    attrs: {
-      type: "button",
-      "data-dismiss": "modal",
-      "aria-label": "Close"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-times"
-  })]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
   return _c("div", {
     attrs: {
       id: "container-loader"
@@ -50475,6 +50537,22 @@ var staticRenderFns = [function () {
       width: "2% !important"
     }
   })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "9"
+    }
+  }, [_c("div", {
+    staticClass: "alert alert-primary",
+    attrs: {
+      role: "alert"
+    }
+  }, [_c("div", {
+    staticClass: "iq-alert-text"
+  }, [_vm._v("Please use search option followed by "), _c("strong", [_vm._v("`Enter`")]), _vm._v(" Key for more.")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

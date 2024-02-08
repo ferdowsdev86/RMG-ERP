@@ -82,6 +82,9 @@ class ProjectController extends Controller
                     ->orderColumn('ID', function ($query, $order) {
                         return $query->orderBy('email', $order);
                     })
+                    ->addColumn('phone', function ($pmo) {
+                        return optional($pmo->employee)->as_contact;
+                    })
                     ->addColumn('associate_ID', function ($pmo) {
                         return $pmo->associate_id;
                     })

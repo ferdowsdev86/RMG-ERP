@@ -126,10 +126,10 @@ class ExportEntryController extends Controller
                     $data['warning_msg'] = 'This sales contract already expired!';
                 }elseif ($sales_contract->lsd <= $current_date)
                 {
-                    $data['warning_msg'] = 'This sales contract last shipment '.date('d-M-Y',strtotime($sales_contract->lsd)).' date already expired!';
+                    $data['warning_msg'] = 'The last shipment date '.date('d-M-Y',strtotime($sales_contract->lsd)).' for this sales contract has expired';
                 }elseif($daysDifference <= 15)
                 {
-                    $data['warning_msg'] = 'This sales contract last shipment date is '.date('d-M-Y',strtotime($sales_contract->lsd)).'. Remaining only '.$daysDifference.' days';
+                    $data['warning_msg'] = 'The last shipment date of this sales contract is '.date('d-M-Y',strtotime($sales_contract->lsd)).'. Remaining only '.$daysDifference.' days';
                 }
             }
         }else{

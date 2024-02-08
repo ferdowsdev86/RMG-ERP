@@ -13,17 +13,65 @@ class LoanInterest extends Model
     protected $guarded = [];
 
     const STATUS_DRAFT = 1;
-    const STATUS_CREDITED_ON_JOURNAL = 2;
-    const STATUS_DEBITED_ON_JOURNAL = 3;
+    const STATUS_PROVISIONED = 2;
+    const STATUS_PAID = 3;
 
     public static $status = [
         '1' => 'draft',
-        '2' => 'credited on journal',
-        '3' => 'debited on journal'
+        '2' => 'provisioned',
+        '3' => 'paid'
     ];
 
+    protected $appends = ['journal_status'];
+
+    /**
+     * ***********************************
+     *************************************
+     ************* ACCESSOR **************
+     *************************************
+     * ***********************************
+     */
+    public function getJournalStatusAttribute()
+    {
+        return self::$status[strval($this->status)];
+    }
+
+    /**
+     * ***********************************
+     *************************************
+     *********** RELATIONSHIP ************
+     *************************************
+     * ***********************************
+     */
     public function loan()
     {
         return $this->belongsTo(Loan::class);
+    }
+
+    /**
+     * ***********************************
+     *************************************
+     *************** SCOPE ***************
+     *************************************
+     * ***********************************
+     */
+    public function scopeQuerterly($query) {
+        return $query->where('cycle', 'quarterly');
+    }
+
+    public function scopeMonthly($query) {
+        return $query->where('cycle', 'monthly');
+    }
+
+    public function scopeDraft($query) {
+        return $query->where('status', self::STATUS_DRAFT);
+    }
+
+    public function scopeProvisioned($query) {
+        return $query->where('status', self::STATUS_PROVISIONED);
+    }
+
+    public function scopePaid($query) {
+        return $query->where('status', self::STATUS_PAID);
     }
 }

@@ -20,6 +20,8 @@ use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Notifications\Merch\NotifyWithEmail;
 use Illuminate\Support\Facades\Config;
 
@@ -45,6 +47,113 @@ class POController extends Controller
         // $d = $this->poService->poOrcMultiStoreUpd();
         // return $d;
         return view("merch.po.list");
+    }
+
+    public function newIndex()
+    {
+        $orderPoQty = PurchaseOrder::orderWisePoQty();
+        $poFiles = DB::table('mr_po_file')
+            ->select('po_id', 'file')
+            ->latest('po_id')
+            ->distinct()
+            ->get()
+            ->keyBy('po_id');
+        $super_admin = auth()->user()->hasRole("Super Admin");
+        $view_po_action = auth()->user()->can("View Po Action");
+        $order_wise_po_list = auth()->user()->can("Order wise PO List");
+        $edit_po = auth()->user()->can("Edit Po");
+        $view_po = auth()->user()->can("View Po");
+        $po_costing = auth()->user()->can("PO Costing");
+        $po_details_costing = auth()->user()->can("PO Details Costing");
+        $po_syn = auth()->user()->can("PO Data Syn");
+        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'));
+    }
+
+    public function newData(Request $request)
+    {   
+        $query = DB::table("mr_purchase_order as po")
+            ->select( "po.po_no", "po.po_qty", "po.remarks", "po.po_ex_fty", "cnt.cnt_name",
+            "po.country_fob", "c.clr_name", "po.po_id", "po.sent_commercial", "po.po_status",
+            "po.selling_fob","o.order_code","u.hr_unit_short_name as hr_unit_name","b.b_name", "o.mr_buyer_b_id as b_id","o.order_qty",
+            DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
+            ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id", "o.order_id")
+            ->leftJoin("hr_unit as u", "o.unit_id", "u.hr_unit_id")
+            ->leftJoin("mr_buyer as b", "o.mr_buyer_b_id", "b.b_id")
+            ->leftJoin("mr_style as s", "o.mr_style_stl_id", "s.stl_id")
+            ->leftJoin("mr_season as ms", "s.mr_season_se_id", "ms.se_id")
+            ->leftJoin("mr_material_color as c", "po.clr_id", "c.clr_id")
+            ->leftJoin("mr_country as cnt", "po.po_delivery_country", "cnt.cnt_id")
+            // For DataTable
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('o.order_code', 'like', "%{$request->search}%")
+                ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
+                ->orWhere('b.b_name', 'like', "%{$request->search}%")
+                ->orWhere('s.stl_no', 'like', "%{$request->search}%")
+                ->orWhere('po.po_no', 'like', "%{$request->search}%")
+                ->orWhere('c.clr_name', 'like', "%{$request->search}%")
+                ->orWhere('cnt.cnt_name', 'like', "%{$request->search}%");
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
+                $q->orderByDesc('po_id');
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+
+                if ($filter && isset($filter['name']) && isset($filter['value'])) {
+                    $q->where($filter['name'], 'like', "%{$filter['value']}%")
+                    ->orWhere('u.hr_unit_short_name', 'like', "%{$filter['value']}%");
+                }
+            })
+            ->when($request->filled('range'), function ($q) use ($request) {
+                $range = json_decode($request->range, true);
+        
+                if ($range && isset($range['from']) && isset($range['to'])) {
+                    $q->whereBetween('po_ex_fty', [$range['from'], $range['to']]);
+                }
+            });
+            
+        if($request->export == 'excel'){
+            $exportedFilePath = (new FastExcel($query->get()))->export('PO-List.xlsx', function($row) {
+                return [
+                    'Order No' => $row->order_code,
+                    'Unit' => $row->hr_unit_name,
+                    'Buyer' => $row->b_name,
+                    'Style Season' => $row->stl_no,
+                    'PO No' => $row->po_no,
+                    'Color' => $row->clr_name,
+                    'Country' => $row->cnt_name,
+                    'Qty' => $row->po_qty,
+                    'Value' => $row->country_fob,
+                    'Price' => $row->selling_fob,
+                    'Ex-fty' => $row->po_ex_fty,
+                    'Status' => $row->po_status,
+                    'Sent Commercial' => $row->sent_commercial
+                ];
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        } elseif ($request->export == 'print') {
+            $columns = json_decode(request()->get('columns'), true);
+            $data = $query->get();
+            $output = view('store_inventory.gateIn.dataTablePrint', compact('data', 'columns'))->render();
+            return response()->json(['html' => $output]);
+        }               
+
+        $perPage = $request->filled('per_page') ? $request->per_page : 20;
+
+        if ($perPage === 'All' && $query->count() > 0) {
+            $perPage = $query->count();
+        } else if ($perPage === 'All' && $query->count() == 0) {
+            $perPage = 1;
+        }
+
+        $results = $query->paginate($perPage);
+
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
     public function list()

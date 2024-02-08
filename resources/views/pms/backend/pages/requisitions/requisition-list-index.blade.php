@@ -5,6 +5,7 @@
 	.dropdown-toggle::after{
 		display: none !important;
 	}
+    .select2-container{width:100% !important;}
 </style>
 @include('yajra.css')
 @endsection
@@ -151,6 +152,61 @@
 					<button type="submit" class="btn btn-primary">Submit</button>
 				</div>
 			</form>
+
+		</div>
+	</div>
+</div>
+
+
+<div class="modal" id="distributeRFPModel">
+	<div class="modal-dialog modal-md">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header">
+				<h4 class="modal-title">Send To Procurement</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body" id="body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <input type="hidden" name="requisition_id" id="requisition_id" />
+                        <input type="hidden" name="status" id="req_status" value="1"/>
+                        <label for="dept_status">Department <sup class="text-danger">*</sup></label>
+                        <div class="input-group input-group-md mb-3">
+                            <select class="form-control rounded" id="dept_status" name="dept_status" onchange="setData(this.value)">
+                                <option value="">Select Please</option>
+                                <option value="1">Purchase</option>
+                                <option value="2">PMD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-12 d-none"  id="pmd_user_section">
+                        <label for="pmd_user_id">Employee <sup class="text-danger">*</sup></label>
+                        <div class="input-group input-group-md mb-3 ">
+                            <select class="form-control rounded" id="pmd_user_id" name="pmd_user_id">
+                                <option value="">Select Please</option>
+                                @if (!$users->isEmpty())
+                                  @foreach ($users as $user)
+                                  <option value="{{$user->id}}">{{$user->name.' ('.$user->associate_id.')'}}</option>
+                                  @endforeach
+                                @endif
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group has-float-label has-required">
+                            <label for="dept_status">Notes</label>
+                            <textarea class="form-control" name="admin_remark" rows="3" id="admin_remarks" placeholder="Write here..."></textarea>
+                        </div>
+                    </div>
+                </div>
+			</div>
+			<!-- Modal footer -->
+			<div class="modal-footer">
+                <button type="button" class="btn btn-danger rounded hidden-print mr-3" data-dismiss="modal"><i class="fa fa-times-circle"></i>Close</button>
+                <button type="button" class="btn btn-primary rounded hidden-print" id="save-btn" onclick="save()" tabindex="0"><i class="fa fa-send"></i> Send</button>
+			</div>
 
 		</div>
 	</div>
@@ -364,6 +420,78 @@
 			notify('Something went wrong!','error');
 		});
 	}
+function distributeRFP(id)
+{
+    $('#requisition_id').val(id);
+    $('#distributeRFPModel').modal({
+                        keyboard: false,
+                        backdrop: 'static',
+                    });
+}
+function setData(value)
+{
+    if(value == 1)
+    {
+        $('#pmd_user_section').addClass('d-none');
+    }else{
+        $('#pmd_user_section').removeClass('d-none');
+    }
+}
+function save()
+{
+    const inputs = {
+        requisition_id: document.getElementById('requisition_id').value,
+        status: document.getElementById('req_status').value,
+        dept_status: document.getElementById('dept_status').value,
+        pmd_user_id: document.getElementById('pmd_user_id').value,
+        admin_remarks: document.getElementById('admin_remarks').value
+    };
 
+
+    let flag = false;
+    if(!inputs.dept_status)
+    {
+        flag = true;
+        $.notify("Please seelct department!","error");
+    }
+
+    if (inputs.dept_status == 2 && !inputs.pmd_user_id) {
+        flag = true;
+        $.notify("Please select employee!","error");
+    }
+
+    if (!inputs.admin_remarks) {
+        flag = true;
+        $.notify("Please enter notes!","error");
+    }
+
+    if(!flag)
+    {
+
+        $.ajax({
+            type: 'POST',
+            url: "{{route('pms.store-manage.send.to.purchase.department')}}",
+            dataType: "json",
+            data:{_token:'{!! csrf_token() !!}',...inputs},
+            beforeSend: function(){
+                $('#save-btn i').removeClass('fa-send');
+                $('#save-btn i').addClass('fa-spinner fa-spin');
+            },
+            complete: function(){
+                $('#save-btn i').removeClass('fa-spinner fa-spin');
+                $('#save-btn i').addClass('fa-send');
+            },
+            success:function (data) {
+                if(data.result == 'success'){
+                    window.location.replace("url('pms/rfp/requisitions')");
+                    notify(data.message,'success');
+
+                }else{
+                    notify(data.message,data.result);
+                }
+            }
+        });
+    }
+}
 </script>
 @endsection

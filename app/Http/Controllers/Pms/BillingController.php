@@ -1001,7 +1001,7 @@ class BillingController extends Controller
             'goods_received_note_id'  => "required|max:100",
             'bill_amount'  => "required|max:100",
             'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048',
-            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048'
+            // 'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048'
         ]);
 
         $model = PurchaseOrder::where('id', $request->purchase_order_id)->first();

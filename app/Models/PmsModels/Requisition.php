@@ -39,7 +39,9 @@ class Requisition extends Model
         'type',
         'total_amount',
         'parent_id',
-        'has_child'
+        'has_child',
+        'dept_status',
+        'pmd_user_id'
     ];
 
 

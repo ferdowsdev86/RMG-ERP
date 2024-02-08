@@ -116,7 +116,8 @@
 			</div>
 			<!-- Modal footer -->
 			<div class="modal-footer">
-				<button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger rounded hidden-print mr-3" data-dismiss="modal"><i class="fa fa-times-circle"></i>Close</button>
+                <button type="button" class="btn btn-primary rounded hidden-print" onclick="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
 			</div>
 
 		</div>
@@ -181,6 +182,7 @@
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script>
 var table;
 
@@ -314,7 +316,14 @@ $(document).ready(function(){
         table.ajax.reload();
     });
 });
+function printFunction() {
+    var base_url = window.location.origin;
+    var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/iou-report.css"],
+    });
 
+    print.render(document.getElementById("body"));
+}
 </script>
 @endsection
 

@@ -1371,9 +1371,15 @@ class StoreController extends Controller
      */
     public function purchaseDepartment(Request $request)
     {
+        // dd($request->all());
         $response = [];
 
-        $requisition=Requisition::where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'no','delivery_status'=>'processing'])->first();
+        if(isset($request->dept_status))
+        {
+            $requisition=Requisition::where(['id'=>$request->requisition_id,'status'=>0,'approved_id'=>1,'is_send_to_rfp'=>'no','delivery_status'=>'processing'])->first();
+        }else{
+            $requisition=Requisition::where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'no','delivery_status'=>'processing'])->first();
+        }
 
         //Start transaction
         DB::beginTransaction();
@@ -1382,13 +1388,20 @@ class StoreController extends Controller
             if(count((array)$requisition)>0)
             {
                 $requisition->is_send_to_rfp = 'yes';
+                if(isset($request->dept_status))
+                {
+                    $requisition->status = $request->status;
+                    $requisition->dept_status = $request->dept_status;
+                    $requisition->pmd_user_id = $request->pmd_user_id ?? null;
+                    $requisition->admin_remark = $request->admin_remarks;
+                }
                 $requisition->save();
                 //Tracking
                 RequisitionTracking::storeRequisitionTracking($requisition->id,'processing');
                 //Set Notification
                 $message= '<span class="notification-links" data-src="'.route('pms.store-manage.store.inventory.compare',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'.Watting for Procurement/Purchase.</span>';
 
-                CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
+                CreateOrUpdateNotification('', isset($request->dept_status) && $request->dept_status == 2 ? $requisition->pmd_user_id : getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
                 //Commit data
                 DB::commit();
 

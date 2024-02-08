@@ -660,7 +660,7 @@ class RequisitionController extends Controller
                 'total_amount' => $total_amount,
                 'remarks'=>$request->remarks,
                 'status'=>($request->approval_qty=='true')?0:3,
-                'approval_by'=>$request->type == 0?$request->approval_by:'',
+                'approved_by'=>$request->type == 0?$request->approval_by:'',
             ]);
 
 
@@ -1126,7 +1126,9 @@ class RequisitionController extends Controller
             ];
 
             $requisitions = Requisition::with(['items','items.product.category.category','relUsersList','relUsersList.employee.unit'])
-            ->whereIn('author_id', $includeUsers)
+            ->where(function($q) use ($includeUsers){
+                $q->whereIn('author_id', $includeUsers)->orWhereIn('approved_by',[auth()->user()->id]);
+            })
             ->when(strtotime($from)>0, function($query) use($from){
                 return $query->whereDate('requisition_date', '>=', $from);
             })
@@ -1242,7 +1244,7 @@ class RequisitionController extends Controller
                         }
                         $actions .='<li><a href="'.route('pms.requisition.requisition.edit',$values->id).'?redirect=list-view&editor=boss" title="Click Here To Edit"><i class="la la-edit"></i>Edit</a></li>';
 
-                        if($values->status !=1){
+                        if($values->status !=1 && !$values->project_task_id){
 
 
                             if(auth()->user()->hasPermissionTo('requisition-acknowledge')){
@@ -1256,9 +1258,15 @@ class RequisitionController extends Controller
                             }
                         }
                     }
-                    if(auth()->user()->hasPermissionTo('send-to-rfp')){
-                        $actions .='<li><a class="sendToPurchaseDepartment" data-src="'.route('pms.store-manage.send.to.purchase.department').'" onclick="sendToPurchaseDepartment($(this))"  data-id="'.$values->id.'"  title="Send To procurement">Send To Procurement</a></li>';
+                    if($values->project_task_id)
+                    {
+                        $actions .='<li><a class="text-primary" onclick="distributeRFP('.$values->id.')"  data-id="'.$values->id.'"  title="Send To procurement"><i class="fa fa-send"></i>Send To Procurement</a></li>';
+                    }else{
+                        if(auth()->user()->hasPermissionTo('send-to-rfp')){
+                            $actions .='<li><a class="sendToPurchaseDepartment" data-src="'.route('pms.store-manage.send.to.purchase.department').'" onclick="sendToPurchaseDepartment($(this))"  data-id="'.$values->id.'"  title="Send To procurement">Send To Procurement</a></li>';
+                        }
                     }
+
 
                     $actions.='<li><a href="javascript:void(0)" title="Tracking Requisition" class="trackingRequistionStatus" onclick="trackingRequistionStatus('.$values->id.')" ><i class="la la-map"></i>Track Progress</a></li>';
 
@@ -1272,7 +1280,9 @@ class RequisitionController extends Controller
                 ->rawColumns(['reference_no','status','attachment', 'actions'])
                 ->make(true);
             }
-
+            $data['users'] = User::whereHas('employee',function($q){
+                $q->where('as_department_id',auth()->user()->employee->as_department_id);
+            })->where('id','<>',auth()->user()->id)->get();
             return view('pms.backend.pages.requisitions.requisition-list-index', $data);
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -1321,50 +1331,67 @@ class RequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
-              // dd($request->all());
+
             $requisition = Requisition::with(['requisitionItems','relUsersList','unit'])->where('id',$request->id)->first();
+
             if(isset($requisition->id)){
                 $newStatus = $request->status;
                 $newText = $newStatus == 1 ? 'Acknowledge' : (($newStatus == 2)? 'Halt' : 'Pending');
                 $newApproved = $newStatus == 1 ? 1:(($newStatus == 2)? 1 : Null);
                 $newMessage= $newStatus == 1 ? 'Succesfully Updated To Acknowledgement' : (($newStatus == 2)? 'Succesfully Updated To Halt' : (($newStatus == 0)? 'Succesfully Send to '.(auth()->user()->hasRole('Department-Head') ? 'SBU head' : (auth()->user()->hasRole('SBU Head') ? 'Management' : 'Department head')):'Succesfully Updated To Pending'));
-                $update = $requisition->update([
-                   'status' => $newStatus,
-                   'approved_id' => $newApproved,
-                   'admin_remark' => $request->admin_remark,
-                   'updated_at' => date('Y-m-d H:i:s'),
-                   'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'no' : 'yes') : 'no',
-                   'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'processing' : 'rfp') : 'processing',
-                   'updated_by' => Auth::user()->id,
-                  // 'approved_by' => Auth::user()->id
+                if($requisition->project_task_id)
+                {
+                    $update = $requisition->update([
+                        'status' => 0,
+                        'approved_id' => $newApproved,
+                        'admin_remark' => $request->admin_remark,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                        'updated_by' => Auth::user()->id
+                    ]);
+                }else{
+                    $update = $requisition->update([
+                        'status' => $newStatus,
+                        'approved_id' => $newApproved,
+                        'admin_remark' => $request->admin_remark,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                        'is_send_to_rfp' => $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'no' : 'yes') : 'no',
+                        'delivery_status' =>  $newStatus == 1 ? (!in_array($requisition->type,[1,2,3]) ? 'processing' : 'rfp') : 'processing',
+                        'updated_by' => Auth::user()->id,
+                       // 'approved_by' => Auth::user()->id
 
-                ]);
+                     ]);
+                }
+
 
                 if($newStatus==1)
                 {
                     if (!in_array($requisition->type,[1,2,3])) {
 
                         RequisitionTracking::storeRequisitionTracking($requisition->id,'approved');
-                        $message= '<span class="notification-links" data-src="'.route('pms.store-manage.store.inventory.compare',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'.Watting for Procurement/Delivery.</span>';
-                        CreateOrUpdateNotification('',getManagerInfo('Store-Manager',$requisition->hr_unit_id),$message,'unread','send-to-store','');
+                        if($requisition->project_task_id)
+                        {
+                            RequisitionTracking::storeRequisitionTracking($requisition->id,'pending');
+                            $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'. Watting for approval.</span>';
 
-                        // return response()->json([
-                        //     'success' => true,
-                        //     'message' => 'Succesfully Updated To Acknowledgement',
-                        //     'new_text' => $newText
-                        // ]);
+                            $receiver = User::role('PMD Head')->first();
+                            $receiver_slug = 'send-to-department-head';
+                            Requisition::find($requisition->id)->update(['approved_by' => $receiver->id]);
+                            CreateOrUpdateNotification('', $receiver->id,$message, 'unread', $receiver_slug, '');
+                        }else{
+                            $message= '<span class="notification-links" data-src="'.route('pms.store-manage.store.inventory.compare',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'.Watting for Procurement/Delivery.</span>';
+                            CreateOrUpdateNotification('',getManagerInfo('Store-Manager',$requisition->hr_unit_id),$message,'unread','send-to-store','');
+                            $sendToProcurement = Requisition::with(['requisitionItems','relUsersList'])->where('id',$request->id)->first()->update([
+                                'status' => 1,
+                                'approved_id' => 1,
+                                'is_send_to_rfp' => 'yes',
+                                'delivery_status' =>  'processing',
+                                'updated_at' => date('Y-m-d H:i:s'),
+                                'updated_by' => Auth::user()->id,
+                            ]);
 
-                        $sendToProcurement = Requisition::with(['requisitionItems','relUsersList'])->where('id',$request->id)->first()->update([
-                            'status' => 1,
-                            'approved_id' => 1,
-                            'is_send_to_rfp' => 'yes',
-                            'delivery_status' =>  'processing',
-                            'updated_at' => date('Y-m-d H:i:s'),
-                            'updated_by' => Auth::user()->id,
-                        ]);
-
-                        $newMessage = 'Send To Procurement';
-                        $newText  = 'Approved';
+                            $newMessage = 'Send To Procurement';
+                            $newText  = 'Approved';
+                        }
 
                     }else
                     {

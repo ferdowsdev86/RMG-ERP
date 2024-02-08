@@ -1672,7 +1672,7 @@ Route::get('hr/recruitment/employee/employee_data_Bangla', 'Hr\Recruitment\Emplo
 
 Route::get('hr/recruitment/employee/dropdown_data_Bangla', 'Hr\Recruitment\EmployeeBanglaController@getDropdownData');
 
-Route::get('hr/recruitment/employee/bangla_employee_data', 'Hr\Recruitment\EmployeeBanglaController@getData');
+Route::post('hr/recruitment/employee/bangla_employee_data', 'Hr\Recruitment\EmployeeBanglaController@getData');
 
 
 

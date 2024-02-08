@@ -280,7 +280,7 @@ $(document).ready(function()
 	        //dom: 'lBfrtip',
 	        ajax: {
 	            url: '{!! url("hr/recruitment/employee/bangla_employee_data") !!}',
-	            type: "get",
+	            type: "POST",
 	            data: function (d) {
 	                d.unit  = $('#unit').val(),
 	                d.emp_type = $('#emp_type').val(),

@@ -13901,18 +13901,34 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     }
   },
   methods: {
-    getListData: function getListData(url) {
-      var _this = this;
+    downloanDetails: function downloanDetails() {
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
+                _context.next = 2;
+                return axios.get('store_inventory/gate_in/download-details');
+              case 2:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
+    },
+    getListData: function getListData(url) {
+      var _this = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) {
+            switch (_context2.prev = _context2.next) {
+              case 0:
                 _this.options.loader = true;
                 _this.options.responseData = [];
                 _this.options.meta = {};
                 _this.options.links = {};
-                _context.next = 6;
+                _context2.next = 6;
                 return axios.get(url !== null && url !== void 0 ? url : _this.dataUrl, {
                   params: Object.assign(_this.options.request, _this.options.filter)
                 }).then(function (res) {
@@ -13925,10 +13941,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 });
               case 6:
               case "end":
-                return _context.stop();
+                return _context2.stop();
             }
           }
-        }, _callee);
+        }, _callee2);
       }))();
     },
     setOrderable: function setOrderable(orderBy, orderDir) {
@@ -13947,11 +13963,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     exportData: function exportData(url, type) {
       var _this2 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var params;
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
-            switch (_context2.prev = _context2.next) {
+            switch (_context3.prev = _context3.next) {
               case 0:
                 params = {
                   columns: _this2.options.columns,
@@ -13964,10 +13980,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 }
               case 2:
               case "end":
-                return _context2.stop();
+                return _context3.stop();
             }
           }
-        }, _callee2);
+        }, _callee3);
       }))();
     },
     printFunction: function printFunction(url) {
@@ -52559,7 +52575,18 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "la la-refresh"
-  }), _vm._v(" Refresh\n                       ")])], 2), _vm._v(" "), _c("div", {
+  }), _vm._v(" Refresh\n                       ")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-outline-dark btn-sm rounded-pill",
+    attrs: {
+      href: "/store_inventory/gate_in/download-details",
+      target: "_blank"
+    },
+    on: {
+      click: _vm.downloanDetails
+    }
+  }, [_c("i", {
+    staticClass: "las la-cloud-download-alt"
+  }), _vm._v(" \n                            EXCEL DETAILS\n                        ")])], 2), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-search"

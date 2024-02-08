@@ -42893,6 +42893,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         item: "",
         lc_app_type: 0,
         lc_app_bank: 0,
+        consignment_type: 1,
         export_invoices: "",
         columns: [{
           sl: 1,
@@ -173829,7 +173830,61 @@ var render = function render() {
     attrs: {
       "for": "to_address"
     }
-  }, [_vm._v("To Address ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "export_bill_receive" || _vm.fields.report_type === "export_bill_receive_summary" ? _c("div", {
+  }, [_vm._v("To Address ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "import_vat_return" ? _c("div", {
+    staticClass: "col-md-12 p-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("label", [_vm._v("Type")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      border: "1px solid #d7dbda",
+      display: "flex",
+      padding: "5px",
+      "border-radius": "5px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.consignment_type,
+      expression: "fields.consignment_type"
+    }],
+    attrs: {
+      type: "radio",
+      name: "consignment_type",
+      id: "consignment_type_1",
+      value: "1"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.consignment_type, "1")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "consignment_type", "1");
+      }
+    }
+  }), _vm._v(" Local\n                                    "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.consignment_type,
+      expression: "fields.consignment_type"
+    }],
+    staticClass: "ml-3",
+    attrs: {
+      type: "radio",
+      name: "consignment_type",
+      id: "consignment_type_2",
+      value: "2"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.consignment_type, "2")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "consignment_type", "2");
+      }
+    }
+  }), _vm._v(" Foreign\n                                ")])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "export_bill_receive" || _vm.fields.report_type === "export_bill_receive_summary" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"

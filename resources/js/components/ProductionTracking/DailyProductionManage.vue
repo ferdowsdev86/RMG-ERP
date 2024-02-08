@@ -871,7 +871,21 @@
                                                     </thead>
 
                                                     <tbody class="xyz-body">
-                                                        <tr class="text-center" :class="po.selection_status == 'exported' ? 'bg-danger' : po.selection_status == 'closed' ? 'bg-warning' : ''" v-for="po in poList">
+                                                        <tr v-if="po_loading_in_table">
+                                                            <div class="animationLoading">
+                                                                <div id="container-loader">
+                                                                    <div id="one"></div>
+                                                                    <div id="two"></div>
+                                                                    <div id="three"></div>
+                                                                </div>
+                                                                <div id="four"></div>
+                                                                <div id="five"></div>
+                                                                <div id="six"></div>
+                                                                <div id="seven"></div>
+                                                            </div>
+                                                        </tr>
+                                                        
+                                                        <tr v-else class="text-center" :class="po.selection_status == 'exported' ? 'bg-danger' : po.selection_status == 'closed' ? 'bg-warning' : ''" v-for="po in poList">
                                                             <td>{{ po.stl_no }}</td>
                                                             <td>{{ po.order_code }}</td>
                                                             <td>{{ po.po_no }}</td>
@@ -1359,6 +1373,7 @@ export default {
             empty_shade: { shade: '', qty: '' },
             lineData: null,
             reqType: null,
+            po_loading_in_table: false,
         }
     },
     computed: {
@@ -1399,11 +1414,14 @@ export default {
             if (this.searchPo.length > 2 || this.searchOrder.length > 2 || this.searchStyle.length > 2 || this.searchPDD.length > 0) { this.reqType = 'search'; }
             searchParams.req_type = this.reqType;
             
+            this.po_loading_in_table = true;
+
             axios
                 .post(this.url + '/production-tracking/daily-production-po', { data: this.lineData, input: this.fields, search: searchParams })
                 .then(response => {
                     if (response.data.type === 'success') {
                         this.po_loading = false;
+                        this.po_loading_in_table = false;
                         // console.log(response.data.value);
                         this.po_data = response.data.value;
                         // this.closed_po = response.data.closed;
@@ -1415,6 +1433,8 @@ export default {
                     }
                 })
                 .catch(error => {
+
+                    this.po_loading_in_table = false;
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 

@@ -115,7 +115,7 @@ class LoanController extends Controller
     {
 
         $request->validate([
-            'code' => 'required|unique:pms.loans',
+            // 'code' => 'required|unique:pms.loans',
             'loan_type_id' => 'required',
             'bank_account_id' => 'required',
             'name' => 'required',

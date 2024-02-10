@@ -108,9 +108,19 @@ class CalcShortTermLoan
 
         // cheek draw month matches any quarter month
         $quarterStartAtKey = array_search($this->_draw_month, $this->quarter_months);
-        // dd($this->_draw_month, $this->quarter_months, $quarterStartAtKey);
-        if ($quarterStartAtKey === false) throw new \App\Exceptions\UserDisplayableException("Something went wrong while calculating quarter dates");
         
+        // dd($this->_draw_month, $this->quarter_months, $quarterStartAtKey);
+        // if ($quarterStartAtKey === false) throw new \App\Exceptions\UserDisplayableException("Something went wrong while calculating quarter dates");
+        
+        if (!$quarterStartAtKey) {
+            foreach ($this->quarter_months as $key => $qtrMonth) {
+                if ($qtrMonth > $this->_draw_month) {
+                    $quarterStartAtKey = $key;
+                    break;
+                }
+            }
+        }
+
         for ($i = $quarterStartAtKey; $i <= count($this->quarter_months) - 1; $i++) {
             $month = $this->quarter_months[$i];
             if ($i == 4) $year++;

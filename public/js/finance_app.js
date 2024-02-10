@@ -3404,6 +3404,189 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=script&lang=js&":
+/*!*******************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=script&lang=js& ***!
+  \*******************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "QuarterlyLoanProcessIndex",
+  data: function data() {
+    return {
+      base_url: window.location.origin,
+      fields: {
+        loan_type: null,
+        loan: null
+      },
+      loans: [],
+      loan: null,
+      loading: false,
+      modalLoading: false,
+      installment: null
+    };
+  },
+  props: ["attributes"],
+  methods: {
+    loanTypeChanged: function loanTypeChanged() {
+      var _this = this;
+      this.fields.loan = null;
+      this.loan = null;
+      // if (this.fields.loan_type == '1') {
+      axios.post('/accounting/get-loans-by-type', {
+        type: this.fields.loan_type
+      }).then(function (response) {
+        _this.loans = response.data;
+      })["catch"](function (error) {
+        return console.log(error);
+      });
+      // }
+    },
+    loanChanged: function loanChanged() {
+      var _this2 = this;
+      this.loan = null;
+      this.loading = true;
+
+      // if (this.fields.loan_type == '1') {
+      axios.get("/accounting/loans/".concat(this.fields.loan)).then(function (response) {
+        _this2.loan = response.data.data.loan;
+        _this2.loading = false;
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.loading = false;
+      });
+      // }
+    },
+    confirmPayment: function confirmPayment() {
+      console.log('hello');
+      // this.$nextTick(() => {
+      $("#paymentConfirmationModal").modal('show');
+      // });
+    },
+    acceptConfirmation: function acceptConfirmation() {
+      var _this3 = this;
+      this.modalLoading = true;
+      axios.post("/accounting/loans/".concat(this.loan.id, "/paid")).then(function (response) {
+        if (response.data.type == 'success') {
+          _this3.loanChanged();
+          $("#paymentConfirmationModal").modal('hide');
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        // console.log(error.response.data.message)
+        _this3.modalLoading = false;
+        if (error.response && error.response.data && error.response.data.message) {
+          $.notify(error.response.data.message, "error");
+        }
+      });
+    },
+    cancelConfirmation: function cancelConfirmation() {
+      this.installment = null;
+      $("#paymentConfirmationModal").modal('hide');
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js&":
+/*!*************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "QuarterlyLoanProcessIndex",
+  data: function data() {
+    return {
+      base_url: window.location.origin,
+      fields: {
+        loan_type: null,
+        loan: null
+      },
+      loans: [],
+      loan: null,
+      loading: false,
+      modalLoading: false,
+      installment: null
+    };
+  },
+  props: ["attributes"],
+  methods: {
+    loanTypeChanged: function loanTypeChanged() {
+      var _this = this;
+      this.fields.loan = null;
+      this.loan = null;
+      // if (this.fields.loan_type == '1') {
+      axios.post('/accounting/get-loans-by-type', {
+        type: this.fields.loan_type
+      }).then(function (response) {
+        _this.loans = response.data;
+      })["catch"](function (error) {
+        return console.log(error);
+      });
+      // }
+    },
+    loanChanged: function loanChanged() {
+      var _this2 = this;
+      this.loan = null;
+      this.loading = true;
+
+      // if (this.fields.loan_type == '1') {
+      axios.post('/accounting/get-quarterly-interests', {
+        loan: this.fields.loan,
+        type: this.fields.loan_type
+      }).then(function (response) {
+        _this2.loan = response.data;
+        _this2.loading = false;
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.loading = false;
+      });
+      // }
+    },
+    confirmPayment: function confirmPayment(interest) {
+      this.installment = interest;
+      this.$nextTick(function () {
+        $("#paymentConfirmationModal").modal('show');
+      });
+    },
+    acceptConfirmation: function acceptConfirmation() {
+      var _this3 = this;
+      this.modalLoading = true;
+      axios.post('/accounting/stl-quarterly-interest-payment', {
+        interest: this.installment.id
+      }).then(function (response) {
+        // console.log(response.data)
+        if (response.data.type == 'success') {
+          // console.log(response.data.message, response.data.type)
+          _this3.loanChanged();
+          $("#paymentConfirmationModal").modal('hide');
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        // console.log(error.response.data.message)
+        _this3.modalLoading = false;
+        if (error.response && error.response.data && error.response.data.message) {
+          $.notify(error.response.data.message, "error");
+        }
+      });
+    },
+    cancelConfirmation: function cancelConfirmation() {
+      this.installment = null;
+      $("#paymentConfirmationModal").modal('hide');
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/reports/Index.vue?vue&type=script&lang=js&":
 /*!********************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/reports/Index.vue?vue&type=script&lang=js& ***!
@@ -5987,6 +6170,495 @@ var render = function render() {
   }), _vm._v(" Close")])])])])])])])])]) : _vm._e()]);
 };
 var staticRenderFns = [];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true&":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true& ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("label", {
+    attrs: {
+      "for": "loan-type"
+    }
+  }, [_vm._v("Loan Type")]), _vm._v(" "), _c("v-select", {
+    attrs: {
+      label: "name",
+      reduce: function reduce(item) {
+        return item.value;
+      },
+      options: _vm.attributes.loan_types,
+      id: "loan_type",
+      placeholder: "Type to search Loan Type"
+    },
+    on: {
+      input: _vm.loanTypeChanged
+    },
+    model: {
+      value: _vm.fields.loan_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "loan_type", $$v);
+      },
+      expression: "fields.loan_type"
+    }
+  })], 1), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("label", {
+    attrs: {
+      "for": "loan-type"
+    }
+  }, [_vm._v("Loan")]), _vm._v(" "), _c("v-select", {
+    attrs: {
+      label: "name",
+      reduce: function reduce(item) {
+        return item.id;
+      },
+      options: _vm.loans,
+      id: "loan_type",
+      placeholder: "Type to search Loan"
+    },
+    on: {
+      input: _vm.loanChanged
+    },
+    model: {
+      value: _vm.fields.loan,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "loan", $$v);
+      },
+      expression: "fields.loan"
+    }
+  })], 1)]), _vm._v(" "), _vm.loading ? _c("div", {
+    staticClass: "row pt-5",
+    staticStyle: {
+      "min-height": "300px"
+    }
+  }, [_vm._m(0)]) : _vm._e(), _vm._v(" "), _vm.loan != null ? _c("div", {
+    staticClass: "row pt-5"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm"
+  }, [_c("thead", [_vm._m(1), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Name")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.name))]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.code))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Draw Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.draw_date))]), _vm._v(" "), _c("th", [_vm._v("Maturity Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.maturity_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Settlement Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.satelment_date))]), _vm._v(" "), _c("th", [_vm._v("Method Actual")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.method_actual))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Principle Amount")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.principal))]), _vm._v(" "), _c("th", [_vm._v("Interest Rate")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.interest_rate) + "%")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Interest Amount")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.interest_amount))]), _vm._v(" "), _c("th", [_vm._v("Daily Interest Amount")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.daily_interest_rate))])])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-sm table-bordered"
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.loan.name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.loan.code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.loan.principal))]), _vm._v(" "), _c("td", [_vm.loan.is_sattle == "0" ? _c("button", {
+    attrs: {
+      type: "btn btn-sm btn-info"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.confirmPayment();
+      }
+    }
+  }, [_vm._v("Payment")]) : _vm._e()])])])])])]) : _vm._e(), _vm._v(" "), _vm.loan ? _c("div", {
+    staticClass: "modal fade apps-modal apps-data-modal",
+    attrs: {
+      id: "paymentConfirmationModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "static",
+      "data-keyboard": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto",
+      width: "50%",
+      left: "17%",
+      "border-radius": "10px",
+      "min-height": "200px",
+      border: "1px solid #ccc",
+      "box-shadow": "1px 1px 0px 0px #ccc"
+    }
+  }, [_c("div", {
+    staticClass: "content-area p-4",
+    attrs: {
+      id: "printable-area"
+    }
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v("Principal Amount Payment")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "loaded-content"
+    }
+  }, [_c("div", {
+    staticClass: "item_section"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col pt-0",
+    staticStyle: {
+      height: "auto",
+      overflow: "auto",
+      "text-align": "center"
+    }
+  }, [_vm._v("Are you sure, you want to payment the principal amount " + _vm._s(_vm.loan.principal) + " for " + _vm._s(_vm.loan.name) + " [" + _vm._s(_vm.loan.code) + "]")])]), _vm._v(" "), _vm.modalLoading ? [_vm._m(3)] : [_c("div", {
+    staticClass: "row mt-5"
+  }, [_c("div", {
+    staticClass: "col"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm mr-3",
+    staticStyle: {
+      "min-width": "75px"
+    },
+    on: {
+      click: _vm.cancelConfirmation
+    }
+  }, [_vm._v("No")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-success btn-sm",
+    staticStyle: {
+      "min-width": "75px"
+    },
+    on: {
+      click: _vm.acceptConfirmation
+    }
+  }, [_vm._v("Confirm")])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  })])]], 2)])])])])]) : _vm._e()]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("th", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("h2", [_vm._v("Loan Details")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "6"
+    }
+  }, [_c("h3", [_vm._v("Pricipal Amount Payment")])])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Name")]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("th", [_vm._v("Principal Amount")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col text-center"
+  }, [_c("h4", [_vm._v("Please wait...")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("label", {
+    attrs: {
+      "for": "loan-type"
+    }
+  }, [_vm._v("Loan Type")]), _vm._v(" "), _c("v-select", {
+    attrs: {
+      label: "name",
+      reduce: function reduce(item) {
+        return item.value;
+      },
+      options: _vm.attributes.loan_types,
+      id: "loan_type",
+      placeholder: "Type to search Loan Type"
+    },
+    on: {
+      input: _vm.loanTypeChanged
+    },
+    model: {
+      value: _vm.fields.loan_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "loan_type", $$v);
+      },
+      expression: "fields.loan_type"
+    }
+  })], 1), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("label", {
+    attrs: {
+      "for": "loan-type"
+    }
+  }, [_vm._v("Loan")]), _vm._v(" "), _c("v-select", {
+    attrs: {
+      label: "name",
+      reduce: function reduce(item) {
+        return item.id;
+      },
+      options: _vm.loans,
+      id: "loan_type",
+      placeholder: "Type to search Loan"
+    },
+    on: {
+      input: _vm.loanChanged
+    },
+    model: {
+      value: _vm.fields.loan,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "loan", $$v);
+      },
+      expression: "fields.loan"
+    }
+  })], 1)]), _vm._v(" "), _vm.loading ? _c("div", {
+    staticClass: "row pt-5",
+    staticStyle: {
+      "min-height": "300px"
+    }
+  }, [_vm._m(1)]) : _vm._e(), _vm._v(" "), _vm.loan != null ? _c("div", {
+    staticClass: "row pt-5"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm"
+  }, [_c("thead", [_vm._m(2), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Name")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.name))]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.code))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Draw Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.draw_date))]), _vm._v(" "), _c("th", [_vm._v("Maturity Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.maturity_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Settlement Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.satelment_date))]), _vm._v(" "), _c("th", [_vm._v("Method Actual")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.method_actual))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Principle Amount")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.principal))]), _vm._v(" "), _c("th", [_vm._v("Interest Rate")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.interest_rate) + "%")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Interest Amount")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.interest_amount))]), _vm._v(" "), _c("th", [_vm._v("Daily Interest Amount")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.loan.daily_interest_rate))])])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-sm table-bordered"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "6"
+    }
+  }, [_c("h3", [_vm._v(_vm._s(_vm.fields.loan_type == 1 ? "Quarterly" : _vm.fields.loan_type == 3 ? "Monthly" : "") + " Interest Installments")])])]), _vm._v(" "), _vm._m(3)]), _vm._v(" "), _c("tbody", [_vm.loan.interests.length > 0 ? _vm._l(_vm.loan.interests, function (interest, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(interest.installment_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(interest.installment_at))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(interest.num_of_days))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(interest.interest_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(interest.journal_status.toUpperCase()))]), _vm._v(" "), _c("td", [interest.journal_status == "draft" ? _c("button", {
+      attrs: {
+        type: "btn btn-sm btn-info"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.confirmPayment(interest);
+        }
+      }
+    }, [_vm._v("Payment")]) : _vm._e()])]);
+  }) : [_vm._m(4)]], 2)])])]) : _vm._e(), _vm._v(" "), _vm.installment ? _c("div", {
+    staticClass: "modal fade apps-modal apps-data-modal",
+    attrs: {
+      id: "paymentConfirmationModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "static",
+      "data-keyboard": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto",
+      width: "50%",
+      left: "17%",
+      "border-radius": "10px",
+      "min-height": "200px",
+      border: "1px solid #ccc",
+      "box-shadow": "1px 1px 0px 0px #ccc"
+    }
+  }, [_c("div", {
+    staticClass: "content-area p-4",
+    attrs: {
+      id: "printable-area"
+    }
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v(_vm._s(_vm.fields.loan_type == 1 ? "Quarterly" : _vm.fields.loan_type == 3 ? "Monthly" : "") + " Interest Payment")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "loaded-content"
+    }
+  }, [_c("div", {
+    staticClass: "item_section"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col pt-0",
+    staticStyle: {
+      height: "auto",
+      overflow: "auto",
+      "text-align": "center"
+    }
+  }, [_vm._v("Are you sure, you want to payment the interest amount " + _vm._s(_vm.installment.interest_amount) + " for installment " + _vm._s(_vm.installment.installment_no) + " of " + _vm._s(_vm.loan.code))])]), _vm._v(" "), _vm.modalLoading ? [_vm._m(5)] : [_c("div", {
+    staticClass: "row mt-5"
+  }, [_c("div", {
+    staticClass: "col"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm mr-3",
+    staticStyle: {
+      "min-width": "75px"
+    },
+    on: {
+      click: _vm.cancelConfirmation
+    }
+  }, [_vm._v("No")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-success btn-sm",
+    staticStyle: {
+      "min-width": "75px"
+    },
+    on: {
+      click: _vm.acceptConfirmation
+    }
+  }, [_vm._v("Confirm")])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  })])]], 2)])])])])]) : _vm._e()]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h3", {
+    staticClass: "text-center"
+  }, [_vm._v("Interest Payment")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("th", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("h2", [_vm._v("Loan Details")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("th", [_vm._v("Installment #")]), _vm._v(" "), _c("th", [_vm._v("Date")]), _vm._v(" "), _c("th", [_vm._v("Number of Days")]), _vm._v(" "), _c("th", [_vm._v("Interest Amount")]), _vm._v(" "), _c("th", [_vm._v("Status")]), _vm._v(" "), _c("th", [_vm._v("Action")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("td", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("No Quarterly Interest Found.")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col text-center"
+  }, [_c("h4", [_vm._v("Please wait...")])]);
+}];
 render._withStripped = true;
 
 
@@ -11328,6 +12000,44 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.report-header[data-v-0b48ac32]{display: none;}\n.wd100[data-v-0b48ac32]{width: 100px !important;}\n.form-control[data-v-0b48ac32]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-0b48ac32]{\r\n    color:black !important;\n}\n.vs__search[data-v-0b48ac32]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-0b48ac32] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-0b48ac32] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-0b48ac32] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-0b48ac32] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-0b48ac32]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-0b48ac32],#charge_section td[data-v-0b48ac32]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-0b48ac32]{border: 1px solid #eee;}\n.cursor-pointer[data-v-0b48ac32]{\r\n    cursor: pointer;\n}\n.font12[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-0b48ac32],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-0b48ac32]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-0b48ac32]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-0b48ac32]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-0b48ac32] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-0b48ac32] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-0b48ac32] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-0b48ac32] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-0b48ac32]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-0b48ac32] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-0b48ac32]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-0b48ac32] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-0b48ac32]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-0b48ac32] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-0b48ac32]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-0b48ac32] {\r\n    position: relative;\n}\n.icon-input i[data-v-0b48ac32] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-0b48ac32]{\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\n.table-title[data-v-0b48ac32] {\r\n    background-color: #089bab;\r\n    color: #ffffff;\n}\n.per_page[data-v-0b48ac32] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-0b48ac32] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-0b48ac32] {\r\n    position: absolute;\r\n    width: 25px;\r\n    height: 25px;\r\n    pointer-events: none;\r\n    color: #aaa;\r\n    background: white;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    margin-top: 5px;\r\n    margin-left: 2px;\r\n    border-radius: 50%;\n}\n.has-search .form-control-clear[data-v-0b48ac32] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-0b48ac32] {\r\n    border-radius: 5px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-0b48ac32]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-0b48ac32] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-0b48ac32]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-0b48ac32]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-0b48ac32]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-0b48ac32] {\r\n    margin-top: 0px;\n}\n.dropdown-button-menu[data-v-0b48ac32] {\r\n    left: -50px !important;\n}\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-0b48ac32] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable#app-table th[data-v-0b48ac32],\r\ntable#app-table td[data-v-0b48ac32] {\r\n    white-space: nowrap;\n}\ntable#app-table tr th[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    /* background: #089bab; */\n}\ntable#app-table td[data-v-0b48ac32]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable#app-table tr th[data-v-0b48ac32] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\n.custom-label-warning[data-v-0b48ac32] {\r\n    background: orange !important;\r\n    color: #fff !important;\n}\n.custom-label-success[data-v-0b48ac32] {\r\n    background: #2fa360 !important;\r\n    color: #fff !important;\n}\n#damage-text[data-v-0b48ac32]\r\n{\r\n    color: red;\r\n    font-weight: bold;\r\n    font-size: 45px;\r\n    transform: rotate(-50deg);\r\n    -webkit-transform: rotate(-50deg);\r\n    opacity: 0.4;\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 30%;\r\n    border: 10px double red;\n}\n#print-text[data-v-0b48ac32]\r\n{\r\n    color: #089bab;\r\n    font-weight: bold;\r\n    font-size: 45px;\r\n    transform: rotate(-50deg);\r\n    -webkit-transform: rotate(-50deg);\r\n    opacity: 0.4;\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 30%;\r\n    border: 10px double #089bab;\n}\r\n\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\r\n/* table,\r\nth,\r\ntr,\r\ntd {\r\n    border: 1px solid black;\r\n} */\n.empty-cell[data-v-1aa1e904] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-1aa1e904] {\r\n    background: yellow;\n}\n.delivery_date[data-v-1aa1e904] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-1aa1e904] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-1aa1e904] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-1aa1e904] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-1aa1e904] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-1aa1e904] {\r\n    border-bottom: none !important;\n}\n.custom-control[data-v-1aa1e904] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-1aa1e904] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-1aa1e904] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-1aa1e904] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-1aa1e904] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-1aa1e904] {\r\n        background: yellow;\n}\n.delivery_date[data-v-1aa1e904] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-1aa1e904] {\r\n        border: none;\n}\n}\n.text-block[data-v-1aa1e904] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-1aa1e904] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-1aa1e904] {\r\n    background: yellow;\n}\n.modal[data-v-1aa1e904] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-1aa1e904] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-1aa1e904] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.custom-table td[data-v-1aa1e904]{\r\n    white-space:nowrap;\n}\n.btn[data-v-1aa1e904] {\r\n    cursor: pointer;\r\n    border-radius: 4px;\n}\n.btn-info[data-v-1aa1e904] {\r\n    background: #02d1ff;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css&":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\r\n/* table,\r\nth,\r\ntr,\r\ntd {\r\n    border: 1px solid black;\r\n} */\n.empty-cell[data-v-411e91ad] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-411e91ad] {\r\n    background: yellow;\n}\n.delivery_date[data-v-411e91ad] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-411e91ad] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-411e91ad] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-411e91ad] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-411e91ad] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-411e91ad] {\r\n    border-bottom: none !important;\n}\n.custom-control[data-v-411e91ad] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-411e91ad] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-411e91ad] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-411e91ad] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-411e91ad] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-411e91ad] {\r\n        background: yellow;\n}\n.delivery_date[data-v-411e91ad] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-411e91ad] {\r\n        border: none;\n}\n}\n.text-block[data-v-411e91ad] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-411e91ad] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-411e91ad] {\r\n    background: yellow;\n}\n.modal[data-v-411e91ad] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-411e91ad] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-411e91ad] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.custom-table td[data-v-411e91ad]{\r\n    white-space:nowrap;\n}\n.btn[data-v-411e91ad] {\r\n    cursor: pointer;\r\n    border-radius: 4px;\n}\n.btn-info[data-v-411e91ad] {\r\n    background: #02d1ff;\n}\r\n", ""]);
 
 // exports
 
@@ -64535,6 +65245,66 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=style&index=0&id=0b48ac32&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/ChequeRegister/Index.vue?vue&type=style&index=0&id=0b48ac32&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -132444,6 +133214,180 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue":
+/*!**********************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/LoanSattlementIndex.vue ***!
+  \**********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _LoanSattlementIndex_vue_vue_type_template_id_1aa1e904_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true& */ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true&");
+/* harmony import */ var _LoanSattlementIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./LoanSattlementIndex.vue?vue&type=script&lang=js& */ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _LoanSattlementIndex_vue_vue_type_style_index_0_id_1aa1e904_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css& */ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _LoanSattlementIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _LoanSattlementIndex_vue_vue_type_template_id_1aa1e904_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _LoanSattlementIndex_vue_vue_type_template_id_1aa1e904_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "1aa1e904",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Finance/Loan/LoanSattlementIndex.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=script&lang=js&":
+/*!***********************************************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=script&lang=js& ***!
+  \***********************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./LoanSattlementIndex.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_style_index_0_id_1aa1e904_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=style&index=0&id=1aa1e904&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_style_index_0_id_1aa1e904_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_style_index_0_id_1aa1e904_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_style_index_0_id_1aa1e904_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_style_index_0_id_1aa1e904_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true&":
+/*!*****************************************************************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true& ***!
+  \*****************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_template_id_1aa1e904_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/LoanSattlementIndex.vue?vue&type=template&id=1aa1e904&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_template_id_1aa1e904_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_LoanSattlementIndex_vue_vue_type_template_id_1aa1e904_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue":
+/*!****************************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue ***!
+  \****************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _QuarterlyLoanProcessIndex_vue_vue_type_template_id_411e91ad_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true& */ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true&");
+/* harmony import */ var _QuarterlyLoanProcessIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js& */ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _QuarterlyLoanProcessIndex_vue_vue_type_style_index_0_id_411e91ad_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css& */ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _QuarterlyLoanProcessIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _QuarterlyLoanProcessIndex_vue_vue_type_template_id_411e91ad_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _QuarterlyLoanProcessIndex_vue_vue_type_template_id_411e91ad_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "411e91ad",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css&":
+/*!*************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css& ***!
+  \*************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_style_index_0_id_411e91ad_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=style&index=0&id=411e91ad&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_style_index_0_id_411e91ad_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_style_index_0_id_411e91ad_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_style_index_0_id_411e91ad_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_style_index_0_id_411e91ad_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true&":
+/*!***********************************************************************************************************************!*\
+  !*** ./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true& ***!
+  \***********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_template_id_411e91ad_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue?vue&type=template&id=411e91ad&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_template_id_411e91ad_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_QuarterlyLoanProcessIndex_vue_vue_type_template_id_411e91ad_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Finance/reports/Index.vue":
 /*!***********************************************************!*\
   !*** ./resources/js/components/Finance/reports/Index.vue ***!
@@ -132746,6 +133690,8 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
 Vue.component('finance-report', __webpack_require__(/*! ./../components/Finance/reports/Index.vue */ "./resources/js/components/Finance/reports/Index.vue")["default"]);
 Vue.component('cheque-register', __webpack_require__(/*! ./../components/Finance/ChequeRegister/Index.vue */ "./resources/js/components/Finance/ChequeRegister/Index.vue")["default"]);
+Vue.component('finance-loan-quarterly-process', __webpack_require__(/*! ./../components/Finance/Loan/QuarterlyLoanProcessIndex.vue */ "./resources/js/components/Finance/Loan/QuarterlyLoanProcessIndex.vue")["default"]);
+Vue.component('finance-loan-sattlement', __webpack_require__(/*! ./../components/Finance/Loan/LoanSattlementIndex.vue */ "./resources/js/components/Finance/Loan/LoanSattlementIndex.vue")["default"]);
 
 /***/ }),
 

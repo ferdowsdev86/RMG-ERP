@@ -243,7 +243,7 @@ class SalaryRepository implements SalaryInterface
 
     }
 
-    public function getSalaryByMonthForUnit($params)
+    public function getSalaryByMonthForUnitJournal($params)
     {
         // dd($params);
         if(isset($params['emp_status']) && $params['emp_status'][0] == 25){
@@ -254,11 +254,15 @@ class SalaryRepository implements SalaryInterface
         
         $yearMonthExp = explode('-', $params['year_month']);
         $tableName = 'hr_monthly_salary';
-        
-        if(isset($params['salary_type'])){
-            if($params['salary_type'] == 'a-salary' || $params['salary_type'] == 'o-et'){
-                $tableName = 'hr_salary_temp';
-            }
+        $checkTempLog = DB::table('hr_salary_modify_log')
+            ->where('unit_id', $params['unit_id'])
+            ->where('s_year', $yearMonthExp[0])
+            ->where('s_month', $yearMonthExp[1])
+            ->where('status', 1)
+            ->exists();
+
+        if($checkTempLog){
+            $tableName = 'hr_salary_temp';
         }
         if($params['unit_id'] == 1){
             $params['unit_id'] = [1,4,5];
@@ -266,7 +270,8 @@ class SalaryRepository implements SalaryInterface
             $params['unit_id'][] = $params['unit_id'];
         }
         $data = DB::table($tableName.' as s')
-        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + dinner_adjust + incentive_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status')
+        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + dinner_adjust + incentive_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id')
+        ->leftJoin('hr_subsection as subsec', 's.sub_section_id', 'subsec.hr_subsec_id')
         ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $yearMonthExp[0])
         ->where('month', $yearMonthExp[1])

@@ -104,11 +104,11 @@ class PurchaseOrder extends Model
 
     public function creator()
     {
-        return $this->hasOne(\App\User::class, 'created_by', 'id');
+        return $this->hasOne(\App\User::class, 'id', 'created_by');
     }
     public function receiver()
     {
-        return $this->hasOne(\App\User::class, 'receiver_id', 'id');
+        return $this->hasOne(\App\User::class, 'id', 'receiver_id');
     }
 
     public function iou_po()

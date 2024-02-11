@@ -362,11 +362,12 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'export_history' || $input['report_type'] == 'export_sms_and_photo_sample_history') {
+            } elseif ($input['report_type'] == 'export_history' || $input['report_type'] == 'export_sms_and_photo_sample_history' || $input['report_type'] == 'export_outstanding') {
                 $data =  $this->export_history_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
+                $result['total_invoice_value']     = number_format(collect($data)->sum('value'),2,'.',',');
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
@@ -2856,6 +2857,9 @@ class ReportBuilderController extends Controller
             )
             ->when($input['report_type'] == 'export_history',function($q){
                 $q->whereIn('e.lc_type',[1,2]);//1=Sales Contract,2=ELC
+            })
+            ->when($input['report_type'] == 'export_outstanding',function($q){
+                $q->whereNull('ba.rdt');//1=Sales Contract,2=ELC
             })
             ->when($input['report_type'] == 'export_sms_and_photo_sample_history',function($q){
                 $q->whereIn('e.lc_type',[3,4]);//3=SMS,4=Photo Sample

@@ -21,7 +21,7 @@ class LineWiseEfficiencyController extends Controller
         $data['units'] = unit_by_id();
         $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
 
-        return view('machine_inventory/line_wise_efficiency/index', compact('data'));
+        return view('machine_inventory.line_wise_efficiency.index', compact('data'));
     }
 
     /**

@@ -21,6 +21,13 @@ class Line extends Model
         'created_at', 'updated_at', 'deleted_at'
     ];
 
+    const OPR_CUTTING = 1;
+    const OPR_SEWING = 2;
+    const OPR_FINISHING = 3;
+    const OPR_PACKING = 4;
+    const OPR_SHIPPING = 5;
+    const OPR_WASH = 6;
+
     public static function getSelectedLineIdName($floor_id){
     	return Line::select(['hr_line_id','hr_line_name'])->where('hr_line_floor_id',$floor_id)->get();
     }

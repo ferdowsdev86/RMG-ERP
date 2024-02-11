@@ -38,7 +38,8 @@ class PurchaseOrder extends Model
         'is_service',
         'estimate_total_price',
         'estimate_gross_price',
-        'iou_id'
+        'iou_id',
+        'receiver_id'
     ];
 
     public function relQuotation()
@@ -103,7 +104,11 @@ class PurchaseOrder extends Model
 
     public function creator()
     {
-        return $this->hasOne(\App\User::class, 'id', 'created_by');
+        return $this->hasOne(\App\User::class, 'created_by', 'id');
+    }
+    public function receiver()
+    {
+        return $this->hasOne(\App\User::class, 'receiver_id', 'id');
     }
 
     public function iou_po()

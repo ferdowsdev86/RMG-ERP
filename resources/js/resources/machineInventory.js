@@ -8,4 +8,5 @@ Vue.component('sk-style-list', require('../components/Machine-Inventory/Style/in
 Vue.component('day-efficiency-list', require('../components/Machine-Inventory/day-efficiency/index.vue').default);
 Vue.component('top-sheet-list', require('../components/Machine-Inventory/top-sheet/index.vue').default);
 Vue.component('line-wise-efficiency-list', require('../components/Machine-Inventory/line-wise-efficiency/index.vue').default);
+Vue.component('line-efficiency-analysis', require('../components/Machine-Inventory/line-efficiency-analysis/index.vue').default);
 

@@ -77,18 +77,18 @@
                                     <div class="col-2 pb-0" v-if="inputField.type == 'External'">
                                         <div class="form-group has-float-label has-required">
                                             <input type="date" class="form-control" v-model="inputField.bill_of_date" id="bill_of_date"/>
-                                            <label for="bill_of_date">Invoice Date</label>
+                                            <label for="bill_of_date">Bill/Invoice Date</label>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-2 col-sm-4" v-if="inputField.id">
+                                    <div class="col-md-2 col-sm-4">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control text-right" id="package_qty" v-model="inputField.file_no" readonly>
                                             <label for="import_master_id" >File No.</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 col-sm-4" v-else>
+                                    <!-- <div class="col-md-2 col-sm-4" v-else>
                                         <div class="form-group has-required has-float-label">
                                             <v-select v-model="inputField.file_id" :filterable="false" @input="setFileData()"
                                                 :options="files" label="file_no" :reduce="file => file.file_id" @search="onSearch"
@@ -99,7 +99,7 @@
                                             </v-select>
                                             <label for="file_no">File No.</label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2 col-sm-4" v-if="inputField.id">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control text-right" id="bl_no" v-model="inputField.bl_no" readonly>
@@ -108,8 +108,8 @@
                                     </div>
                                     <div class="col-md-2 col-sm-4" v-else>
                                         <div class="form-group has-required has-float-label">
-                                            <v-select v-model="inputField.import_master_id" @input="setConsignmentData()"
-                                                :options="consignments" label="bl_no"
+                                            <v-select v-model="inputField.import_master_id" :filterable="false" @input="setConsignmentData()"
+                                                :options="consignments" label="bl_no" @search="onSearch"
                                                 :reduce="consignment => consignment.import_master_id" id="import_master_id"
                                                 placeholder="Type to search BL No. ...">
                                                 <template slot="no-options">
@@ -145,7 +145,7 @@
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="bill_no"
                                                 v-model="inputField.bill_no">
-                                            <label for="bill_no">BE/Invoice No.</label>
+                                            <label for="bill_no">{{ inputField.type == 'Internal' ? 'BE No.' : 'Bill/Invoice No.' }}</label>
                                         </div>
                                     </div>
 
@@ -348,6 +348,7 @@ export default {
                 type: 'Internal',
                 bl_no: '',
                 file_id: null,
+                file_no: null,
                 import_master_id: null,
                 epz_id:'',
                 cnf_agent_id:'',
@@ -524,11 +525,13 @@ export default {
 
         onSearch(search, loading) {
             if (search.length) {
-                this.files = [];
+                // this.files = [];
+                this.consignments = [];
                 loading(true);
-                axios.get(`/commercial/import/cf_import_bill/file_list/${search}`)
+                axios.get(`/commercial/import/cf_import_bill/bl_list/${search}`)
                     .then(response => {
-                        this.files = response.data;
+                        // this.files = response.data;
+                        this.consignments = response.data;
                     })
                     .catch(error => {
                         console.log(error)
@@ -556,6 +559,11 @@ export default {
 
         },
         setConsignmentData() {
+            
+            this.inputField.file_id = "";
+            this.inputField.file_no = "";
+            this.inputField.epz_id = "";
+            this.inputField.cnf_agent_id = "";
             this.inputField.bl_no = "";
             this.inputField.bl_date = "";
             this.inputField.package = "";
@@ -565,6 +573,10 @@ export default {
                     parseInt(consignment.import_master_id) == parseInt(this.inputField.import_master_id)
                 );
             })[0];
+            this.inputField.file_id = consignment.file_id;
+            this.inputField.file_no = consignment.file_no;
+            this.inputField.epz_id = consignment.epz_id ? parseInt(consignment.epz_id) : '';
+            this.inputField.cnf_agent_id = consignment.cnf_agent_master_id ? parseInt(consignment.cnf_agent_master_id) : '';
             this.inputField.bl_no = consignment.bl_no;
             this.inputField.bl_date = consignment.bl_date;
             this.inputField.package = consignment.package;

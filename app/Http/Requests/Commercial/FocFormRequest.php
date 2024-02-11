@@ -69,6 +69,8 @@ class FocFormRequest extends CustomFormRequest
             'sg_no' => 'nullable',
             'sg_date' => 'nullable',
             'vsl_berth' => 'nullable',
+            'epz_id' => 'nullable',
+            'cnf_agent_master_id' => 'nullable',
         ];
 
         $this->messages = [

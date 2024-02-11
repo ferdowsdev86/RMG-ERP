@@ -7,6 +7,7 @@ use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\BillTracking\BillReceive;
+use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\Commercial\CFImportBillChild;
 
 class CFImportBillMaster extends Model
@@ -36,7 +37,7 @@ class CFImportBillMaster extends Model
     }
     public function cnf_agent()
     {
-        return $this->belongsTo(CNFAgent::class,'cnf_agent_id','id');
+        return $this->belongsTo(CnfAgent::class,'cnf_agent_id','id');
     }
     public function epz()
     {

@@ -72,6 +72,8 @@ class FocController extends Controller
             ->get();
 
         $data['editId'] = request()->get('editId') ?? 0;
+        $data['epzs'] = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
+        $data['cnf_agents'] = DB::table('mbmcomm.setup_cnf_agent_master')->select('id','agent_name as name')->get();
         return view('commercial/import/foc/index', compact('data'));
     }
 

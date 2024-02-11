@@ -119,27 +119,29 @@ class FarbricInspectionSubsidiaryController extends Controller
                                     ->leftJoin('users as u','f.inspected_by','u.id')
                                     ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
                                     DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
-                                    WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
-                                    'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
-                                    'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
-                                    'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
-                                    'f.inspection_id','f.inspection_date',
-                                    'fsub.selvedge_center_shading_roll_check',
-                                    'fsub.selvedge_center_shading_defective_roll',
-                                    'fsub.running_shading_defective_roll',
-                                    'fsub.running_shading_roll_check',
-                                    'fsub.print_check_bowing_defective_roll',
-                                    'fsub.print_check_bowing_roll_check',
-                                    'fsub.selvedge_wavy_defective_roll',
-                                    'fsub.selvedge_wavy_roll_check',
-                                    'fsub.id as fsub_id',
-                                    'fsub.inspection_report_date as inspection_report_date',
-                                    'fsub.prepared_by as prepared_by'
-                                )
+                                        WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
+                                        'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+                                        'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+                                        'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
+                                        'f.inspection_id','f.inspection_date',
+                                        'fsub.selvedge_center_shading_roll_check',
+                                        'fsub.selvedge_center_shading_defective_roll',
+                                        'fsub.running_shading_defective_roll',
+                                        'fsub.running_shading_roll_check',
+                                        'fsub.print_check_bowing_defective_roll',
+                                        'fsub.print_check_bowing_roll_check',
+                                        'fsub.selvedge_wavy_defective_roll',
+                                        'fsub.selvedge_wavy_roll_check',
+                                        'fsub.id as fsub_id',
+                                        'fsub.inspection_report_date as inspection_report_date',
+                                        'fsub.prepared_by as prepared_by'
+                                    )
                                     ->where('g.challan_no', $challanNo)
+                                    ->when(strlen(request()->clr_id) > 0, function ($q) {
+                                        $q->where('f.clr_id', request()->clr_id);
+                                    })
+                                    ->where('f.inspection_status', 1)
                                     ->first();
-
-          
 
             if($inspection_fabrics) {
                 $data['inspection_fabrics'] = $inspection_fabrics;
@@ -155,17 +157,6 @@ class FarbricInspectionSubsidiaryController extends Controller
         return response()->json($data);
     }
 
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
     /**
      * Store a newly created resource in storage.
      *
@@ -174,82 +165,33 @@ class FarbricInspectionSubsidiaryController extends Controller
      */
     public function store(Request $request)
     {
-        //
-        
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
-//
-
- InspectionFabricSubsidiary::updateOrCreate(['id' => $request->fsub_id],[
-    'inspection_id' => $request->inspection_id,
-    'ins_fab_id' => $request->id,
-    'selvedge_center_shading_roll_check' => $request->selvedge_center_shading_roll_check,
-    'selvedge_center_shading_defective_roll' => $request->selvedge_center_shading_defective_roll,
-    'running_shading_defective_roll' => $request->running_shading_defective_roll,
-    'running_shading_roll_check' => $request->running_shading_roll_check,
-    'print_check_bowing_roll_check' => $request->print_check_bowing_roll_check,
-    'print_check_bowing_defective_roll' => $request->print_check_bowing_defective_roll,
-    'selvedge_wavy_defective_roll' => $request->selvedge_wavy_defective_roll,
-    'selvedge_wavy_roll_check' => $request->selvedge_wavy_roll_check,
-    'inspection_report_date' => $request->inspection_report_date,
-    'prepared_by' => $request->prepared_by,
-   ]);
+            InspectionFabricSubsidiary::updateOrCreate(['id' => $request->fsub_id],[
+                'inspection_id' => $request->inspection_id,
+                'ins_fab_id' => $request->id,
+                'selvedge_center_shading_roll_check' => $request->selvedge_center_shading_roll_check,
+                'selvedge_center_shading_defective_roll' => $request->selvedge_center_shading_defective_roll,
+                'running_shading_defective_roll' => $request->running_shading_defective_roll,
+                'running_shading_roll_check' => $request->running_shading_roll_check,
+                'print_check_bowing_roll_check' => $request->print_check_bowing_roll_check,
+                'print_check_bowing_defective_roll' => $request->print_check_bowing_defective_roll,
+                'selvedge_wavy_defective_roll' => $request->selvedge_wavy_defective_roll,
+                'selvedge_wavy_roll_check' => $request->selvedge_wavy_roll_check,
+                'inspection_report_date' => $request->inspection_report_date,
+                'prepared_by' => $request->prepared_by,
+            ]);
     
   
-           $data['type'] = 'success';
-           $data['message'] = 'Insert Successfully';
+            $data['type'] = 'success';
+            $data['message'] = 'Insert Successfully';
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
+
         return response()->json($data);
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

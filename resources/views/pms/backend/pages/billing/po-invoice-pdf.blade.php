@@ -241,8 +241,12 @@ $employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->ass
                             <strong>Payment Mode:&nbsp;{{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}</strong>
                         </td>
                         <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                            @if($purchaseOrder->receiver_id)
                             Delivery Contact:&nbsp;{{optional($purchaseOrder->receiver)->name}} <br> Mobile: {{optional($purchaseOrder->receiver->employee)->as_contact}} <br>
                             Mail: {{optional($purchaseOrder->receiver)->email}}
+                            @else
+                            Delivery Contact: <br> Mobile: <br> Mail:
+                            @endif
                         </td>
                     </tr>
                     <tr>

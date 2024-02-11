@@ -564,7 +564,8 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'uses'=>'Purchase\PurchaseController@index'
         ]);
 
-        Route::get('ijo-list', 'IJOListController@index');
+        Route::get('ijo-list', 'IJOListController@index')->name('ijo.list');
+        Route::post('ijo-list-data', 'IJOListController@dataTable')->name('ijo.list');
 
         Route::get('po-cancelled-list',[
             'middleware'=>'permission:po-list',

@@ -110,7 +110,7 @@
                                     <div class="col-md-3">
                                         <label for="method_actual"><strong>{{ __('Method Actual') }}:</strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
-                                            <input type="text" name="method_actual" id="method_actual" class="form-control" readonly>
+                                            <input type="text" name="method_actual"  onkeyup="setMaturityDate(this.value)" id="method_actual" class="form-control">
                                         </div>
                                     </div>
                                 </div>
@@ -272,6 +272,10 @@
 
             return methodActual;
         };
+        // $("#method_actual").keyup(function () {
+        //     $("#maturity_date").val(calcMaturityDate);
+        // });
+
         $("#maturity_date").change(function() {
             $("#method_actual").val(calcMethodActual());
             // console.log(drawDate, maturityDate, maturityDate.diff(drawDate, 'days'));
@@ -413,6 +417,13 @@
         }
     }
 
+    function setMaturityDate(value) {
+        let methodActual = parseInt(value);
+        let maturityDate = moment((document.getElementById("draw_date").value), "YYYY-MM-DD").add(methodActual, 'days');
+        let date = maturityDate.format('YYYY-MM-DD');
+        document.getElementById("maturity_date").value = date;
+        document.getElementById("satelment_date").value = date;
+    }
 // var dtebuffer = moment($('#order_delivery_date').val()).subtract(15, 'days').format('YYYY-MM-DD');
 // var dte = moment($('#order_delivery_date').val()).subtract(1, 'months').format('YYYY-MM-DD');
 

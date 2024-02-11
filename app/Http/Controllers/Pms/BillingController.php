@@ -375,13 +375,16 @@ class BillingController extends Controller
             ])->findOrFail($id);
 
             $deliveryContact = \App\User::find(getStoreManagerInfo('Store-Manager', $purchaseOrder->hr_unit_id));
-
-
-
+            $requisition = [];
+            foreach ($purchaseOrder->purchaseOrderRequisitions as $value) {
+                $requisition[] = $value->requisition->reference_no;
+            }
+            
             return viewMPDF('pms.backend.pages.billing.po-invoice-pdf', [
                 'title' => $title,
                 'purchaseOrder' => $purchaseOrder,
-                'deliveryContact' => $deliveryContact
+                'deliveryContact' => $deliveryContact,
+                'requisition_no' => rtrim(implode(', ',$requisition),', ')
             ], $title, $title);
 
             // return view('pms.backend.pages.billing.po-invoice-print',compact('title','purchaseOrder', 'deliveryContact'));

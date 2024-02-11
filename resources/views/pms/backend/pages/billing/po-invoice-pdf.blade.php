@@ -216,6 +216,8 @@ $employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->ass
                             PO Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
                             <br />
                             Quotation Ref. No:&nbsp;{{ isset($purchaseOrder->relQuotation->reference_no) ? $purchaseOrder->relQuotation->reference_no : '' }}
+                            <br />
+                            Requisition Ref. No:&nbsp;{{ $requisition_no }}
                         </td>
                     </tr>
                     <tr>

@@ -26,7 +26,8 @@ class PurchaseOrderItem extends Model
         'total_price',
         'coa_type',
         'inventory_account_id',
-        'cwip_asset_account_id'
+        'cwip_asset_account_id',
+        'replaced_product_id'
     ];
 
     public function relPurchaseOrder()

@@ -560,7 +560,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::resource('accounting-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsMenuController');//->middleware('permission:accounts-menu-list|accounts-menu-create|accounts-menu-edit|accounts-menu-delete');
         Route::resource('accounting-sub-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsSubMenuController');//->middleware('permission:accounts-sub-menu-list|accounts-sub-menu-create|accounts-sub-menu-edit|accounts-sub-menu-delete');
     });
-
+    
     Route::prefix('purchase')->as('purchase.')->group(function (){
 
         Route::get('order-list',[
@@ -568,8 +568,10 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'order-index',
             'uses'=>'Purchase\PurchaseController@index'
         ]);
-        // Route::get('edit/{id}','Purchase\PurchaseController@edit');
-        // Route::post('update','Purchase\PurchaseController@update');
+
+        Route::get('edit/{id}','Purchase\PurchaseController@edit');
+        Route::post('update','Purchase\PurchaseController@update');
+        Route::get('search-product','Purchase\PurchaseController@searchProduct');
 
         Route::get('po-cancelled-list',[
             'middleware'=>'permission:po-list',

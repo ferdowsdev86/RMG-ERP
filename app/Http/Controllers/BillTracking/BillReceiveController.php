@@ -10,7 +10,6 @@ use App\Models\Merch\Supplier;
 use Validator, Excel, ZipArchive;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
-use App\Models\Commercial\CNFAgent;
 use App\Models\PmsModels\Suppliers;
 use App\Models\Transport\TrVehicle;
 use App\Http\Controllers\Controller;
@@ -31,6 +30,7 @@ use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
+use App\Models\Commercial\Setup\CnfAgent;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\BillTracking\accountJournal;
 use App\Models\BillTracking\Setup\BillType;
@@ -77,7 +77,7 @@ class BillReceiveController extends Controller
         5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
         6 => 'App\Models\Transport\TrVehicle',
         7 => 'App\Models\PmsModels\Suppliers',
-        8 => 'App\Models\Commercial\CNFAgent',
+        8 => 'App\Models\Commercial\Setup\CnfAgent',
     ];
 
     /**
@@ -101,7 +101,7 @@ class BillReceiveController extends Controller
         $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
         $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
         $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
-        $cnf_agents = CNFAgent::select('id', 'name',DB::raw("'7' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\CNFAgent' as subject_type"))->get()->toArray();
+        $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
 
         $data['supplier'] = $suppliers;
@@ -1092,7 +1092,7 @@ class BillReceiveController extends Controller
                     'subject_id' => $bill_master->id,
                     'subject_type' => 'App\Models\Commercial\CFImportBillMaster',
                     'supplier_id' => $input->cnf_agent_id,
-                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\CNFAgent' : ''
+                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : ''
                 ];
 
                 if(empty($input->id))

@@ -74,7 +74,43 @@ function showGRNPODetails(element) {
     })
     .fail(function(response){
         notify('Something went wrong!','error');
-    });s
+    });
 }
+function getGrnItem(grn_id)
+{
+    $.ajax({
+        url: "{{url('pms/grn-item')}}/"+grn_id,
+        type: 'GET'
+    })
+    .done(function(response) {
+        if(response.status === 'success')
+        {
+            $.dialog({
+                title: "Journal Voucher #"+response.value.code,
+                content: "url:{{ url('accounting/entries') }}/"+response.value.id+"?short-details",
+                animation: 'scale',
+                columnClass: 'col-md-12',
+                closeAnimation: 'scale',
+                backgroundDismiss: true
+            });
+        }else{
+            $.notify(response.message,response.status);
+        }
+        
+    })
+    .fail(function(response){
+        notify('Something went wrong!','error');
+    });
+}
+function ShowTransactionSource(id) {
+        $.dialog({
+            title: 'Transaction Source',
+            content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
+            animation: 'scale',
+            columnClass: 'medium',
+            closeAnimation: 'scale',
+            backgroundDismiss: true,
+        });
+    }
 </script>
 @endsection

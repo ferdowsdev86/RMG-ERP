@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Pms\Grn;
 use DB, Auth, DataTables;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Product;
+use App\Models\Inventory\MrCatItem;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Warehouses;
 use Illuminate\Support\Facades\Mail;
 use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Models\FixedAssets\FixedAssetBatch;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\FixedAssets\FixedAssetHistory;
 use App\Models\FixedAssets\FixedAssetLocation;
 use App\Models\FixedAssets\FixedAssetBatchItem;
-use App\Models\Inventory\MrCatItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
@@ -153,7 +155,7 @@ class GRNStockInController extends Controller
 
     public function grnHeaderColumns($value='')
     {
-        return array(
+        return [
             ['SL', 'SL'],
             ['PO_reference', 'PO_reference', 'text-center'],
             ['GRN_reference', 'GRN_reference', 'text-center'],
@@ -165,7 +167,9 @@ class GRNStockInController extends Controller
             ['replace_qty', 'replace_qty', 'text-right'],
             ['received_status', 'received_status', 'text-center'],
             ['slip', 'slip','text-center'],
-        );
+            ['journal', 'journal','text-center']
+        ];
+
     }
 
     public function grnList()
@@ -175,6 +179,7 @@ class GRNStockInController extends Controller
                 $userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
                 $items = GoodsReceivedNote::with([
                     'relPurchaseOrder',
+                    'relGoodsReceivedItems',
                     'relGoodsReceivedItems.relGoodsReceivedItemStockIn'
                 ])
                 ->whereHas('relPurchaseOrder', function($query){
@@ -263,7 +268,14 @@ class GRNStockInController extends Controller
                     ->addColumn('slip', function($grn){
                         return '<a class="btn btn-success btn-xs" href="'.url('pms/grn-slip/'.$grn->id).'" target="_blank"><i class="la la-print"></i></a>';
                     })
-                    ->rawColumns(['PO_reference', 'GRN_reference', 'gate_in_reference', 'received_status', 'slip'])
+                    ->addColumn('journal', function($grn){
+                        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Finance'))
+                        {
+                            return '<a class="btn btn-primary btn-xs" href="javascript:void(0);" onclick="getGrnItem('.$grn->id.')" ><i class="fa fa-file"></i></a>';
+                        }
+                        return null;
+                    })
+                    ->rawColumns(['PO_reference', 'GRN_reference', 'gate_in_reference', 'received_status', 'slip','journal'])
                     ->make(true);
             }
 
@@ -326,12 +338,34 @@ class GRNStockInController extends Controller
             return $this->backWithError($th->getMessage());
         }
     }
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    
+    public function grn_item($id)
+    {
+        $data['status'] = 'error';
+        try {
+            $grn = GoodsReceivedNote::with('relGoodsReceivedItems.relGoodsReceivedItemStockIn')->find($id);
+
+            $item_id = $grn->relGoodsReceivedItems[0]->relGoodsReceivedItemStockIn[0]->id;
+    
+            $entry = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e','ei.entry_id','e.id')
+            ->where([['ei.type','grn'],['ei.source',$item_id]])
+            ->select('e.id','e.code')
+            ->first();
+
+            if($entry)
+            {
+                $data['status'] = 'success';
+                $data['value'] = $entry;
+            }else{
+                $data['message'] = 'No journal data found!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+    //    dd($data);
+        return response()->json($data);
+    }
 
     public function store(Request $request)
     {
@@ -552,10 +586,16 @@ class GRNStockInController extends Controller
                 //     'credit' => 0,
                 //     'narration' => 'GRN :: Supplier Discount Payable Debit',
                 // ]);
+                
             }
         }
+        $json_data = [
+            'subject_type' => $grn->id,
+            'source_point' => 'pms_grn',
+        ];
 
-        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id));
+        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, 
+        getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
     }
 
     public function grnSlip($id)

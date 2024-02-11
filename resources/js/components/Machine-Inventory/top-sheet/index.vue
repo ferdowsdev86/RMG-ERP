@@ -198,13 +198,13 @@
                                                                             fill="transparent" :stroke="color"
                                                                             :stroke-width="strokeWidth"
                                                                             :stroke-dasharray="circumference"
-                                                                            :stroke-dashoffset="circumference * (1 - Math.round(item.eff_day)/100)">
+                                                                            :stroke-dashoffset="circumference * (1 - item.eff_day/100)">
                                                                         </circle>
                                                                         <text :x="radius" :y="0" text-anchor="middle"
                                                                             dy="1.6em" fill="#333"
                                                                             :style="{ fontSize: '24px' }"
                                                                             transform="rotate(90, 40, 40)">
-                                                                            {{ Math.round(item.eff_day) }}%
+                                                                            {{ item.eff_day }}%
                                                                         </text>
                                                                     </svg>
                                                                 </div>
@@ -302,16 +302,18 @@
                                         <td>{{ numberFormat(item.day_man_hrs, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                         <td>
-                                            {{
+                                            {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat((parseFloat(item.day_achieve_sah) / parseFloat(item.day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
+                                            <!-- {{
                                                 isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) == 0 ? 0 : 
                                                 parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ?
                                                     0
                                                     : parseFloat(item.day_achieve_sah)) /
                                                     isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) * 100).toFixed(2)
-                                            }}%
+                                            }}% -->
                                         </td>
                                         <td>
-                                            {{
+                                            {{ parseFloat(item.monthly_day_man_hrs) > 0 ? numberFormat((parseFloat(item.monthly_day_achieve_sah) / parseFloat(item.monthly_day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
+                                            <!-- {{
                                                 parseFloat(parseFloat(item.monthly_day_achieve_sah == null ||
                                                     isNaN(item.monthly_day_achieve_sah) ?
                                                     0
@@ -319,7 +321,7 @@
                                                     parseFloat(item.without_minute_monthly_day_man_hrs == null ||
                                                         isNaN(item.without_minute_monthly_day_man_hrs) ? 0
                                                         : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)
-                                            }}%
+                                            }}% -->
                                         </td>
                                         <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>

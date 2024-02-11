@@ -94,7 +94,7 @@ class SupplierController extends Controller
                 // return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/supplier_edit/'.$data->sup_id).'" data-headline="'.$data->sup_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
             return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/supplier_edit/'.$data->sup_id).'" data-headline="'.$data->sup_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a></div>';
             }
-            
+
         })
         ->rawColumns(['DT_RowIndex', 'supplier_name', 'sup_type', 'item_type','sup_address', 'contact_person','action'])
         ->make(true);
@@ -279,7 +279,7 @@ class SupplierController extends Controller
         // BOM Items
         $itemList = DB::table("mr_material_category")
                 ->get();
-                
+
         $supplier_name = DB::table("mr_supplier_item_type")
             ->get();
 
@@ -291,7 +291,7 @@ class SupplierController extends Controller
 
         //dd($check);exit;
 
-        
+
 
         // $itemList = "";
         // //Loop  for category list
@@ -349,24 +349,24 @@ class SupplierController extends Controller
             'sup_address' => 'required',
             'sup_type'    => 'required'
         ]);
-        
+
         //dd($request->all());
         DB::beginTransaction();
         try {
             Supplier::where('sup_id', $request->sup_id)
                 ->update([
                     'cnt_id' => $request->cnt_id,
-                    
+
                     'sup_name' => $this->quoteReplaceHtmlEntry($request->sup_name),
                     'sup_address' => $this->quoteReplaceHtmlEntry($request->sup_address),
                     'sup_type' => $request->sup_type
-                    
+
                 ]);
 
 
-                
 
-                
+
+
                 if(count($request->scp_details) > 0){
                     for($i=0; $i<sizeof($request->scp_details); $i++){
                         if($request->scp_id[$i] != null){
@@ -382,10 +382,10 @@ class SupplierController extends Controller
                                 'scp_details' => $request->scp_details[$i],
                             ]);
                         }
-                        
+
                     }
                 }
-                
+
                 $item_count = SupplierItemType::get()->count();
                 if ($item_count>0){
                     SupplierItemType::where('mr_supplier_sup_id', $request->sup_id)
@@ -419,7 +419,7 @@ class SupplierController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
-            
+
     		toastr()->error($bug);
     		return back();
         }
@@ -752,7 +752,7 @@ class SupplierController extends Controller
         {
             $data['supplier_name_edit'] = true;
         }
-      
+
         return view('merch.setup.supplier', compact('data'));
     }
 
@@ -765,7 +765,7 @@ class SupplierController extends Controller
         ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id');
 
         return $this->commService->sortPaginate($query, $request, 'sup_id');
-        
+
     }
 
     public function statusChange(Request $request,$id)
@@ -790,19 +790,19 @@ class SupplierController extends Controller
             DB::rollback();
             $data['message'] = $th->getMessage();
         }
-        
+
         return response()->json($data);
         SupplierPaymentTerm::findOrFail($value->id)->update([
             'mr_supplier_id' => $supplier->sup_id,
             'type' => $value->type,
-            'payment_term_id' => $value->term, 
-            'payment_percent' => $value->percentage, 
+            'payment_term_id' => $value->term,
+            'payment_percent' => $value->percentage,
             'day_duration' => $value->days,
             'updated_by'=>auth()->user()->id,
             'updated_at' => date('Y-m-d H:i:s')
         ]);
-       
-        
+
+
     }
 
     public function store(Request $request)
@@ -829,20 +829,20 @@ class SupplierController extends Controller
             }
 
             $supplier = Supplier::create($supplier_data->all());
-            
-            
+            Supplier::find($supplier->id)->update(['sup_code' => 'S'.$supplier->id]);
+
             if($collection['payment_term'])
             {
                 $payment = [];
                 foreach ($collection['payment_term'] as $key => $value) {
-           
+
                     if(!empty($value->term) && !empty($value->percentage) && !empty($value->days) && !empty($value->type))
                     {
                         $payment[] = [
                             'mr_supplier_id' => $supplier->sup_id,
                             'type' => $value->type,
-                            'payment_term_id' => $value->term, 
-                            'payment_percent' => $value->percentage, 
+                            'payment_term_id' => $value->term,
+                            'payment_percent' => $value->percentage,
                             'day_duration' => $value->days,
                             'created_by'=>auth()->user()->id,
                             'created_at' => date('Y-m-d H:i:s')
@@ -859,7 +859,7 @@ class SupplierController extends Controller
             {
                 $address = [];
                 foreach ($collection['supllier_address'] as $key => $value) {
-           
+
                     if(!empty($value->type) && !empty($value->address) && !empty($value->city) && !empty($value->zip) && !empty($value->country_id))
                     {
                         // dd($value);
@@ -882,12 +882,12 @@ class SupplierController extends Controller
                     SupplierAddress::insert($address);
                 }
             }
-            
+
             if($step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $contact_person = [];
                 foreach ($collection['supllier_contact_person'] as $key => $value) {
-                
+
                     if(!empty($value->scp_details))
                     {
                         $contact_person[] = [
@@ -933,7 +933,7 @@ class SupplierController extends Controller
                     SupplierItemType::insert($item);
                 }
             }
-            
+
             $data['value'] = DB::table('mr_supplier AS s')
             ->select(
                 's.*',
@@ -952,7 +952,7 @@ class SupplierController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
-        
+
 
     }
     public function create()
@@ -993,7 +993,7 @@ class SupplierController extends Controller
             $data['supplier_contact'] = SupplierContact::where('sup_id',$supplier)->get();
             $data['supplier_bank'] = SupplierBankAccount::where('mr_supplier_id',$supplier)->first();
             $data['supplier_item'] = !$supplier_item->isEmpty() ? collect($supplier_item)->pluck('mcat_id')->all() : [];
-            $data['supplier_payment_term'] = collect(SupplierPaymentTerm::select('mr_supplier_id', 'payment_term_id as term', 'payment_percent as percentage', 
+            $data['supplier_payment_term'] = collect(SupplierPaymentTerm::select('mr_supplier_id', 'payment_term_id as term', 'payment_percent as percentage',
             'day_duration as days', 'type')->where('mr_supplier_id',$supplier)->get())->map(function($q){
                 $q->type = (int) $q->type;
                 return $q;
@@ -1007,7 +1007,7 @@ class SupplierController extends Controller
             // $data['payable_account'] = '<select name="payable_account_id" v-model="fields.payable_account_id" id="payable_account_id" class="form-control rounded">';
             // $data['payable_account'] .= chartOfAccountsOptions([], (isset($data['supplier']->payable_account_id) ? $data['supplier']->payable_account_id : $accountDefaultSettings['supplier_payable_account']), 0, $getAllGroupAndLedgers);
             // $data['payable_account'] .= '</select>';
-            
+
             // $data['advance_account'] = '<select name="advance_account_id" v-model="fields.advance_account_id" id="advance_account_id" class="form-control rounded">';
             // $data['advance_account'] .= chartOfAccountsOptions([], (isset($data['supplier']->advance_account_id) ? $data['supplier']->advance_account_id : $accountDefaultSettings['supplier_advance_account']), 0, $getAllGroupAndLedgers);
             // $data['advance_account'] .= '</select>';
@@ -1016,9 +1016,9 @@ class SupplierController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-        
+
         return response()->json($data);
-        
+
     }
     public function show($supplier)
     {
@@ -1028,7 +1028,7 @@ class SupplierController extends Controller
             $data['supplier'] = DB::table('mr_supplier as s')
             ->join('mr_country as c','s.cnt_id','=','c.cnt_id')
             ->selectRaw('s.*,c.cnt_name')->where('s.sup_id',$supplier)->first();
-            
+
 
             $data['supplier_address'] = DB::table('mr_supplier_address as a')
             ->join('mr_country as c','a.country_id','=','c.cnt_id')
@@ -1053,14 +1053,14 @@ class SupplierController extends Controller
             $data['supplier_payment_term'] = DB::table('mr_supplier_payments as s')
             ->join('payment_terms as p','s.payment_term_id','=','p.id')
             ->select('s.*','p.term')->where('s.mr_supplier_id',$supplier)->get();
-            
+
             $data['status'] = true;
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-       
+
         return response()->json($data);
-        
+
     }
 
     public function update(Request $request)
@@ -1070,7 +1070,7 @@ class SupplierController extends Controller
         $step = json_decode($request->step);
         DB::beginTransaction();
         try {
-            
+
             $supplier = Supplier::findOrFail($collection['id']);
             $supplier_data = $collection->except(['id','payment_term','supllier_address',
             'supllier_contact_person','supllier_bank_account','supplier_item','index']);
@@ -1086,7 +1086,7 @@ class SupplierController extends Controller
                 $old_payment_terms = collect(SupplierPaymentTerm::where('mr_supplier_id',$supplier->sup_id)->pluck('id'))->all();
                 $new_payment_terms    = collect($collection['payment_term'])->pluck('id')->all();
                 $remove_payment_terms = array_diff($old_payment_terms,$new_payment_terms);
-              
+
                 foreach ($collection['payment_term'] as $key => $value) {
 
                     if(!empty($value->id))
@@ -1094,8 +1094,8 @@ class SupplierController extends Controller
                         SupplierPaymentTerm::findOrFail($value->id)->update([
                             'mr_supplier_id' => $supplier->sup_id,
                             'type' => $value->type,
-                            'payment_term_id' => $value->term, 
-                            'payment_percent' => $value->percentage, 
+                            'payment_term_id' => $value->term,
+                            'payment_percent' => $value->percentage,
                             'day_duration' => $value->days,
                             'updated_by'=>auth()->user()->id,
                             'updated_at' => date('Y-m-d H:i:s')
@@ -1103,19 +1103,19 @@ class SupplierController extends Controller
                     }else{
                         if(!empty($value->term) && !empty($value->percentage) && !empty($value->days) && !empty($value->type))
                         {
-                            
+
                             SupplierPaymentTerm::create([
                                 'mr_supplier_id' => $supplier->sup_id,
                                 'type' => $value->type,
-                                'payment_term_id' => $value->term, 
-                                'payment_percent' => $value->percentage, 
+                                'payment_term_id' => $value->term,
+                                'payment_percent' => $value->percentage,
                                 'day_duration' => $value->days,
                                 'created_by'=>auth()->user()->id,
                                 'created_at' => date('Y-m-d H:i:s')
                             ]);
                         }
                     }
-           
+
 
                 }
 
@@ -1162,14 +1162,14 @@ class SupplierController extends Controller
                             ]);
                         }
                     }
-                    
+
                 }
                 if(!empty($remove_supllier_address) && count($remove_supllier_address) > 0)
                 {
                     SupplierAddress::whereIn('id',$remove_supllier_address)->delete();
                 }
             }
-            
+
             if($step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $old_contact_person = collect(SupplierContact::where('sup_id',$supplier->sup_id)->pluck('scp_id'))->all();
@@ -1218,7 +1218,7 @@ class SupplierController extends Controller
                         'bank_guarantee'=>$bank_guarantee
                     ])->all());
                 }
-               
+
             }
             if($step->step5 == true || $step->step6 == true)
             {
@@ -1248,7 +1248,7 @@ class SupplierController extends Controller
                     SupplierItemType::where('mr_supplier_sup_id',$supplier->sup_id)->whereIn('mcat_id',$remove_item)->delete();
                 }
             }
-            
+
             $data['value'] = DB::table('mr_supplier AS s')
             ->select(
                 's.*',
@@ -1281,7 +1281,7 @@ class SupplierController extends Controller
             "cnt_id" => "required",
             "sup_type" => "required",
             "tenor_day" => "required|numeric",
-            
+
         ];
         if(!empty($input['id']))
         {

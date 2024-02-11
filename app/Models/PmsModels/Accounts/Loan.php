@@ -127,11 +127,46 @@ class Loan extends Model
             if(auth()->check()){
                 $query->created_by = auth()->user()->id;
             }
+
+            $query->code = self::_generateCode($query);
+            $query->status = 'approved';
         });
         static::updating(function($query){
             if(auth()->check()){
                 $query->updated_by = auth()->user()->id;
             }
         });
+    }
+
+    public static function _generateCode($query)
+    {
+        $loanType = (int)request()->loan_type_id;
+        
+        if ($loanType === self::TYPE_SHORT_TERM) {
+            $prefix = 'STL-';
+        }
+        if ($loanType === self::TYPE_LONG_TERM) {
+            $prefix = 'LTL-';
+        }
+        if ($loanType === self::TYPE_LEASE) {
+            $prefix = 'LES-';
+        }
+
+        $companyPrefix = $query->bankAccount->unit->hr_unit_short_name;
+
+        $row = self::select('code')->where('loan_type_id', $loanType);
+
+        if ($row->exists()) {
+            $code = $row->orderBy('id', 'desc')->first()->code;
+
+            $explodedCode = explode('-', $code);
+            $explodedCode[2] = intval($explodedCode[2] + 1);
+
+            $explodedCode[2] = sprintf('%05d', $explodedCode[2]);
+
+            return implode('-', [$prefix, $companyPrefix, $explodedCode[2]]);
+        }
+
+        return $prefix . $companyPrefix . '-' . sprintf('%05d', 1);
     }
 }

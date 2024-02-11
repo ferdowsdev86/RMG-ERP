@@ -42893,6 +42893,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         item: "",
         lc_app_type: 0,
         lc_app_bank: 0,
+        consignment_type: 1,
         export_invoices: "",
         columns: [{
           sl: 1,
@@ -90564,8 +90565,7 @@ var render = function render() {
   }, [_vm._m(16), _vm._v(" "), _c("td", {
     staticClass: "xl12924916",
     staticStyle: {
-      "border-top": "none",
-      "border-bottom": "1.0pt solid black"
+      "border-top": "none"
     }
   }, [_vm._v(" ")]), _vm._v(" "), _c("td", {
     staticClass: "xl13624916",
@@ -90574,8 +90574,7 @@ var render = function render() {
       "border-top": "none",
       "border-left": "none",
       "text-align": "left",
-      "border-right": "1.0pt solid black",
-      "border-bottom": "1.0pt solid black"
+      "border-right": "1.0pt solid black"
     },
     attrs: {
       colspan: "4"
@@ -90594,7 +90593,51 @@ var render = function render() {
     return item.job_no;
   }))).join(", "))), _c("br"), _vm._v("\n                                        STYLE NO.- " + _vm._s(_toConsumableArray(new Set(_vm.item.po_info.map(function (item) {
     return item.stl_no;
-  }))).join(", "))), _c("br"), _vm._v("\n                                        HS CODE- " + _vm._s(_vm.item.hs_code) + "\n                                    ")])]), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._l(_vm.item.po_info, function (po, i) {
+  }))).join(", "))), _c("br"), _vm._v("\n                                        HS CODE- " + _vm._s(_vm.item.hs_code) + "\n                                    ")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "mso-height-source": "userset",
+      height: "18.0pt"
+    },
+    attrs: {
+      height: "23"
+    }
+  }, [_c("td", {
+    staticClass: "xl13624916",
+    staticStyle: {
+      height: "18.0pt",
+      "border-top": "none",
+      "text-align": "left",
+      "border-bottom": "1.0pt solid black"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticClass: "xl12924916",
+    staticStyle: {
+      "border-top": "none",
+      "border-bottom": "1.0pt solid black"
+    }
+  }, [_vm._v(" ")]), _vm._v(" "), _c("td", {
+    staticClass: "xl13624916",
+    staticStyle: {
+      "text-wrap": "balance",
+      "border-top": "none",
+      "border-left": "none",
+      "text-align": "left",
+      "border-bottom": "1.0pt solid black"
+    }
+  }, [_vm._v("\n                                        INVOICE NO.: " + _vm._s(_vm.item.invoice_no)), _c("br"), _vm._v("\n                                        EXP NO.: " + _vm._s(_vm.item.exp_no)), _c("br"), _vm._v("\n                                        " + _vm._s(parseInt(_vm.item.lc_type) === 2 ? "L/C" : "S/C") + " NO.: " + _vm._s(_vm.item.elc_no) + "\n                                    ")]), _vm._v(" "), _c("td", {
+    staticClass: "xl13624916",
+    staticStyle: {
+      "text-wrap": "balance",
+      "border-top": "none",
+      "border-left": "none",
+      "text-align": "left",
+      "border-right": "1.0pt solid black",
+      "border-bottom": "1.0pt solid black"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_vm._v("\n                                    DATE: " + _vm._s(_vm.item.invoice_date)), _c("br"), _vm._v("\n                                        DATE: " + _vm._s(_vm.item.exp_date)), _c("br"), _vm._v("\n                                        DATE: " + _vm._s(_vm.item.elc_date) + "\n                                    ")])]), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._l(_vm.item.po_info, function (po, i) {
     return _c("tr", {
       key: i,
       staticStyle: {
@@ -91210,8 +91253,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       height: "18.0pt",
       "border-top": "none",
-      "text-align": "left",
-      "border-bottom": "1.0pt solid black"
+      "text-align": "left"
     }
   }, [_vm._v("\n                                        BENETTON"), _c("br"), _vm._v("\n                                        ARTICLE :\t "), _c("br"), _vm._v("\n                                        ART. CODE :\t "), _c("br"), _vm._v("\n                                        COLOR :\t \t"), _c("br"), _vm._v("\n                                        SIZE :\t \t"), _c("br"), _vm._v("\n                                        QTY :\t \t "), _c("br"), _vm._v("\n                                        ORDER NO :\n                                    ")]);
 }, function () {
@@ -173829,7 +173871,61 @@ var render = function render() {
     attrs: {
       "for": "to_address"
     }
-  }, [_vm._v("To Address ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "export_bill_receive" || _vm.fields.report_type === "export_bill_receive_summary" ? _c("div", {
+  }, [_vm._v("To Address ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "import_vat_return" ? _c("div", {
+    staticClass: "col-md-12 p-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("label", [_vm._v("Type")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      border: "1px solid #d7dbda",
+      display: "flex",
+      padding: "5px",
+      "border-radius": "5px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.consignment_type,
+      expression: "fields.consignment_type"
+    }],
+    attrs: {
+      type: "radio",
+      name: "consignment_type",
+      id: "consignment_type_1",
+      value: "1"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.consignment_type, "1")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "consignment_type", "1");
+      }
+    }
+  }), _vm._v(" Local\n                                    "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.consignment_type,
+      expression: "fields.consignment_type"
+    }],
+    staticClass: "ml-3",
+    attrs: {
+      type: "radio",
+      name: "consignment_type",
+      id: "consignment_type_2",
+      value: "2"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.consignment_type, "2")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "consignment_type", "2");
+      }
+    }
+  }), _vm._v(" Foreign\n                                ")])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "export_bill_receive" || _vm.fields.report_type === "export_bill_receive_summary" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"

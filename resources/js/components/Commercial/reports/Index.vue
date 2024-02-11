@@ -229,7 +229,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="['import_monitoring','export_history','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
+                                        v-else-if="['import_monitoring','export_history','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -252,7 +252,7 @@
                         <!-- End :: File No. Select Box -->
 
                         <!-- Start :: Invoice No. Select Box -->
-                        <div class="row" v-if="['export_history','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                        <div class="row" v-if="['export_history','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -401,6 +401,7 @@
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_history'
+                                  || fields.report_type === 'export_outstanding'
                                   || fields.report_type === 'erp_oracle_export_monitoring'
                                   || fields.report_type === 'export_sms_and_photo_sample_history'
                                   || fields.report_type === 'sales_contract_monitoring'
@@ -651,6 +652,7 @@
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring'
                                  && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'export_outstanding'
                                  && fields.report_type !== 'erp_oracle_export_monitoring'
                                  && fields.report_type !== 'export_sms_and_photo_sample_history'
                                  && fields.report_type !== 'file_wise_sales_contract_monitoring'
@@ -831,7 +833,10 @@
 
                                 </div>
                             </div> -->
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || 
+                            fields.report_type === 'export_history' || 
+                            fields.report_type === 'export_outstanding' || 
+                            fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
                                     :options="export_search_dates" label="key"
                                     :reduce="
@@ -841,7 +846,10 @@
                                 ></v-select>
                                 <label for="dates">Dates</label>
                             </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history' || fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || 
+                            fields.report_type === 'export_history' || 
+                            fields.report_type === 'export_outstanding' || 
+                            fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
                                         <div class="row">
@@ -1269,6 +1277,7 @@ export default {
                 { key: "Export ELC Monitoring", value: "export_elc_monitoring" },
                 { key: "ERP & Oracle Export Monitoring", value: "erp_oracle_export_monitoring" },
                 { key: "Export History", value: "export_history" },
+                { key: "Export Outstanding", value: "export_outstanding" },
                 { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
@@ -2052,7 +2061,7 @@ export default {
             {
                 this.columnSection = false;
             }
-            if(['export_history','export_sms_and_photo_sample_history'].includes(this.fields.report_type))
+            if(['export_history','export_sms_and_photo_sample_history','export_outstanding'].includes(this.fields.report_type))
             {
                 this.columnSection = true;
                 this.availableColumn = [

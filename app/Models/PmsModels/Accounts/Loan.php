@@ -128,7 +128,7 @@ class Loan extends Model
                 $query->created_by = auth()->user()->id;
             }
 
-            $query->code = self::_generateCode();
+            $query->code = self::_generateCode($query);
             $query->status = 'approved';
         });
         static::updating(function($query){
@@ -138,7 +138,7 @@ class Loan extends Model
         });
     }
 
-    public static function _generateCode()
+    public static function _generateCode($query)
     {
         $loanType = (int)request()->loan_type_id;
         
@@ -152,19 +152,21 @@ class Loan extends Model
             $prefix = 'LES-';
         }
 
+        $companyPrefix = $query->bankAccount->unit->hr_unit_short_name;
+
         $row = self::select('code')->where('loan_type_id', $loanType);
 
         if ($row->exists()) {
             $code = $row->orderBy('id', 'desc')->first()->code;
 
             $explodedCode = explode('-', $code);
-            $explodedCode[1] = intval($explodedCode[1] + 1);
+            $explodedCode[2] = intval($explodedCode[2] + 1);
 
-            $explodedCode[1] = sprintf('%05d', $explodedCode[1]);
+            $explodedCode[2] = sprintf('%05d', $explodedCode[2]);
 
-            return implode('-', $explodedCode);
+            return implode('-', [$prefix, $companyPrefix, $explodedCode[2]]);
         }
 
-        return $prefix . sprintf('%05d', 1);
+        return $prefix . $companyPrefix . '-' . sprintf('%05d', 1);
     }
 }

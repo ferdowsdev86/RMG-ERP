@@ -568,6 +568,8 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'order-index',
             'uses'=>'Purchase\PurchaseController@index'
         ]);
+        Route::get('ijo-list', 'IJOListController@index')->name('ijo.list');
+        Route::post('ijo-list-data', 'IJOListController@dataTable')->name('ijo.list');
 
         Route::get('edit/{id}','Purchase\PurchaseController@edit');
         Route::post('update','Purchase\PurchaseController@update');

@@ -604,7 +604,7 @@
                 this.formLoading = true;
                 this.fabricInputs = {};
                 axios
-                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
+                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}&clr_id=${fabric.clr_id??''}`)
                     .then((res) => {
                         if (res.data.type == "success") {
                             self.fabricInputs = res.data.inspection_fabrics;
@@ -640,7 +640,7 @@
                 let self = this;
                 this.viewData = {};
                 axios
-                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
+                    .get(`/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}&clr_id=${fabric.clr_id??''}`)
                     .then((response) => {
                         this.viewData = response.data.inspection_fabrics;
 

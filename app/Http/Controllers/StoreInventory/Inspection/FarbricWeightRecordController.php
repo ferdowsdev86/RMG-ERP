@@ -157,7 +157,9 @@ class FarbricWeightRecordController extends Controller
                                 )
                                 ->where('inspection_id', $inspection_fabrics->inspection_id)
                                 ->where('inspection_status', 1)
-                                ->where('clr_id', request()->clr_id)
+                                ->when(strlen(request()->clr_id) > 0, function($q) {
+                                    $q->where('clr_id', request()->clr_id); 
+                                })
                                 ->get();
                                 
             if($inspection_fabrics) {

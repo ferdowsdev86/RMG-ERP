@@ -733,7 +733,7 @@
                 // let _barcode = barcode == null ? this.barcode : barcode;
 
                 axios
-                    .get(`/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
+                    .get(`/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}&clr_id=${fabric.clr_id??''}`)
                     .then((res) => {
                         if (res.data.type == "success") {
                             this.fabricInputs = res.data.inspection_fabrics;
@@ -767,7 +767,7 @@
             showInspectionDetails(fabric) {
                 this.viewData = {};
                 axios
-                    .get(`/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}`)
+                    .get(`/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}&clr_id=${fabric.clr_id??''}`)
                     .then((response) => {
                         this.viewData = response.data.inspection_fabrics;
                         // console.log(this.viewData.defect_points);

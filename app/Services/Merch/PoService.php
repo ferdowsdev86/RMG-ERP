@@ -500,6 +500,11 @@ class PoService
                 $poHead = array_filter(array_diff(explode(PHP_EOL, $getRegularInfo), array(' ')));
                 $poHeadLast = end($poHead);
                 $headExlopdePrice = explode(' ', rtrim($poHeadLast));
+                if(count($headExlopdePrice) == 1){
+                    array_pop($poHead);
+                    $poHeadLast = end($poHead);
+                    $headExlopdePrice = explode(' ', rtrim($poHeadLast));
+                }
                 $lastLiExp = explode("\n", end($headExlopdePrice));
                 array_pop($headExlopdePrice);
                 if(isset($lastLiExp[1])){

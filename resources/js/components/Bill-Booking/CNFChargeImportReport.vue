@@ -56,7 +56,7 @@
                                       <tr>
                                           <td style="text-transform:uppercase;text-align:center;padding-bottom:10px;">
                                               <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 18px;border: 2px solid black;width: 300px;margin: 0 auto;">C&F Import Bill ({{ item.billData.type }})</h5>
-                                              <p><b style="font-size: 13px;">Date : </b>{{ $parent.dateFormat(item.bill_of_date) }}</p>
+                                              <p><b style="font-size: 13px;">Invoice Date : </b>{{ $parent.dateFormat(item.bill_of_date) }}</p>
                                           </td>
                                       </tr>
                                   </tbody>
@@ -138,13 +138,13 @@
                                             <td width="30%" style="text-align:right;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.bl_no }}</b></td>
                                         </tr>
                                         <tr>
-                                            <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">B/E No.</b></td>
+                                            <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Bill/Invoice No.</b></td>
                                             <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_no }}</b></td>
                                             <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Cartons:</b></td>
                                             <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.package }}</b></td>
                                         </tr>
                                         <tr>
-                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Date</b></td>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">BL Date</b></td>
                                             <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_date }}</b></td>
                                             <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">INV Value:</b></td>
                                             <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">$ {{ item.billData.pkg_value }}</b></td>

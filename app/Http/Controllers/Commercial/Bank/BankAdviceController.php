@@ -62,7 +62,6 @@ class BankAdviceController extends Controller
                 if($bank_advice_master)
                 {
                     foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
-
                         $advice_child = CmBankAdviceChild::create([
                             'cm_bank_advice_master_id' => $bank_advice_master->id,
                             'payment_planning_child_id' =>$value['planning_child_id'],
@@ -545,10 +544,11 @@ class BankAdviceController extends Controller
         ->leftJoin('bank as b','pm.bank_id','=','b.id')
         ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',
          'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id',
-         'pm.file_id','b.bank_name','s.mr_buyer_b_id')
+         'pm.file_id','b.bank_name','em.buyer_id')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
         ->orderBy('em.bank_sub_date','asc')
         ->get();
+
         $data = [];
         if(!$invoices->isEmpty())
         {
@@ -571,7 +571,7 @@ class BankAdviceController extends Controller
                 $invoice->file_id = $i->file_id;
                 $invoice->file_no = $i->file_no;
                 $invoice->bank_id = $i->bank_id;
-                $invoice->buyer_id = $i->mr_buyer_b_id;
+                $invoice->buyer_id = $i->buyer_id;
                 $invoice->bank_name = $i->bank_name;
                 $invoice->invoice_no = $i->invoice_no;
                 $invoice->invoice_value = number_format($i->total_invoice_value,2,'.','');
@@ -601,7 +601,7 @@ class BankAdviceController extends Controller
     {
         $data['type'] = 'success';
         try {
-            // dd($mId,$value,$request->all());
+            // dd($value,$request->all());
             $default_coa = accountDefaultSettings();
 
             $fileName = $value['file_no'];

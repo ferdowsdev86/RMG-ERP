@@ -2,170 +2,239 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="panel panel-info">
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-sm-12 col-md-10">
-                                <div class="btn-group" role="group">
-                                    <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                                        <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
-                                    </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="btn-group" role="group">
+                                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
-                                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                            </div>
+                            <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                        </div>
+
+                        <div class="col-sm-12 col-md-6" style="display: flex;justify-content: end;align-items: baseline;">
+                            <div class="form-group mr-3">
+                                <button class="btn btn-primary btn-sm" @click="addCashCheque">
+                                    <i class="las la-plus-circle"></i> New Cash Cheque
+                                </button>
+                            </div>
+                            <div class="form-group has-search">
+                                <span class="fa fa-search form-control-feedback"></span>
+                                <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                                <!--<span class="fa fa-times form-control-clear"></span>-->
                             </div>
 
-                            <div class="col-sm-12 col-md-2">
-                                <div class="form-group has-search">
-                                    <span class="fa fa-search form-control-feedback"></span>
-                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
-                                    <!--<span class="fa fa-times form-control-clear"></span>-->
+                        </div>
+                    </div>
+                    <br/>
+                    <template>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-12">
+                                <div class="table-container">
+                                    <table class="table table-bordered table-sm" id="app-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                    {{ column.title }}
+
+                                                    <template v-if="column.orderable">
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                                <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                    <template v-if="column.type === 'sl'">
+                                                        {{ (parseInt(row_index) + parseInt(1)) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'text'">
+                                                        <template v-if="column.key === 'bank'">
+                                                            <span v-html="row.bank_account.name+'<br>'+row.bank_account.bank_name+'<br>A/C No.: '+row.bank_account.number"></span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'supplier'">
+                                                            <template v-if="row.type === 'cash'">
+                                                                <span>N/A</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span v-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject?.sup_name }}</span>
+                                                                <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject?.name  }}</span>
+                                                                <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject?.ship_company_name }}</span>
+                                                                <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject?.name }}</span>
+                                                                <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject?.company_name }}</span>
+                                                                <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject?.agent_name }}</span>
+                                                                <span v-else>{{ row.subject.name }}</span>
+                                                            </template>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'cheque_book_no'">
+                                                            {{ row.cheque_book_page.cheque_book.book_number }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'cheque_book_page_no'">
+                                                            {{ row.cheque_book_page.page_number }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'cheque_date'">
+                                                            {{ dateFormat(row.cheque_date) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'amount'">
+                                                           <span style="float:left !important;">BDT</span> <span style="float:right !important;"> {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'type'">
+                                                            <template v-if="row.type === 'cash'">
+                                                                <span class="btn btn-primary btn-sm"> CASH</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span class="btn btn-success btn-sm">A/C PAYEE</span>
+                                                            </template>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'status'">
+                                                            <template v-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 0">
+                                                                <span class="btn btn-primary btn-sm"><i class="fa fa-print" aria-hidden="true"></i> Printed</span>
+                                                            </template>
+                                                            <template v-else-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 1">
+                                                                <span class="btn btn-danger btn-sm"><i class="fa fa-exclamation-triangle"></i>Damaged</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span class="btn btn-warning btn-sm"><i class="fa fa-clock-o" aria-hidden="true"></i> Pending</span>
+                                                            </template>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'link'">
+                                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'object'">
+                                                        {{ column.modifier(row[column.key], row) }}
+                                                    </template>
+
+                                                    <template v-else-if="column.type === 'action'">
+                                                        <div class="btn-group">
+                                                            <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                                <i class="las la-cog icon-action action-icon-group"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu dropdown-button-menu">
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewItem(row)"><i class="ace-icon fa fa-eye text-primary bigger-120"></i> <span class="text-black">View</span>
+                                                                </a>
+                                                                <a v-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="damageItem(row)"><i class="fa fa-exclamation-triangle text-danger bigger-120"></i> <span class="text-black">Damage</span>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                        <!-- </center> -->
+                                                    </template>
+                                                    <template v-else-if="column.type === 'custom-html'">
+                                                        <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
-                        <br/>
-                        <template>
-                            <div class="row">
-                                <div class="col-sm-12 col-md-12">
-                                    <div class="table-container">
-                                        <table class="table table-bordered table-sm" id="app-table">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
 
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
-                                                        </template>
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <loader v-if="options.loader" :columns="options.columns" />
-                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                                    <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
-                                                        <template v-if="column.type === 'sl'">
-                                                            {{ (parseInt(row_index) + parseInt(1)) }}
-                                                        </template>
-                                                        <template v-else-if="column.type === 'text'">
-                                                            <template v-if="column.key === 'bank'">
-                                                                <span v-html="row.bank_account.name+'<br>'+row.bank_account.bank_name+'<br>'+row.bank_account.number"></span>
-                                                            </template>
-                                                            <template v-else-if="column.key === 'supplier'">
-                                                                {{ row.subject.name }}
-                                                            </template>
-                                                            <template v-else-if="column.key === 'cheque_book_no'">
-                                                                {{ row.cheque_book_page.cheque_book.book_number }}
-                                                            </template>
-                                                            <template v-else-if="column.key === 'cheque_book_page_no'">
-                                                                {{ row.cheque_book_page.page_number }}
-                                                            </template>
-                                                            <template v-else-if="column.key === 'cheque_date'">
-                                                                {{ dateFormat(row.cheque_date) }}
-                                                            </template>
-                                                            <template v-else-if="column.key === 'amount'">
-                                                                {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
-                                                            </template>
-                                                            <template v-else-if="column.key === 'status'">
-                                                                <template v-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 0">
-                                                                    <span class="btn btn-primary btn-sm"><i class="fa fa-print" aria-hidden="true"></i> Printed</span>
-                                                                </template>
-                                                                <template v-else-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 1">
-                                                                    <span class="btn btn-danger btn-sm"><i class="fa fa-exclamation-triangle"></i>Damaged</span>
-                                                                </template>
-                                                                <template v-else>
-                                                                    <span class="btn btn-warning btn-sm"><i class="fa fa-clock-o" aria-hidden="true"></i> Pending</span>
-                                                                </template>
-                                                            </template>
-                                                            <template v-else>
-                                                                {{ row[column.key] }}
-                                                            </template>
-                                                        </template>
-                                                        <template v-else-if="column.type === 'link'">
-                                                            <a :href="column.url">{{ row[column.key] }}</a>
-                                                        </template>
-                                                        <template v-else-if="column.type === 'object'">
-                                                            {{ column.modifier(row[column.key], row) }}
-                                                        </template>
+                        <div class="row row-pagination pt-3" v-if="options.loader === false">
+                            <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination justify-content-end">
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                                <i class="las la-angle-left"></i>
+                                            </a>
+                                        </li>
 
-                                                        <template v-else-if="column.type === 'action'">
-                                                            <div class="btn-group">
-                                                                <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
-                                                                    <i class="las la-cog icon-action action-icon-group"></i>
-                                                                </a>
-                                                                <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewItem(row)"><i class="ace-icon fa fa-eye text-primary bigger-120"></i> <span class="text-black">View</span>
-                                                                    </a>
-                                                                    <a v-if="parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="damageItem(row)"><i class="fa fa-exclamation-triangle text-danger bigger-120"></i> <span class="text-black">Damage</span>
-                                                                    </a>
-                                                                </div>
-                                                            </div>
-                                                            <!-- </center> -->
-                                                        </template>
-                                                        <template v-else-if="column.type === 'custom-html'">
-                                                            <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
-                                                        </template>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row row-pagination pt-3" v-if="options.loader === false">
-                                <div class="col-sm-12 col-md-12 d-flex justify-content-center">
-                                    <nav aria-label="Page navigation example">
-                                        <ul class="pagination justify-content-end">
-                                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                                <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
-                                            </li>
-                                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                                <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
-                                                    <i class="las la-angle-left"></i>
+                                        <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                            <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                    {{ pagination.label }}
                                                 </a>
                                             </li>
+                                        </template>
 
-                                            <template v-for="(pagination, pagination_index) in options.links.pagination_links">
-                                                <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
-                                                    <a class="page-link" @click.prevent="getListData(pagination.url)">
-                                                        {{ pagination.label }}
-                                                    </a>
-                                                </li>
-                                            </template>
-
-                                            <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
-                                                <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
-                                                    <i class="las la-angle-right"></i>
-                                                </a>
-                                            </li>
-                                            <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
-                                                <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
-                                            </li>
-                                        </ul>
-                                    </nav>
-                                </div>
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                                <i class="las la-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                        </li>
+                                    </ul>
+                                </nav>
                             </div>
+                        </div>
 
-
-                        </template>
-                    </div>
+                    </template>
                 </div>
             </div>
         </div>
 
+        <div id="splTrack-modal" v-if="cashChequeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+            <div class="modal-dialog modal-md right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i class="fa fa-plus-square"></i> Register Cash Cheque </h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="card" style="z-index: 9 !important">
+                                    <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.bank_account_id" :options="attributes.banks" label="bank"
+                                                 :reduce="(bank) => bank.id" id="bank_account_id" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="bank_account_id">Bank</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.amount" class="form-control text-right" min="1" id="amount">
+                                                <label for="amount">Withdraw Amount</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-float-label has-required">
+                                                <textarea v-model="fields.remarks" class="form-control" min="1" style="height:120px !important;" id="remarks"></textarea>
+                                                <label for="remarks">Remarks</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row pt-3">
+                                    <div class="col-md-12 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="cashChequeModal = false"><i class="las la-times"></i> Close</button>
+                                        <button type="button" class="btn btn-sm btn-success mr-2"  @click="saveCashCheque(1)" :disabled="btnDisable"><i v-if="btnLoader && cashChequeBtn === 1" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save & Print</button>
+                                        <button type="button" class="btn btn-sm btn-primary"  @click="saveCashCheque(2)" :disabled="btnDisable"><i v-if="btnLoader && cashChequeBtn === 2" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save Only</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
@@ -186,11 +255,11 @@
                                                 <input type="text" v-model="cheque_date" class="form-control" id="cheque_date" readonly />
                                             </template>
 
-                                            <label for="cheque_date">Date</label>
+                                            <label for="cheque_date">Date {{ chequeDateEditMode ? '(mm/dd/yyyy)' :'' }}</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
-                                        <button type="button" title="Close" class="btn btn-sm btn-danger" v-if="chequeDateEditMode" @click="chequeDateEditMode = !chequeDateEditMode"><i class="fa fa-window-close"></i></button>
+                                        <button type="button" title="Close" class="btn btn-sm btn-danger mr-3" v-if="chequeDateEditMode" @click="chequeDateEditMode = !chequeDateEditMode"><i class="fa fa-window-close"></i></button>
                                         <button type="button" v-if="!chequeDateEditMode" title="Edit" class="btn btn-sm btn-primary" @click="chequeDateEditMode = !chequeDateEditMode"><i class="fa fa-edit"></i></button>
                                         <button type="button" v-else title="Update" class="btn btn-sm btn-success" @click="chequeDateUpdate"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-square"></i></button>
                                     </div>
@@ -265,6 +334,7 @@
                 </div>
             </div>
         </div>
+
         <div id="splTrack-modal" v-if="newChequeBookPage" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
              style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
              aria-modal="true">
@@ -294,7 +364,7 @@
 <script>
 import moment from 'moment';
 export default {
-    name:'BillType',
+    name:'ChequeRegister',
     data() {
         return {
             btnLoader:false,
@@ -305,6 +375,8 @@ export default {
             confirmDialog: false,
             chequeDateEditMode: false,
             newChequeBookPage: false,
+            cashChequeModal: false,
+            cashChequeBtn:1,
             newChequeBookPageNo:'',
             damage_reason:'',
             modalType:'Print',
@@ -381,6 +453,14 @@ export default {
                         title: "Amount",
                         type: "text",
                         key: "amount",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Cheque Type",
+                        type: "text",
+                        key: "type",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -500,6 +580,7 @@ export default {
                     }
                 }
             }
+            this.getListData();
         },
         orderable(column) {
             if (this.defaultOrder === "") {
@@ -530,7 +611,46 @@ export default {
             }
         },
         //End::DataTable
-
+        addCashCheque()
+        {
+            this.btnLoader=false;
+            this.btnDisable=false;
+            this.fields = {
+                id:'',
+                bank_account_id:'',
+                amount:'',
+                remarks:''
+            };
+            this.cashChequeModal = true;
+        },
+        async saveCashCheque(type)
+        {
+            this.cashChequeBtn = parseInt(type);
+            if(this.btnDisable)
+            {
+                return;
+            }
+            this.btnDisable = true;
+            this.btnLoader = true;
+            await axios.post('cheque-register',this.fields)
+            .then(res => {
+                this.btnLoader = false;
+                this.btnDisable = false;
+                $.notify(res.data.message,res.data.status);
+                if(res.data.status === 'success')
+                {
+                    this.getListData();
+                    if(type === 1)
+                    {
+                        this.viewItem(res.data.value);
+                    }
+                    this.cashChequeModal = false;
+                }
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+        },
         viewItem(data){
             this.viewData = {};
             this.viewData = {...data};
@@ -588,8 +708,7 @@ export default {
             {
                 const currentDate = new Date();
                 const chequeDate = new Date(this.cheque_date);
-
-                if (chequeDate < currentDate) {
+                if (chequeDate.setHours(0, 0, 0, 0) < currentDate.setHours(0, 0, 0, 0)) {
                     $.notify("Please select the current date or a date in the future.","error");
                 } else {
                     this.btnLoader = true;
@@ -638,7 +757,7 @@ export default {
 
         dateFormat(date)
         {
-            return moment(date).format('DD-MM-YYYY');
+            return moment(date).format('DD-MMM-YYYY');
         },
         chequeDateFormat(date)
         {

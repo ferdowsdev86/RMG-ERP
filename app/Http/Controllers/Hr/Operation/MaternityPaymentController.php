@@ -16,6 +16,7 @@ use App\Models\Hr\MaternityNominee;
 use App\Models\Hr\MaternityPayment;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
+use App\Models\Upazilla;
 use App\Notifications\Hr\EmployeeNotification;
 use App\Repository\Hr\LeaveRepository;
 use App\Repository\Hr\MaternityRepository;
@@ -278,7 +279,8 @@ class MaternityPaymentController extends Controller
 		//$this->maternityRepository->set();
 		$leave = MaternityLeave::with('medical','medical.record')->findOrFail($id);
 		$employee = get_employee_by_id($leave->associate_id);
-
+		$district = District::pluck('dis_name', 'dis_id')->toArray();
+		$upzila = Upazilla::pluck('upa_name', 'upa_id')->toArray();
 		$tabs = array(
 			'initial_checkup' => false,
 			'routine_checkup' => false,
@@ -313,7 +315,7 @@ class MaternityPaymentController extends Controller
 			}
 		}
 
-		return view('hr.operation.maternity.leave_process',compact('leave','employee', 'tabs','view'));
+		return view('hr.operation.maternity.leave_process',compact('leave','employee', 'tabs','view', 'district', 'upzila'));
 
 	}
 

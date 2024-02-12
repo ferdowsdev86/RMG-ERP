@@ -140,7 +140,8 @@
                                                 {{$item->product->productUnit->unit_name}}
                                             </td>
                                             <td>
-                                                <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control text-right" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any' value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
+                                            <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control text-right" step='any' value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
+                                                {{-- <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control text-right" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any' value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})"> --}}
                                             </td>
                                             <td>
                                                 <input type="number" name="qty[{{$item->product->id}}]" required class="form-control summation-qty"  min="0" id="qty{{$item->product->id}}" value="{{round($item->request_qty)}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})" step='any' onchange="calculateSubtotal({{$item->product->id}})">

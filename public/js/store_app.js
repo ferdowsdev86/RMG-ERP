@@ -12979,13 +12979,14 @@ __webpack_require__.r(__webpack_exports__);
       print.render(document.getElementById("printarea"));
     },
     getfabricRollData: function getfabricRollData(fabric) {
-      var _this2 = this;
+      var _fabric$clr_id,
+        _this2 = this;
       this.formLoading = true;
       this.fabricInputs = {};
 
       // let _barcode = barcode == null ? this.barcode : barcode;
 
-      axios.get("/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no))).then(function (res) {
+      axios.get("/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no), "&clr_id=").concat((_fabric$clr_id = fabric.clr_id) !== null && _fabric$clr_id !== void 0 ? _fabric$clr_id : '')).then(function (res) {
         if (res.data.type == "success") {
           _this2.fabricInputs = res.data.inspection_fabrics;
           // console.log(this.fabricInputs);
@@ -13012,9 +13013,10 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     showInspectionDetails: function showInspectionDetails(fabric) {
-      var _this3 = this;
+      var _fabric$clr_id2,
+        _this3 = this;
       this.viewData = {};
-      axios.get("/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no))).then(function (response) {
+      axios.get("/store_inventory/inspection/fabric-defect-instruction-point-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no), "&clr_id=").concat((_fabric$clr_id2 = fabric.clr_id) !== null && _fabric$clr_id2 !== void 0 ? _fabric$clr_id2 : '')).then(function (response) {
         _this3.viewData = response.data.inspection_fabrics;
         // console.log(this.viewData.defect_points);
         _this3.viewModal = true;
@@ -13178,10 +13180,11 @@ __webpack_require__.r(__webpack_exports__);
       print.render(document.getElementById("printarea"));
     },
     getfabricRollData: function getfabricRollData(fabric) {
+      var _fabric$clr_id;
       var self = this;
       this.formLoading = true;
       this.fabricInputs = {};
-      axios.get("/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no))).then(function (res) {
+      axios.get("/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no), "&clr_id=").concat((_fabric$clr_id = fabric.clr_id) !== null && _fabric$clr_id !== void 0 ? _fabric$clr_id : '')).then(function (res) {
         if (res.data.type == "success") {
           self.fabricInputs = res.data.inspection_fabrics;
           console.log(self.fabricInputs);
@@ -13209,10 +13212,11 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     showInspectionDetails: function showInspectionDetails(fabric) {
-      var _this2 = this;
+      var _fabric$clr_id2,
+        _this2 = this;
       var self = this;
       this.viewData = {};
-      axios.get("/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no))).then(function (response) {
+      axios.get("/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=".concat(encodeURIComponent(fabric.challan_no), "&clr_id=").concat((_fabric$clr_id2 = fabric.clr_id) !== null && _fabric$clr_id2 !== void 0 ? _fabric$clr_id2 : '')).then(function (response) {
         _this2.viewData = response.data.inspection_fabrics;
         self.calculationView();
         _this2.viewModal = true;

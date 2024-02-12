@@ -616,6 +616,26 @@
                                                 errors.doc_dispatch_date[0]
                                             }}</small>
                                         </div>
+                                        <div class="form-group  has-float-label">
+                                            <v-select id="epz_id" class="select-data" v-model="fields.epz_id"
+                                                :options="data.epzs" label="name" :reduce="(epz) => epz.id"
+                                                placeholder="Select Please ..."></v-select>
+
+                                            <label for="epz_id">EPZ</label>
+                                            <small v-if="errors.epz_id" class="text-danger">{{
+                                                errors.epz_id[0]
+                                            }}</small>
+                                        </div>
+                                        <div class="form-group  has-float-label">
+                                            <v-select id="cnf_agent_master_id" class="select-data" v-model="fields.cnf_agent_master_id"
+                                                :options="data.cnf_agents" label="name" :reduce="(agent) => agent.id"
+                                                placeholder="Select Please ..."></v-select>
+
+                                            <label for="cnf_agent_master_id">C&F Agent</label>
+                                            <small v-if="errors.cnf_agent_master_id" class="text-danger">{{
+                                                errors.cnf_agent_master_id[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-3  p-1">
                                         <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR' && selected_ship_mode != 'EPZ'">
@@ -1760,6 +1780,7 @@ export default {
             if (this.fields.ship_mode_id != null && this.fields.ship_mode_id != '') {
                 let result = Object.values(this.shipping_modes).find(({ id }) => id == this.fields.ship_mode_id);
                 this.selected_ship_mode = result.shipping_mode_name;
+                this.fields.epz_id = parseInt(this.fields.ship_mode_id) === 4 ? '4' : (this.fields.epz_id ? this.fields.epz_id : '');
             }
         },
         filterIlcNbr(item) {
@@ -1896,6 +1917,8 @@ export default {
                 all_checked: false,
                 all_foc_checked: false,
                 container: [],
+                epz_id:'',
+                cnf_agent_master_id:''
             };
             this.modalType = 'Add';
             this.focEntryModal = true;
@@ -1949,6 +1972,7 @@ export default {
             }
         },
         edit(item, index) {
+
             this.loader = true;
             this.sc_list = [];
             this.errors = {};
@@ -2015,6 +2039,8 @@ export default {
                 sales_contract_wise_file: [],
                 all_checked: false,
                 all_foc_checked: false,
+                epz_id: item.epz_id ? item.epz_id : null,
+                cnf_agent_master_id:item.cnf_agent_master_id ? item.cnf_agent_master_id : null
             };
             this.filter_booking_id = "";
 
@@ -2109,6 +2135,8 @@ export default {
                         this.filteredData[k].doc_entry_date = res.data.value.doc_entry_date;
                         this.filteredData[k].container_unstuff_date = res.data.value.container_unstuff_date;
                         this.filteredData[k].goods_unstuff_date = res.data.value.goods_unstuff_date;
+                        this.filteredData[k].epz_id = res.data.value.epz_id;
+                        this.filteredData[k].cnf_agent_master_id = res.data.value.cnf_agent_master_id;
 
                         this.focEntryModal = false;
                         this.editIndex = "";

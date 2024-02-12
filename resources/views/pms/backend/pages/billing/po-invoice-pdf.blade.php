@@ -216,6 +216,8 @@ $employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->ass
                             PO Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
                             <br />
                             Quotation Ref. No:&nbsp;{{ isset($purchaseOrder->relQuotation->reference_no) ? $purchaseOrder->relQuotation->reference_no : '' }}
+                            <br />
+                            Requisition Ref. No:&nbsp;{{ $requisition_no }}
                         </td>
                     </tr>
                     <tr>
@@ -239,8 +241,12 @@ $employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->ass
                             <strong>Payment Mode:&nbsp;{{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}</strong>
                         </td>
                         <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
-                            Delivery Contact:&nbsp;{{$deliveryContact->name}} <br> Mobile: {{$employeeInfo->as_contact}} <br>
-                            Mail: {{$deliveryContact->email}}
+                            @if($purchaseOrder->receiver_id)
+                            Delivery Contact:&nbsp;{{optional($purchaseOrder->receiver)->name}} <br> Mobile: {{optional($purchaseOrder->receiver->employee)->as_contact}} <br>
+                            Mail: {{optional($purchaseOrder->receiver)->email}}
+                            @else
+                            Delivery Contact: <br> Mobile: <br> Mail:
+                            @endif
                         </td>
                     </tr>
                     <tr>

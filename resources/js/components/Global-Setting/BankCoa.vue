@@ -190,7 +190,7 @@
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show"
             style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-dialog modal-xl right-modal-width" role="document">
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right">
@@ -224,7 +224,7 @@
                                                 <label for="unit_id">Unit</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.lc_charge_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -234,7 +234,7 @@
                                                 <label for="lc_charge_acc_id">LC Charge</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.upas_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -244,7 +244,7 @@
                                                 <label for="upas_acc_id">UPAS</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.upas_int_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -254,7 +254,7 @@
                                                 <label for="upas_int_acc_id">UPAS Interest</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.upas_expense_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -264,7 +264,7 @@
                                                 <label for="upas_expense_acc_id">UPAS Expense</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.discount_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -274,7 +274,7 @@
                                                 <label for="discount_acc_id">Discount</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.cf_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -284,7 +284,7 @@
                                                 <label for="cf_acc_id">Central Fund</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.fcc_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -292,6 +292,36 @@
                                                     placeholder="Select Account...">
                                                 </v-select>
                                                 <label for="fcc_acc_id">FCC</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.stl_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="stl_acc_id">STL</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.stl_interest_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="stl_interest_acc_id">STL Interest</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.stl_interest_payable_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="stl_interest_payable_acc_id">STL Interest Payable</label>
                                             </div>
                                         </div>
 
@@ -427,6 +457,30 @@ export default {
                         title: "FCC",
                         type: "text",
                         key: "fcc_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "STL",
+                        type: "text",
+                        key: "stl_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "STL Interest",
+                        type: "text",
+                        key: "stl_int_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "STL Interest Payable",
+                        type: "text",
+                        key: "stl_int_pay_acc",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
@@ -573,7 +627,9 @@ export default {
                 upas_expense_acc_id: null,
                 discount_acc_id: null,
                 cf_acc_id: null,
-                fcc_acc_id: null,
+                stl_acc_id: null,
+                stl_interest_acc_id: null,
+                stl_interest_payable_acc_id: null,
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -624,6 +680,9 @@ export default {
                 fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
                 discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
                 upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
+                stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,
+                stl_interest_acc_id: data.stl_interest_acc_id ? parseInt(data.stl_interest_acc_id) : null,
+                stl_interest_payable_acc_id: data.stl_interest_payable_acc_id ? parseInt(data.stl_interest_payable_acc_id) : null,
             };
             this.dialog = true;
             this.modalType = 'Edit';

@@ -68,7 +68,8 @@
             <a href="{{ url('/production') }}" class="iq-waves-effect"><i class="las la-industry"></i><span>Production</span></a>
          </li>
          @endif
-
+        
+     
           {{-- @if(auth()->user()->module_permission('Production-Tracking'))
           <li>
               <a href="{{ route('production-tracking.dashboard') }}" class="iq-waves-effect" data-toggle="tooltip"
@@ -109,6 +110,9 @@
                  data-original-title="PMS"><i class="las la-luggage-cart"></i><span>Purchase</span></a>
           </li>
           @endif
+         <li>
+            <a href="{{ url('/pms/pmo') }}" class="iq-waves-effect"><i class="las la-industry"></i><span>Production Managment</span></a>
+         </li>
 
           @if(auth()->user()->module_permission('Transport'))
           <li>

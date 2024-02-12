@@ -12,6 +12,8 @@ use App\Models\Hr\ElProcessApproval;
 use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
 use App\Repository\Hr\EmployeeRepository;
+use App\Services\Common\CommonService;
+use App\Services\Finance\FinanceService;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -20,10 +22,15 @@ use Maatwebsite\Excel\Facades\Excel;
 class EarnleavePaymentController extends Controller
 {
 	protected $employee;
-	public function __construct(EmployeeRepository $employee)
+	protected $commService;
+    protected $financeService;
+    
+	public function __construct(EmployeeRepository $employee, CommonService $commService, FinanceService $financeService)
 	{
 	    ini_set('zlib.output_compression', 1);
 	    $this->employee = $employee;
+	    $this->commService = $commService;
+        $this->financeService = $financeService;
 	}
 
 	public function index()
@@ -634,13 +641,14 @@ class EarnleavePaymentController extends Controller
 
 			    	//
 			    	if($procesStatus > 0){
+
 			    		EarnLeaveProcess::where('id', $elProcess->id)
 							->update([
 								'status' => $procesStatus,
 								'updated_by' => auth()->user()->id
 							]);
 			    	} 
-			    	
+			    	// dd($proApproval->id, $approvalStatus);
 			    	// 
 			    	ElProcessApproval::where('id', $proApproval->id)
 			    		->update([
@@ -648,6 +656,12 @@ class EarnleavePaymentController extends Controller
 			    			'comment' => $input['comment'],
 			    			'user_id' => auth()->user()->id
 			    		]);
+			    	// journal process
+			    	if($procesStatus == 1){
+			    		// 
+			    		$d = $this->makeHrELJournal($input, $elProcess);
+			    		
+			    	}
 			    	$message = 'Successfully Process';
 			    	$type = 'success';
 	    		}else{
@@ -656,6 +670,7 @@ class EarnleavePaymentController extends Controller
 	    	}else{
 	    		$message = 'Something wrong, please reload this page!';
 	    	}
+	    	// dd('done');
 	    	DB::commit();
 	    	return response(['type'=>$type, 'message'=>$message]);
 
@@ -698,5 +713,118 @@ class EarnleavePaymentController extends Controller
     	}
     }
 
+    public function makeHrELJournal($input, $elProcess)
+    {
+    	// dd($input, $elProcess);
+    	$getEl = DB::table('hr_el_payment as s')
+    		->select('associate_id', 'ot_status', 'gross', 'total_payable', 'subsec.hr_subsec_department_id as department_id')
+    		->leftJoin('hr_subsection as subsec', 's.sub_section_id', 'subsec.hr_subsec_id')
+    		->where('year', $input['year'])
+    		->where('unit_id', $input['unit_id'])
+    		->get();
+    	$sum  = (object)[];
+    	$sum->factoryWorkerAmount = $getEl->where('ot_status', 1)->sum('total_payable')??0;
+    	$sum->factoryStaffAmount = $getEl->where('ot_status', 0)->where('department_id', 65)->sum('total_payable')??0;
+    	$sum->adminStaffAmount = $getEl->where('ot_status', 0)->whereNotIn('department_id', [65])->sum('total_payable')??0;
+    	$sum->totalAmount = $getEl->sum('total_payable')??0;
+    	$getUnit = unit_by_id();
+        
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+        $costCenter = $this->financeService->cost_center_by_unit_dept($input['unit_id'], 52); // 52 = HR department
+        if($costCenter == null){
+            $data['type'] = 'error';
+            $data['message'] = 'This Unit '.$getUnit[$input['unit_id']]['hr_unit_name'].' and Department HR cost center not found, Please contract Finance/IT team';
+            return $data;
+        }
+        $default_coa = accountDefaultSettings();
+        //journal
+        $journalInfo = [];
+        $journalInfo['unit_name'] = $getUnit[$input['unit_id']]['hr_unit_short_name'];
+        $journalInfo['year_month'] = $input['year'];
+        $journalInfo['cost_centre_id'] = $costCenter->id;
+        $journalInfo['company_id'] = $costCenter->company_id??0;
+        $journalInfo['exchange_rate_id'] = $systemExchangeRates->id;
+        
+        // Earn Leave
+        if($sum->totalAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Earn Leave';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010206')->id; // Earned Leave Worker
+            $journalInfo['debit'][0]['debit_amount'] = $sum->factoryWorkerAmount;
+            $journalInfo['debit'][1]['debit_account_id'] = coa_info('501010302')->id; // Earned Leave Prod Staff
+            $journalInfo['debit'][1]['debit_amount'] = $sum->factoryStaffAmount;
+            $journalInfo['debit'][2]['debit_account_id'] = coa_info('5020106')->id; // Earned Leave
+            $journalInfo['debit'][2]['debit_amount'] = $sum->adminStaffAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030207')->id; // Provisions for Earn Leave
+            $journalInfo['credit'][0]['credit_amount'] = $sum->totalAmount;
+            $journalInfo['amount'] = $sum->totalAmount;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+        
+        return 'success';
+    }
 
+    public function processHrSalaryJournal($journalInfo)
+    {
+        $data['type'] = 'success';
+        // dd($journalInfo);
+        try {
+            $description = $journalInfo['unit_name'].' Year of '.$journalInfo['year_month'].' ';
+            $journalInfo['des'] = $description.$journalInfo['name'];
+            $journalInfo['item_details'] = [
+                [
+                    'key' => 'Unit',
+                    'value' => $journalInfo['unit_name']
+                ],[
+                    'key' => 'Year',
+                    'value' => $journalInfo['year_month']
+                ],[
+                    'key' => 'Amount',
+                    'value' => $journalInfo['amount']
+                ]
+            ];
+            
+            $json_details = $journalInfo['item_details'];
+            $item_data = [];
+            $json_data = (object)[
+                'source_point' => $journalInfo['des'],
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => '',
+                'subject_type' => 'hr_el_payment',
+            ];
+            foreach ($journalInfo['debit'] as $key => $debit) {
+                array_push($item_data, [
+                    'cost_centre_id' => $journalInfo['cost_centre_id'],
+                    'chart_of_account_id' => $debit['debit_account_id'],
+                    'debit' => $debit['debit_amount'],
+                    'credit' => 0,
+                    'narration' => $journalInfo['name'].' :: '.$description,
+                    'type' => 'hr_el_payment',
+                    'source' => '',
+                ]);
+            }
+            
+            foreach ($journalInfo['credit'] as $key => $credit) {
+                array_push($item_data, [
+                    'cost_centre_id' => $journalInfo['cost_centre_id'],
+                    'chart_of_account_id' => $credit['credit_account_id'],
+                    'debit' => 0,
+                    'credit' => $credit['credit_amount'],
+                    'narration' => $journalInfo['name'].' :: '.$description,
+                    'type' => 'hr_el_payment',
+                    'source' => ''
+                ]);
+            }
+            // dd($item_data);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $journalInfo['exchange_rate_id'], 0, 0, 0, $journalInfo['company_id'], $json_data);
+            
+            $data['message'] = 'Successfully journal created';
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
 }

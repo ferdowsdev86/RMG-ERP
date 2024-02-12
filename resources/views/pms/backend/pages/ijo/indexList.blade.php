@@ -76,7 +76,7 @@
         <div class="page-content">
             <div class="panel panel-info">
                 <div class="panel-body table-responsive">
-                    <table id="dataTable" class="table table-bordered table-sm dtable">
+                    <table id="dataTable" class="table table-bordered table-sm dtable" style="width:100% !important;">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white">SL.</th>
@@ -206,7 +206,7 @@ $(document).ready(function(){
             zeroRecords: '<strong class="text-danger">No Data Found</strong>'
         },
         "ajax": {
-            "url": "{{url('pms/internal-job-order-data')}}",
+            "url": "{{url('pms/purchase/ijo-list-data')}}",
             "type": "POST",
             "data": function (data) {
                 data.ijo_no = $("#form-filter #ijo_no").val();

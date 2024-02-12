@@ -150,12 +150,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::get('requisition-delivered-detail/{requisitionDeliveryId?}', 'RequisitionDeliveryController@requisitionDeliveryDetail')
         ->name('requisition-delivered-detail');
 
-    //From store department to purchase department
+        //From store department to purchase department
         Route::post('send-to-purchase-department', [
             'as' => 'send.to.purchase.department',
             'uses' => 'StoreController@purchaseDepartment'
         ]);
-    //From store department pending delivery
+        //From store department pending delivery
         Route::post('change-action-to-rfp', [
             'as' => 'change.action.to.rfp',
             'uses' => 'StoreController@changeActionToRFP'
@@ -266,7 +266,6 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::get('internal-job-order', 'IJOController@index')
     ->name('ijo.index');
-    
     Route::post('internal-job-order-data', 'IJOController@dataTable');
     Route::get('internal-job-order-edit/{id}','IJOController@edit')
         ->name('po.cash.approval.edit');
@@ -394,6 +393,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as' => 'quotations.index',
             'uses' => 'QuotationController@index'
         ]);
+        // Route::get('edit/{id}', [
+        //     'uses' => 'QuotationController@edit'
+        // ]);
+        // Route::post('update', [
+        //     'uses' => 'QuotationController@update'
+        // ]);
 
         Route::get('quotation-items/{id}','QuotationController@quotationItems');
 
@@ -555,7 +560,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::resource('accounting-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsMenuController');//->middleware('permission:accounts-menu-list|accounts-menu-create|accounts-menu-edit|accounts-menu-delete');
         Route::resource('accounting-sub-menu','\App\Http\Controllers\Myaccounting\Menu\AccountsSubMenuController');//->middleware('permission:accounts-sub-menu-list|accounts-sub-menu-create|accounts-sub-menu-edit|accounts-sub-menu-delete');
     });
-
+    
     Route::prefix('purchase')->as('purchase.')->group(function (){
 
         Route::get('order-list',[
@@ -563,8 +568,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'order-index',
             'uses'=>'Purchase\PurchaseController@index'
         ]);
+        Route::get('ijo-list', 'IJOListController@index')->name('ijo.list');
+        Route::post('ijo-list-data', 'IJOListController@dataTable')->name('ijo.list');
 
-        Route::get('ijo-list', 'IJOListController@index');
+        Route::get('edit/{id}','Purchase\PurchaseController@edit');
+        Route::post('update','Purchase\PurchaseController@update');
+        Route::get('search-product','Purchase\PurchaseController@searchProduct');
 
         Route::get('po-cancelled-list',[
             'middleware'=>'permission:po-list',
@@ -673,6 +682,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::post('grn-stock-in-list-store','Grn\GRNStockInController@store')
     ->name('grn.stock.in.store');
+    Route::get('grn-item/{id}','Grn\GRNStockInController@grn_item');
 
     //End GRN stock in controller
     Route::prefix('quality-ensure')->as('quality.')->group(function (){

@@ -74,7 +74,7 @@ class POController extends Controller
         $query = DB::table("mr_purchase_order as po")
             ->select( "po.po_no", "po.po_qty", "po.remarks", "po.po_ex_fty", "cnt.cnt_name",
             "po.country_fob", "c.clr_name", "po.po_id", "po.sent_commercial", "po.po_status",
-            "po.selling_fob","o.order_code","u.hr_unit_short_name as hr_unit_name","b.b_name", "o.mr_buyer_b_id as b_id","o.order_qty",
+            "po.selling_fob","o.order_code","u.hr_unit_short_name as hr_unit_name","b.b_shortname", "o.mr_buyer_b_id as b_id","o.order_qty",
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
             ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id", "o.order_id")
             ->leftJoin("hr_unit as u", "o.unit_id", "u.hr_unit_id")
@@ -87,7 +87,7 @@ class POController extends Controller
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('o.order_code', 'like', "%{$request->search}%")
                 ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
-                ->orWhere('b.b_name', 'like', "%{$request->search}%")
+                ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
                 ->orWhere('s.stl_no', 'like', "%{$request->search}%")
                 ->orWhere('po.po_no', 'like', "%{$request->search}%")
                 ->orWhere('c.clr_name', 'like', "%{$request->search}%")
@@ -139,7 +139,7 @@ class POController extends Controller
         } elseif ($request->export == 'print') {
             $columns = json_decode(request()->get('columns'), true);
             $data = $query->get();
-            $output = view('store_inventory.gateIn.dataTablePrint', compact('data', 'columns'))->render();
+            $output = view('common.dataTablePrint', compact('data', 'columns'))->render();
             return response()->json(['html' => $output]);
         }               
 

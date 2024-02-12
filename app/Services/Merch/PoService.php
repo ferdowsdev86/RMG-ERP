@@ -500,8 +500,14 @@ class PoService
                 $poHead = array_filter(array_diff(explode(PHP_EOL, $getRegularInfo), array(' ')));
                 $poHeadLast = end($poHead);
                 $headExlopdePrice = explode(' ', rtrim($poHeadLast));
+                $lastLiExp = explode("\n", end($headExlopdePrice));
                 array_pop($headExlopdePrice);
-                $summery['selling_fob'] = (float)end($headExlopdePrice);
+                if(isset($lastLiExp[1])){
+                    $summery['selling_fob'] = (float)$lastLiExp[0];
+                }else{
+                    $summery['selling_fob'] = (float)end($headExlopdePrice);
+                }
+                
                 // additional info manufacturer, season code, info terms and ship mode
                 $manufacturerEx = explode('MANUFACTURER ', $page->getText());
 

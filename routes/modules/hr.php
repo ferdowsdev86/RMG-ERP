@@ -1871,6 +1871,8 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 	Route::post('/support-incremental-process', 'SupportController@incrementalProcess');
 });
 
+// manual absent process
+Route::get('hr/manual-absent-process', 'TestXYZController@AbsPro');
 // test checking
 Route::get('hr/test-late-check', 'TestXYZController@testLate');
 Route::get('hr/test-nolate-check', 'TestXYZController@testNolate');

@@ -504,9 +504,9 @@ class PoService
                     array_pop($poHead);
                     $poHeadLast = end($poHead);
                     $headExlopdePrice = explode(' ', rtrim($poHeadLast));
+                }else{
+                    array_pop($headExlopdePrice);
                 }
-                // $lastLiExp = explode("\n", end($headExlopdePrice));
-                array_pop($headExlopdePrice);
                 
                 $summery['selling_fob'] = (float)end($headExlopdePrice);
                 // additional info manufacturer, season code, info terms and ship mode

@@ -271,7 +271,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row">
-                            <div class="col-md-4 d-flex pb-0">
+                            <div class="col-md-5 d-flex pb-0">
                                 <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
                                     data-placement="top" title="" data-original-title="Back to BTB List">
                                     <i class="las la-chevron-left"></i>
@@ -280,14 +280,14 @@
                                     {{ modalTitle }}
                                 </h5>
                             </div>
-                            <div class='col-md-8 pb-0' v-if="sc_msg">
+                            <div class='col-md-7 pb-0' v-if="sc_msg">
                                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong>{{sc_msg}}</strong>
+                                    <marquee behavior="scroll" direction="left"><strong>{{sc_msg}}</strong></marquee>
                                 </div>
                             </div>
-                            <div class='col-md-8 pb-0' v-if="sc_warning_msg">
+                            <div class='col-md-7 pb-0' v-if="sc_warning_msg">
                                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <strong>{{sc_warning_msg}}</strong>
+                                    <marquee behavior="scroll" direction="left"><strong>{{sc_warning_msg}}</strong></marquee>
                                 </div>
                             </div>
                         </div>

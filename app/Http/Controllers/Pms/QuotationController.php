@@ -2,32 +2,34 @@
 
 namespace App\Http\Controllers\Pms;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\User;
 use App\Http\Requests;
+use App\Models\Hr\Unit;
+use App,DB,PDF,DataTables;
+use Illuminate\Http\Request;
+use App\Models\Hr\Department;
 use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\PmsModels\Purchase\PurchaseOrderItem;
-use App\Models\PmsModels\Rfp\RequestProposal;
-use App\Models\PmsModels\Rfp\RequestProposalDetails;
-use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
+use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Quotations;
-use App\Models\PmsModels\QuotationsItems;
-use App\Models\PmsModels\SupplierPaymentTerm;
-use App\Models\PmsModels\SupplierPayment;
+use Illuminate\Support\Facades\Auth;
 use App\Models\PmsModels\Requisition;
-use App\Models\PmsModels\RequisitionTracking;
+use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
-use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\Accounts\Currency;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\RequisitionTracking;
+use App\Models\PmsModels\Rfp\RequestProposal;
+use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Accounts\ExchangeRate;
-use App\Models\PmsModels\Accounts\CostCentre;
-use App\Models\Hr\Unit;
-use App\Models\Hr\Department;
-use App\Models\PmsModels\Category;
-use App,DB,PDF,DataTables;
-use Illuminate\Support\Facades\Auth;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use App\Models\PmsModels\Rfp\RequestProposalDetails;
+use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
 class QuotationController extends Controller
 {
@@ -129,12 +131,16 @@ class QuotationController extends Controller
                 })
                 ->addColumn('actions', function($values){
                     $actions = '';
-                    $actions .='<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-xs btn-info"><i class="las la-eye"></i></a>';
+                    // if(in_array($values->is_approved,["pending"])){
+                    //     $actions .= "<a href='".url('pms/quotation/edit/'.$values->id)."' class='btn btn-xs btn-primary mr-2' title='Edit'><i class='las la-edit'></i></a>";
+                    // }
+                    $actions .='<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-xs btn-info mr-2" title="View"><i class="las la-eye"></i></a>';
 
-                    if($values->is_approved == "pre-processing"){
+                    if(in_array($values->is_approved,["pre-processing","pending"])){
+                        $actions .= '<a onclick="sendToManagement('.$values->id.')" class="btn btn-xs btn-success" title="Send to Management"><i class="fa fa-paper-plane"></i></a>';
+                    }
 
-                     $actions .= '<a onclick="sendToManagement('.$values->id.')" class="btn btn-xs btn-success"><i class="las la-check"></i>&nbsp;Send to Management</a>';
-                 }
+
                  return $actions;
              })
                 ->rawColumns(['request_proposal','reference_no', 'actions'])
@@ -148,6 +154,46 @@ class QuotationController extends Controller
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
+    }
+
+    public function edit($id)
+    {
+        $title = "Quotation Edit";
+        $quotation = Quotations::with([
+            'relSuppliers.SupplierRatings',
+            'relSupplierPaymentTerm',
+            'relRequestProposal.createdBy',
+            'exchangeRate.currency',
+            'relQuotationItems.relProduct.productUnit',
+            'relQuotationItems.relProduct.category.category',
+            'relQuotationItems.relProduct.attributes.attributeOption.attribute',
+        ])->where('id',$id)->first();
+
+        if($quotation && in_array($quotation->is_approved,["pre-processing","pending"]))
+        {
+            $currencies = Currency::get();
+            try {
+                return view('pms.backend.pages.quotation.edit', compact('quotation', 'title', 'currencies'));
+            }catch (\Throwable $th){
+                return $this->backWithError($th->getMessage());
+            }
+        }else{
+            return $this->backWithError('Quotation already sent for approval');
+        }
+
+    }
+
+    public function update(Request $request)
+    {
+        // $data['status'] = 'error';
+        // DB::beginTransaction();
+        // try {
+        //     dd($request->all());
+        //     DB::commit();
+        // } catch (\Throwable $th) {
+        //     DB::rollback();
+        //     $data['message'] = $th->getMessage();
+        // }
     }
 
     public function estimateHeaderColumns($value='')
@@ -2157,8 +2203,10 @@ class QuotationController extends Controller
             $exchangeRate = exchangeRate($quotation->exchangeRate, $systemCurrency->id);
             $same = ($systemCurrency->id == $quotation->exchangeRate->currency_id ? true : false);
             $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
-
-            return view('pms.backend.pages.quotation.generate-po-process',compact('title','quotation','units', 'departments', 'uncommon', 'systemCurrency', 'exchangeRate', 'currency', 'same','chartOfAccountsOptions'));
+            // $units = collect(unit_by_id())->where('hr_unit_id','<>',5)->all();
+            $users = User::with('employee.department')->get();
+            return view('pms.backend.pages.quotation.generate-po-process',compact('title','quotation','units', 'departments', 'uncommon', 'systemCurrency',
+             'exchangeRate', 'currency', 'same','chartOfAccountsOptions','units','users'));
 
         }catch(\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -2326,6 +2374,7 @@ class QuotationController extends Controller
             $po_data = new PurchaseOrder();
             $po_data->quotation_id = $modal->id;
             $po_data->hr_unit_id = $request->hr_unit_id;
+            $po_data->receiver_id = $request->receiver_id;
             $po_data->reference_no = $refNo;
             $po_data->po_date = date('Y-m-d',strtotime($request->po_date));
             $po_data->remarks = $request->remarks;

@@ -159,14 +159,31 @@ class TopSheetController extends Controller
             $d = collect($q[0]);
             // daily Calculation
             $line_item = $q->groupBy('id');
+            // dd($line_item);
             $present_mp = 0;
             $man_hrs = 0;
             $plan_target = 0;
+
+            $_man_hrs = 0;
+            foreach ($line_item as $_l_item) {
+                // dd($l_item[0]->total_man_hrs);
+                if ((float)$_l_item[0]->total_man_hrs == 0) {
+                    if (!is_null($_l_item[0]->man_hrs)) {
+                        $_man_hrs += collect(unserialize($_l_item[0]->man_hrs))->sum('calcResMin');
+                    }
+                } else {
+                    $_man_hrs += (float)$_l_item[0]->total_man_hrs;
+                }
+            }
+
             foreach ($line_item as $l_item) {
                 $present_mp += $l_item[0]->mo + $l_item[0]->helper + $l_item[0]->iron_man;
-                $man_hrs += isset($l_item[0]->man_hrs) ? collect(unserialize($l_item[0]->man_hrs))->sum('calcResMin') : null;
+                // $man_hrs += isset($l_item[0]->man_hrs) ? collect(unserialize($l_item[0]->man_hrs))->sum('calcResMin') : null;
                 $plan_target += $l_item[0]->plan_target;
             }
+            $man_hrs = $_man_hrs;
+            // dump($_man_hrs);
+            unset($_man_hrs);
             $d['present_mp'] = $present_mp;
             $d['day_working_hour'] = isset($d['present_mp']) && $d['present_mp'] > 0 ? (($man_hrs / $d['present_mp']) / 60) : 0;
             $hour_data = explode(".", $d['day_working_hour']) ?? 0;
@@ -175,7 +192,8 @@ class TopSheetController extends Controller
             $d['output_qty'] = isset($q->groupBy('d_p_status')['Out']) ? $q->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
             $d['day_dev'] = ($d['output_qty'] ?? 0) - ($d['plan_target'] ?? 0);
 
-            $d['day_man_hrs'] =  ($man_hrs  / 60);
+            $d['day_man_hrs'] =  ($man_hrs  * 60);
+            // dump($d['day_man_hrs']);
             $d['without_minute_day_man_hrs'] = $d['day_man_hrs'];
             $day_man_hour_data = explode(".", $d['day_man_hrs']) ?? 0;
             $d['day_man_hrs'] = $day_man_hour_data[0] . '.' . (int)ceil(($d['day_man_hrs'] - $day_man_hour_data[0]) * 60);
@@ -191,8 +209,10 @@ class TopSheetController extends Controller
             $d['day_achieve_sah'] = ($production_smv / $style_wise_item->count()) * $d['output_qty'] / 60;
             $d['day_achieve_sah'] = number_format((float) ($d['day_achieve_sah']), 2, '.', '');
 
-            $d['eff_day'] = $d['without_minute_day_man_hrs'] > 0 ? number_format($d['day_achieve_sah'] / $d['without_minute_day_man_hrs'] * 100,2,'.','') : 0;
+            
 
+            $d['eff_day'] = $d['without_minute_day_man_hrs'] > 0 ? number_format($d['day_achieve_sah'] / $d['without_minute_day_man_hrs'] * 100,2,'.','') : 0;
+            
             //monthly calculation
             $monthly_data = $monthly_line_target_data[$q[0]->hr_floor_name];
 

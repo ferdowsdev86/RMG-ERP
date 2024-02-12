@@ -67,7 +67,36 @@
                                         </select>
                                     </div>
                                 </div>
+                               
 
+                                {{-- <div class="col-md-3 col-sm-6">
+                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="hr_unit_id" id="hr_unit_id"
+                                            style="width: 100%" class="form-control">
+                                            <option value="">Select Please</option>
+                                            @if(collect($units)->count() > 0)
+                                            @foreach($units as $unit)
+                                                <option value="{{ $unit['hr_unit_id'] }}">{{ $unit['hr_unit_name'] }}</option>
+                                            @endforeach
+                                            @endif
+                                        </select>
+                                    </div>
+                                </div> --}}
+                                <div class="col-md-3 col-sm-6 approver">
+                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Receive By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="receiver_id" id="receiver_id"
+                                            style="width: 100%" class="form-control">
+                                            <option value="">Select Please</option>
+                                            @if(!$users->isEmpty())
+                                            @foreach($users as $user)
+                                                <option value="{{ $user->id }}">{{ $user->name.' | '.$user->associate_id.(isset($user->employee['department']) ? ' | '.$user->employee['department']['hr_department_name'] : '') }}</option>
+                                             @endforeach
+                                             @endif
+                                        </select>
+                                    </div>
+                                </div>
                                 @if($uncommon > 0)
                                     <div class="col-md-3 col-sm-12">
                                         <p class="mb-1 font-weight-bold"><label for="hr_department_id"><strong>{{ __('Department') }} <span class="text-danger">*</span></strong></label></p>

@@ -181,7 +181,7 @@ class CFImportBillController extends Controller
                 $bill->grand_total = $bill_master->grand_total;
                 $bill->file_id = $bill_master->file_id;
                 $bill->file_no = $bill_master->cm_file->file_no;
-                $bill->cnf_agent_name = $bill_master->type == 'External' ? $bill_master->cnf_agent['name'] : '';
+                $bill->cnf_agent_name = $bill_master->type == 'External' ? $bill_master->cnf_agent['agent_name'] : '';
                 $bill->epz_name = $bill_master->type == 'External' ? $bill_master->epz['name'] : '';
                 $bill->bl_no = $bill_master->bill_type == 1 ? $bill_master->import_master->transp_doc_no1 : $bill_master->import_foc->bl_no;
                 $bill->bl_date = $bill_master->bill_type == 1 ? $bill_master->import_master->transp_doc_date : $bill_master->import_foc->bl_date;
@@ -214,7 +214,8 @@ class CFImportBillController extends Controller
         $imports = DB::table('mbmcomm.import_master as im')
         ->join('mbmcomm.btb_master as b','im.btb_master_id','=','b.id')
         ->join('cm_file as f','b.file_id','=','f.id')
-        ->select('im.id as import_master_id','b.file_id','f.file_no','im.transp_doc_no1 as bl_no',
+        ->leftJoin('mbmcomm.setup_cnf_agent_child as cf','im.cnf_agent_child_id','=','cf.id')
+        ->select('im.id as import_master_id','b.file_id','f.file_no','im.transp_doc_no1 as bl_no','im.epz_id','cf.agent_master_id as cnf_agent_master_id',
         'im.transp_doc_date as bl_date','im.package','im.pkg_value',DB::raw("1 as bill_type"))
         ->where('f.file_no',"LIKE","%{$search_text}%")
         ->where('im.cf_bill_status','0')
@@ -224,7 +225,7 @@ class CFImportBillController extends Controller
         ->get();
         $foc_list = DB::table('mbmcomm.import_foc as im')
         ->join('cm_file as f','im.file_id','=','f.id')
-        ->select('im.id as import_master_id','im.file_id','f.file_no','im.bl_no',
+        ->select('im.id as import_master_id','im.file_id','f.file_no','im.bl_no','im.epz_id','im.cnf_agent_master_id',
         'im.bl_date','im.package','im.value as pkg_value',DB::raw("2 as bill_type"))
         ->where('f.file_no',"LIKE","%{$search_text}%")
         ->whereNotNull('im.bl_no')
@@ -247,5 +248,33 @@ class CFImportBillController extends Controller
             })->values()->all();
         }
         return response()->json($data);
+    }
+
+    public function bl_list(string $search_text)
+    {
+        $imports = DB::table('mbmcomm.import_master as im')
+        ->join('mbmcomm.btb_master as b','im.btb_master_id','=','b.id')
+        ->join('cm_file as f','b.file_id','=','f.id')
+        ->leftJoin('mbmcomm.setup_cnf_agent_child as cf','im.cnf_agent_child_id','=','cf.id')
+        ->select('im.id as import_master_id','b.file_id','f.file_no','im.transp_doc_no1 as bl_no','im.epz_id','cf.agent_master_id as cnf_agent_master_id',
+        'im.transp_doc_date as bl_date','im.package','im.pkg_value',DB::raw("1 as bill_type"))
+        ->where('im.transp_doc_no1',"LIKE","%{$search_text}%")
+        ->where('im.cf_bill_status','0')
+        ->whereNotNull('im.transp_doc_no1')
+        ->orderBy('im.transp_doc_no1','asc')
+        ->orderBy('im.id')
+        ->get();
+        $foc_list = DB::table('mbmcomm.import_foc as im')
+        ->join('cm_file as f','im.file_id','=','f.id')
+        ->select('im.id as import_master_id','im.file_id','f.file_no','im.bl_no','im.epz_id','im.cnf_agent_master_id',
+        'im.bl_date','im.package','im.value as pkg_value',DB::raw("2 as bill_type"))
+        ->where('im.bl_no',"LIKE","%{$search_text}%")
+        ->whereNotNull('im.bl_no')
+        ->where('im.cf_bill_status','0')
+        ->orderBy('im.bl_no','asc')
+        ->orderBy('im.id')
+        ->get();
+        $imports = collect($imports)->merge($foc_list);
+        return response()->json($imports);
     }
 }

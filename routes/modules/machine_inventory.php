@@ -1,4 +1,6 @@
 <?php
+
+use Illuminate\Support\Facades\Route;
 Route::resource('industrial_engineering/dashboard', 'MachineInventory\MachineInventoryController');
 Route::resource('machine-library', 'MachineInventory\MachineLibraryController');
 Route::get('machine-library-list', 'MachineInventory\MachineLibraryController@list');
@@ -30,4 +32,10 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
     //LineWiseEfficiency
     Route::resource('/line_wise_efficiency', 'LineWiseEfficiencyController');
     Route::get('/line_wise_efficiency_excel_data/{unit_id}/{production_date}', 'LineWiseEfficiencyController@line_wise_efficiency_excel_data');
+
+    // Line Efficiency Analysis
+    Route::get('/line_efficiency_analysis', 'LineEfficiencyAnalysis@index');
+    Route::post('/line_efficiency_analysis/get_data', 'LineEfficiencyAnalysis@getData');
+    Route::get('/line_efficiency_analysis/get_lines/{unit}', 'LineEfficiencyAnalysis@getLines');
+    Route::get('/line_wise_efficiency_excel_data/{unit}/{line}/{start_date}/{end_date}', 'LineEfficiencyAnalysis@line_wise_efficiency_excel_data');
 });

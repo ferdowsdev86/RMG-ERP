@@ -2,34 +2,35 @@
 
 namespace App\Http\Controllers\Pms\Purchase;
 
-use App\Http\Controllers\Controller;
-use App\Mail\Pms\PurchaseOrderMail;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\PmsModels\Purchase\PurchaseOrderItem;
-use App\Models\PmsModels\Requisition;
-use App\Models\PmsModels\Suppliers;
-use App\Models\PmsModels\Product;
-use App\Models\PmsModels\Rfp\RequestProposal;
-use App\Models\PmsModels\Rfp\RequestProposalDetails;
-use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
-use App\Models\PmsModels\Quotations;
-use App\Models\PmsModels\QuotationsItems;
-use App\Models\PmsModels\SupplierPaymentTerm;
-use App\Models\PmsModels\SupplierPayment;
-use App\Models\PmsModels\RequisitionTracking;
-use App\Models\PmsModels\RequisitionItem;
-use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
-use App\Models\PmsModels\Accounts\CurrencyType;
-use App\Models\PmsModels\Accounts\ExchangeRate;
+use DB;
+use App\User;
+use PDF, DataTables;
 use App\Models\Hr\Unit;
-use App\Models\Hr\Department;
-use App\Models\PmsModels\Category;
-
 use Illuminate\Http\Request;
+use App\Models\Hr\Department;
+use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
+use App\Mail\Pms\PurchaseOrderMail;
+use App\Models\PmsModels\Suppliers;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
-use DB;
-use PDF, DataTables;
+use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\QuotationsItems;
+use App\Models\PmsModels\RequisitionItem;
+use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\RequisitionTracking;
+use App\Models\PmsModels\Rfp\RequestProposal;
+use App\Models\PmsModels\SupplierPaymentTerm;
+use App\Models\PmsModels\Accounts\CurrencyType;
+
+use App\Models\PmsModels\Accounts\ExchangeRate;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use App\Models\PmsModels\Rfp\RequestProposalDetails;
+use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
 class PurchaseController extends Controller
 {
@@ -132,6 +133,7 @@ class PurchaseController extends Controller
                     $actions = '';
 
                     if($values->relGoodReceiveNote->count()==0){
+                        $actions .=' <a target="_blank" href="'.url('pms/purchase/edit',$values->id).'"  title="Purchase Order Edit" class="btn btn-xs btn-success m-1"><i class="fa fa-edit"></i></a>';
 
                         if($options['send-po-to-supplier']){
                             if ($values->is_send=='no') {
@@ -175,7 +177,102 @@ class PurchaseController extends Controller
         }
     }
 
+    public function edit($id)
+    {
+        $data["title"] = "PO Edit";
+        $data['purchaseOrder'] = PurchaseOrder::with([
+            'Unit',
+            'relPurchaseOrderItems.relReceiveProduct',
+            'relPurchaseOrderItems.relMaterial',
+            'relPurchaseOrderItems.relProduct.category.category',
+            'relPurchaseOrderItems.relProduct.productUnit',
+            'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
+            'relQuotation.relSuppliers',
+            'purchaseOrderRequisitions'
+        ])->findOrFail($id);
 
+        $data['units'] = collect(unit_by_id())->where('hr_unit_id','<>',5)->all();
+        $data['users'] = User::with('employee.department')->get();
+        $data['requisition'] = Requisition::with('requisitionItems')->find($data['purchaseOrder']->purchaseOrderRequisitions[0]['requisition_id']);
+        $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
+
+        return view('pms.backend.pages.purchase.edit', $data);
+
+    }
+
+    public function update(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $purchaseOrder = PurchaseOrder::with('purchaseOrderRequisitions.requisition.requisitionItems')->find($request->update_id);
+        
+            $purchaseOrder->update([
+                'hr_unit_id' => $request->hr_unit_id,
+                'receiver_id' => $request->receiver_id,
+                'updated_by' => auth()->user()->id,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            $products = [];
+            foreach ($request->po_items as $item) {
+                if(isset($item['replace_product_id']) && !empty($item['replace_product_id']))
+                {
+                    $products[$item['product_id']] = [
+                        'product_id' => $item['product_id'],
+                        'replaced_product_id' => $item['replace_product_id']
+                    ];
+                    PurchaseOrderItem::find($item['id'])->update([
+                        'product_id' => $item['replace_product_id'],
+                        'replaced_product_id' => $item['product_id']
+                    ]);
+                }
+            }
+            foreach ($purchaseOrder->purchaseOrderRequisitions as $value) {
+                foreach ($value->requisition->requisitionItems as $key => $item) {
+                   if(isset($products[$item->product_id]))
+                   {
+                        RequisitionItem::find($item->id)->update([
+                            'product_id' => $products[$item->product_id]['replaced_product_id'],
+                            'replaced_product_id' => $products[$item->product_id]['product_id']
+                        ]);
+                   }
+                }
+            }
+            if($purchaseOrder)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Updated successfully';
+            }else{
+                $data['message'] = 'Failed to update';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function searchProduct(Request $request){
+        $response='';
+        $products=Product::with([
+            'productUnit', 'category.category', 'attributes.attributeOption.attribute'
+        ])
+        ->where([['status', 'approved'],['is_final_asset', 0],['name','LIKE',"%{$request->search_text}%"]])
+        ->get();
+
+        $response .= '<ul>
+        <li value="" data-uom="">Select Product</li>';
+        
+        if (!empty($products)) {
+            foreach ($products as $data) {
+                $response.= '<li data-uom="'.($data->productUnit ? $data->productUnit->unit_name : '').'" class="product_list" data-value="' . $data->id . '" 
+                data-sub-category-id="' . $data->category_id .'" data-category-id="' . $data->category->parent_id .'">'. $data->name . ' '.getProductAttributesFaster($data).'</li>';
+            }
+        }
+        $response .= '</ul>';
+        return $response;
+    }
 
     public function sendPoToSupplier($id)
     {

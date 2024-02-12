@@ -162,8 +162,18 @@ class IOU extends BaseModel
 
         $query = self::with(['ijo','employee:id,name,associate_id']);
 
-            if(!auth()->user()->hasRole('Super Admin'))
+        if(!auth()->user()->hasRole('Super Admin'))
+        {
+            if(in_array(auth()->user()->id,[215,216]))
             {
+                $includeUsers = User::with('employee')->whereHas('employee',function($q){
+                    $q->whereIn('reporting_to',['06D027013E','09C027010E']);
+                })->pluck('id')->toArray();
+                array_push($includeUsers,auth()->user()->id);
+                $query->where(function($q)  use ($includeUsers){
+                    $q->whereIn('created_by',$includeUsers);
+                });
+            }else{
                 $includeUsers = User::with('employee')->whereHas('employee',function($q){
                     $q->where('reporting_to',auth()->user()->associate_id);
                 })->pluck('id')->toArray();
@@ -172,6 +182,8 @@ class IOU extends BaseModel
                     $q->whereIn('created_by',$includeUsers);
                 });
             }
+            
+        }
 
         //search query
         if (!empty($this->_iou_code)) {

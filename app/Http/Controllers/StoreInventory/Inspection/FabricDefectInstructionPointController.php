@@ -23,7 +23,7 @@ class FabricDefectInstructionPointController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|Illuminate\View\View 
      */
     public function index()
     {
@@ -64,7 +64,7 @@ class FabricDefectInstructionPointController extends Controller
                         ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                             $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                         })
-                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_id','c.clr_name','c.clr_code', 'c.clr_addt_name','u.name',
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
@@ -72,17 +72,16 @@ class FabricDefectInstructionPointController extends Controller
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
                         )
-                        ->where('f.result',1)
-                        ->groupBy('g.id')
+                        ->where('f.inspection_status', 1)
+                        ->groupBy(['f.clr_id', 'g.id'])
                         ->orderByDesc('f.id');
 
-            if($limit == -1)
-            {
+            if($limit == -1) {
                 $limit = $query->count();
             }
-            // dd($query->get());
+            
             $query = $query->paginate($limit);
-            // dd($query);
+            
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     
@@ -105,6 +104,10 @@ class FabricDefectInstructionPointController extends Controller
             $challanNo = request()->challan_no;
         }
 
+        // if (!request()->has('clr_id')) {
+        //     throw new UserDisplayableException("Color information required.");
+        // }
+
         $data['type'] = 'error';
         try {
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
@@ -126,6 +129,10 @@ class FabricDefectInstructionPointController extends Controller
                                     'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
                                     'f.inspection_id','f.inspection_date','fdip.relaxation_time','fdip.selvedge_wavy','fdip.shade_color','fdip.print_check_bowing','fdip.running_shading','fdip.selvedge_center_shading','fdip.selvedge_wavy_remarks','fdip.shade_color_remarks','fdip.print_check_bowing_remarks','fdip.running_shading_remarks','fdip.selvedge_center_shading_remarks','fdip.id as fdip_id','fdip.defect_instruction_point_date as defect_instruction_point_date')
                                     ->where('g.challan_no', $challanNo)
+                                    ->when(strlen(request()->clr_id) > 0, function ($q) {
+                                        $q->where('f.clr_id', request()->clr_id);
+                                    })
+                                    ->where('f.inspection_status', 1)
                                     ->first();
 
             if($inspection_fabrics) {
@@ -133,10 +140,14 @@ class FabricDefectInstructionPointController extends Controller
             
                 $fabric_defects = DB::table('mbm_store_inventory.st_defect_point as dp')
                                     ->leftJoin('mbm_store_inventory.st_inspection_fabric_defect as fd','dp.id','fd.defect_point_id')
+                                    ->leftJoin('mbm_store_inventory.st_inspection_fabric as ins', 'ins.id', 'fd.ins_fab_id')
                                     ->select('dp.id','dp.name as defect_name','fd.solution','fd.id as fabric_defect_id')
-                                    ->where('fd.ins_fab_id',$inspection_fabrics->id)
-                                    ->where('dp.status',1)
-                                    ->orderBy('dp.id','asc')
+                                    ->where('fd.ins_fab_id', $inspection_fabrics->id)
+                                    ->where('ins.inspection_status', 1)
+                                    ->when(strlen(request()->clr_id) > 0, function ($q) {
+                                        $q->where('ins.clr_id', request()->clr_id);
+                                    })
+                                    ->orderBy('dp.id', 'asc')
                                     ->get();
                
                 $inspection_fabrics->defect_points = $fabric_defects;
@@ -152,16 +163,6 @@ class FabricDefectInstructionPointController extends Controller
         }
 
         return response()->json($data);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -210,50 +211,5 @@ class FabricDefectInstructionPointController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

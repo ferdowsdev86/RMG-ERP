@@ -12,8 +12,8 @@ use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
+use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\BillTracking\Setup\BillType;
-use App\Models\Commercial\CNFAgent;
 use App\Models\Commercial\InsuranceCompany;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
@@ -32,7 +32,7 @@ class BillTrackingService
         5 => 'App\Models\Commercial\Setup\ExportForwarder',
         6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
         7 => 'App\Models\Transport\TrVehicle',
-        8 => 'App\Models\Commercial\CNFAgent',
+        8 => 'App\Models\Commercial\Setup\CnfAgent',
     ];
     public function __construct(FinanceService $financeService)
     {
@@ -49,7 +49,8 @@ class BillTrackingService
         ->leftJoin('currencies as c','b.lc_currency','c.id')
         ->selectRaw("bci.id,b.lc_number,bci.mc_prefix_code,bci.marine_cover_date as mc_date,
         bc.amend_value,bci.insurance_charge,bci.receipt_no,c.currency_symbol as currency,f.hr_unit as unit_id")
-        ->where([['b.insurance_company_id',$insurance_company_id]]);
+        ->where([['b.insurance_company_id',$insurance_company_id]])
+        ->where('bci.marine_cover_date','>=','2024-01-01');
         if($bill_rcv_id)
         {
             $query->where(function($q) use ($bill_rcv_id){
@@ -897,8 +898,8 @@ class BillTrackingService
                 $credit_account_id = $pms_supplier->payable_account_id;
                 $stype = 2;
             }elseif ($billType->supplier_type == 7) {
-                $cnf_agent = CNFAgent::findOrFail($billReceive->supplier_id);
-                $supplier_name = $cnf_agent->name;
+                $cnf_agent = CnfAgent::findOrFail($billReceive->supplier_id);
+                $supplier_name = $cnf_agent->agent_name;
                 $credit_account_id = $cnf_agent->payable_account_id;
                 $stype = 8;
             }

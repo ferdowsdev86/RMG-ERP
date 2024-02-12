@@ -66,6 +66,9 @@ $segment4 = request()->segment(4);
         <li class="{{ $segment2 == 'line_wise_efficiency' ? 'active' : '' }}">
             <a href="{{ url('/ind_eng/line_wise_efficiency') }}" class="iq-waves-effect"><i class="fa fa-line-chart" aria-hidden="true"></i><span>Line Wise Efficiency</span></a>
         </li>
+        <li class="{{ $segment2 == 'line_efficiency_analysis' ? 'active' : '' }}">
+            <a href="{{ url('/ind_eng/line_efficiency_analysis') }}" class="iq-waves-effect"><i class="fa fa-line-chart" aria-hidden="true"></i><span>Line Efficiency Analysis</span></a>
+        </li>
     </ul>
 </nav>    
    </ul>

@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
-                <div class="panel-body">
+                <div class="panel-body po-list">
                     <DataTable
                         :dataUrl="dataUrl"
                         :columns="columns"
@@ -59,15 +59,17 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    width: '100px'
                 },
                 {
                     title: "Buyer",
                     type: "text",
-                    key: "b_name",
+                    key: "b_shortname",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    width: '45px'
                 },
                 {
                     title: "Style Season",
@@ -112,7 +114,7 @@ export default {
                     type: "text",
                     key: "po_qty",
                     isVisible: true,
-                    isFilter: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'center'
                 },
@@ -121,7 +123,7 @@ export default {
                     type: "text",
                     key: "country_fob",
                     isVisible: true,
-                    isFilter: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'center'
                 },
@@ -130,21 +132,22 @@ export default {
                     type: "text",
                     key: "selling_fob",
                     isVisible: true,
-                    isFilter: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'center'
                 },
                 {
                     title: "Ex-fty",
-                    type: "date",
+                    type: "daterange",
                     key: "po_ex_fty",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    width: "105px",
                 },
                 {
-                    title: "Status",
+                    title: "PO",
                     type: "custom-html",
                     key: "po_status",
                     isVisible: true,
@@ -154,7 +157,7 @@ export default {
                     render: this.renderStatus
                 },
                 {
-                    title: "Sent Com..",
+                    title: "Ship",
                     type: "custom-html",
                     key: "sent_commercial",
                     isVisible: true,
@@ -275,22 +278,63 @@ export default {
         renderStatus(row) {
             const totalPoQty = this.orderPoQty[row.order_id] || 0;
             if (totalPoQty === 0) {
-                return '<a data-toggle="tooltip" data-placement="top" title="PO Not Entry" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                return `<a class="tooltip-container">
+                    <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                    <span class="tooltip-text">PO Not Entry</span>
+                </a>`;
             } else if (totalPoQty !== row.order_qty) {
-                return '<a data-toggle="tooltip" data-placement="top" title="Order & PO Qty Mismatched, PO won\'t be transferred to planning!" data-original-title="Order & PO Qty Mismatched, PO won\'t be transferred to planning!"><i class="lar la-times-circle text-red f-25"></i></a>';
+                return `<a class="tooltip-container">
+                    <i class="lar la-times-circle text-red f-25"></i>
+                    <span class="tooltip-text">
+                        Order & PO Qty Mismatched, PO<br /> won't be transferred to planning!
+                    </span>
+                </a>`;
             } else {
-                return '<a data-toggle="tooltip" data-placement="top" title="PO Completed" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
+                return `<a class="tooltip-container">
+                    <i class="las la-check-circle text-green f-25"></i>
+                    <span class="tooltip-text">PO Completed</span>
+                </a>`;
             }
         },
         renderSentCommercial(row) {
             if(row.sent_commercial == 1 && row.po_status == 0) {
-                return '<a data-toggle="tooltip" data-placement="top" title="PO Sent Commercial" data-original-title="PO Sent Commercial"><i class="las la-check-circle text-green f-25"></i></a>';
+                return `<a class="tooltip-container">
+                    <i class="las la-check-circle text-green f-25"></i>
+                    <span class="tooltip-text">PO Sent Commercial</span>
+                </a>`;
             } else if (row.sent_commercial == 2 && row.po_status == 2) {
-                return '<a data-toggle="tooltip" data-placement="top" title="Commercial return for Shipment Issue" data-original-title="Commercial return for Shipment Issue"><i class="lar la-times-circle text-red f-25"></i></a>';
+                return `<a class="tooltip-container">
+                    <i class="lar la-times-circle text-red f-25"></i>
+                    <span class="tooltip-text">Commercial return for Shipment Issue</span>
+                </a>`;
             }else{
-                return '<a data-toggle="tooltip" data-placement="top" title="PO Not Sent to Commercial for shipment" data-original-title="PO Not Sent to Commercial for shipment"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                return `<a class="tooltip-container">
+                    <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                    <span class="tooltip-text">PO Not Sent to Commercial for<br /> shipment</span>
+                </a>`;
             }
         }
     }
 };
 </script>
+<style>
+    a.tooltip-container {
+        position: relative;
+    }
+    .tooltip-text {
+        display: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 99999999999999999999;
+        font-family: sans-serif;
+        padding: 5px 8px;
+        background-color: black;
+        color: #fff;
+        border-radius: 6px;
+        text-wrap: nowrap;
+    }
+    .tooltip-container:hover .tooltip-text {
+        display: block;
+    }
+</style>

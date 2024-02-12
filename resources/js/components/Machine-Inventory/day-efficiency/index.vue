@@ -193,28 +193,6 @@
                                 <td colspan="36">No Data Found!</td>
                             </tr>
 
-                            <tr v-else style="font-weight: 700; background: cornsilk; top: 32px;" class="body_part sticky-top sub_header">
-                                <th scope="row" style="width: 645px; display: inline-block; text-align: left;" class="t_body">Total</th>
-                                <!-- <td scope="row" class="t_head" style="width: 855px; display: inline-block;">Total</td> -->
-                                <td colspan="4">&nbsp;</td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalPlanManPower(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget(input_field.data)"></td>
-                                <td>&nbsp;</td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHour(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible" v-text="totalPlanSah(input_field.data)"></td>
-                                <td colspan="8">&nbsp;</td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible" v-text="totalInputQty(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible" v-text="totalOutputQty(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" v-text="totalWip(input_field.data)"></td>
-                                <td colspan="2"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(input_field.data)"></td>
-                                <td colspan="2"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible" v-text="totalCpm(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" v-text="totalLineCostPerCpm(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible" v-text="totalLineEarnPerCpm(input_field.data)"></td>
-                                <td v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" v-text="totalProfitLoss(input_field.data)"></td>
-                            </tr>
                             <template v-for="(line_data, line_index) in input_field.data">
                                 <template v-for="(order_data, order_index) in line_data">
                                     <template v-for="(item, po_index) in order_data">
@@ -228,7 +206,7 @@
                                             <th style="width: 250px; display: inline-block;" class="t_body">{{ item.stl_no }}</th>
                                             <th style="width: 105px; display: inline-block;" class="t_body">{{ item.order_code }}</th>
                                             <th style="width: 100px; display: inline-block; min-height: 32px;" class="t_body">{{ item.po_no }}</th>
-                                            <th style="width: 90px; display: inline-block;" class="t_body">{{ item.color_name }}</th>
+                                            <th style="width: 90px; display: inline-block; word-wrap: break-word;" class="t_body">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">{{ item.stl_smv }}</td>
@@ -339,7 +317,7 @@
                                             <th class="t_body" style="width: 250px; display: inline-block;">{{ item.stl_no }}</th>
                                             <th class="t_body" style="width: 105px; display: inline-block;">{{ item.order_code }}</th>
                                             <th class="t_body" style="width: 100px; display: inline-block; min-height: 32px;">{{ item.po_no }}</th>
-                                            <th class="t_body" style="width: 90px; display: inline-block;">{{ item.color_name }}</th>
+                                            <th class="t_body" style="width: 90px; display: inline-block; word-wrap: break-word;">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">{{ item.stl_smv }}</td>
@@ -433,6 +411,39 @@
                                     </template>
                                 </template>
                             </template>
+
+                            <tr v-if="input_field.data.length > 0" style="font-weight: 700; background: cornsilk; top: 32px;" class="body_part sticky-top sub_header">
+                                <th scope="row" style="width: 645px; display: inline-block; text-align: left;" class="t_body">Total</th>
+                                <!-- <td scope="row" class="t_head" style="width: 855px; display: inline-block;">Total</td> -->
+                                <td colspan="2">&nbsp;</td>
+                                <td v-text="totalSewingSMV(input_field.data)"></td>
+                                <td v-text="totalCostingSMV(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalPlanManPower(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget(input_field.data)"></td>
+                                <td v-text="totalPlanWorkingHour(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHour(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible" v-text="totalPlanSah(input_field.data)"></td>
+                                <td v-text="totalPlanTargetEfficiency(input_field.data)"></td>
+                                <td v-text="totalCM(input_field.data)"></td>
+                                <td v-text="totalMO(input_field.data)"></td>
+                                <td v-text="totalHP(input_field.data)"></td>
+                                <td v-text="totalIM(input_field.data)"></td>
+                                <td v-text="totalManPower(input_field.data)"></td>
+                                <td v-text="totalPlanVsPresentManPower(input_field.data)"></td>
+                                <td v-text="totalDayWorkingHrs(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible" v-text="totalInputQty(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible" v-text="totalOutputQty(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" v-text="totalWip(input_field.data)"></td>
+                                <td colspan="2"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(input_field.data)"></td>
+                                <td v-text="avgEfficiency(input_field.data)"></td>
+                                <td v-text="avgEfficiency(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible" v-text="totalCpm(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" v-text="totalLineCostPerCpm(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible" v-text="totalLineEarnPerCpm(input_field.data)"></td>
+                                <td v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" v-text="totalProfitLoss(input_field.data)"></td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -705,41 +716,115 @@ export default {
         }
     },
     methods: {
+        // totalPlanManPower(data, isNumberFormat = true) {
+        //     let total = 0;
+        //     data.map(a => {
+        //         total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) : 0;
+        //     });
+
+        //     if (isNumberFormat) {
+        //         return this.numberFormat(total, 0, '.', ',');
+        //     }
+
+        //     return total;
+        // },
+
         totalPlanManPower(data, isNumberFormat = true) {
-            let total = 0;
-            data.map(a => {
-                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) : 0;
+            let totals = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.mo != undefined) {
+                            totals[a.hr_line_id] = parseFloat(a.number_worker);
+                        }
+                    })
+                    
+                })
             });
 
+            var res = totals.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
             if (isNumberFormat) {
-                return this.numberFormat(total, 0, '.', ',');
+                return this.numberFormat(res, 0, '.', ',')
             }
 
-            return total;
+            return res;
         },
+        // totalPlanTarget(data, isNumberFormat = true) {
+        //     let total = 0;
+        //     data.map(a => {
+        //         total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].plan_target) : 0;
+        //     });
+            
+        //     if (isNumberFormat) {
+        //         return this.numberFormat(total, 0, '.', ',');
+        //     }
+
+        //     return total;
+        // },
+
         totalPlanTarget(data, isNumberFormat = true) {
-            let total = 0;
-            data.map(a => {
-                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].plan_target) : 0;
+            let totals = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.mo != undefined) {
+                            totals[a.hr_line_id] = parseFloat(a.plan_target);
+                        }
+                    })
+                    
+                })
             });
-            
+
+            var res = totals.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
             if (isNumberFormat) {
-                return this.numberFormat(total, 0, '.', ',');
+                return this.numberFormat(res, 0, '.', ',')
             }
 
-            return total;
+            return res;
         },
-        totalPlanManHour(data, isNumberFormat = true) {
-            let total = 0;
-            data.map(a => {
-                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) * parseInt(a[0][0].hour) : 0;
-            });
+        // totalPlanManHour(data, isNumberFormat = true) {
+        //     let total = 0;
+        //     data.map(a => {
+        //         total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].number_worker) * parseInt(a[0][0].hour) : 0;
+        //     });
             
+        //     if (isNumberFormat) {
+        //         return this.numberFormat(total, 0, '.', ',');
+        //     }
+
+        //     return total;
+        // },
+        totalPlanManHour(data, isNumberFormat = true) {
+            let totals = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.number_worker != undefined) {
+                            totals[a.hr_line_id] = parseFloat(a.number_worker) * parseFloat(a.hour);
+                        }
+                    })
+                    
+                })
+            });
+
+            var res = totals.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
             if (isNumberFormat) {
-                return this.numberFormat(total, 0, '.', ',');
+                return this.numberFormat(res, 0, '.', ',')
             }
 
-            return total;
+            return res;
         },
         totalPlanSah(data, isNumberFormat = true) {
             let planSah = [];
@@ -801,6 +886,262 @@ export default {
             return total;
         },
 
+        totalSewingSMV(data, isNumberFormat = true) {
+            let res = (this.totalDaySah(data, false) * 60) / this.totalOutputQty(data, false);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',');
+            }
+
+            return res;
+        },
+
+        totalCostingSMV(data, isNumberFormat = true) {
+            let totalCostingSMV = 0;
+            let count = 0;
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.production_smv != undefined) {
+                            count++;
+                            totalCostingSMV += parseFloat(a.production_smv);
+                        }
+                    })
+                    
+                })
+            });
+
+            if (isNumberFormat) {
+                return this.numberFormat(totalCostingSMV / count, 0, '.', ',')
+            }
+
+            return totalCostingSMV/ count;
+        },
+
+        totalPlanWorkingHour(data, isNumberFormat = true) {
+            let hours = [];
+            // let count = 0;
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.hour != undefined) {
+                            // count++;
+                            hours[a.hr_line_id] = parseFloat(a.hour);
+                        }
+                    })
+                    
+                })
+            });
+
+            let count = 0;
+            var res = hours.reduce((accumulator, currentValue) => {
+                count++;
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res / count, 2, '.', ',')
+            }
+
+            return res / count;
+        },
+
+        totalPlanTargetEfficiency(data, isNumberFormat = true) {
+            let res = this.totalPlanSah(data, false) / this.totalPlanManHour(data, false) * 100;
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 2, '.', ',') + '%';
+            }
+
+            return res;
+        },
+
+        totalCM(data, isNumberFormat = true) {
+            let cms = 0;
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.cm != undefined) {
+                            cms += parseFloat(a.cm);
+                        }
+                    })
+                    
+                })
+            });
+
+            if (isNumberFormat) {
+                return '$' + this.numberFormat(cms, 4, '.', ',')
+            }
+
+            return cms;
+        },
+
+        totalMO(data, isNumberFormat = true) {
+            let mos = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.mo != undefined) {
+                            mos[a.hr_line_id] = parseFloat(a.mo);
+                        }
+                    })
+                    
+                })
+            });
+
+            var res = mos.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',')
+            }
+
+            return res;
+        },
+
+        totalHP(data, isNumberFormat = true) {
+            let helpers = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.helper != undefined) {
+                            helpers[a.hr_line_id] = parseFloat(a.helper);
+                        }
+                    })
+                    
+                })
+            });
+
+            var res = helpers.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',')
+            }
+
+            return res;
+        },
+
+        totalIM(data, isNumberFormat = true) {
+            let ironMans = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.iron_man != undefined) {
+                            ironMans[a.hr_line_id] = parseFloat(a.iron_man);
+                        }
+                    })
+                    
+                })
+            });
+
+            var res = ironMans.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',')
+            }
+
+            return res;
+        },
+
+        totalManPower(data, isNumberFormat = true) {
+            let manPowers = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.total_man_power != undefined) {
+                            manPowers[a.hr_line_id] = a.total_man_power;
+                        }
+                    });
+                    
+                });
+            });
+
+            var res = manPowers.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+            
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',')
+            }
+
+            return res;
+        },
+
+        totalPlanVsPresentManPower(data, isNumberFormat = true) {
+            let numberOfWorkers = 0;
+            let totalManPower = 0;
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.number_worker != undefined) {
+                            numberOfWorkers += parseFloat(a.number_worker);
+                        }
+                        if (a.number_worker != undefined) {
+                            totalManPower += parseFloat(a.total_man_power);
+                        }
+                    });
+                    
+                });
+            });
+
+            if (isNumberFormat) {
+                return this.numberFormat(numberOfWorkers / totalManPower, 2, '.', ',')
+            }
+
+            return numberOfWorkers / totalManPower;
+        },
+
+        totalDayWorkingHrs(data, isNumberFormat = true) {
+            let dayWorkingHours = [];
+            let count = 0;
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.day_working_hour != undefined) {
+                            dayWorkingHours[a.hr_line_id] = parseFloat(a.day_working_hour);
+                            // count++;
+                        }
+                    });
+                    
+                });
+            });
+
+            var res = dayWorkingHours.reduce((accumulator, currentValue) => {
+                count++;
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res / count, 2, '.', ',')
+            }
+
+            return res / count;
+        },
+
+        avgEfficiency(data, isNumberFormat = true) {
+            let avg = this.totalDaySah(data, false) / this.totalManPower(data, false);
+
+            if (isNumberFormat) {
+                return this.numberFormat(avg, 2, '.', ',') + '%';
+            }
+
+            return avg;
+        },
+
         totalWip(data, isNumberFormat = true) {
             let total = 0;
             data.map(a => {
@@ -818,17 +1159,39 @@ export default {
             return total;
         },
 
+        // totalDayManHour(data, isNumberFormat = true) {
+        //     let total = 0;
+        //     data.map(a => {
+        //         total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].total_man_hrs) : 0;
+        //     });
+
+        //     if (isNumberFormat) {
+        //         return this.numberFormat(total, 0, '.', ',');
+        //     }
+
+        //     return total;
+        // },
+
         totalDayManHour(data, isNumberFormat = true) {
-            let total = 0;
+            console.log('calculating ...')
+            let total = [];
             data.map(a => {
-                total += a[0] != undefined && a[0][0] != undefined ? parseInt(a[0][0].total_man_hrs) : 0;
+                a.map(b => {
+                    b.map(c => {
+                        total[c.hr_line_id] = parseFloat(c.total_man_hrs);
+                    });
+                });
             });
 
+            var res = total.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
             if (isNumberFormat) {
-                return this.numberFormat(total, 0, '.', ',');
+                return this.numberFormat(res, 2, '.', ',');
             }
 
-            return total;
+            return res;
         },
         totalDaySah(data, isNumberFormat = true) {
             let daySah = [];

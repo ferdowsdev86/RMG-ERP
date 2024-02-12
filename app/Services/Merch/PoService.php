@@ -248,6 +248,7 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
+        // dd($summery);
         $getSeason = $request->season_code;
         if(strlen($getSeason) == 4){
             $seasonCode = substr($getSeason, 0, 2);
@@ -488,11 +489,13 @@ class PoService
 
                 $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
                 // get style no, color code, ex-factory date, country code
-                $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
+                // $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
+                $getRegularEx = explode('Line Value', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
                 if(substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot")) != ''){
                     $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
                 }
+
                 // po price
                 $poHead = array_filter(array_diff(explode(PHP_EOL, $getRegularInfo), array(' ')));
                 $poHeadLast = end($poHead);
@@ -505,8 +508,8 @@ class PoService
                 if(isset($manufacturerEx[1])){
                     $summery['vendor_code'] = preg_split('/\r\n|\r|\n/', $manufacturerEx[1])[0]??'';
                 }
-                $seasonEx = explode('SEASON CODE ', $page->getText());
-
+                $seasonEx = explode('SEASON CODE', $page->getText());
+                
                 if(isset($seasonEx[1])){
                     $summery['season_code'] = preg_split('/\r\n|\r|\n/', $seasonEx[1])[0]??'';
                 }
@@ -521,18 +524,20 @@ class PoService
                 }
                 $summery['ship_mode'] = $shipMode != 'error'?$shipMode:'Sea';
             }
+
             if ($getRegularInfo == '') {
                 $getRegularInfo = $getRegularEx[1];
             }
+            // $styleColor = array_values(array_filter(preg_split('/ /', $getRegularInfo, 3)));
             $styleColor = preg_split('/ /', $getRegularInfo, 3);
-
+            // dd($styleColor);
             $summery['remarks'] = $styleColor[1] ?? '';
             if ($summery['remarks'] == '') {
                 $dataFormat['message'] = 'Color Not Found!';
                 return $dataFormat;
             }
             $getStyleColor = explode('-', $styleColor[1]);
-
+            
             $summery['style_no'] = $getStyleColor[0];
             $summery['color_code'] = $getStyleColor[1];
             $colorCode = $styleColor[1]??$getStyleColor[1];

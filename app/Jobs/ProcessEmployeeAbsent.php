@@ -7,6 +7,7 @@ use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\AttendanceProcessRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Bus\Queueable;
@@ -41,24 +42,37 @@ class ProcessEmployeeAbsent implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(AttendanceProcessRepository $attProcess)
     {
+        $attProcess->unitAbsentProcess($this->unitId, $this->dates);
+        return 'success';
+        // 
         if($this->unitId == 1){
-            $getEmp = DB::table('hr_as_basic_info')
-            ->select('as_id')
+            // $getEmp = DB::table('hr_as_basic_info')
+            // ->select('as_id')
+            // ->where('as_status', 1)
+            // ->whereIn('as_unit_id', [1, 4, 5, 9])
+            // ->pluck('as_id')
+            // ->toArray();
+            $getEmployees = Employee::with('shift')
             ->where('as_status', 1)
             ->whereIn('as_unit_id', [1, 4, 5, 9])
-            ->pluck('as_id')
-            ->toArray();
+            ->get()->keyBy('as_id');
         }else{
-          $getEmp = DB::table('hr_as_basic_info')
-            ->select('as_id')
+          // $getEmp = DB::table('hr_as_basic_info')
+          //   ->select('as_id')
+          //   ->where('as_status', 1)
+          //   ->where('as_unit_id', $this->unitId)
+          //   ->pluck('as_id')
+          //   ->toArray();
+            $getEmployees = Employee::with('shift')
             ->where('as_status', 1)
             ->where('as_unit_id', $this->unitId)
-            ->pluck('as_id')
-            ->toArray();  
+            ->get()->keyBy('as_id');
         }
+        $getEmp = array_column($getEmployees->toArray(), 'as_id');
         $getYearMonth = [];
+        $insert = [];
         foreach($this->dates as $date){
             $year = Carbon::parse($date)->format('Y');
             $month = Carbon::parse($date)->format('m');
@@ -68,8 +82,31 @@ class ProcessEmployeeAbsent implements ShouldQueue
             ->where('in_date', $date)
             ->pluck('as_id')
             ->toArray(); 
-            $arrayDiff = array_diff($getEmp, $getData);
-            $getEmployees = Employee::whereIn('as_id', $arrayDiff)->get()->keyBy('as_id');
+
+            $arrayDiff = array_values(array_diff($getEmp, $getData));
+            // $getEmployees = Employee::whereIn('as_id', $arrayDiff)->get()->keyBy('as_id');
+            $getLeaves = DB::table('hr_leave')
+                ->select('leave_ass_id', 'leave_from', 'leave_to')
+                ->where('leave_from', '<=', $date)
+                ->where('leave_to', '>=', $date)
+                ->where('leave_status',1)
+                ->get()
+                ->keyBy('leave_ass_id');
+            $getAbsents = DB::table('hr_absent')
+                ->select('associate_id', 'date')
+                ->where('date', $date)
+                ->pluck('date', 'associate_id');
+            $holidayRoasters = DB::table('holiday_roaster')
+                ->select('as_id', 'date', 'remarks')
+                ->where('date', $date)
+                ->whereIn('remarks', ['Holiday', 'OT'])
+                ->pluck('date', 'as_id');
+            $yrHolidays = DB::table('hr_yearly_holiday_planner')
+                ->select('hr_yhp_unit', 'hr_yhp_dates_of_holidays', 'hr_yhp_open_status')
+                ->where('hr_yhp_unit', $this->unitId)
+                ->where('hr_yhp_dates_of_holidays', $date)
+                ->whereIn('hr_yhp_open_status', [0, 2])
+                ->pluck('hr_yhp_dates_of_holidays', 'hr_yhp_unit');
             $getShift = [];
             if($date == date('Y-m-d') && count($arrayDiff) > 0){
                 $day_of_date = Carbon::parse($date)->format('j');
@@ -151,27 +188,36 @@ class ProcessEmployeeAbsent implements ShouldQueue
                         }
 
                         if($date >= $getEmployee->as_doj && $shiftFlag == 0){
-                            $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemarkMulti($year, $month, $getEmployee->associate_id, $date, ['Holiday', 'OT']);
+                            // $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemarkMulti($year, $month, $getEmployee->associate_id, $date, ['Holiday', 'OT']);
+                            $getHoliday = $holidayRoasters[$getEmployee->associate_id]??null;
                             if($getHoliday == null && $getEmployee->shift_roaster_status == 0){
-                                $getHoliday = YearlyHolyDay::getCheckUnitDayWiseHolidayStatusMulti($getEmployee->as_unit_id, $date, [0, 2]);
+                                // $getHoliday = YearlyHolyDay::getCheckUnitDayWiseHolidayStatusMulti($getEmployee->as_unit_id, $date, [0, 2]);
+                                $getHoliday = $yrHolidays[$getEmployee->as_unit_id]??null;
                             }
                             
                             if($getHoliday == null){
-                                $getLeave = DB::table('hr_leave')
-                                ->where('leave_ass_id', $getEmployee->associate_id)
-                                ->where('leave_from', '<=', $date)
-                                ->where('leave_to', '>=', $date)
-                                ->where('leave_status',1)
-                                ->first();
+                                // $getLeave = DB::table('hr_leave')
+                                // ->where('leave_ass_id', $getEmployee->associate_id)
+                                // ->where('leave_from', '<=', $date)
+                                // ->where('leave_to', '>=', $date)
+                                // ->where('leave_status',1)
+                                // ->first();
+                                $getLeave = $getLeaves[$getEmployee->associate_id]??'';
                                 //
-                                $getAbsent = DB::table('hr_absent')
-                                ->where('associate_id', $getEmployee->associate_id)
-                                ->where('hr_unit', $getEmployee->as_unit_id)
-                                ->where('date', $date)
-                                ->first();
+                                // $getAbsent = DB::table('hr_absent')
+                                // ->where('associate_id', $getEmployee->associate_id)
+                                // ->where('hr_unit', $getEmployee->as_unit_id)
+                                // ->where('date', $date)
+                                // ->first();
 
+                                $getAbsent = $getAbsents[$getEmployee->associate_id]??'';
                                 if($getLeave == '' && $getAbsent == ''){
-                                    $status = $this->absentCreate($getEmployee->associate_id, $getEmployee->as_unit_id, $date);
+                                    // $status = $this->absentCreate($getEmployee->associate_id, $getEmployee->as_unit_id, $date);
+                                    $insert[] = [
+                                        'associate_id' => $getEmployee->associate_id,
+                                        'hr_unit'  => $getEmployee->as_unit_id,
+                                        'date'  => $date
+                                    ];
                                     // if($status == 'success'){ 
                                     //     $yearMonth = $year.'-'.$month; 
                                     //     if($month == date('m')){
@@ -193,6 +239,13 @@ class ProcessEmployeeAbsent implements ShouldQueue
             }
         }
 
+        // absent insert
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(100);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_absent')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
         // active employee salary generate
         $getYearMonth = array_unique($getYearMonth);
         foreach ($getYearMonth as $yearMonthV) {

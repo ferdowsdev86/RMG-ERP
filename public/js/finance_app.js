@@ -2867,7 +2867,7 @@ function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: 'BillType',
+  name: 'ChequeRegister',
   data: function data() {
     return {
       btnLoader: false,
@@ -2878,6 +2878,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       confirmDialog: false,
       chequeDateEditMode: false,
       newChequeBookPage: false,
+      cashChequeModal: false,
+      cashChequeBtn: 1,
       newChequeBookPageNo: '',
       damage_reason: '',
       modalType: 'Print',
@@ -2953,6 +2955,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: "Amount",
           type: "text",
           key: "amount",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Cheque Type",
+          type: "text",
+          key: "type",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -3091,6 +3100,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         }
       }
+      this.getListData();
     },
     orderable: function orderable(column) {
       if (this.defaultOrder === "") {
@@ -3123,6 +3133,56 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     //End::DataTable
+    addCashCheque: function addCashCheque() {
+      this.btnLoader = false;
+      this.btnDisable = false;
+      this.fields = {
+        id: '',
+        bank_account_id: '',
+        amount: '',
+        remarks: ''
+      };
+      this.cashChequeModal = true;
+    },
+    saveCashCheque: function saveCashCheque(type) {
+      var _this4 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) {
+            switch (_context3.prev = _context3.next) {
+              case 0:
+                _this4.cashChequeBtn = parseInt(type);
+                if (!_this4.btnDisable) {
+                  _context3.next = 3;
+                  break;
+                }
+                return _context3.abrupt("return");
+              case 3:
+                _this4.btnDisable = true;
+                _this4.btnLoader = true;
+                _context3.next = 7;
+                return axios.post('cheque-register', _this4.fields).then(function (res) {
+                  _this4.btnLoader = false;
+                  _this4.btnDisable = false;
+                  $.notify(res.data.message, res.data.status);
+                  if (res.data.status === 'success') {
+                    _this4.getListData();
+                    if (type === 1) {
+                      _this4.viewItem(res.data.value);
+                    }
+                    _this4.cashChequeModal = false;
+                  }
+                })["catch"](function (err) {
+                  console.log(err);
+                });
+              case 7:
+              case "end":
+                return _context3.stop();
+            }
+          }
+        }, _callee3);
+      }))();
+    },
     viewItem: function viewItem(data) {
       this.viewData = {};
       this.viewData = _objectSpread({}, data);
@@ -3143,63 +3203,63 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.btnLoader = false;
     },
     changeChequeDamageStatus: function changeChequeDamageStatus() {
-      var _this4 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+      var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) {
-            switch (_context3.prev = _context3.next) {
+            switch (_context4.prev = _context4.next) {
               case 0:
-                if (!_this4.btnDisable) {
-                  _context3.next = 2;
+                if (!_this5.btnDisable) {
+                  _context4.next = 2;
                   break;
                 }
-                return _context3.abrupt("return");
+                return _context4.abrupt("return");
               case 2:
-                _context3.prev = 2;
-                _this4.btnDisable = true;
-                _this4.btnLoader = true;
-                _context3.next = 7;
+                _context4.prev = 2;
+                _this5.btnDisable = true;
+                _this5.btnLoader = true;
+                _context4.next = 7;
                 return axios.post('cheque-damage-status-update', {
-                  id: _this4.viewData.id,
-                  cheque_book_page_id: _this4.viewData.cheque_book_page.id,
-                  damage_reason: _this4.damage_reason
+                  id: _this5.viewData.id,
+                  cheque_book_page_id: _this5.viewData.cheque_book_page.id,
+                  damage_reason: _this5.damage_reason
                 }).then(function (res) {
-                  _this4.btnLoader = false;
+                  _this5.btnLoader = false;
                   $.notify(res.data.message, res.data.status);
                   if (res.data.status === 'success') {
-                    _this4.getListData();
-                    _this4.confirmDialog = false;
-                    _this4.newChequeBookPageNo = res.data.page_no;
-                    _this4.newChequeBookPage = true;
+                    _this5.getListData();
+                    _this5.confirmDialog = false;
+                    _this5.newChequeBookPageNo = res.data.page_no;
+                    _this5.newChequeBookPage = true;
                   }
                 })["catch"](function (err) {
                   console.log(err);
                 });
               case 7:
-                _context3.next = 12;
+                _context4.next = 12;
                 break;
               case 9:
-                _context3.prev = 9;
-                _context3.t0 = _context3["catch"](2);
-                console.log(_context3.t0);
+                _context4.prev = 9;
+                _context4.t0 = _context4["catch"](2);
+                console.log(_context4.t0);
               case 12:
-                _context3.prev = 12;
-                _this4.btnDisable = false;
-                return _context3.finish(12);
+                _context4.prev = 12;
+                _this5.btnDisable = false;
+                return _context4.finish(12);
               case 15:
               case "end":
-                return _context3.stop();
+                return _context4.stop();
             }
           }
-        }, _callee3, null, [[2, 9, 12, 15]]);
+        }, _callee4, null, [[2, 9, 12, 15]]);
       }))();
     },
     chequeDateUpdate: function chequeDateUpdate() {
-      var _this5 = this;
+      var _this6 = this;
       if (this.cheque_date) {
         var currentDate = new Date();
         var chequeDate = new Date(this.cheque_date);
-        if (chequeDate < currentDate) {
+        if (chequeDate.setHours(0, 0, 0, 0) < currentDate.setHours(0, 0, 0, 0)) {
           $.notify("Please select the current date or a date in the future.", "error");
         } else {
           this.btnLoader = true;
@@ -3207,11 +3267,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             id: this.viewData.id,
             cheque_date: this.cheque_date
           }).then(function (res) {
-            _this5.btnLoader = false;
+            _this6.btnLoader = false;
             $.notify(res.data.message, res.data.status);
             if (res.data.status === 'success') {
-              _this5.viewData.cheque_date = _this5.cheque_date;
-              _this5.chequeDateEditMode = false;
+              _this6.viewData.cheque_date = _this6.cheque_date;
+              _this6.chequeDateEditMode = false;
             }
           })["catch"](function (err) {
             console.log(err);
@@ -3220,13 +3280,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     printCheque: function printCheque() {
-      var _this6 = this;
+      var _this7 = this;
       axios.post('cheque-print-status-update', {
         cheque_book_page_id: this.viewData.cheque_book_page.id
       }).then(function (res) {
         if (res.data.status === 'success') {
-          _this6.viewData.cheque_date = _this6.cheque_date;
-          _this6.viewData.cheque_book_page.print_status = 1;
+          _this7.viewData.cheque_date = _this7.cheque_date;
+          _this7.viewData.cheque_book_page.print_status = 1;
           var base_url = window.location.origin;
           var print = new SimplePrint({
             styles: [
@@ -3242,7 +3302,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     dateFormat: function dateFormat(date) {
-      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MM-YYYY');
+      return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DD-MMM-YYYY');
     },
     chequeDateFormat: function chequeDateFormat(date) {
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(date).format('DDMMYYYY');
@@ -5432,13 +5492,11 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "panel panel-info"
   }, [_c("div", {
-    staticClass: "panel panel-info"
-  }, [_c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-sm-12 col-md-10"
+    staticClass: "col-sm-12 col-md-6"
   }, [_c("div", {
     staticClass: "btn-group",
     attrs: {
@@ -5453,7 +5511,7 @@ var render = function render() {
       "aria-haspopup": "true",
       "aria-expanded": "false"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                                ")]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                            ")]), _vm._v(" "), _c("div", {
     staticClass: "dropdown-menu",
     attrs: {
       "aria-labelledby": "btnGroupDrop1"
@@ -5483,8 +5541,22 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "la la-refresh"
   }), _vm._v(" Refresh ")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-2"
+    staticClass: "col-sm-12 col-md-6",
+    staticStyle: {
+      display: "flex",
+      "justify-content": "end",
+      "align-items": "baseline"
+    }
   }, [_c("div", {
+    staticClass: "form-group mr-3"
+  }, [_c("button", {
+    staticClass: "btn btn-primary btn-sm",
+    on: {
+      click: _vm.addCashCheque
+    }
+  }, [_c("i", {
+    staticClass: "las la-plus-circle"
+  }), _vm._v(" New Cash Cheque\n                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-search"
   }, [_c("span", {
     staticClass: "fa fa-search form-control-feedback"
@@ -5531,7 +5603,7 @@ var render = function render() {
     return column.isVisible ? _c("th", {
       key: index,
       staticClass: "text-center table-title"
-    }, [_vm._v("\n                                                    " + _vm._s(column.title) + "\n\n                                                    "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_vm._v("\n                                                " + _vm._s(column.title) + "\n\n                                                "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -5539,7 +5611,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↓\n                                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_vm._v("\n                                                        ↓\n                                                    ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -5547,7 +5619,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↑\n                                                        ")]) : _c("span", {
+    }, [_vm._v("\n                                                        ↑\n                                                    ")]) : _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -5555,7 +5627,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                            ↑ ↓\n                                                        ")])] : _vm._e()], 2) : _vm._e();
+    }, [_vm._v("\n                                                        ↑ ↓\n                                                    ")])] : _vm._e()], 2) : _vm._e();
   }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
     attrs: {
       columns: _vm.options.columns
@@ -5565,16 +5637,29 @@ var render = function render() {
       key: row_index,
       style: parseInt(row.lc_type_id) == 4 ? "background:#ffe3b0;" : ""
     }, _vm._l(_vm.options.columns, function (column, column_index) {
+      var _row$subject, _row$subject2, _row$subject3, _row$subject4, _row$subject5, _row$subject6;
       return _c("td", {
         key: column_index,
         style: "text-align:".concat(column.textAlign)
-      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "bank" ? [_c("span", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                    " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                ")] : column.type === "text" ? [column.key === "bank" ? [_c("span", {
         domProps: {
-          innerHTML: _vm._s(row.bank_account.name + "<br>" + row.bank_account.bank_name + "<br>" + row.bank_account.number)
+          innerHTML: _vm._s(row.bank_account.name + "<br>" + row.bank_account.bank_name + "<br>A/C No.: " + row.bank_account.number)
         }
-      })] : column.key === "supplier" ? [_vm._v("\n                                                            " + _vm._s(row.subject.name) + "\n                                                        ")] : column.key === "cheque_book_no" ? [_vm._v("\n                                                            " + _vm._s(row.cheque_book_page.cheque_book.book_number) + "\n                                                        ")] : column.key === "cheque_book_page_no" ? [_vm._v("\n                                                            " + _vm._s(row.cheque_book_page.page_number) + "\n                                                        ")] : column.key === "cheque_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.cheque_date)) + "\n                                                        ")] : column.key === "amount" ? [_vm._v("\n                                                            " + _vm._s(new Intl.NumberFormat("en-IN", {
+      })] : column.key === "supplier" ? [row.type === "cash" ? [_c("span", [_vm._v("N/A")])] : [row.subject_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_row$subject = row.subject) === null || _row$subject === void 0 ? void 0 : _row$subject.sup_name))]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_row$subject2 = row.subject) === null || _row$subject2 === void 0 ? void 0 : _row$subject2.name))]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_row$subject3 = row.subject) === null || _row$subject3 === void 0 ? void 0 : _row$subject3.ship_company_name))]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_row$subject4 = row.subject) === null || _row$subject4 === void 0 ? void 0 : _row$subject4.name))]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_row$subject5 = row.subject) === null || _row$subject5 === void 0 ? void 0 : _row$subject5.company_name))]) : row.subject_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-CnfAgent" ? _c("span", [_vm._v(_vm._s((_row$subject6 = row.subject) === null || _row$subject6 === void 0 ? void 0 : _row$subject6.agent_name))]) : _c("span", [_vm._v(_vm._s(row.subject.name))])]] : column.key === "cheque_book_no" ? [_vm._v("\n                                                        " + _vm._s(row.cheque_book_page.cheque_book.book_number) + "\n                                                    ")] : column.key === "cheque_book_page_no" ? [_vm._v("\n                                                        " + _vm._s(row.cheque_book_page.page_number) + "\n                                                    ")] : column.key === "cheque_date" ? [_vm._v("\n                                                        " + _vm._s(_vm.dateFormat(row.cheque_date)) + "\n                                                    ")] : column.key === "amount" ? [_c("span", {
+        staticStyle: {
+          "float": "left !important"
+        }
+      }, [_vm._v("BDT")]), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "float": "right !important"
+        }
+      }, [_vm._v(" " + _vm._s(new Intl.NumberFormat("en-IN", {
         minimumFractionDigits: 2
-      }).format(row.amount)) + "\n                                                        ")] : column.key === "status" ? [parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 0 ? [_c("span", {
+      }).format(row.amount)))])] : column.key === "type" ? [row.type === "cash" ? [_c("span", {
+        staticClass: "btn btn-primary btn-sm"
+      }, [_vm._v(" CASH")])] : [_c("span", {
+        staticClass: "btn btn-success btn-sm"
+      }, [_vm._v("A/C PAYEE")])]] : column.key === "status" ? [parseInt(row.cheque_book_page.print_status) === 1 && parseInt(row.cheque_book_page.is_damaged) === 0 ? [_c("span", {
         staticClass: "btn btn-primary btn-sm"
       }, [_c("i", {
         staticClass: "fa fa-print",
@@ -5592,11 +5677,11 @@ var render = function render() {
         attrs: {
           "aria-hidden": "true"
         }
-      }), _vm._v(" Pending")])]] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
+      }), _vm._v(" Pending")])]] : [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
-      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "action" ? [_c("div", {
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                    " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                ")] : column.type === "action" ? [_c("div", {
         staticClass: "btn-group"
       }, [_c("a", {
         attrs: {
@@ -5702,7 +5787,7 @@ var render = function render() {
           return _vm.getListData(pagination.url);
         }
       }
-    }, [_vm._v("\n                                                    " + _vm._s(pagination.label) + "\n                                                ")])])];
+    }, [_vm._v("\n                                                " + _vm._s(pagination.label) + "\n                                            ")])])];
   }), _vm._v(" "), _c("li", {
     staticClass: "page-item",
     "class": _vm.options.meta.last_page === _vm.options.meta.current_page ? "disabled" : ""
@@ -5732,7 +5817,184 @@ var render = function render() {
     }
   }, [_vm._v(" Last "), _c("i", {
     staticClass: "las la-angle-double-right"
-  })])])], 2)])])]) : _vm._e()]], 2)])])]), _vm._v(" "), _vm.dialog ? _c("div", {
+  })])])], 2)])])]) : _vm._e()]], 2)])]), _vm._v(" "), _vm.cashChequeModal ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-md right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      "padding-top": "0"
+    }
+  }, [_c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "10px 0 0 0"
+    }
+  }, [_c("div", {
+    staticClass: "card",
+    staticStyle: {
+      "z-index": "9 !important"
+    }
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12 mb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.banks,
+      label: "bank",
+      reduce: function reduce(bank) {
+        return bank.id;
+      },
+      id: "bank_account_id",
+      placeholder: "Select Please"
+    },
+    model: {
+      value: _vm.fields.bank_account_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "bank_account_id", $$v);
+      },
+      expression: "fields.bank_account_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_account_id"
+    }
+  }, [_vm._v("Bank")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12 mb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.amount,
+      expression: "fields.amount"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "number",
+      min: "1",
+      id: "amount"
+    },
+    domProps: {
+      value: _vm.fields.amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "amount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "amount"
+    }
+  }, [_vm._v("Withdraw Amount")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.remarks,
+      expression: "fields.remarks"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      height: "120px !important"
+    },
+    attrs: {
+      min: "1",
+      id: "remarks"
+    },
+    domProps: {
+      value: _vm.fields.remarks
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "remarks", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "remarks"
+    }
+  }, [_vm._v("Remarks")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row pt-3"
+  }, [_c("div", {
+    staticClass: "col-md-12 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.cashChequeModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-success mr-2",
+    attrs: {
+      type: "button",
+      disabled: _vm.btnDisable
+    },
+    on: {
+      click: function click($event) {
+        return _vm.saveCashCheque(1);
+      }
+    }
+  }, [_vm.btnLoader && _vm.cashChequeBtn === 1 ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v(" Save & Print")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-primary",
+    attrs: {
+      type: "button",
+      disabled: _vm.btnDisable
+    },
+    on: {
+      click: function click($event) {
+        return _vm.saveCashCheque(2);
+      }
+    }
+  }, [_vm.btnLoader && _vm.cashChequeBtn === 2 ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v(" Save Only")])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.dialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -5830,10 +6092,10 @@ var render = function render() {
     attrs: {
       "for": "cheque_date"
     }
-  }, [_vm._v("Date")])], 2)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Date " + _vm._s(_vm.chequeDateEditMode ? "(mm/dd/yyyy)" : ""))])], 2)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2"
   }, [_vm.chequeDateEditMode ? _c("button", {
-    staticClass: "btn btn-sm btn-danger",
+    staticClass: "btn btn-sm btn-danger mr-3",
     attrs: {
       type: "button",
       title: "Close"
@@ -6169,7 +6431,20 @@ var render = function render() {
     staticClass: "fa fa-window-close"
   }), _vm._v(" Close")])])])])])])])])]) : _vm._e()]);
 };
-var staticRenderFns = [];
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header bg-primary text-white"
+  }, [_c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize text-white",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-plus-square"
+  }), _vm._v(" Register Cash Cheque ")])]);
+}];
 render._withStripped = true;
 
 

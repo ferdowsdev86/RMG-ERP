@@ -120,9 +120,9 @@
                                     
                                     <i class="las la-file-prescription f-100 text-danger"></i>
                                     <br>
-                                    <h5 class="text-primary">Waiting for doctors clearence!</h5>
+                                    <h5 class="text-primary">Waiting for doctors clearance!</h5>
                                     <br>
-                                    <a href="{{url('hr/operation/maternity-leave/doctors-clearence/'.$leave->id)}}" class="btn btn-primary btn-200">Doctors Clearence</a>
+                                    <a href="{{url('hr/operation/maternity-leave/doctors-clearence/'.$leave->id)}}" class="btn btn-primary btn-200">Doctors Clarence</a>
                                 </div>
                             @endif 
                             <!-- leave approval form start -->
@@ -165,12 +165,12 @@
                                        
 
                                         <div class="form-group has-required has-float-label select-search-group mt-2">
-                                            {{ Form::select('pr_district', district_by_id(), null, ['placeholder'=>'Select District', 'id'=>'pr_district', 'class'=> 'form-control', 'required']) }}  
+                                            {{ Form::select('pr_district', $district, null, ['placeholder'=>'Select District', 'id'=>'pr_district', 'class'=> 'form-control', 'required']) }}  
                                             <label  for="pr_district"> District </label>
                                         </div>
 
                                         <div class="form-group has-required has-float-label select-search-group">
-                                            {{ Form::select('pr_upzila', upzila_by_id(),null, [ 'placeholder' =>'Select Upazilla', 'id'=>'pr_upzila', 'class'=> 'no-select form-control', 'required']) }}
+                                            {{ Form::select('pr_upzila', $upzila,null, [ 'placeholder' =>'Select Upazilla', 'id'=>'pr_upzila', 'class'=> 'no-select form-control', 'required']) }}
                                             <label  for="pr_upzila"> Upazilla </label>
                                         </div>
                                         <div class="form-group has-float-label has-required">
@@ -190,12 +190,12 @@
                                         <legend class="block-title ">Nominee Permanent Address</legend>
                                         
                                         <div class="form-group has-float-label select-search-group has-required mt-2">
-                                            {{ Form::select('per_district', district_by_id(), null, ['placeholder'=>'Select District', 'id'=>'per_district', 'class'=> 'form-control','required']) }}  
+                                            {{ Form::select('per_district', $district, null, ['placeholder'=>'Select District', 'id'=>'per_district', 'class'=> 'form-control','required']) }}  
                                             <label  for="per_district"> District </label>
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group has-required">
-                                            {{ Form::select('per_upzila', upzila_by_id(),null, [ 'placeholder' =>'Select Upazilla', 'id'=>'per_upzila', 'class'=> 'no-select form-control','required']) }}
+                                            {{ Form::select('per_upzila', $upzila,null, [ 'placeholder' =>'Select Upazilla', 'id'=>'per_upzila', 'class'=> 'no-select form-control','required']) }}
                                             <label  for="per_upzila"> Upazilla </label>
                                         </div>
                                         <div class="form-group has-float-label has-required">

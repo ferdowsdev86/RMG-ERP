@@ -40818,7 +40818,7 @@ var render = function render() {
               "font-size": "4pt",
               "padding-right": "0"
             }
-          }, [_vm._v("\n                                                                " + _vm._s((part.clr_addt_name ? part.clr_addt_name.substr(0, 4) : "" + "." + part.po_remarks.toString().slice(-3) || false) + "(PO:" + part.po_no + ")" + part.cnt_name) + "\n                                                            ")]), _vm._v(" "), _c("td", {
+          }, [_vm._v("\n                                                                " + _vm._s(part.clr_addt_name ? part.clr_addt_name.substr(0, 4) + "." : "") + _vm._s((part.po_remarks.toString().slice(-3) || part.po_remarks.substr(0, 4)) + "(PO:" + part.po_no + ")" + part.cnt_name) + "\n                                                                \n                                                            ")]), _vm._v(" "), _c("td", {
             staticClass: "td5 col3",
             staticStyle: {
               "font-size": "6pt",

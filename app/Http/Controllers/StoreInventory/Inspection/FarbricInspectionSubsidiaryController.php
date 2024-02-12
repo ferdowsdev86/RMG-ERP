@@ -72,8 +72,8 @@ class FarbricInspectionSubsidiaryController extends Controller
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
                         )
-                        ->where('f.result',1)
-                        ->groupBy('g.id')
+                        ->where('f.inspection_status',1)
+                        ->groupBy(['r.clr_id', 'g.id'])
                         ->orderByDesc('f.id');
 
             if($limit == -1)

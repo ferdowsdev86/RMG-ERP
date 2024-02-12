@@ -371,7 +371,8 @@ class BillingController extends Controller
                 'relQuotation.exchangeRate.currency',
                 'Unit',
                 'purchaseOrderRequisitions',
-                'purchaseOrderRequisitions.requisition'
+                'purchaseOrderRequisitions.requisition',
+                'receiver'
             ])->findOrFail($id);
 
             $deliveryContact = \App\User::find(getStoreManagerInfo('Store-Manager', $purchaseOrder->hr_unit_id));

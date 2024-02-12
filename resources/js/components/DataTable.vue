@@ -43,28 +43,27 @@
                     </div>
                 </div>
                 <a href="javascript:void(0)" v-show="exports.excel" @click="exportData('excel')" class="btn btn-outline-warning btn-sm mr-1">
-                    EXCEL
+                    <i class="la la-file-excel"></i> EXCEL
                 </a>
                 <a href="javascript:void(0)" v-show="exports.print" @click="exportData('print')" class="btn btn-outline-secondary btn-sm mr-1">
-                    PRINT
+                    <i class="la la-print"></i> PRINT
                 </a>
-                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2 text-white"> <i
-                        class="la la-refresh"></i> Refresh </a>
+                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2 text-white"><i class="la la-refresh"></i> Refresh </a>
+                <p class="btn btn-transparent" v-show="daterange_filtered.value">{{ daterange_filtered.label }} From: {{ daterange.from }} To: {{ daterange.to }}</p>
             </div>
             <div class="col-sm-12 col-md-2">
                 <div class="form-group has-search">
                     <span class="fa fa-search form-control-feedback"></span>
-                    <input type="search" class="form-control border-primary search-input" @input.prevent="search($event.target.value)"
+                    <input type="search" class="form-control border-primary search-input filter-input" @input.prevent="search($event.target.value)"
                         autofocus placeholder="Type here to search..." />
                 </div>
             </div>
         </div>
-        <br />
         <template>
-            <div class="row">
+            <div class="row mt-3">
                 <div class="col-sm-12 col-md-12">
                     <div class="table-container">
-                        <table class="table table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeAction">
+                        <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeAction">
                             <thead>
                                 <tr>
                                     <th class="text-center table-title px-4 py-2" v-for="(column, index) in columns"
@@ -75,18 +74,19 @@
                                                 v-if="column.type === 'text' || column.type === 'date'" 
                                                 :type="column.type"
                                                 :placeholder="column.title" 
-                                                :style="{ width: column.width || '50px' }"
-                                                class="bg-white" 
-                                                @input="filter(column.key, $event.target.value)" 
+                                                :style="{ width: column.width || '60px' }"
+                                                class="bg-white filter-input" 
+                                                @input="filter(column.key, $event.target.value)"
+                                                ref="inputRef"
                                             />
                                             <v-select
                                                 v-else-if="column.type === 'select'"
                                                 :options="column.options"
                                                 label="label"
-                                                placeholder="Select ..."
+                                                :placeholder=column.title
                                                 class="table-select text-custom"
                                                 @input="filter(column.key, $event ? $event.label : null)"
-                                                style="width: 67px;"
+                                                :style="{ width: column.width || '100px' }"
                                             ></v-select>
                                             <div class="btn-group column-hide-show" role="group" v-else-if="column.type === 'daterange'">
                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -98,19 +98,20 @@
                                                             <div class="col-md-3">
                                                                 <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
                                                             </div>
-                                                            <div class="col-md-9">
-                                                                <input type="date" id="from" v-model="daterange.from" name="from" @input="filterRange()">
+                                                            <div class="col-md-9 text-right">
+                                                                <input type="date" id="from" name="from" v-model="daterange.from" @change="dateRangeFrom($event)">
                                                             </div>
                                                         </div>
                                                         <div class="row my-2">
                                                             <div class="col-md-3">
                                                                 <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
                                                             </div>
-                                                            <div class="col-md-9">
-                                                                <input type="date" id="to" name="to" v-model="daterange.to" @input="filterRange()">
+                                                            <div class="col-md-9 text-right">
+                                                                <input type="date" id="to" name="to" v-model="daterange.to">
                                                             </div>
                                                         </div>
-                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="resetRange()">Clear</button>
+                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="filterRange(column.title)">Submit</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -176,14 +177,15 @@
                                                     <i class="las la-cog icon-action action-icon-group"></i>
                                                 </a>
                                                 <div class="dropdown-menu dropdown-button-menu" :id="'open-dropdown-' + row_index">
-                                                    <div v-for="(action, action_index) in column.actions" :key="action_index">
+                                                    <div class="text-black" v-for="(action, action_index) in column.actions" :key="action_index">
                                                         <a
                                                             v-if="action.url" :href="baseUrl + '/' + action.url(row)"
                                                             :target="action.target || '_self'"
                                                             class="dropdown-item btn btn-sm hidden-print"
                                                             :class="action.disabled(row)"
                                                             :disabled="action.disabled(row)"
-                                                        >
+                                                            @click.stop=""
+                                                        > 
                                                             <i class="text-primary ace-icon fa" :class="action.icon"></i>
                                                             <span class="text-black">{{ action.label }}</span>
                                                         </a>
@@ -199,6 +201,13 @@
                                             <span :class="column.className"
                                                 v-html="column.render(row)"></span>
                                         </template>
+                                    </td>
+                                </tr>
+                                <tr v-if="!options.loader && options.responseData.length == 0">
+                                    <td :colspan="columns.length">
+                                        <center class="p-2">
+                                            No data found!
+                                        </center>
                                     </td>
                                 </tr>
                             </tbody>
@@ -287,6 +296,11 @@ export default {
             },
             checkPerPage: "",
             delayTimeout:null,
+            dropdown_menu: false,
+            daterange_filtered: {
+                value: false,
+                label: "",
+            },
         };
     },
     props: {
@@ -314,6 +328,15 @@ export default {
     },
     computed: {},
     methods: {
+        dateRangeFrom(event) {
+            event.preventDefault();
+            const value = event.target.value;
+            if(value){
+                if(!this.daterange.to){
+                    this.daterange.to = value;
+                }
+            }
+        },
         openDropDown(event, row_index) {
             event.preventDefault();
             this.closeAction();
@@ -321,7 +344,6 @@ export default {
             var menus = document.querySelectorAll('.dropdown-menu');
             menus.forEach((menu) => menu.classList.remove('show'));
             var left = $(window).width() - (event.clientX + 90);
-            console.log("openDropDown", event.clientY, event.clientHeight);
             if (isFromBottom) {
                 $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "-240px" });
             }else{
@@ -330,14 +352,14 @@ export default {
             document.getElementById('open-dropdown-' + row_index).classList.add('show');
         },
         closeAction() {
-            console.log("Closing dropdown");
             var menus = document.querySelectorAll('.dropdown-menu');
             menus.forEach((menu) => menu.classList.remove('show'));
         },
         onClickOutside(event) {
-            //console.log("outside click"); 
-            var menus = document.querySelectorAll('.dropdown-button-menu');
-            menus.forEach((menu) => menu.classList.remove('show'));
+            if (!event.target.classList.contains('dropdown-item') && !event.target.classList.contains('text-black')) {
+                var menus = document.querySelectorAll('.dropdown-button-menu');
+                menus.forEach((menu) => menu.classList.remove('show'));
+            }
         },
         search(value) {
             this.options.request.search = value;
@@ -346,13 +368,7 @@ export default {
                 this.getListData();
             }, 1000);
         },
-        resetRange() {
-            this.daterange = {
-                from: '',
-                to: '',
-            }
-        },
-        async filterRange() {
+        async filterRange(column_title) {
             if(this.daterange.from != '' && this.daterange.to != ''){
                 const dataUrl = window.location.origin + this.dataUrl;
                 this.options.loader = true;
@@ -366,6 +382,8 @@ export default {
                         this.options.responseData = res.data.data;
                         this.options.links = res.data.links;
                         this.options.meta = res.data.meta;
+                        this.daterange_filtered.value = true;
+                        this.daterange_filtered.label = column_title;
                     })
                     .catch((err) => {
                         this.options.loader = false;
@@ -408,14 +426,13 @@ export default {
             this.getListData();
         },
         async getListData(url) {
-            console.log("url", url);
             const dataUrl = window.location.origin + this.dataUrl;
             this.options.loader = true;
             this.options.responseData = [];
             this.options.meta = {};
             this.options.links = {};
             await axios
-                .get(url ?? dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }) })
+                .get(url ?? dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }, { range: '' }) })
                 .then((res) => {
                     this.options.loader = false;
                     this.options.responseData = res.data.data;
@@ -471,12 +488,21 @@ export default {
             window.open(url, "_blank", "height=600,width=800");
         },
         refreshTable() {
+            this.daterange_filtered.value = false;
+            this.daterange_filtered.label = "";
             this.options.request.search = "";
-            this.options.request.filter = {}
+            this.options.request.filter = {};
+            let elements = document.getElementsByClassName("filter-input"); 
+            for (let i = 0; i < elements.length; i++) {
+                elements[i].value = "";
+            }
+            this.daterange = {
+                from: "",
+                to: "",
+            }
             this.getListData();
         },
         orderable(column) {
-            console.log("ok");
             if (this.defaultOrder === "") {
                 this.defaultOrder = "desc";
                 this.setOrderable(column.key, this.defaultOrder);
@@ -500,9 +526,8 @@ export default {
 </script>
 
 <style scoped>
-table#app-table td:last-child {
-    position: relative !important;
-    z-index: unset !important;
+.datatable-custom-grid .dropdown-menu {
+    width: 250px;
 }
 a.dropdown-item[disabled] span, a.dropdown-item[disabled] i {
     color: gray !important;
@@ -625,22 +650,22 @@ a.dropdown-item[disabled] span, a.dropdown-item[disabled] i {
     width: 10px !important;
     right: 0;
     z-index: 11;
-} */
+}
 
-/* table#app-table td:last-child {
+table#app-table td:last-child {
     position: sticky;
     width: 10px !important;
     right: 0;
     z-index: 10;
-    background: #fff;
-}
+    background: #f2f2f2;
+} */
 
 table#app-table tr th {
     position: sticky;
     top: 0;
     z-index: 10;
     background: #089bab;
-} */
+}
 th.text-center.table-title {
     vertical-align: middle;
 }
@@ -675,6 +700,9 @@ a#per-page-dropdown:hover {
 span.pull-right.cursor-pointer.position-absolute {
     position: absolute;
     right: 0;
-    top: 30%;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
 }
 </style>

@@ -11,6 +11,6 @@ class MrBuyer extends Model
 
     public function supplierLedgers()
     {
-        return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 9);
+        return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'b_id')->where('supplier_type', 9);
     }
 }

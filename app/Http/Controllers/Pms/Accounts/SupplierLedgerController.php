@@ -130,7 +130,7 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_contact_no")
                     ->find($supplier_id);
             } elseif ($supplier_type == "8") {
-                $selected_supplier = CnfAgent::select('id', DB::raw("null as code"), 'name')
+                $selected_supplier = CnfAgent::select('id', DB::raw("null as code"), 'agent_name as name')
                 ->selectRaw("null AS email")
                 ->selectRaw("null AS phone")
                 ->selectRaw("null AS mobile_no")
@@ -140,8 +140,8 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_nid")
                 ->selectRaw("null AS owner_contact_no")
                     ->find($supplier_id);
-            } elseif ($supplier_type == "8") {
-                $selected_supplier = MrBuyer::select('id', DB::raw("null as code"), 'b_name as name')
+            } elseif ($supplier_type == "9") {
+                $selected_supplier = MrBuyer::select('b_id as id', DB::raw("null as code"), 'b_name as name')
                 ->selectRaw("null AS email")
                 ->selectRaw("null AS phone")
                 ->selectRaw("null AS mobile_no")
@@ -162,8 +162,8 @@ class SupplierLedgerController extends Controller
             $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
             $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
             $vehicles = TrVehicle::whereHas('supplierLedgers')->select('id', 'vehicle_no as name', DB::raw("null as code"))->selectRaw("'7' AS supplier_type")->get()->toArray();
-            $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
-            $buyers = MrBuyer::whereHas('supplierLedgers')->select('id', 'b_name as name', DB::raw("null as code"))->selectRaw("'9' AS supplier_type")->get()->toArray();
+            $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
+            $buyers = MrBuyer::whereHas('supplierLedgers')->select('b_id as id', 'b_name as name', DB::raw("null as code"))->selectRaw("'9' AS supplier_type")->get()->toArray();
             $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers);
 
             $ledgers = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)

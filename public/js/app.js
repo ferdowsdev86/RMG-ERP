@@ -2933,6 +2933,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "STL",
+          type: "text",
+          key: "stl_acc",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "STL Interest",
+          type: "text",
+          key: "stl_int_acc",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "STL Interest Payable",
+          type: "text",
+          key: "stl_int_pay_acc",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Action",
           type: "action",
           key: "actions",
@@ -3099,7 +3120,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         upas_expense_acc_id: null,
         discount_acc_id: null,
         cf_acc_id: null,
-        fcc_acc_id: null
+        stl_acc_id: null,
+        stl_interest_acc_id: null,
+        stl_interest_payable_acc_id: null
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -3143,7 +3166,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
         fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
         discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
-        upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null
+        upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
+        stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,
+        stl_interest_acc_id: data.stl_interest_acc_id ? parseInt(data.stl_interest_acc_id) : null,
+        stl_interest_payable_acc_id: data.stl_interest_payable_acc_id ? parseInt(data.stl_interest_payable_acc_id) : null
       };
       this.dialog = true;
       this.modalType = 'Edit';
@@ -6907,7 +6933,7 @@ var render = function render() {
       "aria-modal": "true"
     }
   }, [_c("div", {
-    staticClass: "modal-dialog modal-lg right-modal-width",
+    staticClass: "modal-dialog modal-xl right-modal-width",
     attrs: {
       role: "document"
     }
@@ -7005,7 +7031,7 @@ var render = function render() {
       "for": "unit_id"
     }
   }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -7032,7 +7058,7 @@ var render = function render() {
       "for": "lc_charge_acc_id"
     }
   }, [_vm._v("LC Charge")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -7059,7 +7085,7 @@ var render = function render() {
       "for": "upas_acc_id"
     }
   }, [_vm._v("UPAS")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -7086,7 +7112,7 @@ var render = function render() {
       "for": "upas_int_acc_id"
     }
   }, [_vm._v("UPAS Interest")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -7113,7 +7139,7 @@ var render = function render() {
       "for": "upas_expense_acc_id"
     }
   }, [_vm._v("UPAS Expense")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -7140,7 +7166,7 @@ var render = function render() {
       "for": "discount_acc_id"
     }
   }, [_vm._v("Discount")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -7167,7 +7193,7 @@ var render = function render() {
       "for": "cf_acc_id"
     }
   }, [_vm._v("Central Fund")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -7193,7 +7219,88 @@ var render = function render() {
     attrs: {
       "for": "fcc_acc_id"
     }
-  }, [_vm._v("FCC")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("FCC")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.stl_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "stl_acc_id", $$v);
+      },
+      expression: "fields.stl_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "stl_acc_id"
+    }
+  }, [_vm._v("STL")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.stl_interest_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "stl_interest_acc_id", $$v);
+      },
+      expression: "fields.stl_interest_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "stl_interest_acc_id"
+    }
+  }, [_vm._v("STL Interest")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.stl_interest_payable_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "stl_interest_payable_acc_id", $$v);
+      },
+      expression: "fields.stl_interest_payable_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "stl_interest_payable_acc_id"
+    }
+  }, [_vm._v("STL Interest Payable")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"

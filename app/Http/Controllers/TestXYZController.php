@@ -64,7 +64,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->buyerSalaryProcess();
+        // return $this->attAbsentDelete();
         return "";
     }
 
@@ -5110,8 +5110,8 @@ class TestXYZController extends Controller
 
     public function manualAbsentProcess()
     {
-        $unit = 8;
-        $date = ['2023-03-21'];
+        $unit = 2;
+        $date = ['2024-01-11'];
         $tableName = get_att_table($unit);
         $queue = (new ProcessEmployeeAbsent($tableName, $date, $unit))
             ->delay(Carbon::now()->addSeconds(2));
@@ -6545,6 +6545,24 @@ class TestXYZController extends Controller
             DB::table('hr_designation')->where('hr_designation_id', $value['designation_id'])->update(['grade_id'=> $value['grade_id'], 'hr_designation_grade'=>$value['new_grade']]);
         }
         return "success";
+    }
+
+    public function attAbsentDelete($value='')
+    {
+        $date = '2024-02-12';
+        $unit = 2;
+        $tableName = get_att_table($unit).' as m';
+        // dd($tableName);
+        $getAtt = DB::table($tableName)
+            ->where('in_date', $date)
+            ->where('remarks', '!=', 'DSI')
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+            ->pluck('associate_id');
+        $getAbsent = DB::table('hr_absent')
+            ->whereIn('associate_id', $getAtt)
+            ->where('date', $date)
+            ->delete();
+        dd($getAbsent);
     }
 } 
 

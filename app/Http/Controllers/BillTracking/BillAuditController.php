@@ -45,11 +45,26 @@ class BillAuditController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = MrCommonApproval::with(['subject','creator','approver'])
-
-        ->whereIn('approval_name',['cf_bill','bill_approval'])
-        ->whereIn('permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head'])
-        ->where('notified_id','LIKE',"%".auth()->user()->id."%")
+        $query = MrCommonApproval::with(['subject','creator','approver']);
+        // if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
+        // {
+        //     $query->select(DB::raw('MAX(mr_common_approval.id) as id'),
+        //     DB::raw('MAX(mr_common_approval.process_id)'),
+        //     DB::raw('MAX(mr_common_approval.stage_status)'),
+        //     DB::raw('MAX(mr_common_approval.created_at)'), 
+        //     'mr_common_approval.subject_id', 'mr_common_approval.subject_type', 'mr_common_approval.created_by', 'mr_common_approval.causer_id')
+        //     ->groupBy('mr_common_approval.subject_id')
+        //     ->orderBy('mr_common_approval.id', 'asc')
+        //     ->whereIn('mr_common_approval.approval_name',['cf_bill','bill_approval'])
+        //     ->whereIn('mr_common_approval.permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head']);
+        // }else{
+            $query->where('status',0)
+            ->orderBy('status', 'asc')
+            ->whereIn('approval_name',['cf_bill','bill_approval'])
+            ->whereIn('permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head']);
+        // }
+        
+        $query->where('notified_id','LIKE',"%".auth()->user()->id."%")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
@@ -99,14 +114,16 @@ class BillAuditController extends Controller
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
                 $u->whereBetween('amount',[$request->min_amount,$request->max_amount]);
             });
-        })
-        ->orderBy('status','asc')
-        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-        })
-        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('id');
         });
+        // if(!auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
+        // {
+            $query->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('id');
+            });
+        // }
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

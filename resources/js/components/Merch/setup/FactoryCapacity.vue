@@ -146,6 +146,11 @@
                                         <small v-if="errors.year" class="text-danger">{{ errors.year[0] }}</small>
                                     </div>
                                     <div class="form-group col-md-6 has-required has-float-label">
+                                        <input type="text" id="cpm" class="form-control" v-model="fields.cpm" autocomplete="off" required />
+                                        <label for="cpm">CPM </label>
+                                        <small v-if="errors.cpm" class="text-danger">{{ errors.cpm[0] }}</small>
+                                    </div>
+                                    <!-- <div class="form-group col-md-6 has-required has-float-label">
                                         <input type="text" id="working_hour" class="form-control" v-model="fields.working_hour" autocomplete="off" required />
                                         <label for="working_hour" >Working Hour </label>
                                         <small v-if="errors.working_hour" class="text-danger">{{ errors.working_hour[0] }}</small>
@@ -169,7 +174,7 @@
                                         <input type="text" id="avg_smv" class="form-control" v-model="fields.avg_smv" autocomplete="off" required />
                                         <label for="avg_smv" >Avg. SMV</label>
                                         <small v-if="errors.avg_smv" class="text-danger">{{ errors.avg_smv[0] }}</small>
-                                    </div>
+                                    </div> -->
                                    <!-- <div class="form-group col-md-6 has-required has-float-label">
                                         <input type="text" id="avg_smv" class="form-control" v-model="fields.avg_smv" autocomplete="off" required />
                                         <label for="avg_smv" >Capacity SAH</label>
@@ -231,11 +236,12 @@ export default {
                 { text: 'Unit', value: 'unit.hr_unit_short_name', align: 'center', width: '25%',filterable: true ,divider: true},
                 { text: 'Month', value: 'month_name', align: 'center', width: '15%',filterable: true ,divider: true},
                 { text: 'Year', value: 'year', align: 'center', width: '15%',filterable: true ,divider: true},
-                { text: 'Working Hours', value: 'working_hour', align: 'center', width: '15%',filterable: true ,divider: true},
-                { text: 'Working Days', value: 'working_day', align: 'center', width: '15%',filterable: true ,divider: true},
-                { text: 'Manpower', value: 'manpower', align: 'center', width: '15%',filterable: true ,divider: true},
-                { text: 'Effeciency', value: 'effecienty', align: 'center', width: '15%',filterable: true ,divider: true},
-                { text: 'Avg. SMV', value: 'avg_smv', align: 'center', width: '15%',filterable: true ,divider: true},
+                { text: 'CPM', value: 'cpm', align: 'center', width: '15%',filterable: true ,divider: true},
+                // { text: 'Working Hours', value: 'working_hour', align: 'center', width: '15%',filterable: true ,divider: true},
+                // { text: 'Working Days', value: 'working_day', align: 'center', width: '15%',filterable: true ,divider: true},
+                // { text: 'Manpower', value: 'manpower', align: 'center', width: '15%',filterable: true ,divider: true},
+                // { text: 'Effeciency', value: 'effecienty', align: 'center', width: '15%',filterable: true ,divider: true},
+                // { text: 'Avg. SMV', value: 'avg_smv', align: 'center', width: '15%',filterable: true ,divider: true},
                 { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
             ],
             tableData:[],
@@ -308,11 +314,12 @@ export default {
                 hr_unit_id:"",
                 month:"",
                 year:"",
-                working_hour:"",
-                working_day:"",
-                manpower:"",
-                effecienty:"",
-                avg_smv:""
+                cpm: "",
+                // working_hour:"",
+                // working_day:"",
+                // manpower:"",
+                // effecienty:"",
+                // avg_smv:""
             };
             this.errors = {};
             this.dialog = true;
@@ -323,13 +330,14 @@ export default {
             this.errors = {};
             this.fields.id = data.id;
             this.fields.hr_unit_id = data.hr_unit_id;
-            this.fields.month= data.month;
-            this.fields.year= data.year;
-            this.fields.working_hour= data.working_hour;
-            this.fields.working_day= data.working_day;
-            this.fields.manpower= data.manpower;
-            this.fields.effecienty= data.effecienty;
-            this.fields.avg_smv= data.avg_smv;
+            this.fields.month = data.month;
+            this.fields.year = data.year;
+            this.fields.cpm = data.cpm;
+            // this.fields.working_hour= data.working_hour;
+            // this.fields.working_day= data.working_day;
+            // this.fields.manpower= data.manpower;
+            // this.fields.effecienty= data.effecienty;
+            // this.fields.avg_smv= data.avg_smv;
             this.fields.index = k;
             this.dialog = true;
             this.modalType = 'Edit';
@@ -345,11 +353,12 @@ export default {
                             this.filteredData[k].unit.hr_unit_short_name = response.data.value.unit.hr_unit_short_name;
                             this.filteredData[k].month_name = response.data.value.month_name;
                             this.filteredData[k].year = response.data.value.year;
-                            this.filteredData[k].working_hour = response.data.value.working_hour;
-                            this.filteredData[k].working_day = response.data.value.working_day;
-                            this.filteredData[k].manpower = response.data.value.manpower;
-                            this.filteredData[k].effecienty = response.data.value.effecienty;
-                            this.filteredData[k].avg_smv = response.data.value.avg_smv;
+                            this.filteredData[k].cpm = response.data.value.cpm;
+                            // this.filteredData[k].working_hour = response.data.value.working_hour;
+                            // this.filteredData[k].working_day = response.data.value.working_day;
+                            // this.filteredData[k].manpower = response.data.value.manpower;
+                            // this.filteredData[k].effecienty = response.data.value.effecienty;
+                            // this.filteredData[k].avg_smv = response.data.value.avg_smv;
                             this.dialog = false;
                         }
                         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');

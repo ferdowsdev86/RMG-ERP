@@ -9,12 +9,19 @@ use App\Models\ApprovalProcessDetails;
 use App\Models\Hr\EducationLevel;
 use App\Models\Hr\RecruitmentApproval;
 use App\Models\Hr\WorkerRecruitment;
-use DB, Cache;
+use App\Repository\Hr\RecruitmentRepository;
 use Carbon\Carbon;
+use DB, Cache;
 use Illuminate\Http\Request;
 
 class RecruitApprovalProcessController extends Controller
 {
+    public $recruit;
+    public function __construct(RecruitmentRepository $recruit)
+    {
+        $this->recruit = $recruit;
+    }
+
     public function migrateProcess(Request $request, $id)
     {
         DB::beginTransaction();
@@ -50,10 +57,10 @@ class RecruitApprovalProcessController extends Controller
                 
             }else{
                 $recruit->update(['process_status'=> 2, 'final_salary' => $recruit->worker_salary]);
-
-                $queue = (new ProcessRecruitmentApproval($id))
+                $this->recruit->recruitmentApprovalProcess($id);
+                /*$queue = (new ProcessRecruitmentApproval($id))
                 ->delay(Carbon::now()->addSeconds(2));
-                dispatch($queue);
+                dispatch($queue);*/
 
             }
 

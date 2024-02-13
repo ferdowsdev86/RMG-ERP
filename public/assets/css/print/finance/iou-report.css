@@ -2,7 +2,7 @@
 .print-hide,.hidden-print{display: none;}
 @media print {
     .print-hide,.hidden-print{display: none;}
-    .show{display: visible;}
+    .heading-show{display: visible;}
     p{
     padding-left:2px !important;
     color:#000 !important;

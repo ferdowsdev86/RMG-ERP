@@ -27,11 +27,12 @@ class FactoryCapacityFormRequest extends CustomFormRequest
         $this->rules['hr_unit_id'] = ['required'];
         $this->rules['month'] = ['required'];
         $this->rules['year'] = ['required'];
-        $this->rules['working_hour'] = ['required'];
-        $this->rules['working_day'] = ['required'];
-        $this->rules['manpower'] = ['required'];
-        $this->rules['effecienty'] = ['required'];
-        $this->rules['avg_smv'] = ['required'];
+        $this->rules['cpm'] = ['required'];
+        // $this->rules['working_hour'] = ['required'];
+        // $this->rules['working_day'] = ['required'];
+        // $this->rules['manpower'] = ['required'];
+        // $this->rules['effecienty'] = ['required'];
+        // $this->rules['avg_smv'] = ['required'];
 
         return $this->rules;
     }
@@ -40,8 +41,8 @@ class FactoryCapacityFormRequest extends CustomFormRequest
     {
         return [
             'hr_unit_id.required' => 'The unit field value is requierd',
-            'effecienty.required' => 'The effeciency field value is requierd',
-            'avg_smv.required' => 'The smv field value is requierd',
+            // 'effecienty.required' => 'The effeciency field value is requierd',
+            // 'avg_smv.required' => 'The smv field value is requierd',
         ];
     }
 }

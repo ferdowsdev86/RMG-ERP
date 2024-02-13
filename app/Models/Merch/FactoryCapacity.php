@@ -23,11 +23,22 @@ class FactoryCapacity extends Model
     protected static $logOnlyDirty = true;
     protected static $logAttributes = ['hr_unit_id','month','year','working_hour','working_day','manpower','effecienty','avg_smv'];
 
+    protected $casts = [
+        'cpm' => 'float'
+    ];
+
     protected static function boot() {
         parent::boot();
         static::creating(function ($model) {
             $model->created_by = auth()->user()->id;
             $model->updated_by = NULL;
+
+            $model->working_hour = !request()->has('working_hour') || request()->working_hour == '' ? 0 : request()->working_hour;
+            $model->working_day = !request()->has('working_day') || request()->working_day == '' ? 0 : request()->working_day;
+            $model->manpower = !request()->has('manpower') || request()->manpower == '' ? 0 : request()->manpower;
+            $model->effecienty = !request()->has('effecienty') || request()->effecienty == '' ? 0 : request()->effecienty;
+            $model->avg_smv = !request()->has('avg_smv') || request()->avg_smv == '' ? 0 : request()->avg_smv;
+            $model->capacity_sah = !request()->has('capacity_sah') || request()->capacity_sah == '' ? 0 : request()->capacity_sah;
         });
         static::updating(function ($model) {
             $model->updated_by = auth()->user()->id;

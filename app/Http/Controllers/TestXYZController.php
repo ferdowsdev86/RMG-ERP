@@ -5335,6 +5335,8 @@ class TestXYZController extends Controller
             ->whereIn('associate_id', $getAtt)
             ->where('date', $date)
             ->delete();
+        // update cache
+        cache_daily_operation($request->unit);
         return 'done';
     }
 

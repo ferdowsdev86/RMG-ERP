@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use App\Http\Controllers\Controller;
+use Auth;
+use Validator;
+use App\Traits\FileUpload;
+use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Merch\McatItem;
-use App\Models\Merch\PaymentTerm;
 use App\Models\Merch\Supplier;
-use App\Models\Merch\SupplierAddress;
-use App\Models\Merch\SupplierBankAccount;
-use App\Models\Merch\SupplierContact;
-use App\Models\Merch\SupplierItemType;
-use App\Models\Merch\SupplierPaymentTerm;
-use App\Services\Common\CommonService;
-use App\Traits\FileUpload;
-use Auth;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Validator, DB;
 use Yajra\DataTables\DataTables;
+use App\Models\Merch\PaymentTerm;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\SupplierAddress;
+use App\Models\Merch\SupplierContact;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\SupplierItemType;
+use App\Services\Common\CommonService;
+use App\Models\Merch\SupplierBankAccount;
+use App\Models\Merch\SupplierPaymentTerm;
 
 class SupplierController extends Controller
 {
@@ -792,15 +793,15 @@ class SupplierController extends Controller
         }
 
         return response()->json($data);
-        SupplierPaymentTerm::findOrFail($value->id)->update([
-            'mr_supplier_id' => $supplier->sup_id,
-            'type' => $value->type,
-            'payment_term_id' => $value->term,
-            'payment_percent' => $value->percentage,
-            'day_duration' => $value->days,
-            'updated_by'=>auth()->user()->id,
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
+        // SupplierPaymentTerm::findOrFail($value->id)->update([
+        //     'mr_supplier_id' => $supplier->sup_id,
+        //     'type' => $value->type,
+        //     'payment_term_id' => $value->term,
+        //     'payment_percent' => $value->percentage,
+        //     'day_duration' => $value->days,
+        //     'updated_by'=>auth()->user()->id,
+        //     'updated_at' => date('Y-m-d H:i:s')
+        // ]);
 
 
     }
@@ -829,7 +830,8 @@ class SupplierController extends Controller
             }
 
             $supplier = Supplier::create($supplier_data->all());
-            Supplier::find($supplier->id)->update(['sup_code' => 'S'.$supplier->id]);
+            // dd($supplier->sup_id);
+            Supplier::find($supplier->sup_id)->update(['sup_code' => 'S'.$supplier->sup_id]);
 
             if($collection['payment_term'])
             {

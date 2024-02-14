@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Merch\FactoryCapacity;
 use App\Exports\MachineInventory\ExportDayEfficiency;
 
 class DayEfficiencyController extends Controller
@@ -43,11 +44,15 @@ class DayEfficiencyController extends Controller
         $endOfTheMonth = Carbon::parse($fields->production_date)->endOfMonth()->format('Y-m-d');
         $month = date('m',strtotime($startOfTheMonth));
         $year = date('Y',strtotime($startOfTheMonth));
-        $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',$fields->unit_id],['res_month',$month],['res_year',$year]])->first();
-        $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
+
+        // Find cpm
+        $cpm = FactoryCapacity::select('cpm')->where('hr_unit_id', $fields->unit_id)->where('month', $month)->where('year', $year)->first()->cpm;
+         
+        // $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',$fields->unit_id],['res_month',$month],['res_year',$year]])->first();
+        // $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
 
         $oprId = 2;
-
+        
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
             ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -165,9 +170,9 @@ class DayEfficiencyController extends Controller
 
         $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm, $wips) {
-            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm, $wips) {
-                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $unit_cm, $wips) {
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips) {
+            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips) {
+                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
                     $d['wip'] = $wips[$d['hr_line_id']][$d['po_id']];
                     // if ($d['po_id'] == 21976) dd($d['wip']);
@@ -199,8 +204,10 @@ class DayEfficiencyController extends Controller
                     }else{
                         $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                     }
-                    $d['cpm'] = $unit_cm;
-                    $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $unit_cm,2,'.','');
+                    $d['cpm'] = $cpm;
+                    $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');
+
+                    
                     // dd($d);
                     // $d['line_cost_as_per_cpm'] =  ($r[0]->production_smv != 0 && $r[0]->production_smv != null && $r[0]->production_smv != '') ? (($r[0]->cm / $r[0]->production_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
                     if (isset($r[0]->po_id) && $r[0]->po_id != '') {
@@ -212,12 +219,23 @@ class DayEfficiencyController extends Controller
                         $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
                     }
                     $d['plan_target_efficiency'] = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
+
                     return $d;
                 })->values();
                 return $a;
             })->values();
             return $q;
         })->values();
+
+        $line_target_data = $line_target_data->map(function ($a) {
+            return $a->map(function ($b) {
+                return $b->map(function ($c) {
+                    $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
+
+                    return $c;
+                });
+            });
+        });
         // dd($line_target_data);
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;

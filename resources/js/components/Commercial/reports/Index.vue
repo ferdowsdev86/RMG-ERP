@@ -229,7 +229,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="['import_monitoring','export_history','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
+                                        v-else-if="['import_monitoring','export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -252,7 +252,7 @@
                         <!-- End :: File No. Select Box -->
 
                         <!-- Start :: Invoice No. Select Box -->
-                        <div class="row" v-if="['export_history','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                        <div class="row" v-if="['export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -401,6 +401,7 @@
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_history'
+                                  || fields.report_type === 'export_epp_charge'
                                   || fields.report_type === 'export_outstanding'
                                   || fields.report_type === 'erp_oracle_export_monitoring'
                                   || fields.report_type === 'export_sms_and_photo_sample_history'
@@ -652,6 +653,7 @@
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring'
                                  && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'export_epp_charge'
                                  && fields.report_type !== 'export_outstanding'
                                  && fields.report_type !== 'erp_oracle_export_monitoring'
                                  && fields.report_type !== 'export_sms_and_photo_sample_history'
@@ -833,9 +835,10 @@
 
                                 </div>
                             </div> -->
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || 
-                            fields.report_type === 'export_history' || 
-                            fields.report_type === 'export_outstanding' || 
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' ||
+                            fields.report_type === 'export_history' ||
+                            fields.report_type === 'export_epp_charge' ||
+                            fields.report_type === 'export_outstanding' ||
                             fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
                                     :options="export_search_dates" label="key"
@@ -846,9 +849,10 @@
                                 ></v-select>
                                 <label for="dates">Dates</label>
                             </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || 
-                            fields.report_type === 'export_history' || 
-                            fields.report_type === 'export_outstanding' || 
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' ||
+                            fields.report_type === 'export_history' ||
+                            fields.report_type === 'export_epp_charge' ||
+                            fields.report_type === 'export_outstanding' ||
                             fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
@@ -1280,6 +1284,7 @@ export default {
                 { key: "Export Outstanding", value: "export_outstanding" },
                 { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
+                { key: "Export EPP Charge", value: "export_epp_charge" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring" },
@@ -1806,7 +1811,7 @@ export default {
                         { sl: 10, name: "weight" },
                         { sl: 11, name: "quantity" },
                         { sl: 12, name: "bl_no" },
-                        { sl: 13, name: "hbl_no" },
+                        // { sl: 13, name: "hbl_no" },
                         { sl: 14, name: "bl_date" },
                         { sl: 15, name: "doc_type" },
                         { sl: 16, name: "doc_recv_date" },
@@ -2133,6 +2138,28 @@ export default {
                         { sl: 66, name: "fcc_charge" },
                         { sl: 67, name: "ex_rate" },
                         { sl: 68, name: "rdt" },
+                    ];
+                this.fields.columns = this.availableColumn;
+            }
+            if(['export_epp_charge'].includes(this.fields.report_type))
+            {
+                this.columnSection = true;
+                this.availableColumn = [
+                        { sl: 1, name: "unit" },
+                        { sl: 2, name: "buyer" },
+                        { sl: 3, name: "bank" },
+                        { sl: 4, name: "file_no" },
+                        { sl: 5, name: "invoice_no" },
+                        { sl: 6, name: "invoice_date" },
+                        { sl: 7, name: "elc_no" },
+                        { sl: 8, name: "country" },
+                        { sl: 9, name: "ex_factory_date" },
+                        { sl: 10, name: "vessel_sail" },
+                        { sl: 11, name: "qty" },
+                        { sl: 12, name: "value" },
+                        { sl: 13, name: "ram" },
+                        { sl: 14, name: "epp_charge" },
+                        { sl: 15, name: "rdt" },
                     ];
                 this.fields.columns = this.availableColumn;
             }

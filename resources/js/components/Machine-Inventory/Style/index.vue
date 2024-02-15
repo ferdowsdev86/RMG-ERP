@@ -492,6 +492,10 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                        <input type="checkbox" class="custom-control-input bg-danger me-1" id="critical" v-model="isCritical">
+                                        <label class="custom-control-label" for="critical">Critical</label>
+                                    </div>
                                     <div v-if="selectedStyleOrderExist"
                                         style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
                                         <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
@@ -532,6 +536,7 @@ export default {
             total_smv: null,
             stl_smv: null,
             production_smv: null,
+            isCritical: false,
             loader: true,
             search: null,
             headers: [
@@ -700,6 +705,7 @@ export default {
                 },
 
             },
+            isCritical: false,
         };
     },
 
@@ -898,6 +904,7 @@ export default {
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.operation = response.data.value;
+                        this.isCritical = response.data.is_critical;
                         this.loader = false;
                     }
                 });
@@ -919,7 +926,7 @@ export default {
                     .post(
                         "/industrial_engineering/style/store_operation_cost/" +
                         this.selected_style_id,
-                        { operation: this.operation, production_smv: this.production_smv }
+                        { operation: this.operation, production_smv: this.production_smv, is_critical: this.isCritical }
                     )
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);

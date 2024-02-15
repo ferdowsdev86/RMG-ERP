@@ -56,7 +56,7 @@
         <br>
 
         <br>
-        <h2><strong>Sincerely Yours,</strong></h2>
+        <h2><strong>Thank You,</strong></h2>
 
         <br>
         <br>

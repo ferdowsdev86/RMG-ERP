@@ -154,7 +154,7 @@
                                 <th scope="col" class="t_head" style="width: 250px !important; display: inline-block;">Order No/Style</th>
                                 <th scope="col" class="t_head" style="width: 105px !important; display: inline-block;">MBM Order No.</th>
                                 <th scope="col" class="t_head" style="width: 100px !important; display: inline-block;">PO NO</th>
-                                <th scope="col" class="t_head" style="width: 90px; display: inline-block;">Color</th>
+                                <th scope="col" class="t_head" style="width: 190px; display: inline-block;">Color</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">Buyer</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">Product Category</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">Sewing SMV</th>
@@ -206,7 +206,7 @@
                                             <th style="width: 250px; display: inline-block;" class="t_body">{{ item.stl_no }}</th>
                                             <th style="width: 105px; display: inline-block;" class="t_body">{{ item.order_code }}</th>
                                             <th style="width: 100px; display: inline-block; min-height: 32px;" class="t_body">{{ item.po_no }}</th>
-                                            <th style="width: 90px; display: inline-block; word-wrap: break-word;" class="t_body">{{ item.color_name }}</th>
+                                            <th style="width: 190px; display: inline-block;" class="t_body">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">{{ item.stl_smv }}</td>
@@ -214,7 +214,7 @@
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">{{ item.hour }}</td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible">
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" :data-number-of-worker="item.number_worker">
                                                 {{
                                                     numberFormat(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
                                                         parseFloat(item.number_worker)) *
@@ -296,7 +296,7 @@
                                                     * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))), 2, '.', ',')
                                                 }}
                                             </td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible">
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" :style="`background: ${item.profit_loss_bg}`">
                                                 {{
                                                     numberFormat(parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
                                                         isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
@@ -317,7 +317,7 @@
                                             <th class="t_body" style="width: 250px; display: inline-block;">{{ item.stl_no }}</th>
                                             <th class="t_body" style="width: 105px; display: inline-block;">{{ item.order_code }}</th>
                                             <th class="t_body" style="width: 100px; display: inline-block; min-height: 32px;">{{ item.po_no }}</th>
-                                            <th class="t_body" style="width: 90px; display: inline-block; word-wrap: break-word;">{{ item.color_name }}</th>
+                                            <th class="t_body" style="width: 190px; display: inline-block;">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible">{{ item.stl_smv }}</td>
@@ -325,7 +325,7 @@
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">{{ item.hour }}</td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible">
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" :data-number-of-worker="item.number_worker">
                                                 {{
                                                     numberFormat(parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
                                                         parseFloat(item.number_worker)) *
@@ -397,7 +397,7 @@
                                                     * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))), 2, '.', ',')
                                                 }}
                                             </td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible">
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" :style="`background: ${item.profit_loss_bg}`">
                                                 {{
                                                     numberFormat(parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
                                                         isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
@@ -405,6 +405,7 @@
                                                             parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)), 2, '.', ',')
                                                 }}
                                             </td>
+                                            
                                             <td class="t_body" @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">{{
                                                 item.remarks }}</td>
                                         </tr>
@@ -413,7 +414,7 @@
                             </template>
 
                             <tr v-if="input_field.data.length > 0" style="font-weight: 700; background: cornsilk; top: 32px;" class="body_part sticky-top sub_header">
-                                <th scope="row" style="width: 645px; display: inline-block; text-align: left;" class="t_body">Total</th>
+                                <th scope="row" style="width: 745px; display: inline-block; text-align: left;" class="t_body">Total</th>
                                 <!-- <td scope="row" class="t_head" style="width: 855px; display: inline-block;">Total</td> -->
                                 <td colspan="2">&nbsp;</td>
                                 <td v-text="totalSewingSMV(input_field.data)"></td>

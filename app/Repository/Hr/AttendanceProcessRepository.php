@@ -787,6 +787,8 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
                 }
 
             }
+            // update cache
+            cache_daily_operation($unitId);
             
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'absent- '.$e->getMessage()]);

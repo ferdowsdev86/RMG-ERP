@@ -81,6 +81,8 @@
                                             <button @click="downloadExcel" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                 <i class="fa fa-file-excel-o"></i>
                                             </button>
+                                            <div class="alert alert-info" v-if="excelInProgress" style="width: 200px; float: right; margin: 0; padding: 0 10px; font-weight: 700;">Processing...</div>
+                                            <div class="alert alert-success" v-if="excelDownloaded" style="width: 200px; float: right; margin: 0; padding: 0 10px; font-weight: 700;">Completed!</div>
                                         </div>
                                         <div class="col-sm-6" style="width: 50%; float: left;">
                                             <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ headerData.unit_name }} ({{ headerData.floor_name}}) <br /></h4>
@@ -175,12 +177,13 @@
                 floors: [],
                 urldata: "",
                 floorWiseTotalVariationSum: 0,
-                 grandTotalVariationSummary: 0,
-                 grandTotalInSummary: 0,
-                 grandtotalOutSummary: 0,
-                 grandTotalTillTodayInSummary: 0,
-                 grandTotalTillTodayOutSummary: 0,
-                
+                grandTotalVariationSummary: 0,
+                grandTotalInSummary: 0,
+                grandtotalOutSummary: 0,
+                grandTotalTillTodayInSummary: 0,
+                grandTotalTillTodayOutSummary: 0,
+                excelInProgress: false,
+                excelDownloaded: false,
             };
         },
         computed: {},
@@ -238,6 +241,8 @@
                 }
             },
             downloadExcel() {
+                this.excelInProgress = true;
+                this.excelDownloaded = false;
                 const query = $.param(this.fields);
                 if (this.fields.unit_id === null) {
                     $.notify("Please Select Unit", "error");
@@ -252,10 +257,16 @@
                         .post(this.url + "/production-tracking/sewing_wip_report_new", this.fields)
                         .then((response) => {
                             window.open(this.url + "/production-tracking/sewing_wip_report_download", "_blank");
+                            this.excelInProgress = false;
+                            this.excelDownloaded = true;
                         })
                         .catch((error) => {
+                            this.excelInProgress = false;
                             console.log(error);
                             this.errors = true;
+                        })
+                        .finally(() => {
+                            this.excelDownloaded = false;
                         });
                 }
             },

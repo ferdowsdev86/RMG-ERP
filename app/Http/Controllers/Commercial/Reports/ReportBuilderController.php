@@ -1882,19 +1882,11 @@ class ReportBuilderController extends Controller
     public function import_monitoring_report($input)
     {
 
-        // $from_date = $to_date = '';
-        // if(isset($input['from_date']) && !empty($input['from_date']))
-        // {
-        //     $from_date = $input['from_date'];
-        // }
-        // if(isset($input['to_date']) && !empty($input['to_date']))
-        // {
-        //     $to_date = $input['to_date'];
-        // }
         $btb_master = DB::table('mbmcomm.btb_master as btb')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
         ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
         ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
             $q->whereIn('btb.file_id',$input['file_no']);
         })
@@ -1907,7 +1899,7 @@ class ReportBuilderController extends Controller
         ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
             $q->whereIn('btb.id',$input['ilc_id']);
         })
-        ->select('btb.id','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        ->select('btb.id','u.hr_unit_short_name as unit','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
         'sup.sup_name as supplier_name','bnk.short_code as bank',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),

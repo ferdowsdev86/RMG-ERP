@@ -30,13 +30,15 @@
 
                             <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
                                 <div class="col-9">
-                                    <p><b>Buyer Name :</b>&nbsp;{{tableData.buyer_name}}</p>
+                                    <p><b>BUYER NAME :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>PO/STYLE : </b> &nbsp;{{tableData.style_no}}</p>
-                                    <p><b>PO.NO : </b>&nbsp; {{tableData.po_no}}</p>
+                                    <p><b>ORDER NO : </b> &nbsp;{{tableData.order_no}}</p>
+                                    <p><b>PO. NO : </b>&nbsp; {{tableData.po_no}}</p>
                                     <p></p>
                                 </div>
                                 <div class="col-3 text-right">
-                                    <p><b>Date of Issue :</b> &nbsp;</p>
+                                    <p><b>ISSUE NO. :</b> &nbsp; {{ tableData.issue_no }}</p>
+                                    <p><b>DATE OF ISSUE :</b> &nbsp; {{ tableData.issue_date }}</p>
                                     <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition[0].requisition_no}}</p>
                                     <p><b>DATE :</b> &nbsp;{{currentDate()}}</p>
                                 </div>

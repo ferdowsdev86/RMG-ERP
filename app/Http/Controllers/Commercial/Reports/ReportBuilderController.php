@@ -2886,7 +2886,6 @@ class ReportBuilderController extends Controller
             });
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
-                dd($exports->where('e.bl_date','<=','2023-12-31')->count());
                 foreach ($input['export_search_dates'] as $value) {
                     // dd($value);
                     if(isset($input['export']) && $input['export'] == 'excel')
@@ -2908,8 +2907,6 @@ class ReportBuilderController extends Controller
                     });
                 }
             }
-
-            dd($exports->count());
             $exports = collect($exports->orderBy('e.id','asc')
             ->get())->map(function($p) use ($exp_po,$hs_codes){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];

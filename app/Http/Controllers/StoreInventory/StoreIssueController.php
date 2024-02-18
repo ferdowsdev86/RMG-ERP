@@ -847,7 +847,7 @@ class StoreIssueController extends Controller
         $date = date('ymd');
         $getIssueNo = DB::table('mbm_store_inventory.st_issue')
             ->where('unit_id', $unitId)
-            ->where('issue_date', date('Y-m-d'))
+            ->whereDate('created_at', date('Y-m-d'))
             ->orderBy('id', 'desc')
             ->pluck('issue_no')
             ->first();

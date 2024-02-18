@@ -59811,9 +59811,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "col-9"
-  }, [_c("p", [_c("b", [_vm._v("Buyer Name :")]), _vm._v(" " + _vm._s(_vm.tableData.buyer_name))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("PO/STYLE : ")]), _vm._v("  " + _vm._s(_vm.tableData.style_no))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("PO.NO : ")]), _vm._v("  " + _vm._s(_vm.tableData.po_no))]), _vm._v(" "), _c("p")]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_c("b", [_vm._v("BUYER NAME :")]), _vm._v(" " + _vm._s(_vm.tableData.buyer_name))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("PO/STYLE : ")]), _vm._v("  " + _vm._s(_vm.tableData.style_no))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("ORDER NO : ")]), _vm._v("  " + _vm._s(_vm.tableData.order_no))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("PO. NO : ")]), _vm._v("  " + _vm._s(_vm.tableData.po_no))]), _vm._v(" "), _c("p")]), _vm._v(" "), _c("div", {
     staticClass: "col-3 text-right"
-  }, [_vm._m(0), _vm._v(" "), _c("p", [_c("b", [_vm._v("REQ#NO :")]), _vm._v("  " + _vm._s(_vm.tableData.requisition[0].requisition_no))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("DATE :")]), _vm._v("  " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_c("b", [_vm._v("ISSUE NO. :")]), _vm._v("   " + _vm._s(_vm.tableData.issue_no))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("DATE OF ISSUE :")]), _vm._v("   " + _vm._s(_vm.tableData.issue_date))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("REQ#NO :")]), _vm._v("  " + _vm._s(_vm.tableData.requisition[0].requisition_no))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("DATE :")]), _vm._v("  " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("div", {
     staticClass: "row web-view"
   }, [_c("div", {
     staticClass: "col",
@@ -59863,22 +59863,7 @@ var render = function render() {
     staticStyle: {
       width: "7% !important"
     }
-  }, [_vm._v("\n                                                Total Issue Qty\n                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "7% !important"
-    }
-  }, [_vm._v("\n                                                Balance Qty\n                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "7% !important"
-    }
-  }, [_vm._v("\n                                                Today Req\n                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "7% !important"
-    }
-  }, [_vm._v("\n                                                Today Issue\n                                            ")]), _vm._v(" "), _vm.tableData.type == 1 ? _c("th", {
+  }, [_vm._v("\n                                                Total Issue Qty\n                                            ")]), _vm._v(" "), _vm.tableData.type == 1 ? _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "7% !important"
@@ -59903,7 +59888,7 @@ var render = function render() {
     staticStyle: {
       width: "7% !important"
     }
-  }, [_vm._v("\n                                                Remarks\n                                            ")])])]), _vm._v(" "), _c("tbody", [_vm.table_length < 1 ? _c("tr", [_vm._m(1)]) : _vm._l(_vm.items, function (data, k) {
+  }, [_vm._v("\n                                                Remarks\n                                            ")])])]), _vm._v(" "), _c("tbody", [_vm.table_length < 1 ? _c("tr", [_vm._m(0)]) : _vm._l(_vm.items, function (data, k) {
     return _c("tr", {
       key: k
     }, [_c("td", {
@@ -59920,13 +59905,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("\n                                                " + _vm._s(data.issue_req_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.total_issue_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.available_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.total_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.today_issue) + "\n                                            ")]), _vm._v(" "), _vm.tableData.type == 1 ? _c("td", {
+    }, [_vm._v("\n                                                " + _vm._s(data.total_issue_qty) + "\n                                            ")]), _vm._v(" "), _vm.tableData.type == 1 ? _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(data.roll_qty))]) : _vm._e(), _vm._v(" "), _vm.tableData.type == 1 ? _c("td", {
       staticClass: "text-center"
@@ -59937,13 +59916,9 @@ var render = function render() {
     }, [_vm._v(_vm._s(data.size_length))]) : _vm._e(), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(data.remarks))])]);
-  })], 2)])])]), _vm._v(" "), _vm._m(2)])])])])])]);
+  })], 2)])])]), _vm._v(" "), _vm._m(1)])])])])])]);
 };
 var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("p", [_c("b", [_vm._v("Date of Issue :")]), _vm._v("  ")]);
-}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", {

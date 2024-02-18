@@ -1,12 +1,6 @@
 @extends('merch.layout')
 @section('title', 'Order PO LIST')
-@section('main-content') 
-@php
-  $unitList = unit_by_id();
-  $unitList = collect($unitList)->pluck('hr_unit_short_name', 'hr_unit_id');
-  $buyerList  = buyer_by_id();
-  $buyerList = collect($buyerList)->pluck('b_shortname', 'b_id');
-@endphp
+@section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -37,11 +31,11 @@
         <div class="page-content">
             <div class="">
                 <div class="panel panel-info">
-                    <div class="panel-body">
+                    <div class="panel-body-table">
                         <po-list
                         :attributes="{{ json_encode($unitList) }}" 
                         :order-po-qty="{{ json_encode($orderPoQty) }}" 
-                        :po-files="{{ json_encode($poFiles) }}"  
+                        :po-files="{{ json_encode($poFiles) }}"
                         :super_admin="{{ json_encode($super_admin) }}"
                         :view_po_action="{{ json_encode($view_po_action) }}"
                         :order_wise_po_list="{{ json_encode($order_wise_po_list) }}"
@@ -50,6 +44,9 @@
                         :po_costing="{{ json_encode($po_costing) }}"
                         :po_details_costing="{{ json_encode($po_details_costing) }}"
                         :po_syn="{{ json_encode($po_syn) }}"
+                        :buyer_list="{{ json_encode($buyerList) }}"
+                        :countries="{{ json_encode($countries) }}"
+                        :colors="{{ json_encode($colors) }}"
                     />
                     </div>
                 </div>

@@ -856,36 +856,52 @@
                             fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
-                                        <div class="row">
-                                            <div class="col py-0">
-                                                <div class="form-group has-float-label">
-                                                    <input
-                                                        type="date"
-                                                        v-model="dates.from_value"
-                                                        @change="setExportFromDate(i)"
-                                                        class="report_date datepicker form-control"
-                                                        :id="dates.from_value"
-                                                        placeholder="Y-m-d"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label :for="dates.from_value">{{ dates.from_key }}</label>
+                                        <template v-if="fields.report_type === 'export_outstanding'">
+                                            <div class="form-group has-float-label">
+                                                        <input
+                                                            type="date"
+                                                            v-model="dates.from_value"
+                                                            @change="setExportFromDate(i)"
+                                                            class="report_date datepicker form-control"
+                                                            :id="dates.from_value"
+                                                            placeholder="Y-m-d"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label :for="dates.from_value">{{ dates.from_key.replace('From','') }}</label>
+                                                    </div>
+                                        </template>
+                                        <template v-else>
+                                            <div class="row">
+                                                <div class="col py-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input
+                                                            type="date"
+                                                            v-model="dates.from_value"
+                                                            @change="setExportFromDate(i)"
+                                                            class="report_date datepicker form-control"
+                                                            :id="dates.from_value"
+                                                            placeholder="Y-m-d"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label :for="dates.from_value">{{ dates.from_key }}</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col py-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input
+                                                            type="date"
+                                                            v-model="dates.to_value"
+                                                            @change="setExportToDate(i)"
+                                                            class="report_date datepicker form-control"
+                                                            :id="dates.to_value"
+                                                            placeholder="Y-m-d"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label :for="dates.to_value">{{ dates.to_key }}</label>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col py-0">
-                                                <div class="form-group has-float-label">
-                                                    <input
-                                                        type="date"
-                                                        v-model="dates.to_value"
-                                                        @change="setExportToDate(i)"
-                                                        class="report_date datepicker form-control"
-                                                        :id="dates.to_value"
-                                                        placeholder="Y-m-d"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label :for="dates.to_value">{{ dates.to_key }}</label>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        </template>
                                     </div>
                                 </template>
                             </div>
@@ -1200,6 +1216,7 @@ export default {
                 {key:'Exp Date',value:'exp_date'},
                 {key:'Ex Factory Date',value:'ex_factory_date'},
                 {key:'Vsl Sail',value:'vessel_sail'},
+                {key:'BL Date',value:'bl_date'},
                 {key:'Shipping Bill Date',value:'shipping_bill_date'},
                 {key:'Staffing Date',value:'staffing_date'},
                 {key:'Vsl Berth',value:'vessel_berth'},

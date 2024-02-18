@@ -345,9 +345,13 @@
                         		<div class="row">
                         			<div class="col-sm-2">
                         				@if($po->sent_commercial != 1)
-                        				<button type="button" class="btn btn-primary btn-sm font-12" data-toggle="modal" data-target="#exampleModal">
-											Click To Show Respective Size
-										</button>
+	                        				@if(isset($po->po_plan) && $po->po_plan != 0)
+	                        				<q class="text-red">Size quantity cannot be changed, as {{ $po->error_message }}</q>
+	                        				@else
+	                        				<button type="button" class="btn btn-primary btn-sm font-12" data-toggle="modal" data-target="#exampleModal">
+												Click To Show Respective Size
+											</button>
+											@endif
 										@endif
 									</div>
 									<div class="col-md-2 pr-0">

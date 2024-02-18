@@ -82,16 +82,20 @@
                                                         <label for="as_id">Employees</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-1">
-                                                  
-                                                </div>
-                                                <div class="col-sm-3">
+                                                
+                                                <div class="col-sm-2">
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                     
-                                                    {{ Form::select('files', $singleFiles, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search', 'id'=>'files1', 'required']) }}
+                                                    {{ Form::select('files', $singleFiles, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search ind_file', 'id'=>'files1', 'required']) }}
                                                       <label for="files1">File</label>
                                                     </div>
                                                     
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <div id="print_date_ind" class="form-group has-float-label hide">
+                                                          <input type="date" class=" form-control" id="print_date_ind" name="report_print_date"  value="{{date('Y-m-d')}}" autocomplete="off" />
+                                                          <label for="print_date_ind">Report Print Date</label>
+                                                    </div>
                                                 </div>
                                                 <div class="col-sm-2">
                                                     <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-search"></i> Generate</button>
@@ -341,6 +345,16 @@
             }else{
                 $("#report_print").addClass('hide');
             }
+        }
+    });
+
+    $(document).on('change', '.ind_file', function(event) {
+        event.preventDefault();
+        var type = $(this).val();
+        if(type == 'wages_adjustment'){
+            $("#print_date_ind").removeClass('hide');
+        }else{
+            $("#print_date_ind").addClass('hide');
         }
     });
 

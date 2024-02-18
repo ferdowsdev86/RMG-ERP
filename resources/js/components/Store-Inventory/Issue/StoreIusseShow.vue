@@ -73,7 +73,7 @@
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Total Issue Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Balance Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
@@ -81,7 +81,7 @@
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Today Issue
-                                                </th>
+                                                </th> -->
                                                 <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Roll Qty
                                                 </th>
@@ -134,7 +134,7 @@
                                                 <td class="text-center">
                                                     {{data.total_issue_qty}}
                                                 </td>
-                                                <td class="text-center">
+                                                <!-- <td class="text-center">
                                                     {{data.available_qty}}
                                                 </td>
                                                 <td class="text-center">
@@ -142,7 +142,7 @@
                                                 </td>
                                                 <td class="text-center">
                                                     {{ data.today_issue }}
-                                                </td>
+                                                </td> -->
                                                 <td class="text-center" v-if="tableData.type== 1">{{ data.roll_qty }}</td>
                                                 <td class="text-center" v-if="tableData.type== 1">{{data.shade_name}}</td>
                                                 <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>

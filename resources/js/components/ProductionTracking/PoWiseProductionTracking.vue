@@ -21,6 +21,10 @@
                                         class="fa fa-search"></i> </button>
                             </div>
                         </div>
+                        <div class="col-7 pb-0 pl-0 align-self-end" v-if="prodData.length > 0">
+                            <a target="_blank" :href="`${url}/production/po-production-tracking?po_no=${fields.po_no}&action=download&type=excel`" class="btn btn-sm btn-outline-primary rounded-pill mb-3 pull-right"><i class="las la-file-excel"></i> Excel</a>
+                            <a target="_blank" :href="`${url}/production/po-production-tracking?po_no=${fields.po_no}&action=download&type=csv`" class="btn btn-sm btn-outline-info rounded-pill mb-3 mr-3 pull-right"><i class="las la-file-csv"></i> CSV</a>
+                        </div>
                     </div>
                     </p>
                 </div>

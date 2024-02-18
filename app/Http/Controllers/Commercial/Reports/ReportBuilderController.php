@@ -2867,12 +2867,11 @@ class ReportBuilderController extends Controller
                 $q->whereIn('e.lc_type',[1,2]);//1=Sales Contract,2=ELC
             })
             ->when($input['report_type'] == 'export_outstanding',function($q){
-                $q->whereNull('ba.rdt');//1=Sales Contract,2=ELC
+                $q->where('e.dad_status',2)->whereIn('e.lc_type',[1,2]);//1=Sales Contract,2=ELC
             })
             ->when($input['report_type'] == 'export_sms_and_photo_sample_history',function($q){
                 $q->whereIn('e.lc_type',[3,4]);//3=SMS,4=Photo Sample
             })
-
             ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
                 $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
             })
@@ -2887,6 +2886,7 @@ class ReportBuilderController extends Controller
             });
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
+                dd($exports->where('e.bl_date','<=','2023-12-31')->count());
                 foreach ($input['export_search_dates'] as $value) {
                     // dd($value);
                     if(isset($input['export']) && $input['export'] == 'excel')
@@ -2908,6 +2908,8 @@ class ReportBuilderController extends Controller
                     });
                 }
             }
+
+            dd($exports->count());
             $exports = collect($exports->orderBy('e.id','asc')
             ->get())->map(function($p) use ($exp_po,$hs_codes){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];

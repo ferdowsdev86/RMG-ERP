@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Exceptions\UserDisplayableException;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +16,10 @@ class TrackingController extends Controller
 {
     public function poProductionGet()
     {
+        if (request()->has('po_no') && request()->has('action') && request()->action == 'download') {
+            return $this->poProductionPost(request());
+        }
+
         return view('production.tracking.index');
     }
 
@@ -40,8 +45,52 @@ class TrackingController extends Controller
                             ->join('mr_order_entry as moe', 'moe.order_id', 'dp.order_id')
                             ->where('po_no', $request->po_no)
                             ->orderBy('prod_date', 'desc')
-                            ->get()
-                            ->groupBy(['hr_unit_short_name', 'prod_date', 'hr_line_name', 'opr_name', 'status'])->values();
+                            ->get();
+                            
+
+        $type = 'web';
+        if ($request->has('type')) {
+            $type = request()->type;
+        }
+        
+        switch($type) {
+            case 'excel':
+            case 'csv':
+                return $this->_downloadResponse($po, $type);
+            default:
+                return $this->_webResponse($po);
+        }
+    }
+
+    private function _downloadResponse($po, $type = 'csv')
+    {
+        $extension = '.csv';
+
+        if ($type == 'excel') {
+            $extension = '.xlsx';
+        }
+
+        return (new FastExcel($po))->download('po-production-report-of-'.$po[0]->po_no.$extension, function($row) {
+            return [
+                'PRODUCTION DATE' => $row->prod_date,
+                'UNIT' => $row->hr_unit_short_name,
+                'LINE' => $row->hr_line_name,
+                'PO.' => $row->po_no,
+                'ORDER' => $row->order_code,
+                'STYLE' => $row->stl_no,
+                'COLOR NAME' => $row->clr_name,
+                'COLOR CODE' => $row->clr_code,
+                'QUANTITY' => $row->po_qty,
+                'OPERATION' => $row->opr_name,
+                'PRODUCTION QTY' => $row->prod_qty,
+                'STATUS' => $row->status
+            ];
+        });
+    }
+
+    private function _webResponse($po)
+    {
+        $po = $po->groupBy(['hr_unit_short_name', 'prod_date', 'hr_line_name', 'opr_name', 'status'])->values();
 
         $unitRowCount = 0;
         $dateRowCount = 0;
@@ -86,7 +135,7 @@ class TrackingController extends Controller
                 'row_count' => $unitRowCount,
             ];
         });
-        // dd($po);
+        
         return response()->json($po);
     }
 }

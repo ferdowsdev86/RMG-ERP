@@ -63,7 +63,7 @@
             <div class="row mt-3">
                 <div class="col-sm-12 col-md-12">
                     <div class="table-container">
-                        <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeAction">
+                        <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeOption" @contextmenu="handleContextMenu">
                             <thead>
                                 <tr>
                                     <th class="text-center table-title px-4 py-2" v-for="(column, index) in columns"
@@ -85,7 +85,7 @@
                                                 label="label"
                                                 :placeholder=column.title
                                                 class="table-select text-custom"
-                                                @input="filter(column.key, $event ? $event.label : null)"
+                                                @input="filter(column.key, $event ? $event.value : null)"
                                                 :style="{ width: column.width || '100px' }"
                                             ></v-select>
                                             <div class="btn-group column-hide-show" role="group" v-else-if="column.type === 'daterange'">
@@ -142,7 +142,7 @@
                                 <loader v-if="options.loader" :columns="columns" />
                                 <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                    <td :style="`text-align:${column.textAlign}`" @click.prevent="closeAction" @contextmenu="openDropDown($event, row_index)"
+                                    <td :style="`text-align:${column.textAlign}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
                                         v-for="(column, column_index) in columns" v-if="column.isVisible" :key="column_index">
                                         <template v-if="column.type === 'sl'">
                                             {{ options.meta.current_page > 1 ? options.meta.per_page * (options.meta.current_page - 1) + row_index + 1 : row_index + 1 }}
@@ -159,7 +159,10 @@
                                                 }}</span>
                                         </template>
                                         <template v-else-if="column.type === 'text' || column.type === 'select' || column.type === 'daterange'|| column.type === 'date'">
-                                            {{ row[column.key] }}
+                                            <span :class="column.className" v-if="typeof column.render === 'function'" v-html="column.render(row)"
+                                            ></span>
+                                            <span :class="column.className" v-else
+                                            >{{ row[column.key] }}</span>
                                         </template>
                                         <template v-else-if="column.type === 'link'">
                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -199,7 +202,9 @@
                                         </template>
                                         <template v-else-if="column.type === 'custom-html'">
                                             <span :class="column.className"
-                                                v-html="column.render(row)"></span>
+                                                v-if="typeof column.render === 'function'"
+                                                v-html="column.render(row)"
+                                            ></span>
                                         </template>
                                     </td>
                                 </tr>
@@ -328,8 +333,11 @@ export default {
     },
     computed: {},
     methods: {
+        handleContextMenu(event) {
+            event.stopPropagation();
+        },
         dateRangeFrom(event) {
-            event.preventDefault();
+            event.stopPropagation();
             const value = event.target.value;
             if(value){
                 if(!this.daterange.to){
@@ -338,20 +346,22 @@ export default {
             }
         },
         openDropDown(event, row_index) {
-            event.preventDefault();
-            this.closeAction();
-            const isFromBottom = event.clientY > window.innerHeight - 300;
-            var menus = document.querySelectorAll('.dropdown-menu');
-            menus.forEach((menu) => menu.classList.remove('show'));
-            var left = $(window).width() - (event.clientX + 90);
-            if (isFromBottom) {
-                $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "-240px" });
-            }else{
-                $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "0px" });
+            if (!event.target.classList.contains('dropdown-item') && !event.target.classList.contains('text-black')) {
+                event.preventDefault();
+                this.closeOption();
+                const isFromBottom = event.clientY > window.innerHeight - 300;
+                var menus = document.querySelectorAll('.dropdown-menu');
+                menus.forEach((menu) => menu.classList.remove('show'));
+                var left = $(window).width() - (event.clientX + 90);
+                if (isFromBottom) {
+                    $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "-240px" });
+                }else{
+                    $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "0px" });
+                }
+                document.getElementById('open-dropdown-' + row_index).classList.add('show');
             }
-            document.getElementById('open-dropdown-' + row_index).classList.add('show');
         },
-        closeAction() {
+        closeOption() {
             var menus = document.querySelectorAll('.dropdown-menu');
             menus.forEach((menu) => menu.classList.remove('show'));
         },
@@ -514,7 +524,7 @@ export default {
                 this.setOrderable(column.key, this.defaultOrder);
             }
         },
-        closeAction() {
+        closeOption() {
             let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
             for (let i = 0; i < dropdownCollection.length; ++i) {
                 let item = dropdownCollection[i];

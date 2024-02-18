@@ -2896,9 +2896,15 @@ class ReportBuilderController extends Controller
                         $value = json_decode($value);
                     }
 
-                    $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
+                    $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$input){
                         $column = ($value->search_key != 'rdt' ? "e." : "ba.").$value->search_key;
-                        $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                        if($input['report_type'] == 'export_outstanding')
+                        {
+                            $q->where($column,'<=',$value->from_value)->orderBy($column,'asc');
+                        }else{
+                            $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                        }
+
                     });
                 }
             }

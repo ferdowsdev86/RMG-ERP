@@ -43042,6 +43042,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: 'Vsl Sail',
         value: 'vessel_sail'
       }, {
+        key: 'BL Date',
+        value: 'bl_date'
+      }, {
         key: 'Shipping Bill Date',
         value: 'shipping_bill_date'
       }, {
@@ -44655,7 +44658,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       if (this.fields.report_type === 'import_monitoring') {
         this.availableColumn = [{
           sl: 1,
-          name: "ilc_number"
+          name: "unit"
         }, {
           sl: 2,
           name: "buyer"
@@ -44667,27 +44670,30 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "file_no"
         }, {
           sl: 5,
-          name: "supplier_name"
+          name: "ilc_number"
         }, {
           sl: 6,
-          name: "item"
+          name: "supplier_name"
         }, {
           sl: 7,
-          name: "lc_value"
+          name: "item"
         }, {
           sl: 8,
-          name: "fabric_qty"
+          name: "lc_value"
         }, {
           sl: 9,
-          name: "consignment_value"
+          name: "fabric_qty"
         }, {
           sl: 10,
-          name: "acceptance_value"
+          name: "consignment_value"
         }, {
           sl: 11,
-          name: "paid_amount"
+          name: "acceptance_value"
         }, {
           sl: 12,
+          name: "paid_amount"
+        }, {
+          sl: 13,
           name: "payment_date"
         }];
         this.fields.columns = this.availableColumn;
@@ -44723,207 +44729,210 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.columnSection = true;
         this.availableColumn = [{
           sl: 1,
-          name: "file_no"
+          name: "unit"
         }, {
           sl: 2,
-          name: "buyer"
+          name: "file_no"
         }, {
           sl: 3,
-          name: "bank"
+          name: "buyer"
         }, {
           sl: 4,
-          name: "invoice_no"
+          name: "bank"
         }, {
           sl: 5,
-          name: "invoice_date"
+          name: "invoice_no"
         }, {
           sl: 6,
-          name: "exp_no"
+          name: "invoice_date"
         }, {
           sl: 7,
-          name: "exp_date"
+          name: "exp_no"
         }, {
           sl: 8,
-          name: "elc_no"
+          name: "exp_date"
         }, {
           sl: 9,
-          name: "item"
+          name: "elc_no"
         }, {
           sl: 10,
-          name: "garment_description"
+          name: "item"
         }, {
           sl: 11,
-          name: "fabric_description"
+          name: "garment_description"
         }, {
           sl: 12,
-          name: "hs_code"
+          name: "fabric_description"
         }, {
           sl: 13,
-          name: "pkg"
+          name: "hs_code"
         }, {
           sl: 14,
-          name: "cbm"
+          name: "pkg"
         }, {
           sl: 15,
-          name: "gross_weight"
+          name: "cbm"
         }, {
           sl: 16,
-          name: "net_weight"
+          name: "gross_weight"
         }, {
           sl: 17,
-          name: "qty"
+          name: "net_weight"
         }, {
           sl: 18,
-          name: "value"
+          name: "qty"
         }, {
           sl: 19,
-          name: "shipping_mode"
+          name: "value"
         }, {
           sl: 20,
-          name: "destination"
+          name: "shipping_mode"
         }, {
           sl: 21,
-          name: "ex_factory_date"
+          name: "destination"
         }, {
           sl: 22,
-          name: "vessel_sail"
+          name: "ex_factory_date"
         }, {
           sl: 23,
-          name: "staffing_date"
+          name: "vessel_sail"
         }, {
           sl: 24,
-          name: "eta_bd"
+          name: "staffing_date"
         }, {
           sl: 25,
-          name: "etd_bd"
+          name: "eta_bd"
         }, {
           sl: 26,
-          name: "mother_voyage_no"
+          name: "etd_bd"
         }, {
           sl: 27,
-          name: "mother_vessel"
+          name: "mother_voyage_no"
         }, {
           sl: 28,
-          name: "feeder_voyage_no"
+          name: "mother_vessel"
         }, {
           sl: 29,
-          name: "feeder_vessel"
+          name: "feeder_voyage_no"
         }, {
           sl: 30,
-          name: "forwarder_name"
+          name: "feeder_vessel"
         }, {
           sl: 31,
-          name: "shipping_company"
+          name: "forwarder_name"
         }, {
           sl: 32,
-          name: "examine_date"
+          name: "shipping_company"
         }, {
           sl: 33,
-          name: "assessment_date"
+          name: "examine_date"
         }, {
           sl: 34,
-          name: "bl_no"
+          name: "assessment_date"
         }, {
           sl: 35,
-          name: "bl_date"
+          name: "bl_no"
         }, {
           sl: 36,
-          name: "feeder_mode"
+          name: "bl_date"
         }, {
           sl: 37,
-          name: "hub"
+          name: "feeder_mode"
         }, {
           sl: 38,
-          name: "etd_hub"
+          name: "hub"
         }, {
           sl: 39,
-          name: "eta_dest"
+          name: "etd_hub"
         }, {
           sl: 40,
-          name: "cus_noting"
+          name: "eta_dest"
         }, {
           sl: 41,
-          name: "vessel_berth"
+          name: "cus_noting"
         }, {
           sl: 42,
-          name: "ship_bill_no"
+          name: "vessel_berth"
         }, {
           sl: 43,
-          name: "ship_bill_date"
+          name: "ship_bill_no"
         }, {
           sl: 44,
-          name: "fcr_no"
+          name: "ship_bill_date"
         }, {
           sl: 45,
-          name: "fcr_date"
+          name: "fcr_no"
         }, {
           sl: 46,
-          name: "courier_no"
+          name: "fcr_date"
         }, {
           sl: 47,
-          name: "courier_date"
+          name: "courier_no"
         }, {
           sl: 48,
-          name: "doc_sub_to_buyer"
+          name: "courier_date"
         }, {
           sl: 49,
-          name: "payment_sub_date"
+          name: "doc_sub_to_buyer"
         }, {
           sl: 50,
-          name: "bl_surrender_date"
+          name: "payment_sub_date"
         }, {
           sl: 51,
-          name: "bank_sub_date"
+          name: "bl_surrender_date"
         }, {
           sl: 52,
-          name: "bank_bill_no"
+          name: "bank_sub_date"
         }, {
           sl: 53,
-          name: "payment_due_date"
+          name: "bank_bill_no"
         }, {
           sl: 54,
-          name: "statement_date"
+          name: "payment_due_date"
         }, {
           sl: 55,
-          name: "freight_charge_bdt"
+          name: "statement_date"
         }, {
           sl: 56,
-          name: "freight_exc_rate"
+          name: "freight_charge_bdt"
         }, {
           sl: 57,
-          name: "freight_charge_usd"
+          name: "freight_exc_rate"
         }, {
           sl: 58,
-          name: "insurance_no"
+          name: "freight_charge_usd"
         }, {
           sl: 59,
-          name: "insurance_charge_bdt"
+          name: "insurance_no"
         }, {
           sl: 60,
-          name: "insurance_exc_rate"
+          name: "insurance_charge_bdt"
         }, {
           sl: 61,
-          name: "insurance_charge_usd"
+          name: "insurance_exc_rate"
         }, {
           sl: 62,
-          name: "ram"
+          name: "insurance_charge_usd"
         }, {
           sl: 63,
-          name: "fc_amount"
+          name: "ram"
         }, {
           sl: 64,
-          name: "cd_amount"
+          name: "fc_amount"
         }, {
           sl: 65,
-          name: "fcy_amount"
+          name: "cd_amount"
         }, {
           sl: 66,
-          name: "fcc_charge"
+          name: "fcy_amount"
         }, {
           sl: 67,
-          name: "ex_rate"
+          name: "fcc_charge"
         }, {
           sl: 68,
+          name: "ex_rate"
+        }, {
+          sl: 69,
           name: "rdt"
         }];
         this.fields.columns = this.availableColumn;
@@ -174549,7 +174558,39 @@ var render = function render() {
     return [_c("div", {
       key: i,
       staticClass: "col-md-12"
-    }, [_c("div", {
+    }, [_vm.fields.report_type === "export_outstanding" ? [_c("div", {
+      staticClass: "form-group has-float-label"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: dates.from_value,
+        expression: "dates.from_value"
+      }],
+      staticClass: "report_date datepicker form-control",
+      attrs: {
+        type: "date",
+        id: dates.from_value,
+        placeholder: "Y-m-d",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: dates.from_value
+      },
+      on: {
+        change: function change($event) {
+          return _vm.setExportFromDate(i);
+        },
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(dates, "from_value", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": dates.from_value
+      }
+    }, [_vm._v(_vm._s(dates.from_key.replace("From", "")))])])] : [_c("div", {
       staticClass: "row"
     }, [_c("div", {
       staticClass: "col py-0"
@@ -174619,7 +174660,7 @@ var render = function render() {
       attrs: {
         "for": dates.to_value
       }
-    }, [_vm._v(_vm._s(dates.to_key))])])])])])];
+    }, [_vm._v(_vm._s(dates.to_key))])])])])]], 2)];
   })], 2) : _vm._e(), _vm._v(" "), _vm.columnSection ? _c("div", {
     staticClass: "column_section"
   }, [_c("hr", {

@@ -2684,8 +2684,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   computed: {},
   methods: (_methods = {
+    handleContextMenu: function handleContextMenu(event) {
+      event.stopPropagation();
+    },
     dateRangeFrom: function dateRangeFrom(event) {
-      event.preventDefault();
+      event.stopPropagation();
       var value = event.target.value;
       if (value) {
         if (!this.daterange.to) {
@@ -2694,28 +2697,30 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     openDropDown: function openDropDown(event, row_index) {
-      event.preventDefault();
-      this.closeAction();
-      var isFromBottom = event.clientY > window.innerHeight - 300;
-      var menus = document.querySelectorAll('.dropdown-menu');
-      menus.forEach(function (menu) {
-        return menu.classList.remove('show');
-      });
-      var left = $(window).width() - (event.clientX + 90);
-      if (isFromBottom) {
-        $("#open-dropdown-" + row_index).css({
-          "left": -left + "px",
-          "top": "-240px"
+      if (!event.target.classList.contains('dropdown-item') && !event.target.classList.contains('text-black')) {
+        event.preventDefault();
+        this.closeOption();
+        var isFromBottom = event.clientY > window.innerHeight - 300;
+        var menus = document.querySelectorAll('.dropdown-menu');
+        menus.forEach(function (menu) {
+          return menu.classList.remove('show');
         });
-      } else {
-        $("#open-dropdown-" + row_index).css({
-          "left": -left + "px",
-          "top": "0px"
-        });
+        var left = $(window).width() - (event.clientX + 90);
+        if (isFromBottom) {
+          $("#open-dropdown-" + row_index).css({
+            "left": -left + "px",
+            "top": "-240px"
+          });
+        } else {
+          $("#open-dropdown-" + row_index).css({
+            "left": -left + "px",
+            "top": "0px"
+          });
+        }
+        document.getElementById('open-dropdown-' + row_index).classList.add('show');
       }
-      document.getElementById('open-dropdown-' + row_index).classList.add('show');
     },
-    closeAction: function closeAction() {
+    closeOption: function closeOption() {
       var menus = document.querySelectorAll('.dropdown-menu');
       menus.forEach(function (menu) {
         return menu.classList.remove('show');
@@ -2938,7 +2943,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.defaultOrder = "";
       this.setOrderable(column.key, this.defaultOrder);
     }
-  }), _defineProperty(_methods, "closeAction", function closeAction() {
+  }), _defineProperty(_methods, "closeOption", function closeOption() {
     var dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
     for (var i = 0; i < dropdownCollection.length; ++i) {
       var item = dropdownCollection[i];
@@ -20652,7 +20657,7 @@ __webpack_require__.r(__webpack_exports__);
   components: {
     DataTable: _DataTable_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
-  props: ['attributes', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
+  props: ['attributes', 'buyer_list', 'countries', 'colors', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
   data: function data() {
     var _this = this;
     return {
@@ -20683,21 +20688,27 @@ __webpack_require__.r(__webpack_exports__);
         title: "Unit",
         type: "select",
         options: [],
-        key: "hr_unit_name",
+        key: "unit_id",
         isVisible: true,
         isFilter: true,
         orderable: true,
         textAlign: 'center',
-        width: '100px'
+        width: '100px',
+        render: function render(row) {
+          return _this.attributes[row.unit_id];
+        }
       }, {
         title: "Buyer",
         type: "text",
-        key: "b_shortname",
+        key: "mr_buyer_b_id",
         isVisible: true,
         isFilter: true,
         orderable: true,
         textAlign: 'center',
-        width: '45px'
+        width: '45px',
+        render: function render(row) {
+          return _this.buyer_list[row.mr_buyer_b_id];
+        }
       }, {
         title: "Style Season",
         type: "text",
@@ -20718,20 +20729,26 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         title: "Color",
         type: "text",
-        key: "clr_name",
+        key: "clr_id",
         isVisible: true,
         isFilter: true,
         orderable: true,
         textAlign: 'center',
-        width: '60px'
+        width: '60px',
+        render: function render(row) {
+          return _this.colors[row.clr_id];
+        }
       }, {
         title: "Country",
         type: "text",
-        key: "cnt_name",
+        key: "po_delivery_country",
         isVisible: true,
         isFilter: true,
         orderable: true,
-        textAlign: 'center'
+        textAlign: 'center',
+        render: function render(row) {
+          return _this.countries[row.po_delivery_country];
+        }
       }, {
         title: "Qty",
         type: "text",
@@ -20744,7 +20761,7 @@ __webpack_require__.r(__webpack_exports__);
         title: "Value",
         type: "text",
         key: "country_fob",
-        isVisible: true,
+        isVisible: false,
         isFilter: false,
         orderable: true,
         textAlign: 'center'
@@ -20880,13 +20897,20 @@ __webpack_require__.r(__webpack_exports__);
   },
   created: function created() {
     var _this2 = this;
-    this.columns[2].options = Object.keys(this.attributes).map(function (key) {
-      return {
-        value: key,
-        label: _this2.attributes[key]
-      };
+    var unitColumn = this.columns.find(function (column) {
+      return column.key === 'unit_id';
     });
+    if (unitColumn) {
+      unitColumn.options = Object.keys(this.attributes).map(function (key) {
+        return {
+          value: key,
+          label: _this2.attributes[key]
+        };
+      });
+    }
+    // console.log("buyer_list", buyer_list);
   },
+
   computed: {},
   methods: {
     poSyncAction: function poSyncAction(data, k) {
@@ -36180,7 +36204,8 @@ var render = function render() {
       id: "app-table"
     },
     on: {
-      click: _vm.closeAction
+      click: _vm.closeOption,
+      contextmenu: _vm.handleContextMenu
     }
   }, [_c("thead", [_c("tr", _vm._l(_vm.columns, function (column, index) {
     return column.isVisible ? _c("th", {
@@ -36214,7 +36239,7 @@ var render = function render() {
       },
       on: {
         input: function input($event) {
-          return _vm.filter(column.key, $event ? $event.label : null);
+          return _vm.filter(column.key, $event ? $event.value : null);
         }
       }
     }) : column.type === "daterange" ? _c("div", {
@@ -36354,10 +36379,7 @@ var render = function render() {
         key: column_index,
         style: "text-align:".concat(column.textAlign),
         on: {
-          click: function click($event) {
-            $event.preventDefault();
-            return _vm.closeAction.apply(null, arguments);
-          },
+          click: _vm.closeOption,
           contextmenu: function contextmenu($event) {
             return _vm.openDropDown($event, row_index);
           }
@@ -36371,7 +36393,14 @@ var render = function render() {
         attrs: {
           type: "span"
         }
-      }, [_vm._v(_vm._s(row[column.key] ? "Exist" : "Not Exist"))])] : column.type === "text" || column.type === "select" || column.type === "daterange" || column.type === "date" ? [_vm._v("\n                                        " + _vm._s(row[column.key]) + "\n                                    ")] : column.type === "link" ? [_c("a", {
+      }, [_vm._v(_vm._s(row[column.key] ? "Exist" : "Not Exist"))])] : column.type === "text" || column.type === "select" || column.type === "daterange" || column.type === "date" ? [typeof column.render === "function" ? _c("span", {
+        "class": column.className,
+        domProps: {
+          innerHTML: _vm._s(column.render(row))
+        }
+      }) : _c("span", {
+        "class": column.className
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
@@ -36432,12 +36461,12 @@ var render = function render() {
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
         }, [_vm._v(_vm._s(action.label))])]) : _vm._e()]);
-      }), 0)])] : column.type === "custom-html" ? [_c("span", {
+      }), 0)])] : column.type === "custom-html" ? [typeof column.render === "function" ? _c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.render(row))
         }
-      })] : _vm._e()], 2) : _vm._e();
+      }) : _vm._e()] : _vm._e()], 2) : _vm._e();
     }), 0);
   }), _vm._v(" "), !_vm.options.loader && _vm.options.responseData.length == 0 ? _c("tr", [_c("td", {
     attrs: {

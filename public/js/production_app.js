@@ -55480,7 +55480,25 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  })])])])]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  })])])]), _vm._v(" "), _vm.prodData.length > 0 ? _c("div", {
+    staticClass: "col-7 pb-0 pl-0 align-self-end"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-outline-primary rounded-pill mb-3 pull-right",
+    attrs: {
+      target: "_blank",
+      href: "".concat(_vm.url, "/production/po-production-tracking?po_no=").concat(_vm.fields.po_no, "&action=download&type=excel")
+    }
+  }, [_c("i", {
+    staticClass: "las la-file-excel"
+  }), _vm._v(" Excel")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-outline-info rounded-pill mb-3 mr-3 pull-right",
+    attrs: {
+      target: "_blank",
+      href: "".concat(_vm.url, "/production/po-production-tracking?po_no=").concat(_vm.fields.po_no, "&action=download&type=csv")
+    }
+  }, [_c("i", {
+    staticClass: "las la-file-csv"
+  }), _vm._v(" CSV")])]) : _vm._e()]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "accordion-details"
   }, [_c("div", {
     staticClass: "panel"

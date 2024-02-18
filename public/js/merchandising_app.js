@@ -26855,41 +26855,19 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: 'Working Hours',
-        value: 'working_hour',
+        text: 'CPM',
+        value: 'cpm',
         align: 'center',
         width: '15%',
         filterable: true,
         divider: true
-      }, {
-        text: 'Working Days',
-        value: 'working_day',
-        align: 'center',
-        width: '15%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Manpower',
-        value: 'manpower',
-        align: 'center',
-        width: '15%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Effeciency',
-        value: 'effecienty',
-        align: 'center',
-        width: '15%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Avg. SMV',
-        value: 'avg_smv',
-        align: 'center',
-        width: '15%',
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // { text: 'Working Hours', value: 'working_hour', align: 'center', width: '15%',filterable: true ,divider: true},
+      // { text: 'Working Days', value: 'working_day', align: 'center', width: '15%',filterable: true ,divider: true},
+      // { text: 'Manpower', value: 'manpower', align: 'center', width: '15%',filterable: true ,divider: true},
+      // { text: 'Effeciency', value: 'effecienty', align: 'center', width: '15%',filterable: true ,divider: true},
+      // { text: 'Avg. SMV', value: 'avg_smv', align: 'center', width: '15%',filterable: true ,divider: true},
+      {
         text: 'Actions',
         value: 'actions',
         width: '25%',
@@ -26967,12 +26945,14 @@ __webpack_require__.r(__webpack_exports__);
         hr_unit_id: "",
         month: "",
         year: "",
-        working_hour: "",
-        working_day: "",
-        manpower: "",
-        effecienty: "",
-        avg_smv: ""
+        cpm: ""
+        // working_hour:"",
+        // working_day:"",
+        // manpower:"",
+        // effecienty:"",
+        // avg_smv:""
       };
+
       this.errors = {};
       this.dialog = true;
       this.modalType = 'Add';
@@ -26984,11 +26964,12 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.hr_unit_id = data.hr_unit_id;
       this.fields.month = data.month;
       this.fields.year = data.year;
-      this.fields.working_hour = data.working_hour;
-      this.fields.working_day = data.working_day;
-      this.fields.manpower = data.manpower;
-      this.fields.effecienty = data.effecienty;
-      this.fields.avg_smv = data.avg_smv;
+      this.fields.cpm = data.cpm;
+      // this.fields.working_hour= data.working_hour;
+      // this.fields.working_day= data.working_day;
+      // this.fields.manpower= data.manpower;
+      // this.fields.effecienty= data.effecienty;
+      // this.fields.avg_smv= data.avg_smv;
       this.fields.index = k;
       this.dialog = true;
       this.modalType = 'Edit';
@@ -27003,11 +26984,12 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].unit.hr_unit_short_name = response.data.value.unit.hr_unit_short_name;
             _this2.filteredData[k].month_name = response.data.value.month_name;
             _this2.filteredData[k].year = response.data.value.year;
-            _this2.filteredData[k].working_hour = response.data.value.working_hour;
-            _this2.filteredData[k].working_day = response.data.value.working_day;
-            _this2.filteredData[k].manpower = response.data.value.manpower;
-            _this2.filteredData[k].effecienty = response.data.value.effecienty;
-            _this2.filteredData[k].avg_smv = response.data.value.avg_smv;
+            _this2.filteredData[k].cpm = response.data.value.cpm;
+            // this.filteredData[k].working_hour = response.data.value.working_hour;
+            // this.filteredData[k].working_day = response.data.value.working_day;
+            // this.filteredData[k].manpower = response.data.value.manpower;
+            // this.filteredData[k].effecienty = response.data.value.effecienty;
+            // this.filteredData[k].avg_smv = response.data.value.avg_smv;
             _this2.dialog = false;
           }
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
@@ -88376,156 +88358,32 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.working_hour,
-      expression: "fields.working_hour"
+      value: _vm.fields.cpm,
+      expression: "fields.cpm"
     }],
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "working_hour",
+      id: "cpm",
       autocomplete: "off",
       required: ""
     },
     domProps: {
-      value: _vm.fields.working_hour
+      value: _vm.fields.cpm
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "working_hour", $event.target.value);
+        _vm.$set(_vm.fields, "cpm", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "working_hour"
+      "for": "cpm"
     }
-  }, [_vm._v("Working Hour ")]), _vm._v(" "), _vm.errors.working_hour ? _c("small", {
+  }, [_vm._v("CPM ")]), _vm._v(" "), _vm.errors.cpm ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.working_hour[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "form-group col-md-6 has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.working_day,
-      expression: "fields.working_day"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "working_day",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.fields.working_day
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "working_day", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "working_day"
-    }
-  }, [_vm._v("Working Day")]), _vm._v(" "), _vm.errors.working_day ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.working_day[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "form-group col-md-6 has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.manpower,
-      expression: "fields.manpower"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "manpower",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.fields.manpower
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "manpower", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "manpower"
-    }
-  }, [_vm._v("Manpower")]), _vm._v(" "), _vm.errors.manpower ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.manpower[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "form-group col-md-6 has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.effecienty,
-      expression: "fields.effecienty"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "effecienty",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.fields.effecienty
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "effecienty", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "effecienty"
-    }
-  }, [_vm._v("Efficiency")]), _vm._v(" "), _vm.errors.effecienty ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.effecienty[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "form-group col-md-6 has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.avg_smv,
-      expression: "fields.avg_smv"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "avg_smv",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.fields.avg_smv
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "avg_smv", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "avg_smv"
-    }
-  }, [_vm._v("Avg. SMV")]), _vm._v(" "), _vm.errors.avg_smv ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.avg_smv[0]))]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.cpm[0]))]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",

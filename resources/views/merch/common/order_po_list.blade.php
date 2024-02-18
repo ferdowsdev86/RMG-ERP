@@ -132,7 +132,9 @@
                                 @if($po->sent_commercial != 1)
                                     <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
                                 @endif
-                                @if($po->sent_commercial != 1 && $po->lock_status != 1)
+                                @if(isset($po->po_plan) && $po->po_plan != 0)
+                                <a data-toggle="tooltip" data-placement="top" title="{{ $po->error_message }}" data-original-title="{{ $po->error_message }}"><i class="las la-check-circle text-green f-25"></i></a>
+                                @elseif($po->sent_commercial != 1 && $po->lock_status != 1)
                                     @if(auth()->user()->canany(['PO Delete']))
                                     <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
                                        if(confirm('Are you really want to delete?')){
@@ -145,9 +147,9 @@
                                     </form>
                                     @endif
                                 @elseif($po->lock_status == 1)
-                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Booking Completed"><i class="las la-check-circle text-green f-25"></i></a>
+                                <a data-toggle="tooltip" data-placement="top" title="PO Booking Completed" data-original-title="PO Booking Completed"><i class="las la-check-circle text-green f-25"></i></a>
                                 @else
-                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
+                                <a data-toggle="tooltip" data-placement="top" title="PO sent to commercial" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                                 @endif
                             @endif
                         </td>

@@ -22567,7 +22567,9 @@ __webpack_require__.r(__webpack_exports__);
       grandTotalInSummary: 0,
       grandtotalOutSummary: 0,
       grandTotalTillTodayInSummary: 0,
-      grandTotalTillTodayOutSummary: 0
+      grandTotalTillTodayOutSummary: 0,
+      excelInProgress: false,
+      excelDownloaded: false
     };
   },
   computed: {},
@@ -22622,6 +22624,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     downloadExcel: function downloadExcel() {
       var _this2 = this;
+      this.excelInProgress = true;
+      this.excelDownloaded = false;
       var query = $.param(this.fields);
       if (this.fields.unit_id === null) {
         $.notify("Please Select Unit", "error");
@@ -22633,9 +22637,14 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.action = 'excel';
         axios.post(this.url + "/production-tracking/sewing_wip_report_new", this.fields).then(function (response) {
           window.open(_this2.url + "/production-tracking/sewing_wip_report_download", "_blank");
+          _this2.excelInProgress = false;
+          _this2.excelDownloaded = true;
         })["catch"](function (error) {
+          _this2.excelInProgress = false;
           console.log(error);
           _this2.errors = true;
+        })["finally"](function () {
+          _this2.excelDownloaded = false;
         });
       }
     },
@@ -55471,7 +55480,25 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  })])])])]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  })])])]), _vm._v(" "), _vm.prodData.length > 0 ? _c("div", {
+    staticClass: "col-7 pb-0 pl-0 align-self-end"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-outline-primary rounded-pill mb-3 pull-right",
+    attrs: {
+      target: "_blank",
+      href: "".concat(_vm.url, "/production/po-production-tracking?po_no=").concat(_vm.fields.po_no, "&action=download&type=excel")
+    }
+  }, [_c("i", {
+    staticClass: "las la-file-excel"
+  }), _vm._v(" Excel")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-outline-info rounded-pill mb-3 mr-3 pull-right",
+    attrs: {
+      target: "_blank",
+      href: "".concat(_vm.url, "/production/po-production-tracking?po_no=").concat(_vm.fields.po_no, "&action=download&type=csv")
+    }
+  }, [_c("i", {
+    staticClass: "las la-file-csv"
+  }), _vm._v(" CSV")])]) : _vm._e()]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "accordion-details"
   }, [_c("div", {
     staticClass: "panel"
@@ -59671,7 +59698,25 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
-  })])]), _vm._v(" "), _c("div", {
+  })]), _vm._v(" "), _vm.excelInProgress ? _c("div", {
+    staticClass: "alert alert-info",
+    staticStyle: {
+      width: "200px",
+      "float": "right",
+      margin: "0",
+      padding: "0 10px",
+      "font-weight": "700"
+    }
+  }, [_vm._v("Processing...")]) : _vm._e(), _vm._v(" "), _vm.excelDownloaded ? _c("div", {
+    staticClass: "alert alert-success",
+    staticStyle: {
+      width: "200px",
+      "float": "right",
+      margin: "0",
+      padding: "0 10px",
+      "font-weight": "700"
+    }
+  }, [_vm._v("Completed!")]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6",
     staticStyle: {
       width: "50%",

@@ -34,6 +34,7 @@ class BankAccount extends Model
         'bank_id',
         'unit_id',
         'bat_id',
+        'fdr_status'
     ];
 
     protected $dates = [

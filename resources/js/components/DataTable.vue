@@ -66,7 +66,7 @@
                         <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeOption" @contextmenu="handleContextMenu">
                             <thead>
                                 <tr>
-                                    <th class="text-center table-title px-4 py-2" v-for="(column, index) in columns"
+                                    <th class="text-center table-title pr-4" v-for="(column, index) in columns"
                                         v-if="column.isVisible" :key="index">
 
                                         <template v-if="column.isFilter">
@@ -74,7 +74,7 @@
                                                 v-if="column.type === 'text' || column.type === 'date'" 
                                                 :type="column.type"
                                                 :placeholder="column.title" 
-                                                :style="{ width: column.width || '60px' }"
+                                                :style="{ width: column.width || '100%' }"
                                                 class="bg-white filter-input" 
                                                 @input="filter(column.key, $event.target.value)"
                                                 ref="inputRef"
@@ -86,7 +86,7 @@
                                                 :placeholder=column.title
                                                 class="table-select text-custom"
                                                 @input="filter(column.key, $event ? $event.value : null)"
-                                                :style="{ width: column.width || '100px' }"
+                                                :style="{ width: column.width || '100%' }"
                                             ></v-select>
                                             <div class="btn-group column-hide-show" role="group" v-else-if="column.type === 'daterange'">
                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -161,6 +161,9 @@
                                         <template v-else-if="column.type === 'text' || column.type === 'select' || column.type === 'daterange'|| column.type === 'date'">
                                             <span :class="column.className" v-if="typeof column.render === 'function'" v-html="column.render(row)"
                                             ></span>
+                                            <span :class="column.className" v-else-if="column.limit">
+                                                {{ row[column.key] ? (row[column.key].length > column.limit ? row[column.key].substring(0, column.limit) + '...' : row[column.key]) : '' }}
+                                            </span>
                                             <span :class="column.className" v-else
                                             >{{ row[column.key] }}</span>
                                         </template>
@@ -468,7 +471,7 @@ export default {
                 })
                 .then((res) => {
                     if (res.data.download) {
-                        window.open(res.data.download, '_blank');
+                        window.open(window.location.origin + '/' + res.data.download, '_blank');
                     }else if (res.data.html) {
                         const printWindow = window.open('', '_blank');
                         printWindow.document.write(res.data.html);

@@ -792,7 +792,7 @@ class CutPlanController extends Controller
                             'st_marker_no' => $marker['st_marker_no'],
                             'shrinkage' => $marker['shrinkage'],
                             'shades' => json_encode($marker['shades']),
-                            'st_total_plies' => $marker['st_total_plies'],
+                            // 'st_total_plies' => $marker['st_total_plies'],
                             'st_date' => date('Y-m-d'),
                         ];
 

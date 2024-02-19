@@ -924,8 +924,8 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'advance_category_id' => $advance_category_id,
                 'notes' => (empty($notes) ? $code : $notes),
                 'is_manual' => $is_manual,
-                'subject_type' => isset($optional_data['subject_type']) ? $optional_data['subject_type'] : [],
-                'source_point' => isset($optional_data['source_point']) ? $optional_data['source_point'] : [],
+                'subject_type' => isset($optional_data['subject_type']) ? $optional_data['subject_type'] : '',
+                'source_point' => isset($optional_data['source_point']) ? $optional_data['source_point'] : '',
             ]);
 
             reviewStatus($entry, true);

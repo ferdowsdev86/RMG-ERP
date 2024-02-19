@@ -468,7 +468,7 @@ export default {
                 })
                 .then((res) => {
                     if (res.data.download) {
-                        window.open(res.data.download, '_blank');
+                        window.open(window.location.origin + '/' + res.data.download, '_blank');
                     }else if (res.data.html) {
                         const printWindow = window.open('', '_blank');
                         printWindow.document.write(res.data.html);

@@ -148,34 +148,46 @@ class POController extends Controller
                     $q->whereBetween('po_ex_fty', [$range['from'], $range['to']]);
                 }
             });
-            
+
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+
         if($request->export == 'excel'){
-            $exportedFilePath = (new FastExcel($query->get()))->export('PO-List.xlsx', function($row) {
+            $exportedFilePath = (new FastExcel($query->get()))->export('PO-List.xlsx', function($row) use ($unitList, $buyerList, $countries, $colors) {
                 return [
                     'Order No' => $row->order_code,
-                    'Unit' => $row->hr_unit_name,
-                    'Buyer' => $row->b_name,
+                    'Unit' => $unitList[$row->unit_id],
+                    'Buyer' => $buyerList[$row->mr_buyer_b_id],
                     'Style Season' => $row->stl_no,
                     'PO No' => $row->po_no,
-                    'Color' => $row->clr_name,
-                    'Country' => $row->cnt_name,
+                    'Color' => $colors[$row->clr_id],
+                    'Country' => $countries[$row->po_delivery_country],
                     'Qty' => $row->po_qty,
                     'Value' => $row->country_fob,
                     'Price' => $row->selling_fob,
                     'Ex-fty' => $row->po_ex_fty,
-                    'Status' => $row->po_status,
-                    'Sent Commercial' => $row->sent_commercial
-                ];
+                    'Sent Commercial' => ($row->sent_commercial == 1 && $row->po_status == 0)
+                                         ? 'PO Sent Commercial'
+                                         : (($row->sent_commercial == 2 && $row->po_status == 2)
+                                            ? 'Commercial return for Shipment Issue'
+                                            : 'PO Not Sent Commercial')
+                ];                
             });
-            $explodedPath = explode('/', $exportedFilePath);
-            $fileName = $explodedPath[count($explodedPath) - 1];
-            return response()->json(['download' => config('app.url').'/'.$fileName]);
+            return response()->json(['download' => 'PO-List.xlsx']);
         } elseif ($request->export == 'print') {
-            $columns = json_decode(request()->get('columns'), true);
+            $columns = json_decode(request()->get('columns'), true); 
+            foreach ($columns as $key => $column) {
+                if (isset($column['key']) && $column['key'] == 'po_status') {
+                    unset($columns[$key]);
+                    break;
+                }
+            }
             $data = $query->get();
-            $output = view('common.dataTablePrint', compact('data', 'columns'))->render();
+            $output = view('common.dataTablePrint', compact('data', 'columns', 'unitList', 'buyerList', 'countries', 'colors'))->render();
             return response()->json(['html' => $output]);
-        }               
+        }                      
 
         $perPage = $request->filled('per_page') ? $request->per_page : 20;
 

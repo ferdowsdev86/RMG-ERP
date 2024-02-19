@@ -1086,7 +1086,6 @@ export default {
         },
     },
 
-
     methods: {
         selectAll(event)
         {

@@ -344,8 +344,9 @@
                         	<div class="col-sm-12">
                         		<div class="row">
                         			<div class="col-sm-2">
+                        				<input type="hidden" name="po_plan" value="{{ $po->po_plan }}">
                         				@if($po->sent_commercial != 1)
-	                        				@if(isset($po->po_plan) && $po->po_plan != 0)
+	                        				@if(isset($po->po_plan) && $po->po_plan == 2)
 	                        				<q class="text-red">Size quantity cannot be changed, as {{ $po->error_message }}</q>
 	                        				@else
 	                        				<button type="button" class="btn btn-primary btn-sm font-12" data-toggle="modal" data-target="#exampleModal">
@@ -356,6 +357,7 @@
 									</div>
 									<div class="col-md-2 pr-0">
 										<div class="form-group has-float-label mb-0">
+
 											<input type="text" name="buyer_contract" id="buyer_contract" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->buyer_contract }}" placeholder="Enter Buyer Contract">
                                     		<label for="buyer_contract"> Buyer Contract </label>
 										</div>

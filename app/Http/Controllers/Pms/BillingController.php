@@ -64,12 +64,12 @@ class BillingController extends Controller
                 'relPoAttachment'
             ])
                 ->where('is_send', 'yes')
-                // ->whereHas('relGoodReceiveNote',function ($query){
-                //     $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
-                // })
-                // ->whereHas('relGoodsReceivedItemStockIn', function($query){
-                //     return $query->where('is_grn_complete','yes')->where('total_amount', '>', 0);
-                // })
+                ->whereHas('relGoodReceiveNote',function ($query){
+                    $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
+                })
+                ->whereHas('relGoodsReceivedItemStockIn', function($query){
+                    return $query->where('is_grn_complete','yes')->where('total_amount', '>', 0);
+                })
                 ->when(request()->has('from_date') && !empty(request()->get('from_date')), function ($query) {
                     return $query->whereDate('po_date', '>=', date('Y-m-d', strtotime(request()->get('from_date'))));
                 })
@@ -292,7 +292,6 @@ class BillingController extends Controller
             ->first();
 
 
-
         if ($po->relQuotation->type == 'direct-purchase') {
             return view('pms.backend.pages.billing.direct-purchase._ito_po_attachement_form', compact('po', 'po_bill'));
         }
@@ -380,7 +379,7 @@ class BillingController extends Controller
             foreach ($purchaseOrder->purchaseOrderRequisitions as $value) {
                 $requisition[] = $value->requisition->reference_no;
             }
-            
+
             return viewMPDF('pms.backend.pages.billing.po-invoice-pdf', [
                 'title' => $title,
                 'purchaseOrder' => $purchaseOrder,

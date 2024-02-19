@@ -360,7 +360,7 @@ class CutPlanController extends Controller
         }
 
         // marker wise max statement
-        $markerStatus = collect($markers)->where('id', 60)->groupBy('id', true)->map(function($q){
+        $markerStatus = collect($markers)->groupBy('id', true)->map(function($q){
             $maxCutPlan = $q->sortByDesc('id')->first();
             if(count($maxCutPlan->statements) > 0){
                 $maxStatement = collect($maxCutPlan->statements)->sortByDesc('id')->first();

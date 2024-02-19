@@ -360,16 +360,26 @@ class CutPlanController extends Controller
         }
 
         // marker wise max statement
-        $markerStatus = collect($markers)->groupBy('id', true)->map(function($q){
+        $markerStatus = collect($markers)->where('id', 60)->groupBy('id', true)->map(function($q){
             $maxCutPlan = $q->sortByDesc('id')->first();
             if(count($maxCutPlan->statements) > 0){
                 $maxStatement = collect($maxCutPlan->statements)->sortByDesc('id')->first();
+                if(count($maxStatement->shades) == 0){
+                    $lockFlag = 0;
+                }elseif(count($maxStatement->shades) == 1 && $maxStatement->shades[0]->shade_qty == 0){
+                    $lockFlag = 0;
+                }else{
+                    $lockFlag = 1;
+                }
+                if($maxStatement->lock_status > 0){
+                    $lockFlag = 1;
+                }
                 return [
-                    $maxStatement->id => count($maxStatement->shades) > 0 || $maxStatement->lock_status != 0?1:0
+                    $maxStatement->id => $lockFlag
                 ];
             }
         })->filter();
-        
+        // dd($markerStatus);
         $data['master'] = $master_data;
         $data['inseams'] = $inseam;
         $data['sizes'] = $sizes;

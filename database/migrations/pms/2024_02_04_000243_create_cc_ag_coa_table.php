@@ -35,6 +35,6 @@ class CreateCcAgCoaTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('cc_ag_coa');
+        Schema::dropIfExists('pms.cc_ag_coa');
     }
 }

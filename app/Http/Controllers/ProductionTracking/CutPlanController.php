@@ -358,8 +358,9 @@ class CutPlanController extends Controller
                 return $q->sum('colspan')??1;
             });
         }
+
         // marker wise max statement
-        $markerStatus = collect($markers)->groupBy('marker_no', true)->map(function($q){
+        $markerStatus = collect($markers)->groupBy('id', true)->map(function($q){
             $maxCutPlan = $q->sortByDesc('id')->first();
             if(count($maxCutPlan->statements) > 0){
                 $maxStatement = collect($maxCutPlan->statements)->sortByDesc('id')->first();
@@ -368,6 +369,7 @@ class CutPlanController extends Controller
                 ];
             }
         })->filter();
+        
         $data['master'] = $master_data;
         $data['inseams'] = $inseam;
         $data['sizes'] = $sizes;

@@ -48,7 +48,8 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    width: '68px'
                 },
                 {
                     title: "Unit",
@@ -59,7 +60,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '100px',
+                    width: '97px',
                     render: row => this.attributes[row.unit_id]
                 },
                 {
@@ -80,8 +81,7 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center',
-                    width: '100px'
+                    textAlign: 'center'
                 },
                 {
                     title: "PO No",
@@ -100,7 +100,6 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '60px',
                     render: row => this.colors[row.clr_id]
                 },
                 {

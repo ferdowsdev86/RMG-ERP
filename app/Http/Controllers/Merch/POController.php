@@ -981,6 +981,8 @@ class POController extends Controller
         DB::beginTransaction();
         try {
             $purchaseOrder = PurchaseOrder::findOrFail($id);
+            // check cutting mail
+            $this->poDeleteMail($purchaseOrder->po_id, $purchaseOrder->po_no);
             // delete mr_po_size_qty in po_id
             PoSizeQty::deletePoSizeQtyByPoId($purchaseOrder->po_id);
             // delete mr_po_bom_costing_booking in po_id
@@ -1021,13 +1023,13 @@ class POController extends Controller
             $checkProdIds = collect($getPurchase)->pluck('po_id')->unique();
             
             if(count($checkProdIds) > 0){
-                $poCutting = DB::table('mbm_production.cut_plan_po_size')
+                /*$poCutting = DB::table('mbm_production.cut_plan_po_size')
                     ->whereIn('po_id', $checkProdIds)
                     ->pluck('po_id')
                     ->unique();
                 if(count($poCutting) > 0){
                     $getPurchase = $getPurchase->whereNotIn('po_id', $poCutting);
-                }
+                }*/
                 
                 // check production
                 $poProduction = DB::table('daily_productions')
@@ -1042,6 +1044,8 @@ class POController extends Controller
             if (count($getPurchase) > 0) {
                 foreach ($getPurchase as $key => $po) {
                     $purchaseOrder = PurchaseOrder::findOrFail($po->po_id);
+                    // check cutting mail
+                    $this->poDeleteMail($purchaseOrder->po_id, $purchaseOrder->po_no);
                     // delete mr_po_size_qty in po_id
                     PoSizeQty::deletePoSizeQtyByPoId($purchaseOrder->po_id);
                     // delete mr_po_bom_costing_booking in po_id
@@ -1086,6 +1090,28 @@ class POController extends Controller
             return back();
         }
     }
+
+    public function poDeleteMail($poId, $poNo)
+    {
+        $poCutting = DB::table('mbm_production.cut_plan_po_size')
+            ->where('po_id', $poId)
+            ->exists();
+        if($poCutting){
+            $mail["btn_link"] = url('/');
+            $mail["subject"] = "PO(".$poNo.") deleted in ERP";
+            $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com'])->get();
+            
+            foreach ($users as $user) {
+                $user->notify(
+                    (new NotifyWithEmail($mail))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
+            }
+        }
+    }
+
     public function allPoDeleteManual($orderId)
     {
 
@@ -1442,9 +1468,29 @@ class POController extends Controller
                     return $data;
                 }
             }
-            
+            $logActivity = 0;
             // PO create
+            
             $getPo = PurchaseOrder::findOrFail($id);
+            if($getPo->po_no != $input['po_no'] || $getPo->po_qty != $input['po_qty']){
+                $logActivity = 1;
+                // check mail eligible or not
+                if(isset($input['po_plan']) && $input['po_plan'] != 0){
+                    $mail["btn_link"] = url('/');
+                    $mail["subject"] = "PO(".$getPo->po_no.") Information update";
+                    $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'];
+                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com'])->get();
+                    // dd($users);
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($mail))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+            }
+            
             $poNo = $getPo->po_no;
             $poExFac = $getPo->po_ex_fty;
             $getPo->update($input);
@@ -1519,11 +1565,11 @@ class POController extends Controller
                     $this->poService->poOrcStore($poNo, $getPo->order->order_code);
                 }
             }
-
             $data["type"] = "success";
             $data["message"] = "PO Successfully Update.";
             $data["url"] = url()->previous();
             DB::commit();
+            
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

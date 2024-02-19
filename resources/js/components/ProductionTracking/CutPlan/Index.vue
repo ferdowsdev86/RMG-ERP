@@ -537,7 +537,7 @@
                                                                     <td class="text-center p-0" v-if="j === 0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 1) : item.statements.length">{{item.marker_no}}</td>
                                                                     <td class="text-center p-0">
                                                                         <!-- delete button -->
-                                                                        <a v-if="typeof marker_status[item.marker_no] !== 'undefined' && typeof marker_status[item.marker_no][st.id] !== 'undefined' && marker_status[item.marker_no][st.id] === 0" class="btn btn-xs btn-outline-danger" @click="deleteStMarker(st.id, st.st_marker_no)">
+                                                                        <a v-if="typeof marker_status[item.id] !== 'undefined' && typeof marker_status[item.id][st.id] !== 'undefined' && marker_status[item.id][st.id] === 0" class="btn btn-xs btn-outline-danger" @click="deleteStMarker(st.id, st.st_marker_no)">
                                                                             <i class="fa fa-times"></i>
                                                                         </a>
                                                                         {{ st.st_marker_no }}

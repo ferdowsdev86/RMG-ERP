@@ -351,6 +351,7 @@ class CutPlanController extends Controller
             })->all();
             return $marker;
         });
+        
         $sizeColspan = [];
         if(count($sizeCategory) > 1){
             $sizeColspan = collect($inseam)->groupBy('size_category', true)->map(function($q){

@@ -125,7 +125,7 @@
                                                             <span v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_date'">
-                                                            {{ dateFormat(row.created_at) }}
+                                                            {{ dateFormat(row.subject.bill_of_date) }}
                                                         </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
@@ -580,7 +580,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             textAlign:'center'
                         },
                         {
-                            title: "Sent Date",
+                            title: "Invoice Date",
                             type: "text",
                             key: "sent_date",
                             isVisible: true,

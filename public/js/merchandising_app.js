@@ -2885,7 +2885,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   params: params
                 }).then(function (res) {
                   if (res.data.download) {
-                    window.open(res.data.download, '_blank');
+                    window.open(window.location.origin + '/' + res.data.download, '_blank');
                   } else if (res.data.html) {
                     var printWindow = window.open('', '_blank');
                     printWindow.document.write(res.data.html);
@@ -20683,7 +20683,8 @@ __webpack_require__.r(__webpack_exports__);
         isVisible: true,
         isFilter: true,
         orderable: true,
-        textAlign: 'center'
+        textAlign: 'center',
+        width: '68px'
       }, {
         title: "Unit",
         type: "select",
@@ -20693,7 +20694,7 @@ __webpack_require__.r(__webpack_exports__);
         isFilter: true,
         orderable: true,
         textAlign: 'center',
-        width: '100px',
+        width: '97px',
         render: function render(row) {
           return _this.attributes[row.unit_id];
         }
@@ -20716,8 +20717,7 @@ __webpack_require__.r(__webpack_exports__);
         isVisible: true,
         isFilter: true,
         orderable: true,
-        textAlign: 'center',
-        width: '100px'
+        textAlign: 'center'
       }, {
         title: "PO No",
         type: "text",
@@ -20734,7 +20734,6 @@ __webpack_require__.r(__webpack_exports__);
         isFilter: true,
         orderable: true,
         textAlign: 'center',
-        width: '60px',
         render: function render(row) {
           return _this.colors[row.clr_id];
         }
@@ -36210,13 +36209,13 @@ var render = function render() {
   }, [_c("thead", [_c("tr", _vm._l(_vm.columns, function (column, index) {
     return column.isVisible ? _c("th", {
       key: index,
-      staticClass: "text-center table-title px-4 py-2"
+      staticClass: "text-center table-title pr-4"
     }, [column.isFilter ? [column.type === "text" || column.type === "date" ? _c("input", {
       ref: "inputRef",
       refInFor: true,
       staticClass: "bg-white filter-input",
       style: {
-        width: column.width || "60px"
+        width: column.width || "100%"
       },
       attrs: {
         type: column.type,
@@ -36230,7 +36229,7 @@ var render = function render() {
     }) : column.type === "select" ? _c("v-select", {
       staticClass: "table-select text-custom",
       style: {
-        width: column.width || "100px"
+        width: column.width || "100%"
       },
       attrs: {
         options: column.options,
@@ -36398,7 +36397,9 @@ var render = function render() {
         domProps: {
           innerHTML: _vm._s(column.render(row))
         }
-      }) : _c("span", {
+      }) : column.limit ? _c("span", {
+        "class": column.className
+      }, [_vm._v("\n                                            " + _vm._s(row[column.key] ? row[column.key].length > column.limit ? row[column.key].substring(0, column.limit) + "..." : row[column.key] : "") + "\n                                        ")]) : _c("span", {
         "class": column.className
       }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "link" ? [_c("a", {
         attrs: {

@@ -111,7 +111,7 @@
           </li>
           @endif
          <li>
-            <a href="{{ url('/pms/pmo') }}" class="iq-waves-effect"><i class="las la-industry"></i><span>Production Managment</span></a>
+            <a href="{{ url('/pms/pmo') }}" class="iq-waves-effect"><i class="las la-industry"></i><span>Project Managment</span></a>
          </li>
 
           @if(auth()->user()->module_permission('Transport'))

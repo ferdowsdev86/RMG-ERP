@@ -337,6 +337,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::resource('/product-models','ProductModelController');//->middleware('permission:product-models|product-model-create|product-model-edit|product-model-delete');
     //Route::get('product-category','ProductController@proCat');
+
+    Route::get('/product-copy/{id}', 'ProductController@copyProduct');
+    Route::put('/product-copy/update/{id}','ProductController@copyProductCreate')->name('copy.product.create');
     });
 
     Route::prefix('/fixed-assets')->group(function (){

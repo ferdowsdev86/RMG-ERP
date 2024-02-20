@@ -2333,7 +2333,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         orderable: true,
         textAlign: 'center'
       }, {
-        title: "Sent Date",
+        title: "Invoice Date",
         type: "text",
         key: "sent_date",
         isVisible: true,
@@ -16201,7 +16201,7 @@ var render = function render() {
         domProps: {
           innerHTML: _vm._s("".concat(row.subject.submitted_by.name, "<br>(").concat(row.subject.submitted_by.associate_id, ")"))
         }
-      })] : column.key === "sent_date" ? [_vm._v("\n                                                        " + _vm._s(_vm.dateFormat(row.created_at)) + "\n                                                    ")] : [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")]] : column.type === "link" ? [_c("a", {
+      })] : column.key === "sent_date" ? [_vm._v("\n                                                        " + _vm._s(_vm.dateFormat(row.subject.bill_of_date)) + "\n                                                    ")] : [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }

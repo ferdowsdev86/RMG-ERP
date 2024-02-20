@@ -326,6 +326,7 @@ class CutPlanController extends Controller
                 $st->cpm_id = $s->cpm_id;
                 $st->cp_marker_id = $s->cp_marker_id;
                 $st->st_marker_no = $marker->cut_no.$s->st_marker_no;
+                $st->lock_status = $s->lock_status;
                 $st->st_total_plies = $s->st_total_plies;
                 $st->st_total_item_qty = $s->st_total_item_qty ? $s->st_total_item_qty : ($marker->total_cut_qty * $s->st_total_plies);
                 $st->st_marker_cw = $s->st_marker_cw ?? $marker->marker_cw;
@@ -350,17 +351,41 @@ class CutPlanController extends Controller
             })->all();
             return $marker;
         });
+        
         $sizeColspan = [];
         if(count($sizeCategory) > 1){
             $sizeColspan = collect($inseam)->groupBy('size_category', true)->map(function($q){
                 return $q->sum('colspan')??1;
             });
         }
+
+        // marker wise max statement
+        $markerStatus = collect($markers)->groupBy('id', true)->map(function($q){
+            $maxCutPlan = $q->sortByDesc('id')->first();
+            if(count($maxCutPlan->statements) > 0){
+                $maxStatement = collect($maxCutPlan->statements)->sortByDesc('id')->first();
+                if(count($maxStatement->shades) == 0){
+                    $lockFlag = 0;
+                }elseif(count($maxStatement->shades) == 1 && $maxStatement->shades[0]->shade_qty == 0){
+                    $lockFlag = 0;
+                }else{
+                    $lockFlag = 1;
+                }
+                if($maxStatement->lock_status > 0){
+                    $lockFlag = 1;
+                }
+                return [
+                    $maxStatement->id => $lockFlag
+                ];
+            }
+        })->filter();
+        // dd($markerStatus);
         $data['master'] = $master_data;
         $data['inseams'] = $inseam;
         $data['sizes'] = $sizes;
         $data['po_sizes'] = $po;
         $data['markers'] = $markers;
+        $data['markerStatus'] = $markerStatus;
         $data['size_category'] = $sizeCategory;
         $data['size_colspan'] = $sizeColspan;
         if($request->has('excel') && $request->excel == 'download')
@@ -384,6 +409,7 @@ class CutPlanController extends Controller
             $file_name = str_replace('','_',$master_data->order_code).'_'.str_replace('','_',$master_data->clr_name).'_Cut_Plan.xlsx';
             return Excel::download(new CutPlanReportExcel($data),$file_name);
         }
+        
         return response()->json($data);
     }
 
@@ -766,7 +792,7 @@ class CutPlanController extends Controller
                             'st_marker_no' => $marker['st_marker_no'],
                             'shrinkage' => $marker['shrinkage'],
                             'shades' => json_encode($marker['shades']),
-                            'st_total_plies' => $marker['st_total_plies'],
+                            // 'st_total_plies' => $marker['st_total_plies'],
                             'st_date' => date('Y-m-d'),
                         ];
 
@@ -834,6 +860,33 @@ class CutPlanController extends Controller
                 $data['message'] = 'Failed to save';
             }
             DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function markerCuttingDelete(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            // get cut_plan_marker_statement
+            $stMarker = CutPlanMarkerStatement::findOrFail($request->id);
+            if($stMarker->lock_status != 0){
+                DB::rollBack();
+                $data['message'] = 'This marker already Lock!';
+            }else{
+                // delete cut_plan_marker_statement_size by statement id
+                CutPlanMarkerStatementSize::where('cp_marker_st_id', $stMarker->id);
+                // delete cut_plan_marker_statement
+                $stMarker->delete();
+                DB::commit();
+                $data['message'] = 'Saved successfully';
+            }
+            $data['type'] = 'success';
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

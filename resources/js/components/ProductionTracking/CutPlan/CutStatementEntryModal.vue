@@ -269,9 +269,9 @@
                 Object.values(cut.markers).forEach(marker => {
                     marker.st_total_plies = marker.shades.reduce((total,shade) => parseInt(total) + parseInt(shade.shade_qty || 0),0);
                     // console.log(marker);
-                    if(marker.lock_status === 0){
-                        totalPlies += parseInt(marker.st_total_plies);
-                    }
+                    // if(marker.lock_status === 0){
+                    //     totalPlies += parseInt(marker.st_total_plies);
+                    // }
                     // if(parseInt(marker.st_total_plies) === 0)
                     // {
                     //     counter++;
@@ -285,9 +285,9 @@
 
                 });
             });
-            if(totalPlies === 0){
-                counter++;
-            }
+            // if(totalPlies === 0){
+            //     counter++;
+            // }
             if(counter > 0)
             {
                 $.notify('Please fill up marker shade information','error');

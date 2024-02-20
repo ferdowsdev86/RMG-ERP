@@ -535,7 +535,13 @@
                                                                 <tr  v-for="(st,j) in item.statements" :key="i+'_'+j+'_mark_st'">
                                                                     <td class="text-center" v-if="j === 0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 1) : item.statements.length"></td>
                                                                     <td class="text-center p-0" v-if="j === 0" :rowspan="parseInt(item.remaining_plies) > 0 ? (item.statements.length + 1) : item.statements.length">{{item.marker_no}}</td>
-                                                                    <td class="text-center p-0">{{ st.st_marker_no }}</td>
+                                                                    <td class="text-center p-0">
+                                                                        <!-- delete button -->
+                                                                        <a v-if="typeof marker_status[item.id] !== 'undefined' && typeof marker_status[item.id][st.id] !== 'undefined' && marker_status[item.id][st.id] === 0" class="btn btn-xs btn-outline-danger" @click="deleteStMarker(st.id, st.st_marker_no)">
+                                                                            <i class="fa fa-times"></i>
+                                                                        </a>
+                                                                        {{ st.st_marker_no }}
+                                                                    </td>
                                                                     <td v-for="(size,k) in st.sizes" :key="i+'mark_'+j+'_size'+k" class="text-center p-0" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : ''">
                                                                         {{ parseInt(size.cut_qty) > 0 ? size.cut_qty : ''}}
                                                                     </td>
@@ -1048,6 +1054,7 @@ export default {
                 filter: {},
             },
             shrinkages:[],
+            marker_status:[],
             toggleShrinkage:false,
             statement_list:[],
             cutting_tables:[],
@@ -1057,7 +1064,7 @@ export default {
                 st_marker_no:'',
                 st_total_plies:''
             },
-            marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M']
+            marker_no:['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W','X', 'Y', 'Z']
         };
     },
     created(){
@@ -1078,7 +1085,6 @@ export default {
             }, 1000);
         },
     },
-
 
     methods: {
         selectAll(event)
@@ -1364,6 +1370,7 @@ export default {
                                 this.fields.sizes = res.data.sizes;
                                 this.fields.po_sizes = res.data.po_sizes;
                                 this.fields.markers = res.data.markers;
+                                this.marker_status = res.data.markerStatus;
                                 this.fields.size_category = res.data.size_category;
                                 this.fields.size_colspan = res.data.size_colspan;
                                 this.markerModal = false;
@@ -1546,6 +1553,7 @@ export default {
                     this.fields.sizes = res.data.sizes;
                     this.fields.po_sizes = res.data.po_sizes;
                     this.fields.markers = res.data.markers;
+                    this.marker_status = res.data.markerStatus;
                     this.fields.size_category = res.data.size_category;
                     this.fields.size_colspan = res.data.size_colspan;
                     this.summedSizes = Object.values(this.fields.po_sizes)
@@ -2455,6 +2463,50 @@ export default {
             //     console.log(`Extra prct : ${parseInt(extra_percentage_qty)}`);
             // }
             return matchingItem ? (parseInt(matchingItem.qty) <= parseInt(extra_percentage_qty) ? parseInt(matchingItem.qty) : parseInt(extra_percentage_qty)) : parseInt(extra_percentage_qty);
+        },
+        async deleteStMarker(stMarkerId, stMarkerNo){
+            if (confirm("Are you sure you to delete cut no - "+stMarkerNo+" ?")) {
+                $('.app-loader').show();
+                let url = window.location.origin + '/production/cut-plan-marker-cutting-delete';
+                await axios.post(url, {id: stMarkerId})
+                    .then(res => {
+                        // console.log(res.data)
+                        $('.app-loader').hide();
+                        if (res.data.type === 'success') {
+                            this.refreshStatement();
+                        }
+                        $.notify(res.data.message, res.data.type)
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            }
+        },
+        async refreshStatement(){
+            this.loading = true;
+            await axios.get(`/production/cut-plan/${this.fields.id}`)
+                .then(res => {
+                    this.fields.inseams = res.data.inseams;
+                    this.fields.sizes = res.data.sizes;
+                    this.fields.po_sizes = res.data.po_sizes;
+                    this.fields.markers = res.data.markers;
+                    this.marker_status = res.data.markerStatus;
+                    this.fields.size_category = res.data.size_category;
+                    this.fields.size_colspan = res.data.size_colspan;
+                    this.summedSizes = Object.values(this.fields.po_sizes)
+                        .flatMap((po) => po.sizes)
+                        .reduce((result, size) => {
+                            const sizeIndex = size.size_index;
+                            const currentOrderQtySum = result[sizeIndex] || 0;
+                            result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
+                            return result;
+                        }, {});
+                    this.loading = false;
+                })
+                .catch(err => console.log(err));
+            this.calculateConsumption();
+            this.modalType = 'Edit';
+            this.modalTitle = `${this.fields.code} - Edit Cut Plan`;
         }
         // calculateMarkerCustomInputCutQty(marker,marker_size)
         // {

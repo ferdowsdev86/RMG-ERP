@@ -144,7 +144,7 @@ class Loan extends Model
 
     public static function _generateCode($query)
     {
-        $loanType = (int)request()->loan_type_id;
+        $loanType = self::TYPE_SHORT_TERM;
         
         if ($loanType === self::TYPE_SHORT_TERM) {
             $prefix = 'STL';
@@ -162,7 +162,6 @@ class Loan extends Model
 
         if ($row->exists()) {
             $code = $row->orderBy('id', 'desc')->first()->code;
-
             $explodedCode = explode('-', $code);
             $explodedCode[2] = intval($explodedCode[2] + 1);
 
@@ -171,6 +170,6 @@ class Loan extends Model
             return implode('-', [$prefix, $companyPrefix, $explodedCode[2]]);
         }
 
-        return $prefix . $companyPrefix . '-' . sprintf('%05d', 1);
+        return $prefix . '-' . $companyPrefix . '-' . sprintf('%05d', 1);
     }
 }

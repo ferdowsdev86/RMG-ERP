@@ -55,7 +55,7 @@ class LoanInterest extends Model
      *************************************
      * ***********************************
      */
-    public function scopeQuerterly($query) {
+    public function scopeQuarterly($query) {
         return $query->where('cycle', 'quarterly');
     }
 

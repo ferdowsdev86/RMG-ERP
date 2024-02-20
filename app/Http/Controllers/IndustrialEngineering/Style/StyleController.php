@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\IndustrialEngineering\Style;
 
-use DB;
 use App\User;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
@@ -403,72 +403,6 @@ class StyleController extends Controller
     //     return new QueryBuilderBaseDataTableCollection($data);
     // }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
-
     public function get_operation_wise_smv(Request $request)
     {
         DB::beginTransaction();
@@ -535,12 +469,15 @@ class StyleController extends Controller
             }
             DB::commit();
             $data['value'] = $opr;
+            $data['is_critical'] = (int)$style->is_critical ? true : false;
             $data['type'] = 'success';
+
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
             $data['value'] = [];
             $data['type'] = 'error';
+
             return $data;
         }
     }
@@ -561,7 +498,7 @@ class StyleController extends Controller
             }
 
             $stl = Style::findOrFail($style_id);
-            $stl->update(['stl_smv' => $total_smv, 'production_smv' => $request->production_smv ?? null]);
+            $stl->update(['stl_smv' => $total_smv, 'production_smv' => $request->production_smv ?? null, 'is_critical' => $request->is_critical]);
             $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
 
             $notifyData["subject"] = "Style SMV Update. $stl->stl_no";

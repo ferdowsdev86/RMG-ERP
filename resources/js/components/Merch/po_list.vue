@@ -21,7 +21,7 @@ export default {
     components: {
         DataTable
     },
-    props: ['attributes', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
+    props: ['attributes', 'buyer_list', 'countries', 'colors', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
     data() {
         return {
             dialogDelete: false,
@@ -48,28 +48,31 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    width: '68px'
                 },
                 {
                     title: "Unit",
                     type: "select",
                     options: [],
-                    key: "hr_unit_name",
+                    key: "unit_id",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '100px'
+                    width: '97px',
+                    render: row => this.attributes[row.unit_id]
                 },
                 {
                     title: "Buyer",
                     type: "text",
-                    key: "b_shortname",
+                    key: "mr_buyer_b_id",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '45px'
+                    width: '45px',
+                    render: row => this.buyer_list[row.mr_buyer_b_id]
                 },
                 {
                     title: "Style Season",
@@ -78,8 +81,7 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center',
-                    width: '100px'
+                    textAlign: 'center'
                 },
                 {
                     title: "PO No",
@@ -93,21 +95,22 @@ export default {
                 {
                     title: "Color",
                     type: "text",
-                    key: "clr_name",
+                    key: "clr_id",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '60px'
+                    render: row => this.colors[row.clr_id]
                 },
                 {
                     title: "Country",
                     type: "text",
-                    key: "cnt_name",
+                    key: "po_delivery_country",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    render: row => this.countries[row.po_delivery_country]
                 },
                 {
                     title: "Qty",
@@ -122,7 +125,7 @@ export default {
                     title: "Value",
                     type: "text",
                     key: "country_fob",
-                    isVisible: true,
+                    isVisible: false,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center'
@@ -256,7 +259,11 @@ export default {
         };
     },
     created() {
-        this.columns[2].options = Object.keys(this.attributes).map(key => ({ value: key, label: this.attributes[key] }));
+        const unitColumn = this.columns.find(column => column.key === 'unit_id');
+        if (unitColumn) {
+            unitColumn.options = Object.keys(this.attributes).map(key => ({ value: key, label: this.attributes[key] }));
+        }
+        // console.log("buyer_list", buyer_list);
     },
     computed: { },
     methods: {

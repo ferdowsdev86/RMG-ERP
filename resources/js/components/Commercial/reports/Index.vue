@@ -229,7 +229,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="['import_monitoring','export_history','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
+                                        v-else-if="['import_monitoring','export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -252,7 +252,7 @@
                         <!-- End :: File No. Select Box -->
 
                         <!-- Start :: Invoice No. Select Box -->
-                        <div class="row" v-if="['export_history','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                        <div class="row" v-if="['export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -401,6 +401,7 @@
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_history'
+                                  || fields.report_type === 'export_epp_charge'
                                   || fields.report_type === 'export_outstanding'
                                   || fields.report_type === 'erp_oracle_export_monitoring'
                                   || fields.report_type === 'export_sms_and_photo_sample_history'
@@ -652,6 +653,7 @@
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring'
                                  && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'export_epp_charge'
                                  && fields.report_type !== 'export_outstanding'
                                  && fields.report_type !== 'erp_oracle_export_monitoring'
                                  && fields.report_type !== 'export_sms_and_photo_sample_history'
@@ -833,9 +835,10 @@
 
                                 </div>
                             </div> -->
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || 
-                            fields.report_type === 'export_history' || 
-                            fields.report_type === 'export_outstanding' || 
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' ||
+                            fields.report_type === 'export_history' ||
+                            fields.report_type === 'export_epp_charge' ||
+                            fields.report_type === 'export_outstanding' ||
                             fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
                                     :options="export_search_dates" label="key"
@@ -846,42 +849,59 @@
                                 ></v-select>
                                 <label for="dates">Dates</label>
                             </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || 
-                            fields.report_type === 'export_history' || 
-                            fields.report_type === 'export_outstanding' || 
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' ||
+                            fields.report_type === 'export_history' ||
+                            fields.report_type === 'export_epp_charge' ||
+                            fields.report_type === 'export_outstanding' ||
                             fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
-                                        <div class="row">
-                                            <div class="col py-0">
-                                                <div class="form-group has-float-label">
-                                                    <input
-                                                        type="date"
-                                                        v-model="dates.from_value"
-                                                        @change="setExportFromDate(i)"
-                                                        class="report_date datepicker form-control"
-                                                        :id="dates.from_value"
-                                                        placeholder="Y-m-d"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label :for="dates.from_value">{{ dates.from_key }}</label>
+                                        <template v-if="fields.report_type === 'export_outstanding'">
+                                            <div class="form-group has-float-label">
+                                                        <input
+                                                            type="date"
+                                                            v-model="dates.from_value"
+                                                            @change="setExportFromDate(i)"
+                                                            class="report_date datepicker form-control"
+                                                            :id="dates.from_value"
+                                                            placeholder="Y-m-d"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label :for="dates.from_value">{{ dates.from_key.replace('From','') }}</label>
+                                                    </div>
+                                        </template>
+                                        <template v-else>
+                                            <div class="row">
+                                                <div class="col py-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input
+                                                            type="date"
+                                                            v-model="dates.from_value"
+                                                            @change="setExportFromDate(i)"
+                                                            class="report_date datepicker form-control"
+                                                            :id="dates.from_value"
+                                                            placeholder="Y-m-d"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label :for="dates.from_value">{{ dates.from_key }}</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col py-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input
+                                                            type="date"
+                                                            v-model="dates.to_value"
+                                                            @change="setExportToDate(i)"
+                                                            class="report_date datepicker form-control"
+                                                            :id="dates.to_value"
+                                                            placeholder="Y-m-d"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label :for="dates.to_value">{{ dates.to_key }}</label>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col py-0">
-                                                <div class="form-group has-float-label">
-                                                    <input
-                                                        type="date"
-                                                        v-model="dates.to_value"
-                                                        @change="setExportToDate(i)"
-                                                        class="report_date datepicker form-control"
-                                                        :id="dates.to_value"
-                                                        placeholder="Y-m-d"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label :for="dates.to_value">{{ dates.to_key }}</label>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        </template>
                                     </div>
                                 </template>
                             </div>
@@ -1196,6 +1216,7 @@ export default {
                 {key:'Exp Date',value:'exp_date'},
                 {key:'Ex Factory Date',value:'ex_factory_date'},
                 {key:'Vsl Sail',value:'vessel_sail'},
+                {key:'BL Date',value:'bl_date'},
                 {key:'Shipping Bill Date',value:'shipping_bill_date'},
                 {key:'Staffing Date',value:'staffing_date'},
                 {key:'Vsl Berth',value:'vessel_berth'},
@@ -1280,6 +1301,7 @@ export default {
                 { key: "Export Outstanding", value: "export_outstanding" },
                 { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
+                { key: "Export EPP Charge", value: "export_epp_charge" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring" },
@@ -1806,7 +1828,7 @@ export default {
                         { sl: 10, name: "weight" },
                         { sl: 11, name: "quantity" },
                         { sl: 12, name: "bl_no" },
-                        { sl: 13, name: "hbl_no" },
+                        // { sl: 13, name: "hbl_no" },
                         { sl: 14, name: "bl_date" },
                         { sl: 15, name: "doc_type" },
                         { sl: 16, name: "doc_recv_date" },
@@ -2011,18 +2033,19 @@ export default {
             if(this.fields.report_type ==='import_monitoring')
             {
                 this.availableColumn = [
-                        { sl: 1, name: "ilc_number" },
+                        { sl: 1, name: "unit" },
                         { sl: 2, name: "buyer" },
                         { sl: 3, name: "bank" },
                         { sl: 4, name: "file_no" },
-                        { sl: 5, name: "supplier_name" },
-                        { sl: 6, name: "item" },
-                        { sl: 7, name: "lc_value" },
-                        { sl: 8, name: "fabric_qty" },
-                        { sl: 9, name: "consignment_value" },
-                        { sl: 10, name: "acceptance_value" },
-                        { sl: 11, name: "paid_amount" },
-                        { sl: 12, name: "payment_date" },
+                        { sl: 5, name: "ilc_number" },
+                        { sl: 6, name: "supplier_name" },
+                        { sl: 7, name: "item" },
+                        { sl: 8, name: "lc_value" },
+                        { sl: 9, name: "fabric_qty" },
+                        { sl: 10, name: "consignment_value" },
+                        { sl: 11, name: "acceptance_value" },
+                        { sl: 12, name: "paid_amount" },
+                        { sl: 13, name: "payment_date" },
                     ];
                 this.fields.columns = this.availableColumn;
             }
@@ -2065,74 +2088,98 @@ export default {
             {
                 this.columnSection = true;
                 this.availableColumn = [
-                        { sl: 1, name: "file_no" },
+                        { sl: 1, name: "unit" },
+                        { sl: 2, name: "file_no" },
+                        { sl: 3, name: "buyer" },
+                        { sl: 4, name: "bank" },
+                        { sl: 5, name: "invoice_no" },
+                        { sl: 6, name: "invoice_date" },
+                        { sl: 7, name: "exp_no" },
+                        { sl: 8, name: "exp_date" },
+                        { sl: 9, name: "elc_no" },
+                        { sl: 10, name: "item" },
+                        { sl: 11, name: "garment_description" },
+                        { sl: 12, name: "fabric_description" },
+                        { sl: 13, name: "hs_code" },
+                        { sl: 14, name: "pkg" },
+                        { sl: 15, name: "cbm" },
+                        { sl: 16, name: "gross_weight" },
+                        { sl: 17, name: "net_weight" },
+                        { sl: 18, name: "qty" },
+                        { sl: 19, name: "value" },
+                        { sl: 20, name: "shipping_mode" },
+                        { sl: 21, name: "destination" },
+                        { sl: 22, name: "ex_factory_date" },
+                        { sl: 23, name: "vessel_sail" },
+                        { sl: 24, name: "staffing_date" },
+                        { sl: 25, name: "eta_bd" },
+                        { sl: 26, name: "etd_bd" },
+                        { sl: 27, name: "mother_voyage_no" },
+                        { sl: 28, name: "mother_vessel" },
+                        { sl: 29, name: "feeder_voyage_no" },
+                        { sl: 30, name: "feeder_vessel" },
+                        { sl: 31, name: "forwarder_name" },
+                        { sl: 32, name: "shipping_company" },
+                        { sl: 33, name: "examine_date" },
+                        { sl: 34, name: "assessment_date" },
+                        { sl: 35, name: "bl_no" },
+                        { sl: 36, name: "bl_date" },
+                        { sl: 37, name: "feeder_mode" },
+                        { sl: 38, name: "hub" },
+                        { sl: 39, name: "etd_hub" },
+                        { sl: 40, name: "eta_dest" },
+                        { sl: 41, name: "cus_noting" },
+                        { sl: 42, name: "vessel_berth" },
+                        { sl: 43, name: "ship_bill_no" },
+                        { sl: 44, name: "ship_bill_date" },
+                        { sl: 45, name: "fcr_no" },
+                        { sl: 46, name: "fcr_date" },
+                        { sl: 47, name: "courier_no" },
+                        { sl: 48, name: "courier_date" },
+                        { sl: 49, name: "doc_sub_to_buyer" },
+                        { sl: 50, name: "payment_sub_date" },
+                        { sl: 51, name: "bl_surrender_date" },
+                        { sl: 52, name: "bank_sub_date" },
+                        { sl: 53, name: "bank_bill_no" },
+                        { sl: 54, name: "payment_due_date" },
+                        { sl: 55, name: "statement_date" },
+                        { sl: 56, name: "freight_charge_bdt" },
+                        { sl: 57, name: "freight_exc_rate" },
+                        { sl: 58, name: "freight_charge_usd" },
+                        { sl: 59, name: "insurance_no" },
+                        { sl: 60, name: "insurance_charge_bdt" },
+                        { sl: 61, name: "insurance_exc_rate" },
+                        { sl: 62, name: "insurance_charge_usd" },
+                        { sl: 63, name: "ram" },
+                        { sl: 64, name: "fc_amount" },
+                        { sl: 65, name: "cd_amount" },
+                        { sl: 66, name: "fcy_amount" },
+                        { sl: 67, name: "fcc_charge" },
+                        { sl: 68, name: "ex_rate" },
+                        { sl: 69, name: "rdt" },
+                    ];
+                this.fields.columns = this.availableColumn;
+            }
+            if(['export_epp_charge'].includes(this.fields.report_type))
+            {
+                this.columnSection = true;
+                this.availableColumn = [
+                        { sl: 1, name: "unit" },
                         { sl: 2, name: "buyer" },
                         { sl: 3, name: "bank" },
-                        { sl: 4, name: "invoice_no" },
-                        { sl: 5, name: "invoice_date" },
-                        { sl: 6, name: "exp_no" },
-                        { sl: 7, name: "exp_date" },
-                        { sl: 8, name: "elc_no" },
-                        { sl: 9, name: "item" },
-                        { sl: 10, name: "garment_description" },
-                        { sl: 11, name: "fabric_description" },
-                        { sl: 12, name: "hs_code" },
-                        { sl: 13, name: "pkg" },
-                        { sl: 14, name: "cbm" },
-                        { sl: 15, name: "gross_weight" },
-                        { sl: 16, name: "net_weight" },
-                        { sl: 17, name: "qty" },
-                        { sl: 18, name: "value" },
-                        { sl: 19, name: "shipping_mode" },
-                        { sl: 20, name: "destination" },
-                        { sl: 21, name: "ex_factory_date" },
-                        { sl: 22, name: "vessel_sail" },
-                        { sl: 23, name: "staffing_date" },
-                        { sl: 24, name: "eta_bd" },
-                        { sl: 25, name: "etd_bd" },
-                        { sl: 26, name: "mother_voyage_no" },
-                        { sl: 27, name: "mother_vessel" },
-                        { sl: 28, name: "feeder_voyage_no" },
-                        { sl: 29, name: "feeder_vessel" },
-                        { sl: 30, name: "forwarder_name" },
-                        { sl: 31, name: "shipping_company" },
-                        { sl: 32, name: "examine_date" },
-                        { sl: 33, name: "assessment_date" },
-                        { sl: 34, name: "bl_no" },
-                        { sl: 35, name: "bl_date" },
-                        { sl: 36, name: "feeder_mode" },
-                        { sl: 37, name: "hub" },
-                        { sl: 38, name: "etd_hub" },
-                        { sl: 39, name: "eta_dest" },
-                        { sl: 40, name: "cus_noting" },
-                        { sl: 41, name: "vessel_berth" },
-                        { sl: 42, name: "ship_bill_no" },
-                        { sl: 43, name: "ship_bill_date" },
-                        { sl: 44, name: "fcr_no" },
-                        { sl: 45, name: "fcr_date" },
-                        { sl: 46, name: "courier_no" },
-                        { sl: 47, name: "courier_date" },
-                        { sl: 48, name: "doc_sub_to_buyer" },
-                        { sl: 49, name: "payment_sub_date" },
-                        { sl: 50, name: "bl_surrender_date" },
-                        { sl: 51, name: "bank_sub_date" },
-                        { sl: 52, name: "bank_bill_no" },
-                        { sl: 53, name: "payment_due_date" },
-                        { sl: 54, name: "statement_date" },
-                        { sl: 55, name: "freight_charge_bdt" },
-                        { sl: 56, name: "freight_exc_rate" },
-                        { sl: 57, name: "freight_charge_usd" },
-                        { sl: 58, name: "insurance_no" },
-                        { sl: 59, name: "insurance_charge_bdt" },
-                        { sl: 60, name: "insurance_exc_rate" },
-                        { sl: 61, name: "insurance_charge_usd" },
-                        { sl: 62, name: "ram" },
-                        { sl: 63, name: "fc_amount" },
-                        { sl: 64, name: "cd_amount" },
-                        { sl: 65, name: "fcy_amount" },
-                        { sl: 66, name: "fcc_charge" },
-                        { sl: 67, name: "ex_rate" },
-                        { sl: 68, name: "rdt" },
+                        { sl: 4, name: "file_no" },
+                        { sl: 5, name: "invoice_no" },
+                        { sl: 6, name: "invoice_date" },
+                        { sl: 7, name: "elc_no" },
+                        { sl: 8, name: "country" },
+                        { sl: 9, name: "ex_factory_date" },
+                        { sl: 10, name: "vessel_sail" },
+                        { sl: 11, name: "qty" },
+                        { sl: 12, name: "value" },
+                        { sl: 13, name: "ram" },
+                        { sl: 14, name: "epp_charge" },
+                        { sl: 14, name: "fcc_charge" },
+                        { sl: 15, name: "rdt" },
                     ];
                 this.fields.columns = this.availableColumn;
             }

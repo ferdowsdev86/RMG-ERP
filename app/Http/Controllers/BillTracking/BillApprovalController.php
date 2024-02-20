@@ -68,7 +68,10 @@ class BillApprovalController extends Controller
             });
         })
         ->when(isset($request->from_date) && !empty($request->from_date) && isset($request->to_date) && !empty($request->to_date),function($q) use ($request){
-                $q->whereBetween('created_at',[$request->from_date.' 00:00:01',$request->to_date.' 23:59:59']);
+                // $q->whereBetween('created_at',[$request->from_date.' 00:00:01',$request->to_date.' 23:59:59']);
+                $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                    $u->whereBetween('bill_of_date',[$request->from_date,$request->to_date]);
+                });
         })
         ->when(isset($request->bill_type_id) && !empty($request->bill_type_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){

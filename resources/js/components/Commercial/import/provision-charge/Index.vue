@@ -61,16 +61,22 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key === 'ibct_id'">
+                                                                {{ row.bill_type.type_name }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'sm_id'">
+                                                                {{ row.shipping_mode.shipping_mode_name }}
+                                                            </template>
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
                                                         </template>
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
-                                                        </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
                                                         </template>
 
                                                         <template v-else-if="column.type === 'action'">
@@ -144,7 +150,7 @@
 
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog right-modal-width" :class="([2,3]).includes(parseInt(fields.payment_type)) ? 'modal-xl' : 'modal-lg'" role="document" >
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
@@ -218,84 +224,214 @@
                                 </div>
                                 <div class="container-fluid pt-3" v-else>
                                     <div class="row">
-                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3" v-if="modalType === 'Add'">
+
+                                        <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
                                             <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.file_id" :filterable="false" @input="setFileData()" :options="files" label="file_no"
-                                                    :reduce="file=>file.file_id" @search="onSearch" id="file_no" placeholder="Search File No. ...">
+                                                <v-select v-model="fields.type" :options="cf_type" id="type" placeholder="Select Please">
                                                 <template slot="no-options">
-                                                Search File ...
+                                                Select Please
                                                 </template>
                                                 </v-select>
-                                                <label for="file_no" >File No.</label>
+                                                <label for="type">C&amp;F Type</label>
                                             </div>
-                                        </div>
-                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3" v-else>
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control" id="package_qty" v-model="fields.file_no" readonly>
-                                                <label for="import_master_id" >File No.</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4 col-sm-4 px-1 py-0 pb-3" v-if="modalType === 'Add'">
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.import_master_id" @input="setConsignmentData()" :options="consignments" label="bl_no"
-                                                    :reduce="consignment=>consignment.import_master_id" id="import_master_id" placeholder="Search BL No. ...">
-                                                <template slot="no-options">
-                                                Search BL No. ...
-                                                </template>
-                                                </v-select>
-                                                <label for="import_master_id" >BL No.</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4 col-sm-4 px-1 py-0 pb-3" v-else>
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control text-left" id="package_qty" v-model="fields.bl_no" readonly>
-                                                <label for="import_master_id" >BL No.</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="date" class="form-control text-right" id="package_qty" v-model="fields.bill_date">
-                                                <label for="import_master_id" >Date</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control text-right" id="package_qty" v-model="fields.package" readonly>
-                                                <label for="import_master_id" >CTNS</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" class="form-control text-right" id="package_qty" v-model="fields.pkg_value" readonly>
-                                                <label for="import_master_id" >INV Value US $</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-12">
-                                            <table class="table table-bordered table-sm" id="invoice_table">
-                                                <tbody>
-                                                    <tr v-for="(type,k) in fields.bill_types" :key="k">
-                                                        <td>{{ k+1 }}. {{ type.name }}</td>
-                                                        <td class="text-right" style="border-right:1px solid white;">TK</td>
-                                                        <td style="border-left:1px solid white;">
-                                                            <input style="font-size:14px;" type="text" @keydown.enter="focusNext($event)" v-model="type.amount" @input="calculateTotal()" class="form-control text-right input_size bg-white" :id="`micellaneous_${k}`"></input>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                                <tfoot>
-                                                    <tr>
-                                                        <td class="text-left"><b style="font-size: 14px;">GRAND TOTAL</b></td>
-                                                        <td class="text-right" style="border-right:0;"><b style="font-size: 14px;">TK</b></td>
-                                                        <td class="text-right" style="border-left:0;"><b style="font-size: 14px;">{{ fields.grand_total }}</b></td>
-                                                    </tr>
-                                                </tfoot>
-                                            </table>
                                         </div>
 
+                                        <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.ibct_id" :options="fields.type ? attributes.types.filter(item => parseInt(item.imp_exp) === (fields.type === 'Internal' ? 1 : 2)) : []" id="ibct_id" label="type_name" :reduce="item => item.id" placeholder="Select Please">
+                                                <template slot="no-options">
+                                                Select Please
+                                                </template>
+                                                </v-select>
+                                                <label for="ibct_id">Charge Type</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.sm_id" :options="attributes.shipping_modes" id="sm_id" label="shipmode" :reduce="(item) => item.id" placeholder="Select Please">
+                                                <template slot="no-options">
+                                                Select Please
+                                                </template>
+                                                </v-select>
+                                                <label for="sm_id">Shipping Mode</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 col-sm-4 px-1 py-0 pb-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <label for="sm_id">Payment Type</label>
+                                                <div class="radio-section">
+                                                    <input type="radio" v-model="fields.payment_type" @change="setJsonData" name="payment_type" id="payment_type_1" value="1"> Flat Amount
+                                                    <input type="radio" class="ml-3" v-model="fields.payment_type" @change="setJsonData" name="payment_type" id="payment_type_2" value="2"> Container Wise
+                                                    <input type="radio" class="ml-3" v-model="fields.payment_type" @change="setJsonData" name="payment_type" id="payment_type_3" value="3"> Unit Wise
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <template v-if="parseInt(fields.payment_type) === 1">
+                                            <div class="card mb-3" v-for="(data,i) in fields.json_data" :key="i" :style="i == 0 ? 'z-index: 99;' : 'z-index:9;'">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">{{data.type}}</h5>
+                                                    <table class="table table-bordered table-sm" style="width:100%;">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Start Day</th>
+                                                                <th class="text-center">End Day</th>
+                                                                <th class="text-center">Currency</th>
+                                                                <th class="text-center">Amount</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td><input type="number" min="1" class="form-control text-center" style="width:150px;" v-model="data.start_day" /></td>
+                                                                <td><input type="number" min="1" class="form-control text-center" style="width:150px;" v-model="data.end_day" /></td>
+                                                                <td>
+                                                                    <v-select v-model="data.currency" :options="attributes.currencies" style="width:150px;" :id="`currency_${i}`" label="currency_name" :reduce="item => item.currency_name" placeholder="Select Please">
+                                                                    <template slot="no-options">
+                                                                    Select Please
+                                                                    </template>
+                                                                    </v-select>
+                                                                </td>
+                                                                <td><input type="number" min="1" class="form-control text-right" v-model="data.amount" /></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <template v-if="parseInt(fields.payment_type) === 2">
+                                            <div class="card mb-3" v-for="(data,i) in fields.json_data" :key="i" :style="i == 0 ? 'z-index: 99;' : 'z-index:9;'">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">{{data.type}}</h5>
+                                                    <template v-for="(container,k) in data.containers">
+                                                        <div class="row" :key="i+'_'+k">
+                                                            <div class="col-md-4 col-sm-4 px-1 py-0 pb-3" >
+                                                                <div class="form-group has-required has-float-label">
+                                                                    <v-select v-model="container.container_type" :options="container_type" :id="`container_type_${i}_${k}`" placeholder="Select Please">
+                                                                    <template slot="no-options">
+                                                                    Select Please
+                                                                    </template>
+                                                                    </v-select>
+                                                                    <label  :id="`container_type_${i}_${k}`">Container Type</label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-4 col-sm-4 px-1 py-0 pb-3" >
+                                                                <div class="form-group has-float-label">
+                                                                    <v-select v-model="container.ps_type" :options="ps_type" :id="`ps_type_${i}_${k}`" placeholder="Select Please">
+                                                                    <template slot="no-options">
+                                                                    Select Please
+                                                                    </template>
+                                                                    </v-select>
+                                                                    <label  :id="`ps_type_${i}_${k}`">Port/Shipping Line</label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-4 col-sm-4 px-1 py-0 pb-3" >
+                                                                <div class="form-group has-required has-float-label">
+                                                                    <button v-if="k==0" type="button" class="btn btn-sm btn-success" @click="addMoreContainer(data)"><i class="fa fa-plus-square"></i></button>
+                                                                    <button v-else type="button" class="btn btn-sm btn-danger" @click="data.containers.splice(k,1)"><i class="fa fa-minus-square"></i></button>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12">
+                                                                <table class="table table-bordered table-sm" style="width:100%;">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="text-center">Start Day</th>
+                                                                            <th class="text-center">End Day</th>
+                                                                            <th class="text-center">UOM</th>
+                                                                            <th class="text-center">Weight</th>
+                                                                            <th class="text-center">Currency</th>
+                                                                            <th class="text-center">Amount</th>
+                                                                            <th class="text-center">Vat (%)</th>
+                                                                            <th class="text-center"><i class="fa fa-trash"></i></th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <tr v-for="(size,j) in container.sizes" :key="i+'_'+j">
+                                                                            <td><input type="number" min="1" class="form-control text-center" :id="`start_day_${i}_${j}`" v-model="size.start_day" /></td>
+                                                                            <td><input type="number" min="1" class="form-control text-center" :id="`end_day_${i}_${j}`" v-model="size.end_day" /></td>
+                                                                            <td>
+                                                                                <v-select v-model="size.uom" :id="`uom_${i}_${j}`" :options="attributes.uoms" style="width:150px;" label="measurement_name" :reduce="item => item.id" placeholder="Select Please">
+                                                                                <template slot="no-options">
+                                                                                Select Please
+                                                                                </template>
+                                                                                </v-select>
+                                                                            </td>
+                                                                            <td><input type="number" :id="`weight_${i}_${j}`" min="1" class="form-control text-center" v-model="size.weight" /></td>
+
+                                                                            <td>
+                                                                                <v-select v-model="size.currency" :options="attributes.currencies" style="width:150px;" :id="`currency_${i}_${j}`" label="currency_name" :reduce="item => item.currency_name" placeholder="Select Please">
+                                                                                <template slot="no-options">
+                                                                                Select Please
+                                                                                </template>
+                                                                                </v-select>
+                                                                            </td>
+                                                                            <td><input type="number" min="1" class="form-control text-right" :id="`amount_${i}_${j}`" v-model="size.amount" /></td>
+                                                                            <td><input type="number" min="0" class="form-control text-right" :id="`vat_${i}_${j}`" v-model="size.vat" /></td>
+                                                                            <td class="text-center">
+                                                                                <button v-if="j !== 0" type="button" :id="`remove_${i}_${j}`" @click="container.sizes.splice(j,1)" class="btn btn-sm btn-danger"><i class="fa fa-minus-square"></i></button>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr><td colspan="7"></td><td class="text-center"><button type="button" class="btn btn-sm btn-success" @click="addMore(container,2)"><i class="fa fa-plus-square"></i></button></td></tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <template v-if="parseInt(fields.payment_type) === 3">
+                                            <div class="card mb-3" v-for="(data,i) in fields.json_data" :key="i" :style="i == 0 ? 'z-index: 99;' : 'z-index:9;'">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">{{data.type}}</h5>
+                                                    <table class="table table-bordered table-sm" style="width:100%;">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-center">Start Day</th>
+                                                                <th class="text-center">End Day</th>
+                                                                <th class="text-center">UOM</th>
+                                                                <th class="text-center">Weight</th>
+                                                                <th class="text-center">Currency</th>
+                                                                <th class="text-center">Amount</th>
+                                                                <th class="text-center">Vat (%)</th>
+                                                                <th class="text-center"><i class="fa fa-trash"></i></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="(day,j) in data.days" :key="i+'_'+j">
+                                                                <td><input type="number" min="1" class="form-control text-center" :id="`start_day_${i}_${j}`" v-model="day.start_day" /></td>
+                                                                <td><input type="number" min="1" class="form-control text-center" :id="`end_day_${i}_${j}`" v-model="day.end_day" /></td>
+                                                                <td>
+                                                                    <v-select v-model="day.uom" :id="`uom_${i}_${j}`" :options="attributes.uoms" style="width:150px;" label="measurement_name" :reduce="item => item.id" placeholder="Select Please">
+                                                                    <template slot="no-options">
+                                                                    Select Please
+                                                                    </template>
+                                                                    </v-select>
+                                                                </td>
+                                                                <td><input type="number" :id="`weight_${i}_${j}`" min="1" class="form-control text-center" v-model="day.weight" /></td>
+
+                                                                <td>
+                                                                    <v-select v-model="day.currency" :options="attributes.currencies" style="width:150px;" :id="`currency_${i}_${j}`" label="currency_name" :reduce="item => item.currency_name" placeholder="Select Please">
+                                                                    <template slot="no-options">
+                                                                    Select Please
+                                                                    </template>
+                                                                    </v-select>
+                                                                </td>
+                                                                <td><input type="number" min="1" class="form-control text-right" :id="`amount_${i}_${j}`" v-model="day.amount" /></td>
+                                                                <td><input type="number" min="0" class="form-control text-right" :id="`vat_${i}_${j}`" v-model="day.vat" /></td>
+                                                                <td class="text-center"><button  v-if="j !== 0" type="button" :id="`remove_${i}_${j}`" @click="data.days.splice(j,1)" class="btn btn-sm btn-danger"><i class="fa fa-minus-square"></i></button></td>
+                                                            </tr>
+                                                            <tr><td colspan="7"></td><td class="text-center"><button type="button" class="btn btn-sm btn-success" @click="addMore(data,3)"><i class="fa fa-plus-square"></i></button></td></tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </template>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12 text-right">
                                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" :disabled="btnDisable" @click="save()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                                         </div>
                                     </div>
                                 </div>
@@ -317,6 +453,7 @@ export default {
     data() {
         return {
             btnLoader:false,
+            btnDisable:false,
             dialog: false,
             viewModal: false,
             modalType:'Add',
@@ -326,6 +463,9 @@ export default {
             consignments: [],
             viewData:[],
             editIndex:'',
+            cf_type:['Internal','External'],
+            container_type:['FCL','LCL'],
+            ps_type:['Port','Shipping Line'],
 
             top: "0px",
             left: "0px",
@@ -347,42 +487,25 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Code",
+                        title: "C&F Type",
                         type: "text",
-                        key: "bill_no",
+                        key: "type",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
                     },
                     {
-                        title: "File No.",
+                        title: "Charge Type",
                         type: "text",
-                        key: "file_no",
+                        key: "ibct_id",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
                     },
                     {
-                        title: "BL No",
+                        title: "Shipping Mode",
                         type: "text",
-                        key: "bl_no",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'left'
-                    },
-                    {
-                        title: "Charge Amount (BDT)",
-                        type: "text",
-                        key: "grand_total",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'right'
-                    },
-
-                    {
-                        title: "Date",
-                        type: "text",
-                        key: "bill_date",
+                        key: "sm_id",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -527,148 +650,217 @@ export default {
             }
         },
         //End::DataTable
-        focusNext(event) {
-            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
-            const index = inputs.indexOf(event.target);
-            if (index < inputs.length) {
-                    inputs[index + 1].focus();
-            }
-        },
-        onSearch(search, loading){
-            if(search.length) {
-                this.files = [];
-                loading(true);
-                axios.get(`/commercial/import/provision_charge_import_file_list/${search}`)
-                .then(response => {
-                    this.files = response.data;
-                })
-                .catch(error => {
-                    console.log(error)
-                    this.errors = true
-                })
-                .finally(() => {
-                    loading(false);
-                })
-            }
-        },
-        setFileData()
+        setJsonData()
         {
-            this.fields.id = "";
-            this.fields.import_master_id = "";
-            this.fields.bl_no = "";
-            this.fields.package = "";
-            this.fields.pkg_value = "";
-            this.consignments = [];
-            this.consignments =  this.files.filter((file) => {
-                    return (
-                        parseInt(file.file_id) == parseInt(this.fields.file_id)
-                    );
-                })[0].consignments;
+            this.fields.json_data = [];
+            if(parseInt(this.fields.payment_type) === 1)
+            {
+                this.fields.json_data = [
+                    {
+                        type:'FOC',
+                        start_day:'',
+                        end_day:'',
+                        currency:'',
+                        amount:'',
+                    },
+                    {
+                        type:'LC/TT',
+                        start_day:'',
+                        end_day:'',
+                        currency:'',
+                        amount:'',
+                    }
+                ];
+            }else if(parseInt(this.fields.payment_type) === 2)
+            {
+                this.fields.json_data = [
+                    {
+                        type:'FOC',
+                        containers:[
+                            {
+                                container_type:'',
+                                ps_type:'',
+                                sizes:[
+                                    {
+                                        size:'',
+                                        start_day:'',
+                                        end_day:'',
+                                        uom:'',
+                                        weight:'',
+                                        currency:'',
+                                        amount:'',
+                                        vat:''
+                                    }
+                                ]
+                            },
+                        ]
+
+                    },
+                    {
+                        type:'LC/TT',
+                        containers:[
+                            {
+                                container_type:'',
+                                ps_type:'',
+                                sizes:[
+                                    {
+                                        size:'',
+                                        start_day:'',
+                                        end_day:'',
+                                        uom:'',
+                                        weight:'',
+                                        currency:'',
+                                        amount:'',
+                                        vat:''
+                                    }
+                                ]
+                            },
+                        ]
+                    }
+                ];
+            }else{
+                this.fields.json_data = [
+                    {
+                        type:'FOC',
+                        days:[
+                            {
+                                start_day:'',
+                                end_day:'',
+                                uom:'',
+                                weight:'',
+                                currency:'',
+                                amount:'',
+                                vat:''
+                            }
+                        ]
+                    },
+                    {
+                        type:'LC/TT',
+                        days:[
+                            {
+                                start_day:'',
+                                end_day:'',
+                                uom:'',
+                                weight:'',
+                                currency:'',
+                                amount:'',
+                                vat:''
+                            }
+                        ]
+                    }
+                ];
+            }
+        },
+        addMore(data,flag)
+        {
+            const inputs = {
+                    start_day:'',
+                    end_day:'',
+                    uom:'',
+                    weight:'',
+                    currency:'',
+                    amount:'',
+                    vat:''
+                };
+            if(flag == 2)
+            {
+                data.sizes.push(inputs);
+            }else{
+                data.days.push(inputs);
+            }
 
         },
-        setConsignmentData(){
-            this.fields.bl_no = "";
-            this.fields.package = "";
-            this.fields.pkg_value = "";
-            let consignment = this.consignments.filter((consignment) => {
-                    return (
-                        parseInt(consignment.import_master_id) == parseInt(this.fields.import_master_id)
-                    );
-                })[0];
-            this.fields.bl_no = consignment.bl_no;
-            this.fields.bl_date = consignment.bl_date;
-            this.fields.package = consignment.package;
-            this.fields.pkg_value = consignment.pkg_value;
+        addMoreContainer(data)
+        {
+            data.containers.push({
+                                container_type:'',
+                                ps_type:'',
+                                sizes:[
+                                    {
+                                        size:'',
+                                        start_day:'',
+                                        end_day:'',
+                                        uom:'',
+                                        weight:'',
+                                        currency:'',
+                                        amount:'',
+                                        vat:''
+                                    }
+                                ]
+                            });
         },
-        calculateTotal() {
-            let grand_total = 0;
-
-            Object.values(this.fields.bill_types).forEach((type) => {
-                grand_total += type.amount > 0 ? parseFloat(type.amount) : 0;
-            });
-            this.fields.grand_total = parseFloat(grand_total).toFixed(2);
-        },
-        addItem(){
-            this.viewData = {};
-            this.files = [];
-            this.consignments = [];
+        resetForm()
+        {
             this.fields = {
                 id: "",
-                file_id:"",
-                import_master_id:"",
-                bl_no: "",
-                package: "",
-                pkg_value: "",
-                bill_types: this.attributes.types,
-                grand_total: 0,
-                bill_date: this.attributes.date
+                type:"",
+                ibct_id:"",
+                sm_id: "",
+                payment_type: "",
+                json_data:[]
             };
-            Object.values(this.fields.bill_types).forEach((type) => {
-                type.amount = '';
-            });
+        },
+        addItem(){
+            this.btnDisable  = false;
+            this.btnLoader  = false;
+            this.viewData = {};
+            this.resetForm();
             this.dialog = true;
             this.modalType = 'Add';
-            this.modalTitle = `Import Provision Charge Entry`;
+            this.modalTitle = `Import Provision Charge`;
             this.editIndex = '';
         },
         editItem(data){
+            this.btnDisable  = false;
+            this.btnLoader  = false;
             this.viewData = {};
             this.fields = {
                 id: data.id,
-                file_id:data.file_id,
-                file_no:data.file_no,
-                import_master_id:data.import_master_id,
-                bl_no: data.bl_no,
-                package: data.package,
-                pkg_value: data.pkg_value,
-                bill_types: data.bill_types,
-                grand_total: data.grand_total,
-                bill_date: data.bill_date
+                type:data.type,
+                ibct_id:data.ibct_id,
+                sm_id: data.sm_id,
+                payment_type: data.payment_type,
+                json_data:data.json_data
             };
             this.dialog = true;
             this.modalType = 'Edit';
-            this.modalTitle = `${data.bl_no} - Import Provision Charge Edit`;
+            this.modalTitle = `Edit Import Provision Charge`;
         },
         viewItem(data){
-            this.viewData = {
-                file_no:data.file_no,
-                bl_no: data.bl_no,
-                package: data.package,
-                pkg_value: data.pkg_value,
-                bill_types: data.bill_types,
-                grand_total: data.grand_total,
-                bill_date: data.bill_date
-            };
+            this.viewData = {...data};
             this.dialog = true;
             this.modalType = 'View';
-            this.modalTitle = `${data.bl_no} - Import Provision Charge`;
+            this.modalTitle = `Import Provision Charge Details`;
         },
 
         save(){
-            if(!this.fields.file_id)
+            if(this.btnDisable)
             {
-                 $.notify('File No. is required','error');
-            }else if(!this.fields.import_master_id)
-            {
-                 $.notify('BL No. is required','error');
-            }else if(parseFloat(this.fields.grand_total) <= 0)
-            {
-                 $.notify('Grand Total value must be greater than 0!','error');
-            }else if(!this.fields.bill_date)
-            {
-                $.notify('Date is required','error');
+                return;
+            }
+            if(!this.fields.type){
+                 $.notify('C&F type is required','error');
+            }else if(!this.fields.ibct_id){
+                 $.notify('Charge type is required','error');
+            }else if(!this.fields.sm_id){
+                 $.notify('Shipping mode is required','error');
+            }else if(!this.fields.payment_type){
+                $.notify('Payment type is required','error');
+            }else if(!this.fields.json_data.length){
+                $.notify('Payment information is required','error');
             }else{
+                this.btnDisable = true;
                 this.btnLoader = true;
                 axios.post('provision_charge_import',this.fields)
                 .then(res => {
-                    this.btnLoader = false;
+                    this.btnDisable  = false;
+                    this.btnLoader  = false;
                     $.notify(res.data.message,res.data.status);
                     if(res.data.status === 'success')
                     {
                         this.dialog=false;
                         this.getListData();
                     }
-
                 })
                 .catch(err=>{
                     console.log(err);
@@ -967,5 +1159,12 @@ table#app-table tr th {
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
+}
+.radio-section{
+    display: flex;
+    border: 1px solid #bababa;
+    padding: 5px;
+    border-radius: 5px;
+    align-items: center;
 }
 </style>

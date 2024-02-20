@@ -90,7 +90,25 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
-                                                            {{ row[column.key] }}
+                                                            <template v-if="column.key === 'fdr_acc_id'">
+                                                                {{ row.fdr_int_rcvbl_acc_id ? '['+attributes.coa[row.fdr_int_rcvbl_acc_id].code+'] '+attributes.coa[row.fdr_int_rcvbl_acc_id].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'fdr_int_rcvbl_acc_id'">
+                                                                {{ row.fdr_int_rcvbl_acc_id ? '['+attributes.coa[row.fdr_int_rcvbl_acc_id].code+'] '+attributes.coa[row.fdr_int_rcvbl_acc_id].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'fdr_int_income_acc_id'">
+                                                                {{ row.fdr_int_income_acc_id ? '['+attributes.coa[row.fdr_int_income_acc_id].code+'] '+attributes.coa[row.fdr_int_income_acc_id].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'fdr_ait_acc_id'">
+                                                                {{ row.fdr_ait_acc_id ? '['+attributes.coa[row.fdr_ait_acc_id].code+'] '+attributes.coa[row.fdr_ait_acc_id].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'bank_charge_acc'">
+                                                                {{ row.bank_charge_acc ? '['+attributes.coa[row.bank_charge_acc].code+'] '+attributes.coa[row.bank_charge_acc].name : '' }}
+                                                            </template>
+                                                            <template v-else>
+                                                                {{ row[column.key] }}
+                                                            </template>
+                                                            
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -225,7 +243,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-6">
-                                            <div class="form-group has-required has-float-label">
+                                            <div class="form-group has-float-label">
                                                 <v-select v-model="fields.lc_charge_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -235,7 +253,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-6">
-                                            <div class="form-group has-required has-float-label">
+                                            <div class="form-group has-float-label">
                                                 <v-select v-model="fields.upas_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -245,7 +263,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-6">
-                                            <div class="form-group has-required has-float-label">
+                                            <div class="form-group has-float-label">
                                                 <v-select v-model="fields.upas_int_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -324,6 +342,60 @@
                                                 <label for="stl_interest_payable_acc_id">STL Interest Payable</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.bank_charge_acc"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="bank_charge_acc">Bank Charge</label>
+                                            </div>
+                                        </div>
+                                        <!-- Start :: FDR -->
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.fdr_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="fdr_acc_id">FDR</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.fdr_int_rcvbl_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="fdr_int_rcvbl_acc_id">FDR Interest Receivable</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.fdr_int_income_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="fdr_int_income_acc_id">FDR Interest Income</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.fdr_ait_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="fdr_ait_acc_id">Advance Income Tax</label>
+                                            </div>
+                                        </div>
+
+
+                                        <!-- End :: FDR -->
 
                                     </div>
                                     <div class="row">
@@ -486,6 +558,46 @@ export default {
                         textAlign: 'center'
                     },
                     {
+                        title: "FDR",
+                        type: "text",
+                        key: "fdr_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "FDR Interest Receivable",
+                        type: "text",
+                        key: "fdr_int_rcvbl_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "FDR Interest Income",
+                        type: "text",
+                        key: "fdr_int_income_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Advance Income Tax",
+                        type: "text",
+                        key: "fdr_ait_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Bank Charge",
+                        type: "text",
+                        key: "bank_charge_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",
@@ -630,6 +742,11 @@ export default {
                 stl_acc_id: null,
                 stl_interest_acc_id: null,
                 stl_interest_payable_acc_id: null,
+                fdr_acc_id: null,
+                fdr_int_rcvbl_acc_id: null,
+                fdr_int_income_acc_id: null,
+                fdr_ait_acc_id: null,
+                bank_charge_acc: null,
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -640,22 +757,22 @@ export default {
 
         save() {
             this.btnLoader = true;
-            if (!this.fields.bank_id) {
-                $.notify('Please select bank', 'error');
-                this.btnLoader = false;
+            // if (!this.fields.bank_id) {
+            //     $.notify('Please select bank', 'error');
+            //     this.btnLoader = false;
 
-            } else if (!this.fields.unit_id) {
-                $.notify('Please select Unit', 'error');
-                this.btnLoader = false;
+            // } else if (!this.fields.unit_id) {
+            //     $.notify('Please select Unit', 'error');
+            //     this.btnLoader = false;
 
-            } else if (!this.fields.upas_acc_id) {
-                $.notify('Please select UPAS', 'error');
-                this.btnLoader = false;
+            // } else if (!this.fields.upas_acc_id) {
+            //     $.notify('Please select UPAS', 'error');
+            //     this.btnLoader = false;
 
-            } else if (!this.fields.upas_int_acc_id) {
-                $.notify('Please select UPAS Interest', 'error');
-                this.btnLoader = false;
-            } else {
+            // } else if (!this.fields.upas_int_acc_id) {
+            //     $.notify('Please select UPAS Interest', 'error');
+            //     this.btnLoader = false;
+            // } else {
                 axios.post('bank-coa', this.fields)
                     .then(res => {
                         this.btnLoader = false;
@@ -666,7 +783,7 @@ export default {
                     .catch(err => {
                         console.log(err);
                     });
-            }
+            // }
         },
         editItem(data) {
             this.fields = {
@@ -683,6 +800,11 @@ export default {
                 stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,
                 stl_interest_acc_id: data.stl_interest_acc_id ? parseInt(data.stl_interest_acc_id) : null,
                 stl_interest_payable_acc_id: data.stl_interest_payable_acc_id ? parseInt(data.stl_interest_payable_acc_id) : null,
+                fdr_acc_id: data.fdr_acc_id ? parseInt(data.fdr_acc_id) : null,
+                fdr_int_rcvbl_acc_id: data.fdr_int_rcvbl_acc_id ? parseInt(data.fdr_int_rcvbl_acc_id) : null,
+                fdr_int_income_acc_id: data.fdr_int_income_acc_id ? parseInt(data.fdr_int_income_acc_id) : null,
+                fdr_ait_acc_id: data.fdr_ait_acc_id ? parseInt(data.fdr_ait_acc_id) : null,
+                bank_charge_acc: data.bank_charge_acc ? parseInt(data.bank_charge_acc) : null,
             };
             this.dialog = true;
             this.modalType = 'Edit';

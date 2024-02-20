@@ -275,7 +275,7 @@
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label">
-                                                <v-select v-model="fields.lb_id" :options="fields.unit_id ? Object.values(attributes.credit_banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.credit_banks)" label="bank"
+                                                <v-select v-model="fields.lb_id" :options="fields.unit_id ? Object.values(attributes.banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.banks)" label="bank"
                                                  :reduce="(bank) => bank.id" id="lb_id" placeholder="Select Please">
                                                 </v-select>
                                                 <label for="lb_id">Lien Bank</label>

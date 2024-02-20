@@ -60,7 +60,7 @@
         </div>
         <div class="col-md-3">
             <div class="form-group">
-                <label for="bill_date"><strong>Bill Number <span class="text-danger">*</span></strong></label>
+                <label for="bill_date"><strong>Bill Date <span class="text-danger">*</span></strong></label>
                 <input type="date" name="bill_date" id="bill_date" value="{{ isset($grn->bill_date) ? $grn->bill_date : '' }}" class="form-control">
             </div>
         </div>

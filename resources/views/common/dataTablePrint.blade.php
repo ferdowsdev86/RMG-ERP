@@ -48,7 +48,17 @@
             @foreach($columns as $column)
                 @if(isset($column['key']) && $column['key'] != 'actions' && $column['key'] != 'sl')
                     <td>
-                        {{ $exportData->{$column['key']} ?? '' }}
+                        @if ($column['key'] == 'unit_id' && isset($unitList))
+                            {{ $unitList[$exportData->{$column['key']}] ?? '' }}
+                        @elseif ($column['key'] == 'mr_buyer_b_id' && isset($buyerList))
+                            {{ $buyerList[$exportData->{$column['key']}] ?? '' }}
+                        @elseif ($column['key'] == 'clr_id' && isset($colors))
+                            {{ $colors[$exportData->{$column['key']}] ?? '' }}
+                        @elseif ($column['key'] == 'po_delivery_country' && isset($countries))
+                            {{ $countries[$exportData->{$column['key']}] ?? '' }}
+                        @else
+                            {{ $exportData->{$column['key']} ?? '' }}
+                        @endif
                     </td>
                 @endif
             @endforeach

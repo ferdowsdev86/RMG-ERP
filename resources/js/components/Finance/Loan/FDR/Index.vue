@@ -59,24 +59,20 @@
                                         </thead>
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
-                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.renew_alert) == 1 ? 'background:#ffdddd;' : ''">
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.renew_alert) == 1 ? 'background:#ffdddd;' : (parseInt(row.encash_type) === 2 ? 'background:rgb(222, 255, 236, 0.5);' : (parseInt(row.encash_type) === 3 ? 'background:rgb(210, 215, 255, 0.5);' : ''))">
                                                 <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(row_index) + parseInt(1)) }}
                                                     </template>
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'amount'">
-                                                            <span style="float:left;">BDT</span>
-                                                            <span style="float:right;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}</span>
+                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'interest_rate'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_rate) }}%
                                                         </template>
                                                         <template v-else-if="column.key === 'interest_amount'">
-                                                            <span style="float:left;">BDT</span>
-                                                            <span style="float:right;">
-                                                                {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_amount) }}
-                                                            </span>
+                                                            {{ row.final_interest_amount ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.final_interest_amount) : new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_amount) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'opening_date'">
                                                             {{ dateFormat(row.opening_date) }}
@@ -96,10 +92,13 @@
                                                         <template v-else-if="column.key === 'debit_bank'">
                                                             {{ attributes.banks[row.db_id].bank }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'renewal_ref_id'">
+                                                            {{ row.renewal_ref_id ? row.reference_fdr : '' }}
+                                                        </template>
                                                         <template v-else-if="column.key === 'encash_type'">
                                                             <span v-if="parseInt(row.encash_type) === 1" class="infoLabel">Continuing</span>
                                                             <span v-else-if="parseInt(row.encash_type) === 2" class="successLabel">Encashed</span>
-                                                            <span class="primaryLabel" v-else>Renewed</span>
+                                                            <span class="violetLabel" v-else>Renewed</span>
                                                         </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
@@ -336,8 +335,8 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container">
                             <div class="row">
-                                <div class="col-12 text-center py-3">
-                                    <h4 class="font-weight-bold">New FDR ERP Code is {{ renewCode }}</h4>
+                                <div class="col-12 text-center py-3 px-0">
+                                    <h6 class="font-weight-bold">New FDR ERP Code is {{ renewCode }}</h6>
                                 </div>
                                 <div class="col-12 text-center pb-3">
                                     <button type="button" class="btn btn-outline-danger btn-sm" @click="renewCodeModal = false">
@@ -376,16 +375,16 @@
                                                 <th class="text-center">Bank</th>
                                                 <th class="text-center">FDR Create To</th>
                                                 <th class="text-center">Opening Date</th>
-                                                <th class="text-center">FDR Amount</th>
+                                                <th class="text-center">FDR Amount (BDT)</th>
                                                 <th class="text-center">Interest Rate</th>
                                                 <th class="text-center">Tenor Days</th>
-                                                <th class="text-center">Interest Amount</th>
+                                                <th class="text-center">Interest Amount (BDT)</th>
                                                 <th class="text-center">Maturity Date</th>
                                                 <th class="text-center">Owner</th>
                                                 <th class="text-center">AIT Rate</th>
-                                                <th class="text-center">AIT Amount</th>
+                                                <th class="text-center">AIT Amount (BDT)</th>
                                                 <th class="text-center">Renew Interest Rate</th>
-                                                <th class="text-center">Excise Duty</th>
+                                                <th class="text-center">Excise Duty (BDT)</th>
                                                 <th class="text-center">Action</th>
                                             </tr>
                                         </thead>
@@ -540,7 +539,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "FDR Amount",
+                        title: "FDR Amount (BDT)",
                         type: "text",
                         key: "amount",
                         isVisible: true,
@@ -564,7 +563,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Interest Amount",
+                        title: "Interest Amount (BDT)",
                         type: "text",
                         key: "interest_amount",
                         isVisible: true,
@@ -591,6 +590,14 @@ export default {
                         title: "Status",
                         type: "text",
                         key: "encash_type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Ref. ERP Code",
+                        type: "text",
+                        key: "renewal_ref_id",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -836,15 +843,18 @@ export default {
                 $.notify(res.data.message,res.data.status);
                 if(res.data.status === 'success')
                 {
-                    this.renewCode = res.data.code;
+                    this.getListData();
                     this.updateData = {};
                     this.renewalData.splice(this.updateIndex,1);
                     this.updateType = '';
                     this.updateIndex = '';
                     this.confirmModal = false;
                     this.renewAlertModal = false;
-                    this.renewCodeModal = true;
-                    this.getListData();
+                    if(parseInt(this.updateType) === 2)
+                    {
+                        this.renewCode = res.data.code;
+                        this.renewCodeModal = true;
+                    }
                 }else{
                     this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
                 }
@@ -1225,9 +1235,9 @@ table#app-table tr th {
     border-radius: 5px;
 }
 .violetLabel{
-    border: 2px solid #2c00ff;
+    border: 2px solid #2d3a9f;
     padding: 2px 5px;
-    color: #2c00ff;
+    color: #2d3a9f;
     border-radius: 5px;
 }
 

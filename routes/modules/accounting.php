@@ -145,9 +145,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('loans/quarterly-interest/{loan}','Myaccounting\Loan\LoanController@getQuarterlyInterest')->name('loan.quarterly.process');
     Route::get('loans/loan-settlements', 'Myaccounting\Loan\LoanController@loanSettlementIndex')->name('loan.settlement');
     // Route::get('loans/quarterly-interest/{loan}','Myaccounting\Loan\LoanController@quarterlyInterestIndex');
-    Route::resource('loans','Myaccounting\Loan\LoanController');//->middleware('permission:loans');
+    Route::resource('stl','Myaccounting\Loan\STLController');//->middleware('permission:loans');
     Route::post('loans/{loan}/paid', 'Myaccounting\Loan\LoanController@paid');
-    Route::get('process-quarterly-loan-interests','Myaccounting\Loan\LoanController@quarterlyInterestIndex')->name('loan.quarterly.interest.process');
+    Route::get('process-quarterly-loan-interests-and-settlement','Myaccounting\Loan\LoanController@quarterlyInterestIndex')->name('loan.quarterly.interest.n.settlement.process');
     Route::post('get-loans-by-type', 'Myaccounting\Loan\LoanController@getLoansByType');
     Route::post('get-quarterly-interests', 'Myaccounting\Loan\LoanController@getQuarterlyInterests');
     Route::post('stl-quarterly-interest-payment', 'Myaccounting\Loan\LoanController@quarterlyInterestPayment');

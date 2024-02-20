@@ -363,26 +363,9 @@ class LoanController extends Controller
             throw new UserDisplayableException('Please provide a loan.');
         }
 
-        $loan = Loan::with(['interests' => function ($query) use ($request) {
-            switch($request->type) {
-                case Loan::TYPE_SHORT_TERM:
-                    return $query->querterly();
-                case Loan::TYPE_LEASE:
-                    return $query->monthly();
-                default:
-                    return $query;
-            }
-            // if ($request->type == Loan::TYPE_SHORT_TERM) {
-            //     return $query->querterly()->draft();
-            // }
-            // if ($request->type == Loan::TYPE_LEASE) {
-            //     return $query->monthly()->draft();
-            // }
-            
-        }])->where('id', $request->loan)->first();
+        $loan = Loan::with(['interests'])->where('id', $request->loan)->first()->toArray();
 
-        // dd($loan);
-        // $interests = LoanInterest::where('loan_id', $request->loan)->querterly()->draft()->get();
+        $loan['interests'] = collect($loan['interests'])->groupBy('cycle')->toArray();
 
         return response()->json($loan);
     }
@@ -583,6 +566,345 @@ class LoanController extends Controller
         
     }
 
+    private function _processExciseDutyPayment(Loan $loan, Request $request)
+    {
+        $bank = BankAccount::with('chartOfAccount')->findOrFail($loan->bank_account_id);
+
+        $bank_loan_account=  DB::table('bank_coa as b')
+                                ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+                                ->where('b.bank_id',$bank->bank_id)
+                                ->where('b.unit_id',$bank->unit_id)
+                                ->select('b.*','coa.name','coa.code')
+                                ->first();
+
+        $rate = getExchangeRates($loan->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+        $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+
+        $cost_center = $this->_financeService->cost_center_by_unit_dept($bank->unit_id, auth()->user()->employee['as_department_id']);
+
+        $bankCharge = DB::table('pms.chart_of_accounts')
+            ->select("name", "code")
+            ->where('id', $bank_loan_account->bank_charge_acc)->get()->first();
+
+        $json_data = (object)[
+            'source_point' => 'SHORT TERM LOAN INTEREST',
+            'show_json_data' => 1,
+            'details' => [
+                ['key' => 'EXCISE DUTY AMOUNT', 'value' => $request->exciseDuty],
+                ['key' => 'EXCISE DUTY ACC NAME', 'value' => $bankCharge->name],
+                ['key' => 'EXCISE DUTY ACC CODE', 'value' => $bankCharge->code],
+                ['key' => 'SETTLEMENT AT', 'value' => $request->settlementDate],
+                ['key' => 'LOAN CODE','value'=> $loan->code],
+                ['key' => 'LOAN NAME','value'=> $loan->name],
+                ['key' => 'BANK','value'=> $bank->bank_name],
+                ['key' => 'PRINCIPAL AMOUNT','value'=> $loan->principal],
+                ['key' => 'INTEREST RATE','value'=> $loan->interest_rate],
+                ['key' => 'DRAW DATE','value'=> $loan->draw_date],
+                ['key' => 'MATURITY DATE','value'=> $loan->maturity_date],
+                ['key' => 'CURRENCY','value'=> optional($loan->currency)->code],
+            ],
+            'subject_id' => $loan->id,
+            'subject_type' => 'excise duty'
+        ];
+
+        $item_data = [];
+
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank_loan_account->bank_charge_acc,
+            'debit' => $request->exciseDuty,
+            'credit' => 0,
+            'narration' => "STL SETTLEMENT EXCISE DUTY ON :: $loan->code FROM ".$bankCharge->name." [".$bankCharge->code."]",
+            'type' => 'excise duty payment',
+            'source' => $loan->id,
+        ]);
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank->chart_of_account_id,
+            'debit' => 0,
+            'credit' => $request->exciseDuty,
+            'narration' => "STL SETTLEMENT EXCISE DUTY ON :: $loan->code FROM ".$bankCharge->name." [".$bankCharge->code."]",
+            'type' => 'excise duty payment',
+            'source' => $loan->id
+        ]);
+
+        $this->_financeService->saveLedgerEntries(5, 
+                                            date('Y-m-d H:i:s',strtotime($loan->draw_date)), 
+                                            1, 
+                                            '', 
+                                            "STL :: Code-$loan->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]", 
+                                            $item_data,
+                                            $exchangeRateId, 
+                                            0, 
+                                            0, 
+                                            0, 
+                                            $cost_center ? $cost_center->id : null, 
+                                            $json_data);
+    }
+
+    private function _processPrincipalAmountPayment(Loan $loan)
+    {
+        $bank = BankAccount::with('chartOfAccount')->findOrFail($loan->bank_account_id);
+            $bank_loan_account=  DB::table('bank_coa as b')
+                                    ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+                                    ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
+                                    ->select('b.*','coa.name','coa.code')
+                                    ->first();
+
+            $rate = getExchangeRates($loan->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            $exchangeRate = isset($rate['rates'][$exchangeRateId]['rate']) ? $rate['rates'][$exchangeRateId]['rate'] : 1;
+
+            $principal = number_format($loan->principal * $exchangeRate,2,'.','');
+            $interest_rate = number_format($loan->interest_rate * $exchangeRate,2,'.','');
+            // $installment_amount = number_format($loan->installment_amount * $exchangeRate,2,'.','');/
+
+            $cost_center = $this->_financeService->cost_center_by_unit_dept($bank->unit_id, auth()->user()->employee['as_department_id']);
+
+            $json_data = (object)[
+                'source_point' => 'SHORT TERM LOAN',
+                'show_json_data' => 1,
+                'details' => [
+                    ['key'=> 'LOAN CODE','value'=> $loan->code],
+                    ['key'=> 'LOAN NAME','value'=> $loan->name],
+                    ['key'=> 'BANK','value'=> $bank->bank_name],
+                    ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
+                    ['key'=> 'INTEREST RATE','value'=> $interest_rate],
+                    ['key'=> 'TOTAL INSTALLMENT','value'=> $loan->number_of_installments],
+                    ['key'=> 'DRAW DATE','value'=> $loan->draw_date],
+                    ['key'=> 'MATURITY DATE','value'=> $loan->maturity_date],
+                    ['key'=> 'SETTLEMENT DATE','value'=> $loan->satelment_date],
+                    ['key'=> 'CURRENCY','value'=> optional($loan->currency)->code],
+                ],
+                'subject_id' => $loan->id,
+                'subject_type' => 'stl'
+            ];
+
+            $item_data = [];
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'chart_of_account_id' => $bank_loan_account->stl_acc_id,
+                'debit' => $principal,
+                'credit' => 0,
+                'narration' => "STL PRINCIPAL PAYMENT :: Code-$loan->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+                'type' => 'stl payment',
+                'source' => $loan->id,
+            ]);
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'chart_of_account_id' => $bank->chart_of_account_id,
+                'debit' => 0,
+                'credit' => $principal,
+                'narration' => "STL PRINCIPAL PAYMENT :: $loan->code @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+                'type' => 'stl payment',
+                'source' => $loan->id
+            ]);
+
+            $x = $this->_financeService->saveLedgerEntries(5, 
+                                                        date('Y-m-d H:i:s',strtotime($loan->draw_date)), 
+                                                        1, 
+                                                        '', 
+                                                        "STL PRINCIPAL PAYMENT :: Code-$loan->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]", 
+                                                        $item_data,
+                                                        $exchangeRateId, 
+                                                        0, 
+                                                        0, 
+                                                        0, 
+                                                        $cost_center ? $cost_center->id : null, 
+                                                        $json_data);
+
+            $loan->is_sattle = true;
+            $loan->save();
+    }
+
+    private function _processQuarterlyPayment(Loan $loan, LoanInterest $interest)
+    {
+        // payment of new quarterly interest
+        $bank = BankAccount::with('chartOfAccount')->findOrFail($loan->bank_account_id);
+
+        $bank_loan_account=  DB::table('bank_coa as b')
+                                ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+                                ->where('b.bank_id',$bank->bank_id)
+                                ->where('b.unit_id',$bank->unit_id)
+                                ->select('b.*','coa.name','coa.code')
+                                ->first();
+
+        $rate = getExchangeRates($loan->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+        $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+
+        $cost_center = $this->_financeService->cost_center_by_unit_dept($bank->unit_id, auth()->user()->employee['as_department_id']);
+
+        $json_data = (object)[
+            'source_point' => 'SHORT TERM LOAN INTEREST',
+            'show_json_data' => 1,
+            'details' => [
+                ['key' => 'INSTALLMENT NO', 'value' => $interest->installment_no],
+                ['key' => 'INSTALLMENT TYPE', 'value' => 'Interest Only'],
+                ['key' => 'INTEREST AMOUNT', 'value' => $interest->interest_amount],
+                ['key' => 'PAYMENT AT', 'value' => $interest->installment_at],
+                ['key' => 'NUMBER OF DAYS', 'value' => $interest->num_of_days],
+                ['key' => 'FREQUENCY', 'value' => $interest->cycle],
+                ['key'=> 'LOAN CODE','value'=> $loan->code],
+                ['key'=> 'LOAN NAME','value'=> $loan->name],
+                ['key'=> 'BANK','value'=> $bank->bank_name],
+                ['key'=> 'PRINCIPAL AMOUNT','value'=> $loan->principal],
+                ['key'=> 'INTEREST RATE','value'=> $loan->interest_rate],
+                // ['key'=> 'TOTAL INSTALLMENT','value'=> $loan->number_of_installments],
+                ['key'=> 'DRAW DATE','value'=> $loan->draw_date],
+                ['key'=> 'MATURITY DATE','value'=> $loan->maturity_date],
+                ['key'=> 'SETTLEMENT DATE','value'=> $loan->satelment_date],
+                ['key'=> 'CURRENCY','value'=> optional($loan->currency)->code],
+            ],
+            'subject_id' => $interest->id,
+            'subject_type' => 'loan_interests'
+        ];
+
+        $item_data = [];
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank_loan_account->stl_interest_payable_acc_id,
+            'debit' => $interest->interest_amount,
+            'credit' => 0,
+            'narration' => "STL INTEREST | QUARTERLY INSTALLMENT# " . $interest->installment_no . " :: $loan->code @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+            'type' => 'stl interest payment',
+            'source' => $interest->id,
+        ]);
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank->chart_of_account_id,
+            'debit' => 0,
+            'credit' => $interest->interest_amount,
+            'narration' => "STL INTERESET | QUARTERLY INSTALLMENT# " . $interest->installment_no . " :: AT $interest->installment_at FROM ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+            'type' => 'stl interest payment',
+            'source' => $interest->id
+        ]);
+
+        $this->_financeService->saveLedgerEntries(5, 
+                                            date('Y-m-d H:i:s',strtotime($loan->draw_date)), 
+                                            1, 
+                                            '', 
+                                            "STL :: Code-$loan->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]", 
+                                            $item_data,
+                                            $exchangeRateId, 
+                                            0, 
+                                            0, 
+                                            0, 
+                                            $cost_center ? $cost_center->id : null, 
+                                            $json_data);
+    }
+
+    public function earlySattlement(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (!$request->has('loan')) {
+                throw new UserDisplayableException("Loan information required.");
+            }
+    
+            if (!$request->has('settlementDate')) {
+                throw new UserDisplayableException("Please mention settlement date.");
+            }
+    
+            $loan = Loan::find($request->loan);
+    
+            if (!$loan->exists()) {
+                throw new UserDisplayableException("Loan doesn't exists.");
+            }
+    
+            // if ($loan->is_sattle) {
+            //     throw new UserDisplayableException("This loan is already been sattled.");
+            // }
+    
+            $settlementDate = $request->settlementDate;
+            // dump($loan->maturity_date, Carbon::parse($loan->maturity_date), Carbon::parse($request->settlementDate));
+            // dd(Carbon::parse($loan->maturity_date)->lte(Carbon::parse($request->settlementDate)));
+            if (Carbon::parse($loan->maturity_date)->lte(Carbon::parse($request->settlementDate))) {
+                $settlementDate = $loan->maturity_date;
+            }
+
+            $loan->satelment_date = $settlementDate;
+            $loan->save();
+    
+            $loan->load(['interests' => function($query) use ($settlementDate) {
+                return $query->quarterly()->where('installment_at', '<=', $settlementDate)->draft();
+            }]);
+            
+            $lastQuarterDate = null;
+            $lastPaidInstallmentNo = 0;
+            $loan->interests->map(function ($interest) use (&$lastQuarterDate, &$lastPaidInstallmentNo, $loan) {
+                $lastQuarterDate = $interest->installment_at;
+                $lastPaidInstallmentNo = (int)$interest->installment_no;
+    
+                // pay the quarter amount
+                $this->_processQuarterlyPayment($loan, $interest);
+                // log message
+                Log::info("Previous quarterly payment");
+            });
+            
+            $lastPaidQarterlyInterest = LoanInterest::where('loan_id', $loan->id)->where('cycle', 'quarterly')->orderBy('installment_no', 'DESC')->paid()->get()->first();
+
+            if ($lastPaidQarterlyInterest) {
+                $lastQuarterDate = $lastPaidQarterlyInterest->installment_at;
+                $lastPaidInstallmentNo = (int)$lastPaidQarterlyInterest->installment_no;
+            }
+
+    
+            // find future quarterly interest and delete
+            LoanInterest::where('loan_id', $loan->id)->where('cycle', 'quarterly')->where('installment_no', '>', $lastPaidInstallmentNo)->draft()->delete();
+            Log::info("Delete future draft quaterly payment");
+
+            // re-calculate last quarter, create new quarter amount and make journal
+            $numberOfDays = Carbon::parse($lastQuarterDate)->diffInDays($settlementDate);
+            $newQuarterlyInterest = [
+                'cycle' => 'quarterly',
+                'installment_at' => $settlementDate,
+                'installment_no' => $lastPaidInstallmentNo + 1,
+                'num_of_days' => $numberOfDays,
+                'interest_amount' => $numberOfDays * (float)$loan->daily_interest_rate,
+                'status' => Loan::STATUS_PAID,
+                'per_day_interest' => $loan->daily_interest_rate
+            ];
+
+            $newQuarterlyInterest = $loan->interests()->create($newQuarterlyInterest); // create new quarterly interest
+            
+            Log::info("new quarterly payment with remaining days");
+
+            // Journal for payment
+            $this->_processQuarterlyPayment($loan, $newQuarterlyInterest);
+            Log::info("make journal for new quarterly payment");
+
+
+            // if last quarter date is same as settlement date no need to make journal
+    
+            // make journal for principal amount
+            $this->_processPrincipalAmountPayment($loan);
+
+            Log::info("payment principal amount");
+    
+            $exciseDuty = $request->has('exciseDuty') ? (float) $request->exciseDuty : 0;
+    
+            if ($exciseDuty) {
+                // create journal for excise duty
+                $this->_processExciseDutyPayment($loan, $request);
+
+                Log::info("process excise duty");
+            }
+
+            $loan->is_sattle = true;
+            $loan->save();
+            Log::info("settled");
+
+            // DB::rollBack();
+            DB::commit();
+
+            return response()->json(['type' => 'success', 'message' => 'Early Selltement Successful!']);
+        } catch (\Exception $ex) {
+            DB::rollback();
+
+            return response()->json(['type' => 'error', 'message' => $ex->getMessage()], 400);
+        }
+    }
+
     public function loanSettlementIndex()
     {
         $data = [];
@@ -601,10 +923,12 @@ class LoanController extends Controller
     public function quarterlyInterestIndex()
     {
         $data = [];
-        $data['loan_types'] = [];
-        collect(LoanType::$type)->map(function ($t, $k) use (&$data) {
-            array_push($data['loan_types'], ['name' => $t, 'value' => $k]);
-        });
+        // $data['loan_types'] = [];
+        // collect(LoanType::$type)->map(function ($t, $k) use (&$data) {
+        //     array_push($data['loan_types'], ['name' => $t, 'value' => $k]);
+        // });
+
+        $data['stls'] = Loan::select('id as value', DB::raw("CONCAT_WS(' | ', code, name) as label"))->type(Loan::TYPE_SHORT_TERM)->get()->toArray();
 
         $title = 'Process Quarterly Loan Interest';
 
@@ -850,8 +1174,7 @@ class LoanController extends Controller
      * @param LoanInterest $interest
      * @return LoanInterest
      */
-    private function _processQuarterlyProvision(LoanInterest $interest): LoanInterest
-    {
+    private function _processQuarterlyProvision(LoanInterest $interest): LoanInterest {
         $interest = $interest->load('loan');
         $loan = $interest->loan;
 

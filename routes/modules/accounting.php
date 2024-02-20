@@ -151,6 +151,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('get-loans-by-type', 'Myaccounting\Loan\LoanController@getLoansByType');
     Route::post('get-quarterly-interests', 'Myaccounting\Loan\LoanController@getQuarterlyInterests');
     Route::post('stl-quarterly-interest-payment', 'Myaccounting\Loan\LoanController@quarterlyInterestPayment');
+    Route::post('early-sattlement', 'Myaccounting\Loan\LoanController@earlySattlement');
     
     Route::resource('loan-payments','Myaccounting\Loan\LoanPaymentController');//->middleware('permission:loan-payments');
 

@@ -2,6 +2,7 @@
 
 namespace App\Packages\Loan;
 
+use App\Exceptions\UserDisplayableException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Services\Finance\FinanceService;
@@ -26,6 +27,10 @@ class CreateLoanJournal
                                 ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
                                 ->select('b.*','coa.name','coa.code')
                                 ->first();
+
+        if (is_null($bank_loan_account)) {
+            throw new UserDisplayableException("Bank COA not set up yet.");
+        }
         // dd($bank_loan_account);
 
         // $bank_loan_account=  DB::table('bank_coa as b')
@@ -75,6 +80,7 @@ class CreateLoanJournal
             'type' => 'stl',
             'source' => $loan->id,
         ]);
+        
         array_push($item_data, [
             'cost_centre_id' => $cost_center ? $cost_center->id : null,
             'chart_of_account_id' => $bank_loan_account->stl_acc_id,

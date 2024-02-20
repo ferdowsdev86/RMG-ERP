@@ -2178,6 +2178,7 @@ export default {
                         { sl: 12, name: "value" },
                         { sl: 13, name: "ram" },
                         { sl: 14, name: "epp_charge" },
+                        { sl: 14, name: "fcc_charge" },
                         { sl: 15, name: "rdt" },
                     ];
                 this.fields.columns = this.availableColumn;

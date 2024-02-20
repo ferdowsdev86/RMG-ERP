@@ -221,9 +221,13 @@ class ProductController extends Controller
                                 $url = url('pms/cwip/product/'.$product->id.'/edit').'?cwip';
                             }
 
+                            $urlCopy = url('pms/product-management/product-copy/'.$product->id);
+
                             if($options['product-edit']){
                                 $actions .= '<a class="btn btn-xs btn-info rounded-circle ml-2" href="'.$url.'"><i class="la la-edit"></i></a>';
                             }
+
+                            $actions .= '<a class="btn btn-xs btn-success rounded-circle ml-2" href="'. $urlCopy.'"><i class="la la-copy"></i></a>';
 
                             if($options['product-delete'] && !freezeProduct($product)){
                                 $actions .= '<a class="btn btn-xs btn-danger ml-2" onclick="deleteFromCRUD($(this))" data-src="'.route('pms.product-management.product.destroy', $product->id).'"><i class="la la-trash"></i></a>';
@@ -286,6 +290,7 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
+
         $this->validate($request, [
             // 'parent_id' => ['required'],
             'name' => ['required', 'string', 'max:255'],
@@ -769,4 +774,205 @@ class ProductController extends Controller
 
         return $response;
     }
+
+       /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function copyProduct($id)
+    {
+        $product = Product::with([
+            'attributes.attributeOption.attribute',
+            'suppliers'
+        ])->findOrFail($id);
+        // if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        //     return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
+        // }
+
+        try {
+            $categoryAttributes = CategoryAttribute::where('category_id', $product->category_id)->get();
+            $attributes = [];
+            $attributeOptions = [];
+            if(isset($categoryAttributes[0])){
+                foreach($categoryAttributes as $key => $categoryAttribute){
+                    array_push($attributes, $categoryAttribute->attribute_id);
+                    $attributeOptions = array_merge($attributeOptions, (is_array(json_decode($categoryAttribute->options, true)) ? json_decode($categoryAttribute->options, true) : []));
+                }
+            }
+
+            $data = [
+                'title' => 'Copy Product',
+                'categories' => Category::all(),
+                'suppliers' => Suppliers::where('status', 'Active')->get(['id', 'name']),
+                'brands' => Brand::pluck('name','id')->all(),
+                'unit' => ProductUnit::pluck('unit_name','id')->all(),
+                'attributes' => Attribute::with('options')->get(),
+                'product' => $product,
+                'productAttributes' => [],
+                'existedSuppliers' => [],
+                'categoryOptions' => categoryOptions([], $product->category_id, 0, request()->has('fixed-assets'), request()->has('cwip')),
+                'subCategoryWithCategoryOptions' => subCategoryWithCategoryOptions([], $product->category_id, 0, request()->has('fixed-assets'), request()->has('cwip')),
+                'categoryAttributes' => $attributes,
+                'categoryAttributeOptions' => $attributeOptions,
+
+                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
+                'depreciationMethods' => DepreciationMethod::where('status', 1)->get(),
+            ];
+
+            return view('pms.backend.pages.products.copy', $data);
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
+    public function copyProductCreate(Request $request, Product $product)
+    {
+
+      
+       
+        $this->validate($request, [
+            'name' => ['required', 'string', 'max:255'],
+            'category_id' => ['required', 'string', 'max:255'],
+            'product_unit_id' => ['required', 'string', 'max:255'],
+            'tax' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
+            'unit_price' => ['required', 'regex:/^\d*(\.\d{1,2})?$/'],
+            'supplier' => ['required'],
+        ]);
+
+        DB::beginTransaction();
+        try {
+
+            if(isset($request->parent_id) && $request->parent_id > 0){
+                $parent = Product::findOrFail($request->parent_id);
+                if($request->years > $parent->years){
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Sub Assets life duration (".$request->years.") cannot be grater than Main Asset life duration (".$parent->years.")",
+                    ]);
+                }
+            }
+
+            $suppliers = $request->supplier;
+            $bufferInventory = $request->buffer_inventory;
+            $inputs = $request->all();
+
+            unset($inputs['_token']);
+            unset($inputs['_method']);
+            unset($inputs['supplier']);
+            unset($inputs['buffer_inventory']);
+            unset($inputs['sku']);
+
+            $inputs['is_service'] = Category::findOrFail($request->category_id)->is_service;
+
+            $prefix = 'P-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
+            $inputs['sku'] = uniqueCode(14, $prefix, 'pms.products', 'id');
+
+            $product = Product::create($inputs);
+            $product->suppliers()->sync($suppliers);
+            if ($bufferInventory){
+                $inventorySummary = new InventorySummary();
+                $inventorySummary->category_id = $inputs['category_id'];
+                $inventorySummary->product_id = $product->id;
+                $inventorySummary->buffer_inventory = $bufferInventory;
+                $inventorySummary->save();
+            }
+
+            if(isset($request->productAttributes[0])){
+                foreach($request->productAttributes as $key => $attribute_id){
+                    $serial_no = CategoryAttribute::where([
+                        'category_id' => $request->category_id,
+                        'attribute_id' => $attribute_id
+                    ])->sum('serial');
+                    if(isset($request->attribute_option_id[$attribute_id]) && $request->attribute_option_id[$attribute_id] != 0){
+                        ProductAttribute::create([
+                            'product_id' => $product->id,
+                            'attribute_option_id' => $request->attribute_option_id[$attribute_id],
+                            'serial_no' => $serial_no,
+                        ]);
+                    }
+                }
+            }
+
+          // Duplicate Product Entry Check
+          $productAttributes = getProductAttributesFaster($product);
+
+          if(!empty($product->attributes->pluck('attribute_option_id')->toArray())){
+            $products = Product::with([
+                'attributes.attributeOption.attribute'
+            ])
+            ->where([
+                ['id', '!=', $product->id],
+                ['name', $product->name],
+            ])
+            ->whereHas('attributes', function ($query) use ($product) {
+                    $query->whereIn('attribute_option_id', $product->attributes->pluck('attribute_option_id')->toArray());
+            })
+            ->get();
+
+
+
+            $count = 0;
+            if(isset($products[0])){
+                foreach($products as $key => $this_product){
+                    if($productAttributes == getProductAttributesFaster($this_product)){
+                        return response()->json([
+                            'success' => false,
+                            'message' => $this_product->name.' '.getProductAttributesFaster($this_product).' already exists!',
+                        ]);
+                    }
+                }
+            }
+
+            }
+            else
+            {
+
+                $productExist = Product::where([
+                    ['id', '!=', $product->id],
+                    ['name', $product->name],
+                    ['category_id', $product->category_id]
+                ])->exists();
+
+                if($productExist){
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Product Already Exists!',
+                    ]);
+                }
+            }
+
+            $message = '<span class="notification-links" data-src="'.url('pms/product-management/product/'.$product->id.'/details').'" data-title="Product Details">Product '.$product->name.' '.$productAttributes.' is waiting for approval.</span>';
+
+            CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','send-to-purchase-department','');
+
+
+            updateSupplierProducts(12);
+            DB::commit();
+
+            $prefix = 'P-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
+            $sku = uniqueCode(14,$prefix,'pms.products','id');
+
+            if($request->where_to_go == 'save'){
+                session()->flash('alert-type', 'success');
+                session()->flash('message', "Product has been added successfully");
+            }
+          
+            return response()->json([
+                'success' => true,
+                'new' => ($request->where_to_go == 'save-and-new'),
+                'sku' => $sku,
+                'message' => "Product has been added successfully",
+            ]);
+
+        }catch (\Throwable $th){
+            DB::rollback();
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage(),
+            ]);
+        }
+    }
+
 }

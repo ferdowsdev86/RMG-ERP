@@ -2188,6 +2188,7 @@ export default {
         },
         calculateMarkerCutQty()
         {
+            // on change cut flag
             this.markerSize = [];
             if(Object.values(this.fields.sizes).length > 0)
             {
@@ -2202,61 +2203,61 @@ export default {
                             if(parseInt(marker.total_plies) > 0)
                             {
                                 let cut_no  = marker.sizes[size_index].cut_qty;
+                                if(item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
+                                    if(cut_no && parseInt(cut_no) > 0)
+                                    {
+                                        cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                                        // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
+                                        if(parseInt(cut_qty) > 0)
+                                        {
+                                            // this.$set(marker.sizes, size_index, {
+                                            //     ...marker.sizes[size_index],
+                                            //     cut_qty: parseInt(cut_no)
+                                            // });
+                                            this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                                        }else{
+                                            this.$set(marker.sizes, size_index, {
+                                                ...marker.sizes[size_index],
+                                                cut_qty: ''
+                                            });
+                                        }
+                                    }else if(parseInt(cut_no) === 0)
+                                    {
+                                        cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                                        // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
+                                        if(parseInt(cut_qty) > 0)
+                                        {
+                                            // this.$set(marker.sizes, size_index, {
+                                            //     ...marker.sizes[size_index],
+                                            //     cut_qty: parseInt(cut_no)
+                                            // });
+                                            this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                                        }else{
+                                            this.$set(marker.sizes, size_index, {
+                                                ...marker.sizes[size_index],
+                                                cut_qty: 0
+                                            });
+                                        }
+                                    }else{
 
-                                if(cut_no && parseInt(cut_no) > 0)
-                                {
-                                    cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                                    // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
-                                    if(parseInt(cut_qty) > 0)
-                                    {
-                                        // this.$set(marker.sizes, size_index, {
-                                        //     ...marker.sizes[size_index],
-                                        //     cut_qty: parseInt(cut_no)
-                                        // });
-                                        this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
-                                    }else{
-                                        this.$set(marker.sizes, size_index, {
-                                            ...marker.sizes[size_index],
-                                            cut_qty: ''
-                                        });
-                                    }
-                                }else if(parseInt(cut_no) === 0)
-                                {
-                                    cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                                    // console.log(`with cut: ${cut_no} and cut qty: ${cut_qty}`);
-                                    if(parseInt(cut_qty) > 0)
-                                    {
-                                        // this.$set(marker.sizes, size_index, {
-                                        //     ...marker.sizes[size_index],
-                                        //     cut_qty: parseInt(cut_no)
-                                        // });
-                                        this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
-                                    }else{
-                                        this.$set(marker.sizes, size_index, {
-                                            ...marker.sizes[size_index],
-                                            cut_qty: 0
-                                        });
-                                    }
-                                }else{
-
-                                    cut_no =  parseInt(Math.floor(parseInt(item.size_qty)/parseInt(marker.total_plies)));
-                                    cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-                                    // console.log(`without cut: ${cut_no} and cut qty: ${cut_qty}`);
-                                    if(parseInt(cut_no) > 0)
-                                    {
-                                        this.$set(marker.sizes, size_index, {
-                                            ...marker.sizes[size_index],
-                                            cut_qty: parseInt(cut_no)
-                                        });
-                                        this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
-                                    }else{
-                                        this.$set(marker.sizes, size_index, {
-                                            ...marker.sizes[size_index],
-                                            cut_qty: ''
-                                        });
+                                        cut_no =  parseInt(Math.floor(parseInt(item.size_qty)/parseInt(marker.total_plies)));
+                                        cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                                        // console.log(`without cut: ${cut_no} and cut qty: ${cut_qty}`);
+                                        if(parseInt(cut_no) > 0)
+                                        {
+                                            this.$set(marker.sizes, size_index, {
+                                                ...marker.sizes[size_index],
+                                                cut_qty: parseInt(cut_no)
+                                            });
+                                            this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                                        }else{
+                                            this.$set(marker.sizes, size_index, {
+                                                ...marker.sizes[size_index],
+                                                cut_qty: ''
+                                            });
+                                        }
                                     }
                                 }
-
                             }else{
                                 this.$set(marker.sizes, size_index, {
                                     ...marker.sizes[size_index],

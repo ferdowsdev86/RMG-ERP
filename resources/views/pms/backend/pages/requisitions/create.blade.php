@@ -45,7 +45,19 @@
                                         value="{{ old('date')?old('date'):date('d-m-Y h:i a', time()) }}">
                                     </div>
                                 </div>
-
+                              @if(!empty($task))
+                                <div class="col-md-2 col-sm-6">
+                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Type') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="type" id="type"
+                                            style="width: 100%" class="form-control"
+                                            onchange="setTypeData(this.value)">
+                                            <option value="0" selected>Product</option>
+                                            <option value="1">Service</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                @else
                                 <div class="col-md-2 col-sm-6">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Type') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
@@ -59,6 +71,8 @@
                                         </select>
                                     </div>
                                 </div>
+                                
+                                @endif
 
                                 <div class="col-md-3 col-sm-6 product_data">
                                     <p class="mb-1 font-weight-bold"><label for="category_id"><strong>

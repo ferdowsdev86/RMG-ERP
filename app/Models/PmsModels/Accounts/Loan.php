@@ -56,6 +56,10 @@ class Loan extends Model
     const TYPE_LONG_TERM = 2;
     const TYPE_LEASE = 3;
 
+    const STATUS_DRAFT = 1;
+    const STATUS_PROVISIONED = 2;
+    const STATUS_PAID = 3;
+
     /**
      * ***********************************
      *************************************
@@ -143,13 +147,13 @@ class Loan extends Model
         $loanType = (int)request()->loan_type_id;
         
         if ($loanType === self::TYPE_SHORT_TERM) {
-            $prefix = 'STL-';
+            $prefix = 'STL';
         }
         if ($loanType === self::TYPE_LONG_TERM) {
-            $prefix = 'LTL-';
+            $prefix = 'LTL';
         }
         if ($loanType === self::TYPE_LEASE) {
-            $prefix = 'LES-';
+            $prefix = 'LES';
         }
 
         $companyPrefix = $query->bankAccount->unit->hr_unit_short_name;

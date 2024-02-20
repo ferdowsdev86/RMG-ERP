@@ -16,6 +16,7 @@ class BankCoaController extends Controller
         $data['units'] = unit_by_id();
         $getAllGroupAndLedgers = getAllGroupAndLedgers();
         $data['chart_of_accounts'] = chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []);
+        $data['coa'] = DB::table('pms.chart_of_accounts')->select('id','name','code')->get()->keyBy('id');
         return view('general_setting.bank-coa', compact('data'));
     }
 

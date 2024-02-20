@@ -384,6 +384,7 @@ class ReportBuilderController extends Controller
                 $result['total_invoice_value']     = number_format(collect($data)->sum('value'),2,'.',',');
                 $result['total_ram_value']     = number_format(collect($data)->sum('ram'),2,'.',',');
                 $result['total_epp_value']     = number_format(collect($data)->sum('epp_charge'),2,'.',',');
+                $result['total_fcc_value']     = number_format(collect($data)->sum('fcc_charge'),2,'.',',');
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
@@ -2954,7 +2955,8 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),
 
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
-            DB::raw("(REPLACE(FORMAT(e.total_invoice_value - IFNULL(ba.rim_value,0),2),',','')) as epp_charge"),
+            DB::raw("(REPLACE(FORMAT((CASE WHEN e.buyer_id = 68 OR e.buyer_id = 51 OR e.buyer_id = 47 
+            THEN (e.total_invoice_value - IFNULL(ba.rim_value,0)) ELSE 0 END),2),',','')) as epp_charge"),'ba.fcc_charge',
             DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt")
             )
             ->where('dad_status',1)
@@ -2988,8 +2990,7 @@ class ReportBuilderController extends Controller
                     });
                 }
             }
-        $exports = collect($exports->orderBy('e.id','asc')
-        ->get())->where('epp_charge','>',0);
+        $exports = $exports->orderBy('e.id','asc')->get();
         return $exports;
     }
 

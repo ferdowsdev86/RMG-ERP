@@ -9,6 +9,12 @@
                             style="font-size: 14px">
                             <i class="las la-print"></i>
                         </button>
+                        <a class="hidden-print">
+                            <div class="form-check d-inline">
+                                <input type="checkbox" id="qty-status" v-model="qty_show">
+                                <label for="qty-status"> Show Qty</label>
+                            </div>
+                        </a>
                         <!-- <button type="button" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip"
                             data-placement="top" title="" data-original-title="Excel Download" style="font-size: 14px">
                             <i class="fa fa-file-excel-o"></i>
@@ -126,29 +132,56 @@
                                                 </td>
                                                 <th class="text-center"
                                                     :style="bm_data.booking_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.booking_status == '1'"
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.booking_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.booking_status == '1'"
                                                         @click="bomModalClick(order, bm_data, 'booking')"><a>Done</a></a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
+                                                    
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.pi_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.pi_status == '1'" @click="bomModalClick(order, bm_data, 'pi')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.pi_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.pi_status == '1'" @click="bomModalClick(order, bm_data, 'pi')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.btb_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.btb_status == '1'" @click="bomModalClick(order, bm_data, 'btb')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.pi_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.btb_status == '1'" @click="bomModalClick(order, bm_data, 'btb')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.consignment_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.consignment_status == '1'" @click="bomModalClick(order, bm_data, 'consignment')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.consignment_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.consignment_status == '1'" @click="bomModalClick(order, bm_data, 'consignment')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.received_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.received_status == '1'" @click="bomModalClick(order, bm_data, 'receive')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.received_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.received_status == '1'" @click="bomModalClick(order, bm_data, 'receive')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
+                                                    
                                                 </th>
                                                 <td>{{ bm_data.pi_qty }}</td>
                                                 <td>{{ bm_data.received_qty }}</td>
@@ -193,29 +226,55 @@
                                                 </td>
                                                 <th class="text-center"
                                                     :style="bm_data.booking_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.booking_status == '1'"
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.booking_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.booking_status == '1'"
                                                         @click="bomModalClick(order, bm_data, 'booking')">Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
+                                                    
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.pi_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.pi_status == '1'" @click="bomModalClick(order, bm_data, 'pi')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.pi_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.pi_status == '1'" @click="bomModalClick(order, bm_data, 'pi')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.btb_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.btb_status == '1'" @click="bomModalClick(order, bm_data, 'btb')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.pi_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.btb_status == '1'" @click="bomModalClick(order, bm_data, 'btb')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.consignment_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.consignment_status == '1'" @click="bomModalClick(order, bm_data, 'consignment')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.consignment_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.consignment_status == '1'" @click="bomModalClick(order, bm_data, 'consignment')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
                                                 </th>
                                                 <th class="text-center"
                                                     :style="bm_data.received_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                    <a v-if="bm_data.received_status == '1'" @click="bomModalClick(order, bm_data, 'receive')"> Done</a>
-                                                    <span v-else>Not&nbsp;Done</span>
+                                                    <template v-if="qty_show">
+                                                        {{ bm_data.received_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <a v-if="bm_data.received_status == '1'" @click="bomModalClick(order, bm_data, 'receive')"> Done</a>
+                                                        <span v-else>Not&nbsp;Done</span>
+                                                    </template>
                                                 </th>
                                                 <td>{{ bm_data.pi_qty }}</td>
                                                 <td>{{ bm_data.received_qty }}</td>
@@ -343,6 +402,7 @@ export default {
         return {
             bomBookingMonitoringReportModal: false,
             bomBookingMonitoringReportModalData: { order: [], bm_data: [] },
+            qty_show:false,
             bm_modal:{
                 loader:true,
                 order_info:{},

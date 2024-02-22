@@ -274,7 +274,8 @@ class PoService
         $summery['value']['order_id'] = $request->order_id;
         // dd($summery);
         // New PO format
-        if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
+        $pageNewLineRep = preg_replace('/([\n])/', ' ', $pages[0]->getText());
+        if (strpos($pages[0]->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
             // size breakdown for details table
             if (!isset($summery['value']['item_description'])) {
                 $summery['value']['item_description'] = '';
@@ -349,7 +350,7 @@ class PoService
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
-        
+        // dd($dataFormat);
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
         return $this->po->poAutoInsert($dataFormat, $otherInfo);
@@ -370,15 +371,14 @@ class PoService
             $getColor = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
             $summery['selling_fob'] = 0;
             // basic info
-
-            if (strpos($page->getText(), 'Purchase Order #') !== false) {
+            $pageNewLineRep = preg_replace('/([\n])/', ' ', $page->getText());
+            if (strpos($page->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
                 if (strpos($page->getText(), 'EA') === false) {
                     $page = $pages[1];
                 }
-                $getPoExplode = explode('Purchase Order # ', $page->getText());
+                $getPoExplode = array_values(array_filter(explode('Purchase Order', $page->getText())));
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
-
-                $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
+                $summery['po_no'] = trim(preg_replace('/([\r\n\t#])/', '', $poNo));
                 // get style no, color code, ex-factory date, country code
                 $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
                 if(!isset($getRegularEx[1])){
@@ -415,20 +415,30 @@ class PoService
                     array_pop($headExpl);
                     $summery['selling_fob'] = (float)end($headExpl);
                 }
-                
+                // dd($page->getText());
                 // additional info vendor, season code
                 if(strpos($page->getText(), 'PO Value') !== false){
                     $additionInfoEx = explode('Season', $page->getText());
+                    
                     $additionIndex = preg_split('/\r\n|\r|\n/', $additionInfoEx[0]);
                     array_pop($additionIndex);
                     array_pop($additionIndex);
                     $seasonEx = explode(" ", end($additionIndex));
                     $summery['season_code'] = end($seasonEx);
+                    if(!is_numeric($summery['season_code']) || $summery['season_code'] == ''){
+                        $getSeason = preg_split('/\n/', $additionInfoEx[1])[0]??'';
+                        if(is_numeric($getSeason)){
+                            $summery['season_code'] = trim($getSeason);
+                        }
+                    }
                     array_pop($additionIndex);
                     $summery['vendor_code'] = substr(end($additionIndex), -4);
+                    if(!is_numeric($summery['vendor_code'])){
+                        $summery['vendor_code'] = '';
+                    }
                 }
+                
             } else if (strpos($page->getText(), 'Empresa') !== false && strpos($page->getText(), 'Cópia de') !== false) {
-
                 $getPoExplode = explode('approval in advance.', $page->getText());
 
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "LEVIS"));
@@ -596,7 +606,7 @@ class PoService
                     $summery['item_description'] = $getDesExp[0]; // $getDes[0];
                 }
             }
-            if (strpos($page->getText(), 'Purchase Order #') !== false) {
+            if (strpos($page->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
                 $getDesExColor = explode($colorCode, $page->getText());
                 if(isset($getDesExColor[1])){
                     $getDesExPos = substr($getDesExColor[1], 0, strpos($getDesExColor[1], $exFactoryDate));
@@ -641,7 +651,7 @@ class PoService
                 $getCodeExp = array_filter(explode(' ', $getCodePregExp));
                 $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 6), 6);
             }
-            if (strpos($page->getText(), 'Purchase Order #') !== false) {
+            if (strpos($page->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
                 if (strpos($getCodePregExp, 'EA') !== false) {
                     $getCodePregExp = substr($getCodePregExp, 0, strpos($getCodePregExp, "EA"));
                     $getCodeExp = array_filter(explode(' ', $getCodePregExp));

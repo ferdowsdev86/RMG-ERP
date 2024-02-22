@@ -2017,6 +2017,7 @@ export default {
                     item.gate_in_id
                 )
                 .then((response) => {
+                    // console.log(response.data);
                     if (response.data.type == "success") {
 
                         this.uoms = response.data.uoms;

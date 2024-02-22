@@ -3520,7 +3520,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       defaultOrder: "",
       checkPerPage: "",
       oldRowIndex: "",
-      showPerPage: [10, 20, 30, 50, 100, "All"],
+      showPerPage: [10, 15, 25, 50, 100, "All"],
       dataUrl: window.location.origin + "/accounting/fdr-data",
       options: {
         loader: false,
@@ -3573,7 +3573,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           key: "amount",
           isVisible: true,
           orderable: true,
-          textAlign: 'center'
+          textAlign: 'right'
         }, {
           title: "Interest Rate",
           type: "text",
@@ -3594,7 +3594,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           key: "interest_amount",
           isVisible: true,
           orderable: true,
-          textAlign: 'center'
+          textAlign: 'right'
         }, {
           title: "Maturity Date",
           type: "text",
@@ -3635,7 +3635,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         meta: {},
         links: {},
         request: {
-          per_page: 20,
+          per_page: 15,
           search: "",
           orderBy: "",
           orderDir: ""
@@ -7668,9 +7668,9 @@ var render = function render() {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
-      options: _vm.fields.unit_id ? Object.values(_vm.attributes.credit_banks).filter(function (item) {
+      options: _vm.fields.unit_id ? Object.values(_vm.attributes.banks).filter(function (item) {
         return parseInt(item.unit_id) === parseInt(_vm.fields.unit_id);
-      }) : Object.values(_vm.attributes.credit_banks),
+      }) : Object.values(_vm.attributes.banks),
       label: "bank",
       reduce: function reduce(bank) {
         return bank.id;
@@ -8402,7 +8402,7 @@ var staticRenderFns = [function () {
     attrs: {
       colspan: "6"
     }
-  }, [_c("h3", [_vm._v("Pricipal Amount Payment")])])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Name")]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("th", [_vm._v("Principal Amount")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]);
+  }, [_c("h3", [_vm._v("Principal Amount Payment")])])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Name")]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("th", [_vm._v("Principal Amount")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -8854,7 +8854,7 @@ var staticRenderFns = [function () {
     attrs: {
       colspan: "6"
     }
-  }, [_c("h3", [_vm._v("Pricipal Amount Payment")])])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Name")]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("th", [_vm._v("Principal Amount")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]);
+  }, [_c("h3", [_vm._v("Principal Amount Payment")])])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Name")]), _vm._v(" "), _c("th", [_vm._v("Code")]), _vm._v(" "), _c("th", [_vm._v("Principal Amount")]), _vm._v(" "), _c("th", [_vm._v("Action")])])]);
 }];
 render._withStripped = true;
 

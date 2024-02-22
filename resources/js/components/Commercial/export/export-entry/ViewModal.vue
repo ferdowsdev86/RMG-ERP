@@ -2351,6 +2351,19 @@
                                                     <b>{{ item.lc_issue_bank }}</b><br>
                                                     <b v-html="item.buyer_bank_branch_address"></b>
                                                 </p>
+                                                <br>
+                                                <template v-if="parseInt(item.country_id) === 10">
+                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">Leuru S.A. remit payment to:</b></p>
+                                                    <p style="margin:0;">
+                                                        <b>
+                                                            Beneficiary:  Levi Strauss de México.<br>
+                                                            Bank: Bank of America<br>
+                                                            Account No.: 1459027976<br>
+                                                            ABA: 0260-0959-3<br>
+                                                            Swift code BOFAUS3N
+                                                        </b>
+                                                    </p>
+                                                </template>
                                             </td>
                                         </tr>
                                         <template v-if="!item.delivery_address && item.notify_party_contacts.length === 0">

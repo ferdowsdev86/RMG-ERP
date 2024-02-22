@@ -35,8 +35,8 @@ class FDRFormRequest extends CustomFormRequest
 
         $this->messages = [
             "unit_id.required" => "The unit is required",
-            "db_id.required" => "The company is required",
-            "cb_id.required" => "The bank is required",
+            "db_id.required" => "The fdr account is required",
+            "cb_id.required" => "The bank account is required",
         ];
         return $this->rules;
     }

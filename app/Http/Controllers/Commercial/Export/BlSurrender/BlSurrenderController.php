@@ -62,7 +62,8 @@ class BlSurrenderController extends Controller
 
             if($bl_surrender)
             {
-                ExportMaster::whereIn('id',collect($request->invoices)->pluck('id')->all())->update(['bl_surrender_id'=>$bl_surrender->id]);
+                ExportMaster::whereIn('id',collect($request->invoices)->pluck('id')->all())
+                ->update(['bl_surrender_id'=>$bl_surrender->id,'bl_surrender_date'=>$request->date]);
             }
 
             $exports = DB::table('mbmcomm.export_master')
@@ -121,11 +122,11 @@ class BlSurrenderController extends Controller
             ]);
             if($bl_surrender)
             {
-                ExportMaster::whereIn('id',collect($request->invoices)->pluck('id')->all())->update(['bl_surrender_id'=>$request->id]);
+                ExportMaster::whereIn('id',collect($request->invoices)->pluck('id')->all())->update(['bl_surrender_id'=>$request->id,'bl_surrender_date'=>$request->date]);
             }
             if($selectDiffArray)
             {
-                ExportMaster::whereIn('id',$selectDiffArray)->update(['bl_surrender_id'=>null]);
+                ExportMaster::whereIn('id',$selectDiffArray)->update(['bl_surrender_id'=>null,'bl_surrender_date'=>null]);
             }
 
             $exports = DB::table('mbmcomm.export_master')

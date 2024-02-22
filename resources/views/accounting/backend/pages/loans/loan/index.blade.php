@@ -33,8 +33,8 @@
             <div style="position: absolute; right: 10px; top: 7px;">
                 <a class="btn btn-sm btn-success pull-right ml-2" href="{{ url('accounting/loans/create') }}" style="float: right"><i class="la la-plus"></i>&nbsp;New Loan</a>
                 <button class="btn btn-sm btn-warning pull-right ml-2" onClick="openInterestProcessModal()" style="float: right"><i class="la la-plus"></i>&nbsp;Process Interest</button>
-                <a class="btn btn-sm btn-primary pull-right ml-2" href="{{ route('accounting.loan.quarterly.interest.process') }}">&nbsp;Process Quarterly Interest</a>
-                <a class="btn btn-sm btn-info pull-right ml-2" href="{{ route('accounting.loan.settlement') }}">&nbsp;Loan Settlement</a>
+                <a class="btn btn-sm btn-primary pull-right ml-2" href="{{ route('accounting.loan.quarterly.interest.n.settlement.process') }}">&nbsp;Process Interests and Settlement</a>
+                {{-- <a class="btn btn-sm btn-info pull-right ml-2" href="{{ route('accounting.loan.settlement') }}">&nbsp;Loan Settlement</a> --}}
             </div>
         </div>
 

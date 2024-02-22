@@ -91,7 +91,7 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'fdr_acc_id'">
-                                                                {{ row.fdr_int_rcvbl_acc_id ? '['+attributes.coa[row.fdr_int_rcvbl_acc_id].code+'] '+attributes.coa[row.fdr_int_rcvbl_acc_id].name : '' }}
+                                                                {{ row.fdr_acc_id ? '['+attributes.coa[row.fdr_acc_id].code+'] '+attributes.coa[row.fdr_acc_id].name : '' }}
                                                             </template>
                                                             <template v-else-if="column.key === 'fdr_int_rcvbl_acc_id'">
                                                                 {{ row.fdr_int_rcvbl_acc_id ? '['+attributes.coa[row.fdr_int_rcvbl_acc_id].code+'] '+attributes.coa[row.fdr_int_rcvbl_acc_id].name : '' }}
@@ -104,6 +104,15 @@
                                                             </template>
                                                             <template v-else-if="column.key === 'bank_charge_acc'">
                                                                 {{ row.bank_charge_acc ? '['+attributes.coa[row.bank_charge_acc].code+'] '+attributes.coa[row.bank_charge_acc].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'lease_acc_id'">
+                                                                {{ row.lease_acc_id ? '['+attributes.coa[row.lease_acc_id].code+'] '+attributes.coa[row.lease_acc_id].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'int_exp_acc_id'">
+                                                                {{ row.int_exp_acc_id ? '['+attributes.coa[row.int_exp_acc_id].code+'] '+attributes.coa[row.int_exp_acc_id].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'int_lease_liability_acc_id'">
+                                                                {{ row.int_lease_liability_acc_id ? '['+attributes.coa[row.int_lease_liability_acc_id].code+'] '+attributes.coa[row.int_lease_liability_acc_id].name : '' }}
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -397,6 +406,39 @@
 
                                         <!-- End :: FDR -->
 
+                                        <!-- Start :: Lease -->
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.lease_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="lease_acc_id">Lease</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.int_exp_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="int_exp_acc_id">Interest Expense</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.int_lease_liability_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="int_lease_liability_acc_id">Interest On Lease Liability</label>
+                                            </div>
+                                        </div>
+                                        <!-- End :: Lease -->
+
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12 text-right">
@@ -598,6 +640,30 @@ export default {
                         textAlign: 'center'
                     },
                     {
+                        title: "Lease Liability",
+                        type: "text",
+                        key: "lease_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Interest Expense",
+                        type: "text",
+                        key: "int_exp_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Interest On Lease Liability",
+                        type: "text",
+                        key: "int_lease_liability_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",
@@ -747,6 +813,9 @@ export default {
                 fdr_int_income_acc_id: null,
                 fdr_ait_acc_id: null,
                 bank_charge_acc: null,
+                lease_acc_id: null,
+                int_exp_acc_id: null,
+                int_lease_liability_acc_id: null,
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -805,6 +874,9 @@ export default {
                 fdr_int_income_acc_id: data.fdr_int_income_acc_id ? parseInt(data.fdr_int_income_acc_id) : null,
                 fdr_ait_acc_id: data.fdr_ait_acc_id ? parseInt(data.fdr_ait_acc_id) : null,
                 bank_charge_acc: data.bank_charge_acc ? parseInt(data.bank_charge_acc) : null,
+                lease_acc_id: data.lease_acc_id ? parseInt(data.lease_acc_id) : null,
+                int_exp_acc_id: data.int_exp_acc_id ? parseInt(data.int_exp_acc_id) : null,
+                int_lease_liability_acc_id: data.int_lease_liability_acc_id ? parseInt(data.int_lease_liability_acc_id) : null,
             };
             this.dialog = true;
             this.modalType = 'Edit';

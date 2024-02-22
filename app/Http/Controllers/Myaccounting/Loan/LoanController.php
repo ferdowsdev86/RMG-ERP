@@ -60,7 +60,7 @@ class LoanController extends Controller
     {
         try {
             if (request()->ajax()) {
-                return Datatables::of(Loan::query())
+                return Datatables::of(Loan::query()->type(Loan::TYPE_SHORT_TERM))
                     ->addIndexColumn()
                     ->addColumn('loan_type', function($loan){
                         return $loan->loanType ? $loan->loanType->name : '';
@@ -79,7 +79,7 @@ class LoanController extends Controller
                         if(in_array($loan->status, ['pending', 'denied'])){
                             // $actions .= '<a class="btn btn-xs btn-primary mr-1" href="'.url('accounting/loans/'.$loan->id.'/edit').'"><i class="la la-edit"></i></a>
                             //         <a class="btn btn-xs btn-danger" onclick="deleteFromCRUD($(this))" data-src="'.route('accounting.loans.destroy', $loan->id).'"><i class="la la-trash"></i></a><span class="btn btn-xs btn-info" style="margin-left: 5px;" onClick="openViewModal('.$loan->id.')"><i class="la la-eye"></i></span>';
-                            $actions .= '<a class="btn btn-xs btn-danger" onclick="deleteFromCRUD($(this))" data-src="'.route('accounting.loans.destroy', $loan->id).'"><i class="la la-trash"></i></a>';
+                            $actions .= '<a class="btn btn-xs btn-danger" onclick="deleteFromCRUD($(this))" data-src="'.route('accounting.stl.destroy', $loan->id).'"><i class="la la-trash"></i></a>';
                         }
 
                         $actions .= '<span class="btn btn-xs btn-info" style="margin-left: 5px;" onClick="openViewModal('.$loan->id.')"><i class="la la-eye"></i></span>';
@@ -91,7 +91,7 @@ class LoanController extends Controller
             }
 
             return view('accounting.backend.pages.loans.loan.index', [
-                'title' => 'Loans',
+                'title' => 'Short Term Loan',
                 'headerColumns' => $this->headerColumns()
             ]);
         }catch (\Throwable $th){
@@ -944,12 +944,13 @@ class LoanController extends Controller
                 throw new \Exception('Month required.');
             }
 
-            $loans = Loan::where('loan_type_id', Loan::TYPE_SHORT_TERM)->get();
+            $loans = Loan::where('loan_type_id', Loan::TYPE_SHORT_TERM)->where('is_sattle', false)->get();
 
             $returnable = [];
             $returnable['loans'] = [];
+            $date = Carbon::parse($request->month);
+
             foreach ($loans as $loan) {
-                $date = Carbon::parse($request->month);
 
                 $data = [];
                 $data['cycle'] = 'monthly';

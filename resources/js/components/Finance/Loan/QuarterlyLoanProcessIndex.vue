@@ -258,7 +258,7 @@
                     <thead>
                         <tr>
                             <th class="text-center" colspan="6">
-                                <h3>Pricipal Amount Payment</h3>
+                                <h3>Principal Amount Payment</h3>
                             </th>
                         </tr>
                         <tr>

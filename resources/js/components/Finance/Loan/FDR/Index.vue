@@ -275,7 +275,7 @@
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label">
-                                                <v-select v-model="fields.lb_id" :options="fields.unit_id ? Object.values(attributes.credit_banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.credit_banks)" label="bank"
+                                                <v-select v-model="fields.lb_id" :options="fields.unit_id ? Object.values(attributes.banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.banks)" label="bank"
                                                  :reduce="(bank) => bank.id" id="lb_id" placeholder="Select Please">
                                                 </v-select>
                                                 <label for="lb_id">Lien Bank</label>
@@ -484,7 +484,7 @@ export default {
             defaultOrder: "",
             checkPerPage: "",
             oldRowIndex: "",
-            showPerPage: [10, 20, 30, 50, 100, "All"],
+            showPerPage: [10, 15, 25, 50, 100, "All"],
             dataUrl: window.location.origin + "/accounting/fdr-data",
             options: {
                 loader: false,
@@ -544,7 +544,7 @@ export default {
                         key: "amount",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'right'
                     },
                     {
                         title: "Interest Rate",
@@ -568,7 +568,7 @@ export default {
                         key: "interest_amount",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'right'
                     },
                     {
                         title: "Maturity Date",
@@ -616,7 +616,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 20,
+                    per_page: 15,
                     search: "",
                     orderBy: "",
                     orderDir: "",

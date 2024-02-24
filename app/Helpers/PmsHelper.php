@@ -771,14 +771,16 @@ function getStoreManagerInfo($roles_name,$unit_id=null)
 		}
 	}
 
-
+              
 
 	$associateData=User::whereIn('id', $heads)->pluck('associate_id');
 
 	$employeeInfo = \App\Models\Employee::whereIn('associate_id',$associateData)->where('as_unit_id',$unit_id)->get();
 
-	$userData=User::where('associate_id', $employeeInfo->first()->associate_id)->first();
-
+	if(isset($employeeInfo->first()->associate_id)){
+                      $userData=User::where('associate_id', $employeeInfo->first()->associate_id)->first();
+	}
+	
 	return isset($userData->id) ? $userData->id : 0;
 }
 

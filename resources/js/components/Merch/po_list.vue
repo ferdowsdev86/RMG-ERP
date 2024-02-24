@@ -324,7 +324,7 @@ export default {
     }
 };
 </script>
-<style>
+<style scoped>
     a.tooltip-container {
         position: relative;
     }

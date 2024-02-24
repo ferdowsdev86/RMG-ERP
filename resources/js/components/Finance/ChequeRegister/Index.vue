@@ -77,6 +77,7 @@
                                                                 <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject?.name }}</span>
                                                                 <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject?.company_name }}</span>
                                                                 <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject?.agent_name }}</span>
+                                                                <span v-else-if="(row.subject_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Accounts-BankAccount'">{{ row.subject?.bank_name }}</span>
                                                                 <span v-else>{{ row.subject.name }}</span>
                                                             </template>
                                                         </template>
@@ -268,7 +269,21 @@
                                     <div style="width:190mm;height:89mm;border:1px solid #bbb;position: relative;font-weight: bold;" id="printArea">
                                         <div style="position: absolute;top: 20mm;left: 1mm;font-size: 12px;border-top: 1px solid black;border-bottom: 1px solid black;rotate: -35deg;" v-if="viewData.type == 'cheque'">A/C PAYEE</div>
                                         <div style="position: absolute;top: 18mm;right: 14mm;letter-spacing: 4.3mm;font-size: 12px;">{{ chequeDateFormat(viewData.cheque_date) }}</div>
-                                        <div style="position: absolute;top: 33mm;left: 16mm;text-transform: uppercase;font-size: 12px;">{{ viewData.type == 'cheque' ? viewData.subject.name :'CASH' }}</div>
+                                        <div style="position: absolute;top: 33mm;left: 16mm;text-transform: uppercase;font-size: 12px;">
+                                            <template v-if="viewData.type == 'cheque'">
+                                                <span style="font-size: 12px;" v-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ viewData.subject?.sup_name }}</span>
+                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ viewData.subject?.name  }}</span>
+                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.subject?.ship_company_name }}</span>
+                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.subject?.name }}</span>
+                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.subject?.company_name }}</span>
+                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.subject?.agent_name }}</span>
+                                                <span style="font-size: 12px;" v-else-if="(viewData.subject_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Accounts-BankAccount'">{{ viewData.subject?.bank_name }}</span>
+                                                <span style="font-size: 12px;" v-else>{{ viewData.subject.name }}</span>
+                                            </template>
+                                            <template v-else>
+                                                <span style="font-size: 12px;">CASH</span>
+                                            </template>
+                                        </div>
                                         <div style="position: absolute;top: 40mm;left: 32mm;width:80mm;text-transform: uppercase;font-size: 12px;line-height: 20px;">
                                            {{ convertNumberToWords(parseFloat(viewData.amount).toFixed(2),'BDT')}} ONLY
                                         </div>
@@ -905,7 +920,7 @@ export default {
         }
       }
 
-      if (currency !== 'TK') {
+      if (currency !== 'BDT' && currency !== 'TK') {
         if (fraction < 10) {
           string += cents;
         } else {

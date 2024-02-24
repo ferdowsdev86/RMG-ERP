@@ -159,6 +159,12 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('fdr-renew','Myaccounting\Loan\FDRController@fdrRenew');
     Route::post('fdr-encash','Myaccounting\Loan\FDRController@fdrEncash');
 
+    //Lease Route
+    Route::resource('lease','Myaccounting\Loan\LeaseController');
+    Route::get('lease-data','Myaccounting\Loan\LeaseController@dataTable');
+    Route::get('lease-payment-list','Myaccounting\Loan\LeaseController@payment_list');
+    Route::post('lease-payment-update','Myaccounting\Loan\LeaseController@payment_update');
+
     
     Route::resource('loan-payments','Myaccounting\Loan\LoanPaymentController');//->middleware('permission:loan-payments');
 

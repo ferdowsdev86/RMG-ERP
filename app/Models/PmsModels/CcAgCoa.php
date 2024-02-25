@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CcAgCoa extends Model
 {
-	protected $table = 'pms.cc_ag_coa';
+	protected $table = 'pms.product_cc_ag_coa';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
@@ -17,7 +17,7 @@ class CcAgCoa extends Model
         'created_at', 'updated_at'
     ];
 
-    protected $with = ['cost_center','account_group','coa','cat'];
+    protected $with = ['cost_center','account_group','coa','product'];
 
     public function cost_center()
     {
@@ -32,7 +32,7 @@ class CcAgCoa extends Model
         return $this->belongsTo(ChartOfAccount::class,'coa_id','id');
     }
 
-    public function cat()
+    public function product()
     {
         return $this->morphTo();
     }

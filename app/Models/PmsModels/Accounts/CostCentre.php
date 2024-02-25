@@ -28,6 +28,7 @@ class CostCentre extends Model
         'chart_of_account_id',
         'created_by',
         'updated_by',
+        'account_group_id'
     ];
 
     protected $dates = [
@@ -70,6 +71,10 @@ class CostCentre extends Model
     public function chartOfAccount()
     {
         return $this->hasOne(ChartOfAccount::class, 'id', 'chart_of_account_id');
+    }
+    public function accountGroup()
+    {
+        return $this->hasOne(AccountGroup::class, 'id', 'account_group_id');
     }
 
     public static function boot(){

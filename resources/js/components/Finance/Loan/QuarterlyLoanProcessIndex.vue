@@ -137,6 +137,7 @@
                             <th>Date</th>
                             <th>Number of Days</th>
                             <th>Interest Amount</th>
+                            <th>Payment Amount</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
@@ -148,6 +149,7 @@
                                 <td>{{ interest.installment_at }}</td>
                                 <td>{{ interest.num_of_days }}</td>
                                 <td>{{ interest.interest_amount }}</td>
+                                <td>{{ interest.payment_amount }}</td>
                                 <td>{{ interest.journal_status.toUpperCase() }}</td>
                                 <td>
                                     <button type="button" class="btn btn-primary btn-sm" v-if="interest.journal_status == 'draft'" @click="confirmPayment(interest)">Payment</button>
@@ -174,7 +176,14 @@
                         <div id="loaded-content">
                             <div class="item_section">
                                 <div class="row">
-                                    <div class="col pt-0" style="height:auto; overflow:auto; text-align: center;">Are you sure, you want to payment the interest amount {{ installment.interest_amount }} for installment {{ installment.installment_no }} of {{ loan.code }} ({{ loan.name }})</div>
+                                    <div class="col pt-0" style="height:auto; overflow:auto; text-align: center;">Are you sure, you want to payment the interest amount <strong>{{ currencyFormat(installment.interest_amount, 'BDT', 'en-US') }}</strong> for installment <strong>{{ installment.installment_no }}</strong> of <strong>{{ loan.code }} ({{ loan.name }})</strong></div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-4"></div>
+                                    <div class="col-md-4 form-group">
+                                        <label for="bankPaymentAmount"><strong>Bank Payment Amount</strong></label>
+                                        <input class="form-control" id="bankPaymentAmount" v-model="bankPaymentAmount">
+                                    </div>
                                 </div>
                                 <template v-if="modalLoading">
                                     <div class="col text-center">
@@ -354,6 +363,7 @@ export default {
         },
         confirmPayment(interest) {
             this.installment = interest
+            this.bankPaymentAmount = interest.interest_amount
             this.$nextTick(() => {
                 $("#paymentConfirmationModal").modal('show');
             });
@@ -361,7 +371,7 @@ export default {
         },
         acceptConfirmation() {
             this.modalLoading = true;
-            axios.post('/accounting/stl-quarterly-interest-payment', { interest: this.installment.id })
+            axios.post('/accounting/stl-quarterly-interest-payment', { interest: this.installment.id, bankPaymentAmount: this.bankPaymentAmount })
                 .then(response => {
                     // console.log(response.data)
                     if (response.data.type == 'success') {

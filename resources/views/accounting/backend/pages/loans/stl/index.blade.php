@@ -217,7 +217,7 @@
 
         $.ajax({
             method: "POST",
-            url: `/accounting/loans/process-interest`,
+            url: `/accounting/stl/process-interest`,
             data: data,
             dataType: 'json',
         })

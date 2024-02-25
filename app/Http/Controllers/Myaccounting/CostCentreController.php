@@ -12,6 +12,7 @@ use App\Models\Hr\Unit;
 use App\Models\Hr\Department;
 
 use App,DB;
+use App\Models\PmsModels\Accounts\AccountGroup;
 use Illuminate\Support\Facades\Auth;
 use DataTables;
 
@@ -163,6 +164,7 @@ class CostCentreController extends Controller
             'companies' => Company::with('units')->get(),
             'units' => Unit::where('hr_unit_id','<>',5)->get(),
             'departments' => Department::all(),
+            'account_groups' => AccountGroup::get(),
         ];
 
         return view('accounting.backend.pages.costCentres.create', $data);
@@ -194,6 +196,7 @@ class CostCentreController extends Controller
             'hr_unit_id' => 'required',
             'hr_department_id' => 'required',
             'name' => 'required',
+            'account_group_id' => 'required'
             // 'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
             // 'email' => 'required',
             // 'address' => 'required',
@@ -272,7 +275,8 @@ class CostCentreController extends Controller
             'companies' => Company::with('units')->get(),
             'units' => Unit::where('hr_unit_id','<>',5)->get(),
             'departments' => Department::all(),
-            'costCentre' => CostCentre::findOrFail($id)
+            'costCentre' => CostCentre::findOrFail($id),
+            'account_groups' => AccountGroup::get(),
         ];
 
         return view('accounting.backend.pages.costCentres.edit', $data);
@@ -286,6 +290,7 @@ class CostCentreController extends Controller
             'hr_unit_id' => 'required',
             'hr_department_id' => 'required',
             'name' => 'required',
+            'account_group_id' => 'required'
         ]);
 
         // if($request->hasFile('logo_file')){

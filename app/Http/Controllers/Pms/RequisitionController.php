@@ -614,25 +614,29 @@ class RequisitionController extends Controller
             {
                 $project_task_id = ($request->approval_qty=='true') ? $request->project_task_id : (isset($request->project_task_id) ? $request->project_task_id : null);
                 $projectTask = ProjectTask::find($project_task_id);
-                if(isset($projectTask->id)){
-                    $consumptions = 0;
-                    if(isset($projectTask->requisitions[0])){
-                        foreach($projectTask->requisitions as $key => $this_requisition){
-                            $consumptions += estimatedValue($this_requisition);
-                        }
-                    }
+               
+                // if(isset($projectTask->id)){
+                //     $consumptions = 0;
+                //     // dd($projectTask->requisitions[0]->items);
+                //     if(isset($projectTask->requisitions[0])){
+                //         foreach($projectTask->requisitions as $key => $this_requisition){
+                //             // dd($this_requisition->items);
+                //             $consumptions += estimatedValue($this_requisition);
+                //         }
+                //     }
 
-                    $requisition_consumption = 0;
-                    foreach ($request->qty as $key => $qty){
-                        $requisition_consumption += Product::find($request->product_id[$key])->unit_price*$qty;
-                    }
-
-                    $consumptions += $requisition_consumption;
-
-                    if($consumptions > $projectTask->subDeliverable->budget){
-                        return $this->backWithError('Project Budget allocation ('.$projectTask->budget.' BDT) has been exceeded for this requisition ('.$requisition_consumption.' BDT). Remaining Budget is ('.($projectTask->subDeliverable->budget > $consumptions ? $projectTask->subDeliverable->budget - $consumptions : 0).' BDT)');
-                    }
-                }
+                //     $requisition_consumption = 0;
+                //     foreach ($request->qty as $key => $qty){
+                //         $requisition_consumption += Product::find($request->product_id[$key])->unit_price*$qty;
+                //     }
+                //     // dd($consumptions,$requisition_consumption);
+                //     $consumptions += $requisition_consumption;
+                //     // dd($consumptions,$projectTask->subDeliverable->budget);
+                //     if($consumptions > $projectTask->subDeliverable->budget){
+                //         return $this->backWithError('Project Budget allocation ('.$projectTask->budget.' BDT) has been exceeded for this requisition ('.$requisition_consumption.' BDT). Remaining Budget is ('.($projectTask->subDeliverable->budget > $consumptions ? $projectTask->subDeliverable->budget - $consumptions : 0).' BDT)');
+                //     }
+                // }
+                // dd($projectTask,$projectTask->subDeliverable);
             }
             //Task Budget Validation
             $total_amount = 0;

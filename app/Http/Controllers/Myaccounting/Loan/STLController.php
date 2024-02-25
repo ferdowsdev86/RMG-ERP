@@ -128,7 +128,7 @@ class STLController extends Controller
         }
         // dd($request->all());
         DB::beginTransaction();
-        // try {
+        try {
             // if (intval($request->loan_type_id) == 1) {
                 $requestFormData = $request->all();
                 $pipe = new Pipeline(app());
@@ -166,13 +166,13 @@ class STLController extends Controller
                     });
             // }
 
-        // } catch (\Throwable $th){
-        //     DB::rollback();
-        //     return response()->json([
-        //         'success' => false,
-        //         'message' => $th->getMessage()
-        //     ]);
-        // }
+        } catch (\Throwable $th){
+            DB::rollback();
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
+            ]);
+        }
     }
 
     public function show($id)
@@ -334,6 +334,19 @@ class STLController extends Controller
 
             $interestWithLoan = LoanInterest::with('loan')->find($request->interest);
 
+            if ($interestWithLoan->loan->is_sattle) {
+                throw new UserDisplayableException('This loan is already been settled.');
+            }
+
+            $systemGeneratedQuerterlyPaymentAmount = (float)$interestWithLoan->interest_amount;
+            $bankPaymentAmount = (float)$request->bankPaymentAmount;
+
+            $interestWithLoan->payment_amount = $bankPaymentAmount;
+            $interestWithLoan->save();
+
+            $adjustmentAmount = $bankPaymentAmount - $systemGeneratedQuerterlyPaymentAmount;
+            // dd($systemGeneratedQuerterlyPaymentAmount, $bankPaymentAmount, $adjustmentAmount);
+
             // dd($interestWithLoan->interest_amount);
             $loan = $interestWithLoan->loan;
 
@@ -359,7 +372,8 @@ class STLController extends Controller
                 'details' => [
                     ['key' => 'INSTALLMENT NO', 'value' => $interestWithLoan->installment_no],
                     ['key' => 'INSTALLMENT TYPE', 'value' => 'Interest Only'],
-                    ['key' => 'INTEREST AMOUNT', 'value' => $interestWithLoan->interest_amount],
+                    ['key' => 'SYSTEM INTEREST AMOUNT', 'value' => $interestWithLoan->interest_amount],
+                    ['key' => 'BANK INTEREST AMOUNT', 'value' => $bankPaymentAmount],
                     ['key' => 'PAYMENT AT', 'value' => $interestWithLoan->installment_at],
                     ['key' => 'NUMBER OF DAYS', 'value' => $interestWithLoan->num_of_days],
                     ['key' => 'FREQUENCY', 'value' => $interestWithLoan->cycle],
@@ -388,11 +402,34 @@ class STLController extends Controller
                 'type' => 'stl interest payment',
                 'source' => $interestWithLoan->id,
             ]);
+            if ($adjustmentAmount > 0) {
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $bank_loan_account->stl_interest_payable_acc_id,
+                    'debit' => abs($adjustmentAmount),
+                    'credit' => 0,
+                    'narration' => "STL INTEREST | QUARTERLY INSTALLMENT ADJUSTMENT WITH BANK PAYMENT# " . $interestWithLoan->installment_no . " :: $loan->code @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+                    'type' => 'stl interest payment',
+                    'source' => $interestWithLoan->id,
+                ]);
+            }
+
+            if ($adjustmentAmount < 0) {
+                array_push($item_data, [
+                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                    'chart_of_account_id' => $bank_loan_account->stl_interest_payable_acc_id,
+                    'debit' => 0,
+                    'credit' => abs($adjustmentAmount),
+                    'narration' => "STL INTEREST | QUARTERLY INSTALLMENT ADJUSTMENT WITH BANK PAYMENT# " . $interestWithLoan->installment_no . " :: $loan->code @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+                    'type' => 'stl interest payment',
+                    'source' => $interestWithLoan->id,
+                ]);
+            }
             array_push($item_data, [
                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
                 'chart_of_account_id' => $bank->chart_of_account_id,
                 'debit' => 0,
-                'credit' => $interestWithLoan->interest_amount,
+                'credit' => $bankPaymentAmount,
                 'narration' => "STL INTERESET | QUARTERLY INSTALLMENT# " . $interestWithLoan->installment_no . " :: AT $interestWithLoan->installment_at FROM ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
                 'type' => 'stl interest payment',
                 'source' => $interestWithLoan->id
@@ -765,9 +802,9 @@ class STLController extends Controller
                 throw new UserDisplayableException("Loan doesn't exists.");
             }
     
-            // if ($loan->is_sattle) {
-            //     throw new UserDisplayableException("This loan is already been sattled.");
-            // }
+            if ($loan->is_sattle) {
+                throw new UserDisplayableException("This loan is already been sattled.");
+            }
     
             $settlementDate = $request->settlementDate;
             // dump($loan->maturity_date, Carbon::parse($loan->maturity_date), Carbon::parse($request->settlementDate));
@@ -792,7 +829,7 @@ class STLController extends Controller
                 // pay the quarter amount
                 $this->_processQuarterlyPayment($loan, $interest);
                 // log message
-                Log::info("Previous quarterly payment");
+                // Log::info("Previous quarterly payment");
             });
             
             $lastPaidQarterlyInterest = LoanInterest::where('loan_id', $loan->id)->where('cycle', 'quarterly')->orderBy('installment_no', 'DESC')->paid()->get()->first();
@@ -805,10 +842,40 @@ class STLController extends Controller
     
             // find future quarterly interest and delete
             LoanInterest::where('loan_id', $loan->id)->where('cycle', 'quarterly')->where('installment_no', '>', $lastPaidInstallmentNo)->draft()->delete();
-            Log::info("Delete future draft quaterly payment");
+            // Log::info("Delete future draft quaterly payment");
+
+            // monthly interest for the remaining date
+            $lastMonthlyInstallment = LoanInterest::where('loan_id', $loan->id)->where('cycle', 'monthly')->orderBy('installment_no', 'desc')->get()->first();
+            
+            $monthlyInstallmentNo = is_null($lastMonthlyInstallment) ? 1 : (int)$lastMonthlyInstallment->installment_no + 1;
+
+            // dd(Carbon::parse($request->settlementDate)->endOfMonth()->format('Y-m-d'));
+
+            // monthly interest provision
+
+            if (is_null($lastQuarterDate)) {
+                $lastQuarterDate = $loan->draw_date;
+            }
 
             // re-calculate last quarter, create new quarter amount and make journal
             $numberOfDays = Carbon::parse($lastQuarterDate)->diffInDays($settlementDate);
+
+            $newMonthlyInstallment = [
+                    'cycle' => 'monthly',
+                    'installment_at' => $request->settlementDate,
+                    'installment_no' => $monthlyInstallmentNo,
+                    'num_of_days' => $numberOfDays,
+                    'interest_amount' => $numberOfDays * (float)$loan->daily_interest_rate,
+                    'status' => Loan::STATUS_PROVISIONED,
+                    'per_day_interest' => $loan->daily_interest_rate
+                ];
+
+            $newMonthlyInterest = $loan->interests()->create($newMonthlyInstallment);
+            // Log::info('Monthly provision created with the remaining date');
+
+            $this->_processProvisionJournal($newMonthlyInterest);
+            // Log::info('Monthly provision journal created with the remaining date');
+
             $newQuarterlyInterest = [
                 'cycle' => 'quarterly',
                 'installment_at' => $settlementDate,
@@ -820,20 +887,24 @@ class STLController extends Controller
             ];
 
             $newQuarterlyInterest = $loan->interests()->create($newQuarterlyInterest); // create new quarterly interest
-            
-            Log::info("new quarterly payment with remaining days");
+            // dd($newQuarterlyInterest);
+            // Log::info("new quarterly payment with remaining days");
 
             // Journal for payment
             $this->_processQuarterlyPayment($loan, $newQuarterlyInterest);
-            Log::info("make journal for new quarterly payment");
+            // Log::info("make journal for new quarterly payment");
 
 
             // if last quarter date is same as settlement date no need to make journal
+
+            // update new method actual
+            $loan->method_actual_on_early_settlement = Carbon::parse($loan->draw_date)->diffInDays(Carbon::parse($loan->satelment_date));
+            $loan->save();
     
             // make journal for principal amount
             $this->_processPrincipalAmountPayment($loan);
 
-            Log::info("payment principal amount");
+            // Log::info("payment principal amount");
     
             $exciseDuty = $request->has('exciseDuty') ? (float) $request->exciseDuty : 0;
     
@@ -841,12 +912,12 @@ class STLController extends Controller
                 // create journal for excise duty
                 $this->_processExciseDutyPayment($loan, $request);
 
-                Log::info("process excise duty");
+                // Log::info("process excise duty");
             }
 
             $loan->is_sattle = true;
             $loan->save();
-            Log::info("settled");
+            // Log::info("settled");
 
             // DB::rollBack();
             DB::commit();
@@ -902,8 +973,14 @@ class STLController extends Controller
 
             $returnable = [];
             $returnable['loans'] = [];
+
+            $date = Carbon::parse($request->month);
+
             foreach ($loans as $loan) {
-                $date = Carbon::parse($request->month);
+                if ($loan->is_sattle) {
+                    continue;
+                }
+
 
                 $data = [];
                 $data['cycle'] = 'monthly';

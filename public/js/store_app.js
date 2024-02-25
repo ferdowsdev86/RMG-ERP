@@ -14938,6 +14938,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.total_yds = 0;
       this.total_mtr = 0;
       axios.get(this.url + "/store_inventory/initial_inventory/get_pi_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
+        // console.log(response.data);
         if (response.data.type == "success") {
           _this6.uoms = response.data.uoms;
           _this6.fields = response.data.item_data;

@@ -250,8 +250,9 @@ class CFImportBillController extends Controller
         return response()->json($data);
     }
 
-    public function bl_list(string $search_text)
+    public function bl_list(Request $request)
     {
+        $search_text = $request->search_text;
         $imports = DB::table('mbmcomm.import_master as im')
         ->join('mbmcomm.btb_master as b','im.btb_master_id','=','b.id')
         ->join('cm_file as f','b.file_id','=','f.id')

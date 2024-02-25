@@ -155,7 +155,7 @@
                                         >
                                     </div>
                                 </div>
-                                <div class="col-md-3 {{ freezeProduct($product) ? 'd-none' : '' }} attribute-active">
+                                <div class="col-md-3  attribute-active">
                                     <label for="attributes">Attributes</label>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="productAttributes[]" id="attributes" class="form-control rounded product-attributes" multiple data-placeholder="Choose Item Attributes" onchange="updateAttributes()">

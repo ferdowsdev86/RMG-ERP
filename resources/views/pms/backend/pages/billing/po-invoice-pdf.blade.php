@@ -3,7 +3,7 @@
 $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'corporate'])->first(); $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->id) ?
 $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'sales'])->first();
 $getUnitName = getUnitCode($purchaseOrder->id);
-$employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->associate_id)->first();
+//$employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->associate_id)->first();  
  @endphp
 <!DOCTYPE html>
 <html lang="en">

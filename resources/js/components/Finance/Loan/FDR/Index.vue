@@ -275,7 +275,7 @@
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label">
-                                                <v-select v-model="fields.lb_id" :options="fields.unit_id ? Object.values(attributes.credit_banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.credit_banks)" label="bank"
+                                                <v-select v-model="fields.lb_id" :options="fields.unit_id ? Object.values(attributes.banks).filter(item => parseInt(item.unit_id) === parseInt(fields.unit_id)) : Object.values(attributes.banks)" label="bank"
                                                  :reduce="(bank) => bank.id" id="lb_id" placeholder="Select Please">
                                                 </v-select>
                                                 <label for="lb_id">Lien Bank</label>
@@ -365,7 +365,7 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container-fluid pt-3">
                             <div class="row">
-                                <div class="col-md-12 table-responsive">
+                                <div class="col-md-12 table-responsive" style="height: 80vh;">
                                     <table class="table table-sm table-bordered" style="width: 100%;">
                                         <thead>
                                             <tr>
@@ -381,10 +381,12 @@
                                                 <th class="text-center">Interest Amount (BDT)</th>
                                                 <th class="text-center">Maturity Date</th>
                                                 <th class="text-center">Owner</th>
+                                                <th class="text-center">Final Interest Amount (BDT)</th>
                                                 <th class="text-center">AIT Rate</th>
                                                 <th class="text-center">AIT Amount (BDT)</th>
                                                 <th class="text-center">Renew Interest Rate</th>
                                                 <th class="text-center">Excise Duty (BDT)</th>
+                                                <th class="text-center">Encash To</th>
                                                 <th class="text-center">Action</th>
                                             </tr>
                                         </thead>
@@ -400,12 +402,15 @@
                                                     <td style="white-space: nowrap;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fdr.amount) }}</td>
                                                     <td class="text-right">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fdr.interest_rate) }}%</td>
                                                     <td class="text-center">{{ fdr.tenor_days }}</td>
-                                                    <td style="white-space: nowrap;"> 
+                                                    <td style="white-space: nowrap;">
                                                         {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fdr.interest_amount) }}
                                                     </td>
                                                     <td class="text-center" style="white-space: nowrap;">{{ dateFormat(fdr.maturity_date) }}</td>
                                                     <td class="text-center">
                                                         <span :class="parseInt(fdr.owner_type) === 1 ? 'warningLabel' : 'dangerLabel'">{{ parseInt(fdr.owner_type) === 1 ? 'Company' : 'Md. Sir' }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" v-model="fdr.bank_interest_amount" @input="calculateAitAmount(fdr)" class="form-control text-right" style="width:100px;" />
                                                     </td>
                                                     <td>
                                                         <input type="number" v-model="fdr.ait_rate" @input="calculateAitAmount(fdr)" class="form-control text-right" style="width:100px;" />
@@ -419,6 +424,11 @@
                                                     <td>
                                                         <input type="number" v-model="fdr.excise_duty" class="form-control text-right" style="width:100px;" />
                                                     </td>
+                                                    <td>
+                                                    <v-select v-model="fdr.eb_id" :value="fdr.cb_id" style="width:250px;" :options="Object.values(attributes.banks).filter(item => parseInt(item.unit_id) === parseInt(fdr.unit_id))" label="bank"
+                                                    :reduce="(bank) => bank.id" :id="`eb_id_${i}`" placeholder="Select Please">
+                                                    </v-select>
+                                                    </td>
                                                     <td class="text-center" style="white-space: nowrap;">
                                                         <button type="button" class="btn btn-sm btn-outline-primary mr-3" @click="setUpdateData(fdr,i,2)">Renew</button>
                                                         <button type="button" class="btn btn-sm btn-outline-success" @click="setUpdateData(fdr,i,1)">Encash</button>
@@ -427,7 +437,7 @@
                                             </template>
                                             <template v-else>
                                                 <tr>
-                                                    <td colspan="13" class="text-center text-danger">No Data Availbale</td>
+                                                    <td colspan="15" class="text-center text-danger">No Data Availbale</td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -447,7 +457,7 @@
         </div>
 
 
-      
+
     </div>
 </template>
 
@@ -484,7 +494,7 @@ export default {
             defaultOrder: "",
             checkPerPage: "",
             oldRowIndex: "",
-            showPerPage: [10, 20, 30, 50, 100, "All"],
+            showPerPage: [10, 15, 25, 50, 100, "All"],
             dataUrl: window.location.origin + "/accounting/fdr-data",
             options: {
                 loader: false,
@@ -544,7 +554,7 @@ export default {
                         key: "amount",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'right'
                     },
                     {
                         title: "Interest Rate",
@@ -568,7 +578,7 @@ export default {
                         key: "interest_amount",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign:'right'
                     },
                     {
                         title: "Maturity Date",
@@ -616,7 +626,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 20,
+                    per_page: 15,
                     search: "",
                     orderBy: "",
                     orderDir: "",
@@ -633,7 +643,7 @@ export default {
     },
     props: ['attributes'],
     created() {
-        
+
     },
     mounted() {
         this.getListData();
@@ -645,8 +655,8 @@ export default {
                 this.renewAlertModal = true;
                 this.renewalData = this.attributes.renewal_fdr;
             }, 1000);
-            
-        } 
+
+        }
     },
     watch: {
         "options.request.per_page": function () {
@@ -833,35 +843,49 @@ export default {
             {
                 return;
             }
-            this.btnDisable = true;
-            this.btnLoader = true;
-            const url = parseInt(this.updateType) === 1 ? 'fdr-encash' : 'fdr-renew';
-            await axios.post(url,this.updateData)
-            .then(res => {
-                this.btnLoader = false;
-                this.btnDisable = false;
-                $.notify(res.data.message,res.data.status);
-                if(res.data.status === 'success')
-                {
-                    this.getListData();
-                    this.updateData = {};
-                    this.renewalData.splice(this.updateIndex,1);
-                    this.updateType = '';
-                    this.updateIndex = '';
-                    this.confirmModal = false;
-                    this.renewAlertModal = false;
-                    if(parseInt(this.updateType) === 2)
+            let flag = false;
+            if(!this.updateData.bank_interest_amount)
+            {
+                flag = true;
+                $.notify('Please enter bank interest amount','error');
+            }
+            if(parseInt(this.updateType) === 1 && !this.updateData.eb_id)
+            {
+                flag = true;
+                $.notify('Please select encash to amount','error');
+            }
+            if(!flag){
+                this.btnDisable = true;
+                this.btnLoader = true;
+                const url = parseInt(this.updateType) === 1 ? 'fdr-encash' : 'fdr-renew';
+                await axios.post(url,this.updateData)
+                .then(res => {
+                    this.btnLoader = false;
+                    this.btnDisable = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
                     {
-                        this.renewCode = res.data.code;
-                        this.renewCodeModal = true;
+                        this.getListData();
+                        this.updateData = {};
+                        this.renewalData.splice(this.updateIndex,1);
+                        this.updateType = '';
+                        this.updateIndex = '';
+                        this.confirmModal = false;
+                        this.renewAlertModal = false;
+                        if(parseInt(this.updateType) === 2)
+                        {
+                            this.renewCode = res.data.code;
+                            this.renewCodeModal = true;
+                        }
+                    }else{
+                        this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
                     }
-                }else{
-                    this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
-                }
-            })
-            .catch(err=>{
-                console.log(err);
-            });
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
+
         },
         setUpdateData(fdr,index,type)
         {
@@ -887,7 +911,12 @@ export default {
         },
         calculateAitAmount(fdr)
         {
-            fdr.ait_amount = parseFloat(fdr.ait_rate) > 0 ? parseFloat(fdr.interest_amount * (fdr.ait_rate/100)).toFixed(2) : '';
+            if(parseFloat(fdr.bank_interest_amount) > 0 && parseFloat(fdr.ait_rate) > 0)
+            {
+                fdr.ait_amount = parseFloat(fdr.bank_interest_amount * (fdr.ait_rate/100)).toFixed(2);
+            }else{
+                fdr.ait_amount = '';
+            }
         },
         setMaturityDate()
         {

@@ -2954,6 +2954,62 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "FDR",
+          type: "text",
+          key: "fdr_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "FDR Interest Receivable",
+          type: "text",
+          key: "fdr_int_rcvbl_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "FDR Interest Income",
+          type: "text",
+          key: "fdr_int_income_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Advance Income Tax",
+          type: "text",
+          key: "fdr_ait_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Bank Charge",
+          type: "text",
+          key: "bank_charge_acc",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Lease Liability",
+          type: "text",
+          key: "lease_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Interest Expense",
+          type: "text",
+          key: "int_exp_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Interest On Lease Liability",
+          type: "text",
+          key: "int_lease_liability_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "Action",
           type: "action",
           key: "actions",
@@ -3122,7 +3178,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         cf_acc_id: null,
         stl_acc_id: null,
         stl_interest_acc_id: null,
-        stl_interest_payable_acc_id: null
+        stl_interest_payable_acc_id: null,
+        fdr_acc_id: null,
+        fdr_int_rcvbl_acc_id: null,
+        fdr_int_income_acc_id: null,
+        fdr_ait_acc_id: null,
+        bank_charge_acc: null,
+        lease_acc_id: null,
+        int_exp_acc_id: null,
+        int_lease_liability_acc_id: null
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -3132,28 +3196,31 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     save: function save() {
       var _this3 = this;
       this.btnLoader = true;
-      if (!this.fields.bank_id) {
-        $.notify('Please select bank', 'error');
-        this.btnLoader = false;
-      } else if (!this.fields.unit_id) {
-        $.notify('Please select Unit', 'error');
-        this.btnLoader = false;
-      } else if (!this.fields.upas_acc_id) {
-        $.notify('Please select UPAS', 'error');
-        this.btnLoader = false;
-      } else if (!this.fields.upas_int_acc_id) {
-        $.notify('Please select UPAS Interest', 'error');
-        this.btnLoader = false;
-      } else {
-        axios.post('bank-coa', this.fields).then(function (res) {
-          _this3.btnLoader = false;
-          $.notify(res.data.message, res.data.status);
-          _this3.dialog = false;
-          _this3.getListData();
-        })["catch"](function (err) {
-          console.log(err);
-        });
-      }
+      // if (!this.fields.bank_id) {
+      //     $.notify('Please select bank', 'error');
+      //     this.btnLoader = false;
+
+      // } else if (!this.fields.unit_id) {
+      //     $.notify('Please select Unit', 'error');
+      //     this.btnLoader = false;
+
+      // } else if (!this.fields.upas_acc_id) {
+      //     $.notify('Please select UPAS', 'error');
+      //     this.btnLoader = false;
+
+      // } else if (!this.fields.upas_int_acc_id) {
+      //     $.notify('Please select UPAS Interest', 'error');
+      //     this.btnLoader = false;
+      // } else {
+      axios.post('bank-coa', this.fields).then(function (res) {
+        _this3.btnLoader = false;
+        $.notify(res.data.message, res.data.status);
+        _this3.dialog = false;
+        _this3.getListData();
+      })["catch"](function (err) {
+        console.log(err);
+      });
+      // }
     },
     editItem: function editItem(data) {
       this.fields = {
@@ -3169,7 +3236,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
         stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,
         stl_interest_acc_id: data.stl_interest_acc_id ? parseInt(data.stl_interest_acc_id) : null,
-        stl_interest_payable_acc_id: data.stl_interest_payable_acc_id ? parseInt(data.stl_interest_payable_acc_id) : null
+        stl_interest_payable_acc_id: data.stl_interest_payable_acc_id ? parseInt(data.stl_interest_payable_acc_id) : null,
+        fdr_acc_id: data.fdr_acc_id ? parseInt(data.fdr_acc_id) : null,
+        fdr_int_rcvbl_acc_id: data.fdr_int_rcvbl_acc_id ? parseInt(data.fdr_int_rcvbl_acc_id) : null,
+        fdr_int_income_acc_id: data.fdr_int_income_acc_id ? parseInt(data.fdr_int_income_acc_id) : null,
+        fdr_ait_acc_id: data.fdr_ait_acc_id ? parseInt(data.fdr_ait_acc_id) : null,
+        bank_charge_acc: data.bank_charge_acc ? parseInt(data.bank_charge_acc) : null,
+        lease_acc_id: data.lease_acc_id ? parseInt(data.lease_acc_id) : null,
+        int_exp_acc_id: data.int_exp_acc_id ? parseInt(data.int_exp_acc_id) : null,
+        int_lease_liability_acc_id: data.int_lease_liability_acc_id ? parseInt(data.int_lease_liability_acc_id) : null
       };
       this.dialog = true;
       this.modalType = 'Edit';
@@ -6786,7 +6861,7 @@ var render = function render() {
       return _c("td", {
         key: column_index,
         style: "text-align:".concat(column.textAlign)
-      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")] : column.type === "link" ? [_c("a", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "fdr_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_acc_id ? "[" + _vm.attributes.coa[row.fdr_acc_id].code + "] " + _vm.attributes.coa[row.fdr_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_int_rcvbl_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_int_rcvbl_acc_id ? "[" + _vm.attributes.coa[row.fdr_int_rcvbl_acc_id].code + "] " + _vm.attributes.coa[row.fdr_int_rcvbl_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_int_income_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_int_income_acc_id ? "[" + _vm.attributes.coa[row.fdr_int_income_acc_id].code + "] " + _vm.attributes.coa[row.fdr_int_income_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_ait_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_ait_acc_id ? "[" + _vm.attributes.coa[row.fdr_ait_acc_id].code + "] " + _vm.attributes.coa[row.fdr_ait_acc_id].name : "") + "\n                                                        ")] : column.key === "bank_charge_acc" ? [_vm._v("\n                                                            " + _vm._s(row.bank_charge_acc ? "[" + _vm.attributes.coa[row.bank_charge_acc].code + "] " + _vm.attributes.coa[row.bank_charge_acc].name : "") + "\n                                                        ")] : column.key === "lease_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.lease_acc_id ? "[" + _vm.attributes.coa[row.lease_acc_id].code + "] " + _vm.attributes.coa[row.lease_acc_id].name : "") + "\n                                                        ")] : column.key === "int_exp_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.int_exp_acc_id ? "[" + _vm.attributes.coa[row.int_exp_acc_id].code + "] " + _vm.attributes.coa[row.int_exp_acc_id].name : "") + "\n                                                        ")] : column.key === "int_lease_liability_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.int_lease_liability_acc_id ? "[" + _vm.attributes.coa[row.int_lease_liability_acc_id].code + "] " + _vm.attributes.coa[row.int_lease_liability_acc_id].name : "") + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
@@ -7033,7 +7108,7 @@ var render = function render() {
   }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-6"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: Object.values(_vm.attributes.chart_of_accounts),
@@ -7060,7 +7135,7 @@ var render = function render() {
   }, [_vm._v("LC Charge")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-6"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: Object.values(_vm.attributes.chart_of_accounts),
@@ -7087,7 +7162,7 @@ var render = function render() {
   }, [_vm._v("UPAS")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-6"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: Object.values(_vm.attributes.chart_of_accounts),
@@ -7300,7 +7375,223 @@ var render = function render() {
     attrs: {
       "for": "stl_interest_payable_acc_id"
     }
-  }, [_vm._v("STL Interest Payable")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("STL Interest Payable")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.bank_charge_acc,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "bank_charge_acc", $$v);
+      },
+      expression: "fields.bank_charge_acc"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_charge_acc"
+    }
+  }, [_vm._v("Bank Charge")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.fdr_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "fdr_acc_id", $$v);
+      },
+      expression: "fields.fdr_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fdr_acc_id"
+    }
+  }, [_vm._v("FDR")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.fdr_int_rcvbl_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "fdr_int_rcvbl_acc_id", $$v);
+      },
+      expression: "fields.fdr_int_rcvbl_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fdr_int_rcvbl_acc_id"
+    }
+  }, [_vm._v("FDR Interest Receivable")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.fdr_int_income_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "fdr_int_income_acc_id", $$v);
+      },
+      expression: "fields.fdr_int_income_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fdr_int_income_acc_id"
+    }
+  }, [_vm._v("FDR Interest Income")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.fdr_ait_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "fdr_ait_acc_id", $$v);
+      },
+      expression: "fields.fdr_ait_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fdr_ait_acc_id"
+    }
+  }, [_vm._v("Advance Income Tax")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.lease_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "lease_acc_id", $$v);
+      },
+      expression: "fields.lease_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lease_acc_id"
+    }
+  }, [_vm._v("Lease")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.int_exp_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "int_exp_acc_id", $$v);
+      },
+      expression: "fields.int_exp_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "int_exp_acc_id"
+    }
+  }, [_vm._v("Interest Expense")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
+      value: _vm.fields.int_lease_liability_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "int_lease_liability_acc_id", $$v);
+      },
+      expression: "fields.int_lease_liability_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "int_lease_liability_acc_id"
+    }
+  }, [_vm._v("Interest On Lease Liability")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"

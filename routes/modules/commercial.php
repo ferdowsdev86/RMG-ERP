@@ -189,7 +189,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::resource('/', 'CFImportBillController');
         Route::get('/list', 'CFImportBillController@list');
         Route::get('file_list/{search_text}', 'CFImportBillController@file_list');
-        Route::get('bl_list/{search_text}', 'CFImportBillController@bl_list');
+        Route::get('bl_list', 'CFImportBillController@bl_list');
     });
     Route::get('cf_import_bill_show/{id}', 'CFImportBill\CFImportBillController@show');
     Route::resource('provision_charge_import', 'CFImportBill\ProvisionChargeController');

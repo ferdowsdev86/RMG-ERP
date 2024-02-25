@@ -860,12 +860,13 @@ class STLController extends Controller
             // re-calculate last quarter, create new quarter amount and make journal
             $numberOfDays = Carbon::parse($lastQuarterDate)->diffInDays($settlementDate);
 
+            $interestAmount = $numberOfDays * (float)$loan->daily_interest_rate;
             $newMonthlyInstallment = [
                     'cycle' => 'monthly',
                     'installment_at' => $request->settlementDate,
                     'installment_no' => $monthlyInstallmentNo,
                     'num_of_days' => $numberOfDays,
-                    'interest_amount' => $numberOfDays * (float)$loan->daily_interest_rate,
+                    'interest_amount' => $interestAmount,
                     'status' => Loan::STATUS_PROVISIONED,
                     'per_day_interest' => $loan->daily_interest_rate
                 ];
@@ -875,13 +876,13 @@ class STLController extends Controller
 
             $this->_processProvisionJournal($newMonthlyInterest);
             // Log::info('Monthly provision journal created with the remaining date');
-
             $newQuarterlyInterest = [
                 'cycle' => 'quarterly',
                 'installment_at' => $settlementDate,
                 'installment_no' => $lastPaidInstallmentNo + 1,
                 'num_of_days' => $numberOfDays,
-                'interest_amount' => $numberOfDays * (float)$loan->daily_interest_rate,
+                'interest_amount' => $interestAmount,
+                'payment_amount' => $interestAmount,
                 'status' => Loan::STATUS_PAID,
                 'per_day_interest' => $loan->daily_interest_rate
             ];

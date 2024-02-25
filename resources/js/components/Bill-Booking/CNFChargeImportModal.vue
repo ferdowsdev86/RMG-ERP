@@ -528,7 +528,7 @@ export default {
                 // this.files = [];
                 this.consignments = [];
                 loading(true);
-                axios.get(`/commercial/import/cf_import_bill/bl_list/${search}`)
+                axios.get(`/commercial/import/cf_import_bill/bl_list?search_text=${encodeURIComponent(search)}`)
                     .then(response => {
                         // this.files = response.data;
                         this.consignments = response.data;
@@ -559,7 +559,7 @@ export default {
 
         },
         setConsignmentData() {
-            
+
             this.inputField.file_id = "";
             this.inputField.file_no = "";
             this.inputField.epz_id = "";

@@ -1,3 +1,4 @@
+
 <div class="row fs-10 m-0">
     @if($export->mr_buyer_b_id == 49)
     <table class="table table-borderless">
@@ -929,7 +930,7 @@
                         ${{ ($export->view_type == 1) ? number_format((float)$value->value, 2, '.', '') : number_format((float)$value->custom_total, 2, '.', '')}}
                         @else
                         ${{number_format((float)$value->value, 2, '.', '')}}
-                        
+
                         @endif
                     </td>
                 </tr>
@@ -1275,6 +1276,8 @@
                         {{ $export->lc_type == 1 ? 'CONTRACT' : 'L/C'}} ISSUING BANK: <br>
                         {{strtoupper($export->lc_issue_bank)}} <br>
                         {!! str_replace('&','&amp;' ,Str::upper($export->buyer_bank_branch_address)) !!}
+                        <br />
+                        SWIFT : NDEA DK KK
                     </th>
                 </tr>
 
@@ -1283,13 +1286,13 @@
                     <td colspan="4"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        APPLICANT ADDRESS: <br>
+                        {{$export->mr_buyer_b_id == 72 ? 'FOR ACCOUNT AND RISK OF' : 'APPLICANT ADDRESS'}}: <br>
                         {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        NOTIFY PARTY: <br>
+                        NOTIFY PARTY:
                         {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                 </tr>
@@ -1300,7 +1303,7 @@
                     <td colspan="4"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        APPLICANT ADDRESS: <br>
+                        {{$export->mr_buyer_b_id == 72 ? 'FOR ACCOUNT AND RISK OF' : 'APPLICANT ADDRESS'}}: <br>
                         {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
                     </td>
 
@@ -1308,7 +1311,7 @@
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;">
                         @foreach ($export->notify_party_contacts as $key => $party)
-                        ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:<br>
+                        ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:
                         {!! str_replace('&','&amp;' ,Str::upper($party->address)) !!}
                         @endforeach
                     </td>
@@ -1318,13 +1321,13 @@
                     <td colspan="4"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
                        margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        NOTIFY PARTY: <br>
+                        NOTIFY PARTY:
                         {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                     <td colspan="5"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
                       margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        DELIVERY ADDRESS: <br>
+                        DELIVERY ADDRESS:
                         {!! str_replace('&','&amp;' ,Str::upper($export->delivery_address)) !!}
                     </td>
                 </tr>
@@ -1338,7 +1341,7 @@
                     <td colspan="4"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        APPLICANT ADDRESS: <br>
+                        {{$export->mr_buyer_b_id == 72 ? 'FOR ACCOUNT AND RISK OF' : 'APPLICANT ADDRESS'}}: <br>
                         {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5" rowspan="2"
@@ -1364,7 +1367,7 @@
                     <td colspan="4"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important;
                      margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        APPLICANT ADDRESS: <br>
+                        {{$export->mr_buyer_b_id == 72 ? 'FOR ACCOUNT AND RISK OF' : 'APPLICANT ADDRESS'}}: <br>
                         {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5" rowspan="2"
@@ -1372,7 +1375,7 @@
                       margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;">
                         @if(!$export->notify_party_contacts->isEmpty())
                         @foreach ($export->notify_party_contacts as $key => $party)
-                        ALSO NOTIFY PARTY {{ $key+1 }}: <br>
+                        ALSO NOTIFY PARTY {{ $key+1 }}: 
                         {!! str_replace('&','&amp;' ,Str::upper($party->address)) !!}
                         @endforeach
                         @endif
@@ -1383,7 +1386,7 @@
                     <td colspan="4"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
                      margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:100px;">
-                        NOTIFY PARTY: <br>
+                        NOTIFY PARTY:
                         {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                 </tr>
@@ -2389,7 +2392,7 @@
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
                         "></td>
-              
+
                     <td style="
                             text-align: right;
                             font-weight: bold;

@@ -973,12 +973,14 @@ class STLController extends Controller
 
             $returnable = [];
             $returnable['loans'] = [];
+
+            $date = Carbon::parse($request->month);
+
             foreach ($loans as $loan) {
                 if ($loan->is_sattle) {
                     continue;
                 }
 
-                $date = Carbon::parse($request->month);
 
                 $data = [];
                 $data['cycle'] = 'monthly';

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\LoanSchedule;
 use App\Models\PmsModels\Accounts\LoanPaymentSchedule;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Loan extends Model
 {
@@ -59,6 +60,8 @@ class Loan extends Model
     const STATUS_DRAFT = 1;
     const STATUS_PROVISIONED = 2;
     const STATUS_PAID = 3;
+
+    const STL_SOURCE = 1;
 
     /**
      * ***********************************
@@ -116,6 +119,14 @@ class Loan extends Model
     public function currency()
     {
         return  $this->belongsTo(Currency::class);
+    }
+
+    /**
+     * Get the post's image.
+     */
+    public function loanInterest()
+    {
+        return $this->morphMany(LoanInterestProvision::class, 'subject');
     }
 
     /**

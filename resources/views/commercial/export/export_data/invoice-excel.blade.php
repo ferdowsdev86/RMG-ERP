@@ -1375,7 +1375,7 @@
                       margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:{{80 * count($export->notify_party_contacts)}}px;">
                         @if(!$export->notify_party_contacts->isEmpty())
                         @foreach ($export->notify_party_contacts as $key => $party)
-                        ALSO NOTIFY PARTY {{ $key+1 }}: 
+                        ALSO NOTIFY PARTY {{ $key+1 }}:
                         {!! str_replace('&','&amp;' ,Str::upper($party->address)) !!}
                         @endforeach
                         @endif
@@ -1415,22 +1415,22 @@
                 <tr class="text-center">
                     <th colspan="2"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top;
-                        font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
+                        font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;height:50px !important;">
                         COUNTRY OF ORIGIN : BANGLADESH
                     </th>
                     <th colspan="2"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;height:50px !important;">
                         PORT OF LOADING : {{strtoupper($export->port_of_loading)}}
                     </th>
                     <th colspan="3"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
+                        margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;height:50px !important;">
                         SHIPMENT MODE : {{strtoupper($export->shipping_mode_name)}}
                     </th>
                     <th colspan="2"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px;
-                         margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
+                         margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;height:50px !important;">
                         INCO TERM : {{strtoupper($export->incoterm)}}
                     </th>
                 </tr>
@@ -1722,7 +1722,7 @@
                         </td>
                     </tr>
                     @endforeach
-                @elseif ($export->mr_buyer_b_id == 159 || $export->mr_buyer_b_id == 161)
+                @elseif ($export->mr_buyer_b_id == 159 || $export->mr_buyer_b_id == 161 || $export->mr_buyer_b_id == 72)
                     <tr class="text-center">
                         <th style="
                                 text-align: center;

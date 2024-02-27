@@ -1911,7 +1911,7 @@ class ReportBuilderController extends Controller
         ->get();
 
         $imports = DB::table('mbmcomm.import_master as im')
-        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.id','acc.cm_imp_data_entry_id')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.cm_bank_acpt_id','acc.id')
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
@@ -1924,7 +1924,7 @@ class ReportBuilderController extends Controller
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
         'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',
         DB::raw("CASE WHEN acc.acceptance_date THEN im.pkg_value ELSE 0 END AS accpt_value"),
-        DB::raw("CASE WHEN acc.dad_date THEN acc.dad_amount ELSE 0 END AS dad_amount"),
+        DB::raw("IFNULL(acc.dad_amount,0) dad_amount"),
         DB::raw("DATE_FORMAT(acc.dad_date,'%d-%b-%Y') as dad_date"),
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
@@ -1950,7 +1950,7 @@ class ReportBuilderController extends Controller
                 'fabric_qty'  => collect($q)->sum('fabric_qty'),
                 'acceptance_value'  => number_format(collect($q)->sum('accpt_value'),2,'.',''),
                 'dad_amount'  => number_format(collect($q)->sum('dad_amount'),2,'.',''),
-                'dad_date'  => collect($q)->whereNotNull('dad_date')->count() > 0 ? collect($q)->sortByDesc('dad_date')->first()->dad_date : '',
+                'dad_date'  => collect($q)->whereNotNull('dad_date')->count() > 0 ? collect($q)->whereNotNull('dad_date')->sortByDesc('dad_date')->first()->dad_date : '',
                 'consignments' => $q,
                 'rowspan' => collect($q)->count()
             ];
@@ -2693,7 +2693,9 @@ class ReportBuilderController extends Controller
         $exports = $exports->orderBy('e.id','asc')->get();
         $exp_po = DB::table('mbmcomm.export_child_po_info as epo')
         ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
-        ->select('po.po_no','epo.inv_qty', 'epo.value','epo.export_master_id')
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id')
         ->whereIn('epo.export_master_id',collect($exports)->pluck('id')->all())
         ->get()->groupBy('export_master_id');
 
@@ -2765,7 +2767,7 @@ class ReportBuilderController extends Controller
             ->where('pct',4)
             ->select('invno','pct')
             ->get()->keyBy('invno');
-
+            // dd($oracleDB->table('EXPORT01B')->take(5)->get());
             $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
             ->leftJoin('EXPORT01B', function($q) {
                 $q->on('EXPORT01B.fno', 'inv.fno')

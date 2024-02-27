@@ -129,6 +129,9 @@ class Kernel extends ConsoleKernel
         // ->dailyAt('9:00');
                  // ->twiceDaily(10, 15);
         // $schedule->command('queue:work')->everyMinute();
+
+        $schedule->command('loan:stl-monthly-provision')->lastDayOfMonth('05:50');
+        $schedule->command('loan:monthly-provision-journal')->lastDayOfMonth('06:10');
     }
 
     /**

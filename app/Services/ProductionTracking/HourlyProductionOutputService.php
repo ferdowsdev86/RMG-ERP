@@ -2,15 +2,18 @@
 
 namespace App\Services\ProductionTracking;
 
-use App\Events\HourlyOutputInserted;
+use Carbon\Carbon;
+use App\Models\Hr\Line;
+use UnexpectedValueException;
+use Illuminate\Support\Facades\DB;
 use App\Events\HourlyOutputUpdated;
+use Illuminate\Support\Facades\Log;
+use App\Events\HourlyOutputInserted;
+use App\Exceptions\UserDisplayableException;
 use App\Models\ProductionTracking\HourlyProductionOutput;
 use App\Models\ProductionTracking\ProductionOutputAction;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Log;
 
 class HourlyProductionOutputService extends BaseService
 {
@@ -30,7 +33,7 @@ class HourlyProductionOutputService extends BaseService
         $data['type'] = 'error';
         $data['message'] = 'Something went wrong';
 
-        try {
+        // try {
             if (!isset($request['prod_qty']) || intval($request['prod_qty']) == 0) {
                 DB::rollback();
 
@@ -89,7 +92,27 @@ class HourlyProductionOutputService extends BaseService
             ]);
 
             if ($hourlyProductionOutput) {
-                $totalHourlyOut = $dailyProduction->outputs()->sum('prod_qty');
+
+                $totalHourlyOut = (int)$dailyProduction->outputs()->sum('prod_qty');
+
+                if (in_array((int)$dailyProduction->mr_operation_type_id, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH])) {
+                    $totalInQty = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
+                                                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                                    ->where('dp.hr_unit_id', $dailyProduction->hr_unit_id)
+                                                    ->where('dp.stl_id', $dailyProduction->stl_id)
+                                                    ->where('dp.order_id', $dailyProduction->order_id)
+                                                    ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
+                                                    ->where('dp.po_id', $dailyProduction->po_id)
+                                                    ->where('dp.clr_id', $dailyProduction->clr_id)
+                                                    ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                                    ->where('dp.status', 'In')
+                                                    ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
+                                                    ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)->first()->total_prod_qty;
+
+                    if ($totalInQty < $totalHourlyOut) {
+                        throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
+                    }
+                }
 
                 $dailyProduction->prod_qty = $totalHourlyOut;
                 $saved = $dailyProduction->save();
@@ -123,16 +146,16 @@ class HourlyProductionOutputService extends BaseService
             return $data;
 
             
-        } catch (\Exception $e) {
-            DB::rollback();
+        // } catch (\Exception $e) {
+        //     DB::rollback();
             
-            Log::debug($e->getMessage());
+        //     Log::debug($e->getMessage());
             
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
+        //     $data['type'] = 'error';
+        //     $data['message'] = $e->getMessage();
             
-            return $data;
-        }
+        //     return $data;
+        // }
     }
 
     public function createDailyProductionRow($daily_production)
@@ -201,7 +224,26 @@ class HourlyProductionOutputService extends BaseService
                 return $data;
             }
 
-            $totalHourlyOut = $dailyProduction->outputs()->sum('prod_qty');
+            $totalHourlyOut = (int)$dailyProduction->outputs()->sum('prod_qty');
+
+            if (in_array((int)$dailyProduction->mr_operation_type_id, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH])) {
+                $totalInQty = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
+                                            ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                            ->where('dp.hr_unit_id', $dailyProduction->hr_unit_id)
+                                            ->where('dp.stl_id', $dailyProduction->stl_id)
+                                            ->where('dp.order_id', $dailyProduction->order_id)
+                                            ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
+                                            ->where('dp.po_id', $dailyProduction->po_id)
+                                            ->where('dp.clr_id', $dailyProduction->clr_id)
+                                            ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                            ->where('dp.status', 'In')
+                                            ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
+                                            ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)->first()->total_prod_qty;
+
+                if ($totalInQty < $totalHourlyOut) {
+                    throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
+                }
+            }
 
             $dailyProduction->prod_qty = $totalHourlyOut;
             $saved = $dailyProduction->save();
@@ -230,7 +272,7 @@ class HourlyProductionOutputService extends BaseService
             Log::debug($e->getMessage());
             
             $data['type'] = 'error';
-            $data['message'] = "Something went wrong, Please try later.";
+            $data['message'] = $e->getMessage();
             
             return $data;
         }

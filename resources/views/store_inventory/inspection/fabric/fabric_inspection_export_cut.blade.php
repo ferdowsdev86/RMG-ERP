@@ -102,6 +102,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             @endforeach
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
@@ -131,6 +133,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>Style</b></td>
             <td style="border: solid;"><b>Invoice Roll</b></td>
             <td style="border: solid;"><b>Factory Roll No.</b></td>
+            <td style="border: solid;"><b>Order No.</b></td>
+            <td style="border: solid;"><b>PI No.</b></td>
             <td style="border: solid;"><b>Color</b></td>
             <td style="border: solid;"><b>Invoice Yds</b></td>
             <td style="border: solid;"><b>LOT</b></td>
@@ -162,6 +166,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="border: solid;"><b>{{ $row->stl_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->sup_roll_no }}</b></td>
+            <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
+            <td style="border: solid;"><b>{{ $row->order_code }}</b></td>
+            <td style="border: solid;"><b>{{ $row->pi_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
             <td style="border: solid;"><b>{{ $export['clr_name'] }}</b></td>
             <td style="border: solid;"><b>{{ $row->inv_yds }}</b></td>

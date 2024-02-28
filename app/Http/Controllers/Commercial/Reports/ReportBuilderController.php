@@ -1882,7 +1882,9 @@ class ReportBuilderController extends Controller
 
     public function import_monitoring_report($input)
     {
-
+        $lc_types = DB::table('mbmcomm.setup_lc_type')->select('id','lc_type_name')->get()->keyBy('id');
+        $tenor = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->get()->keyBy('id');
+        $currencies = DB::table('currencies')->select('id','currency_name')->get()->keyBy('id');
         $btb_master = DB::table('mbmcomm.btb_master as btb')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
@@ -1901,7 +1903,8 @@ class ReportBuilderController extends Controller
             $q->whereIn('btb.id',$input['ilc_id']);
         })
         ->select('btb.id','u.hr_unit_short_name as unit','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
-        'sup.sup_name as supplier_name','bnk.short_code as bank',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"),
@@ -1955,7 +1958,7 @@ class ReportBuilderController extends Controller
                 'rowspan' => collect($q)->count()
             ];
         });
-        $btb_master = collect($btb_master)->map(function($q) use ($imports){
+        $btb_master = collect($btb_master)->map(function($q) use ($imports,$tenor,$currencies,$lc_types){
             $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
             if(collect($import)->count() > 0)
             {
@@ -1976,6 +1979,9 @@ class ReportBuilderController extends Controller
                 $q->consignments = [];
                 $q->rowspan = 0;
             }
+            $q->tenor = isset($tenor[$q->from_date_id]) ? $tenor[$q->from_date_id]->name : '';
+            $q->currency = isset($$currencies[$q->currency]) ? $$currencies[$q->currency]->currency_name : '';
+            $q->type = isset($lc_types[$q->lc_type_id]) ? $lc_types[$q->lc_type_id]->lc_type_name : '';
             return $q;
         });
 

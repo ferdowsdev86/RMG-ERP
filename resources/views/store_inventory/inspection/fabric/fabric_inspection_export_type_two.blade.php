@@ -938,6 +938,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 <b>Invoice roll no</b>
             </th>
             <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
+                <b>Order</b>
+            </th>
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
+                <b>PI No.</b>
+            </th>
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Mtr</b>
             </th>
             <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
@@ -993,7 +999,13 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 <b>{{ $row->sup_roll_no ?? '' }}</b>
             </td>
             <td style="border:solid; text-align: center; font-size: 20px;">
-                <b></b>
+                <b>{{ $row->order_code ?? '' }}</b>
+            </td>
+            <td style="border:solid; text-align: center; font-size: 20px;">
+                <b>{{ $row->pi_no ?? '' }}</b>
+            </td>
+            <td style="border:solid; text-align: center; font-size: 20px;">
+                <b>-</b>
             </td>
             <td style="border:solid; text-align: center; font-size: 20px;">
                 <b>{{ $row->inv_yds }}</b>

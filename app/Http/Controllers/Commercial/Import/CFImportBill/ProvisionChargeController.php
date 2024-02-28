@@ -23,8 +23,8 @@ class ProvisionChargeController extends Controller
     public function index()
     {
         $data['types'] = DB::table('mbmcomm.import_bill_category_types')
-        ->selectRaw("id,type_name,imp_exp")
-        ->where('provision_status',1)
+        ->selectRaw("id,type_name,imp_bill_cat_id")
+        ->where([['provision_status',1],['imp_exp',1]])
         ->get();
         $data['shipping_modes'] = DB::table('mbmcomm.setup_shipping_mode')
         ->selectRaw("id,(CASE WHEN id = 1 THEN 'Airport' WHEN id = 2 THEN 'CTG' WHEN id = 4 THEN 'Benapole' WHEN id = 5 THEN 'EPZ' END) as shipmode")

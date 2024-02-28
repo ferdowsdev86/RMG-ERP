@@ -247,7 +247,7 @@ class FDRService
                 'subject_type' => 'App\Models\PmsModels\Accounts\Fdr',
                 'interest_date' => $month_end_date,
                 'days' => $days,
-                'interest_rate' => $fdr->per_day_interest,
+                'interest_rate' => $fdr->interest_rate,
                 'interest_amount' => number_format($fdr->per_day_interest * $days,2,'.',''),
                 'debit_acc' => $fdr_bank->fdr_int_rcvbl_acc_id,
                 'credit_acc' => $fdr_bank->fdr_int_income_acc_id,

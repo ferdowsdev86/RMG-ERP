@@ -238,7 +238,7 @@
 
                                         <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
                                             <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.ibct_id" :options="fields.type ? attributes.types.filter(item => parseInt(item.imp_exp) === (fields.type === 'Internal' ? 1 : 2)) : []" id="ibct_id" label="type_name" :reduce="item => item.id" placeholder="Select Please">
+                                                <v-select v-model="fields.ibct_id" :options="attributes.types" id="ibct_id" label="type_name" :reduce="item => item.id" placeholder="Select Please">
                                                 <template slot="no-options">
                                                 Select Please
                                                 </template>
@@ -263,10 +263,11 @@
                                                     <input type="radio" v-model="fields.payment_type" @change="setJsonData" name="payment_type" id="payment_type_1" value="1"> Flat Amount
                                                     <input type="radio" class="ml-3" v-model="fields.payment_type" @change="setJsonData" name="payment_type" id="payment_type_2" value="2"> Container Wise
                                                     <input type="radio" class="ml-3" v-model="fields.payment_type" @change="setJsonData" name="payment_type" id="payment_type_3" value="3"> Unit Wise
+                                                    <input type="radio" class="ml-3" v-model="fields.payment_type" @change="setJsonData" name="payment_type" id="payment_type_4" value="4"> Percentage On Amount
                                                 </div>
                                             </div>
                                         </div>
-                                        <template v-if="parseInt(fields.payment_type) === 1">
+                                        <template v-if="parseInt(fields.payment_type) === 1 || parseInt(fields.payment_type) === 4">
                                             <div class="card mb-3" v-for="(data,i) in fields.json_data" :key="i" :style="i == 0 ? 'z-index: 99;' : 'z-index:9;'">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">{{data.type}}</h5>
@@ -276,7 +277,7 @@
                                                                 <th class="text-center">Start Day</th>
                                                                 <th class="text-center">End Day</th>
                                                                 <th class="text-center">Currency</th>
-                                                                <th class="text-center">Amount</th>
+                                                                <th class="text-center">{{ parseInt(fields.payment_type) === 4 ? 'Percentage' : 'Amount' }}</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>

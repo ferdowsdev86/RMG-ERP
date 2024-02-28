@@ -85,7 +85,7 @@ class HourlyProductionController extends Controller
             
             return response([
                 "type" => "error",
-                "message" => "Something went wrong while running update operation. Please try later. Thank you."
+                "message" => $exception->getMessage()
             ], 500);
         }
     }
@@ -115,7 +115,7 @@ class HourlyProductionController extends Controller
 
             return response([
                 "type" => "error",
-                "message" => "Something went wrong while running update operation. Please try later. Thank you."
+                "message" => $exception->getMessage()
             ], 500);
         }
     }

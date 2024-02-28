@@ -90,4 +90,15 @@ class ProvisionChargeController extends Controller
         return response()->json($data);
     }
 
+    /*
+    3010305	Provision for LC Related charges
+    102010104	Clearing commission
+    102010105	Custom duties
+    102010106	Port charges
+    102010107	Demurrage charges
+    102010108	Miscellaneous charges
+    102010109	Freight charges
+    102010111	Inward transport charges
+    102010110	Terminal handling charges
+    */
 }

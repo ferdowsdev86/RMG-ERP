@@ -2,20 +2,30 @@
 
 namespace App\Http\Controllers\Commercial\SeasOrPort\Import;
 
-use App\Http\Controllers\Controller;
-use App\Models\Commercial\Agent;
-use App\Models\Commercial\ImportDataEntry;
-use App\Models\Commercial\ConsignmentSeaPort;
+use DB, Validator;
 use Illuminate\Http\Request;
+use App\Models\Commercial\Port;
+use App\Models\Commercial\Agent;
 use Yajra\DataTables\DataTables;
 use App\Models\Commercial\Vessel;
-use App\Models\Commercial\Port;
+use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
+use App\Models\Commercial\ImportMaster;
+use App\Services\Finance\FinanceService;
+use App\Models\Commercial\ImportCfCharge;
+use App\Models\Commercial\ImportDataEntry;
+use App\Models\Commercial\ConsignmentSeaPort;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use DB, Validator;
+use Carbon\Carbon;
 
 class ImportDataUpdateController extends Controller
 {
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+        ini_set('zlib.output_compression', 1);
+    }
     public function index($id)
     {
         try {
@@ -315,7 +325,7 @@ class ImportDataUpdateController extends Controller
         // ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
         // ->orderByDesc('a.id')
         // ->get();
-      
+
         return view('commercial/import/import_data_update/consignment_list', compact('data'));
     }
 
@@ -447,9 +457,9 @@ class ImportDataUpdateController extends Controller
 
         DB::beginTransaction();
         try {
-            $import_master_id = $request->import_master_id;
-            DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update([
-
+            // $import_master_id = $request->import_master_id;
+            $import_master = ImportMaster::with(['btb_master','import_container'])->find($request->import_master_id);
+            $import_master->update([
                 'doc_type' => $request->doc_type,
                 'vsl_berth' => $request->vsl_berth,
                 'eta_ctg' => $request->eta_ctg,
@@ -477,7 +487,17 @@ class ImportDataUpdateController extends Controller
                 'transp_doc_no2' => $request->house_bL ?? null,
                 'comments' => $request->comments ?? null,
             ]);
-
+            if($import_master->delivery && $import_master->container_unstaff_date && $import_master->provision_status != 1)
+            {
+               $provision_data =  $this->provision_journal($import_master);
+               if($provision_data['status'] == 'error')
+               {
+                    DB::rollback();
+                    $data['type'] = 'error';
+                    $data['message'] = 'Failed update data';
+                    return $data;
+               }
+            }
 
             DB::commit();
             $data['type'] = 'success';
@@ -489,6 +509,335 @@ class ImportDataUpdateController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
+    }
+
+    private function provision_journal($import_master)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $provision_charges = ImportCfCharge::with('bill_type')->where([['type',in_array($import_master->ship_mode_id,[4,5]) ? 'External' : 'Internal'],['sm_id',$import_master->ship_mode_id ]])->get();
+            $unit_id = DB::table('cm_file')->where('id',$import_master->btb_master->file_id)->value('hr_unit');
+            $cost_center = $this->financeService->cost_center_by_unit_dept($unit_id,auth()->user()->employee['as_department_id']);
+            $counter = 0;
+            $provision_data = [];
+            foreach ($provision_charges as $provision) {
+                $json_data = $provision->json_data;
+                $exchangeRateId = '';
+                if($provision->ibct_id == 35)
+                {
+                    $lc_data = collect($json_data)->where('type','LC/TT')->first();
+                    if($import_master->ship_mode_id == 1 && $provision->sm_id == 1)
+                    {
+                        $tolerance_date = date('Y-m-d',strtotime($import_master->container_unstaff_date.' +'.((int) (collect($lc_data['days'])->first()['start_day'] - 1)).' days'));
+                        if($import_master->delivery >= $tolerance_date)
+                        {
+                            $exchange_rate = collect($lc_data['days'])->first()['currency'] == 'BDT' ?
+                            $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate(collect($lc_data['days'])->first()['currency']);
+                            $exchangeRateId = $exchange_rate->id;
+                            $total_amount = 0;
+                            $start_date = $tolerance_date;
+                            foreach ($lc_data['days'] as $days) {
+                                $end_date = $days['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($start_date.' +'.(count(range($days['start_day'], $days['end_day'])) - 1).' days'));
+                                $per_days_cost = 0;
+                                if($import_master->pkg_uom_id == $days['uom'])
+                                {
+                                    $per_days_cost = ceil($import_master->package/$days['weight']) * (collect($lc_data['days'])->first()['currency'] == 'BDT' ? $days['amount'] : $days['amount'] * $exchange_rate->rate);
+                                }
+                                if($per_days_cost > 0)
+                                {
+                                    if($end_date == "∞")
+                                    {
+                                        $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                        $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                        break;
+                                    }else{
+                                        if($start_date <= $import_master->delivery && $import_master->delivery <= $end_date)
+                                        {
+
+                                            $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                            $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                            break;
+                                        }else{
+                                            $total_days = Carbon::parse(date('Y-m-d',strtotime($end_date.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                            $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                            $start_date = date('Y-m-d',strtotime($end_date.' +1 days'));
+                                        }
+                                    }
+
+                                }
+
+                            }
+                        }
+                    }elseif ($import_master->ship_mode_id == 2 && $provision->sm_id == 2) {
+                        $total_amount = 0;
+
+                        $containers = $import_master->import_container;
+                        if(count($containers) > 0)
+                        {
+                            $container_groups = collect($containers)->groupBy('size')->map(function($q){
+                                return collect($q)->count();
+                            })->all();
+                            if($import_master->fcl == 1)
+                            {
+                                $port_fcl_data = collect($lc_data['containers'])->where('container_type','FCL')->where('ps_type','Port')->first();
+
+                                $port_tolerance_date = date('Y-m-d',strtotime($import_master->container_unstaff_date.' +'.((int) (collect($port_fcl_data['sizes'])->first()['start_day'] - 1)).' days'));
+                                if($import_master->delivery >= $port_tolerance_date)
+                                {
+                                    $port_start_date = $port_tolerance_date;
+                                    $exchange_rate = collect($port_fcl_data['sizes'])->first()['currency'] == 'BDT' ?
+                                    $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate(collect($port_fcl_data['sizes'])->first()['currency']);
+                                    $exchangeRateId = $exchange_rate->id;
+                                    $port_fcl_data_size_groups = collect($port_fcl_data['sizes'])->groupBy('size');
+                                    foreach ($port_fcl_data_size_groups as $key => $days) {
+                                        $total_container = isset($container_groups[$key]) ? $container_groups[$key] : 0;
+                                        if($total_container > 0)
+                                        {
+                                            $end_date = $days['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($port_start_date.' +'.(count(range($days['start_day'], $days['end_day'])) - 1).' days'));
+                                            $per_days_cost =  $total_container * ($days['currency'] == 'BDT' ? $days['amount'] : $days['amount'] * $exchange_rate->rate);
+
+                                            if($per_days_cost > 0)
+                                            {
+                                                if($end_date == "∞")
+                                                {
+                                                    $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($port_start_date));
+                                                    $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                    break;
+                                                }else{
+                                                    if($port_start_date <= $import_master->delivery && $import_master->delivery <= $end_date)
+                                                    {
+                                                        $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($port_start_date));
+                                                        $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                        break;
+                                                    }else{
+                                                        $total_days = Carbon::parse(date('Y-m-d',strtotime($end_date.' +1 days')))->diffInDays(Carbon::parse($port_start_date));
+                                                        $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                        $port_start_date = date('Y-m-d',strtotime($end_date.' +1 days'));
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                }
+                                $shipping_fcl_data = collect($lc_data['containers'])->where('container_type','FCL')->where('ps_type','Shipping Line')->first();
+                                $shipping_tolerance_date = date('Y-m-d',strtotime($import_master->container_unstaff_date.' +'.((int) (collect($shipping_fcl_data['sizes'])->first()['start_day'] - 1)).' days'));
+                                if($import_master->delivery >= $shipping_tolerance_date)
+                                {
+                                    $shipping_start_date = $shipping_tolerance_date;
+                                    $exchange_rate = collect($shipping_fcl_data['sizes'])->first()['currency'] == 'BDT' ?
+                                    $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate(collect($shipping_fcl_data['sizes'])->first()['currency']);
+                                    $exchangeRateId = $exchange_rate->id;
+                                    $shipping_fcl_data_size_groups = collect($shipping_fcl_data['sizes'])->groupBy('size');
+                                    foreach ($shipping_fcl_data_size_groups as $key => $days) {
+                                        $total_container = isset($container_groups[$key]) ? $container_groups[$key] : 0;
+                                        if($total_container > 0)
+                                        {
+                                            $end_date = $days['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($shipping_start_date.' +'.(count(range($days['start_day'], $days['end_day'])) - 1).' days'));
+                                            $per_days_cost =  $total_container * ($days['currency'] == 'BDT' ? $days['amount'] : $days['amount'] * $exchange_rate->rate);
+
+                                            if($per_days_cost > 0)
+                                            {
+                                                if($end_date == "∞")
+                                                {
+                                                    $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($shipping_start_date));
+                                                    $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                    break;
+                                                }else{
+                                                    if($shipping_start_date <= $import_master->delivery && $import_master->delivery <= $end_date)
+                                                    {
+                                                        $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($shipping_start_date));
+                                                        $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                        break;
+                                                    }else{
+                                                        $total_days = Carbon::parse(date('Y-m-d',strtotime($end_date.' +1 days')))->diffInDays(Carbon::parse($shipping_start_date));
+                                                        $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                        $shipping_start_date = date('Y-m-d',strtotime($end_date.' +1 days'));
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                            }else{
+                                $port_lcl_data = collect($lc_data['containers'])->where('container_type','LCL')->where('ps_type','Port')->first();
+                                $tolerance_date = date('Y-m-d',strtotime($import_master->container_unstaff_date.' +'.((int) (collect($port_lcl_data['sizes'])->first()['start_day'] - 1)).' days'));
+                                if($import_master->delivery >= $tolerance_date)
+                                {
+                                    $start_date = $tolerance_date;
+                                    $exchange_rate = collect($port_lcl_data['sizes'])->first()['currency'] == 'BDT' ?
+                                    $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate(collect($port_lcl_data['sizes'])->first()['currency']);
+                                    $exchangeRateId = $exchange_rate->id;
+                                    $port_lcl_data_size_groups = collect($port_lcl_data['sizes'])->groupBy('size')->first();
+                                    $weight_in_ton = number_format($import_master->weight/1000,2,'.','');
+                                    foreach ($port_lcl_data_size_groups as $key => $days) {
+
+                                        $end_date = $days['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($start_date.' +'.(count(range($days['start_day'], $days['end_day'])) - 1).' days'));
+                                        $weight = ceil($weight_in_ton/$days['weight']);
+                                        $per_days_cost =  $weight * ($days['currency'] == 'BDT' ? $days['amount'] : $days['amount'] * $exchange_rate->rate);
+
+                                        if($per_days_cost > 0)
+                                        {
+                                            if($end_date == "∞")
+                                            {
+                                                $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                                $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                break;
+                                            }else{
+                                                if($start_date <= $import_master->delivery && $import_master->delivery <= $end_date)
+                                                {
+                                                    $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                                    $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                    break;
+                                                }else{
+                                                    $total_days = Carbon::parse(date('Y-m-d',strtotime($end_date.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                                    $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                    $start_date = date('Y-m-d',strtotime($end_date.' +1 days'));
+                                                }
+                                            }
+                                        }
+
+                                    }
+                                }
+                            }
+                        }
+
+                    }
+
+                }else{
+                    if($provision->payment_type == 1)
+                    {
+                        $lc_data = collect($json_data)->where('type','LC/TT')->first();
+                        $exchange_rate = $lc_data['currency'] == 'BDT' ?
+                        $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate($lc_data['currency']);
+                        $exchangeRateId = $exchange_rate->id;
+                        $total_amount = $lc_data['currency'] == 'BDT' ? $lc_data['amount'] : number_format($lc_data['amount'] * $exchange_rate->rate,2,'.','');
+                    }elseif ($provision->payment_type == 2 && $import_master->ship_mode_id == 2) {
+                        $total_amount = 0;
+                        if($provision->ibct_id == 33)
+                        {
+                            $lc_data = collect($json_data)->where('type','LC/TT')->first();
+                            $fcl_data = collect($lc_data['containers'])->where('container_type','FCL')->first();
+                            $lcl_data = collect($lc_data['containers'])->where('container_type','LCL')->first();
+                            $containers = $import_master->import_container;
+                            if(count($containers) > 0)
+                            {
+                                $container_groups = collect($containers)->groupBy('size')->map(function($q){
+                                    return collect($q)->count();
+                                })->all();
+
+                                if($import_master->fcl == 1)
+                                {
+                                    foreach ($fcl_data['sizes'] as $key => $size) {
+                                        $exchange_rate = $size['currency'] == 'BDT' ?
+                                        $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate($size['currency']);
+                                        $exchangeRateId = $exchange_rate->id;
+                                        $amount = $size['currency'] == 'BDT' ? $size['amount'] : number_format($size['amount'] * $exchange_rate->rate,2,'.','');
+                                        if(isset($container_groups[$size['size']]))
+                                        {
+                                            $total_amount += number_format($container_groups[$size['size']] * $amount,2,'.','');
+                                        }
+                                    }
+                                }else{//LCL
+                                    $exchange_rate = $lcl_data['sizes'][0]['currency'] == 'BDT' ?
+                                    $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate($lcl_data['sizes'][0]['currency']);
+                                    $exchangeRateId = $exchange_rate->id;
+                                    $amount = $lcl_data['sizes'][0]['currency'] == 'BDT' ? $lcl_data['sizes'][0]['amount'] : number_format($lcl_data['sizes'][0]['amount'] * $exchange_rate->rate,2,'.','');
+                                    $weight_in_ton = number_format($import_master->weight/1000,2,'.','');
+                                    $weight = ceil($weight_in_ton/$lcl_data['sizes'][0]['weight']);
+                                    $total_amount += number_format(($weight * $amount),2,'.','');
+                                }
+                            }
+                        }
+                    }elseif($provision->payment_type == 4 && in_array($import_master->ship_mode_id,[4,5]) && $provision->ibct == 61){
+                        $lc_data = collect($json_data)->where('type','LC/TT')->first();
+                        $exchange_rate = $this->financeService->current_exchange_rate('USD');
+                        $exchangeRateId = $exchange_rate->id;
+                        $total_amount = number_format(($import_master->pkg_value * $exchange_rate->rate) * ($lc_data['amount']/100),2,'.','');
+                    }else{
+                        $lc_data = collect($json_data)->where('type','LC/TT')->first();
+                        $weight_in_ton = number_format($import_master->weight/1000,2,'.','');
+                        $weight = ceil($weight_in_ton/$lc_data['days'][0]['weight']);
+                        $exchange_rate = collect($lc_data['days'])->first()['currency'] == 'BDT' ?
+                        $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate(collect($lc_data['days'])->first()['currency']);
+                        $exchangeRateId = $exchange_rate->id;
+                        $per_days_cost =  $weight * ($lc_data['days'][0]['currency'] == 'BDT' ? $lc_data['days'][0]['amount'] : $lc_data['days'][0]['amount'] * $exchange_rate->rate);
+                        $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($import_master->container_unstaff_date));
+                        $total_amount = number_format($total_days * $per_days_cost,2,'.','');
+                    }
+                }
+
+                if($total_amount > 0)
+                {
+                    $total_amount = number_format($total_amount,2,'.','');
+                    $default_coa = accountDefaultSettings();
+                    if($default_coa['pro_lc_cha_acc_id'] && $provision->bill_type->coa_id)
+                    {
+                        $json_data = (object)[
+                            'source_point' => "GIT ".$provision->bill_type->type_name,
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'SOURCE','value'=> $provision->bill_type->type_name],
+                                ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                                ['key'=> 'L/C NO.','value'=> $import_master->btb_master->lc_number],
+                                ['key'=> 'AMOUNT','value'=> $total_amount],
+                                ['key'=> 'GIT','value'=> 'YES'],
+                            ],
+                            'subject_id' => $import_master->id,
+                            'subject_type' => 'git_'.str_replace(' ','_',str_replace('&','n',strtolower($provision->bill_type->type_name))),
+                        ];
+
+                        $item_data = [];
+                        array_push($item_data, [
+                            'cost_centre_id' =>  $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $provision->bill_type->coa_id,
+                            'debit' => $total_amount,
+                            'credit' => 0,
+                            'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$provision->bill_type->type_name,
+                            'type' => 'git',
+                            'source' => $import_master->id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' =>  $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
+                            'debit' => 0,
+                            'credit' => $total_amount,
+                            'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$provision->bill_type->type_name,
+                            'type' => 'git',
+                            'source' => $import_master->id
+                        ]);
+                        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($import_master->delivery)), 1, '', 'GIT', $item_data, $exchangeRateId, 0, 0, 0, ( $cost_center ? $cost_center->id : 0), $json_data);
+                        if($journal['success'] == true)
+                        {
+                            $counter++;
+                            $provision_data[] = [
+                                'ibct_id' => $provision->ibct_id,
+                                'name'    => $provision->bill_type->type_name,
+                                'coa_id'    => $provision->bill_type->coa_id,
+                                'amount'  => $total_amount
+                            ];
+                        }else{
+                            DB::rollback();
+                            $data['message'] = 'Failed!';
+                            return $data;
+                        }
+                    }
+
+                }
+            }
+            if($counter > 0)
+            {
+                $data['status'] = 'success';
+                ImportMaster::find($import_master->id)->update(['provision_status'=>1,'provision_data'=>json_encode($provision_data)]);
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return $data;
     }
 
     public function actionWiseDelete(Request $request)
@@ -558,5 +907,5 @@ class ImportDataUpdateController extends Controller
 
         return new QueryBuilderBaseDataTableCollection($query);
     }
-	
+
 }

@@ -333,6 +333,7 @@
                                                                 <table class="table table-bordered table-sm" style="width:100%;">
                                                                     <thead>
                                                                         <tr>
+                                                                            <th class="text-center">Size</th>
                                                                             <th class="text-center">Start Day</th>
                                                                             <th class="text-center">End Day</th>
                                                                             <th class="text-center">UOM</th>
@@ -345,8 +346,9 @@
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr v-for="(size,j) in container.sizes" :key="i+'_'+j">
-                                                                            <td><input type="number" min="1" class="form-control text-center" :id="`start_day_${i}_${j}`" v-model="size.start_day" /></td>
-                                                                            <td><input type="number" min="1" class="form-control text-center" :id="`end_day_${i}_${j}`" v-model="size.end_day" /></td>
+                                                                            <td><input type="text" class="form-control text-center" :id="`size_${i}_${j}`" v-model="size.size" /></td>
+                                                                            <td><input type="text" class="form-control text-center" :id="`start_day_${i}_${j}`" v-model="size.start_day" /></td>
+                                                                            <td><input type="text" class="form-control text-center" :id="`end_day_${i}_${j}`" v-model="size.end_day" /></td>
                                                                             <td>
                                                                                 <v-select v-model="size.uom" :id="`uom_${i}_${j}`" :options="attributes.uoms" style="width:150px;" label="measurement_name" :reduce="item => item.id" placeholder="Select Please">
                                                                                 <template slot="no-options">
@@ -369,7 +371,7 @@
                                                                                 <button v-if="j !== 0" type="button" :id="`remove_${i}_${j}`" @click="container.sizes.splice(j,1)" class="btn btn-sm btn-danger"><i class="fa fa-minus-square"></i></button>
                                                                             </td>
                                                                         </tr>
-                                                                        <tr><td colspan="7"></td><td class="text-center"><button type="button" class="btn btn-sm btn-success" @click="addMore(container,2)"><i class="fa fa-plus-square"></i></button></td></tr>
+                                                                        <tr><td colspan="8"></td><td class="text-center"><button type="button" class="btn btn-sm btn-success" @click="addMore(container,2)"><i class="fa fa-plus-square"></i></button></td></tr>
                                                                     </tbody>
                                                                 </table>
                                                             </div>
@@ -399,8 +401,8 @@
                                                         </thead>
                                                         <tbody>
                                                             <tr v-for="(day,j) in data.days" :key="i+'_'+j">
-                                                                <td><input type="number" min="1" class="form-control text-center" :id="`start_day_${i}_${j}`" v-model="day.start_day" /></td>
-                                                                <td><input type="number" min="1" class="form-control text-center" :id="`end_day_${i}_${j}`" v-model="day.end_day" /></td>
+                                                                <td><input type="text" class="form-control text-center" :id="`start_day_${i}_${j}`" v-model="day.start_day" /></td>
+                                                                <td><input type="text" class="form-control text-center" :id="`end_day_${i}_${j}`" v-model="day.end_day" /></td>
                                                                 <td>
                                                                     <v-select v-model="day.uom" :id="`uom_${i}_${j}`" :options="attributes.uoms" style="width:150px;" label="measurement_name" :reduce="item => item.id" placeholder="Select Please">
                                                                     <template slot="no-options">

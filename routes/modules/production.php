@@ -5,7 +5,15 @@ Route::group(['prefix' => 'production'], function () {
 
         Route::get('/reports/builder', 'DashboardController@search');
         Route::get('/', 'DashboardController@index');
+        Route::get('/modalSummary', 'DashboardController@modalSummary');
+        Route::get('/weekly-target-data', 'DashboardController@weeklyTargetData');
+        Route::get('/monthly-target-data', 'DashboardController@monthlyTargetData');
         Route::get('/group-status-report', 'DashboardController@report');
+        Route::get('/daily-efficiency-data', 'DashboardReportController@dailyEfficiencyData');
+        Route::get('/daily-manpower-data', 'DashboardReportController@dailyManpowerData');
+        Route::get('/dept-ot-data', 'DashboardReportController@deptOTData');
+        Route::get('/dept-attn-data', 'DashboardReportController@deptAttnData');
+        Route::get('/monthly-efficiency-data', 'DashboardReportController@monthlyEfficiencyData');
         Route::get('/export-invoice', 'ExportInvoiceController@index');
         Route::post('/export-invoice/challan-upload', 'ExportInvoiceController@challan_upload');
 

@@ -63,7 +63,7 @@
                      
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="getReport('web', 1)"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
+                                <button type="button" class="btn btn-success" @click="getReport('web', 1, true); resetColumnSearch();"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                 &nbsp;&nbsp; &nbsp;&nbsp; 
                                 <button   @click="getReport('excel')" target="_blank" class="btn btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
@@ -104,8 +104,7 @@
                                 <div id="six"></div>
                                 <div id="seven"></div>
                             </div>
-                            <div v-else class="">
-                                
+                            <div v-else>
                                 <div class="row" id="printArea">
                                     <div class="col" style="height: calc(100vh - 200px); overflow: auto; margin-top: 5px; padding-top: 0px;">
                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
@@ -128,47 +127,8 @@
                                                                             <i class="las la-times"></i>
                                                                         </span>
                                                                 </template>
-                                                                <!-- <template v-if="col.searchable.type == 'datepicker'">
-                                                                    <input 
-                                                                        type="date" 
-                                                                        :name="col.key" 
-                                                                        v-model="headerData[k].searchable.value" 
-                                                                        :placeholder="col.name"
-                                                                        style="background-color: #fff; color: #757575;">
-                                                                </template> -->
-                                                                <!-- <template v-if="col.searchable.type == 'select'">
-                                                                    <div style="min-width: 150px;">
-                                                                        <v-select 
-                                                                            v-model="headerData[k].searchable.value"
-                                                                            label="label"
-                                                                            :reduce="(item) => item.value"
-                                                                            :options="col.searchable.options"
-                                                                            @input="getReport('web')"
-                                                                            placeholder="Type to search ...">
-                                                                        </v-select>
-                                                                    </div>
-                                                                </template> -->
                                                             </template>
                                                             <template v-else><span class="text-white">{{ col.name }}</span></template>
-                                                            <!-- <template v-if="column.orderable">
-                                                                    <span class="ml-2 pull-right cursor-pointer text-white"
-                                                                        v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                                        @click.prevent="orderable(column)">
-                                                                        &#8595;
-                                                                    </span>
-                                                                <span class="ml-2 pull-right cursor-pointer text-white"
-                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                                    @click.prevent="orderable(column)">
-                                                                        &#8593;
-                                                                    </span>
-                                                                <span class="ml-2 pull-right cursor-pointer text-white"
-                                                                    v-else
-                                                                    @click.prevent="orderable(column)">
-                                                                        &#8593;
-                                                                        &#8595;
-                                                                    </span>
-                                                            </template> -->
-
                                                         </span>    
                                                     </th>
                                                 </tr>
@@ -348,7 +308,15 @@
              this.fields.store_month = this.attributes.current_date;
         },
         methods: {
-
+            resetColumnSearch() {
+                this.headerData = this.headerData.map(col => {
+                    if (col.searchable != null) {
+                        col.searchable.value = null;
+                    }
+                    
+                    return col
+                })
+            },
             itemSearch(search, loading) {
                 if (search.length) {
                     clearTimeout(this.delayTimeout);
@@ -418,7 +386,10 @@
             getPaginate(page) {
                 this.getReport('web');
             },
-            getReport(action, page = false) {
+            getReport(action, page = false, withColSearchReset = false) {
+                if (withColSearchReset) {
+                    this.resetColumnSearch();
+                }
                 if (page) {
                     this.page = page;
                 }

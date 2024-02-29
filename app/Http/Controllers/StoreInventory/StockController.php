@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Inventory\MrCatItem;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\StStocks;
@@ -191,9 +192,9 @@ class StockController extends Controller
                             ->join('mr_material_item as i', 'i.matitem_id', 'sid.item_id');
 
                 if ($request->category != 1) {
-                    $items2 = $items2->whereIn('i.mcat_id', [2,3]);
+                    $items2 = $items2->whereIn('i.mcat_id', MrCatItem::CAT_ACCESSORIES);
                 } else {
-                    $items2 = $items2->where('i.mcat_id', 1);
+                    $items2 = $items2->whereIn('i.mcat_id', MrCatItem::CAT_FABRIC);
                 }
 
                 $items2 = $items2->get()->keyBy('value');
@@ -327,10 +328,10 @@ class StockController extends Controller
             if ($request->has('category') && in_array($request->category, [1, 2])) {
                 
                 if ($request->category == 2) {
-                    $category = [2, 3];
+                    $category = MrCatItem::CAT_ACCESSORIES;
                 }
                 if ($request->category == 1) {
-                    $category = [1];
+                    $category = MrCatItem::CAT_FABRIC;
                 }
             }
 
@@ -340,11 +341,11 @@ class StockController extends Controller
 
             if (!$request->has('item') || is_null($request->item) || $request->item == '') {
                 $items = DB::table("mbm_store_inventory.st_stocks as s")->select("s.item_id as id")
-                    ->join("mr_cat_item as i", "i.id", "s.item_id")
-                    ->distinct()
-                    ->whereIn("i.mcat_id", $category)
-                    ->orderBy('i.item_name', 'ASC')
-                    ->get()->pluck('id')->toArray();
+                            ->join("mr_cat_item as i", "i.id", "s.item_id")
+                            ->distinct()
+                            ->whereIn("i.mcat_id", $category)
+                            ->orderBy('i.item_name', 'ASC')
+                            ->get()->pluck('id')->toArray();
             }
 
             $receivesQuery = DB::table("mbm_store_inventory.st_inventory as si")
@@ -372,18 +373,18 @@ class StockController extends Controller
             $rcvKeys = array_keys($receives);
 
             $issuesQuery = DB::table("mbm_store_inventory.st_issue as si")
-                        ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "sid.order_id", "o.order_code", "sid.item_id", "i.item_name", "i.item_code", 
-                        DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
-                        DB::raw("CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", 
-                        "sid.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', sid.order_id, CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END, sid.uom_id, sid.item_id) as grp_key"), DB::raw("SUM(sid.qty) as total_iss"))
-                        ->leftJoin("mbm_store_inventory.st_issue_details as sid", "sid.issue_id", "si.id")
-                        ->leftJoin("mr_order_entry as o", "o.order_id", "sid.order_id")
-                        ->leftJoin("hr_unit as u", "u.hr_unit_id", "si.unit_id")
-                        ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
-                        ->leftJoin("mr_material_color as c", "c.clr_id", "sid.clr_id")
-                        ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
-                        ->leftJoin("uom as um", "um.id", "sid.uom_id")
-                        ->whereBetween('si.issue_date', [$startDate, $endDate]);
+                                ->select("u.hr_unit_short_name as unit", "b.b_shortname as buyer", "sid.order_id", "o.order_code", "sid.item_id", "i.item_name", "i.item_code", 
+                                DB::raw("CASE WHEN i.mcat_id = 1 THEN 'Fabrics' ELSE 'Accessories' END as category"),
+                                DB::raw("CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END as clr_id"), "c.clr_name", 
+                                "sid.uom_id", "um.measurement_short_name as uom", DB::raw("CONCAT_WS('-', sid.order_id, CASE WHEN sid.clr_id > 0 THEN sid.clr_id ELSE 'n/a' END, sid.uom_id, sid.item_id) as grp_key"), DB::raw("SUM(sid.qty) as total_iss"))
+                                ->leftJoin("mbm_store_inventory.st_issue_details as sid", "sid.issue_id", "si.id")
+                                ->leftJoin("mr_order_entry as o", "o.order_id", "sid.order_id")
+                                ->leftJoin("hr_unit as u", "u.hr_unit_id", "si.unit_id")
+                                ->leftJoin("mr_buyer as b", "b.b_id", "si.buyer_id")
+                                ->leftJoin("mr_material_color as c", "c.clr_id", "sid.clr_id")
+                                ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
+                                ->leftJoin("uom as um", "um.id", "sid.uom_id")
+                                ->whereBetween('si.issue_date', [$startDate, $endDate]);
 
             $issuesQuery = $issuesQuery->whereIn('i.mcat_id', $category);
 
@@ -614,6 +615,7 @@ class StockController extends Controller
             
             $offset = max(0, ($page - 1) * $perPage);
 
+            // DB::enableQueryLog();
             $query = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select(
                             "hu.hr_unit_short_name as unit", 
@@ -645,12 +647,11 @@ class StockController extends Controller
             if ($request->has('category') && !is_null($request->category)) {
                 $category = [];
                 if ($request->category == 1) {
-                    $category = 1;
+                    $query = $query->whereIn("i.mcat_id", MrCatItem::CAT_FABRIC);
                 }
                 if ($request->category == 2) {
-                    $category = 2;
+                    $query = $query->whereIn("i.mcat_id", MrCatItem::CAT_ACCESSORIES);
                 }
-                $query = $query->where("i.mcat_id", $category);
             }
 
             if ($request->has('item') && !is_null($request->item)) {
@@ -665,10 +666,10 @@ class StockController extends Controller
             if ($request->has('searchables')) {
                 if (isset($request->searchables['itemtype'])) {
                     if (strstr('Fabrics', $request->searchables['itemtype']) !== false) {
-                        $query->where('s.item_type', 1);
+                        $query->whereIn('s.item_type', MrCatItem::CAT_FABRIC);
                     }
                     if (strstr('Accessories', $request->searchables['itemtype']) !== false) {
-                        $query->where('s.item_type', 2);
+                        $query->whereIn('s.item_type', MrCatItem::CAT_ACCESSORIES);
                     }
                 }
 
@@ -710,6 +711,8 @@ class StockController extends Controller
             }
 
             $stocks = $query->get();
+
+            // dd(DB::getQueryLog());
 
             // dd($stocks);
 
@@ -933,25 +936,31 @@ class StockController extends Controller
     public function erpStockItems(Request $request)
     {
         try {
-
-            if (!$request->has('category')) {
-                throw new UserDisplayableException("Please mention category.");
-            }
+            // if (!$request->has('category')) {
+            //     throw new UserDisplayableException("Please mention category.");
+            // }
 
             $category = [];
-            if ($request->category == 1) {
-                $category = [1];
-            }
-            if ($request->category == 2) {
-                $category = [2, 3];
+            if ($request->has('category') && strlen($request->category) > 0) {
+                if ($request->category == 1) {
+                    $category = MrCatItem::CAT_FABRIC;
+                }
+                if ($request->category == 2) {
+                    $category = MrCatItem::CAT_ACCESSORIES;
+                }
             }
 
             $items = DB::table("mbm_store_inventory.st_stocks as s")->select("s.item_id as value", "i.item_name", "i.item_code")
-                    ->join("mr_cat_item as i", "i.id", "s.item_id")
-                    ->distinct()
-                    ->whereIn("i.mcat_id", $category)
-                    ->orderBy('value', 'ASC')
-                    ->get();
+                        ->join("mr_cat_item as i", "i.id", "s.item_id")
+                        ->distinct()
+                        ->when($request->has('category') && strlen($request->category), function($q) use ($category) {
+                            $q->whereIn("i.mcat_id", $category);
+                        })
+                        ->when(isset($request->search) && strlen($request->search) != '', function($q) use ($request) {
+                            $q->where('i.item_name', 'LIKE', '%'.$request->search.'%');
+                        })
+                        ->orderBy('value', 'ASC')
+                        ->get();
 
             $items->map(function($item) {
                 $item->label = $item->item_code != '' ? $item->item_name . " (" . $item->item_code . ")" : $item->item_name;

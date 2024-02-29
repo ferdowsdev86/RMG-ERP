@@ -4,7 +4,7 @@
             <table class="table table-bordered" style="width:72mm; border:1px solid #000;">
                 <tr>
                     <td colspan="2" style="text-align:center;"> 
-                        <b style="font-size:14px;">{{ data.gate_in_data.hr_unit_short_name }} </b>
+                        <b style="font-size:14px;">{{ data.gate_in_data.hr_unit_short_name }} - {{data.roll.buyer_name}} </b>
                         
                     </td>
                 </tr>

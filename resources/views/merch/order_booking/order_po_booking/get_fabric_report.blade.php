@@ -158,7 +158,7 @@ $totalBooking = 0;
                             @if ($buyer_id != 47)
                                 <td>{{ $booking->order_code??'' }}</td>
                                 <td>{{ $booking->stl_no??'' }}</td>
-                                <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name :'' }}{{ '-'.$booking->stl_year??''}}</td>
+                                <td>{{ isset($booking->mr_season_se_id) && isset($booking->mr_season_se_id) && $booking->mr_season_se_id != 0 ? $getSeason[$booking->mr_season_se_id]->se_name :'' }}{{ '-'.$booking->stl_year??''}}</td>
                             @endif
 
                             <td>{{ $booking->item_name??''}}</td>

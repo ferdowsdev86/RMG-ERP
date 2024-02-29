@@ -325,8 +325,9 @@ class DashboardReportController extends Controller
         $endOfMonth = Carbon::parse($selectedMonth)->endOfMonth(); 
         $monthlyData = [];
         $currentDate = Carbon::parse($startOfMonth);
+        $unit = auth()->user()->employee->as_unit_id??1;
         while ($currentDate <= $endOfMonth) {
-            $dayData = $this->line_target_data(2, $currentDate->toDateString());
+            $dayData = $this->line_target_data($unit, $currentDate->toDateString());
             $monthlyData[] = $dayData;
             $currentDate->addDay();
         }

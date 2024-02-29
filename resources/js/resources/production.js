@@ -1,4 +1,8 @@
 Vue.component(
+    "production-dashboard-main",
+    require("../components/Production/DashboardMain.vue").default
+);
+Vue.component(
     "daily-production-create",
     require("../components/Production/DailyProduction/Create.vue").default
 );

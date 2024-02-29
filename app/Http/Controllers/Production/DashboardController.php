@@ -143,7 +143,7 @@ class DashboardController extends Controller
             ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
             ->where('dp.prod_date', $dailyDate)
             ->where('dp.hr_unit_id', auth()->user()->employee->as_unit_id??1)
-            ->where('mr_operation_type_id', Line::OPR_SEWING)
+            ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
             ->where('dp.status', 'Out')
             ->where('dp.prod_qty', '>', 0)
             ->orderByDesc('dp.created_at')

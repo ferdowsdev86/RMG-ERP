@@ -34,7 +34,7 @@ class ReportBuilderController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 800);
+        ini_set('max_execution_time', 1500);
     }
 
     public function index(Request $request)
@@ -1882,7 +1882,9 @@ class ReportBuilderController extends Controller
 
     public function import_monitoring_report($input)
     {
-
+        $lc_types = DB::table('mbmcomm.setup_lc_type')->select('id','lc_type_name')->get()->keyBy('id');
+        $tenor = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->get()->keyBy('id');
+        $currencies = DB::table('currencies')->select('id','currency_name')->get()->keyBy('id');
         $btb_master = DB::table('mbmcomm.btb_master as btb')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
@@ -1901,7 +1903,8 @@ class ReportBuilderController extends Controller
             $q->whereIn('btb.id',$input['ilc_id']);
         })
         ->select('btb.id','u.hr_unit_short_name as unit','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
-        'sup.sup_name as supplier_name','bnk.short_code as bank',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"),
@@ -1911,7 +1914,7 @@ class ReportBuilderController extends Controller
         ->get();
 
         $imports = DB::table('mbmcomm.import_master as im')
-        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.id','acc.cm_imp_data_entry_id')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.cm_bank_acpt_id','acc.id')
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
@@ -1924,7 +1927,7 @@ class ReportBuilderController extends Controller
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
         'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',
         DB::raw("CASE WHEN acc.acceptance_date THEN im.pkg_value ELSE 0 END AS accpt_value"),
-        DB::raw("CASE WHEN acc.dad_date THEN acc.dad_amount ELSE 0 END AS dad_amount"),
+        DB::raw("IFNULL(acc.dad_amount,0) dad_amount"),
         DB::raw("DATE_FORMAT(acc.dad_date,'%d-%b-%Y') as dad_date"),
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
@@ -1950,12 +1953,12 @@ class ReportBuilderController extends Controller
                 'fabric_qty'  => collect($q)->sum('fabric_qty'),
                 'acceptance_value'  => number_format(collect($q)->sum('accpt_value'),2,'.',''),
                 'dad_amount'  => number_format(collect($q)->sum('dad_amount'),2,'.',''),
-                'dad_date'  => collect($q)->whereNotNull('dad_date')->count() > 0 ? collect($q)->sortByDesc('dad_date')->first()->dad_date : '',
+                'dad_date'  => collect($q)->whereNotNull('dad_date')->count() > 0 ? collect($q)->whereNotNull('dad_date')->sortByDesc('dad_date')->first()->dad_date : '',
                 'consignments' => $q,
                 'rowspan' => collect($q)->count()
             ];
         });
-        $btb_master = collect($btb_master)->map(function($q) use ($imports){
+        $btb_master = collect($btb_master)->map(function($q) use ($imports,$tenor,$currencies,$lc_types){
             $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
             if(collect($import)->count() > 0)
             {
@@ -1976,6 +1979,9 @@ class ReportBuilderController extends Controller
                 $q->consignments = [];
                 $q->rowspan = 0;
             }
+            $q->tenor = isset($tenor[$q->from_date_id]) ? $tenor[$q->from_date_id]->name : '';
+            $q->currency = isset($$currencies[$q->currency]) ? $$currencies[$q->currency]->currency_name : '';
+            $q->type = isset($lc_types[$q->lc_type_id]) ? $lc_types[$q->lc_type_id]->lc_type_name : '';
             return $q;
         });
 
@@ -2693,7 +2699,9 @@ class ReportBuilderController extends Controller
         $exports = $exports->orderBy('e.id','asc')->get();
         $exp_po = DB::table('mbmcomm.export_child_po_info as epo')
         ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
-        ->select('po.po_no','epo.inv_qty', 'epo.value','epo.export_master_id')
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id')
         ->whereIn('epo.export_master_id',collect($exports)->pluck('id')->all())
         ->get()->groupBy('export_master_id');
 
@@ -2765,7 +2773,7 @@ class ReportBuilderController extends Controller
             ->where('pct',4)
             ->select('invno','pct')
             ->get()->keyBy('invno');
-
+            // dd($oracleDB->table('EXPORT01B')->take(5)->get());
             $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
             ->leftJoin('EXPORT01B', function($q) {
                 $q->on('EXPORT01B.fno', 'inv.fno')
@@ -2955,7 +2963,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),
 
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
-            DB::raw("(REPLACE(FORMAT((CASE WHEN e.buyer_id = 68 OR e.buyer_id = 51 OR e.buyer_id = 47 
+            DB::raw("(REPLACE(FORMAT((CASE WHEN e.buyer_id = 68 OR e.buyer_id = 51 OR e.buyer_id = 47
             THEN (e.total_invoice_value - IFNULL(ba.rim_value,0)) ELSE 0 END),2),',','')) as epp_charge"),'ba.fcc_charge',
             DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt")
             )

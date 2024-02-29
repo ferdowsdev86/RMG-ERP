@@ -33,7 +33,7 @@
                     @csrf
                     @method('PUT')
                         <div class="row pr-3">
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <label for="company_id"><strong>{{ __('Company') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="company_id" id="company_id" class="form-control rounded" onchange="getCode();getUnit();">
@@ -45,7 +45,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-4">
                                 <label for="hr_unit_id"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="hr_unit_id" id="hr_unit_id" class="form-control rounded">
@@ -57,7 +57,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <label for="hr_department_id"><strong>{{ __('Department') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="hr_department_id" id="hr_department_id" class="form-control rounded" onchange="checkUnitDepartment()">
@@ -73,10 +73,21 @@
                                 <label for="code"><strong>{{ __('Code') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <input type="text" name="code" id="code" class="form-control" readonly>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label for="name"><strong>{{ __('Cost Centre Name') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="name" id="name" value="{{ old('name', $costCentre->name) }}" class="form-control rounded">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="account_group_id"><strong>{{ __('Account Group') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <div class="input-group input-group-md mb-3">
+                                    <select name="account_group_id" id="account_group_id" class="form-control rounded">
+                                        <option value="">Select Please</option>
+                                        @foreach($account_groups as $key => $ag)
+                                        <option value="{{ $ag->id }}" {{ $ag->id == $costCentre->account_group_id ? 'selected' : '' }}>{{ $ag->name.' ['.$ag->code.']' }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                             </div>
                             {{-- <div class="col-md-3">

@@ -9,6 +9,9 @@ class MrCatItem extends Model
 {
     protected $table = "mr_cat_item";
 
+    const CAT_FABRIC = [1];
+    const CAT_ACCESSORIES = [2, 3];
+
     public function MrOrderBomCostingBooking()
     {
         return $this->hasMany(MrOrderBomCostingBooking::class);

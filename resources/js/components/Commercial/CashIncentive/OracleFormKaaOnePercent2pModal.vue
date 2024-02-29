@@ -33,7 +33,7 @@
                               <table class="table table-borderless custom-table" width="100%">
                                   <tbody>
                                       <tr>
-                                          <td>(ছ) বিশেষ বগদ সহায়তা প্রদানকারী ব্যাংক শাখা কর্তৃক পূরণীয়ঃ</td>
+                                          <td>(ছ) বিশেষ নগদ সহায়তা প্রদানকারী ব্যাংক শাখা কর্তৃক পূরণীয়ঃ</td>
                                       </tr>
                                       <tr>
                                           <td style="height:20px;"></td>

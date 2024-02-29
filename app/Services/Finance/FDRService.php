@@ -31,9 +31,9 @@ class FDRService
             'credit_banks' => collect($banks)->where('fdr_status','<>',1)->all(),
             'banks' => collect($banks)->keyBy('id'),
             'units' => collect(unit_by_id())->where('hr_unit_id','<>',5)->all(),
-            'renewal_fdr' => DB::table('pms.fdr')->selectRaw("id, code, unit_id, db_id, cb_id, lb_id, lien_purpose, 
-            opening_date, maturity_date, tenor_days, amount, interest_rate, interest_amount, 
-            final_interest_amount, owner_type, encash_type, fund_source, interest_info, ait_rate,ait_amount,null as renew_interest_rate,excise_duty")
+            'renewal_fdr' => DB::table('pms.fdr')->selectRaw("id, code, unit_id, db_id, cb_id, lb_id, lien_purpose,
+            opening_date, maturity_date, tenor_days, amount, interest_rate, interest_amount,
+            bank_interest_amount, owner_type, encash_type, fund_source, interest_info, ait_rate,ait_amount,null as renew_interest_rate,excise_duty,eb_id")
             ->where([['maturity_date','<=',date('Y-m-d')],['encash_type',1]])
             ->get()
         ];
@@ -41,8 +41,8 @@ class FDRService
 
     public function renewal_fdr()
     {
-        return DB::table('pms.fdr')->selectRaw("id, code, unit_id, db_id, cb_id, lb_id, lien_purpose, 
-        opening_date, maturity_date, tenor_days, amount, interest_rate, interest_amount, 
+        return DB::table('pms.fdr')->selectRaw("id, code, unit_id, db_id, cb_id, lb_id, lien_purpose,
+        opening_date, maturity_date, tenor_days, amount, interest_rate, interest_amount,
         final_interest_amount, owner_type, encash_type, fund_source, interest_info")
         ->where([['maturity_date','<=',date('Y-m-d')],['encash_type',1]])
         ->get();
@@ -136,7 +136,7 @@ class FDRService
                         return $data;
                     }
                 }
-                
+
             }else{
                 $fdr = Fdr::findOrFail($request->id);
                 $fdr->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
@@ -243,16 +243,16 @@ class FDRService
             }
             $days = Carbon::parse(date('Y-m-d',strtotime($month_end_date.' +1 day')))->diffInDays(Carbon::parse($start_date));
             $loan_interest_provisions[] = [
-                'subject_id' =>  $fdr->id, 
-                'subject_type' => 'App\Models\PmsModels\Accounts\Fdr', 
-                'interest_date' => $month_end_date, 
-                'days' => $days, 
-                'interest_rate' => $fdr->per_day_interest, 
-                'interest_amount' => number_format($fdr->per_day_interest * $days,2,'.',''), 
-                'debit_acc' => $fdr_bank->fdr_int_rcvbl_acc_id, 
-                'credit_acc' => $fdr_bank->fdr_int_income_acc_id, 
-                'created_at' => date('Y-m-d H:i:s'), 
-                'form_date' => $start_date, 
+                'subject_id' =>  $fdr->id,
+                'subject_type' => 'App\Models\PmsModels\Accounts\Fdr',
+                'interest_date' => $month_end_date,
+                'days' => $days,
+                'interest_rate' => $fdr->interest_rate,
+                'interest_amount' => number_format($fdr->per_day_interest * $days,2,'.',''),
+                'debit_acc' => $fdr_bank->fdr_int_rcvbl_acc_id,
+                'credit_acc' => $fdr_bank->fdr_int_income_acc_id,
+                'created_at' => date('Y-m-d H:i:s'),
+                'form_date' => $start_date,
                 'to_date' => $month_end_date,
                 'source' => 4
             ];
@@ -280,16 +280,17 @@ class FDRService
             $interest_amount = number_format($request->tenor_days * $per_day_interest,2,'.','');
 
             $old_fdr = Fdr::find($request->id);
-            
+
             $old_fdr->update([
                 "ait_rate" => $request->ait_rate,
                 "ait_amount" => $request->ait_amount ?? 0,
                 "excise_duty" => $request->excise_duty ?? 0,
-                'final_interest_amount' => number_format($request->interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0)),2,'.',''),
+                'bank_interest_amount' => $request->bank_interest_amount,
+                'final_interest_amount' => number_format($request->bank_interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0)),2,'.',''),
                 "encash_type" => 3,//Renew
                 "updated_by"  => auth()->user()->id
             ]);
-            
+
 
             $new_fdr = Fdr::create(collect($request->all())->only([
                 "unit_id","db_id","cb_id","lb_id","lien_purpose","tenor_days","owner_type","fund_source"
@@ -349,7 +350,7 @@ class FDRService
 
             $debit_bank = BankAccount::with('chartOfAccount')->find($new_fdr->db_id);
             $fdr_bank = $this->fdr_account($debit_bank->bank_id,$debit_bank->unit_id);
-            
+
             if($fdr_bank->fdr_acc_id && $fdr_bank->fdr_int_rcvbl_acc_id)
             {
                 $total_provision_interest_income = Entry::where([['subject_id',$old_fdr->id],['subject_type','provision_interest']])->sum('credit');
@@ -479,12 +480,14 @@ class FDRService
         try {
 
             $fdr = Fdr::find($request->id);
-            
+
             $fdr->update([
                 "ait_rate" => $request->ait_rate,
                 "ait_amount" => $request->ait_amount ?? 0,
                 "excise_duty" => $request->excise_duty ?? 0,
-                'final_interest_amount' => number_format($request->interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0)),2,'.',''),
+                'bank_interest_amount' => $request->bank_interest_amount,
+                'final_interest_amount' => number_format($request->bank_interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0)),2,'.',''),
+                'eb_id' => $request->eb_id,
                 "encash_type" => 2,//Renew
                 "updated_by"  => auth()->user()->id
             ]);
@@ -530,11 +533,11 @@ class FDRService
                 $this->settled_interest_provision($interest_provision,$cost_center,$exchangeRateId);
             }
 
-            $bank_accounts = BankAccount::with('chartOfAccount')->whereIn('id',[$fdr->db_id,$fdr->cb_id])->get()->keyBy('id');
+            $bank_accounts = BankAccount::with('chartOfAccount')->whereIn('id',[$fdr->db_id,$fdr->eb_id])->get()->keyBy('id');
             $debit_bank = $bank_accounts[$fdr->db_id];
-            $credit_bank = $bank_accounts[$fdr->cb_id];
+            $credit_bank = $bank_accounts[$fdr->eb_id];
             $fdr_bank = $this->fdr_account($debit_bank->bank_id,$debit_bank->unit_id);
-            
+
             if($fdr_bank->fdr_acc_id && $fdr_bank->fdr_int_rcvbl_acc_id)
             {
                 $total_provision_interest_income = Entry::where([['subject_id',$fdr->id],['subject_type','provision_interest']])->sum('credit');

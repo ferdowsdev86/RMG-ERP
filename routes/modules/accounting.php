@@ -141,7 +141,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     //Loans
     Route::resource('loan-types','Myaccounting\Loan\LoanTypeController');//->middleware('permission:loan-types');
-    Route::post('loans/process-interest','Myaccounting\Loan\LoanController@processInterest'); //->middleware('permission:loans');
+    Route::post('stl/process-interest','Myaccounting\Loan\STLController@processInterest'); //->middleware('permission:loans');
     Route::get('loans/quarterly-interest/{loan}','Myaccounting\Loan\LoanController@getQuarterlyInterest')->name('loan.quarterly.process');
     Route::get('loans/loan-settlements', 'Myaccounting\Loan\LoanController@loanSettlementIndex')->name('loan.settlement');
     // Route::get('loans/quarterly-interest/{loan}','Myaccounting\Loan\LoanController@quarterlyInterestIndex');
@@ -150,14 +150,20 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('process-quarterly-loan-interests-and-settlement','Myaccounting\Loan\LoanController@quarterlyInterestIndex')->name('loan.quarterly.interest.n.settlement.process');
     Route::post('get-loans-by-type', 'Myaccounting\Loan\LoanController@getLoansByType');
     Route::post('get-quarterly-interests', 'Myaccounting\Loan\LoanController@getQuarterlyInterests');
-    Route::post('stl-quarterly-interest-payment', 'Myaccounting\Loan\LoanController@quarterlyInterestPayment');
-    Route::post('early-sattlement', 'Myaccounting\Loan\LoanController@earlySattlement');
+    Route::post('stl-quarterly-interest-payment', 'Myaccounting\Loan\STLController@quarterlyInterestPayment');
+    Route::post('early-sattlement', 'Myaccounting\Loan\STLController@earlySattlement');
 
     //FDR Routes
     Route::resource('fdr','Myaccounting\Loan\FDRController');
     Route::get('fdr-data','Myaccounting\Loan\FDRController@dataTable');
     Route::post('fdr-renew','Myaccounting\Loan\FDRController@fdrRenew');
     Route::post('fdr-encash','Myaccounting\Loan\FDRController@fdrEncash');
+
+    //Lease Route
+    Route::resource('lease','Myaccounting\Loan\LeaseController');
+    Route::get('lease-data','Myaccounting\Loan\LeaseController@dataTable');
+    Route::get('lease-payment-list','Myaccounting\Loan\LeaseController@payment_list');
+    Route::post('lease-payment-update','Myaccounting\Loan\LeaseController@payment_update');
 
     
     Route::resource('loan-payments','Myaccounting\Loan\LoanPaymentController');//->middleware('permission:loan-payments');

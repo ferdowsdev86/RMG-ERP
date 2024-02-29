@@ -557,7 +557,7 @@ class ReportBuilderController extends Controller
                                 ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.id', 'f.gi_child_id')
                                 ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
                                 ->leftJoin('mr_article as art', 'art.id', 'cpd.art_id')
-                                ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no','f.inv_width','f.remarks','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds', 'f.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
+                                ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds', 'f.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
                                 DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                 WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                 'f.total_point','f.avg_point',

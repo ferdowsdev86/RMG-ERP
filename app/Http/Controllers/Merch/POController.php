@@ -1100,7 +1100,7 @@ class POController extends Controller
             $mail["btn_link"] = url('/');
             $mail["subject"] = "PO(".$poNo.") deleted in ERP";
             $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
-            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com'])->get();
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com'])->get();
             
             foreach ($users as $user) {
                 $user->notify(
@@ -1459,7 +1459,7 @@ class POController extends Controller
         $data["value"] = [];
         DB::beginTransaction();
         try {
-            // dd($input);
+            
             // PO create
             $checkPo = PurchaseOrder::getPoInfoConditionWise($input);
             if ($checkPo != null) {
@@ -1470,16 +1470,17 @@ class POController extends Controller
             }
             $logActivity = 0;
             // PO create
-            
             $getPo = PurchaseOrder::findOrFail($id);
+            
             if($getPo->po_no != $input['po_no'] || $getPo->po_qty != $input['po_qty']){
                 $logActivity = 1;
                 // check mail eligible or not
                 if(isset($input['po_plan']) && $input['po_plan'] != 0){
+                    $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $request->order_id)->first();
                     $mail["btn_link"] = url('/');
                     $mail["subject"] = "PO(".$getPo->po_no.") Information update";
-                    $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'];
-                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com'])->get();
+                    $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
+                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com'])->get();
                     // dd($users);
                     foreach ($users as $user) {
                         $user->notify(

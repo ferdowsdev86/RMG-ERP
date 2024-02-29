@@ -178,7 +178,10 @@
                                                     <thead>
                                                         <tr class="sticky-top">
                                                             <th scope="col" class="bg-primary text-center" width="30%">Item</th>
-                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Color</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">
+                                                                Color 
+                                                                <span v-if="parseInt(item.depends_on) == 5"> || PO </span>
+                                                            </th>
                                                             <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Size</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">UOM</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">Qty</th>
@@ -194,17 +197,24 @@
                                                                     <span v-if="item.mr_buyer_b_id === '68'">{{ s.clr_name }} | {{ s.pc_nine }}</span>
                                                                      <span v-else>{{ s.clr_name }}</span>
                                                                 </template>
+                                                                <span v-if="parseInt(item.depends_on) == 5"> | {{ s.po_no }}</span>
                                                             </td>
                                                             <td width="15%" class="text-center" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">{{s.size_name}}</td>
                                                             <td width="10%" class="text-center">{{s.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{s.pi_qty}}</td>
                                                             <td width="15%" :class="s.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" v-model="s.receive_qty" :id="`receive_qty_${i}`">
+                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" v-model="s.receive_qty" :id="`receive_qty_${i}`" @input="onChangeReceiveQty(item)">
                                                             </td>
                                                             <td width="20%"  v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;" @click="printSlip(item.acc_code)" class="text-center">
                                                                 <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
                                                                 <p>{{item.acc_code}}</p>
                                                             </td>
+                                                        </tr>
+                                                        <tr v-if="item.total_pi_qty > 0 && item.size_details.length > 1">
+                                                            <td colspan="3"><b>Total</b></td>
+                                                            <td><b class="text-center">{{ item.total_pi_qty }}</b></td>
+                                                            <td><b class="text-center">{{ item.total_receive_pi_qty }}</b></td>
+                                                            <td></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -297,6 +307,15 @@ export default {
     props: ["data"],
     mounted() {},
     methods: {
+        onChangeReceiveQty(items){
+            var qty = 0;
+            Object.values(items.size_details).forEach(item => {
+                qty += parseFloat((typeof item.receive_qty !== 'undefined' && item.receive_qty !== '' && item.receive_qty !== null) ? item.receive_qty : 0);
+            });
+            if(qty > 0){
+                items.total_receive_pi_qty = qty;
+            }
+        },
         calc_total_receive_qty() {
             var data_total_receive_qty = 0;
             Object.values(this.data).forEach(item => {

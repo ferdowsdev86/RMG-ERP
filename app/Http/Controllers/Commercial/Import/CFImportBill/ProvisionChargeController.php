@@ -23,8 +23,8 @@ class ProvisionChargeController extends Controller
     public function index()
     {
         $data['types'] = DB::table('mbmcomm.import_bill_category_types')
-        ->selectRaw("id,type_name,imp_exp")
-        ->where('provision_status',1)
+        ->selectRaw("id,type_name,imp_bill_cat_id")
+        ->where([['provision_status',1],['imp_exp',1]])
         ->get();
         $data['shipping_modes'] = DB::table('mbmcomm.setup_shipping_mode')
         ->selectRaw("id,(CASE WHEN id = 1 THEN 'Airport' WHEN id = 2 THEN 'CTG' WHEN id = 4 THEN 'Benapole' WHEN id = 5 THEN 'EPZ' END) as shipmode")
@@ -90,4 +90,15 @@ class ProvisionChargeController extends Controller
         return response()->json($data);
     }
 
+    /*
+    3010305	Provision for LC Related charges
+    102010104	Clearing commission
+    102010105	Custom duties
+    102010106	Port charges
+    102010107	Demurrage charges
+    102010108	Miscellaneous charges
+    102010109	Freight charges
+    102010111	Inward transport charges
+    102010110	Terminal handling charges
+    */
 }

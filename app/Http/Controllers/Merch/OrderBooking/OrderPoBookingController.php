@@ -1137,9 +1137,9 @@ class OrderPoBookingController extends Controller
             $excel_data["garment_exfactory_date"] = $garment_exfactory_date;
             $excel_data["total_booking_qty_master"] = $total_booking_qty_master;
             $excel_data["greige_order_qty"] = $greige_order_qty;
-            $filename =
-                "booking_" . $order_ref_no . "_" . $greige_order_qty . ".xlsx";
+            $filename = "booking_" . $order_ref_no . "_" . $greige_order_qty . ".xlsx";
 
+            $filename = str_replace('/', '-', $filename);
             return Excel::download(
                 new OrderPOBookingReportOtherExcel($excel_data),
                 $filename
@@ -1403,7 +1403,7 @@ class OrderPoBookingController extends Controller
             ->select(["a.name"])
             ->where("a.id", $bookingDetails[0]->created_by)
             ->get();
-        $userName = $findUser[0]->name;
+        $userName = isset($findUser[0]) ? $findUser[0]->name : '';
 
         $uniqueBooking = array_unique(
             collect($bookingDetails)

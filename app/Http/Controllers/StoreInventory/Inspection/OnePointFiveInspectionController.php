@@ -39,7 +39,7 @@ class OnePointFiveInspectionController extends Controller
                         ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
                         ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
                         ->leftJoin('mr_cat_item as i','a.mr_cat_item_id','i.id')
-                        ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
+                        ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m', function($join) {
                             $join->on('a.inspection_id', 'm.id')->where('m.type', '<>', 1);
                         })
@@ -137,12 +137,12 @@ class OnePointFiveInspectionController extends Controller
             
             $query = $query->select('gd.id as gate_in_details_id',
                                 'art.art_name','a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status', 'o.order_id', 'o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
-                                'gd.clr_id', 'gd.order_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name',
-                            DB::raw("CONCAT_WS('-', gd.clr_id, gd.order_id) as clr_odr_grp"),
+                                'gd.clr_id', 'o.order_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name',
+                            DB::raw("CONCAT_WS('-', gd.clr_id, o.order_id) as clr_odr_grp"),
                             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
                             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
                             'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
-                            'a.one_pt_five_status','i.item_name', 'i.item_code','a.received_qty as receive_qty','u.name', 'o.order_code')
+                            'a.one_pt_five_status','i.item_name', 'i.item_code','a.received_qty as receive_qty','u.name', 'a.po_id')
                             ->orderByDesc('a.id');
 
             $odrs = [];
@@ -154,18 +154,23 @@ class OnePointFiveInspectionController extends Controller
 
                 $gate_in_ids[$row->gate_in_details_id] = $row->gate_in_details_id;
             });
-
-            $pos = DB::table("mbm_store_inventory.st_accessories_details as sad")
-                        ->select("po.po_no", "sad.gate_in_details_id")
-                        ->join("mr_purchase_order as po", "po.po_id", "sad.po_id")
-                        ->whereIn('sad.gate_in_details_id', $gate_in_ids)->get()->keyBy('gate_in_details_id')->toArray();
-
-            $results = collect($query->get())->map(function ($x, $key) use ($pos) {
-                $x->po_no = $pos[$x->gate_in_details_id]->po_no ?? null;
-
+            $getPos = DB::table("mbm_store_inventory.st_accessories_details as sad")
+                ->select("po.po_no", 'sad.order_id', 'po.po_id')
+                ->join("mr_purchase_order as po", "po.po_id", "sad.po_id")
+                ->whereIn('sad.gate_in_details_id', $gate_in_ids)->get();
+            $ordPos = $getPos->keyBy('order_id')->toArray();
+            $pos = $getPos->keyBy('po_id')->toArray();
+            // dd($query->get(), $pos);
+            $results = collect($query->get())->map(function ($x, $key) use ($ordPos, $pos) {
+                if($x->po_id != null && $x->po_id != 0){
+                    $x->po_no = $pos[$x->po_id]->po_no ?? null;
+                }else{
+                    $x->po_no = $ordPos[$x->order_id]->po_no ?? null;
+                    $x->po_id = $ordPos[$x->order_id]->po_id ?? null;
+                }
                 return $x;
             })->filter()->values();
-
+            // dd($results);
             if($limit == -1)
             {
                 $limit = $results->count();
@@ -258,17 +263,17 @@ class OnePointFiveInspectionController extends Controller
                                     ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five', 'gd.id as gate_in_details_id', 'mmc.clr_name','mmc.clr_code','mmc.clr_addt_name', 'b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
                                     DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
                                     DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
-                                    'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no', 'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt', 'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')->first();
-            
+                                    'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no', 'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt', 'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id', 'a.order_id')->first();
+            // dd($inspection_data);
             $pos = DB::table("mbm_store_inventory.st_accessories_details as sad")
-                        ->select("po.po_no", "sad.gate_in_details_id", "o.order_code")
+                        ->select("po.po_no", "sad.gate_in_details_id", "o.order_code", 'o.order_id')
                         ->join("mr_purchase_order as po", "po.po_id", "sad.po_id")
                         ->join("mr_order_entry as o", "o.order_id", "po.mr_order_entry_order_id")
-                        ->where('sad.gate_in_details_id', $inspection_data->gate_in_details_id)->get()->keyBy('gate_in_details_id')->toArray();
+                        ->where('sad.gate_in_details_id', $inspection_data->gate_in_details_id)->get()->keyBy('order_id')->toArray();
                         
             if (count($pos) > 0) {
-                $inspection_data->po_no = $pos[$inspection_data->gate_in_details_id]->po_no;
-                $inspection_data->order_code = $pos[$inspection_data->gate_in_details_id]->order_code;
+                $inspection_data->po_no = $pos[$inspection_data->order_id]->po_no??'';
+                $inspection_data->order_code = $pos[$inspection_data->order_id]->order_code??'';
             }
 
             if($inspection_data)

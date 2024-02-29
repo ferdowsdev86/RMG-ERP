@@ -944,7 +944,7 @@ class ReportBuilderController extends Controller
             $input = $request->all();
 
             if (!$request->has('result')) {
-                throw new UserDisplayableException("Please reequest through correct button.");
+                throw new UserDisplayableException("Please request through correct button.");
             }
 
             if (count($request->result) == 0) {

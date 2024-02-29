@@ -186,7 +186,7 @@
                                             :reduce="(status) => status.value"
                                             @input="getData(1)"
                                             placeholder="Choose a status"
-                                            style="min-width: 130px;"
+                                            style="min-width: 90px;"
                                         ></v-select>
                                     </td>
                                     <td class="sticky_head text-center">
@@ -200,11 +200,11 @@
                                             :reduce="(result_label) => result_label.value"
                                             @input="getData(1)"
                                             placeholder="Choose a result label"
-                                            style="min-width: 130px;"
+                                            style="min-width: 90px;"
                                         ></v-select>
                                     </td>
-                                    <td class="sticky_head text-center">Ispection Date</td>
-                                    <td class="sticky_head text-center">Ispected By</td>
+                                    <td class="sticky_head text-center">Inspection Date</td>
+                                    <td class="sticky_head text-center">Inspected By</td>
                                 </tr>
                             </thead>
                             <tbody>
@@ -313,6 +313,12 @@
                                                         <td>{{ fabricInputs.stl_no }}</td>
                                                         <td><b>Fabric Construction</b></td>
                                                         <td>{{ fabricInputs.construction }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Order No.</b></td>
+                                                        <td>{{ fabricInputs.order_code }}</td>
+                                                        <td><b>PO No</b></td>
+                                                        <td>{{ fabricInputs.po_no }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Fabric Content</b></td>
@@ -528,6 +534,12 @@
                                                         <td>{{ viewData.stl_no }}</td>
                                                         <td><b>Fabric Construction</b></td>
                                                         <td>{{ viewData.construction }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Order No.</b></td>
+                                                        <td>{{ viewData.order_code }}</td>
+                                                        <td><b>PO</b></td>
+                                                        <td>{{ viewData.po_no }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Fabric Content</b></td>

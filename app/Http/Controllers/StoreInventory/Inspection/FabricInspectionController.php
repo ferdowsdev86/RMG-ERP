@@ -695,7 +695,8 @@ class FabricInspectionController extends Controller
             )
             ->get();
             $ordWiseInfo = collect($data['gate_id_details'])->keyBy('order_id');
-            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $roll_po, $ordWiseInfo) {
+            $buyers = buyer_by_id();
+            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $roll_po, $ordWiseInfo, $buyers) {
                 $child = $st_inspection_fabric_child->where('inspection_fabric_id', $q->id)->sortBy('serial');
                 if ($child->count() == 0) {
                     $wash = [];
@@ -726,6 +727,8 @@ class FabricInspectionController extends Controller
                 $q->composition = $ordWiseInfo[$q->order_id]->composition??0;
                 $q->stl_no = $ordWiseInfo[$q->order_id]->stl_no??0;
                 $q->po_id = isset($roll_po[$q->id]) ? $roll_po[$q->id] : '';
+                $q->buyer_name = $buyers[$q->b_id]->b_shortname??'';
+                
                 return $q;
             });
             

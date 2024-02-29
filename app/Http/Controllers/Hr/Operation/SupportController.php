@@ -943,8 +943,8 @@ class SupportController extends Controller
             $getEmp = DB::table('hr_as_basic_info')
                 ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_status', 'as_ot','as_doj', 'as_emp_type_id', 'as_line_id', 'as_floor_id')
                 ->whereIn('as_unit_id', $unitIds)
-                ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
-                ->whereIn('b.as_location', auth()->user()->location_permissions())
+                ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('as_location', auth()->user()->location_permissions())
                 ->whereNotIn('as_status', [0])
                 ->get()
                 ->keyBy('as_id');

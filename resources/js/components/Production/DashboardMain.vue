@@ -80,7 +80,7 @@
                                         </table>
                                     </div>
                                 </div>
-                                <p class="text-center">Buyer Wise Production</p>
+                                <p class="text-center">Buyer Wise Monthly Production</p>
                             </div>
                         </div>
                     </div>

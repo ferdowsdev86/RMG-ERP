@@ -60,15 +60,22 @@
                                                 </tr>
                                             </tbody>
                                             <tbody v-else>
-                                                <tr v-for="(item, index) in unitData.data" :key="index">
-                                                    <td class="text-center">{{ index + 1 }}</td>
-                                                    <td>{{ item.buyer }}</td>
-                                                    <td class="text-center">{{ item.total_cutting }}</td>
-                                                    <td class="text-center">{{ item.total_sewing }}</td>
-                                                    <td class="text-center">{{ item.total_wash }}</td>
-                                                    <td class="text-center">{{ item.total_finishing }}</td>
-                                                    <td class="text-center">{{ item.total_ship_qty }}</td>
-                                                </tr>
+                                                <template v-if="unitData.data && unitData.data.length > 0">
+                                                    <tr v-for="(item, index) in unitData.data" :key="index">
+                                                        <td class="text-center">{{ index + 1 }}</td>
+                                                        <td>{{ item.buyer }}</td>
+                                                        <td class="text-center">{{ item.total_cutting }}</td>
+                                                        <td class="text-center">{{ item.total_sewing }}</td>
+                                                        <td class="text-center">{{ item.total_wash }}</td>
+                                                        <td class="text-center">{{ item.total_finishing }}</td>
+                                                        <td class="text-center">{{ item.total_ship_qty }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr>
+                                                        <td colspan="7" class="text-center">No data found</td>
+                                                    </tr>
+                                                </template>
                                             </tbody>
                                         </table>
                                     </div>
@@ -239,6 +246,7 @@
                                             <th class="text-center bg-primary text-white">Sewing</th>
                                             <th class="text-center bg-primary text-white">Finishing</th>
                                             <th class="text-center bg-primary text-white">Others</th>
+                                            <th class="text-center bg-primary text-white">Total</th>
                                         </tr>
                                     </thead>
                                     <tbody v-if="deptAttnOTLoading">
@@ -259,6 +267,7 @@
                                             <td class="text-center">{{ otData[2][0].sewing.count }}</td>
                                             <td class="text-center">{{ otData[2][0].finishing.count }}</td>
                                             <td class="text-center">{{ otData[2][0].others.count }}</td>
+                                            <td class="text-center">{{ otData[2][0].cutting.count + otData[2][0].sewing.count + otData[2][0].finishing.count + otData[2][0].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>OT Hour</td>
@@ -266,6 +275,7 @@
                                             <td class="text-center">{{ otData[2][0].sewing.ot_hour }}</td>
                                             <td class="text-center">{{ otData[2][0].finishing.ot_hour }}</td>
                                             <td class="text-center">{{ otData[2][0].others.ot_hour }}</td>
+                                            <td class="text-center">{{ otData[2][0].cutting.ot_hour + otData[2][0].sewing.ot_hour + otData[2][0].finishing.ot_hour + otData[2][0].others.ot_hour }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -535,7 +545,6 @@ export default {
             units: ['MBM', 'CEIL', 'AQL'],
             activeTab: 0,
             unitWiseData: [],
-            savedResponseData: [],
             achievedData: [],
             totalProdQty: 0,
             modalTitle: '',
@@ -1143,7 +1152,7 @@ export default {
                     this.pieChartData[1].value = response.data.achieved || "0";
                     this.pieChartData[2].value = response.data.plan || "0";
                     this.pieChart();
-                    this.savedResponseData = response.data;
+                    this.modalData = response.data;
                 })
                 .catch(error => {
                     console.error('API error:', error);

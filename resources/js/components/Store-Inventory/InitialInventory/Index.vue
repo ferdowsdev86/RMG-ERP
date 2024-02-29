@@ -242,7 +242,7 @@
                         " aria-modal="true">
                         <div role="document" class="modal-dialog modal-lg">
                             <div class="modal-content text-center" style="width: 500px;margin: 150px auto;">
-                                <h5 class="delete_title font-weight-bold" style="margin:10px auto;font-size: 16px;"><i class="las la-desktop" style="font-size:16px;"></i> Choos Entry Screen</h5>
+                                <h5 class="delete_title font-weight-bold" style="margin:10px auto;font-size: 16px;"><i class="las la-desktop" style="font-size:16px;"></i> Choose Entry Screen</h5>
                                 <div style="padding: 5px 30px;text-align: center; display:flex;justify-content: space-between;">
                                     <button text @click="proceedScreen='head_cut';manual_package_data();" class="btn btn-success btn-sm text-white mr-5">
                                         <i class="las la-sign-in-alt" style="font-size:15px;"></i> Head Cut

@@ -69,7 +69,7 @@ class AllLeavesController extends Controller
                'l.leave_status',
                'l.leave_from',
                'l.leave_to',
-               'l.created_at',
+               'l.created_at','l.laid',
                DB::raw("(DATEDIFF(leave_to, leave_from)+1 ) AS days")
             ])
             ->leftJoin('hr_as_basic_info AS b', 'l.leave_ass_id', '=', 'b.associate_id')
@@ -79,6 +79,14 @@ class AllLeavesController extends Controller
             // ->where('l.leave_status', '!=', 3)
             ->orderBy('l.id','desc')
             ->get();
+        $getApprovalInfo = DB::table('hr_leave_approval as la')
+            ->select('la.laid', DB::raw("CONCAT_WS('-', b.as_name, b.associate_id) as name"))
+            ->leftJoin('hr_as_basic_info as b', 'la.user_from', 'b.as_id')
+            ->where('la.start_date','like',$month.'%')
+            ->orderBy('id', 'asc')
+            ->groupBy('la.laid')
+            ->get()
+            ->pluck('name', 'laid');
 
         $perm = false;
         if(auth()->user()->canAny(['Manage Leave','Leave Approve']) || auth()->user()->hasRole('Super Admin')){
@@ -125,10 +133,13 @@ class AllLeavesController extends Controller
                     return 'offline';
                 }
             })
-            ->addColumn('action', function ($data) use ($perm,$sal) {
+            ->addColumn('action', function ($data) use ($perm,$sal, $getApprovalInfo) {
                 $le = date('Ym',strtotime($data->leave_from)).$data->as_unit_id;
                 $btn = '';
                 $dflag = 0; // delete flag
+                if($data->leave_status == 3){
+                    $btn .= $getApprovalInfo[$data->laid]??'';
+                }
                 if($data->leave_status == 1 && $data->laid != null){
                     $dflag = 1;
                     $btn .= '<a class="btn btn-sm btn-success btn-round leave_view" data-toggle="tooltip" title="View Print" data-name="'.$data->as_name.'" data-associate="'.$data->leave_ass_id.'" data-laid="'.$data->laid.'" data-id="'.$data->id.'" data-as-doj="'.$data->as_doj.'">

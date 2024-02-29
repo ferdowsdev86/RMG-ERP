@@ -732,6 +732,7 @@ class FinalInventoryController extends Controller
             $selectItem = collect($request->selectedData)->keyby('id');
             // process select item 
             $selectItem = $this->processSelectItems($request->selectedData);
+            // dd($selectItem);
             // st inventory
             $currentInv = StInventory::select('id', 'item_inspection_id', 'qty', 'stock_qty')
                 ->whereIn('item_inspection_id', $input['ids'])

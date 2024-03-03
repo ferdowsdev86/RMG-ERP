@@ -238,8 +238,8 @@
                                                                         <td colspan="4" class="text-right">{{ roll.lot_no }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_three`">
-                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0">Roll</td>
-                                                                        <td colspan="4" class="text-right">{{ roll.roll_no }}</td>
+                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0">Roll/ Sup Roll</td>
+                                                                        <td colspan="4" class="text-right">{{ roll.roll_no }} / <b>{{ roll.sup_roll_no }}</b></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_four`">
                                                                         <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0">Invoice</td>

@@ -7,7 +7,7 @@
                     <table class="table table-bordered" style="width:72mm; border:1px solid #000">
                         <tr>
                             <td colspan="2" class="text-center"> <b style="font-size:14px;"> {{
-                                gate_in_data.hr_unit_short_name }} </b>
+                                gate_in_data.hr_unit_short_name }} - {{ roll.buyer_name }} </b>
                                 
                             </td>
                         </tr>

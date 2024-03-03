@@ -55,7 +55,7 @@ class DashboardController extends Controller
             ->selectRaw('SUM(pt.plan_target) as plan')
             ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id ?? 1)
             ->where('pt.production_date', $dailyDate)
-            ->where('pt.opr_id', 2)
+            ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('plan') ?? 0;
     }
 
@@ -65,7 +65,7 @@ class DashboardController extends Controller
             ->selectRaw('SUM(pt.target_qty) as target')
             ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id ?? 1)
             ->where('pt.production_date', $dailyDate)
-            ->where('pt.opr_id', 2)
+            ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('target') ?? 0;
     }
 
@@ -74,7 +74,7 @@ class DashboardController extends Controller
         return DB::table('daily_productions as x')
             ->selectRaw('SUM(x.prod_qty) as achieve')
             ->where('x.prod_date', $dailyDate)
-            ->where('x.mr_operation_type_id', 2)
+            ->where('x.mr_operation_type_id', Line::OPR_SEWING)
             ->where('x.status', 'Out')
             ->where('x.hr_unit_id', auth()->user()->employee->as_unit_id??1)
             ->orderByDesc('x.created_at')
@@ -141,8 +141,9 @@ class DashboardController extends Controller
             ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
             ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
             ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
-            ->where('prod_date', $dailyDate)
-            ->where('mr_operation_type_id', Line::OPR_SEWING)
+            ->where('dp.prod_date', $dailyDate)
+            ->where('dp.hr_unit_id', auth()->user()->employee->as_unit_id??1)
+            ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
             ->where('dp.status', 'Out')
             ->where('dp.prod_qty', '>', 0)
             ->orderByDesc('dp.created_at')
@@ -157,6 +158,7 @@ class DashboardController extends Controller
             ->select('pt.target_qty as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
             ->where('pt.production_date', $dailyDate)
+            ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id??1)
             ->where('pt.target_qty', '>', 0)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->get();
@@ -196,9 +198,10 @@ class DashboardController extends Controller
         $query = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.plan_target as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
+            ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id??1)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.plan_target', '>', 0)
-            ->where('pt.opr_id', 2)
+            ->where('pt.opr_id', Line::OPR_SEWING)
             ->get();
 
         $ptIds = $query->pluck('pt_id')->toArray();
@@ -1447,7 +1450,8 @@ class DashboardController extends Controller
     }
 
     private function line_target_data()
-    {
+    {   
+        $unit = auth()->user()->employee->as_unit_id??1;
         $query = DB::table('pt_sewing_daily_line_targets as a')
                     ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
                     ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -1546,7 +1550,7 @@ class DashboardController extends Controller
         })->values();
 
         $data['value'] = $line_target_data_2;
-        $data['unit_name'] = unit_by_id()[2]['hr_unit_short_name'];
+        $data['unit_name'] = unit_by_id()[$unit]['hr_unit_short_name'];
         $data['start_date'] = "2023-11-01";
         $data['end_date'] = "2023-11-31";
 

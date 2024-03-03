@@ -483,9 +483,8 @@ function save()
             },
             success:function (data) {
                 if(data.result == 'success'){
-                    window.location.replace("{{url('pms/rfp/requisitions')}}");
                     notify(data.message,'success');
-
+                    window.location.replace("{{url('pms/requisition/list-view')}}");
                 }else{
                     notify(data.message,data.result);
                 }

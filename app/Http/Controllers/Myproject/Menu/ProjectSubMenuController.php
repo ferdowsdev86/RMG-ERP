@@ -86,7 +86,7 @@ class ProjectSubMenuController extends Controller
     public function show($id)
     {
         //$page=Page::where('status',1)->pluck('name','link');
-        $allData=ProjectSubMenu::leftJoin('project_menu','project_sub_menus.menu_id','=','project_menu.id')->select('project_sub_menus.*','project_menu.name as menu_name')->where('menu_id',$id)->orderBy('serial_num','DESC')->paginate(20);
+        $allData=ProjectSubMenu::leftJoin('pms.project_menu','project_sub_menus.menu_id','=','project_menu.id')->select('project_sub_menus.*','project_menu.name as menu_name')->where('menu_id',$id)->orderBy('serial_num','DESC')->paginate(20);
 
         $menu=ProjectMenu::findOrFail($id);
         $title='Create submenu under the ('.$menu->name.') Main Menu';
@@ -114,7 +114,7 @@ class ProjectSubMenuController extends Controller
      */
     public function edit($id)
     {
-        $data=ProjectSubMenu::leftJoin('project_menu','project_sub_menus.menu_id','=','project_menu.id')->select('project_sub_menus.*','project_menu.name as menu_name')
+        $data=ProjectSubMenu::leftJoin('pms.project_menu','project_sub_menus.menu_id','=','project_menu.id')->select('project_sub_menus.*','project_menu.name as menu_name')
             ->where('project_sub_menus.id',$id)->orderBy('serial_num','DESC')->first(20);
 
         $menu=ProjectMenu::findOrFail($data->menu_id);

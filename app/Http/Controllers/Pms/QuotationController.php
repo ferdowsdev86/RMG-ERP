@@ -8,6 +8,7 @@ use App\Models\Hr\Unit;
 use App,DB,PDF,DataTables;
 use Illuminate\Http\Request;
 use App\Models\Hr\Department;
+use App\Models\MyProject\Project;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PmsModels\Requisition;
+use App\Models\MyProject\FundReference;
 use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\SupplierPayment;
@@ -738,6 +740,7 @@ class QuotationController extends Controller
             ->with([
                 'exchangeRate.currency',
                 'relRequestProposal.createdBy',
+                'relRequestProposal.requestProposalRequisition.relRequisition',
                 'relSuppliers.relPaymentTerms',
                 'relSuppliers.SupplierRatings',
                 'exchangeRate.currency',
@@ -749,9 +752,11 @@ class QuotationController extends Controller
             ->where('request_proposal_id',$request_proposal_id)
             ->orderby('gross_price','asc')
             ->get();
+            $project_id = isset(collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]) ?
+            collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : '';
             $systemCurrency = systemCurrency();
             if (isset($quotations[0])) {
-                return view('pms.backend.pages.quotation._compare', compact('title','quotations', 'systemCurrency'));
+                return view('pms.backend.pages.quotation._compare', compact('title','quotations', 'systemCurrency','project_id'));
             }
             return back();
         }catch (\Throwable $th){
@@ -791,7 +796,12 @@ class QuotationController extends Controller
 
         DB::beginTransaction();
         try {
-
+            $project_manager_id = '';
+            if(!empty($request->project_id))
+            {
+                $project = Project::find($request->project_id);
+                $project_manager_id = $project ? $project->assign_to : '';
+            }
             foreach ($request->quotation_id as $key=>$quotation_id){
                 $modal=Quotations::where([
                     'id' => $quotation_id,
@@ -806,23 +816,28 @@ class QuotationController extends Controller
                     $modal->note = $request->note[$quotation_id];
                     $modal->delivery_date = $request->delivery_date[$quotation_id];
                     $modal->supplier_payment_terms_id=$request->supplier_payment_terms_id[$quotation_id];
+                    $modal->pm_user_id = $project_manager_id;
+                    $modal->pm_approved = $project_manager_id ? 0 : 1;
                     $modal->save();
                 }
             }
-
-            //Notification
-            if(auth()->user()->hasRole('Purchase-Employee')){
-                $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Purchase Approval.</span>';
-
-                CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'), $message,'unread','send-to-purchase-department','');
+            if($project_manager_id)
+            {
+                $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Project Manager Approval.</span>';
+                CreateOrUpdateNotification('',$project_manager_id, $message,'unread','send-to-manager','');
             }else{
-                $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Management Approval.</span>';
+                //Notification
+                if(auth()->user()->hasRole('Purchase-Employee')){
+                    $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Purchase Approval.</span>';
 
-                CreateOrUpdateNotification('',getManagerInfo('Management'), $message,'unread','send-to-manager','');
+                    CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'), $message,'unread','send-to-purchase-department','');
+                }else{
+                    $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Management Approval.</span>';
+
+                    CreateOrUpdateNotification('',getManagerInfo('Management'), $message,'unread','send-to-manager','');
+                }
             }
-
             DB::commit();
-
             session()->flash('alert-type','success');
             session()->flash('message','Successfully Send for approval');
             return response()->json([
@@ -857,6 +872,7 @@ class QuotationController extends Controller
             ['actions', 'actions', 'text-center action']
         );
     }
+
     public function approvalList()
     {
         $title = 'Quotations Request For Approved';
@@ -872,16 +888,30 @@ class QuotationController extends Controller
             ->where([
                 'status' => 'active',
                 'is_po_generate' => 'no',
-            ])
-            ->where('is_approved', 'processing')
-            ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
-                return $query->where('is_approved', 'approved');
-            })
-            ->whereNotIn('type', ['direct-purchase'])
-            ->when(!datatableOrdering(), function($query){
-                return $query->orderby('id', 'desc');
-            })
-            ->groupBy('request_proposal_id');
+            ]);
+            if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin'))
+            {
+                $quotations->where([['is_approved', 'processing'],['pm_approved',1]])
+                ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
+                    return $query->where('is_approved', 'approved');
+                })
+                ->whereNotIn('type', ['direct-purchase'])
+                ->when(!datatableOrdering(), function($query){
+                    return $query->orderby('id', 'desc');
+                })
+                ->groupBy('request_proposal_id');
+            }elseif (auth()->user()->hasRole('PM') || auth()->user()->hasRole('Super Admin')) {
+                $quotations->where([['pm_user_id', auth()->user()->id],['pm_approved',0]])
+                ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
+                    return $query->where('is_approved', 'approved');
+                })
+                ->whereNotIn('type', ['direct-purchase'])
+                ->when(!datatableOrdering(), function($query){
+                    return $query->orderby('id', 'desc');
+                })
+                ->groupBy('request_proposal_id');
+            }
+
 
             $approvalRange = Auth::user()->relApprovalRange;
 
@@ -1242,6 +1272,7 @@ class QuotationController extends Controller
         try {
             $quotations = Quotations::with([
                 'relRequestProposal.createdBy',
+                'relRequestProposal.requestProposalRequisition.relRequisition',
                 'relSuppliers.SupplierRatings',
                 'exchangeRate.currency',
                 'relSuppliers',
@@ -1257,11 +1288,13 @@ class QuotationController extends Controller
             ->orderby('gross_price','asc')
             ->get();
             $systemCurrency = systemCurrency();
-
+            $project_id = isset(collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]) ?
+            collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : '';
+            $project = $project_id ? Project::find($project_id) : null;
             if($slug == 'list'){
-                return view('pms.backend.pages.quotation._compare_view_list', compact('title','quotations','requestProposalId', 'systemCurrency'));
+                return view('pms.backend.pages.quotation._compare_view_list', compact('title','quotations','requestProposalId', 'systemCurrency','project','project_id'));
             }else{
-                return view('pms.backend.pages.quotation._compare_view_grid', compact('title','quotations','requestProposalId'));
+                return view('pms.backend.pages.quotation._compare_view_grid', compact('title','quotations','requestProposalId','project'));
             }
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -1352,58 +1385,91 @@ class QuotationController extends Controller
                 'requestProposalDetails', 'relQuotations'
             ])
             ->findOrFail($request->request_proposal_id);
-            if($proposal->requestProposalDetails->count() > (isset($request->item_radios) && is_array($request->item_radios) ? count($request->item_radios) : 0)){
+            if($request->project_id && auth()->user()->hasRole('PM'))
+            {
+                $approved = Quotations::whereIn('id',collect($proposal->relQuotations)->pluck('id')->all())->update(['pm_approved'=>1,'pm_approved_date'=>date('Y-m-d H:i:s')]);
+                DB::commit();
+                if($approved)
+                {
+                    $message= '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view/'.$proposal->id.'/list?type=rfp').'" data-ttile="Request Proposal Details">Reference No:'.$proposal->reference_no.'.Watting for Management approval.</span>';
+                    $users = User::role('Top Management')->get();
+
+                    foreach ($users as $key => $user) {
+                        CreateOrUpdateNotification('',$user->id, $message,'unread','send-to-management','');
+                    }
+
+                    session()->flash('alert-type', 'success');
+                    session()->flash('message', 'CS approved successfully.');
+                    return response()->json([
+                        'success' => true,
+                        'url' => route('pms.quotation.approval.list')
+                        // 'url' => (isset($proposal->relQuotations[0]->type) && $proposal->relQuotations[0]->type == 'direct-purchase' ? route('pms.quotation.quotations.estimate.reject.list') : route('pms.quotation.approval.list'))
+                    ]);
+                }else{
+                    session()->flash('alert-type', 'error');
+                    session()->flash('message', 'Failed to approve');
+                    return response()->json([
+                        'success' => true,
+                        'url' => route('pms.quotation.approval.list')
+                        // 'url' => (isset($proposal->relQuotations[0]->type) && $proposal->relQuotations[0]->type == 'direct-purchase' ? route('pms.quotation.quotations.estimate.reject.list') : route('pms.quotation.approval.list'))
+                    ]);
+                }
+
+            }else{
+                if($proposal->requestProposalDetails->count() > (isset($request->item_radios) && is_array($request->item_radios) ? count($request->item_radios) : 0)){
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Please Chhose All ".$proposal->requestProposalDetails->count()." Products"
+                    ]);
+                }
+
+                $quotationItems = QuotationsItems::with([
+                    'relQuotation'
+                ])
+                ->whereIn('id', $request->item_radios)
+                ->get();
+                $quotations = [];
+                $references = [];
+                if($quotationItems->count() > 0){
+                    foreach($quotationItems as $key => $quotationItem){
+                        $quotationItem->is_approved = 'approved';
+                        $quotationItem->save();
+
+                        $quotationItem->relQuotation->is_approved = 'approved';
+                        $quotationItem->relQuotation->remarks = $request->remarks;
+                        $quotationItem->relQuotation->save();
+
+                        array_push($references, $quotationItem->relQuotation->reference_no);
+                        array_push($quotations, $quotationItem->relQuotation->id);
+                    }
+                }
+
+                $quotations = Quotations::whereIn('id', $quotations)
+                ->where('type', 'direct-purchase')
+                ->get();
+                if(isset($quotations[0])){
+                    foreach($quotations as $key => $quotation){
+                        $purchaseOrder = $this->directPurchaseStore($quotation);
+                        if($purchaseOrder){
+                            $message = '<span class="notification-links" data-src="'.route('pms.purchase.order-list.show',$purchaseOrder->id).'?view" data-title="Purchase Order Details">Reference No:'.$purchaseOrder->reference_no.'. Request for cash approved.</span>';
+                            CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
+                        }
+                    }
+                }
+
+                $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">References ('.implode(', ', $references).') Approved By Management.</span>';
+                CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
+                DB::commit();
+                session()->flash('alert-type', 'success');
+                session()->flash('message', 'CS approved successfully.');
                 return response()->json([
-                    'success' => false,
-                    'message' => "Please Chhose All ".$proposal->requestProposalDetails->count()." Products"
+                    'success' => true,
+                    'url' => route('pms.quotation.approval.list')
+                    // 'url' => (isset($proposal->relQuotations[0]->type) && $proposal->relQuotations[0]->type == 'direct-purchase' ? route('pms.quotation.quotations.estimate.reject.list') : route('pms.quotation.approval.list'))
                 ]);
             }
 
-            $quotationItems = QuotationsItems::with([
-                'relQuotation'
-            ])
-            ->whereIn('id', $request->item_radios)
-            ->get();
-            $quotations = [];
-            $references = [];
-            if($quotationItems->count() > 0){
-                foreach($quotationItems as $key => $quotationItem){
-                    $quotationItem->is_approved = 'approved';
-                    $quotationItem->save();
 
-                    $quotationItem->relQuotation->is_approved = 'approved';
-                    $quotationItem->relQuotation->remarks = $request->remarks;
-                    $quotationItem->relQuotation->save();
-
-                    array_push($references, $quotationItem->relQuotation->reference_no);
-                    array_push($quotations, $quotationItem->relQuotation->id);
-                }
-            }
-
-            $quotations = Quotations::whereIn('id', $quotations)
-            ->where('type', 'direct-purchase')
-            ->get();
-            if(isset($quotations[0])){
-                foreach($quotations as $key => $quotation){
-                    $purchaseOrder = $this->directPurchaseStore($quotation);
-                    if($purchaseOrder){
-                        $message = '<span class="notification-links" data-src="'.route('pms.purchase.order-list.show',$purchaseOrder->id).'?view" data-title="Purchase Order Details">Reference No:'.$purchaseOrder->reference_no.'. Request for cash approved.</span>';
-                        CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
-                    }
-                }
-            }
-
-            $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">References ('.implode(', ', $references).') Approved By Management.</span>';
-            CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
-
-            DB::commit();
-            session()->flash('alert-type', 'success');
-            session()->flash('message', 'CS approved successfully.');
-            return response()->json([
-                'success' => true,
-                'url' => route('pms.quotation.approval.list')
-                // 'url' => (isset($proposal->relQuotations[0]->type) && $proposal->relQuotations[0]->type == 'direct-purchase' ? route('pms.quotation.quotations.estimate.reject.list') : route('pms.quotation.approval.list'))
-            ]);
         }catch (Throwable $th){
             DB::rollback();
             return response()->json([
@@ -1427,32 +1493,44 @@ class QuotationController extends Controller
 
         DB::beginTransaction();
         try {
+            if(auth()->user()->hasRole('PM'))
+            {
+                $quotation = Quotations::where('request_proposal_id',$id)
+                ->where('is_po_generate','no')
+                ->whereNotIn('is_approved',['pending'])
+                ->when($type == 'direct-purchase', function($query){
+                    return $query->where('type','direct-purchase');
+                })
+                ->when($type != 'direct-purchase', function($query){
+                    return $query->whereNotIn('type',['direct-purchase']);
+                })
+                ->update([
+                    'pm_approved' => 2
+                ]);
+            }else{
+                $quotation = Quotations::where('request_proposal_id',$id)
+                ->where('is_po_generate','no')
+                ->whereNotIn('is_approved',['pending'])
+                ->when($type == 'direct-purchase', function($query){
+                    return $query->where('type','direct-purchase');
+                })
+                ->when($type != 'direct-purchase', function($query){
+                    return $query->whereNotIn('type',['direct-purchase']);
+                })
+                ->update([
+                    'is_approved'=>'halt',
+                    'pm_approved' => 2
+                ]);
 
-            $quotation = Quotations::where('request_proposal_id',$id)
-            ->where('is_po_generate','no')
-            ->whereNotIn('is_approved',['pending'])
-            ->when($type == 'direct-purchase', function($query){
-                return $query->where('type','direct-purchase');
-            })
-            ->when($type != 'direct-purchase', function($query){
-                return $query->whereNotIn('type',['direct-purchase']);
-            })
-            ->update([
-                'is_approved'=>'halt'
-            ]);
-
-
-            $proposal = RequestProposal::findOrFail($id);
-
-            $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$id).'" data-title="Quotation CS">Reference No:'.$proposal->reference_no.'. Rejected All By Management.</span>';
-
-            CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
+                $proposal = RequestProposal::findOrFail($id);
+                $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$id).'" data-title="Quotation CS">Reference No:'.$proposal->reference_no.'. Rejected All By Management.</span>';
+                CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
+            }
 
             DB::commit();
-
             if ($type == 'direct-purchase') {
-             return $this->redirectBackWithSuccess('Successfully Rejected!!','pms.quotation.quotations.estimate.reject.list');
-         }
+              return $this->redirectBackWithSuccess('Successfully Rejected!!','pms.quotation.quotations.estimate.reject.list');
+            }
 
          return $this->redirectBackWithSuccess('Successfully Rejected!!','pms.quotation.quotations.reject.list');
 
@@ -2167,8 +2245,9 @@ class QuotationController extends Controller
         $title = 'Generate Purchase Order';
         $quotation = Quotations::with([
             'relQuotationItems',
-            'relRequestProposal.requestProposalRequisition'
-        ])->where(['status'=>'active', 'is_approved'=>'approved', 'is_po_generate'=>'no'])->findOrFail($id);
+            'relRequestProposal.requestProposalRequisition.relRequisition'
+        ])->where(['status'=>'active', 'is_approved'=>'approved',
+         'is_po_generate'=>'no'])->findOrFail($id);
 
         $uncommon = Category::whereHas('subCategory.products', function($query) use($quotation){
             return $query->whereIn('id', $quotation->relQuotationItems->pluck('product_id')->toArray());
@@ -2184,7 +2263,8 @@ class QuotationController extends Controller
             return $query->whereIn('product_id', $quotation->relQuotationItems->where('is_approved', 'approved')->pluck('product_id')->toArray());
         })
         ->get();
-
+        $project_id = isset($quotation->relRequestProposal->requestProposalRequisition[0]) ?
+        $quotation->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : '';
         $unit_ids = $requisitions->pluck('hr_unit_id')->toArray();
         $department_ids = [];
         if($requisitions->count() > 0){
@@ -2205,8 +2285,9 @@ class QuotationController extends Controller
             $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
             // $units = collect(unit_by_id())->where('hr_unit_id','<>',5)->all();
             $users = User::with('employee.department')->get();
+            $fund_references = FundReference::get();
             return view('pms.backend.pages.quotation.generate-po-process',compact('title','quotation','units', 'departments', 'uncommon', 'systemCurrency',
-             'exchangeRate', 'currency', 'same','chartOfAccountsOptions','units','users'));
+             'exchangeRate', 'currency', 'same','chartOfAccountsOptions','units','users','project_id','fund_references'));
 
         }catch(\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -2349,6 +2430,34 @@ class QuotationController extends Controller
         }
     }
 
+    private function generateShortName($string) {
+        $words = explode(' ', $string);
+        $acronym = '';
+        foreach ($words as $word) {
+            $acronym .= $word[0];
+        }
+        return $acronym;
+    }
+
+    private function generatePoRefNo($project_data)
+    {
+        $project_po = PurchaseOrder::where('project_id',$project_data->project_id)->orderByDesc('id')->first();
+        if($project_po)
+        {
+            $reference_no = explode('/',$project_po->reference_no);
+            $po_ref_last_no = end($reference_no);
+            $refNo = $project_data->unit.'/'.$project_data->project_shortname.'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+        }else{
+            $refNo = $project_data->unit.'/'.$project_data->project_shortname.'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+        }
+        if(!PurchaseOrder::where('reference_no',$refNo)->exists())
+        {
+            return $refNo;
+        }else{
+            return $this->generatePoRefNo($project_data);
+        }
+    }
+
     public function generatePoStore(Request $request){
         $this->validate($request, [
             'quotation_id' => ['required'],
@@ -2364,9 +2473,24 @@ class QuotationController extends Controller
             return $this->backWithError('Please po qty can not be 0');
         }
 
-        $modal = Quotations::where('id',$request->quotation_id)->first();
+        $modal = Quotations::with('relSuppliers')->where('id',$request->quotation_id)->first();
+
         $prefix = 'PO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($request->hr_unit_id)->hr_unit_short_name.'-';
-        $refNo = uniqueCode(16,$prefix,'pms.purchase_orders','id');
+        if(!empty($request->project_id))
+        {
+            $project = Project::find($request->project_id);
+            $fund_reference = FundReference::find($request->fr_id);
+            $project_data = (Object)[
+                'project_id' => $request->project_id,
+                'project_shortname' => $project->short_name,
+                'fr_sname'      => $fund_reference->fr_sname,
+                'unit'       => unitName($request->hr_unit_id)->hr_unit_short_name,
+                'supplier'   => $modal->relSuppliers->name,
+            ];
+            $refNo = $this->generatePoRefNo($project_data);
+        }else{
+            $refNo = uniqueCode(16,$prefix,'pms.purchase_orders','id');
+        }
 
         DB::beginTransaction();
         try{
@@ -2375,12 +2499,13 @@ class QuotationController extends Controller
             $po_data->quotation_id = $modal->id;
             $po_data->hr_unit_id = $request->hr_unit_id;
             $po_data->receiver_id = $request->receiver_id;
+            $po_data->project_id = $request->project_id ?? null;
+            $po_data->fr_id = $request->fr_id ?? null;
             $po_data->reference_no = $refNo;
             $po_data->po_date = date('Y-m-d',strtotime($request->po_date));
             $po_data->remarks = $request->remarks;
             $po_data->cost_centre_id = $request->cost_centre_id;
             $po_data->save();
-
             $poSubTotal = 0;
             $poVat = 0;
             $poGrossTotal = 0;
@@ -2429,7 +2554,7 @@ class QuotationController extends Controller
                 'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
             ]);
 
-            if($modal->relSupplierPaymentTerm->type == 'paid'){
+            if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
                 //Add Supplier Pyaments
                 $duration_date = $modal->relSupplierPaymentTerm->day_duration;
                 $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));

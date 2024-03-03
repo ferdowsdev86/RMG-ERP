@@ -964,6 +964,7 @@ class ProjectController extends Controller
                 $project->sponsor_id = $request->sponsor_id;
                 $project->indent_no = uniqueCode(15, 'PR-'.date('y', strtotime(date('Y-m-d'))).'-'.$unit->hr_unit_short_name.'-', 'pms.projects', 'id');
                 $project->name = $request->name;
+                $project->short_name = $request->short_name;
                 $project->work_location = $unit->hr_unit_name;
                 $project->project_objective = $request->project_objective;
                 $project->items_dimension = $unit->hr_unit_name;
@@ -1169,6 +1170,7 @@ class ProjectController extends Controller
             $project->program_id = $request->program_id;
             $project->sponsor_id = $request->sponsor_id;
             $project->name = $request->name;
+            $project->short_name = $request->short_name;
             $project->project_objective = $request->project_objective;
             $project->project_weightage = $request->project_weightage;
             $project->department_id = $request->team;

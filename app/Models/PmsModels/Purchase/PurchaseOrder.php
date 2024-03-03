@@ -39,7 +39,9 @@ class PurchaseOrder extends Model
         'estimate_total_price',
         'estimate_gross_price',
         'iou_id',
-        'receiver_id'
+        'receiver_id',
+        'project_id',
+        'fr_id'
     ];
 
     public function relQuotation()

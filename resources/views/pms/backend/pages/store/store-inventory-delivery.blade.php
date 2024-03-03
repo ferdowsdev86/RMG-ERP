@@ -48,7 +48,7 @@
     <div class="form-group">
         <div class="form-line">
             {!! Form::label('requisition_reference_no', 'Requisition Ref No', array('class' => 'mb-1 font-weight-bold')) !!} <strong><span class="text-danger">*</span></strong>
-            
+
             <input type="text" id="requisition_reference_no" name="" class="form-control rounded" readonly value="{{$requisition->reference_no}}">
 
         </div>
@@ -87,20 +87,21 @@
             <th>Dlv. Qty</th>
             <th>Left. Qty</th>
             <th>WareHouse</th>
+            <th>Common Cost Center</th>
             <th>Cost Centre</th>
         </tr>
     </thead>
     <tbody>
 
         @if(isset($requisitionItems[0]))
-            @php 
+            @php
             $totalStockQty = 0;
             $totalRequisitionQty = 0;
             @endphp
             @foreach($requisitionItems as $key=>$item)
                 @if(isset($item->product->id))
                     @if($item->qty!=$item->delivery_qty)
-                        
+
                             <tr id="SelectedRow{{$item->product->id}}">
                                 <td>{{$key+1}}</td>
                                 <td>{{isset($item->product->category->name)?$item->product->category->name:''}}</td>
@@ -122,7 +123,6 @@
                                             @if(isset($item->product->relInventoryDetails))
                                                 @foreach($item->product->relInventoryDetails as $data)
                                                     @if(in_array($data->warehouse_id, auth()->user()->relUsersWarehouse->pluck('id')->toArray()))
-                                                    
                                                     <option value="{{$data->warehouse_id}}" data-role="{{$data->item_warehouse_stock_sum}}"> {!! (isset($data->relWarehouse->name)?$data->relWarehouse->name:'') . '('.$data->item_warehouse_stock_sum.')' !!}</option>
                                                     @endif
                                                 @endforeach
@@ -130,11 +130,18 @@
                                         </select>
                                     </td>
                                     <td>
-                                        @if(!($item->product->category->is_fixed_asset == 1 || $item->product->category->is_cwip == 1))
+                                        <select class="form-control not-select2" name="common_cost_centre_id[{{$item->product->id}}]" id="common_cost_centre_{{$item->product->id}}">
+                                            <option value="">Select Please</option>
+                                            <option value="1">Yes</option>
+                                            <option value="2">No</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        {{-- @if(!($item->product->category->is_fixed_asset == 1 || $item->product->category->is_cwip == 1)) --}}
                                             <select class="form-control not-select2 cost_centre" name="cost_centre_id[{{$item->product->id}}]" id="cost_centre_{{$item->product->id}}">
                                                {!! $costCentres !!}
                                             </select>
-                                        @endif
+                                        {{-- @endif --}}
                                     </td>
                                 </tr>
                                 @php

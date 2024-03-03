@@ -487,7 +487,7 @@ class ImportDataUpdateController extends Controller
                 'transp_doc_no2' => $request->house_bL ?? null,
                 'comments' => $request->comments ?? null,
             ]);
-            if($import_master->delivery && $import_master->container_unstaff_date && $import_master->provision_status != 1)
+            if($import_master->delivery && $import_master->container_unstaff_date && $import_master->provision_status != 1 && in_array($import_master->ship_mode_id,[1,2]))
             {
                $provision_data =  $this->provision_journal($import_master);
 

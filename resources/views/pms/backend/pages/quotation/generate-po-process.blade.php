@@ -33,6 +33,7 @@
                     <form  method="post" action="{{ route('pms.quotation.quotations.generate.po.store') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="panel-body">
+                            <input type="hidden" name="project_id" value="{{$project_id}}">
                             <div class="row">
                                 <div class="col-md-2 col-sm-12">
                                     <p class="mb-1 font-weight-bold"><label for="po_date"><strong>{{ __(' Date') }} <span class="text-danger">*</span></strong></label></p>
@@ -67,22 +68,23 @@
                                         </select>
                                     </div>
                                 </div>
-                               
 
-                                {{-- <div class="col-md-3 col-sm-6">
-                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                @if($project_id)
+                                <div class="col-md-3 col-sm-6">
+                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Fund Reference') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <select name="hr_unit_id" id="hr_unit_id"
+                                        <select name="fr_id" id="fr_id"
                                             style="width: 100%" class="form-control">
                                             <option value="">Select Please</option>
-                                            @if(collect($units)->count() > 0)
-                                            @foreach($units as $unit)
-                                                <option value="{{ $unit['hr_unit_id'] }}">{{ $unit['hr_unit_name'] }}</option>
+                                            @if(collect($fund_references)->count() > 0)
+                                            @foreach($fund_references as $fund)
+                                                <option value="{{ $fund->id }}">{{ $fund->fr_name }}</option>
                                             @endforeach
                                             @endif
                                         </select>
                                     </div>
-                                </div> --}}
+                                </div>
+                                @endif
                                 <div class="col-md-3 col-sm-6 approver">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Receive By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
@@ -203,18 +205,21 @@
                                         <tr>
                                             <td colspan="4" style="padding: 10px;">
                                                 <div class="form-group has-float-label has-required select-search-group">
-                                                    <select name="coa_type[{{ $item->product_id }}]" onchange="setCOA({{ $item->id }})" id="coa_type-{{ $item->id }}" class="form-control select2" style="width:80%;">
+                                                    <select name="coa_type[{{ $item->product_id }}]" onchange="setCOA({{ $item->id }})" required id="coa_type-{{ $item->id }}" class="form-control select2" style="width:80%;">
                                                         <option value="">Choose Type</option>
                                                         <option value="1">Inventory</option>
-                                                        <option value="2">Asset</option>
+                                                        <option value="2" {{$project_id ? 'selected' : ''}}>Asset</option>
                                                     </select>
                                                     <label for="coa_type-{{ $item->id }}">Type</label>
                                                 </div>
                                             </td>
                                             <td colspan="10" style="padding: 10px;">
-                                                <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }} d-none">
-                                                    <select name="account_id[{{ $item->product_id }}]" id="account_id-{{ $item->id }}" class="form-control select2" style="width:80%;">{!! $chartOfAccountsOptions !!}</select>
-                                                    <label for="account_id-{{ $item->id }}" id="accountLabel-{{ $item->id }}">Inventory Account</label>
+                                                <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }} {{$project_id ? '' : 'd-none'}}">
+                                                    <select name="account_id[{{ $item->product_id }}]" required id="account_id-{{ $item->id }}" class="form-control select2" style="width:50% !important;">
+                                                        <option value="">Select Please</option>
+                                                        {!! $chartOfAccountsOptions !!}
+                                                    </select>
+                                                    <label for="account_id-{{ $item->id }}" id="accountLabel-{{ $item->id }}">{{$project_id ? 'Asset' : 'Inventory'}} Account</label>
                                                 </div>
                                             </td>
                                         </tr>

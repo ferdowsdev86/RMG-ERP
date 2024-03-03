@@ -122,9 +122,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::get('store-inventory-compare/{id}', 'StoreController@storeInventoryCompare')->name('store.inventory.compare');
 
         //confirm delivery form
-        Route::get('store-confirm-delivery/{id}', 'StoreController@confirmDelivery')
-        ->name('store-requisition.delivery')
-        ->middleware('permission:confirm-delivery');
+        Route::get('store-confirm-delivery/{id}', 'StoreController@confirmDelivery');
+        // ->name('store-requisition.delivery')
+        // ->middleware('permission:confirm-delivery');
         //confirm delivery submit
         Route::post('store-confirm-delivery-submit', 'StoreController@confirmDeliverySubmit')
         ->name('store-requisition.submit');

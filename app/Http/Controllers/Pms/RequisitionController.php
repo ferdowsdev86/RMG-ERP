@@ -610,11 +610,12 @@ class RequisitionController extends Controller
 
             // dd($request->all());
             //Task Budget Validation
+            $project_id = '';
             if(!in_array($request->type,[1,2,3]))
             {
                 $project_task_id = ($request->approval_qty=='true') ? $request->project_task_id : (isset($request->project_task_id) ? $request->project_task_id : null);
-                $projectTask = ProjectTask::find($project_task_id);
-               
+                $projectTask = ProjectTask::with('subDeliverable.deliverable')->find($project_task_id);
+                $project_id = $projectTask->subDeliverable->deliverable->project_id;
                 // if(isset($projectTask->id)){
                 //     $consumptions = 0;
                 //     // dd($projectTask->requisitions[0]->items);
@@ -657,7 +658,7 @@ class RequisitionController extends Controller
                 'hr_unit_id'=>isset($request->hr_unit_id)?$request->hr_unit_id:null,
                 'requisition_date'=>date('Y-m-d h:i',strtotime($request->requisition_date)),
                 'author_id'=>($request->approval_qty=='true')?$request->author_id:Auth::user()->id,
-                'project_id'=>($request->approval_qty=='true')?$request->project_id:(isset($request->project_id)?$request->project_id:null),
+                'project_id'=> $project_id ?? null,
                 'deliverable_id' =>($request->approval_qty=='true')?$request->deliverable_id:(isset($request->deliverable_id)?$request->deliverable_id:null),
                 'project_task_id' =>($request->approval_qty=='true')?$request->project_task_id:(isset($request->project_task_id)?$request->project_task_id:null),
                 'type' => $request->type,
@@ -666,8 +667,6 @@ class RequisitionController extends Controller
                 'status'=>($request->approval_qty=='true')?0:3,
                 'approved_by'=>$request->type == 0?$request->approval_by:'',
             ]);
-
-
             if($request->hasFile('file')){
                 $requisition->attachment = $this->fileUpload($request->file('file'), 'upload/requisition-attachments');
                 $requisition->save();
@@ -1262,11 +1261,11 @@ class RequisitionController extends Controller
                             }
                         }
                     }
-                    if($values->project_task_id)
+                    if($values->project_task_id && $values->is_send_to_rfp=='no')
                     {
                         $actions .='<li><a class="text-primary" onclick="distributeRFP('.$values->id.')"  data-id="'.$values->id.'"  title="Send To procurement"><i class="fa fa-send"></i>Send To Procurement</a></li>';
                     }else{
-                        if(auth()->user()->hasPermissionTo('send-to-rfp')){
+                        if(auth()->user()->hasPermissionTo('send-to-rfp') && $values->is_send_to_rfp=='no'){
                             $actions .='<li><a class="sendToPurchaseDepartment" data-src="'.route('pms.store-manage.send.to.purchase.department').'" onclick="sendToPurchaseDepartment($(this))"  data-id="'.$values->id.'"  title="Send To procurement">Send To Procurement</a></li>';
                         }
                     }

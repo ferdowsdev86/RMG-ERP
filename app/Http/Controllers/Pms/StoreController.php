@@ -71,7 +71,6 @@ class StoreController extends Controller
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('reference_no', 'desc');
             });
-
             $options=[
                 'confirm-delivery'=>auth()->user()->hasPermissionTo('confirm-delivery'),
                 'send-to-rfp'=>auth()->user()->hasPermissionTo('send-to-rfp')
@@ -512,12 +511,12 @@ class StoreController extends Controller
         // ->when(isset(auth()->user()->employee->as_unit_id), function($query){
         //     return $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
         // })
-        ->when(strtotime($from)>0, function($query) use($from){
-            return $query->whereDate('requisition_date', '>=', $from);
-        })
-        ->when(strtotime($to)>0, function($query) use($to){
-            return $query->whereDate('requisition_date', '<=', $to);
-        })
+        // ->when(strtotime($from)>0, function($query) use($from){
+        //     return $query->whereDate('requisition_date', '>=', $from);
+        // })
+        // ->when(strtotime($to)>0, function($query) use($to){
+        //     return $query->whereDate('requisition_date', '<=', $to);
+        // })
         ->when($department_id>0, function($query) use($department_id){
             return $query->whereHas('relUsersList.employee', function($query) use($department_id){
                 return $query->where('as_department_id', $department_id);
@@ -940,7 +939,6 @@ class StoreController extends Controller
     */
 
     public function confirmDelivery($id){
-
         //Make prefix for confirm delivery.
 
 
@@ -950,10 +948,10 @@ class StoreController extends Controller
 
         //Find requistion.
         $requisition=Requisition::with(['relUsersList','unit'])
-        ->whereHas('relUsersList.employee', function($query) use($userUnits, $userDepartments, $userSections){
-            return $query->whereIn('as_unit_id', $userUnits)
-                         ->whereIn('as_department_id', $userDepartments);
-        })
+        // ->whereHas('relUsersList.employee', function($query) use($userUnits, $userDepartments, $userSections){
+        //     return $query->whereIn('as_unit_id', $userUnits)
+        //                  ->whereIn('as_department_id', $userDepartments);
+        // })
         ->findOrFail($id);
 
         $prefix='CD-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->unit->hr_unit_short_name.'-';
@@ -981,10 +979,10 @@ class StoreController extends Controller
             ->whereHas('requisition', function($query){
                 return $query->whereIn('delivery_status',['processing','partial-delivered','rfp']);
             })
-            ->whereHas('requisition.relUsersList.employee', function($query) use($userUnits, $userDepartments, $userSections){
-                return $query->whereIn('as_unit_id', $userUnits)
-                             ->whereIn('as_department_id', $userDepartments);
-            })
+            // ->whereHas('requisition.relUsersList.employee', function($query) use($userUnits, $userDepartments, $userSections){
+            //     return $query->whereIn('as_unit_id', $userUnits)
+            //                  ->whereIn('as_department_id', $userDepartments);
+            // })
             ->where('requisition_id', $id)
             ->get();
 
@@ -1015,7 +1013,7 @@ class StoreController extends Controller
                 }
             }
 
-            $costCentres = getUnitCostCentres(false);
+            $costCentres = getUnitCostCentres(false,$requisition->hr_unit_id);
             return view('pms.backend.pages.store.store-inventory-delivery', compact('title', 'requisitionItems', 'requisition', 'refNo', 'costCentres'));
 
         }catch (\Throwable $th){

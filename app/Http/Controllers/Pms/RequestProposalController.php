@@ -1074,7 +1074,7 @@ class RequestProposalController extends Controller
             'request_date' => ['required', 'date'],
             'reference_no' => ['required','max:15'],
             'supplier_id' => ['required'],
-            "supplier_id.*"  => "exists:pms.suppliers,id",
+            // "supplier_id.*"  => "exists:pms.suppliers,id",
             "requisition_item_id"    => "required|min:1",
         ]);
 
@@ -1084,7 +1084,7 @@ class RequestProposalController extends Controller
 
         DB::beginTransaction();
         try {
-
+            // dd($request->all());
             //Check for Appropiete Suppliers
             $suppliers = Suppliers::with([
                 'products'

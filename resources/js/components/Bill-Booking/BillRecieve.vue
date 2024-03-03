@@ -161,6 +161,19 @@
                                                             <template v-else-if="column.key === 'bill_of_date'">
                                                                 {{ dateFormat(row.bill_of_date) }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'supplier'">
+                                                                <template v-if="row.supplier_id">
+                                                                    <span v-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.supplier?.sup_name }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.supplier?.name  }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.supplier?.vehicle_no  }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.supplier?.ship_company_name }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.supplier?.name }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.supplier?.company_name }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.supplier?.agent_name }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.supplier?.name }}</span>
+                                                                    <span v-else>{{ row.supplier_name }}</span>
+                                                                </template>
+                                                            </template>
                                                             <template v-else-if="column.key === 'amount'">
                                                                 {{ row.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
                                                             </template>
@@ -1302,6 +1315,13 @@ export default {
                         title: 'Reference No',
                         type: 'text',
                         key: 'bill_no',
+                        isVisible: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Supplier',
+                        type: 'text',
+                        key: 'supplier',
                         isVisible: true,
                         orderable: true
                     },

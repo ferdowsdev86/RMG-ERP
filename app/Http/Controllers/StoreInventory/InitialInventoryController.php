@@ -801,9 +801,14 @@ class InitialInventoryController extends Controller
                     return ['stl_id' => $stl_id,'stl_no' => $stl_no];
                 })->values()->all();
                 $pi_data = [];
+                $getItemsData = collect($item_wise_pi_data)->groupBy('item_group');
+                // foreach ($getItemsData as $key => $item_wise_pi_data) {
+                    
+                // }
                 $dependsOn = collect($item_wise_pi_data)->pluck('depends_on')->first()??0;
-                // dd($item_wise_pi_data);
-                if (collect($item_wise_pi_data)->contains('mr_cat_item_mcat_id', 1) || $dependsOn == 1 || $dependsOn == 3 || $dependsOn == 5) {
+                $itemName = collect($item_wise_pi_data)->pluck('item_name')->first()??'';
+                // ['Zipper', 'Hidden Zipper','Drawcord','Draw Cord', 'Thread','D-core'];
+                if (collect($item_wise_pi_data)->contains('mr_cat_item_mcat_id', 1)) {
                     $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'clr_id', 'pi_unit_price']);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         foreach ($pi as $item_id => $item) {
@@ -867,8 +872,65 @@ class InitialInventoryController extends Controller
                             }
                         }
                     }
+                }else if ($dependsOn == 1 || $dependsOn == 3 || $dependsOn == 5) {
+                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'clr_id']);
+                    foreach ($pi_item_color as $pi_id => $pi) {
+                        foreach ($pi as $item_id => $item) {
+                            foreach ($item as $clr_id => $color) {
+                                $pi_info = (object)[
+                                    'id' => null,
+                                    'mr_cat_item_id' => $item_id ?? null,
+                                    'mr_cat_item_mcat_id' => $gate_in_data->mr_cat_id ?? null,
+                                    'import_id' => null,
+                                    'import_child_id' => null,
+                                    'cm_pi_master_id' => $pi_id ?? null,
+                                    'cm_pi_details_id' => $color->pluck('cm_pi_details_id')->unique()->first() ?? null,
+                                    'clr_id' => $clr_id ?? null,
+                                    'order_id' => $color->pluck('order_id')->unique()->first() ?? null,
+                                    'uom' => $color->pluck('uom')->unique()->first() ?? null,
+                                    'pi_qty' => $color->sum('pi_qty') ?? null,
+                                    'qty' => $color->sum('pi_qty') ?? null,
+                                    'depends_on' => $color->pluck('depends_on')->unique()->first() ?? null,
+                                    'created_at' => null,
+                                    'updated_at' => null,
+                                    'import_child_pi_id' => null,
+                                    'garment_qty' => $color->sum('garment_qty') ?? null,
+                                    'consumption' => $color->avg('consumption') ?? null,
+                                    'ud_status' => null,
+                                    'item_name' => $color->first()->item_name ?? null,
+                                    'clr_name' => $color->first()->clr_name ?? null,
+                                    'pi_no' => $color->first()->pi_no ?? null,
+                                    'stl_id' => $color->first()->stl_id ?? null,
+                                    'receive_qty' => null,
+                                    'act_qty' => null,
+                                    'cutable_witdh' => null,
+                                    'pi_uom_id' => $color->pluck('uom')->unique()->first() ?? null,
+                                    'pkg_uom_id' => null,
+                                    'pi_uom' => $color->pluck('measurement_short_name')->unique()->first() ?? null,
+                                    'pkg_uom' => null,
+                                    'article_name' => isset($color->first()->article_id) && $color->first()->article_id != 0 ? $article_by_id[$color->first()->article_id]->art_name : null,
+                                    'article_id' => $color->first()->article_id ?? null,
+                                    'pi_date' => $color->pluck('pi_date')->unique()->first() ?? null,
+                                    'unit_price' => (string)$color->avg('pi_unit_price') ?? null,
+                                    'reference_clr_name' => $color->first()->clr_name,
+                                ];
+                                $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id)
+                                    ->where('clr_id', $clr_id);
+                                // if ($gate_in_data->mr_cat_id == "1") {
+                                $receive_qty_roll = $gate_in_details_fabric_summary->where('mr_cat_item_id', $item_id)->where('clr_id', $clr_id)->where('article_id', $color->first()->article_id??null)->first()->roll_qty ?? null;
+                                $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
+                                if($gate_in_data->mr_cat_id == '1'){
+                                    $pi_info->receive_qty = $receive_qty_roll;
+                                }else{
+                                    $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
+                                }
+                                $pi_info->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
+                                $pi_data[] = $pi_info;
+                            }
+                        }
+                    }
                 }else if ($dependsOn == 2) {
-                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'mr_product_size_id', 'pi_unit_price']);
+                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'mr_product_size_id']);
                     // dd($pi_item_color);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         foreach ($pi as $item_id => $item) {
@@ -1002,7 +1064,7 @@ class InitialInventoryController extends Controller
                         // }
                     }
                 }
-
+                
                 $pi_data = collect($pi_data);
             }
             // dd($pi_data);
@@ -2415,6 +2477,7 @@ class InitialInventoryController extends Controller
         // dd($pi);
         $new_pi = [];
         foreach ($pi as $item) {
+            $item->item_group = $item->id.'-'.$item->mr_cat_item_id;
             if ($item->item_name == 'Thread' && $item->depends_on != '0') {
                 $new_item = new \StdClass();
                 $new_item = clone $item;

@@ -11,17 +11,17 @@
                             <div class="col-md-2">
                                 <div ref="pieChart" style="width: 100%; height: 257px;"></div>
                                 <p class="text-center">Daily - <input type="date" v-model="dailyDate"
-                                        @change="handleDateChange" /></p>
+                                        @change.stop="handleDateChange" /></p>
                             </div>
                             <div class="col-md-6">
                                 <div ref="barChart" style="width: 100%; height: 257px;"></div>
                                 <p class="text-center">Weekly - <input type="week" v-model="weeklyDate"
-                                        @change="handleWeekChange" /></p>
+                                        @change.stop="handleWeekChange" /></p>
                             </div>
                             <div class="col-md-4">
                                 <div ref="lineChartMonthly" style="width: 100%; height: 257px;"></div>
                                 <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
-                                        @change="getMonthlyData" /></p>
+                                        @change.stop="getMonthlyData" /></p>
                             </div>
                             <div class="col-md-5">
                                 <ul class="nav nav-tabs" role="tablist">
@@ -327,10 +327,7 @@
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Sewing {{
                             modalTitle }} Details</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true" class="text-danger" style="font-size: 30px;"
-                                @click="showModal = false">&times;</span>
-                        </button>
+                        
                     </div>
                     <div class="modal-body p-3">
                         <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
@@ -379,7 +376,7 @@
                         </table>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                        <button type="button"  class="btn btn-danger btn-sm text-white mr-2"
                             @click="showModal = false"><i class="las la-times"></i> Close</button>
                     </div>
                 </div>
@@ -450,7 +447,7 @@
                         </table>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                        <button type="button" class="btn btn-danger btn-sm text-white mr-2"
                             @click="showEffiModal = false"><i class="las la-times"></i> Close</button>
                     </div>
                 </div>
@@ -675,17 +672,22 @@ export default {
                     selectedMonth: this.monthlyDate
                 }
             })
-                .then(response => {
-                    console.log("response.data", response.data);
-                    response.data.forEach((dataPoint, index) => {
-                        this.lineChartDataMonthlyEffi[index].target = dataPoint.target || "0";
-                        this.lineChartDataMonthlyEffi[index].achieved = dataPoint.achieved || "0";
-                    });
-                    this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
-                })
-                .catch(error => {
-                    console.error('API error:', error);
+            .then(response => {
+                if (!Array.isArray(this.lineChartDataMonthlyEffi)) {
+                    this.lineChartDataMonthlyEffi = [];
+                }
+                while (this.lineChartDataMonthlyEffi.length < response.data.length) {
+                    this.lineChartDataMonthlyEffi.push({});
+                }
+                response.data.forEach((dataPoint, index) => {
+                    this.lineChartDataMonthlyEffi[index].target = dataPoint.target || "0";
+                    this.lineChartDataMonthlyEffi[index].achieved = dataPoint.achieved || "0";
                 });
+                this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
+            })
+            .catch(error => {
+                console.error('API error:', error);
+            });
         },
         getDailyEfficiency() {
             axios.get('production/daily-efficiency-data', {
@@ -705,9 +707,7 @@ export default {
                     console.error('API error:', error);
                 });
         },
-        closeModal() {
-            this.showModal = false;
-        },
+
         lineChartMonthlyEffi(line_chart_data_effi) {
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
@@ -1065,6 +1065,7 @@ export default {
             };
             chart.on('click', params => {
                 this.getSummaryData(this.dailyDate, params.name, 'production');
+                return false;
             });
             chart.setOption(options);
         },
@@ -1136,7 +1137,8 @@ export default {
             const week1 = new Date(d.getFullYear(), 0, 4);
             return 1 + Math.round(((d - week1) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
         },
-        handleDateChange() {
+        handleDateChange(e) {
+            e.preventDefault();
             this.getDailyProductionTargets();
             this.getDailyEfficiency();
             this.getManpowerData();
@@ -1158,7 +1160,8 @@ export default {
                     console.error('API error:', error);
                 });
         },
-        handleWeekChange() {
+        handleWeekChange(e) {
+            e.preventDefault();
             axios.get('/production/weekly-target-data', {
                 params: {
                     weeklyDate: this.weeklyDate
@@ -1248,6 +1251,7 @@ export default {
     border-bottom: 1px solid #dee2e6;
     border-top-left-radius: calc(0.3rem - 1px);
     border-top-right-radius: calc(0.3rem - 1px);
+    justify-content: flex-start;
 }
 
 #right_modal_item .modal-footer {

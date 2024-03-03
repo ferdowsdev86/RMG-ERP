@@ -986,13 +986,28 @@
                                         @php
                                             $unit = auth()->user()->employee->as_unit_id??1;
                                         @endphp
+                                          <a href="{{ url('production') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="las la-chart-bar"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Production Dashboard</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                        @php
+                                            $unit = auth()->user()->employee->as_unit_id??1;
+                                        @endphp
                                           <a href="{{ url('production-tracking/hourly-production-status?unit_id='.$unit) }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-success d-block mauto">
                                                 <i class="las la-industry"></i>
                                               </div>
                                               <div class="feature-icon-small">
-                                                  <h5>Production Dashboard</h5>
+                                                  <h5>Production KPI Dashboard</h5>
                                               </div>
                                             </div>
                                           </a>

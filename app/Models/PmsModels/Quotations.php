@@ -32,7 +32,8 @@ class Quotations extends Model
         'delivery_date',
         'quotation_file',
         'supplier_payment_terms_id',
-        'is_service'
+        'is_service',
+        'pm_user_id','pm_approved','tpm_user_id','pm_approved_date','tpm_approved_date'
     ];
 
     public function relSuppliers()

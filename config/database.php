@@ -164,7 +164,7 @@ return [
         'mysql_store' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
-            'host' => env('DB_HOST_SECOND', '10.135.4.107'),
+            'host' => env('DB_HOST_SECOND', '10.135.50.27'),
             'port' => env('DB_PORT_SECOND', '3336'),
             'database' => env('DB_DATABASE_SECOND', 'mbm_store'),
             'username' => env('DB_USERNAME_SECOND', 'dbadmin'),
@@ -185,7 +185,7 @@ return [
         'pms' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
-            'host' => env('DB_HOST_PMS', '10.135.4.107'),
+            'host' => env('DB_HOST_PMS', '10.135.50.27'),
             'port' => env('DB_PORT_PMS', '3336'),
             'database' => env('DB_DATABASE_PMS', 'pms'),
             'username' => env('DB_USERNAME_PMS', 'dbadmin'),
@@ -205,7 +205,7 @@ return [
         'mysql_commercial' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
-            'host' => env('DB_HOST10', '10.135.4.107'),
+            'host' => env('DB_HOST10', '10.135.50.27'),
             'port' => env('DB_PORT10', '3336'),
             //  'host' => env('DB_HOST10', '172.16.101.72'),
             //  'port' => env('DB_PORT10', '3306'),
@@ -226,7 +226,7 @@ return [
         'mysql_store_inventory' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
-            'host' => env('DB_HOST11', '10.135.4.107'),
+            'host' => env('DB_HOST11', '10.135.50.27'),
             'port' => env('DB_PORT11', '3336'),
             // 'host' => env('DB_HOST11', '172.16.101.72'),
             // 'port' => env('DB_PORT11', '3306'),
@@ -246,7 +246,7 @@ return [
         'mysql_transport' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
-            'host' => env('DB_HOST11', '10.135.4.107'),
+            'host' => env('DB_HOST11', '10.135.50.27'),
             'port' => env('DB_PORT11', '3336'),
             // 'host' => env('DB_HOST11', '172.16.101.72'),
             // 'port' => env('DB_PORT11', '3306'),

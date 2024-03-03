@@ -82,7 +82,7 @@ $totalBooking = 0;
                 <td>{{ $booking->item_name??''}}</td>
                 <td>{{ isset($booking->art_id) ? $article[$booking->art_id]->art_name : ''}}</td>
                 <td>
-                    @if($booking->carton_type_id != '')
+                    @if($booking->carton_type_id != '' && $booking->carton_type_id != 0)
                         {{$carton_type[$booking->carton_type_id]->type}}
                         <br>
                     @endif

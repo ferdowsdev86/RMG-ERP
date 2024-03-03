@@ -115,7 +115,8 @@
                                             <tr>
                                                 <td colspan="2" rowspan="4" style="vertical-align: top;min-width: 200px; padding-top: 0; padding-bottom: 0;">
                                                     <h4 style="font-weight:bold;margin:0;">{{ resultData.hr_unit_name }}</h4>
-                                                    <p style="margin:0;" class="small-text">Fabric Inspection Report | Date: {{ getData.date }}</p>
+                                                    <p style="margin:0;" class="small-text">Fabric Inspection Report | Printed Date: {{ getData.date }}</p>
+                                                    <p style="margin:0;" class="small-text">Inspection Date: {{ getData.first_inspection_date }}</p>
                                                 </td>
                                                 <td colspan="2" rowspan="4" style="white-space: nowrap; padding-top: 0; padding-bottom: 0;">&nbsp;</td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Challan No.</b></td>
@@ -129,28 +130,41 @@
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Buyer</b></td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.b_shortname }}</td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Style No.</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.stl_no }}</td>
+                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.styles }}</td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Total Yds</b></td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_yds }} Yds</td>
                                             </tr>
                                             <tr>
 
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Construction</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.construction }}</td>
+                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.construction }}</td>
                                                 <!-- <td><b>Finishing Width</b></td>
                                                 <td><b>: </b>{{ resultData.width }}</td> -->
-                                                <td>&nbsp;</td>
-                                                <td>&nbsp;</td>
+                                                <template v-if="getData.input.clr_id">
+                                                    <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Color Wise Rolls </b></td>
+                                                    <td style="font-size: 7pt; font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_roll_count }} Rolls</td>
+                                                </template>
+                                                <template v-else>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                </template>
+                                                
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ resultData.total_inspected_yds }} Yds</td>
                                             </tr>
                                             <tr>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.stl_description }}</td>
+                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ getData.composition }}</td>
                                                 <!-- <td><b>Finishing Weight</b></td>
                                                 <td><b>: </b>{{ resultData.weight }}</td> -->
-                                                <td>&nbsp;</td>
-                                                <td>&nbsp;</td>
+                                                <template v-if="getData.input.clr_id">
+                                                    <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Color Wise Yds </b></td>
+                                                    <td style="font-size: 7pt; font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: {{ getData.color_wise_yds }} Yds</td>
+                                                </template>
+                                                <template v-else>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                </template>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap;padding-left: 10px; padding-top: 0; padding-bottom: 0;">Defect Point/100sq. yds</b></td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_point }}%</td>
                                             </tr>
@@ -224,8 +238,8 @@
                                                                         <td colspan="4" class="text-right">{{ roll.lot_no }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_three`">
-                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0">Roll</td>
-                                                                        <td colspan="4" class="text-right">{{ roll.roll_no }}</td>
+                                                                        <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0">Roll/ Sup Roll</td>
+                                                                        <td colspan="4" class="text-right">{{ roll.roll_no }} / <b>{{ roll.sup_roll_no }}</b></td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_four`">
                                                                         <td style="font-weight:bold;font-size: 7pt;" v-if="parseInt(r) === 0">Invoice</td>

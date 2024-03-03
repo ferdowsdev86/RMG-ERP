@@ -9,6 +9,21 @@
 <body>
 <table class="table table-bordered" style="width: 100%;">
     <tr>
+        <td colspan="2">
+            <img src="{{ public_path($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" width="60" height="60" />
+        </td>
+        <td colspan="6" style="text-align: center;">
+            <b style="margin:0;text-align:center; font-size: 12px;">{{ $bookingMaster[0]->hr_unit_name??'' }}</b><br />
+            <span style="margin:0;text-align:center; font-size: 10px;">{{ $bookingMaster[0]->hr_unit_address??'' }} </span><br />
+            <span style="margin:0;text-align:center; font-size: 8px;"> Email: support@mbmdhaka.com.com ; Tel :
+                {{ $bookingMaster[0]->hr_unit_telephone??'' }}</span>
+        </td>
+        <td colspan="2"></td>
+    </tr>
+    <tr>
+        <td colspan="10"></td>
+    </tr>
+    <tr>
         <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>To:</b></td>
         <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->sup_name??'' }}</td>
         <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Booking Date:</b></td>

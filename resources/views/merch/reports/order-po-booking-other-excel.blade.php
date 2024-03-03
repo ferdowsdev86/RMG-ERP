@@ -8,11 +8,25 @@
     </head>
     <body>
         <table class="table table-bordered" style="width: 100%;">
+            <tr>
+                <td colspan="2">
+                    <img src="{{ public_path($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" width="60" height="60" />
+                </td>
+                <td colspan="6" style="text-align: center;">
+                    <b style="margin:0;text-align:center; font-size: 12px;">{{ $bookingMaster[0]->hr_unit_name??'' }}</b><br />
+                    <span style="margin:0;text-align:center; font-size: 10px;">{{ $bookingMaster[0]->hr_unit_address??'' }} </span><br />
+                    <span style="margin:0;text-align:center; font-size: 8px;"> Email: support@mbmdhaka.com.com ; Tel :
+                        {{ $bookingMaster[0]->hr_unit_telephone??'' }}</span>
+                </td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <td colspan="10"></td>
+            </tr>
             @if ($buyer_id != 47)
                 <tr>
                     <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>To:</b></td>
-                    <td colspan="3"
-                        style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->sup_name??'' }}</td>
+                    <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->sup_name??'' }}</td>
                     <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Booking Date:</b></td>
                     <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ date('d-M-y') }}</td>
                 </tr>
@@ -147,12 +161,12 @@
                     @if ($buyer_id != 47)
                         <td style="font-size: 11px; border: 1px solid black;">{{ $booking->order_code??'' }}</td>
                         <td style="font-size: 11px; border: 1px solid black;">{{ $booking->stl_no??'' }}</td>
-                        <td style="font-size: 11px; border: 1px solid black;">{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
+                        <td style="font-size: 11px; border: 1px solid black;">{{ isset($booking->mr_season_se_id) && $booking->mr_season_se_id != 0 && $getSeason[$booking->mr_season_se_id] ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                     @endif
                     <td style="font-size: 11px; border: 1px solid black;">{{ $booking->item_name??''}}</td>
                     <td style="font-size: 11px; border: 1px solid black;">{{ isset($booking->art_id) ? $article[$booking->art_id]->art_name : ''}}</td>
                     <td style="font-size: 11px; border: 1px solid black;">
-                        @if($booking->carton_type_id != '')
+                        @if($booking->carton_type_id != '' && $booking->carton_type_id != 0)
                             {{$carton_type[$booking->carton_type_id]->type}}
                             <br>
                         @endif

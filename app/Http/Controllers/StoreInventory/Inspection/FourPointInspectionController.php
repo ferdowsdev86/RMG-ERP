@@ -129,24 +129,35 @@ class FourPointInspectionController extends Controller
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
-            ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_order_entry AS o', 'f.order_id', 'o.order_id')
+            ->leftJoin('mr_purchase_order AS po', 'f.po_id', 'po.po_id')
+            // ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
             ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
             ->leftJoin('uom AS um', 'm.uom', 'um.id')
             ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
             ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
             ->leftJoin('users as u','f.inspected_by','u.id')
-            ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+            ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','u.name',
             DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
-            WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
-            'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction', 'g.unit_id', 'm.width','m.weight','h.hr_unit_name',
-            'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
-            'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
-            'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt','f.sup_roll_no','f.fabric_width','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last')
+            WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status','b.b_shortname', 'sp.sup_name', 'h.hr_unit_name', 'c.clr_name','um.measurement_short_name as uom',
+            'f.total_point','f.avg_point','g.challan_no', 'g.mr_buyer_b_id', 'g.mr_supplier_id','g.stl_description','g.construction', 'g.unit_id', 'm.uom', 'm.width','m.weight',
+            'g.inv_no', 'g.mr_style_stl_id', 'f.stl_id', 'o.order_code', 'po.po_no', 'po.remarks' ,DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+            'm.qty','g.total_receive_qty','f.comment',
+            'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt','f.sup_roll_no','f.fabric_width','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last','f.clr_id')
             ->where('f.roll_no',$barcode)
             ->first();
+            
             if($inspection_fabrics)
             {
+                // style info
+                if($inspection_fabrics->stl_id != 0 && $inspection_fabrics->stl_id != ''){
+                    $inspection_fabrics->stl_id = $inspection_fabrics->stl_id;
+                }else{
+                    $inspection_fabrics->stl_id = $inspection_fabrics->mr_style_stl_id;
+                }
+                $inspection_fabrics->stl_no = DB::table('mr_style')->where('stl_id', $inspection_fabrics->stl_id)->pluck('stl_no')->first()??'';
+                
                 $inspection_fabrics->inspection_date = $inspection_fabrics->inspection_date ?? date('Y-m-d');
 
                 $fabric_defects = DB::table('mbm_store_inventory.st_inspection_fabric_defect')
@@ -193,7 +204,6 @@ class FourPointInspectionController extends Controller
             
             if($inspected_fabric)
             {
-
                 $result = 1;
                 $comment = $inspected_fabric->comment;
                 if($request->avg_point > 24)

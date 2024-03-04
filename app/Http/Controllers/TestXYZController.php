@@ -64,7 +64,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->billUpdate();
+        // return $this->afterLeftSalaryCheck();
         return "";
     }
 
@@ -3759,18 +3759,18 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2023-01';
+        $yearMonth = '2024-01';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
-        $currentYear = '2023';
+        $currentYear = '2024';
         $currentMonth = '02';
 
-        $getEmployee = DB::table('hr_as_basic_info')
+        /*$getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
         ->whereIn('as_status', [2,5])
-        ->pluck('as_status', 'associate_id');
+        ->pluck('as_status', 'associate_id');*/
         
         // status change
         
@@ -3798,7 +3798,7 @@ class TestXYZController extends Controller
         ->where('month', '01')
         ->whereNotIn('emp_status', [1,6])
         ->pluck('as_id');
-        //return $getSalary;
+        // return $getSalary;
         if(count($getSalary) > 0){
             $getSalary = DB::table('hr_monthly_salary')
             ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')

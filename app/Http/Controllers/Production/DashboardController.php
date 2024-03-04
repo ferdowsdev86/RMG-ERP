@@ -148,7 +148,6 @@ class DashboardController extends Controller
 
     private function getWeeklyData()
     {
-
         Carbon::setWeekStartsAt(Carbon::SATURDAY);
         Carbon::setWeekEndsAt(Carbon::FRIDAY);
         $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
@@ -357,6 +356,7 @@ class DashboardController extends Controller
 
     public function monthlyTargetData(Request $request)
     {
+        $defultUnit = 2;
         // return [];
         $selectedMonth = $request->input('selectedMonth');
         $startOfMonth = Carbon::parse($selectedMonth)->startOfMonth();
@@ -448,14 +448,40 @@ class DashboardController extends Controller
             ->whereBetween('a.po_ex_fty', [$from_date, $to_date])
             ->orderBy('b.unit_id', 'asc')
             ->get();*/
+        
         $query = [];
-        // dd($query);
-        // Generate data for each unit
-        $unitOneData = $this->generateUnitData(1, $query);
-        $unitTwoData = $this->generateUnitData(2, $query);
-        $unitThreeData = $this->generateUnitData(3, $query);
-        // dd($unitOneData, $unitTwoData, $unitThreeData);
-        return response()->json(["monthlyData" => $monthlyData, "buyerWiseProduction" => $unitOneData, "buyerWiseProduction2" => $unitTwoData, "buyerWiseProduction3" => $unitThreeData, "from_date" => $from_date, "to_date" => $to_date]); 
+        $getPacking = DB::table('mbm_production.pr_challan_master as pcm')
+            ->select('pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as ship_qty'))
+            ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', 'pcc.pr_challan_master_id')
+            ->whereBetween('pcm.challan_date', [$from_date, $to_date])
+            ->where('pcm.unit_id', $defultUnit)
+            ->groupBy('pcm.mr_buyer_b_id')
+            ->get()
+            ->pluck('ship_qty', 'mr_buyer_b_id');
+
+        $getProduction = DB::table('daily_productions as dp')
+            ->select('dp.order_id', 'dp.mr_operation_type_id as opr_id', 'dp.prod_qty', 'o.mr_buyer_b_id as b_id', DB::raw('CONCAT_WS("-", mr_buyer_b_id, mr_operation_type_id) as buyer_opr'))
+            ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+            ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            ->where('dp.status', 'Out')
+            ->where('dp.prod_unit_id', $defultUnit)
+            ->get();
+        $buyer = buyer_by_id();
+        $getProduction = collect($getProduction)->groupBy('b_id', true)
+            ->map(function($b, $bk)use($getPacking, $buyer){
+                $p = (object)[];
+                $p->buyer_name = $buyer[$bk]->b_shortname;
+                $opr = $b->groupBy('opr_id', true)->map(function($q){
+                    return $q->sum('prod_qty')??0;
+                });
+                $opr[4] = (isset($getPacking[$bk]) && $getPacking[$bk] > 0)?$getPacking[$bk]:0;
+                $p->sum = $opr->sum();
+                $p->opr = $opr;
+                return $p;
+            })->sortByDesc('sum')->values();
+        
+        
+        return response()->json(["monthlyData" => $monthlyData,"monthlyProd" => $getProduction, "from_date" => $from_date, "to_date" => $to_date]); 
     }
 
     // Function to generate data for a specific unit

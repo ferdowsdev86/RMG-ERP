@@ -1332,6 +1332,7 @@ export default {
                     params: {
                         dailyDate: param1,
                         paramName: param2,
+                        unit_id: this.selectedUnit
                     }
                 })
                     .then(response => {

@@ -442,6 +442,7 @@ class ReportBuilderController extends Controller
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>COUNTRY</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>EX-FTY DATE</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>VSL SAIL DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BL DATE</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE QTY</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE VALUE (USD)</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RDT</b></td>
@@ -467,6 +468,7 @@ class ReportBuilderController extends Controller
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['destination'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['bl_date']) ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['qty'] ."</td>
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
@@ -494,6 +496,7 @@ class ReportBuilderController extends Controller
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['destination'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['bl_date']) ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". $invoice['qty'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". $invoice['value'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:center;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
@@ -524,6 +527,7 @@ class ReportBuilderController extends Controller
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['destination'] ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['ex_factory_date']) ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['vessel_sail']) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['bl_date']) ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['qty'] ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". $invoice['value'] ."</td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
@@ -2605,8 +2609,6 @@ class ReportBuilderController extends Controller
 
     public function erp_oracle_export_monitoring_report($input)
     {
-
-        // dd($input);
         $buyer_ids = isset($input['erp_buyers']) ? $input['erp_buyers'] : [];
         $bank_ids = isset($input['bank']) ? $input['bank'] : [];
 
@@ -2660,7 +2662,7 @@ class ReportBuilderController extends Controller
             'e.total_invoice_qty as qty',
             DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%Y') as invoice_date"),
             DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%Y') as exp_date"),
-            // DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%Y') as elc_date"),
+            DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%Y') as bl_date"),
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%Y') as ex_factory_date"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%Y') as vessel_sail"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
@@ -2722,6 +2724,7 @@ class ReportBuilderController extends Controller
             DB::raw("to_char(e.expdt,'DD-MON-YYYY') AS exp_date"),
             DB::raw("to_char(e.ex_fty,'DD-MON-YYYY') AS ex_factory_date"),
             DB::raw("to_char(e.vsl_sail,'DD-MON-YYYY') AS vessel_sail"),
+            DB::raw("to_char(e.td1dt,'DD-MON-YYYY') AS bl_date"),
             DB::raw("to_char(e.rdt,'DD-MON-YYYY') AS rdt"),
             DB::raw("(CASE WHEN e.byr = 'LVI' THEN 'LEVIS'
             WHEN e.byr = 'HNM' THEN 'H&M'
@@ -2754,7 +2757,7 @@ class ReportBuilderController extends Controller
                     }else{
                         $value = json_decode($value);
                     }
-                    $date = ['ex_factory_date' => 'ex_fty','vessel_sail'=>'vsl_sail','rdt'=>'rdt'];
+                    $date = ['ex_factory_date' => 'ex_fty','vessel_sail'=>'vsl_sail','rdt'=>'rdt','invoice_date'=>'invdt','exp_date'=>'expdt','bl_date'=>'td1dt'];
                     if(isset($date[$value->search_key]))
                     {
                         $oracle_invoices = $oracle_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$date){
@@ -2961,7 +2964,6 @@ class ReportBuilderController extends Controller
             'c.cnt_name as country','e.total_invoice_qty as qty',
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_date"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),
-
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
             DB::raw("(REPLACE(FORMAT((CASE WHEN e.buyer_id = 68 OR e.buyer_id = 51 OR e.buyer_id = 47
             THEN (e.total_invoice_value - IFNULL(ba.rim_value,0)) ELSE 0 END),2),',','')) as epp_charge"),'ba.fcc_charge',

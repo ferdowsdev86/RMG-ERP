@@ -523,7 +523,6 @@ class ImportDataUpdateController extends Controller
             $counter = 0;
             $provision_data = [];
             foreach ($provision_charges as $provision) {
-
                 $json_data = $provision->json_data;
                 $exchangeRateId = '';
                 if($provision->ibct_id == 35)
@@ -765,7 +764,7 @@ class ImportDataUpdateController extends Controller
                                 }
                             }
                         }
-                    }elseif($provision->payment_type == 4 && in_array($import_master->ship_mode_id,[4,5]) && $provision->ibct == 61){
+                    }elseif($provision->payment_type == 4 && in_array($import_master->ship_mode_id,[4,5]) && $provision->ibct_id == 61){
                         $lc_data = collect($json_data)->where('type','LC/TT')->first();
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
                         $exchangeRateId = $exchange_rate->id;

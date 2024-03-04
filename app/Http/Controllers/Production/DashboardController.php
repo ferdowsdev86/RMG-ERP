@@ -34,8 +34,15 @@ class DashboardController extends Controller
         $achieved = $this->getDailyAchieved($dailyDate);
         
         $unit = auth()->user()->employee->as_unit_id??1;
-
-        $weeklyData = $this->getWeeklyData();
+        // weekInfo
+        Carbon::setWeekStartsAt(Carbon::SATURDAY);
+        Carbon::setWeekEndsAt(Carbon::FRIDAY);
+        $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
+        $endOfWeek = Carbon::now()->endOfWeek()->toDateString();
+        $currentWeekDate = Carbon::parse($startOfWeek);
+        $curStartDate = $currentWeekDate->toDateString();
+        $curEndDate = Carbon::parse($endOfWeek)->toDateString();
+        $weeklyData = $this->getWeeklyData($unit, $curStartDate, $curEndDate);
         
         $monthlyEffiData = $this->line_target_data();
 
@@ -146,19 +153,11 @@ class DashboardController extends Controller
             ->value('achieve') ?? 0;
     }
 
-    private function getWeeklyData()
+    private function getWeeklyData($unit, $startDate, $endDate)
     {
-        Carbon::setWeekStartsAt(Carbon::SATURDAY);
-        Carbon::setWeekEndsAt(Carbon::FRIDAY);
-        $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
-        $endOfWeek = Carbon::now()->endOfWeek()->toDateString();
         $weeklyData = [];
-        $currentDate = Carbon::parse($startOfWeek);
-        // $weeklyPlan = $this->getWeeklyPlan($currentDate->toDateString(), Carbon::parse($endOfWeek)->toDateString());
-        $startDate = $currentDate->toDateString();
-        $endDate = Carbon::parse($endOfWeek)->toDateString();
-        $weeklyPlanTarget = $this->getDateRangePlanTarget($startDate, $endDate);
-        $weeklyAchieved = $this->getDateRangeAchieve($startDate, $endDate);
+        $weeklyPlanTarget = $this->getDateRangePlanTarget($unit, $startDate, $endDate);
+        $weeklyAchieved = $this->getDateRangeAchieve($unit, $startDate, $endDate);
 
         $period = new \DatePeriod(
                  new \DateTime($startDate),
@@ -192,12 +191,11 @@ class DashboardController extends Controller
             ->pluck('plan', 'production_date');
     }
 
-    public function getDateRangePlanTarget($startDate, $endDate)
+    public function getDateRangePlanTarget($unit, $startDate, $endDate)
     {
-        $defultUnit = 2;
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->select('production_date', DB::raw('SUM(plan_target) as plan'), DB::raw('SUM(target_qty) as target'))
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->whereBetween('pt.production_date', [$startDate, $endDate])
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->groupBy('production_date')
@@ -205,16 +203,14 @@ class DashboardController extends Controller
             ->keyBy('production_date');
     }
 
-    public function getDateRangeAchieve($startDate, $endDate)
+    public function getDateRangeAchieve($unit, $startDate, $endDate)
     {
-        // dd($startDate, $endDate);
-        $defultUnit = 2;
         return DB::table('daily_productions as x')
             ->select('prod_date', DB::raw('SUM(x.prod_qty) as achieve'))
             ->whereBetween('x.prod_date', [$startDate, $endDate])
             ->where('x.mr_operation_type_id', Line::OPR_SEWING)
             ->where('x.status', 'Out')
-            ->where('x.hr_unit_id', $defultUnit)
+            ->where('x.hr_unit_id', $unit)
             ->groupBy('prod_date')
             ->get()
             ->pluck('achieve', 'prod_date');
@@ -356,7 +352,7 @@ class DashboardController extends Controller
 
     public function monthlyTargetData(Request $request)
     {
-        $defultUnit = 2;
+        $defultUnit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
         // return [];
         $selectedMonth = $request->input('selectedMonth');
         $startOfMonth = Carbon::parse($selectedMonth)->startOfMonth();
@@ -364,8 +360,8 @@ class DashboardController extends Controller
         $currentDate = Carbon::parse($startOfMonth);
         $startDate = $currentDate->toDateString();
         $endDate = Carbon::parse($endOfMonth)->toDateString();
-        $planTarget = $this->getDateRangePlanTarget($startDate, $endDate);
-        $getAchieved = $this->getDateRangeAchieve($startDate, $endDate);
+        $planTarget = $this->getDateRangePlanTarget($defultUnit, $startDate, $endDate);
+        $getAchieved = $this->getDateRangeAchieve($defultUnit, $startDate, $endDate);
         $monthlyData = [];
         $weeklyData = [];
         $weekCounter = 1;
@@ -508,23 +504,10 @@ class DashboardController extends Controller
         $startOfWeek = $weeklyDate->toDateString();
         $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();
         $weeklyData = [];
-        $currentDate = Carbon::parse($startOfWeek);
-        while ($currentDate <= Carbon::parse($endOfWeek)) {
-            $dayData = [
-                'date' => $currentDate->toDateString(),
-                'floor' => $currentDate->format('l'),
-                'plan' => 0,
-                'target' => 0,
-                'achieved' => 0,
-            ];
-
-            $dayData['date'] = $currentDate->toDateString();
-            $dayData['plan'] = $this->getDailyPlan($currentDate->toDateString());
-            $dayData['target'] = $this->getDailyTarget($currentDate->toDateString());
-            $dayData['achieved'] = $this->getDailyAchieved($currentDate->toDateString());
-            $weeklyData[] = $dayData;
-            $currentDate->addDay();
-        }
+        $currentWeekDate = Carbon::parse($startOfWeek);
+        $curStartDate = $currentWeekDate->toDateString();
+        $curEndDate = Carbon::parse($endOfWeek)->toDateString();
+        $weeklyData = $this->getWeeklyData($request->unit_id, $curStartDate, $curEndDate);
         return response()->json(["weeklyData" => $weeklyData]); 
     }
 

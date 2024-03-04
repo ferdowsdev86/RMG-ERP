@@ -4,17 +4,37 @@
             <div class="col-md-12 mbm-erp">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                     <div class="panel-heading d-flex justify-content-between">
-                        <h6>Production</h6>
+                        <h6 style="line-height: 37px;">Production</h6>
+                        <div class="float-right prod-unit">
+                            <label v-for="unit in unitList" :key="unit.value" class="">
+                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit.value" @change="handleUnitChange"> 
+                                <span class="p-1">{{ unit.label }}</span>
+                            </label>
+                        </div>
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-md-2 extra-25 pr-0 pl-0 pt-3">
                                 <div ref="pieChart" style="width: 100%; height: 257px;"></div>
+                                <div v-if="firstLoading">
+                                    <center>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </center>
+                                </div>
                                 <p class="text-center">Daily - <input type="date" v-model="dailyDate"
                                         @change.prevent="handleDateChange" /></p>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-5 extra-45 pl-0 pr-0">
                                 <div ref="barChart" style="width: 100%; height: 257px;"></div>
+                                <div v-if="secondLoading">
+                                    <center>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </center>
+                                </div>
                                 <p class="text-center">Weekly - <input type="week" v-model="weeklyDate"
                                         @change.prevent="handleWeekChange" /></p>
                             </div>
@@ -301,61 +321,49 @@
                         <h6>Shipment</h6>
                     </div>
                     <div class="panel-body">
-                        <ul class="nav nav-tabs" role="tablist">
-                        <li v-for="(unit, index) in units" :key="index" class="nav-item bg-custom">
-                            <a :class="{ 'nav-link': true, 'bg-primary text-white active': index === activeTab }"
-                            @click="activeTab = index" role="tab" :href="'#unit-tab-' + index">{{ unit }}</a>
-                        </li>
-                        </ul>
-                        <div class="tab-content">
-                            <div v-for="(unit, index) in units" :key="index"
-                                :class="{ 'tab-pane': true, 'fade': index !== activeTab, 'show active': index === activeTab }"
-                                :id="'unit-tab-' + index" role="tabpanel">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p class="justify-content-between">
-                                            <span>Daily Production Target</span>
-                                            <span class="float-right">{{ new Date().toLocaleDateString() }}</span>
-                                        </p>
-                                        <table class="table table-striped table-bordered w-100">
-                                            <thead>
-                                                <tr>
-                                                <th class="text-center bg-primary text-white">Unit</th>
-                                                <th class="text-center bg-primary text-white">Target</th>
-                                                <th class="text-center bg-primary text-white">Achieved</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                <td>{{ unit }}</td>
-                                                <td>{{ unit_wise_daily_production_target[index + 1] ?? 0 }}</td>
-                                                <td>{{ unit_wise_daily_production_achieved[index + 1] ?? 0 }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p class="justify-content-between">
-                                            <span>Monthly Shiped</span>
-                                            <span class="float-right">{{ getMonthName() }}</span>
-                                        </p>
-                                        <table class="table table-striped table-bordered w-100">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center bg-primary text-white">Target</th>
-                                                    <th class="text-center bg-primary text-white">Achieved</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>{{ units_shipment[index + 1].shipped_target_qty || 0 }}</td>
-                                                    <td>{{ units_shipment[index + 1].shipped_achieved_qty || 0 }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>    
-                                </div>    
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="justify-content-between">
+                                    <span>Daily Production Target</span>
+                                    <span class="float-right">{{ new Date().toLocaleDateString() }}</span>
+                                </p>
+                                <table class="table table-striped table-bordered w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center bg-primary text-white">Unit</th>
+                                            <th class="text-center bg-primary text-white">Target</th>
+                                            <th class="text-center bg-primary text-white">Achieved</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ units_shipment[selectedUnit].unit_name }}</td>
+                                            <td>{{ units_shipment[selectedUnit].daily_target }}</td>
+                                            <td>{{ units_shipment[selectedUnit].daily_achieved }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
+                            <div class="col-md-6">
+                                <p class="justify-content-between">
+                                    <span>Monthly Shiped</span>
+                                    <span class="float-right">{{ getMonthName() }}</span>
+                                </p>
+                                <table class="table table-striped table-bordered w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center bg-primary text-white">Target</th>
+                                            <th class="text-center bg-primary text-white">Achieved</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ units_shipment[selectedUnit].shipped_target_qty }}</td>
+                                            <td>{{ units_shipment[selectedUnit].shipped_achieved_qty }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table> 
+                            </div> 
                         </div>
                     </div>
                 </div>
@@ -594,6 +602,17 @@ export default {
             manpowerData: [],
             otData: [],
             deptAttnData: [],
+            selectedUnit: this.cunit,
+            colorPlan: '#ffa500',
+            colorTarget: '#2e90eb',
+            colorAchieved: '#21a547',
+            unitList: [
+                { label: 'MBM', value: 1 },
+                { label: 'CEIL', value: 2 },
+                { label: 'AQL', value: 3 }
+            ],
+            firstLoading: false,
+            secondLoading: false,
         };
     },
     created() {
@@ -619,6 +638,18 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+        handleUnitChange(e) {
+            e.preventDefault();
+            this.getDailyProductionTargets();
+            this.getWeeklyData();
+            this.getMonthlyData();
+            this.getDailyEfficiency();
+            this.getManpowerData();
+        },
+        handleWeekChange(e) {
+            e.preventDefault();
+            this.getWeeklyData();
+        },
         formatDate(date) {
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -790,7 +821,7 @@ export default {
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.plan),
                         itemStyle: {
-                            color: '#089bab',
+                            color: this.colorPlan,
                         },
                         label: {
                             show: true,
@@ -802,7 +833,7 @@ export default {
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {
-                            color: '#ffa500',
+                            color: this.colorTarget,
                         },
                         label: {
                             show: true,
@@ -814,7 +845,7 @@ export default {
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.achieved),
                         itemStyle: {
-                            color: '#198754',
+                            color: this.colorAchieved,
                         },
                         label: {
                             show: true,
@@ -829,6 +860,11 @@ export default {
             const chartContainer = this.$refs.lineChartMonthly;
             const chart = echarts.init(chartContainer);
             const options = {
+                grid: {
+                    left: 5,
+                    right: 5,
+                    bottom: 40
+                },
                 xAxis: {
                     type: 'category',
                     data: line_chart_data.map(item => item.floor),
@@ -859,12 +895,12 @@ export default {
                         type: 'bar',
                         data: line_chart_data.map(item => item.plan),
                         itemStyle: {
-                            color: '#089bab',
+                            color: this.colorPlan,
                         },
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#089bab',
+                            color: '#000',
                             backgroundColor: '#fff',
                             rotate: 90,
                             align: 'center',
@@ -883,12 +919,12 @@ export default {
                         type: 'bar',
                         data: line_chart_data.map(item => item.target),
                         itemStyle: {
-                            color: '#ffa500',
+                            color: this.colorTarget,
                         },
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#ffa500',
+                            color: '#000',
                             backgroundColor: '#fff',
                             rotate: 90,
                             align: 'center',
@@ -900,12 +936,12 @@ export default {
                         type: 'line',
                         data: line_chart_data.map(item => item.achieved),
                         itemStyle: {
-                            color: '#614051',
+                            color: this.colorAchieved,
                         },
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#614051',
+                            color: '#000',
                             backgroundColor: '#fff',
                             rotate: 90,
                             align: 'center',
@@ -920,12 +956,17 @@ export default {
             const chartContainer = this.$refs.barChart;
             const chart = echarts.init(chartContainer);
             const options = {
+                grid: {
+                    left: 13,
+                    right: 5,
+                    bottom: 40
+                },
                 xAxis: {
                     type: 'category',
                     data: bar_chart_data.map(item => item.floor),
                     axisLabel: {
                         interval: 0,
-                        rotate: 45,
+                        rotate: 15,
                     },
                 },
                 yAxis: {
@@ -946,7 +987,7 @@ export default {
                         type: 'bar',
                         data: bar_chart_data.map(item => item.plan),
                         itemStyle: {
-                            color: '#089bab',
+                            color: this.colorPlan,
                         },
                         label: {
                             show: true,
@@ -961,7 +1002,7 @@ export default {
                         type: 'bar',
                         data: bar_chart_data.map(item => item.target),
                         itemStyle: {
-                            color: '#ffa500',
+                            color: this.colorTarget,
                         },
                         label: {
                             show: true,
@@ -976,7 +1017,7 @@ export default {
                         type: 'bar',
                         data: bar_chart_data.map(item => item.achieved),
                         itemStyle: {
-                            color: '#198754',
+                            color: this.colorAchieved,
                         },
                         label: {
                             show: true,
@@ -1119,13 +1160,13 @@ export default {
                                 if (params.name === 'Achiv.') {
                                     const plnItem = this.pieChartData.find(item => item.name === 'Pln.' && item.value >= 0);
                                     const plnPercentage = (params.value / plnItem.value) * 100;
-                                    return (plnItem.value > 0 && plnPercentage > 0) ? `${params.name} : ${params.data.formattedValue} \n (${plnPercentage.toFixed(2)}%)` : `${params.name} : ${params.data.formattedValue}`;
+                                    return (plnItem.value > 0 && plnPercentage > 0) ? `${params.data.formattedValue} \n (${plnPercentage.toFixed(2)}%)` : `${params.name} : ${params.data.formattedValue}`;
                                 } else if (params.name === 'Targ') {
                                     const plnItem = this.pieChartData.find(item => item.name === 'Pln.' && item.value >= 0);
                                     const plnPercentage = (params.value / plnItem.value) * 100;
-                                    return (plnItem.value > 0 && plnPercentage > 0) ? `${params.name} : ${params.data.formattedValue} \n (${plnPercentage.toFixed(2)}%)` : `${params.name} : ${params.data.formattedValue}`;
+                                    return (plnItem.value > 0 && plnPercentage > 0) ? `${params.data.formattedValue} \n (${plnPercentage.toFixed(2)}%)` : `${params.name} : ${params.data.formattedValue}`;
                                 } else {
-                                    return `${params.name} : ${params.value}`;
+                                    return `${params.value}`;
                                 }
                             },
                             position: 'inside',
@@ -1137,7 +1178,7 @@ export default {
                                 shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                        color: ['#ffa500', '#198754', '#089bac']
+                        color: [this.colorTarget, this.colorAchieved, this.colorPlan]
                     },
                 ],
             };
@@ -1222,9 +1263,11 @@ export default {
             this.getManpowerData();
         },
         getDailyProductionTargets() {
+            this.firstLoading = true;
             axios.get('/production', {
                 params: {
-                    dailyDate: this.dailyDate
+                    dailyDate: this.dailyDate,
+                    unit_id: this.selectedUnit
                 }
             })
                 .then(response => {
@@ -1233,42 +1276,48 @@ export default {
                     this.pieChartData[2].value = response.data.plan || "0";
                     this.pieChart();
                     this.modalData = response.data;
+                    this.firstLoading = false;
                 })
                 .catch(error => {
                     console.error('API error:', error);
+                    this.firstLoading = false;
                 });
         },
-        handleWeekChange(e) {
-            e.preventDefault();
+        getWeeklyData() {
+            this.secondLoading = true;
             axios.get('/production/weekly-target-data', {
                 params: {
-                    weeklyDate: this.weeklyDate
+                    weeklyDate: this.weeklyDate,
+                    unit_id: this.selectedUnit
                 }
             })
-                .then(response => {
-                    console.log("response.data.weeklyData", response.data.weeklyData);
-                    this.barChart(response.data.weeklyData);
-                })
-                .catch(error => {
-                    console.error('API error:', error);
-                });
+            .then(response => {
+                console.log("response.data.weeklyData", response.data.weeklyData);
+                this.barChart(response.data.weeklyData);
+                this.secondLoading = false;
+            })
+            .catch(error => {
+                console.error('API error:', error);
+                this.secondLoading = false;
+            });
         },
         getMonthlyData() {
             this.loading = true;
             axios.get('/production/monthly-target-data', {
                 params: {
-                    selectedMonth: this.monthlyDate
+                    selectedMonth: this.monthlyDate,
+                    unit_id: this.selectedUnit
                 }
             })
             .then(response => {
                 // console.log(response.data)
                 this.lineChartMonthly(response.data.monthlyData);
                 this.buyerWiseProductionData = response.data.monthlyProd
-                this.unitWiseData = [
-                    { unit: 'MBM', data: response.data.buyerWiseProduction },
-                    { unit: 'CEIL', data: response.data.buyerWiseProduction2 },
-                    { unit: 'AQL', data: response.data.buyerWiseProduction3 },
-                ];
+                // this.unitWiseData = [
+                //     { unit: 'MBM', data: response.data.buyerWiseProduction },
+                //     { unit: 'CEIL', data: response.data.buyerWiseProduction2 },
+                //     { unit: 'AQL', data: response.data.buyerWiseProduction3 },
+                // ];
                 this.loading = false;
             })
             .catch(error => {
@@ -1400,4 +1449,8 @@ export default {
 
 .modal-body {
     margin-bottom: 63px;
-}</style>
+}
+.prod-unit label {
+    display: inline-flex;
+}
+</style>

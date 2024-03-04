@@ -190,6 +190,9 @@
                                             <th scope="col" class="text-center bg-primary">
                                                 <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.lot_no" placeholder="Lot No.">
                                             </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.shade" placeholder="Shade">
+                                            </th>
                                             <th scope="col" class="text-center bg-primary">Barcode</th>
                                             <th scope="col" class="text-center bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAllManualRoll()' />
@@ -221,6 +224,9 @@
                                             </td>
                                             <td class="text-center">
                                                 <input type="text" v-model="roll.lot_no" class="form-control text-center bg-white" :id="`lot_no_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.shade" class="form-control text-center bg-white" :id="`shade_${roll.id}`" :disabled="!style_checked_rolls.includes(roll.id) ? true : false">
                                             </td>
                                             <td v-if="roll.roll_no" @click="printSlip(roll)" class="text-center">
                                                 <barcode :value="roll.roll_no" tag="svg"
@@ -290,6 +296,7 @@
 </template>
 
 <script>
+import { readonly } from "vue";
 import slip_print from "./SlipPrint.vue";
 export default {
     name: "ManualPackageEntry",
@@ -300,28 +307,29 @@ export default {
     data() {
         return {
             loading: false,
-            btnLoader:false,
-            savePkgModal:false,
-            manual_color_roll_dialog:false,
-            manual_group_color_index:'',
-            manual_color_index:'',
-            manual_color_style_index:'',
-            manual_color_rolls:[],
-            manual_color_checked_rolls:[],
-            style_checked_rolls:[],
-            isCheckAll:false,
-            total_roll_qty:0,
-            btb_filter:{
-                roll_no:null,
-                cutable_width:null,
-                inv_width:null,
-                act_width:null,
-                sup_roll_no:null,
-                inv_yds:null,
-                inv_mtr:null,
-                lot_no:null,
+            btnLoader: false,
+            savePkgModal: false,
+            manual_color_roll_dialog: false,
+            manual_group_color_index: '',
+            manual_color_index: '',
+            manual_color_style_index: '',
+            manual_color_rolls: [],
+            manual_color_checked_rolls: [],
+            style_checked_rolls: [],
+            isCheckAll: false,
+            total_roll_qty: 0,
+            btb_filter: {
+                roll_no: null,
+                cutable_width: null,
+                inv_width: null,
+                act_width: null,
+                sup_roll_no: null,
+                inv_yds: null,
+                inv_mtr: null,
+                lot_no: null,
+                shade: null
             },
-            slip_data:{},
+            slip_data: {},
             printDialog: false,
         };
     },

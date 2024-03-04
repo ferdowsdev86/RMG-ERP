@@ -4,7 +4,9 @@ namespace App\Http\Controllers\StoreInventory;
 
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use function GuzzleHttp\Promise\all;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
@@ -21,11 +23,9 @@ use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\InspectionFabricDraft;
 use App\Models\StoreInventory\InspectionMasterDraft;
 use App\Exports\StoreInventory\InitialInventoryExport;
+
 use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
-use DB;
-
-use function GuzzleHttp\Promise\all;
 
 class InitialInventoryController extends Controller
 {
@@ -2926,11 +2926,12 @@ class InitialInventoryController extends Controller
         if($type == 1)
         {
             $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric as sti')
-            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id')
+            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
             ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
             ->where('im.gi_id', $gi_id)
-            ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"),'s.stl_no')
+            ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"),'s.stl_no', 'sti.shade')
             ->orderBy('sti.id', 'asc')->get();
+
             if (count($rolls_data) > 0) {
                 $rolls = collect($rolls_data)->groupBy('ref_code')->map(function ($q) {
                     $clr_data = collect($q)->first();
@@ -2955,8 +2956,11 @@ class InitialInventoryController extends Controller
                         $roll->inv_mtr = $r->inv_mtr;
                         $roll->lot_no =  $r->lot_no;
                         $roll->stl_no =  $r->stl_no;
+                        $roll->shade = $r->shade;
+
                         return $roll;
                     })->values();
+
                     $color->total_inv_qty = 0;
                     $color->colors[] = (object)[
                         'act_qty' => '',
@@ -2975,8 +2979,10 @@ class InitialInventoryController extends Controller
                         'receive_qty' => '',
                         'itcp' => ''
                     ];
+
                     return $color;
                 })->values();
+
             } else {
                 $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric_draft as ifd')
                     ->leftJoin('mbm_store_inventory.st_inspection_master_draft as imd', 'ifd.inspection_id', 'imd.id')
@@ -3013,9 +3019,9 @@ class InitialInventoryController extends Controller
                     })->values();
                 }
             }
-        }else{
+        } else {
             $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric as sti')
-            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id')
+            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
             ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
             ->where('im.gi_id', $gi_id)
             ->select('sti.*', 'im.gi_id', 's.stl_no',DB::raw("CONCAT(REPLACE(sti.clr_group_name,' ','_'),'_',sti.clr_group_code) as ref_code"))
@@ -3071,6 +3077,7 @@ class InitialInventoryController extends Controller
                 })->values();
             }
         }
+
         return response()->json($rolls);
     }
 
@@ -3401,7 +3408,7 @@ class InitialInventoryController extends Controller
                                         $pi_data[$pkey]['act_qty'] += $roll['inv_yds'] ?? 0;
 
                                     }
-                                }else{
+                                } else {
                                     if(!in_array($roll['id'], $pi_roll_id))
                                     {
                                         $roll['stl_id'] = $style['stl_id'];
@@ -3473,8 +3480,8 @@ class InitialInventoryController extends Controller
                     InspectionFabric::where('id',$roll['id'])->update(collect($roll)->only([
                         "stl_id","order_id","clr_id","reference_clr_id","clr_name",
                         "reference_clr_code","clr_group_id", "clr_group_name","clr_group_code",
-                        "sup_roll_no","act_width","inv_yds","lot_no","inv_width","inv_mtr"
-                    ])->merge(['gi_child_id' => $gi_details->id,'result' => $request->send_status == 'inventory' ? 1 : NULL])->all());
+                        "sup_roll_no","act_width","inv_yds","lot_no","inv_width","inv_mtr", "shade"
+                    ])->merge(['gi_child_id' => $gi_details->id,'result' => $request->send_status == 'inventory' ? 1 : NULL, 'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
                 }
 
                 if (!$po_list->isEmpty()) {
@@ -3610,6 +3617,10 @@ class InitialInventoryController extends Controller
                             $pi_qty = $pi['pi_qty'];
 
                             foreach ($style['rolls'] as $roll) {
+                                // InspectionFabric::where('id', $roll['id'])->update(collect($roll)->only([
+                                //     "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id","clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade"
+                                // ])->all());
+
                                if (array_key_last($stl_pi) != $pkey) {
                                     if(($pi_qty >= ($roll['inv_yds'] * 0.4)) && !in_array($roll['id'], $pi_roll_id))
                                     {
@@ -3625,7 +3636,7 @@ class InitialInventoryController extends Controller
                                         $pi_data[$pkey]['receive_qty'] += $roll['inv_yds'] ?? 0;
                                         $pi_data[$pkey]['act_qty'] += $roll['inv_yds'] ?? 0;
                                     }
-                                }else{
+                                } else {
                                     if(!in_array($roll['id'], $pi_roll_id))
                                     {
                                         $roll['stl_id'] = $style['stl_id'];
@@ -3701,10 +3712,8 @@ class InitialInventoryController extends Controller
                     if(empty($fabric_roll->shade) && empty($fabric_roll->shrinkage_group))
                     {
                         $fabric_roll->update(collect($roll)->only([
-                                "stl_id","order_id","clr_id","reference_clr_id","clr_name",
-                                "reference_clr_code","clr_group_id", "clr_group_name","clr_group_code",
-                                "sup_roll_no","act_width","inv_yds","lot_no","inv_width","inv_mtr"
-                            ])->merge(['gi_child_id' => $gi_details->id,'result' => $request->send_status == 'inventory' ? 1 : NULL])->all());
+                                "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id","clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade"
+                            ])->merge(['gi_child_id' => $gi_details->id, 'result' => $request->send_status == 'inventory' ? 1 : NULL, 'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
                     }
                 }
 

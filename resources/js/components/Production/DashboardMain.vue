@@ -31,62 +31,48 @@
                                         @change.prevent="getMonthlyData" /></p>
                             </div>
                             <div class="col-md-5">
-                                <ul class="nav nav-tabs" role="tablist">
-                                    <li v-for="(unit, index) in units" :key="index" class="nav-item bg-custom">
-                                        <a :class="{ 'nav-link': true, 'bg-primary text-white active': index === activeTab }"
-                                            @click="activeTab = index" data-toggle="tab" role="tab"
-                                            :href="'#unit-' + (index + 1)">{{ unit }}</a>
-                                    </li>
-                                </ul>
-
-                                <div class="tab-content">
-                                    <div v-for="(unitData, index) in unitWiseData" :key="index"
-                                        :class="{ 'tab-pane': true, 'fade': index !== activeTab, 'show active': index === activeTab }"
-                                        :id="'unit-' + (index + 1)" role="tabpanel">
-                                        <table class="table table-striped table-bordered w-100">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center bg-primary text-white">SL</th>
-                                                    <th class="text-center bg-primary text-white">Buyer</th>
-                                                    <th class="text-center bg-primary text-white">Cutting</th>
-                                                    <th class="text-center bg-primary text-white">Sewing</th>
-                                                    <th class="text-center bg-primary text-white">Washing</th>
-                                                    <th class="text-center bg-primary text-white">Finishing</th>
-                                                    <th class="text-center bg-primary text-white">Shipment</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody v-if="loading">
-                                                <tr>
-                                                    <td colspan="7">
-                                                        <center>
-                                                            <div class="spinner-border text-primary" role="status">
-                                                                <span class="sr-only">Loading...</span>
-                                                            </div>
-                                                        </center>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                            <tbody v-else>
-                                                <template v-if="unitData.data && unitData.data.length > 0">
-                                                    <tr v-for="(item, index) in unitData.data" :key="index">
-                                                        <td class="text-center">{{ index + 1 }}</td>
-                                                        <td>{{ item.buyer }}</td>
-                                                        <td class="text-center">{{ item.total_cutting }}</td>
-                                                        <td class="text-center">{{ item.total_sewing }}</td>
-                                                        <td class="text-center">{{ item.total_wash }}</td>
-                                                        <td class="text-center">{{ item.total_finishing }}</td>
-                                                        <td class="text-center">{{ item.total_ship_qty }}</td>
-                                                    </tr>
-                                                </template>
-                                                <template v-else>
-                                                    <tr>
-                                                        <td colspan="7" class="text-center">No data found</td>
-                                                    </tr>
-                                                </template>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
+                                <table class="table table-striped table-bordered w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center bg-primary text-white">SL</th>
+                                            <th class="text-center bg-primary text-white">Buyer</th>
+                                            <th class="text-center bg-primary text-white">Cutting</th>
+                                            <th class="text-center bg-primary text-white">Sewing</th>
+                                            <th class="text-center bg-primary text-white">Washing</th>
+                                            <th class="text-center bg-primary text-white">Finishing</th>
+                                            <th class="text-center bg-primary text-white">Shipment</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody v-if="loading">
+                                        <tr>
+                                            <td colspan="7">
+                                                <center>
+                                                    <div class="spinner-border text-primary" role="status">
+                                                        <span class="sr-only">Loading...</span>
+                                                    </div>
+                                                </center>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tbody v-else>
+                                        <template v-if="buyerWiseProductionData && buyerWiseProductionData.length > 0">
+                                            <tr v-for="(item, index) in buyerWiseProductionData" :key="index">
+                                                <td>{{ index+1 }}</td>
+                                                <td class="nowrap">{{ item.buyer_name }}</td>
+                                                <td class="text-center">{{ item.opr[1]?item.opr[1]:0 }}</td>
+                                                <td class="text-center">{{ item.opr[2]?item.opr[2]:0 }}</td>
+                                                <td class="text-center">{{ item.opr[9]?item.opr[9]:0 }}</td>
+                                                <td class="text-center">{{ item.opr[3]?item.opr[3]:0 }}</td>
+                                                <td class="text-center">{{ item.opr[4]?item.opr[4]:0 }}</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="7" class="text-center">No data found</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
                                 <p class="text-center">Buyer Wise Monthly Production</p>
                             </div>
                             
@@ -1275,8 +1261,9 @@ export default {
                 }
             })
             .then(response => {
+                // console.log(response.data)
                 this.lineChartMonthly(response.data.monthlyData);
-                this.buyerWiseProductionData = response.data.buyerWiseProduction
+                this.buyerWiseProductionData = response.data.monthlyProd
                 this.unitWiseData = [
                     { unit: 'MBM', data: response.data.buyerWiseProduction },
                     { unit: 'CEIL', data: response.data.buyerWiseProduction2 },

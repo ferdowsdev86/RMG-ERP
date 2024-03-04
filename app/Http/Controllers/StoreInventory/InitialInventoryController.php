@@ -802,9 +802,7 @@ class InitialInventoryController extends Controller
                 })->values()->all();
                 $pi_data = [];
                 $getItemsData = collect($item_wise_pi_data)->groupBy('item_group');
-                // foreach ($getItemsData as $key => $item_wise_pi_data) {
-                    
-                // }
+                
                 $dependsOn = collect($item_wise_pi_data)->pluck('depends_on')->first()??0;
                 $itemName = collect($item_wise_pi_data)->pluck('item_name')->first()??'';
                 // ['Zipper', 'Hidden Zipper','Drawcord','Draw Cord', 'Thread','D-core'];

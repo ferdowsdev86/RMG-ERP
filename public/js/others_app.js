@@ -4371,6 +4371,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           isVisible: true,
           orderable: true
         }, {
+          title: 'Supplier',
+          type: 'text',
+          key: 'supplier',
+          isVisible: true,
+          orderable: true
+        }, {
           title: 'Amount',
           type: 'text',
           key: 'amount',
@@ -5656,7 +5662,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         // this.files = [];
         this.consignments = [];
         loading(true);
-        axios.get("/commercial/import/cf_import_bill/bl_list/".concat(search)).then(function (response) {
+        axios.get("/commercial/import/cf_import_bill/bl_list?search_text=".concat(encodeURIComponent(search))).then(function (response) {
           // this.files = response.data;
           _this3.consignments = response.data;
         })["catch"](function (error) {
@@ -20718,7 +20724,7 @@ var render = function render() {
     return _c("tr", {
       key: row_index
     }, _vm._l(_vm.options.columns, function (column, column_index) {
-      var _row$tr_bill_type, _row$subject, _row$subject$import_m, _row$subject2, _row$subject2$export_;
+      var _row$tr_bill_type, _row$subject, _row$subject$import_m, _row$subject2, _row$subject2$export_, _row$supplier, _row$supplier2, _row$supplier3, _row$supplier4, _row$supplier5, _row$supplier6, _row$supplier7, _row$supplier8;
       return _c("td", {
         key: column_index,
         staticClass: "text-center"
@@ -20726,7 +20732,7 @@ var render = function render() {
         return item.invoice;
       }).join(", ")) + "\n                                                                ")] : row.com_invoice.length > 0 ? [_vm._v("\n                                                                    " + _vm._s(row.com_invoice.map(function (item) {
         return item.commercial_invoice;
-      }).join(", ")) + "\n                                                                ")] : [_vm._v("\n                                                                    " + _vm._s(row.code) + "\n                                                                ")]]] : column.key === "bill_of_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.bill_of_date)) + "\n                                                        ")] : column.key === "amount" ? [_vm._v("\n                                                            " + _vm._s(row.currency_data.currency_symbol + " " + new Intl.NumberFormat("en-IN", {
+      }).join(", ")) + "\n                                                                ")] : [_vm._v("\n                                                                    " + _vm._s(row.code) + "\n                                                                ")]]] : column.key === "bill_of_date" ? [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(row.bill_of_date)) + "\n                                                        ")] : column.key === "supplier" ? [row.supplier_id ? [row.supplier_type.replace(/\\/g, "-") == "App-Models-Merch-Supplier" ? _c("span", [_vm._v(_vm._s((_row$supplier = row.supplier) === null || _row$supplier === void 0 ? void 0 : _row$supplier.sup_name))]) : row.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrSupplier" ? _c("span", [_vm._v(_vm._s((_row$supplier2 = row.supplier) === null || _row$supplier2 === void 0 ? void 0 : _row$supplier2.name))]) : row.supplier_type.replace(/\\/g, "-") == "App-Models-Transport-TrVehicle" ? _c("span", [_vm._v(_vm._s((_row$supplier3 = row.supplier) === null || _row$supplier3 === void 0 ? void 0 : _row$supplier3.vehicle_no))]) : row.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ShippingCompany" ? _c("span", [_vm._v(_vm._s((_row$supplier4 = row.supplier) === null || _row$supplier4 === void 0 ? void 0 : _row$supplier4.ship_company_name))]) : row.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-ExportForwarder" ? _c("span", [_vm._v(_vm._s((_row$supplier5 = row.supplier) === null || _row$supplier5 === void 0 ? void 0 : _row$supplier5.name))]) : row.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-InsuranceCompanyName" ? _c("span", [_vm._v(_vm._s((_row$supplier6 = row.supplier) === null || _row$supplier6 === void 0 ? void 0 : _row$supplier6.company_name))]) : row.supplier_type.replace(/\\/g, "-") == "App-Models-Commercial-Setup-CnfAgent" ? _c("span", [_vm._v(_vm._s((_row$supplier7 = row.supplier) === null || _row$supplier7 === void 0 ? void 0 : _row$supplier7.agent_name))]) : row.supplier_type.replace(/\\/g, "-") == "App-Models-PmsModels-Suppliers" ? _c("span", [_vm._v(_vm._s((_row$supplier8 = row.supplier) === null || _row$supplier8 === void 0 ? void 0 : _row$supplier8.name))]) : _c("span", [_vm._v(_vm._s(row.supplier_name))])] : _vm._e()] : column.key === "amount" ? [_vm._v("\n                                                            " + _vm._s(row.currency_data.currency_symbol + " " + new Intl.NumberFormat("en-IN", {
         minimumFractionDigits: 2
       }).format(row.amount)) + "\n                                                        ")] : column.key === "created_by" ? [_vm._v("\n                                                            " + _vm._s(row.submitted_by.name) + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Production;
 
+use DatePeriod;
+use DateInterval;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use Illuminate\Http\Request;
@@ -30,10 +32,11 @@ class DashboardController extends Controller
         $plan = $this->getDailyPlan($dailyDate);
         $target = $this->getDailyTarget($dailyDate);
         $achieved = $this->getDailyAchieved($dailyDate);
+        
         $unit = auth()->user()->employee->as_unit_id??1;
 
         $weeklyData = $this->getWeeklyData();
-
+        
         $monthlyEffiData = $this->line_target_data();
 
         // return response()->json($monthlyEffiData);
@@ -94,15 +97,22 @@ class DashboardController extends Controller
             ];
             return response()->json($dailyBlock);
         } else {
-            return view('production.dashboard', compact('plan', 'target', 'achieved', 'weeklyData', 'monthlyEffiData', 'unit','unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment'));
+            $dailyBlock = [
+                "plan" => $plan,
+                "target" => $target,
+                "achieved" => $achieved,
+            ];
+            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unit','unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment'));
         }
     }
 
     private function getDailyPlan($dailyDate)
     {
+        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
+        $defultUnit = 2;
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->selectRaw('SUM(pt.plan_target) as plan')
-            ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id ?? 1)
+            ->where('pt.hr_unit_id', $defultUnit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('plan') ?? 0;
@@ -110,9 +120,12 @@ class DashboardController extends Controller
 
     private function getDailyTarget($dailyDate)
     {
+        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
+        $defultUnit = 2;
+        // dd($dailyDate, $defultUnit);
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->selectRaw('SUM(pt.target_qty) as target')
-            ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id ?? 1)
+            ->where('pt.hr_unit_id', $defultUnit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('target') ?? 0;
@@ -120,12 +133,14 @@ class DashboardController extends Controller
 
     private function getDailyAchieved($dailyDate)
     {
+        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
+        $defultUnit = 2;
         return DB::table('daily_productions as x')
             ->selectRaw('SUM(x.prod_qty) as achieve')
             ->where('x.prod_date', $dailyDate)
             ->where('x.mr_operation_type_id', Line::OPR_SEWING)
             ->where('x.status', 'Out')
-            ->where('x.hr_unit_id', auth()->user()->employee->as_unit_id??1)
+            ->where('x.hr_unit_id', $defultUnit)
             ->orderByDesc('x.created_at')
             ->orderByDesc('x.prod_date')
             ->value('achieve') ?? 0;
@@ -133,24 +148,77 @@ class DashboardController extends Controller
 
     private function getWeeklyData()
     {
+
         Carbon::setWeekStartsAt(Carbon::SATURDAY);
         Carbon::setWeekEndsAt(Carbon::FRIDAY);
         $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
         $endOfWeek = Carbon::now()->endOfWeek()->toDateString();
         $weeklyData = [];
         $currentDate = Carbon::parse($startOfWeek);
-        while ($currentDate <= Carbon::parse($endOfWeek)) {
+        // $weeklyPlan = $this->getWeeklyPlan($currentDate->toDateString(), Carbon::parse($endOfWeek)->toDateString());
+        $startDate = $currentDate->toDateString();
+        $endDate = Carbon::parse($endOfWeek)->toDateString();
+        $weeklyPlanTarget = $this->getDateRangePlanTarget($startDate, $endDate);
+        $weeklyAchieved = $this->getDateRangeAchieve($startDate, $endDate);
+
+        $period = new \DatePeriod(
+                 new \DateTime($startDate),
+                 new \DateInterval('P1D'),
+                 new \DateTime($endDate)
+            );
+        // dd($period, $startDate, $endDate, $weeklyPlanTarget, $weeklyAchieved);
+        foreach ($period as $key => $dt) {
             $dayData = [
-                'date' => $currentDate->toDateString(),
-                'floor' => $currentDate->format('l'),
-                'plan' => $this->getDailyPlan($currentDate->toDateString()),
-                'target' => $this->getDailyTarget($currentDate->toDateString()),
-                'achieved' => $this->getDailyAchieved($currentDate->toDateString()),
+                'date' => $dt->format('Y-m-d'),
+                'floor' => $dt->format('l'),
+                'plan' => isset($weeklyPlanTarget[$dt->format('Y-m-d')])?$weeklyPlanTarget[$dt->format('Y-m-d')]->plan??0:0,
+                'target' => isset($weeklyPlanTarget[$dt->format('Y-m-d')])?$weeklyPlanTarget[$dt->format('Y-m-d')]->target??0:0,
+                'achieved' => $weeklyAchieved[$dt->format('Y-m-d')]??0,
             ];
             $weeklyData[] = $dayData;
-            $currentDate->addDay();
         }
         return $weeklyData;
+    }
+
+    public function getWeeklyPlan($startDate, $endDate)
+    {
+        $defultUnit = 2;
+        return DB::table('pt_sewing_daily_line_targets as pt')
+            ->select('production_date', DB::raw('SUM(plan_target) as plan'))
+            ->where('pt.hr_unit_id', $defultUnit)
+            ->whereBetween('pt.production_date', [$startDate, $endDate])
+            ->where('pt.opr_id', Line::OPR_SEWING)
+            ->groupBy('production_date')
+            ->get()
+            ->pluck('plan', 'production_date');
+    }
+
+    public function getDateRangePlanTarget($startDate, $endDate)
+    {
+        $defultUnit = 2;
+        return DB::table('pt_sewing_daily_line_targets as pt')
+            ->select('production_date', DB::raw('SUM(plan_target) as plan'), DB::raw('SUM(target_qty) as target'))
+            ->where('pt.hr_unit_id', $defultUnit)
+            ->whereBetween('pt.production_date', [$startDate, $endDate])
+            ->where('pt.opr_id', Line::OPR_SEWING)
+            ->groupBy('production_date')
+            ->get()
+            ->keyBy('production_date');
+    }
+
+    public function getDateRangeAchieve($startDate, $endDate)
+    {
+        // dd($startDate, $endDate);
+        $defultUnit = 2;
+        return DB::table('daily_productions as x')
+            ->select('prod_date', DB::raw('SUM(x.prod_qty) as achieve'))
+            ->whereBetween('x.prod_date', [$startDate, $endDate])
+            ->where('x.mr_operation_type_id', Line::OPR_SEWING)
+            ->where('x.status', 'Out')
+            ->where('x.hr_unit_id', $defultUnit)
+            ->groupBy('prod_date')
+            ->get()
+            ->pluck('achieve', 'prod_date');
     }
     
     public function modalSummary(Request $request)
@@ -182,6 +250,8 @@ class DashboardController extends Controller
 
     private function getAchievedSummaryDetails($dailyDate)
     {
+        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
+        $defultUnit = 2;
         return DB::table('daily_productions as dp')
             ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name')
             ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
@@ -191,7 +261,7 @@ class DashboardController extends Controller
             ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
             ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
             ->where('dp.prod_date', $dailyDate)
-            ->where('dp.hr_unit_id', auth()->user()->employee->as_unit_id??1)
+            ->where('dp.hr_unit_id', $defultUnit)
             ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
             ->where('dp.status', 'Out')
             ->where('dp.prod_qty', '>', 0)
@@ -203,11 +273,13 @@ class DashboardController extends Controller
     private function getTargetSummaryDetails($dailyDate)
     {
         // Fetch target details
+        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
+        $defultUnit = 2;
         $targets = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.target_qty as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
             ->where('pt.production_date', $dailyDate)
-            ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id??1)
+            ->where('pt.hr_unit_id', $defultUnit)
             ->where('pt.target_qty', '>', 0)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->get();
@@ -244,10 +316,12 @@ class DashboardController extends Controller
 
     private function getPlanSummaryDetails($dailyDate)
     {
+        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
+        $defultUnit = 2;
         $query = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.plan_target as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
-            ->where('pt.hr_unit_id', auth()->user()->employee->as_unit_id??1)
+            ->where('pt.hr_unit_id', $defultUnit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.plan_target', '>', 0)
             ->where('pt.opr_id', Line::OPR_SEWING)
@@ -283,16 +357,25 @@ class DashboardController extends Controller
 
     public function monthlyTargetData(Request $request)
     {
+        // return [];
         $selectedMonth = $request->input('selectedMonth');
         $startOfMonth = Carbon::parse($selectedMonth)->startOfMonth();
         $endOfMonth = Carbon::parse($selectedMonth)->endOfMonth();
-
+        $currentDate = Carbon::parse($startOfMonth);
+        $startDate = $currentDate->toDateString();
+        $endDate = Carbon::parse($endOfMonth)->toDateString();
+        $planTarget = $this->getDateRangePlanTarget($startDate, $endDate);
+        $getAchieved = $this->getDateRangeAchieve($startDate, $endDate);
         $monthlyData = [];
         $weeklyData = [];
         $weekCounter = 1;
-
-        $currentDate = Carbon::parse($startOfMonth);
-        while ($currentDate <= $endOfMonth) {
+        $period = new \DatePeriod(
+                 new \DateTime($startDate),
+                 new \DateInterval('P1D'),
+                 new \DateTime($endDate)
+            );
+        foreach ($period as $key => $dt) {
+            $today = $dt->format('Y-m-d');
             $dayData = [
                 'floor' => 'Week ' . $weekCounter,
                 'plan' => 0,
@@ -300,19 +383,15 @@ class DashboardController extends Controller
                 'achieved' => 0,
             ];
 
-            $dayData['plan'] = $this->getDailyPlan($currentDate->toDateString());
-            $dayData['target'] = $this->getDailyTarget($currentDate->toDateString());
-            $dayData['achieved'] = $this->getDailyAchieved($currentDate->toDateString());
-
+            $dayData['plan'] = isset($planTarget[$today])?$planTarget[$today]->plan??0:0;
+            $dayData['target'] = isset($planTarget[$today])?$planTarget[$today]->target??0:0;
+            $dayData['achieved'] = $getAchieved[$today]??0;
             $weeklyData[$weekCounter][] = $dayData;
-
-            if ($currentDate->dayOfWeek == Carbon::FRIDAY) {
+            if ($dt->format('w') == Carbon::FRIDAY) {
                 $weekCounter++;
             }
-
-            $currentDate->addDay();
         }
-
+        
         foreach ($weeklyData as $week => $days) {
             $weekPlan = 0;
             $weekTarget = 0;
@@ -331,11 +410,12 @@ class DashboardController extends Controller
                 'achieved' => $weekAchieved,
             ];
         }
-
+        // dd($monthlyData);
         /////////////////////////////// Buyer wise production report /////////////////////////////////////////// 
         $from_date = date('Y-m-01', strtotime($selectedMonth));
         $to_date = date('Y-m-t', strtotime($selectedMonth)); 
-        $query = DB::table('mr_purchase_order as a')
+
+        /*$query = DB::table('mr_purchase_order as a')
             ->select(
                 'e.hr_unit_short_name as unit',
                 'd.b_shortname as buyer',
@@ -367,13 +447,14 @@ class DashboardController extends Controller
             ->whereNotNull('a.po_qty')
             ->whereBetween('a.po_ex_fty', [$from_date, $to_date])
             ->orderBy('b.unit_id', 'asc')
-            ->get();
-
+            ->get();*/
+        $query = [];
+        // dd($query);
         // Generate data for each unit
         $unitOneData = $this->generateUnitData(1, $query);
         $unitTwoData = $this->generateUnitData(2, $query);
         $unitThreeData = $this->generateUnitData(3, $query);
-
+        // dd($unitOneData, $unitTwoData, $unitThreeData);
         return response()->json(["monthlyData" => $monthlyData, "buyerWiseProduction" => $unitOneData, "buyerWiseProduction2" => $unitTwoData, "buyerWiseProduction3" => $unitThreeData, "from_date" => $from_date, "to_date" => $to_date]); 
     }
 

@@ -487,7 +487,7 @@ class ImportDataUpdateController extends Controller
                 'transp_doc_no2' => $request->house_bL ?? null,
                 'comments' => $request->comments ?? null,
             ]);
-            if($import_master->delivery && $import_master->container_unstaff_date && $import_master->provision_status != 1 && in_array($import_master->ship_mode_id,[1,2]))
+            if($import_master->delivery && $import_master->container_unstaff_date && $import_master->provision_status != 1)
             {
                $provision_data =  $this->provision_journal($import_master);
 
@@ -523,6 +523,7 @@ class ImportDataUpdateController extends Controller
             $counter = 0;
             $provision_data = [];
             foreach ($provision_charges as $provision) {
+
                 $json_data = $provision->json_data;
                 $exchangeRateId = '';
                 if($provision->ibct_id == 35)
@@ -673,7 +674,9 @@ class ImportDataUpdateController extends Controller
 
                             }else{
                                 $port_lcl_data = collect($lc_data['containers'])->where('container_type','LCL')->where('ps_type','Port')->first();
+
                                 $tolerance_date = date('Y-m-d',strtotime($import_master->container_unstaff_date.' +'.((int) (collect($port_lcl_data['sizes'])->first()['start_day'] - 1)).' days'));
+
                                 if($import_master->delivery >= $tolerance_date)
                                 {
                                     $start_date = $tolerance_date;
@@ -682,33 +685,34 @@ class ImportDataUpdateController extends Controller
                                     $exchangeRateId = $exchange_rate->id;
                                     $port_lcl_data_size_groups = collect($port_lcl_data['sizes'])->groupBy('size')->first();
                                     $weight_in_ton = number_format($import_master->weight/1000,2,'.','');
-                                    foreach ($port_lcl_data_size_groups as $key => $days) {
-                                        foreach ($days as $day) {
-                                            $end_date = $day['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($start_date.' +'.(count(range($day['start_day'], $day['end_day'])) - 1).' days'));
-                                            $weight = ceil($weight_in_ton/$day['weight']);
-                                            $per_days_cost =  $weight * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->rate);
 
-                                            if($per_days_cost > 0)
+                                    foreach ($port_lcl_data_size_groups as $key => $day) {
+
+                                        $end_date = $day['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($start_date.' +'.(count(range($day['start_day'], $day['end_day'])) - 1).' days'));
+                                        $weight = ceil($weight_in_ton/$day['weight']);
+                                        $per_days_cost =  $weight * ($day['currency'] == 'BDT' ? $day['amount'] : $day['amount'] * $exchange_rate->rate);
+
+                                        if($per_days_cost > 0)
+                                        {
+                                            if($end_date == "∞")
                                             {
-                                                if($end_date == "∞")
+                                                $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                                $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                break;
+                                            }else{
+                                                if($start_date <= $import_master->delivery && $import_master->delivery <= $end_date)
                                                 {
                                                     $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($start_date));
                                                     $total_amount += number_format($total_days * $per_days_cost,2,'.','');
                                                     break;
                                                 }else{
-                                                    if($start_date <= $import_master->delivery && $import_master->delivery <= $end_date)
-                                                    {
-                                                        $total_days = Carbon::parse(date('Y-m-d',strtotime($import_master->delivery.' +1 days')))->diffInDays(Carbon::parse($start_date));
-                                                        $total_amount += number_format($total_days * $per_days_cost,2,'.','');
-                                                        break;
-                                                    }else{
-                                                        $total_days = Carbon::parse(date('Y-m-d',strtotime($end_date.' +1 days')))->diffInDays(Carbon::parse($start_date));
-                                                        $total_amount += number_format($total_days * $per_days_cost,2,'.','');
-                                                        $start_date = date('Y-m-d',strtotime($end_date.' +1 days'));
-                                                    }
+                                                    $total_days = Carbon::parse(date('Y-m-d',strtotime($end_date.' +1 days')))->diffInDays(Carbon::parse($start_date));
+                                                    $total_amount += number_format($total_days * $per_days_cost,2,'.','');
+                                                    $start_date = date('Y-m-d',strtotime($end_date.' +1 days'));
                                                 }
                                             }
                                         }
+
 
                                     }
                                 }

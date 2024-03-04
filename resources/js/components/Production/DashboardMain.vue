@@ -11,17 +11,24 @@
                             <div class="col-md-2">
                                 <div ref="pieChart" style="width: 100%; height: 257px;"></div>
                                 <p class="text-center">Daily - <input type="date" v-model="dailyDate"
-                                        @change.stop="handleDateChange" /></p>
+                                        @change.prevent="handleDateChange" /></p>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-5">
                                 <div ref="barChart" style="width: 100%; height: 257px;"></div>
                                 <p class="text-center">Weekly - <input type="week" v-model="weeklyDate"
-                                        @change.stop="handleWeekChange" /></p>
+                                        @change.prevent="handleWeekChange" /></p>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-5">
                                 <div ref="lineChartMonthly" style="width: 100%; height: 257px;"></div>
+                                <div v-if="loading">
+                                    <center>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </center>
+                                </div>
                                 <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
-                                        @change.stop="getMonthlyData" /></p>
+                                        @change.prevent="getMonthlyData" /></p>
                             </div>
                             <div class="col-md-5">
                                 <ul class="nav nav-tabs" role="tablist">
@@ -82,6 +89,8 @@
                                 </div>
                                 <p class="text-center">Buyer Wise Monthly Production</p>
                             </div>
+                            
+                            
                         </div>
                     </div>
                 </div>
@@ -117,6 +126,10 @@
                     <div class="panel-body">
                         <div class="row">
                             <div class="col-md-6">
+                                <p class="justify-content-between">
+                                    <span>Daily Attendance</span>
+                                    <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
+                                </p>
                                 <table class="table table-striped table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -143,20 +156,6 @@
                                         <tr>
                                             <td>OT</td>
                                             <td>0</td>
-                                            <td class="text-center">{{ manpowerData[2].total_emp[0] }}</td>
-                                            <td class="text-center">{{ manpowerData[2].total_present[0] > 0 ?
-                                                manpowerData[2].total_present[0] : 0 }}</td>
-                                            <td class="text-center">{{ isNaN(manpowerData[2].total_emp[0] -
-                                                manpowerData[2].total_present[0]) ? '0' :
-                                                (manpowerData[2].total_emp[0] - manpowerData[2].total_present[0])
-                                            }}</td>
-                                            <td class="text-center">{{
-                                                calculateAbsentPercent(manpowerData[2].total_emp[0],
-                                                    manpowerData[2].total_present[0]) }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Non OT</td>
-                                            <td>0</td>
                                             <td class="text-center">{{ manpowerData[2].total_emp[1] }}</td>
                                             <td class="text-center">{{ manpowerData[2].total_present[1] > 0 ?
                                                 manpowerData[2].total_present[1] : 0 }}</td>
@@ -167,6 +166,20 @@
                                             <td class="text-center">{{
                                                 calculateAbsentPercent(manpowerData[2].total_emp[1],
                                                     manpowerData[2].total_present[1]) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Non OT</td>
+                                            <td>0</td>
+                                            <td class="text-center">{{ manpowerData[2].total_emp[0] }}</td>
+                                            <td class="text-center">{{ manpowerData[2].total_present[0] > 0 ?
+                                                manpowerData[2].total_present[0] : 0 }}</td>
+                                            <td class="text-center">{{ isNaN(manpowerData[2].total_emp[0] -
+                                                manpowerData[2].total_present[0]) ? '0' :
+                                                (manpowerData[2].total_emp[0] - manpowerData[2].total_present[0])
+                                            }}</td>
+                                            <td class="text-center">{{
+                                                calculateAbsentPercent(manpowerData[2].total_emp[0],
+                                                    manpowerData[2].total_present[0]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
@@ -185,8 +198,10 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <p class="text-center">Daily Attendance - <input type="date" v-model="dailyDateMp"
-                                        @change="getManpowerData" /></p>
+                                <p class="justify-content-between">
+                                    <span>Dept wise Daily Attendance</span>
+                                    <input type="date" v-model="dailyDateDept" @change="getDeptAttnData" class="float-right" />
+                                </p>
                                 <table class="table table-striped table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -236,8 +251,10 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <p class="text-center">Dept wise Daily Attendance - <input type="date" v-model="dailyDateDept"
-                                        @change="getDeptAttnData" /></p>
+                                <p class="justify-content-between">
+                                    <span>Dept wise Daily OT Hour</span>
+                                    <input type="date" v-model="dailyDateOT" @change="getOTData" class="float-right" />
+                                </p>
                                 <table class="table table-striped table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -279,8 +296,6 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <p class="text-center">Dept wise Daily OT Hour - <input type="date" v-model="dailyDateOT"
-                                        @change="getOTData" /></p>
                             </div>
                             <div class="col-md-6">
                                 <div ref="barChartAttn" style="width: 100%; height: 257px;"></div>
@@ -300,18 +315,62 @@
                         <h6>Shipment</h6>
                     </div>
                     <div class="panel-body">
-                        <ul class="speciality-list m-0 p-0">
-                            <li class="d-flex mb-4 align-items-center">
-                                <div class="user-img img-fluid">
-                                    <a href="#" class="iq-bg-danger">
-                                        <i class="las f-18 la-times-circle"></i>
-                                    </a>
-                                </div>
-                                <div class="media-support-info ml-3">
-                                    <h6>No record!</h6>
-                                </div>
-                            </li>
+                        <ul class="nav nav-tabs" role="tablist">
+                        <li v-for="(unit, index) in units" :key="index" class="nav-item bg-custom">
+                            <a :class="{ 'nav-link': true, 'bg-primary text-white active': index === activeTab }"
+                            @click="activeTab = index" role="tab" :href="'#unit-tab-' + index">{{ unit }}</a>
+                        </li>
                         </ul>
+                        <div class="tab-content">
+                            <div v-for="(unit, index) in units" :key="index"
+                                :class="{ 'tab-pane': true, 'fade': index !== activeTab, 'show active': index === activeTab }"
+                                :id="'unit-tab-' + index" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="justify-content-between">
+                                            <span>Daily Production Target</span>
+                                            <span class="float-right">{{ new Date().toLocaleDateString() }}</span>
+                                        </p>
+                                        <table class="table table-striped table-bordered w-100">
+                                            <thead>
+                                                <tr>
+                                                <th class="text-center bg-primary text-white">Unit</th>
+                                                <th class="text-center bg-primary text-white">Target</th>
+                                                <th class="text-center bg-primary text-white">Achieved</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                <td>{{ unit }}</td>
+                                                <td>{{ unit_wise_daily_production_target[index + 1] ?? 0 }}</td>
+                                                <td>{{ unit_wise_daily_production_achieved[index + 1] ?? 0 }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="justify-content-between">
+                                            <span>Monthly Shiped</span>
+                                            <span class="float-right">{{ getMonthName() }}</span>
+                                        </p>
+                                        <table class="table table-striped table-bordered w-100">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center bg-primary text-white">Target</th>
+                                                    <th class="text-center bg-primary text-white">Achieved</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>{{ units_shipment[index + 1].shipped_target_qty || 0 }}</td>
+                                                    <td>{{ units_shipment[index + 1].shipped_achieved_qty || 0 }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>    
+                                </div>    
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -359,13 +418,13 @@
                                 <tr v-for="(item, i) in modalData" :key="i">
                                     <td class="text-center">{{ i + 1 }}</td>
                                     <td class="text-center">{{ item.hr_line_name }}</td>
-                                    <td class="text-center">{{ item.stl_no }}</td>
-                                    <td class="text-center">{{ item.clr_name }}</td>
-                                    <td class="text-right">{{ item.order_code }}</td>
-                                    <td class="text-center">{{ item.po_no }}</td>
-                                    <td class="text-center">{{ item.po_qty }}</td>
+                                    <td class="text-center">{{ item.stl_no || '-' }}</td>
+                                    <td class="text-center">{{ item.clr_name || '-' }}</td>
+                                    <td class="text-right">{{ item.order_code || '-'   }}</td>
+                                    <td class="text-center">{{ item.po_no || '-' }}</td>
+                                    <td class="text-center">{{ item.po_qty || '-' }}</td>
                                     <td class="text-center">{{ item.qty }}</td>
-                                    <td class="text-center">{{ item.po_ex_fty }}</td>
+                                    <td class="text-center">{{ item.po_ex_fty || '-' }}</td>
                                 </tr>
                                 <tr>
                                     <td colspan="6"></td>
@@ -458,13 +517,13 @@
 <script>
 import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart } from 'echarts/charts';
-import { TooltipComponent, GridComponent, TitleComponent, LegendComponent } from 'echarts/components';
+import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent]);
+echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
 
 export default {
     name: "ProductionMain",
-    props: ['plan', 'target', 'achieved', 'weekly_data', 'monthly_effi_data', 'cunit'],
+    props: ['plan', 'target', 'achieved', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target','unit_wise_daily_production_achieved','units_shipment'],
     data() {
         const today = new Date();
         const yesterday = new Date(today);
@@ -565,6 +624,7 @@ export default {
         this.getManpowerData();
         this.getDeptAttnData();
         this.getOTData();
+        console.log("units_shipment", this.units_shipment);
     },
     mounted() {
         this.pieChart();
@@ -578,6 +638,11 @@ export default {
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
+        },
+        getMonthName() {
+            const currentDate = new Date();
+            const options = { month: 'long' };
+            return `${currentDate.toLocaleDateString()} - ${currentDate.toLocaleString('default', options)}`;
         },
         getDeptAttnData() {
             this.deptAttnLoading = true;
@@ -718,6 +783,7 @@ export default {
                     axisLabel: {
                         interval: 0,
                         rotate: 0,
+                        hideOverlap: true
                     },
                 },
                 yAxis: {
@@ -783,15 +849,19 @@ export default {
                     axisLabel: {
                         interval: 0,
                         rotate: 0,
+                        hideOverlap: true
                     },
                 },
                 yAxis: {
                     type: 'value',
+                    position: 'right', // Display y-axis labels on the right side
                     axisLabel: {
                         interval: 0,
                         formatter: function (value) {
                             return '';
-                        }
+                        },
+                        hideOverlap: true,
+                        interval: 1000 // Adjust this value to add space between the values
                     }
                 },
                 legend: {
@@ -800,7 +870,7 @@ export default {
                 series: [
                     {
                         name: 'Plan',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data.map(item => item.plan),
                         itemStyle: {
                             color: '#089bab',
@@ -808,11 +878,23 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
+                            color: '#089bab',
+                            backgroundColor: '#fff',
+                            rotate: 90,
+                            align: 'center',
+                            offset: [0, 7],
+                            formatter: function(params) {
+                                if (params.seriesName === 'Target') {
+                                    return `{target|${params.value}}`;
+                                } else {
+                                    return params.value;
+                                }
+                            }
                         },
                     },
                     {
                         name: 'Target',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data.map(item => item.target),
                         itemStyle: {
                             color: '#ffa500',
@@ -820,6 +902,11 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
+                            color: '#ffa500',
+                            backgroundColor: '#fff',
+                            rotate: 90,
+                            align: 'center',
+                            offset: [0, 7],
                         },
                     },
                     {
@@ -827,11 +914,16 @@ export default {
                         type: 'line',
                         data: line_chart_data.map(item => item.achieved),
                         itemStyle: {
-                            color: '#198754',
+                            color: '#614051',
                         },
                         label: {
                             show: true,
                             position: 'top',
+                            color: '#614051',
+                            backgroundColor: '#fff',
+                            rotate: 90,
+                            align: 'center',
+                            offset: [0, 7],
                         },
                     },
                 ],
@@ -847,7 +939,7 @@ export default {
                     data: bar_chart_data.map(item => item.floor),
                     axisLabel: {
                         interval: 0,
-                        rotate: 0,
+                        rotate: 45,
                     },
                 },
                 yAxis: {
@@ -1182,20 +1274,20 @@ export default {
                     selectedMonth: this.monthlyDate
                 }
             })
-                .then(response => {
-                    this.lineChartMonthly(response.data.monthlyData);
-                    this.buyerWiseProductionData = response.data.buyerWiseProduction
-                    this.unitWiseData = [
-                        { unit: 'MBM', data: response.data.buyerWiseProduction },
-                        { unit: 'CEIL', data: response.data.buyerWiseProduction2 },
-                        { unit: 'AQL', data: response.data.buyerWiseProduction3 },
-                    ];
-                    this.loading = false;
-                })
-                .catch(error => {
-                    console.error('API error:', error);
-                    this.loading = false;
-                });
+            .then(response => {
+                this.lineChartMonthly(response.data.monthlyData);
+                this.buyerWiseProductionData = response.data.buyerWiseProduction
+                this.unitWiseData = [
+                    { unit: 'MBM', data: response.data.buyerWiseProduction },
+                    { unit: 'CEIL', data: response.data.buyerWiseProduction2 },
+                    { unit: 'AQL', data: response.data.buyerWiseProduction3 },
+                ];
+                this.loading = false;
+            })
+            .catch(error => {
+                console.error('API error:', error);
+                this.loading = false;
+            });
         },
         getSummaryData(param1, param2, summaryType) {
             if (summaryType == 'production') {

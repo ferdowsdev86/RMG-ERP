@@ -523,7 +523,7 @@ echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, Can
 
 export default {
     name: "ProductionMain",
-    props: ['plan', 'target', 'achieved', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target','unit_wise_daily_production_achieved','units_shipment'],
+    props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target','unit_wise_daily_production_achieved','units_shipment'],
     data() {
         const today = new Date();
         const yesterday = new Date(today);
@@ -614,9 +614,9 @@ export default {
         const currentDate = new Date();
         this.dailyDateDept = this.formatDate(currentDate);
         this.dailyDateMp = this.formatDate(currentDate);
-        this.pieChartData[0].value = this.target.target || 0;
-        this.pieChartData[1].value = this.achieved.achieved || 0;
-        this.pieChartData[2].value = this.plan.plan || 0;
+        this.pieChartData[0].value = this.daily_block.target || 0;
+        this.pieChartData[1].value = this.daily_block.achieved || 0;
+        this.pieChartData[2].value = this.daily_block.plan || 0;
         this.barChartData = this.weekly_data;
         this.getMonthlyData();
         this.getDailyEfficiency();

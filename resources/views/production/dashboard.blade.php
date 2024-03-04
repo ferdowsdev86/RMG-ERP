@@ -4,9 +4,7 @@
     <div class="main-content">
         <div class="main-content-inner">
             <production-dashboard-main
-                :plan="{{ json_encode($plan) }}"
-                :target="{{ json_encode($target) }}"
-                :achieved="{{ json_encode($achieved) }}"
+                :daily_block="{{ json_encode($dailyBlock) }}"
                 :weekly_data="{{ json_encode($weeklyData) }}"
                 :monthly_effi_data="{{ json_encode($monthlyEffiData) }}"
                 :cunit="{{ json_encode($unit) }}"

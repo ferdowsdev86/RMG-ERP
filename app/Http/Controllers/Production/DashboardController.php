@@ -28,7 +28,7 @@ class DashboardController extends Controller
     {
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
-        $unit = auth()->user()->employee->as_unit_id??1;
+        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
         $plan = $this->getDailyPlan($dailyDate, $unit);
         $target = $this->getDailyTarget($dailyDate, $unit);
         $achieved = $this->getDailyAchieved($dailyDate, $unit);

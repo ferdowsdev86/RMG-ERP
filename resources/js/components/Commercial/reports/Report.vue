@@ -2253,6 +2253,7 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>COUNTRY</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>VSL SAIL DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>BL DATE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE QTY</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE VALUE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RDT</b></td>
@@ -2280,6 +2281,7 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.destination }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.ex_factory_date }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.vessel_sail }}</td>
+                                                        <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.bl_date }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ invoice.qty }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:right;">{{ invoice.value }}</td>
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;text-transform:uppercase;">{{ invoice.rdt }}</td>
@@ -2291,7 +2293,7 @@
                                                 </template>
                                             </template>
                                             <template v-else>
-                                                <td colspan="19" style="border:1px solid black;">
+                                                <td colspan="20" style="border:1px solid black;">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>

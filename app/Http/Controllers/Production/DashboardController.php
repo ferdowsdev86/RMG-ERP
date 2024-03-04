@@ -218,21 +218,22 @@ class DashboardController extends Controller
     
     public function modalSummary(Request $request)
     {
+        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
         if ($request->has('dailyDate') && $request->has('paramName')) {
             $summaryDetails = [];
             $totalQty = 0; 
             switch ($request->paramName) {
                 case 'Achiv.':
                 case 'Achieved':
-                    $summaryDetails = $this->getAchievedSummaryDetails($request->dailyDate);
+                    $summaryDetails = $this->getAchievedSummaryDetails($request->dailyDate, $unit);
                     break;
                 case 'Targ':
                 case 'Target':
-                    $summaryDetails = $this->getTargetSummaryDetails($request->dailyDate);
+                    $summaryDetails = $this->getTargetSummaryDetails($request->dailyDate, $unit);
                     break;
                 case 'Pln.':
                 case 'Plan':
-                    $summaryDetails = $this->getPlanSummaryDetails($request->dailyDate);
+                    $summaryDetails = $this->getPlanSummaryDetails($request->dailyDate, $unit);
                     break;
             } 
             $totalQty = $summaryDetails->sum('qty'); 
@@ -243,10 +244,10 @@ class DashboardController extends Controller
         }
     }
 
-    private function getAchievedSummaryDetails($dailyDate)
+    private function getAchievedSummaryDetails($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         return DB::table('daily_productions as dp')
             ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name')
             ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
@@ -256,7 +257,7 @@ class DashboardController extends Controller
             ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
             ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
             ->where('dp.prod_date', $dailyDate)
-            ->where('dp.hr_unit_id', $defultUnit)
+            ->where('dp.hr_unit_id', $unit)
             ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
             ->where('dp.status', 'Out')
             ->where('dp.prod_qty', '>', 0)
@@ -265,16 +266,16 @@ class DashboardController extends Controller
             ->get();
     }
 
-    private function getTargetSummaryDetails($dailyDate)
+    private function getTargetSummaryDetails($dailyDate, $unit)
     {
         // Fetch target details
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         $targets = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.target_qty as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
             ->where('pt.production_date', $dailyDate)
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.target_qty', '>', 0)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->get();
@@ -309,14 +310,14 @@ class DashboardController extends Controller
         });
     }
 
-    private function getPlanSummaryDetails($dailyDate)
+    private function getPlanSummaryDetails($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         $query = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.plan_target as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.plan_target', '>', 0)
             ->where('pt.opr_id', Line::OPR_SEWING)

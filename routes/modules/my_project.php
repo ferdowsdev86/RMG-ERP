@@ -300,4 +300,7 @@ Route::prefix('pms')->namespace('Myproject')->as('my_project.')->group(function 
 
     Route::get('my-project/{project_id}/project-status', 'ProjectController@projectStatusChart');
     Route::get('my-project/{project_id}/project-status-percentage', 'ProjectController@projectStatusPercentage');
+
+    Route::resource('fund-reference','FundReferenceController');
+    Route::post('fund-reference-data','FundReferenceController@dataTable');
 });

@@ -29,7 +29,6 @@ class CMFileController extends Controller
     {
 
         $unit = DB::table("hr_unit")->get();
-        unset($unit[3],$unit[4],$unit[5],$unit[6]);
         $data['unit'] = $unit;
         $data['banks'] = Bank::where('status', 1)->get();
         $data['cmFile']  = CMFile::with('unit', 'bank')->orderBy('id', 'desc')->get();

@@ -53,6 +53,7 @@ class Project extends Model
         'close_acknowledges',
         'unit_id',
         'project_weightage',
+        'short_name'
     ];
 
     public function portfolio(){

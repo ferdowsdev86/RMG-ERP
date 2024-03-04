@@ -95,7 +95,7 @@ class ProjectSubSubMenuController extends Controller
     {
 
         $allData=ProjectSubSubMenu::leftJoin('project_sub_menus','project_sub_sub_menus.sub_menu_id','=','project_sub_menus.id')
-            ->leftJoin('project_menu','project_sub_menus.menu_id','=','project_menu.id')
+            ->leftJoin('pms.project_menu','project_sub_menus.menu_id','=','project_menu.id')
             ->select('project_sub_sub_menus.*','project_menu.name as menu_name','project_sub_menus.name as sub_menu_name')
             ->where('project_sub_sub_menus.sub_menu_id',$id)->orderBy('project_sub_sub_menus.serial_num','DESC')->paginate(20);
 
@@ -118,7 +118,7 @@ class ProjectSubSubMenuController extends Controller
     public function edit($id)
     {
         $data=ProjectSubSubMenu::leftJoin('project_sub_menus','project_sub_sub_menus.sub_menu_id','=','project_sub_menus.id')
-            ->leftJoin('project_menu','project_sub_menus.menu_id','=','project_menu.id')
+            ->leftJoin('pms.project_menu','project_sub_menus.menu_id','=','project_menu.id')
             ->select('project_sub_sub_menus.*','project_menu.name as menu_name','project_sub_menus.name as sub_menu_name')
             ->where('project_sub_sub_menus.id',$id)->orderBy('project_sub_sub_menus.serial_num','DESC')->first();
 

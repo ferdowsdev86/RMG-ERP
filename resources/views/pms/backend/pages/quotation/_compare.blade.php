@@ -49,6 +49,7 @@
                 <div class="panel panel-body">
                     {!! Form::open(['route' => 'pms.quotation.quotations.cs.compare.store',  'files'=> false, 'id'=>'send-to-management-form', 'class' => '']) !!}
                     <div class="row">
+                        <input type="hidden" name="project_id" value="{{$project_id}}" />
                         @if(isset($quotations[0]))
                         @foreach($quotations as $key=>$quotation)
                         @if($key==0)
@@ -276,7 +277,7 @@
 
                         </div>
                         <div class="modal-footer">
-                            <button type="submit" class="btn btn-success submit-button"><i class="la la-check"></i>&nbsp;Send for Management Approval</button>
+                            <button type="submit" class="btn btn-success submit-button"><i class="la la-check"></i>&nbsp;{{$project_id ? 'Send for Project Manager Approval' : 'Send for Management Approval'}}</button>
                             <a type="button" class="btn btn-danger" href="{{route('pms.quotation.quotations.cs.analysis')}}">Close</a>
                         </div>
                     </div>

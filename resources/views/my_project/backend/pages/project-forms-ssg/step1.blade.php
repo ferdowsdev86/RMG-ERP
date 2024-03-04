@@ -28,7 +28,7 @@
         <label for="project_weightage"><small><strong>Project Weightage (Respect to the program)</strong></small> <strong class="text-danger">*</strong></label>
         <input type="number" name="project_weightage" id="project_weightage" min="0" max="100" onkeyup="minMaxCheck($(this))" class="form-control text-right sectionInput" data-input="recommended" valid-title="Project Weightage" value="{{ $project?$project->project_weightage:100 }}" autofocus>
     </div>
-    
+
 
     <div class="col-md-3 mb-3">
         <label for="sponsor_id"><strong>Sponsor</strong> <strong class="text-danger">*</strong></label>
@@ -80,9 +80,13 @@
         </div>
     </div>
 
-    <div class="col-md-8 mb-3">
+    <div class="col-md-6 mb-3">
         <label for="name"><strong>Project Name</strong> <strong class="text-danger">*</strong></label>
         <input type="text" name="name" id="name" class="form-control sectionInput" data-input="recommended" valid-title="Project Name" value="{{ $project?$project->name:old('name') }}" autofocus>
+    </div>
+    <div class="col-md-2 mb-3">
+        <label for="name"><strong>Short Name</strong> <strong class="text-danger">*</strong></label>
+        <input type="text" name="short_name" id="short_name" class="form-control sectionInput" data-input="recommended" valid-title="Project Short Name" value="{{ $project?$project->short_name:old('short_name') }}" autofocus>
     </div>
     <div class="col-md-4 mb-3">
         <label for="budget"><strong>Project Total Budget (Value)</strong> <strong class="text-danger">*</strong></label>

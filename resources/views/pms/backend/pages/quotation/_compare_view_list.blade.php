@@ -14,7 +14,7 @@
         }
         thead {
             width: calc( 2000px)
-        } 
+        }
         ul {
             list-style: none;
         }
@@ -47,7 +47,7 @@
                    <div class="row">
 
                     <div class="col-md-12">
-
+                        <input type="hidden" name="project_id" value="{{$project_id}}">
                         <div class="panel panel-info">
                             <div class="col-lg-12 invoiceBody">
                                 <div class="invoice-details mt25 row">
@@ -58,11 +58,13 @@
                                     <div class="col-md-6 well">
                                         <ul class="list-unstyled mb0">
                                             <li><strong>{{__('Request Proposal No')}} :</strong> {{$quotation->relRequestProposal->reference_no}}</li>
-                                            <li><strong>Project Name:</strong></li>
+                                            @if($project)
+                                            <li><strong>Project Name: </strong> {{$project->name}}</li>
+                                            @endif
                                         </ul>
                                     </div>
                                     <div class="col-md-6 well">
-                                        <ul class="list-unstyled mb0">
+                                        <ul class="list-unstyled mb0 text-right">
                                             <li><strong>{{__('RFP Provide By')}} :</strong> {{$quotation->relRequestProposal->createdBy->name}}</li>
                                             <li><strong>{{__('RFP Date')}} :</strong> {{date('d-m-Y h:i:s A',strtotime($quotation->relRequestProposal->request_date))}}</li>
                                         </ul>
@@ -75,9 +77,9 @@
                                 <table class="table table-bordered table-hover ">
                                     <thead>
                                         <tr>
-                                            <th colspan="5">Party Name</th>
+                                            <th colspan="5" class="invoiceBody">Party Name</th>
                                             @foreach($quotations as $q_key => $quotation)
-                                            @php 
+                                            @php
                                                 $TS = number_format($quotation->relSuppliers->SupplierRatings->sum('total_score'), 2);
                                                 $TC = $quotation->relSuppliers->SupplierRatings->count();
 
@@ -86,7 +88,7 @@
                                             @endphp
                                             <th class="invoiceBody" colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}">
                                                 <p class="ratings text-dark">
-                                                    <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->id)}}" target="_blank"><span>{{$quotation->relSuppliers->name}} ({{$quotation->relSuppliers->code}})</span></a> 
+                                                    <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->id)}}" target="_blank"><span>{{$quotation->relSuppliers->name}} ({{$quotation->relSuppliers->code}})</span></a>
                                                     @if(in_array($quotation->type,['manual','online']))
                                                     ({!! ratingGenerate($totalScore,$totalCount) !!})
                                                     @endif
@@ -96,7 +98,7 @@
                                                 {{-- <p>
                                                     <div class="form-check">
                                                         <input class="form-check-input" type="checkbox" name="quotation_id" id="is_approved_{{$quotation->id}}" value="{{$quotation->id}}" required>
-                                                        
+
                                                         <label class="form-check-label" for="is_approved_{{$quotation->id}}">
                                                             <strong>Approval</strong>
                                                         </label>
@@ -112,10 +114,12 @@
                                             <th>UOM</th>
                                             <th class="text-center">Qty</th>
                                             @foreach($quotations as $quotation)
+                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') )
                                             <th class="text-center" style="width: 25px">
                                                 <input type="checkbox" name="quotaion_radios" value="{{ $quotation->id }}" class="quotation-radios quotation-radio-{{ $quotation->id }}" data-quotation-id="{{ $quotation->id }}" style="cursor: pointer;transform: scale(1.5, 1.5)">
                                             </th>
-                                            <th class="text-center">Unit Price ({{ $quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '' }})</th>
+                                            @endif
+                                            <th class="text-center" colspan="{{auth()->user()->hasRole('PM') ? 2 : 1}}">Unit Price ({{ $quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '' }})</th>
                                             <th class="text-center">Item Total ({{ $quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '' }})</th>
                                             @if($systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : ''))
                                             <th class="text-center">Item Total ({{ $systemCurrency->code }})</th>
@@ -140,10 +144,12 @@
                                                 $this_prices = ($quotation->relQuotationItems->where('product_id', $item->product_id)->count() > 0 ? collect($quotation->relQuotationItems->where('product_id', $item->product_id)->first()) : false);
                                                 $item_id = $quotation->relQuotationItems->where('product_id', $item->product_id)->first()->id;
                                             @endphp
+                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') )
                                             <td class="text-center">
                                                 <input type="checkbox" name="item_radios[{{ $item->id }}]" value="{{ $item_id }}" class="item-radios item-radio-{{ $quotation->id }} itemized-radio-{{ $item->id }}" data-quotation-id="{{ $quotation->id }}" data-item-id="{{ $item->id }}" style="cursor: pointer;transform: scale(1.5, 1.5);">
                                             </td>
-                                            <td class="text-right">{{number_format(isset($this_prices['unit_price']) ? $this_prices['unit_price'] : 0, 2)}}</td>
+                                            @endif
+                                            <td class="text-right" colspan="{{auth()->user()->hasRole('PM') ? 2 : 1}}">{{number_format(isset($this_prices['unit_price']) ? $this_prices['unit_price'] : 0, 2)}}</td>
                                             <td class="text-right">{{number_format(isset($this_prices['sub_total_price']) ? $this_prices['sub_total_price'] : 0,2)}}</td>
                                             @if($systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : ''))
                                             <td class="text-right">{{number_format(isset($this_prices['sub_total_price']) ? $this_prices['sub_total_price']*exchangeRate($quotation->exchangeRate, $systemCurrency->id) : 0,2)}}</td>
@@ -154,7 +160,7 @@
                                         @php $total_qty += $item->qty; @endphp
                                         @endforeach
                                         @endif
-                                        
+
                                         <tr>
                                             <td colspan="4" class="text-right"><strong>Total</strong></td>
                                             <td class="text-right"><strong>{{$total_qty}}</strong></td>
@@ -211,7 +217,7 @@
                                             <td colspan="5"></td>
                                             @foreach($quotations as $key=>$quotation)
                                             <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}" class="text-left">
-                                                Payment Term: 
+                                                Payment Term:
                                                 <strong>{{ makePaymentTermsString($quotation->supplier_payment_terms_id)}}</strong>
                                             </td>
                                             @endforeach
@@ -341,7 +347,7 @@
                 if(response.success){
                     window.open(response.url, "_parent");
                 }else{
-                   toastr.error(response.message); 
+                   toastr.error(response.message);
                 }
                 button.html(button_content).prop('disabled', false);
             })

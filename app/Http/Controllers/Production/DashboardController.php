@@ -28,12 +28,11 @@ class DashboardController extends Controller
     {
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
-
-        $plan = $this->getDailyPlan($dailyDate);
-        $target = $this->getDailyTarget($dailyDate);
-        $achieved = $this->getDailyAchieved($dailyDate);
-        
         $unit = auth()->user()->employee->as_unit_id??1;
+        $plan = $this->getDailyPlan($dailyDate, $unit);
+        $target = $this->getDailyTarget($dailyDate, $unit);
+        $achieved = $this->getDailyAchieved($dailyDate, $unit);
+        
         // weekInfo
         Carbon::setWeekStartsAt(Carbon::SATURDAY);
         Carbon::setWeekEndsAt(Carbon::FRIDAY);
@@ -112,41 +111,41 @@ class DashboardController extends Controller
         }
     }
 
-    private function getDailyPlan($dailyDate)
+    private function getDailyPlan($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->selectRaw('SUM(pt.plan_target) as plan')
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('plan') ?? 0;
     }
 
-    private function getDailyTarget($dailyDate)
+    private function getDailyTarget($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         // dd($dailyDate, $defultUnit);
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->selectRaw('SUM(pt.target_qty) as target')
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('target') ?? 0;
     }
 
-    private function getDailyAchieved($dailyDate)
+    private function getDailyAchieved($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         return DB::table('daily_productions as x')
             ->selectRaw('SUM(x.prod_qty) as achieve')
             ->where('x.prod_date', $dailyDate)
             ->where('x.mr_operation_type_id', Line::OPR_SEWING)
             ->where('x.status', 'Out')
-            ->where('x.hr_unit_id', $defultUnit)
+            ->where('x.hr_unit_id', $unit)
             ->orderByDesc('x.created_at')
             ->orderByDesc('x.prod_date')
             ->value('achieve') ?? 0;
@@ -406,46 +405,10 @@ class DashboardController extends Controller
                 'achieved' => $weekAchieved,
             ];
         }
-        // dd($monthlyData);
-        /////////////////////////////// Buyer wise production report /////////////////////////////////////////// 
+        
         $from_date = date('Y-m-01', strtotime($selectedMonth));
         $to_date = date('Y-m-t', strtotime($selectedMonth)); 
 
-        /*$query = DB::table('mr_purchase_order as a')
-            ->select(
-                'e.hr_unit_short_name as unit',
-                'd.b_shortname as buyer',
-                'c.stl_no',
-                'b.order_code as order_no',
-                'a.po_no',
-                'b.unit_id',
-                'b.mr_buyer_b_id as b_id',
-                'c.stl_id',
-                'b.order_id',
-                'a.po_id',
-                'a.po_ex_fty',
-                'b.order_delivery_date',
-                'a.po_qty',
-                'b.order_qty',
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing"),
-                DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),
-                DB::raw("(SELECT DATE_FORMAT(dp.packing_date,'%Y-%m-%d') FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1' ORDER BY dp.id ASC LIMIT 1) as po_packing_date"),
-                DB::raw("(SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = a.po_id) as po_ship_qty")
-            )
-            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
-            ->join('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
-            ->join('mr_buyer as d', 'b.mr_buyer_b_id', 'd.b_id')
-            ->join('hr_unit as e', 'b.unit_id', 'e.hr_unit_id')
-            ->whereNotNull('a.po_no')
-            ->whereNotNull('a.po_qty')
-            ->whereBetween('a.po_ex_fty', [$from_date, $to_date])
-            ->orderBy('b.unit_id', 'asc')
-            ->get();*/
-        
-        $query = [];
         $getPacking = DB::table('mbm_production.pr_challan_master as pcm')
             ->select('pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as ship_qty'))
             ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', 'pcc.pr_challan_master_id')

@@ -1938,8 +1938,11 @@ class EmployeeController extends Controller
                 'b.as_doj',
                 'd.hr_department_name',
                 'd.hr_department_name_bn',
+                'hl.hr_line_name',
+                'hl.hr_line_name_bn',
                 'dg.hr_designation_name',
                 'dg.hr_designation_name_bn',
+                'hg.grade_name',
                 's.hr_section_name_bn',
                 's.hr_section_name',
                 'm.med_blood_group',
@@ -1953,7 +1956,9 @@ class EmployeeController extends Controller
             ->leftJoin('hr_unit AS u','u.hr_unit_id', 'b.as_unit_id')
             ->leftJoin('hr_department AS d','d.hr_department_id', 'b.as_department_id')
             ->leftJoin('hr_designation AS dg','dg.hr_designation_id', 'b.as_designation_id')
+            ->leftJoin('hr_grade AS hg','dg.grade_id', 'hg.id')
             ->leftJoin('hr_section AS s','s.hr_section_id', 'b.as_section_id')
+            ->leftJoin('hr_line AS hl','hl.hr_line_id', 'b.as_line_id')
             ->leftJoin('hr_med_info AS m','m.med_as_id', 'b.associate_id')
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())

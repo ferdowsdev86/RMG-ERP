@@ -2086,6 +2086,7 @@ class ReportBuilderController extends Controller
         DB::raw("(SELECT bc.last_ship_date FROM mbmcomm.btb_child as bc WHERE bc.btb_master_id = btb.id AND bc.last_ship_date IS NOT NULL ORDER BY bc.id DESC LIMIT 1) as lsd"),
         )
         ->where('btb.file_id',$file_id)
+        ->whereNull('btb.cancel_date')
         ->orderBy('btb.id','asc')
         ->get();
 

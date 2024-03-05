@@ -345,11 +345,6 @@
                                     // console.log(this.tableData);
                                 this.loading = false;
                                 this.urldata = this.url + "/production-tracking/daily-production-status-new?&" + query;
-                                //   setTimeout(function(){
-                                //   		$('html, body').animate({
-                                //             scrollTop: $("#report").offset().top
-                                //         }, 2000);
-                                //   	}, 400);
                             } else {
                                 this.loading = false;
                                 $.notify(response.data.message, response.data.type);
@@ -370,21 +365,8 @@
             },
             floorWiseTotalVariation(floorData) {
                 return Object.values(floorData).reduce((total, value) => {
-                    if (value.newValue != undefined 
-                            && value.newValue.value != undefined 
-                            && value.newValue.value != undefined
-                            && value.newValue.value[0] != undefined
-                            && value.newValue.value[0].value != undefined
-                            && value.newValue.value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value != undefined
-                            && value.newValue.value[0].value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value[0].value != undefined
-                            && value.newValue.value[0].value[0].value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value[0].value[0].linePlan != undefined) {
-                                return parseInt(total) + parseInt(value.newValue.value[0].value[0].value[0].value[0].lineVariation);
-                        }
-                        return 0;
-                }, 0);
+                    return parseInt(total) + (parseInt(value.out_qty) - parseInt(value.plan_target));
+                }, 0)
             },
 
             grandTotalVariation() {
@@ -408,7 +390,7 @@
             },
             floorWiseTotalIn(floorData) {
                 var floorWiseTotalInSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
-                // this.totalInSummary = parseInt(this.totalInSummary) + parseInt(floorWiseTotalInSum);
+                
                 return floorWiseTotalInSum;
             },
             grandTotalIn() {
@@ -421,7 +403,7 @@
             },
             floorWiseTotalOut(floorData) {
                 var floorWiseTotalOutSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
-                // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
+                
                 return floorWiseTotalOutSum;
             },
             grandTotalOut() {
@@ -437,14 +419,15 @@
                     (total, value) => parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0),
                     0
                 );
+                
                 var avgTotal = parseFloat(avg/floorData.length).toFixed(2);
-                // console.log(avg, floorData.length)
+
                 return avgTotal;
             },
             grandArchEff() {
                 let total = 0;
+                
                 this.tableData.map(floorData => {
-
                     var avg = Object.values(floorData).reduce(
                         (total, value) => parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0),
                         0
@@ -452,33 +435,16 @@
                     total += parseFloat(avg/floorData.length);
                 });
 
-                return total.toFixed(2);
+                return (parseFloat(total) / parseFloat(this.tableData.length)).toFixed(2);
             },
             floorWiseTotalTillTodayIn(floorData) {
-                // console.log(floorData);
-                // floorData.map((d) => {
-                //     console.log(parseInt(d.newValue.value[0].value[0].value[0].value[0].linePlan));
-                // })
-                var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(
+                let floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(
                     (total, value) => {
-                        if (value.newValue != undefined 
-                            && value.newValue.value != undefined 
-                            && value.newValue.value != undefined
-                            && value.newValue.value[0] != undefined
-                            && value.newValue.value[0].value != undefined
-                            && value.newValue.value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value != undefined
-                            && value.newValue.value[0].value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value[0].value != undefined
-                            && value.newValue.value[0].value[0].value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value[0].value[0].linePlan != undefined) {
-                                return parseInt(total) + parseInt(value.newValue.value[0].value[0].value[0].value[0].linePlan);
-                        }
-                        return 0;
+                        return parseInt(total) + parseInt(value.plan_target);
                     },
                     0
                 );
-                // this.totalTillTodayInSummary = parseInt(this.totalTillTodayInSummary) + parseInt(floorWiseTotalTillTodayInSum);
+
                 return floorWiseTotalTillTodayInSum;
             },
             grandTotalTillTodayIn() {
@@ -492,24 +458,11 @@
             floorWiseTotalTillTodayOut(floorData) {
                 var floorWiseTotalTillTodayOutSum = Object.values(floorData).reduce(
                     (total, value) => {
-                        if (value.newValue != undefined 
-                            && value.newValue.value != undefined 
-                            && value.newValue.value != undefined
-                            && value.newValue.value[0] != undefined
-                            && value.newValue.value[0].value != undefined
-                            && value.newValue.value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value != undefined
-                            && value.newValue.value[0].value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value[0].value != undefined
-                            && value.newValue.value[0].value[0].value[0].value[0] != undefined
-                            && value.newValue.value[0].value[0].value[0].value[0].linePlan != undefined) {
-                                return parseInt(total) + parseInt(value.newValue.value[0].value[0].value[0].value[0].lineProduction);
-                        }
-                        return 0;
+                        return parseInt(total) + parseInt(value.out_qty);
                     },
                     0
                 );
-                // this.totalTillTodayOutSummary = parseInt(this.totalTillTodayOutSummary) + parseInt(floorWiseTotalTillTodayOutSum);
+
                 return floorWiseTotalTillTodayOutSum;
             },
             grandTotalTillTodayOut() {
@@ -522,7 +475,6 @@
             },
             floorWiseTotalShortQty(floorData) {
                 var floorWiseTotalShortQtySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0), 0);
-                // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
                 let color = '#25874e';
                 if(floorWiseTotalShortQtySum > 0){
                     color = 'red';
@@ -533,11 +485,7 @@
                 let total = 0;
                 this.tableData.map(floorData => {
                     var floorWiseTotalShortQtySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0), 0);
-                    // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
-                    // let color = '#25874e';
-                    // if(floorWiseTotalShortQtySum > 0){
-                    //     color = 'red';
-                    // }
+                    
                     total += floorWiseTotalShortQtySum;
                 });
 
@@ -545,10 +493,8 @@
                 if(total > 0){
                     color = 'red';
                 }
-
-                console.log(total)
+                
                 return '<b style="color:'+color+'">'+Math.abs(total)+'</b>';
-                // return total;
             },
             
         },

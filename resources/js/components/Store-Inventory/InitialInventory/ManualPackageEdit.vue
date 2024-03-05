@@ -190,6 +190,9 @@
                                             <th scope="col" class="text-center bg-primary">
                                                 <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.lot_no" placeholder="Lot No.">
                                             </th>
+                                            <th scope="col" class="text-center bg-primary">
+                                                <input type="text" class="form-control bg-white text-dark" v-model.trim="btb_filter.shade" placeholder="Shade">
+                                            </th>
                                             <th scope="col" class="text-center bg-primary">Barcode</th>
                                             <th scope="col" class="text-center bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAllManualRoll()' />
@@ -221,6 +224,9 @@
                                             </td>
                                             <td class="text-center">
                                                 <input type="text" v-model="roll.lot_no" :disabled="(['1','2'].includes(roll.result)) ? true : false" class="form-control text-center bg-white" :id="`lot_no_${roll.id}`">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" v-model="roll.shade" class="form-control text-center bg-white" :id="`shade_${roll.id}`" :disabled="!style_checked_rolls.includes(roll.id) ? true : false">
                                             </td>
                                             <td v-if="roll.roll_no" @click="printSlip(roll)" class="text-center">
                                                 <barcode :value="roll.roll_no" tag="svg"
@@ -321,7 +327,7 @@ export default {
                 inv_yds:null,
                 inv_mtr:null,
                 lot_no:null,
-
+                shade: null
             },
             slip_data:{},
             printDialog: false,

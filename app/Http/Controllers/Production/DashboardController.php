@@ -409,14 +409,26 @@ class DashboardController extends Controller
         $from_date = date('Y-m-01', strtotime($selectedMonth));
         $to_date = date('Y-m-t', strtotime($selectedMonth)); 
 
-        $getPacking = DB::table('mbm_production.pr_challan_master as pcm')
-            ->select('pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as ship_qty'))
-            ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', 'pcc.pr_challan_master_id')
-            ->whereBetween('pcm.challan_date', [$from_date, $to_date])
-            ->where('pcm.unit_id', $defultUnit)
-            ->groupBy('pcm.mr_buyer_b_id')
+        // $getPacking = DB::table('mbm_production.pr_challan_master as pcm')
+        //     ->select('pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as ship_qty'))
+        //     ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', 'pcc.pr_challan_master_id')
+        //     ->whereBetween('pcm.challan_date', [$from_date, $to_date])
+        //     ->where('pcm.unit_id', $defultUnit)
+        //     ->groupBy('pcm.mr_buyer_b_id')
+        //     ->get()
+        //     ->pluck('ship_qty', 'mr_buyer_b_id');
+
+        $getPacking = DB::table('mbmcomm.export_child_po_info as po')
+            ->join('mbmcomm.export_master as em','po.export_master_id','em.id')
+            ->join('cm_file as cf','em.file_id','cf.id')
+            ->join('hr_unit as hu','cf.hr_unit','hu.hr_unit_id')
+            ->selectRaw("SUM(po.inv_qty) as ship_qty,hu.hr_unit_id,em.buyer_id, em.buyer_id as mr_buyer_b_id")
+            ->whereBetween('em.ex_factory_date',[$from_date,$to_date])
+            ->where('hu.hr_unit_id', $defultUnit)
+            ->groupBy('em.buyer_id')
             ->get()
             ->pluck('ship_qty', 'mr_buyer_b_id');
+            // dd($getPacking);
 
         $getProduction = DB::table('daily_productions as dp')
             ->select('dp.order_id', 'dp.mr_operation_type_id as opr_id', 'dp.prod_qty', 'o.mr_buyer_b_id as b_id', DB::raw('CONCAT_WS("-", mr_buyer_b_id, mr_operation_type_id) as buyer_opr'))
@@ -426,19 +438,39 @@ class DashboardController extends Controller
             ->where('dp.prod_unit_id', $defultUnit)
             ->get();
         $buyer = buyer_by_id();
-        $getProduction = collect($getProduction)->groupBy('b_id', true)
-            ->map(function($b, $bk)use($getPacking, $buyer){
-                $p = (object)[];
-                $p->buyer_name = $buyer[$bk]->b_shortname;
-                $opr = $b->groupBy('opr_id', true)->map(function($q){
-                    return $q->sum('prod_qty')??0;
-                });
-                $opr[4] = (isset($getPacking[$bk]) && $getPacking[$bk] > 0)?$getPacking[$bk]:0;
-                $p->sum = $opr->sum();
-                $p->opr = $opr;
-                return $p;
-            })->sortByDesc('sum')->values();
-        
+
+        $getProduction = collect($buyer)->map(function($b) use ($getProduction,$getPacking){
+            $buyer = (Object)[];
+            $buyer->b_id = $b->b_id;
+            $buyer->b_shortname = $b->b_shortname;
+            $buyer->cutting = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',1)->sum('prod_qty');//1=Cutting
+            $buyer->sewing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',2)->sum('prod_qty');//2=Sewing
+            $buyer->washing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',9)->sum('prod_qty');//3=Washing
+            $buyer->finishing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',3)->sum('prod_qty');//4=Finishing
+            $buyer->shipment = isset($getPacking[$b->b_id]) ? $getPacking[$b->b_id] : 0;
+            if($buyer->cutting > 0 ||
+            $buyer->sewing > 0 ||
+            $buyer->washing > 0 ||
+            $buyer->finishing > 0 ||
+            $buyer->shipment > 0)
+            {
+                return $buyer;
+            }
+            return null;
+        })->filter()->values();
+        // $getProduction = collect($getProduction)->groupBy('b_id', true)
+        //     ->merge($getPacking)
+        //     ->map(function($b, $bk)use($getPacking, $buyer){
+        //         $p = (object)[];
+        //         $p->buyer_name = $buyer[$bk]->b_shortname;
+        //         $opr = $b->groupBy('opr_id', true)->map(function($q){
+        //             return $q->sum('prod_qty')??0;
+        //         });
+        //         $opr[4] = (isset($getPacking[$bk]) && $getPacking[$bk] > 0)?$getPacking[$bk]:0;
+        //         $p->sum = $opr->sum();
+        //         $p->opr = $opr;
+        //         return $p;
+        //     })->sortByDesc('sum')->values();
         
         return response()->json(["monthlyData" => $monthlyData,"monthlyProd" => $getProduction, "from_date" => $from_date, "to_date" => $to_date]); 
     }

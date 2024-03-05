@@ -514,7 +514,7 @@ class SalaryProcessController extends Controller
                 $aduitHistory['year_month'] = $aduitHistory['year'].'-'.$aduitHistory['month'];
                 if($aduitHistory['stage'] == 2){
                     // provision journal
-                    $this->makeHrSalaryJournal($aduitHistory);
+                    // $this->makeHrSalaryJournal($aduitHistory);
                     // dd($aduitHistory);
                 } else if($aduitHistory['stage'] == 3){
                     // final journal

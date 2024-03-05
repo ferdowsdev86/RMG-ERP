@@ -1671,7 +1671,7 @@ class ReportBuilderController extends Controller
                     ->where('gi.id', $request->challan_id)
                     ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
                     ->get()
-                    ->unique('mr_cat_item_id');
+                    ->unique('value');
                 $data['type'] = 'success';
             }
         } catch (\Exception $e) {

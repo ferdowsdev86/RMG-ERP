@@ -70,6 +70,11 @@
                                                                 <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:#00b0ff !important">RTGS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 6"  class="label label-secondary"  style="background:grey !important;">OTHERS</span>
                                                             </template>
+                                                            <template v-else-if="column.key === 'btb_status'">
+                                                                <button type="button" class="btn btn-sm btn-outline-danger" v-if="row.cancel_date" :title="row.cancel_date">Cancelled</button>
+                                                                <button type="button" class="btn btn-sm btn-outline-warning" v-else-if="row.close_date" :title="row.close_date">Closed</button>
+                                                                <button type="button" class="btn btn-sm btn-outline-success" v-else>Opened</button>
+                                                            </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
@@ -80,9 +85,6 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
-                                                        </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
                                                         </template>
 
                                                         <template v-else-if="column.type === 'action'">
@@ -1245,7 +1247,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Status",
+                        title: "LC Status",
                         type: "text",
                         key: "lc_status",
                         isVisible: true,
@@ -1273,6 +1275,14 @@ export default {
                         title: "Value",
                         type: "text",
                         key: "total_amend_amount",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "BTB Status",
+                        type: "text",
+                        key: "btb_status",
                         isVisible: true,
                         orderable: true,
                         textAlign:'right'

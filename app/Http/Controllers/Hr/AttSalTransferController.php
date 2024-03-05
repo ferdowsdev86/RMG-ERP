@@ -28,7 +28,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        return $this->dataModify();
+        // return $this->dataModify();
     }
 
     public function salaryTransfer()
@@ -195,8 +195,8 @@ class AttSalTransferController extends Controller
             }
         }
         $hour_diff = collect($hour_diff)->sortByDesc('as_id');
-        dd($hour_diff, $data);
-        return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
+        // dd($hour_diff, $data);
+        // return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
         $chunked = array_chunk($data, 300);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){

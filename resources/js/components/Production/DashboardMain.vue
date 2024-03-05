@@ -846,7 +846,7 @@ export default {
                 },
                 series: [
                     {
-                        name: 'Target',
+                        name: 'Plan',
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {

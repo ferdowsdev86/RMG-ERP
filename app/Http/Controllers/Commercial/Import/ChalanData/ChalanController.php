@@ -68,6 +68,7 @@ class ChalanController extends Controller
             ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
             ->where('btb.lc_number', "LIKE", "%{$request->search}%")
             // ->where('btb.btb_type', "!=", 2)
+            ->whereNull('btb.cancel_date')
             ->whereNull('btb.close_date')
             ->orderByDesc('btb.id')
             ->get();

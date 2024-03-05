@@ -239,9 +239,9 @@ class DashboardReportController extends Controller
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                     
                     if($calcResMin == 0 && $d['total_man_hrs'] > 0){
-                        $d['efficiency_percentage'] = ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / $d['total_man_hrs']) * 100??0;
+                        $efficiency_percentage = ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / $d['total_man_hrs']) * 100??0;
                     }else{
-                        $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                        $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                     }
 
                     if (isset($r[0]->po_id) && $r[0]->po_id != '') {
@@ -252,7 +252,10 @@ class DashboardReportController extends Controller
                     } else {
                         $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
                     }
-                    $d['plan_target_efficiency'] = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null; 
+                    $plan_target_efficiency = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
+                     
+                    $d['efficiency_percentage'] = number_format($efficiency_percentage, 2);
+                    $d['plan_target_efficiency'] = number_format($plan_target_efficiency, 2);
                     return $d;
                 })->values();
                 return $a;

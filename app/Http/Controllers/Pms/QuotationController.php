@@ -909,7 +909,6 @@ class QuotationController extends Controller
                     return $query->orderby('id', 'desc');
                 })
                 ->groupBy('request_proposal_id');
-                dd($quotations->get());
             }
 
 

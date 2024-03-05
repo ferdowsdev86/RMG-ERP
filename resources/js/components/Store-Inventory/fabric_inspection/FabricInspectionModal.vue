@@ -178,7 +178,18 @@
                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
                                             Wash {{ wash_index }}
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                        <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
+                                                <label class="custom-control-label" for="checkall">Check all</label>
+                                            </div>
+                                            <div>
+                                                <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"
+                                                :style="{ width: '150px' }" v-model="blukColor"
+                                                :options="Object.values(color)" label="clr_name"
+                                                :reduce="(clr) => clr.clr_id" placeholder="After Color" @input="changeBulkColor"></v-select>
+                                            </div>
+                                            
                                             After Color
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
@@ -270,82 +281,7 @@
                                             </th>
                                         </template>
                                     </tr>
-                                    <!-- <tr>
-                                        <th scope="col" class="text-center bg-primary">
-
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary">
-
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary">
-
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary">
-
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary">
-
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary">
-
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary">
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary">
-
-                                        </th>
-                                        <template v-for="wash_index in number_of_wash">
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                                <input type="number" :id="'common-before-wash-length'"
-                                                    @input="common_before_wash_length_calc(wash_index - 1)"
-                                                    :name="'common-before-wash-length'"
-                                                    class="form-control text-center bg-white"
-                                                    v-model="common_before_wash_length[wash_index - 1]"
-                                                    style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                                <input type="number" :id="'common-before-wash-width'"
-                                                    @input="common_before_wash_width_calc(wash_index - 1)"
-                                                    :name="'common-before-wash-width'"
-                                                    class="form-control text-center bg-white"
-                                                    v-model="common_before_wash_width[wash_index - 1]"
-                                                    style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            </th>
-                                        </template>
-                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                        </th>
-                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                        </th>
-
-                                    </tr> -->
+                                    
                                 </thead>
                                 <tbody>
 
@@ -535,7 +471,8 @@
                                                 {{ wash.shrinkage_width }}
                                             </td>
                                         </template>
-                                        <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'">
+                                        <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="display: inline-flex; justify-content: space-between;">
+                                            <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
                                             <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
                                                 :style="{ width: '150px' }" v-model="row.after_clr_id"
                                                 :options="Object.values(color)" label="clr_name"
@@ -800,6 +737,9 @@ export default {
             current_page:0,
             slip_data: {},
             gate_in_data: {},
+            checkAll: false,
+            checkedRolesForBulkAssignColor: [],
+            blukColor: null,
         };
     },
     props: ["item"],
@@ -868,6 +808,31 @@ export default {
         },
     },
     methods: {
+        changeBulkColor() {
+            let inspectionData = Object.values(this.inspection_data);
+            this.checkedRolesForBulkAssignColor.forEach(rollId => {
+                let index = inspectionData.findIndex(data => {
+                    return data.id == rollId
+                })
+
+                if (index != -1) {
+                    inspectionData[index].after_clr_id = this.blukColor
+                }
+            })
+            this.inspection_data = inspectionData;
+        },
+        checkAllForBulkColorAssign() {
+            this.isCheckAll = !this.isCheckAll;
+            this.checkedRolesForBulkAssignColor = [];
+            if(this.isCheckAll)
+            {
+                Object.values(this.inspection_data).forEach((roll) => {
+                    if(!(this.checkedRolesForBulkAssignColor).includes(roll.id)) {
+                        this.checkedRolesForBulkAssignColor.push(roll.id);
+                    }
+                });
+            }
+        },
         additional_info_modal() {
             this.additionalInfoBtnLoader = false;
 

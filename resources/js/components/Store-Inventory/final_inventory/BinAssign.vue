@@ -66,13 +66,16 @@
                                                 Factory Roll
                                             </th>
                                             <th class="vertical-align" width="140">
-                                                <!-- <input type="text" class="form-control" v-model="searchColor" id="color" placeholder="Color" @input="checkAll"> -->
-                                                Color
+                                                <v-select v-model="search.color" :options="colors" :reduce="item=>item" id="'colors'" placeholder="Color"></v-select>
                                             </th>
                                             <th class="vertical-align" width="80">Inv Yds</th>
                                             <th class="vertical-align" width="80">Act Width</th>
-                                            <th class="vertical-align" width="120">Style</th>
-                                            <th class="vertical-align" width="120">Order</th>
+                                            <th class="vertical-align" width="120">
+                                                <v-select v-model="search.style" :options="styles" :reduce="item=>item" id="'styles'" placeholder="Style""></v-select>
+                                            </th>
+                                            <th class="vertical-align" width="120">
+                                                <v-select v-model="search.order" :options="orders" :reduce="item=>item" id="'orders'" placeholder="Order"></v-select>
+                                            </th>
                                             <th class="vertical-align" width="80">SG</th>
                                             <th class="vertical-align" width="80">Shade</th>
                                         </tr>
@@ -92,37 +95,51 @@
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body" v-if="fields.item.mr_cat_id === '1'">
-                                        <template v-for="value in tableDataList">
+                                        <template v-if="tableDataList.length > 0">
+                                            <template v-for="value in tableDataList">
+                                                <tr>
+                                                    <td class="text-center">
+                                                        <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)'>
+                                                    </td>
+                                                    <td>{{ value.sup_roll_no }}</td>
+                                                    <td>{{ value.roll_no }}</td>
+                                                    <td>{{ value.clr_add_name }}</td>
+                                                    <td>{{ value.inv_yds }}</td>
+                                                    <td>{{ value.act_yds }}</td>
+                                                    <td>{{ value.stl_no }}</td>
+                                                    <td>{{ value.order_code }}</td>
+                                                    <td>{{ value.shrinkage_group }}</td>
+                                                    <td>{{ value.shade }}</td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                        <template v-else>
                                             <tr>
-                                                <td class="text-center">
-                                                    <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)'>
-                                                </td>
-                                                <td>{{ value.sup_roll_no }}</td>
-                                                <td>{{ value.roll_no }}</td>
-                                                <td>{{ value.clr_add_name }}</td>
-                                                <td>{{ value.inv_yds }}</td>
-                                                <td>{{ value.act_yds }}</td>
-                                                <td>{{ value.stl_no }}</td>
-                                                <td>{{ value.order_code }}</td>
-                                                <td>{{ value.shrinkage_group }}</td>
-                                                <td>{{ value.shade }}</td>
+                                                <td colspan="10" class="text-center">No result found!</td>
                                             </tr>
                                         </template>
                                     </tbody>
                                     <tbody v-else>
-                                        <template v-for="value in tableDataList">
+                                        <template v-if="tableDataList.length > 0">
+                                            <template v-for="value in tableDataList">
+                                                <tr>
+                                                    <td class="text-center">
+                                                        <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)'>
+                                                    </td>
+                                                    <td>{{ value.acc_code }}</td>
+                                                    <td>{{ fields.item.label }}</td>
+                                                    <td>{{ value.clr_add_name }}</td>
+                                                    <td>{{ value.stl_no }}</td>
+                                                    <td>{{ value.order_code }}</td>
+                                                    <td>{{ value.qty }}</td>
+                                                </tr>
+                                            </template>    
+                                        </template>
+                                        <template v-else>
                                             <tr>
-                                                <td class="text-center">
-                                                    <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)'>
-                                                </td>
-                                                <td>{{ value.acc_code }}</td>
-                                                <td>{{ fields.item.label }}</td>
-                                                <td>{{ value.clr_add_name }}</td>
-                                                <td>{{ value.stl_no }}</td>
-                                                <td>{{ value.order_code }}</td>
-                                                <td>{{ value.qty }}</td>
+                                                <td colspan="10" class="text-center">No result found!</td>
                                             </tr>
-                                        </template>    
+                                        </template>
                                     </tbody>
                                 </table>
                             </div>
@@ -199,7 +216,15 @@
                 searchSupRoll:'',
                 searchFactoryRoll:'',
                 searchColor:'',
-                warehouse:null
+                warehouse:null,
+                colors: [],
+                styles: [],
+                orders: [],
+                search: {
+                    color: null,
+                    style: null,
+                    order: null,
+                },
             };
         },
         props: ["attributes"],
@@ -220,6 +245,25 @@
                         );
                     });
                 }
+
+                if (this.search.color != null) {
+                    resultArray = resultArray.filter((item) => {
+                        return item.clr_name.includes(this.search.color)
+                    });
+                }
+
+                if (this.search.style != null) {
+                    resultArray = resultArray.filter((item) => {
+                        return item.stl_no.includes(this.search.style)
+                    });
+                }
+
+                if (this.search.order != null) {
+                    resultArray = resultArray.filter((item) => {
+                        return item.order_code.includes(this.search.order)
+                    });
+                }
+
                 return resultArray;
             },
         },
@@ -310,16 +354,32 @@
                 this.resLoading = true;
                 axios.get(this.url+'/store_inventory/reports/challan-inventory', {params:this.fields})
                 .then((response) => {
-                    if(response.data.type === 'error'){
-                        $.notify(response.data.message, response.data.type);
-                    }else{
-                        this.inv_data = response.data.value;
-                        this.itemLoading = false;
-                    }
+                    let data = response.data.value;
+                    
+                    let colors = [];
+                    let styles = [];
+                    let orders = [];
+
+                    data.map(item => {
+                        colors[item.clr_id] = item.clr_name
+                        styles[item.stl_id] = item.stl_no
+                        orders[item.order_id] = item.order_code
+                    });
+
+                    this.colors = Object.values(colors);
+                    this.styles = Object.values(styles);
+                    this.orders = Object.values(orders);
+                    
+                    this.inv_data = response.data.value;
+                    this.itemLoading = false;
+
                     this.resLoading = false;
                 })
                 .catch((error) => {
                     console.log(error);
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error');
+                    }
                     this.errors = true;
                 })
                 .finally(() => {

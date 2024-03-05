@@ -117,17 +117,13 @@
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
-                                                            
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
                                                         </template>
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
-                                                        </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName"
-                                                                :value="row[column.key]" />
                                                         </template>
 
                                                         <template v-else-if="column.type === 'action'">
@@ -439,6 +435,25 @@
                                         </div>
                                         <!-- End :: Lease -->
 
+                                        <div class="col-md-4">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="fields.lc_commission" id="lc_commission" class="form-control text-right">
+                                                <label for="lc_commission">LC Commission (%)</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="fields.acceptance_commission" id="acceptance_commission" class="form-control text-right">
+                                                <label for="acceptance_commission">Acceptance Commission (%)</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="fields.min_charge" id="min_charge" class="form-control text-right">
+                                                <label for="min_charge">Minimum Charge (BDT)</label>
+                                            </div>
+                                        </div>
+
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12 text-right">
@@ -664,6 +679,30 @@ export default {
                         textAlign: 'center'
                     },
                     {
+                        title: "LC Commission (%)",
+                        type: "text",
+                        key: "lc_commission",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Acceptance Commission (%)",
+                        type: "text",
+                        key: "acceptance_commission",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Minimum Charge (BDT)",
+                        type: "text",
+                        key: "min_charge",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",
@@ -816,6 +855,9 @@ export default {
                 lease_acc_id: null,
                 int_exp_acc_id: null,
                 int_lease_liability_acc_id: null,
+                lc_commission: null,
+                acceptance_commission: null,
+                min_charge: null,
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -877,6 +919,9 @@ export default {
                 lease_acc_id: data.lease_acc_id ? parseInt(data.lease_acc_id) : null,
                 int_exp_acc_id: data.int_exp_acc_id ? parseInt(data.int_exp_acc_id) : null,
                 int_lease_liability_acc_id: data.int_lease_liability_acc_id ? parseInt(data.int_lease_liability_acc_id) : null,
+                lc_commission: data.lc_commission,
+                acceptance_commission: data.acceptance_commission,
+                min_charge: data.min_charge,
             };
             this.dialog = true;
             this.modalType = 'Edit';

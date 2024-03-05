@@ -971,7 +971,6 @@ export default {
 
                     // console.log(res);
                     let index = this.results.findIndex(result => result.id == res.id);
-                    // console.log(index)
                     if (index != -1) {
                         this.results[index].is_passed = res.is_passed;
                         this.results[index].result = "Pass";

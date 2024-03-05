@@ -110,12 +110,26 @@
                         <div class="row">
                             <div class="col-md-2">
                                 <div ref="EfficiencyPieChart" style="width: 100%; height: 257px;"></div>
+                                <div v-if="thirdLoading">
+                                    <center>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </center>
+                                </div>
                                 <p class="text-center">Daily Target vs Achieved Efficiency</p>
                                 <p class="text-center"><input type="date" v-model="dailyDate" @change="handleDateChange" />
                                 </p>
                             </div>
                             <div class="col-md-10">
                                 <div ref="lineChartMonthlyEffi" style="width: 100%; height: 257px;"></div>
+                                <div v-if="fourthLoading">
+                                    <center>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </center>
+                                </div>
                                 <p class="text-center">Target vs Achieved Effi. Monthly</p>
                                 <p class="text-center"><input type="month" v-model="monthlyDate"
                                         @change="getMonthlyEfficiency" /></p>
@@ -322,7 +336,7 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-6">
+                            <!-- <div class="col-md-6">
                                 <p class="justify-content-between">
                                     <span>Daily Production Target</span>
                                     <span class="float-right">{{ new Date().toLocaleDateString() }}</span>
@@ -343,8 +357,8 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                            </div>
-                            <div class="col-md-6">
+                            </div> -->
+                            <div class="col-md-12">
                                 <p class="justify-content-between">
                                     <span>Monthly Shiped</span>
                                     <span class="float-right">{{ getMonthName() }}</span>
@@ -352,12 +366,14 @@
                                 <table class="table table-striped table-bordered w-100">
                                     <thead>
                                         <tr>
+                                            <th class="text-center bg-primary text-white">Unit</th>
                                             <th class="text-center bg-primary text-white">Target</th>
                                             <th class="text-center bg-primary text-white">Achieved</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
+                                            <td>{{ units_shipment[selectedUnit].unit_name }}</td>
                                             <td>{{ units_shipment[selectedUnit].shipped_target_qty }}</td>
                                             <td>{{ units_shipment[selectedUnit].shipped_achieved_qty }}</td>
                                         </tr>
@@ -563,7 +579,7 @@ export default {
                 target: 0,
                 achieved: 0
             })),
-            lineChartDataMonthlyEffi: Array.from({ length: 30 }, (_, index) => ({
+            lineChartDataMonthlyEffi: Array.from({ length: 31 }, (_, index) => ({
                 floor: (index + 1).toString(),
                 target: 0,
                 achieved: 0
@@ -613,6 +629,8 @@ export default {
             ],
             firstLoading: false,
             secondLoading: false,
+            thirdLoading: false,
+            fourthLoading: false,
         };
     },
     created() {
@@ -644,6 +662,7 @@ export default {
             this.getWeeklyData();
             this.getMonthlyData();
             this.getDailyEfficiency();
+            this.getMonthlyEfficiency();
             this.getManpowerData();
         },
         handleWeekChange(e) {
@@ -748,9 +767,10 @@ export default {
             });
         },
         getMonthlyEfficiency() {
+            this.fourthLoading = true;
             axios.get('production/monthly-efficiency-data', {
                 params: {
-                    unit_id: this.cunit,
+                    unit_id: this.selectedUnit,
                     selectedMonth: this.monthlyDate
                 }
             })
@@ -766,34 +786,44 @@ export default {
                     this.lineChartDataMonthlyEffi[index].achieved = dataPoint.achieved || "0";
                 });
                 this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
+                this.fourthLoading = false;
             })
             .catch(error => {
                 console.error('API error:', error);
+                this.fourthLoading = false;
             });
         },
         getDailyEfficiency() {
+            this.thirdLoading = true;
             axios.get('production/daily-efficiency-data', {
                 params: {
-                    unit_id: this.cunit,
+                    unit_id: this.selectedUnit,
                     production_date: this.dailyDate
                 }
             })
-                .then(response => {
-                    let outPut = response.data.value ? Object.values(response.data.value) : [];
-                    this.efficiencyData = outPut;
-                    this.efficiencyPieChartData[1].value = response.data.target || 0;
-                    this.efficiencyPieChartData[0].value = response.data.achieved || 0;
-                    this.EfficiencyPieChart(this.efficiencyPieChartData);
-                })
-                .catch(error => {
-                    console.error('API error:', error);
-                });
+            .then(response => {
+                let outPut = response.data.value ? Object.values(response.data.value) : [];
+                this.efficiencyData = outPut;
+                this.efficiencyPieChartData[1].value = response.data.target || 0;
+                this.efficiencyPieChartData[0].value = response.data.achieved || 0;
+                this.EfficiencyPieChart(this.efficiencyPieChartData);
+                this.thirdLoading = false;
+            })
+            .catch(error => {
+                console.error('API error:', error);
+                this.thirdLoading = false;
+            });
         },
 
         lineChartMonthlyEffi(line_chart_data_effi) {
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
             const options = {
+                grid: {
+                    left: 5,
+                    right: 5,
+                    bottom: 40
+                },
                 xAxis: {
                     type: 'category',
                     data: line_chart_data_effi.map(item => item.floor),
@@ -817,18 +847,6 @@ export default {
                 },
                 series: [
                     {
-                        name: 'Plan',
-                        type: 'line',
-                        data: line_chart_data_effi.map(item => item.plan),
-                        itemStyle: {
-                            color: this.colorPlan,
-                        },
-                        label: {
-                            show: true,
-                            position: 'top',
-                        },
-                    },
-                    {
                         name: 'Target',
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.target),
@@ -838,6 +856,11 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
+                            color: '#000',
+                            backgroundColor: '#fff',
+                            rotate: 45,
+                            align: 'center',
+                            offset: [0, 7],
                         },
                     },
                     {
@@ -850,6 +873,11 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
+                            color: '#000',
+                            backgroundColor: '#fff',
+                            rotate: 45,
+                            align: 'center',
+                            offset: [0, 7],
                         },
                     },
                 ],
@@ -1216,7 +1244,7 @@ export default {
                         label: {
                             show: true,
                             formatter: params => {
-                                return `${params.name} : ${params.value} %`;
+                                return `${params.value} %`;
                             },
                             position: 'inside',
                         },
@@ -1227,7 +1255,7 @@ export default {
                                 shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                        color: ['#ffa500', '#198754', '#089bac']
+                        color: [this.colorAchieved, this.colorTarget]
                     },
                 ],
             };

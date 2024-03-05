@@ -324,7 +324,7 @@ class DashboardReportController extends Controller
         $data['value'] = $line_target_data;
         $data['target_old'] = number_format($planTargetEffi, 2);
         $data['achieved'] = number_format($avgEffi, 2);
-        $data['target'] = $plan;
+        $data['target'] = $plan > 0 ? number_format($plan, 2) : 0;
         return $data;
     }
 

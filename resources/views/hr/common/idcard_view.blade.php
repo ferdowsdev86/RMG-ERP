@@ -122,13 +122,16 @@
                 <td colspan="2" style="text-align: center;">
                     <strong style="display:block;font-size:10px;font-weight:700"> {{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</strong>
                     <strong style="display:block;font-size:9px">পদবীঃ {{$associate->hr_designation_name_bn?$associate->hr_designation_name_bn:null}}</strong>
+                    @if($associate->as_unit_id == 3)
+                    <strong style="display:block;font-size:9px">গ্রেডঃ {{ eng_to_bn($associate->grade_name) }}, লাইনঃ {{ $associate->hr_line_name }}</strong>
+                    @endif
                     <strong style="display:block;font-size:9px;">সেকশনঃ {{($associate->hr_section_name_bn?$associate->hr_section_name_bn:null)}}</strong>
-                    <strong style="display:block;font-size:9px;">বিভাগ {{($associate->hr_department_name_bn?$associate->hr_department_name_bn:null)}}</strong>
+                    <strong style="display:block;font-size:9px;">বিভাগঃ {{($associate->hr_department_name_bn?$associate->hr_department_name_bn:null)}}</strong>
                     <strong style="display:block;font-size:9px">যোগদানের তারিখ: 
                         {{str_replace($position, $bnValue, (date("d M, Y", strtotime($associate->as_doj))))}} ইং
 
                     </strong>
-                    @if(!in_array($associate->as_unit_id, [1,4,5,9]))
+                    @if(!in_array($associate->as_unit_id, [1,3,4,5,9]))
                     <strong style="display:block;font-size:9px;">পূর্বের আইডিঃ {{($associate->as_oracle_code?$associate->as_oracle_code:null)}}</strong>
                     @endif
                 </td>
@@ -151,6 +154,7 @@
                     <div style="display: flex;justify-content: space-between;">
                         
                         <div style="text-align: left;padding-left: 5px;padding-top: 25px;width: 50%;">
+                            <br>
                             <strong style="font-size:9px;;">শ্রমিকের স্বাক্ষর</strong>
                         </div>
                         <div style="text-align: center;padding-right:5px;">

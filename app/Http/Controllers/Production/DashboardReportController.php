@@ -239,9 +239,9 @@ class DashboardReportController extends Controller
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                     
                     if($calcResMin == 0 && $d['total_man_hrs'] > 0){
-                        $d['efficiency_percentage'] = ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / $d['total_man_hrs']) * 100??0;
+                        $efficiency_percentage = ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / $d['total_man_hrs']) * 100??0;
                     }else{
-                        $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                        $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                     }
 
                     if (isset($r[0]->po_id) && $r[0]->po_id != '') {
@@ -252,7 +252,10 @@ class DashboardReportController extends Controller
                     } else {
                         $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
                     }
-                    $d['plan_target_efficiency'] = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null; 
+                    $plan_target_efficiency = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
+                     
+                    $d['efficiency_percentage'] = number_format($efficiency_percentage, 2);
+                    $d['plan_target_efficiency'] = number_format($plan_target_efficiency, 2);
                     return $d;
                 })->values();
                 return $a;
@@ -311,26 +314,44 @@ class DashboardReportController extends Controller
             return $carry + $item;
         }, 0);
 
-        $avgEffi = ($totalManPowers != 0) ? ($totalDaySah / $totalManPowers) : 0; 
+        $avgEffi = ($totalManPowers != 0) ? ($totalDaySah / $totalManPowers) : 0;
+        $monthYear = Carbon::parse($production_date)->format('Y-m');
+        $plan = DB::table('cuttingedgedb.line_loading_plan as llp')
+        ->select("llt.plan_target", "llt.plan_date", "llp.plan_eff")
+        ->join('line_loading_target as llt', 'llp.id', 'llt.line_loading_id')
+        ->where('llp.unit_id', $unit_id)
+        ->where('llt.plan_date', $production_date)
+        ->where('llp.plan_month_year', $monthYear)
+        // ->groupBy('llp.line_id')
+        ->avg('plan_eff');
         $data['value'] = $line_target_data;
-        $data['target'] = number_format($planTargetEffi, 2);
+        $data['target_old'] = number_format($planTargetEffi, 2);
         $data['achieved'] = number_format($avgEffi, 2);
+        $data['target'] = $plan > 0 ? number_format($plan, 2) : 0;
         return $data;
     }
 
     public function monthlyEfficiencyData(Request $request)
     {
-        $selectedMonth = $request->selectedMonth;
+        $selectedMonth = $request->input('selectedMonth');
+        if (!Carbon::parse($selectedMonth)->isValid()) {
+            return response()->json(['error' => 'Invalid date selected.'], 400);
+        }
         $startOfMonth = Carbon::parse($selectedMonth)->startOfMonth();
-        $endOfMonth = Carbon::parse($selectedMonth)->endOfMonth(); 
+        $endOfMonth = Carbon::parse($selectedMonth)->endOfMonth();
         $monthlyData = [];
-        $currentDate = Carbon::parse($startOfMonth);
-        $unit = auth()->user()->employee->as_unit_id??1;
+        $unit = $request->input('unit_id', auth()->user()->employee->as_unit_id);
+
+        $currentDate = clone $startOfMonth;
         while ($currentDate <= $endOfMonth) {
-            $dayData = $this->line_target_data(2, $currentDate->toDateString());
+            $dayData = $this->line_target_data($unit, $currentDate->toDateString());
+            if (!$dayData) {
+                $dayData = [];
+            }
             $monthlyData[] = $dayData;
             $currentDate->addDay();
         }
+
         return response()->json($monthlyData);
     }
 

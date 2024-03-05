@@ -801,41 +801,39 @@ export default {
 
 
         },
-        save(){
+        save() {
             let self = this;
             let flag = true;
-            if(!self.fabricInputs.fabric_length){
+            if(!self.fabricInputs.fabric_length) {
                 flag = false;
                 $.notify('Fabric length is required','error');
             }
-            if(!self.fabricInputs.fabric_width_first){
+            if(!self.fabricInputs.fabric_width_first) {
                 flag = false;
                 $.notify('Fabric first width is required','error');
             }
-            if(!self.fabricInputs.fabric_width_middle){
+            if(!self.fabricInputs.fabric_width_middle) {
                 flag = false;
                 $.notify('Fabric middle width is required','error');
             }
-            if(!self.fabricInputs.fabric_width_last){
+            if(!self.fabricInputs.fabric_width_last) {
                 flag = false;
                 $.notify('Fabric last width is required','error');
             }
-            if(!self.fabricInputs.inspection_date){
+            if(!self.fabricInputs.inspection_date) {
                 flag = false;
                 $.notify('Inspection date is required','error');
             }
-            if(!parseInt(self.fabricInputs.total_point) > 0)
-            {
+            if(!parseInt(self.fabricInputs.total_point) > 0) {
                 flag = false;
                 $.notify('Please add at least one defect point','error');
             }
 
-            if(flag){
+            if(flag) {
                 axios
-                .post(`/store_inventory/inspection/four-point-inspection/store`,self.fabricInputs)
+                .post(`/store_inventory/inspection/four-point-inspection/store`, self.fabricInputs)
                 .then(res => {
-                    if(res.data.type == 'success')
-                    {
+                    if(res.data.type == 'success') {
                         self.getData();
                         self.barcode = '';
                         self.fabricEditModal = false;
@@ -843,6 +841,7 @@ export default {
                             self.$refs.barcode.focus()
                         }, 400);
                     }
+
                     $.notify(res.data.message,res.data.type);
                 })
                 .catch(e => {

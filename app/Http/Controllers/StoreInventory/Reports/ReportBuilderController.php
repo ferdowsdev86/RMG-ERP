@@ -1671,7 +1671,7 @@ class ReportBuilderController extends Controller
                     ->where('gi.id', $request->challan_id)
                     ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
                     ->get()
-                    ->unique('mr_cat_item_id');
+                    ->unique('value');
                 $data['type'] = 'success';
             }
         } catch (\Exception $e) {
@@ -1741,10 +1741,13 @@ class ReportBuilderController extends Controller
             $data['value'] = $invData;
             // $data['input'] = $request->all();
             $data['type'] = 'success';
+
+            return response()->json($data);
             
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();        
+            $data['message'] = $e->getMessage();    
+
+            return response()->json($data, 400);    
         }
-        return response()->json($data);
     }
 }

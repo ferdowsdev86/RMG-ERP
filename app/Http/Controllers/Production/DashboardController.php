@@ -28,14 +28,20 @@ class DashboardController extends Controller
     {
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
-
-        $plan = $this->getDailyPlan($dailyDate);
-        $target = $this->getDailyTarget($dailyDate);
-        $achieved = $this->getDailyAchieved($dailyDate);
+        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
+        $plan = $this->getDailyPlan($dailyDate, $unit);
+        $target = $this->getDailyTarget($dailyDate, $unit);
+        $achieved = $this->getDailyAchieved($dailyDate, $unit);
         
-        $unit = auth()->user()->employee->as_unit_id??1;
-
-        $weeklyData = $this->getWeeklyData();
+        // weekInfo
+        Carbon::setWeekStartsAt(Carbon::SATURDAY);
+        Carbon::setWeekEndsAt(Carbon::FRIDAY);
+        $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
+        $endOfWeek = Carbon::now()->endOfWeek()->toDateString();
+        $currentWeekDate = Carbon::parse($startOfWeek);
+        $curStartDate = $currentWeekDate->toDateString();
+        $curEndDate = Carbon::parse($endOfWeek)->toDateString();
+        $weeklyData = $this->getWeeklyData($unit, $curStartDate, $curEndDate);
         
         $monthlyEffiData = $this->line_target_data();
 
@@ -78,13 +84,12 @@ class DashboardController extends Controller
         ];
         $received_shipped = $this->receivable_vs_shipped_report($input);
 
-        $unitsShipment = collect($units)->map(function($q) use ($unitWiseDailyProductionTarget,$unitWiseDailyProductionAchieved,$received_shipped){
-        
+        $unitsShipment = collect($units)->map(function($q) use ($unitWiseDailyProductionTarget,$unitWiseDailyProductionAchieved,$received_shipped){ 
             $q->daily_target = isset($unitWiseDailyProductionTarget[$q->unit_id]) ? $unitWiseDailyProductionTarget[$q->unit_id] : 0;
             $q->daily_achieved = isset($unitWiseDailyProductionAchieved[$q->unit_id]) ? $unitWiseDailyProductionAchieved[$q->unit_id] : 0;
-            $q->shipped_target_qty = isset($received_shipped['unit_wise'][$q->unit_name]) ? $received_shipped['unit_wise'][$q->unit_name]->target_qty : 0;
-            $q->shipped_achieved_qty = isset($received_shipped['unit_wise'][$q->unit_name]) ? $received_shipped['unit_wise'][$q->unit_name]->shipped_qty : 0;
-            return $q;
+            $q->shipped_target_qty = isset($received_shipped['target_data'][$q->unit_id]) ? $received_shipped['target_data'][$q->unit_id]->target : 0;
+            $q->shipped_achieved_qty = isset($received_shipped['achieved_data'][$q->unit_id]) ? $received_shipped['achieved_data'][$q->unit_id]->achieved : 0;
+            return  $q;
         });
 
         // dd($unitsShipment);
@@ -106,60 +111,51 @@ class DashboardController extends Controller
         }
     }
 
-    private function getDailyPlan($dailyDate)
+    private function getDailyPlan($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->selectRaw('SUM(pt.plan_target) as plan')
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('plan') ?? 0;
     }
 
-    private function getDailyTarget($dailyDate)
+    private function getDailyTarget($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         // dd($dailyDate, $defultUnit);
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->selectRaw('SUM(pt.target_qty) as target')
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('target') ?? 0;
     }
 
-    private function getDailyAchieved($dailyDate)
+    private function getDailyAchieved($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         return DB::table('daily_productions as x')
             ->selectRaw('SUM(x.prod_qty) as achieve')
             ->where('x.prod_date', $dailyDate)
             ->where('x.mr_operation_type_id', Line::OPR_SEWING)
             ->where('x.status', 'Out')
-            ->where('x.hr_unit_id', $defultUnit)
+            ->where('x.hr_unit_id', $unit)
             ->orderByDesc('x.created_at')
             ->orderByDesc('x.prod_date')
             ->value('achieve') ?? 0;
     }
 
-    private function getWeeklyData()
+    private function getWeeklyData($unit, $startDate, $endDate)
     {
-
-        Carbon::setWeekStartsAt(Carbon::SATURDAY);
-        Carbon::setWeekEndsAt(Carbon::FRIDAY);
-        $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
-        $endOfWeek = Carbon::now()->endOfWeek()->toDateString();
         $weeklyData = [];
-        $currentDate = Carbon::parse($startOfWeek);
-        // $weeklyPlan = $this->getWeeklyPlan($currentDate->toDateString(), Carbon::parse($endOfWeek)->toDateString());
-        $startDate = $currentDate->toDateString();
-        $endDate = Carbon::parse($endOfWeek)->toDateString();
-        $weeklyPlanTarget = $this->getDateRangePlanTarget($startDate, $endDate);
-        $weeklyAchieved = $this->getDateRangeAchieve($startDate, $endDate);
+        $weeklyPlanTarget = $this->getDateRangePlanTarget($unit, $startDate, $endDate);
+        $weeklyAchieved = $this->getDateRangeAchieve($unit, $startDate, $endDate);
 
         $period = new \DatePeriod(
                  new \DateTime($startDate),
@@ -193,12 +189,11 @@ class DashboardController extends Controller
             ->pluck('plan', 'production_date');
     }
 
-    public function getDateRangePlanTarget($startDate, $endDate)
+    public function getDateRangePlanTarget($unit, $startDate, $endDate)
     {
-        $defultUnit = 2;
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->select('production_date', DB::raw('SUM(plan_target) as plan'), DB::raw('SUM(target_qty) as target'))
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->whereBetween('pt.production_date', [$startDate, $endDate])
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->groupBy('production_date')
@@ -206,16 +201,14 @@ class DashboardController extends Controller
             ->keyBy('production_date');
     }
 
-    public function getDateRangeAchieve($startDate, $endDate)
+    public function getDateRangeAchieve($unit, $startDate, $endDate)
     {
-        // dd($startDate, $endDate);
-        $defultUnit = 2;
         return DB::table('daily_productions as x')
             ->select('prod_date', DB::raw('SUM(x.prod_qty) as achieve'))
             ->whereBetween('x.prod_date', [$startDate, $endDate])
             ->where('x.mr_operation_type_id', Line::OPR_SEWING)
             ->where('x.status', 'Out')
-            ->where('x.hr_unit_id', $defultUnit)
+            ->where('x.hr_unit_id', $unit)
             ->groupBy('prod_date')
             ->get()
             ->pluck('achieve', 'prod_date');
@@ -223,21 +216,22 @@ class DashboardController extends Controller
     
     public function modalSummary(Request $request)
     {
+        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
         if ($request->has('dailyDate') && $request->has('paramName')) {
             $summaryDetails = [];
             $totalQty = 0; 
             switch ($request->paramName) {
                 case 'Achiv.':
                 case 'Achieved':
-                    $summaryDetails = $this->getAchievedSummaryDetails($request->dailyDate);
+                    $summaryDetails = $this->getAchievedSummaryDetails($request->dailyDate, $unit);
                     break;
                 case 'Targ':
                 case 'Target':
-                    $summaryDetails = $this->getTargetSummaryDetails($request->dailyDate);
+                    $summaryDetails = $this->getTargetSummaryDetails($request->dailyDate, $unit);
                     break;
                 case 'Pln.':
                 case 'Plan':
-                    $summaryDetails = $this->getPlanSummaryDetails($request->dailyDate);
+                    $summaryDetails = $this->getPlanSummaryDetails($request->dailyDate, $unit);
                     break;
             } 
             $totalQty = $summaryDetails->sum('qty'); 
@@ -248,10 +242,10 @@ class DashboardController extends Controller
         }
     }
 
-    private function getAchievedSummaryDetails($dailyDate)
+    private function getAchievedSummaryDetails($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         return DB::table('daily_productions as dp')
             ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name')
             ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
@@ -261,7 +255,7 @@ class DashboardController extends Controller
             ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
             ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
             ->where('dp.prod_date', $dailyDate)
-            ->where('dp.hr_unit_id', $defultUnit)
+            ->where('dp.hr_unit_id', $unit)
             ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
             ->where('dp.status', 'Out')
             ->where('dp.prod_qty', '>', 0)
@@ -270,16 +264,16 @@ class DashboardController extends Controller
             ->get();
     }
 
-    private function getTargetSummaryDetails($dailyDate)
+    private function getTargetSummaryDetails($dailyDate, $unit)
     {
         // Fetch target details
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         $targets = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.target_qty as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
             ->where('pt.production_date', $dailyDate)
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.target_qty', '>', 0)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->get();
@@ -314,14 +308,14 @@ class DashboardController extends Controller
         });
     }
 
-    private function getPlanSummaryDetails($dailyDate)
+    private function getPlanSummaryDetails($dailyDate, $unit)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        $defultUnit = 2;
+        // $defultUnit = 2;
         $query = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.plan_target as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
-            ->where('pt.hr_unit_id', $defultUnit)
+            ->where('pt.hr_unit_id', $unit)
             ->where('pt.production_date', $dailyDate)
             ->where('pt.plan_target', '>', 0)
             ->where('pt.opr_id', Line::OPR_SEWING)
@@ -357,6 +351,7 @@ class DashboardController extends Controller
 
     public function monthlyTargetData(Request $request)
     {
+        $defultUnit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
         // return [];
         $selectedMonth = $request->input('selectedMonth');
         $startOfMonth = Carbon::parse($selectedMonth)->startOfMonth();
@@ -364,8 +359,8 @@ class DashboardController extends Controller
         $currentDate = Carbon::parse($startOfMonth);
         $startDate = $currentDate->toDateString();
         $endDate = Carbon::parse($endOfMonth)->toDateString();
-        $planTarget = $this->getDateRangePlanTarget($startDate, $endDate);
-        $getAchieved = $this->getDateRangeAchieve($startDate, $endDate);
+        $planTarget = $this->getDateRangePlanTarget($defultUnit, $startDate, $endDate);
+        $getAchieved = $this->getDateRangeAchieve($defultUnit, $startDate, $endDate);
         $monthlyData = [];
         $weeklyData = [];
         $weekCounter = 1;
@@ -410,52 +405,74 @@ class DashboardController extends Controller
                 'achieved' => $weekAchieved,
             ];
         }
-        // dd($monthlyData);
-        /////////////////////////////// Buyer wise production report /////////////////////////////////////////// 
+        
         $from_date = date('Y-m-01', strtotime($selectedMonth));
         $to_date = date('Y-m-t', strtotime($selectedMonth)); 
 
-        /*$query = DB::table('mr_purchase_order as a')
-            ->select(
-                'e.hr_unit_short_name as unit',
-                'd.b_shortname as buyer',
-                'c.stl_no',
-                'b.order_code as order_no',
-                'a.po_no',
-                'b.unit_id',
-                'b.mr_buyer_b_id as b_id',
-                'c.stl_id',
-                'b.order_id',
-                'a.po_id',
-                'a.po_ex_fty',
-                'b.order_delivery_date',
-                'a.po_qty',
-                'b.order_qty',
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing"),
-                DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),
-                DB::raw("(SELECT DATE_FORMAT(dp.packing_date,'%Y-%m-%d') FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1' ORDER BY dp.id ASC LIMIT 1) as po_packing_date"),
-                DB::raw("(SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = a.po_id) as po_ship_qty")
-            )
-            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
-            ->join('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
-            ->join('mr_buyer as d', 'b.mr_buyer_b_id', 'd.b_id')
-            ->join('hr_unit as e', 'b.unit_id', 'e.hr_unit_id')
-            ->whereNotNull('a.po_no')
-            ->whereNotNull('a.po_qty')
-            ->whereBetween('a.po_ex_fty', [$from_date, $to_date])
-            ->orderBy('b.unit_id', 'asc')
-            ->get();*/
-        $query = [];
-        // dd($query);
-        // Generate data for each unit
-        $unitOneData = $this->generateUnitData(1, $query);
-        $unitTwoData = $this->generateUnitData(2, $query);
-        $unitThreeData = $this->generateUnitData(3, $query);
-        // dd($unitOneData, $unitTwoData, $unitThreeData);
-        return response()->json(["monthlyData" => $monthlyData, "buyerWiseProduction" => $unitOneData, "buyerWiseProduction2" => $unitTwoData, "buyerWiseProduction3" => $unitThreeData, "from_date" => $from_date, "to_date" => $to_date]); 
+        // $getPacking = DB::table('mbm_production.pr_challan_master as pcm')
+        //     ->select('pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as ship_qty'))
+        //     ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', 'pcc.pr_challan_master_id')
+        //     ->whereBetween('pcm.challan_date', [$from_date, $to_date])
+        //     ->where('pcm.unit_id', $defultUnit)
+        //     ->groupBy('pcm.mr_buyer_b_id')
+        //     ->get()
+        //     ->pluck('ship_qty', 'mr_buyer_b_id');
+
+        $getPacking = DB::table('mbmcomm.export_child_po_info as po')
+            ->join('mbmcomm.export_master as em','po.export_master_id','em.id')
+            ->join('cm_file as cf','em.file_id','cf.id')
+            ->join('hr_unit as hu','cf.hr_unit','hu.hr_unit_id')
+            ->selectRaw("SUM(po.inv_qty) as ship_qty,hu.hr_unit_id,em.buyer_id, em.buyer_id as mr_buyer_b_id")
+            ->whereBetween('em.ex_factory_date',[$from_date,$to_date])
+            ->where('hu.hr_unit_id', $defultUnit)
+            ->groupBy('em.buyer_id')
+            ->get()
+            ->pluck('ship_qty', 'mr_buyer_b_id');
+            // dd($getPacking);
+
+        $getProduction = DB::table('daily_productions as dp')
+            ->select('dp.order_id', 'dp.mr_operation_type_id as opr_id', 'dp.prod_qty', 'o.mr_buyer_b_id as b_id', DB::raw('CONCAT_WS("-", mr_buyer_b_id, mr_operation_type_id) as buyer_opr'))
+            ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+            ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            ->where('dp.status', 'Out')
+            ->where('dp.prod_unit_id', $defultUnit)
+            ->get();
+        $buyer = buyer_by_id();
+
+        $getProduction = collect($buyer)->map(function($b) use ($getProduction,$getPacking){
+            $buyer = (Object)[];
+            $buyer->b_id = $b->b_id;
+            $buyer->b_shortname = $b->b_shortname;
+            $buyer->cutting = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',1)->sum('prod_qty');//1=Cutting
+            $buyer->sewing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',2)->sum('prod_qty');//2=Sewing
+            $buyer->washing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',9)->sum('prod_qty');//3=Washing
+            $buyer->finishing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',3)->sum('prod_qty');//4=Finishing
+            $buyer->shipment = isset($getPacking[$b->b_id]) ? $getPacking[$b->b_id] : 0;
+            if($buyer->cutting > 0 ||
+            $buyer->sewing > 0 ||
+            $buyer->washing > 0 ||
+            $buyer->finishing > 0 ||
+            $buyer->shipment > 0)
+            {
+                return $buyer;
+            }
+            return null;
+        })->filter()->values();
+        // $getProduction = collect($getProduction)->groupBy('b_id', true)
+        //     ->merge($getPacking)
+        //     ->map(function($b, $bk)use($getPacking, $buyer){
+        //         $p = (object)[];
+        //         $p->buyer_name = $buyer[$bk]->b_shortname;
+        //         $opr = $b->groupBy('opr_id', true)->map(function($q){
+        //             return $q->sum('prod_qty')??0;
+        //         });
+        //         $opr[4] = (isset($getPacking[$bk]) && $getPacking[$bk] > 0)?$getPacking[$bk]:0;
+        //         $p->sum = $opr->sum();
+        //         $p->opr = $opr;
+        //         return $p;
+        //     })->sortByDesc('sum')->values();
+        
+        return response()->json(["monthlyData" => $monthlyData,"monthlyProd" => $getProduction, "from_date" => $from_date, "to_date" => $to_date]); 
     }
 
     // Function to generate data for a specific unit
@@ -482,23 +499,10 @@ class DashboardController extends Controller
         $startOfWeek = $weeklyDate->toDateString();
         $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();
         $weeklyData = [];
-        $currentDate = Carbon::parse($startOfWeek);
-        while ($currentDate <= Carbon::parse($endOfWeek)) {
-            $dayData = [
-                'date' => $currentDate->toDateString(),
-                'floor' => $currentDate->format('l'),
-                'plan' => 0,
-                'target' => 0,
-                'achieved' => 0,
-            ];
-
-            $dayData['date'] = $currentDate->toDateString();
-            $dayData['plan'] = $this->getDailyPlan($currentDate->toDateString());
-            $dayData['target'] = $this->getDailyTarget($currentDate->toDateString());
-            $dayData['achieved'] = $this->getDailyAchieved($currentDate->toDateString());
-            $weeklyData[] = $dayData;
-            $currentDate->addDay();
-        }
+        $currentWeekDate = Carbon::parse($startOfWeek);
+        $curStartDate = $currentWeekDate->toDateString();
+        $curEndDate = Carbon::parse($endOfWeek)->toDateString();
+        $weeklyData = $this->getWeeklyData($request->unit_id, $curStartDate, $curEndDate);
         return response()->json(["weeklyData" => $weeklyData]); 
     }
 
@@ -1688,341 +1692,35 @@ class DashboardController extends Controller
     }
 
     public function receivable_vs_shipped_report($input)
-    {
-        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
-        $unit_name = isset($input['unit_name']) ? $input['unit_name'] : null;
-        $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
-        $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
-        $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
-        $date_type = isset($input['date_type']) ? $input['date_type'] : 1;
-        // dd($unit_id,$unit_name,$from_date,$to_date,$date_type,$buyer_ids);
-        $master_data = DB::table('mr_purchase_order as x')
-        ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
-        // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
-        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
-        ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
-        ->leftJoin('mbmcomm.export_child_po_info as epo', 'x.po_id','epo.mr_purchase_order_id')
-        ->leftJoin('mbmcomm.export_master as e', 'epo.export_master_id','e.id')
-        ->leftJoin('cm_file as file', 'e.file_id', '=', 'file.id')
-        ->leftJoin('hr_unit as hu', 'file.hr_unit', '=', 'hu.hr_unit_id')
-        ->leftJoin('cm_sales_contract as sc', 'e.cm_sales_contract_id', 'sc.id')
-        ->leftJoin('bank as lean_bnk', 'sc.lc_open_bank_id', '=', 'lean_bnk.id')
-        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', 'elc.id')
-        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-        ->selectRaw("x.po_id,hu.hr_unit_short_name as unit,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
-            WHEN mb.b_shortname = 'H&M' THEN 'HNM'
-            WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
-            WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
-            WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
-            WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
-            WHEN mb.b_shortname = 'Next' THEN 'NXT'
-            WHEN mb.b_shortname = 'L&F' THEN 'LNF'
-            WHEN mb.b_shortname = 'K&F' THEN 'KNF'
-            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,
-            REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
-            mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
-            des.cnt_name = 'Turkey'
-            OR des.cnt_name = 'India'
-            OR des.cnt_name = 'Pakistan'
-            OR des.cnt_name = 'Brazil'
-            OR des.cnt_name = 'Egypt'
-            OR des.cnt_name = 'Lebanon'
-            OR des.cnt_name = 'Monaco'
-            OR des.cnt_name = 'China'
-            OR des.cnt_name = 'Algeria'
-            OR des.cnt_name = 'United Arab Emirates'
-            OR des.cnt_name = 'Saudi Arabia'
-            OR des.cnt_name = 'Guam'
-            OR des.cnt_name = 'Libya'
-            OR des.cnt_name = 'Singapore'
-            OR des.cnt_name = 'Vietnam'
-            OR des.cnt_name = 'Qatar'
-            OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
-            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
-            OR des.cnt_name = 'Taiwan'
-            OR des.cnt_name = 'India'
-            OR des.cnt_name = 'Philippines'
-            OR des.cnt_name = 'Serbia'
-            OR des.cnt_name = 'Peru'
-            OR des.cnt_name = 'Korea'
-            OR des.cnt_name = 'Canada'
-            ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
-            ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt,
-            (CASE WHEN mb.b_shortname = 'LEVIS' AND (
-                des.cnt_name = 'Turkey'
-                OR des.cnt_name = 'India'
-                OR des.cnt_name = 'Pakistan'
-                OR des.cnt_name = 'Brazil'
-                OR des.cnt_name = 'Egypt'
-                OR des.cnt_name = 'Lebanon'
-                OR des.cnt_name = 'Monaco'
-                OR des.cnt_name = 'China'
-                OR des.cnt_name = 'Algeria'
-                OR des.cnt_name = 'United Arab Emirates'
-                OR des.cnt_name = 'Saudi Arabia'
-                OR des.cnt_name = 'Guam'
-                OR des.cnt_name = 'Libya'
-                OR des.cnt_name = 'Singapore'
-                OR des.cnt_name = 'Vietnam'
-                OR des.cnt_name = 'Qatar'
-                OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.ex_factory_date,INTERVAL 90 DAY)
-                WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
-                OR des.cnt_name = 'Taiwan'
-                OR des.cnt_name = 'India'
-                OR des.cnt_name = 'Philippines'
-                OR des.cnt_name = 'Serbia'
-                OR des.cnt_name = 'Peru'
-                OR des.cnt_name = 'Korea'
-                OR des.cnt_name = 'Canada'
-                ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
-                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) END) as export_expected_dt,epo.export_master_id,epo.value as export_value,
-                e.invoice_no as invno,epo.inv_qty,
-                CASE WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='DBL' THEN 'DBM'
-                WHEN COALESCE(lean_bnk.short_code,leanb.short_code)='HSBC' THEN 'HBC'
-                ELSE COALESCE(lean_bnk.short_code,leanb.short_code) END
-                 as bank,(CASE
-                 WHEN e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL THEN 'DM'
-                 WHEN e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL THEN 'XF'
-                 WHEN e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL THEN 'XBD'
-                 WHEN e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2 THEN 'SFP'
-                 WHEN e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 1 THEN 'RIM'
-                 END) as stage
-            ")
-        ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
-        des.cnt_name = 'Turkey'
-        OR des.cnt_name = 'India'
-        OR des.cnt_name = 'Pakistan'
-        OR des.cnt_name = 'Brazil'
-        OR des.cnt_name = 'Egypt'
-        OR des.cnt_name = 'Lebanon'
-        OR des.cnt_name = 'Monaco'
-        OR des.cnt_name = 'China'
-        OR des.cnt_name = 'Algeria'
-        OR des.cnt_name = 'United Arab Emirates'
-        OR des.cnt_name = 'Saudi Arabia'
-        OR des.cnt_name = 'Guam'
-        OR des.cnt_name = 'Libya'
-        OR des.cnt_name = 'Singapore'
-        OR des.cnt_name = 'Vietnam'
-        OR des.cnt_name = 'Qatar'
-        OR des.cnt_name = 'Iraq') THEN DATE_ADD(x.po_ex_fty,INTERVAL 90 DAY)
-        WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
-        OR des.cnt_name = 'Taiwan'
-        OR des.cnt_name = 'India'
-        OR des.cnt_name = 'Philippines'
-        OR des.cnt_name = 'Serbia'
-        OR des.cnt_name = 'Peru'
-        OR des.cnt_name = 'Korea'
-        OR des.cnt_name = 'Canada'
-        ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
-        ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
-        // ->when($unit_id != '',function($q) use ($unit_id){
-        //     $q->where('file.hr_unit',$unit_id);
-        // })
-        // ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
-        //     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
-        // })
-        ->get();
-        if($date_type == 1)
-        {
-            $master_data = collect($master_data)->groupBy('po_id')->map(function($q){
-                $po = (object)[];
-                $po = collect($q)->first();
-                $po->unit   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('unit')->all()[0] : '';
-                $po->bank   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('bank')->all()[0] : '';
-                // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
-                $po->invoice_list = collect($q)->map(function($inv){
-                    return (object)[
-                        'inv_no' => $inv->invno,
-                        'inv_value' => number_format($inv->export_value,2,'.',''),
-                        'inv_qty' => $inv->inv_qty,
-                        'inv_exfty' => $inv->export_expected_dt,
-                        'stage' => $inv->stage,
-                    ];
-                })->values();
-                $po->export_value = collect($po->invoice_list)->sum('inv_value');
-                $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
-                $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
-                $po->rows = count($po->invoice_list);
-                return $po;
-            });
-
-        }else{
-            $master_data = collect($master_data)->whereBetween('export_expected_dt',[$from_date,$to_date])->groupBy('po_id')->map(function($q){
-                $po = (object)[];
-                $po = collect($q)->first();
-                // $po->export_value = collect($q)->sum('export_value') == 0 ? 0 : number_format(collect($q)->sum('export_value'),2,'.','');
-                // $po->inv_qty   = collect($q)->sum('inv_qty');
-                // $po->export_expected_dt   = collect($q)->count() > 0 ? collect($q)->sortByDesc('export_expected_dt')->first()->export_expected_dt : null;
-                $po->unit   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('unit')->all()[0] : '';
-                $po->bank   = collect($q)->where('export_master_id','<>',0)->count() > 0 ? collect($q)->where('export_master_id','<>',0)->pluck('bank')->all()[0] : '';
-                // $po->invno   = implode(',',collect($q)->pluck('invno')->all());
-                $po->invoice_list = collect($q)->where('export_master_id','<>',0)->map(function($inv){
-                    return (object)[
-                        'inv_no' => $inv->invno,
-                        'inv_value' => number_format($inv->export_value,2,'.',''),
-                        'inv_qty' => $inv->inv_qty,
-                        'inv_exfty' => $inv->export_expected_dt,
-                        'stage' => $inv->stage,
-                    ];
-                })->values();
-                $po->export_value = collect($po->invoice_list)->sum('inv_value');
-                $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
-                $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
-                $po->rows = count($po->invoice_list);
-                return $po;
-            });
-        }
-
-
-        $not_export = collect($master_data)->whereNull('export_expected_dt')->pluck('po_no')->unique()->filter()->values()->all();
-        $expected_po = $this->oraExpectedPo();
-
-        $erp_master_data = collect($master_data)->whereNotNull('export_expected_dt')->values();
-
-        $oracle_master_data =  collect($master_data)->whereNull('export_expected_dt')->map(function($po) use ($expected_po){
-            $export = collect($expected_po)->where('br4',$po->po_no);
-            // $po->export_value = $export->count() > 0 ? number_format($export->sum('po_value'),2,'.','') : 0;
-            // $po->inv_qty   = $export->count() > 0 ? $export->sum('qty') : 0;
-            // $po->export_expected_dt   = $export->count() > 0 ? $export->sortByDesc('expected_dt')->first()->expected_dt : null;
-            $po->unit   = $export->count() > 0 ? ($export->pluck('unit')->all()[0] == 'CEG' ? 'CEIL' : $export->pluck('unit')->all()[0]) : '';
-            $po->bank   = $export->count() > 0 ? $export->pluck('bnk')->all()[0] : '';
-            // $po->invno   = $export->count() > 0 ? rtrim(implode(',',$export->pluck('invno')->all()),',') : '';
-            $po->invoice_list = $export->count() > 0 ? collect($export)->map(function($inv){
-
-                return (object)[
-                    'inv_no' => $inv->invno,
-                    'inv_value' => number_format($inv->po_value,2,'.',''),
-                    'inv_qty' => $inv->qty,
-                    'inv_exfty' => $inv->expected_dt,
-                    'stage' => $inv->stage,
-                ];
-            })->values() : [];
-            $po->export_value = collect($po->invoice_list)->sum('inv_value');
-            $po->inv_qty   = collect($po->invoice_list)->sum('inv_qty');
-            $po->export_expected_dt   = collect($po->invoice_list)->count() > 0 ? collect($po->invoice_list)->sortByDesc('inv_exfty')->first()->inv_exfty : null;
-            $po->rows = count($po->invoice_list);
-            return $po;
-        })->whereNotNull('export_expected_dt')->values();
-
-        if(!empty($unit_name))
-        {
-            $erp_master_data = collect($erp_master_data)->where('unit',$unit_name);
-            $oracle_master_data = collect($oracle_master_data)->where('unit',$unit_name);
-        }
-        // dd(collect($erp_master_data)->where('unit','MBM')->count(),$oracle_master_data);
-        $ms_data = collect($erp_master_data)->merge($oracle_master_data)->values();
-
-        // $ms_data = collect($erp_master_data)->values();
-        $data['master_data'] = $ms_data;
-        $data['total_qty']   = collect($ms_data)->sum('po_qty');
-        $data['total_value'] = number_format(collect($ms_data)->sum('value'),2,'.','');
-        $data['shipped_qty']   = collect($ms_data)->sum('inv_qty');
-        $data['shipped_value'] = number_format(collect($ms_data)->sum('export_value'),2,'.','');
-        $data['run_time']   = date('l, F d Y').' '.date('h:i A');
-        $data['unit_wise'] = collect($ms_data)->groupBy('unit')->map(function($q,$unit){
+    { 
+        $units = collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3])->map(function($q){
             return (Object)[
-                'target_qty' => collect($q)->sum('po_qty'),
-                'shipped_qty' => collect($q)->sum('inv_qty')
+                'unit_id' => $q['hr_unit_id'],
+                'unit_name' => $q['hr_unit_short_name']
             ];
-        })->all();
-        // dd($data['unit_wise']);
-        return $data;
-    }
-    public function oraExpectedPo()
-    {
-        try {
-            $oracleDB = oracle_db();
-            return $oracleDB->table('EXPORT123_ERP_INT')
-                ->leftJoin('EXPORT01B', function($q) {
-                    $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
-                    ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
-                    ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
-                })
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.unit','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
-                'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
-                DB::raw("null as stage"),'bsd','rdt',
-                DB::raw("CASE
-                WHEN EXPORT123_ERP_INT.invdt IS NOT NULL AND EXPORT123_ERP_INT.ex_fty IS NULL THEN 'DM'
-                WHEN EXPORT123_ERP_INT.ex_fty IS NOT NULL AND EXPORT123_ERP_INT.vsl_sail IS NULL THEN 'XF'
-                WHEN EXPORT123_ERP_INT.vsl_sail IS NOT NULL AND EXPORT123_ERP_INT.bsd IS NULL THEN 'XBD'
-                WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NULL THEN 'SFP'
-                WHEN EXPORT123_ERP_INT.bsd IS NOT NULL AND EXPORT123_ERP_INT.rdt IS NOT NULL THEN 'RIM'
-                END as stage"),
-                DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
-                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
-                OR EXPORT123_ERP_INT.dest = 'INDIA'
-                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
-                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
-                OR EXPORT123_ERP_INT.dest = 'EGYPT'
-                OR EXPORT123_ERP_INT.dest = 'LEBANON'
-                OR EXPORT123_ERP_INT.dest = 'MONACO'
-                OR EXPORT123_ERP_INT.dest = 'CHINA'
-                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
-                OR EXPORT123_ERP_INT.dest = 'UAE'
-                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
-                OR EXPORT123_ERP_INT.dest = 'GUAM'
-                OR EXPORT123_ERP_INT.dest = 'LYBIA'
-                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
-                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
-                OR EXPORT123_ERP_INT.dest = 'QATAR'
-                OR EXPORT123_ERP_INT.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
-                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
-                OR EXPORT123_ERP_INT.dest = 'INDIA'
-                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
-                OR EXPORT123_ERP_INT.dest = 'SERBIA'
-                OR EXPORT123_ERP_INT.dest = 'PERU'
-                OR EXPORT123_ERP_INT.dest = 'KOREA'
-                OR EXPORT123_ERP_INT.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-                )
-                ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
-                ->whereNotNull('EXPORT123_ERP_INT.invdt')
-                ->where(function($q) use ($not_export){
-                    $q->whereIn('EXPORT01B.br4',$not_export)
-                    ->orWhereIn('EXPORT01B.febric_code',$not_export);
-                })
-                ->when($date_type == 2,function($q) use ($from_date,$to_date){
-                    $q->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
-                    OR EXPORT123_ERP_INT.dest = 'INDIA'
-                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
-                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
-                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
-                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
-                    OR EXPORT123_ERP_INT.dest = 'MONACO'
-                    OR EXPORT123_ERP_INT.dest = 'CHINA'
-                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
-                    OR EXPORT123_ERP_INT.dest = 'UAE'
-                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
-                    OR EXPORT123_ERP_INT.dest = 'GUAM'
-                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
-                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
-                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
-                    OR EXPORT123_ERP_INT.dest = 'QATAR'
-                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
-                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
-                    OR EXPORT123_ERP_INT.dest = 'INDIA'
-                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
-                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
-                    OR EXPORT123_ERP_INT.dest = 'PERU'
-                    OR EXPORT123_ERP_INT.dest = 'KOREA'
-                    OR EXPORT123_ERP_INT.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END)  BETWEEN ? AND ?",[$from_date,$to_date]);
-                })
-                ->get();
-        } catch (\Exception $e) {
-            return [];
-        }
+        })->keyBy('unit_id');
+        $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
+        $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t'); 
+        $target_data = DB::table('mr_purchase_order as x')
+        ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id') 
+        ->join('hr_unit as hu', 'o.unit_id', '=', 'hu.hr_unit_id') 
+        ->selectRaw("hu.hr_unit_id,hu.hr_unit_short_name,SUM(x.po_qty) as target")
+        ->whereBetween('x.po_ex_fty',[$from_date,$to_date])
+        ->whereIn('hu.hr_unit_id',collect($units)->pluck('unit_id'))
+        ->groupBy('hu.hr_unit_id')
+        ->get()->keyBy('hr_unit_id'); 
+        $achieved_data = DB::table('mbmcomm.export_child_po_info as po')
+        ->join('mbmcomm.export_master as em','po.export_master_id','em.id')
+        ->join('cm_file as cf','em.file_id','cf.id')
+        ->join('hr_unit as hu','cf.hr_unit','hu.hr_unit_id')
+        ->selectRaw("SUM(po.inv_qty) as achieved,hu.hr_unit_id,hu.hr_unit_short_name")
+        ->whereBetween('em.ex_factory_date',[$from_date,$to_date])
+        ->whereIn('hu.hr_unit_id',collect($units)->pluck('unit_id'))
+        ->groupBy('hu.hr_unit_id')
+        ->get()->keyBy('hr_unit_id');
+        return [
+            "target_data" => $target_data,
+            "achieved_data" => $achieved_data,
+        ];
     }
 }

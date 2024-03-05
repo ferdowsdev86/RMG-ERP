@@ -1222,7 +1222,9 @@ class ExportEntryController extends Controller
                     $packing->po_head_list = collect($po)->groupBy('style')->map(function ($p, $pk) use ($export){
                         $packing_list = (object) [];
                         $packing_list->style = $pk;
+
                         $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) use ($export){
+                            // dd(collect($s)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum());
                             $style_data = collect($s)->groupBy('id')->map(function($g){
                                 $gdata = collect($g)->first();
                                 return (object)[
@@ -1242,7 +1244,7 @@ class ExportEntryController extends Controller
                             {
                                 $d->carton    = round(collect($s)->sum('carton_qty'));
                             }else{
-                                $d->carton    = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->first()->carton : 0;
+                                $d->carton    = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum() : 0;
                             }
                             $d->net_weight    = $style_data->sum('net_weight');
                             $d->gross_weight  = $style_data->sum('gross_weight');
@@ -1276,7 +1278,7 @@ class ExportEntryController extends Controller
                             $d->carton = round(collect($p)->sum('carton_qty'));
                         }else{
                             $d->carton = collect($p)->groupBy('headline')->map(function($h){
-                                return ['carton'=>collect($h)->where('carton','>',0)->count() > 0 ? collect($h)->where('carton','>',0)->first()->carton : 0];
+                                return ['carton'=>collect($h)->where('carton','>',0)->count() > 0 ? collect($h)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum() : 0];
                             })->sum('carton');
                         }
 
@@ -1653,7 +1655,7 @@ class ExportEntryController extends Controller
                         $headline->carton = round(collect($psize)->where('headline', $hl)->sum('carton_qty'));
                     }else{
                         $headline->carton = collect($psize)->where('headline', $hl)->groupBy('gender')->map(function($q){
-                            return ['carton_qty' => collect($q)->where('carton','>',0)->count() > 0 ? collect($q)->where('carton','>',0)->first()->carton : 0];
+                            return ['carton_qty' => collect($q)->where('carton','>',0)->count() > 0 ? collect($q)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum()  : 0];
                         })->sum('carton_qty');
                     }
 
@@ -1685,7 +1687,7 @@ class ExportEntryController extends Controller
                             {
                                 $d->carton = round(collect($s)->sum('carton_qty'));
                             }else{
-                                $d->carton = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->first()->carton : 0;
+                                $d->carton = collect($s)->where('carton','>',0)->count() > 0 ? collect($s)->where('carton','>',0)->pluck('carton')->unique()->filter()->values()->sum() : 0;
                             }
 
                             $d->net_weight    = $style_data->sum('net_weight');

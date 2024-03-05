@@ -892,7 +892,9 @@ class QuotationController extends Controller
             if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin'))
             {
                 $quotations->where([['is_approved', 'processing'],['pm_approved',1]])
-                ->where('is_approved', '<>','approved')
+                ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
+                    return $query->where('is_approved', 'approved');
+                })
                 ->whereNotIn('type', ['direct-purchase'])
                 ->when(!datatableOrdering(), function($query){
                     return $query->orderby('id', 'desc');
@@ -900,10 +902,9 @@ class QuotationController extends Controller
                 ->groupBy('request_proposal_id');
             }elseif (auth()->user()->hasRole('PM') || auth()->user()->hasRole('Super Admin')) {
                 $quotations->where([['pm_user_id', auth()->user()->id],['pm_approved',0]])
-                // ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
-                //     return $query->where('is_approved', 'approved');
-                // })
-                ->where('is_approved', '<>','approved')
+                ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
+                    return $query->where('is_approved', 'approved');
+                })
                 ->whereNotIn('type', ['direct-purchase'])
                 ->when(!datatableOrdering(), function($query){
                     return $query->orderby('id', 'desc');

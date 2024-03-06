@@ -312,7 +312,7 @@
                                             <td class="text-center">{{ otData[2][0].sewing.ot_hour }}</td>
                                             <td class="text-center">{{ otData[2][0].finishing.ot_hour }}</td>
                                             <td class="text-center">{{ otData[2][0].others.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[2][0].cutting.ot_hour + otData[2][0].sewing.ot_hour + otData[2][0].finishing.ot_hour + otData[2][0].others.ot_hour }}</td>
+                                            <td class="text-center">{{ getTotalOtHour() }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -678,6 +678,10 @@ export default {
             const currentDate = new Date();
             const options = { month: 'long' };
             return `${currentDate.toLocaleDateString()} - ${currentDate.toLocaleString('default', options)}`;
+        },
+        getTotalOtHour() {
+            const total = this.otData[2][0].cutting.ot_hour + this.otData[2][0].sewing.ot_hour + this.otData[2][0].finishing.ot_hour + this.otData[2][0].others.ot_hour;
+            return total > 0 ? total.toFixed(2) : 0;
         },
         getDeptAttnData() {
             this.deptAttnLoading = true;
@@ -1067,8 +1071,8 @@ export default {
             const chart = echarts.init(chartContainer);
             const options = {
                 grid: {
-                    top: 40,
-                    bottom: 0,
+                    top: 35,
+                    bottom: 25
                 },
                 xAxis: {
                     type: 'category',
@@ -1119,8 +1123,8 @@ export default {
             const chart = echarts.init(chartContainer);
             const options = {
                 grid: {
-                    top: 40,
-                    bottom: 0,
+                    top: 35,
+                    bottom: 25
                 },
                 xAxis: {
                     type: 'category',
@@ -1138,9 +1142,6 @@ export default {
                             return '';
                         }
                     }
-                },
-                legend: {
-                    data: ['Budget','On Roll', 'Prersent', 'Absent','Absent %'],
                 },
                 series: [
                     {

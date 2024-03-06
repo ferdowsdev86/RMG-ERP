@@ -279,7 +279,7 @@
                                             <!-- <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td> -->
 
                                             <td class="t_body" :rowspan="total_line_span_count(line_data)" v-if="(availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible">
-                                                {{ avgEffeciency(line_data) }}%
+                                                {{ avgEfficiency(line_data) }}%
                                             </td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">
                                                 {{ item.cpm }}
@@ -438,8 +438,8 @@
                                 <td colspan="2"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(input_field.data)"></td>
-                                <td v-text="avgEfficiency(input_field.data)"></td>
-                                <td v-text="avgEfficiency(input_field.data)"></td>
+                                <td v-text="unitEfficiency(input_field.data)"></td>
+                                <td v-text="unitAvgEfficiency(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible" v-text="totalCpm(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" v-text="totalLineCostPerCpm(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible" v-text="totalLineEarnPerCpm(input_field.data)"></td>
@@ -1133,14 +1133,36 @@ export default {
             return res / count;
         },
 
-        avgEfficiency(data, isNumberFormat = true) {
-            let avg = this.totalDaySah(data, false) / this.totalManPower(data, false);
+        unitEfficiency(data, isNumberFormat = true) {
+            let totalDaySah = this.totalDaySah(data, false);
+            let totalDayManHour = this.totalDayManHour(data, false);
+            let unitEfficiency = totalDaySah / totalDayManHour * 100;
 
             if (isNumberFormat) {
-                return this.numberFormat(avg, 2, '.', ',') + '%';
+                return this.numberFormat(unitEfficiency, 2, '.', ',') + '%';
             }
 
-            return avg;
+            return unitEfficiency;
+        },
+
+        unitAvgEfficiency(data, isNumberFormat = true) {
+            // console.log(data)
+            let totalAvgEfficiency = 0;
+
+            data.map(item => {
+                // console.log(this.avgEfficiency(item, false));
+                totalAvgEfficiency += parseFloat(this.avgEfficiency(item, false));
+            })
+            // console.log("total: %d, length: %d", totalAvgEfficiency, data.length)
+
+            let unitAvgEff = totalAvgEfficiency / data.length;
+            // let avg = this.totalDaySah(data, false) / this.totalManPower(data, false);
+
+            if (isNumberFormat) {
+                return this.numberFormat(unitAvgEff, 2, '.', ',') + '%';
+            }
+
+            return unitAvgEff;
         },
 
         totalWip(data, isNumberFormat = true) {
@@ -1174,7 +1196,6 @@ export default {
         // },
 
         totalDayManHour(data, isNumberFormat = true) {
-            console.log('calculating ...')
             let total = [];
             data.map(a => {
                 a.map(b => {
@@ -1464,7 +1485,7 @@ export default {
             // console.log(`SAH: ${sah}\nman_hr: ${item.total_man_hrs}\nqty: ${item['out_d_p_prod_qty']}\ntotal_qty: ${total_qty}\navg_hour_per_pc: ${avg_hour_per_pc}\neach_item_total_hours: ${each_item_total_hours}\nperc: ${item.efficiency_percentage}\n\n`);
             return parseFloat(item.efficiency_percentage).toFixed(2);
         },
-        avgEffeciency(line_data)
+        avgEfficiency(line_data)
         {
             let total_effeciency = line_data.flat(1).reduce((total, item) => parseFloat(total) + parseFloat(item['efficiency_percentage'] || 0), 0);
             return parseFloat(total_effeciency).toFixed(2);

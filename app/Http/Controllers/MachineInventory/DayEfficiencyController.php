@@ -198,11 +198,11 @@ class DayEfficiencyController extends Controller
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
                     $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
                     // $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
-                    
+                   
                     if($calcResMin == 0 && $d['total_man_hrs'] > 0){
-                        $d['efficiency_percentage'] = ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / $d['total_man_hrs']) * 100??0;
+                        $d['efficiency_percentage'] = ((((float)$d['out_d_p_prod_qty'] * (float)$r[0]->production_smv) / 60) / (float)$d['total_man_hrs']) * 100??0;
                     }else{
-                        $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                        $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$r[0]->production_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                     }
                     $d['cpm'] = $cpm;
                     $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');

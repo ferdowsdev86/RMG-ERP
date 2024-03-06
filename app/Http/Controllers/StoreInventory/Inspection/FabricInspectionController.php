@@ -622,61 +622,61 @@ class FabricInspectionController extends Controller
             // $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.po_id', array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
 
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-                ->select(
-                    "f.id",
-                    "f.inspection_id",
-                    "f.gi_child_id",
-                    "f.sup_roll_no",
-                    "f.status",
-                    "f.shrinkage_group",
-                    "f.shade",
-                    "f.roll_no",
-                    "f.inv_width",
-                    "f.act_width",
-                    "f.inv_yds",
-                    "f.remarks",
-                    "f.clr_id",
-                    "f.po_id",
-                    "f.after_clr_id",
-                    "f.cutable_witdh",
-                    "f.avg_shrinkage_length",
-                    "f.avg_shrinkage_width",
-                    "f.stl_id",
-                    "f.order_id",
-                    DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
-                    DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
-                    // 'im.imp_code',
-                    // 'im.inv_no',
-                    // 's.sup_name',
-                    // 'b.b_name',
-                    'g.mr_buyer_b_id as b_id',
-                    'g.package',
-                    // DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
-                    'g.challan_no',
-                    'g.unit_id',
-                    'g.inv_no',
-                    'g.mr_supplier_id',
-                    DB::raw("DATE_FORMAT(g.created_at, '%M-%Y') monthyear"),
-                    // 'clr.clr_name',
-                    'f.clr_name as ref_clr_name',
-                    'im.gi_id as gate_in_id',
-                    // 'pr.po_id'
-                )
-                ->join('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
-                ->join('mbm_store_inventory.gate_in AS g', 'im.gi_id', 'g.id')
-                // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-                // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
-                // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-                // ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
-                // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
-                // ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
-                ->where([
-                    ['im.gi_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                    ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
-                    ['f.stl_id', $request->stl_id]
-                ])
-                ->get();
+                                            ->select(
+                                                "f.id",
+                                                "f.inspection_id",
+                                                "f.gi_child_id",
+                                                "f.sup_roll_no",
+                                                "f.status",
+                                                "f.shrinkage_group",
+                                                "f.shade",
+                                                "f.roll_no",
+                                                "f.inv_width",
+                                                "f.act_width",
+                                                "f.inv_yds",
+                                                "f.remarks",
+                                                "f.clr_id",
+                                                "f.po_id",
+                                                "f.after_clr_id",
+                                                "f.cutable_witdh",
+                                                "f.avg_shrinkage_length",
+                                                "f.avg_shrinkage_width",
+                                                "f.stl_id",
+                                                "f.order_id",
+                                                DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
+                                                DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
+                                                // 'im.imp_code',
+                                                // 'im.inv_no',
+                                                // 's.sup_name',
+                                                // 'b.b_name',
+                                                'g.mr_buyer_b_id as b_id',
+                                                'g.package',
+                                                // DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
+                                                'g.challan_no',
+                                                'g.unit_id',
+                                                'g.inv_no',
+                                                'g.mr_supplier_id',
+                                                DB::raw("DATE_FORMAT(g.created_at, '%M-%Y') monthyear"),
+                                                // 'clr.clr_name',
+                                                'f.clr_name as ref_clr_name',
+                                                'im.gi_id as gate_in_id',
+                                                // 'pr.po_id'
+                                            )
+                                            ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
+                                            ->leftJoin('mbm_store_inventory.gate_in AS g', 'im.gi_id', 'g.id')
+                                            // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+                                            // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+                                            // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+                                            // ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+                                            // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+                                            // ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
+                                            // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
+                                            ->where([
+                                                ['im.gi_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
+                                                ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
+                                                ['f.stl_id', $request->stl_id]
+                                            ])
+                                            ->get();
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
             $data['gate_id_details'] = DB::table('mbm_store_inventory.gate_in_details as gid')
@@ -830,7 +830,6 @@ class FabricInspectionController extends Controller
     {
         $data['type'] = 'error';
         try {
-
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
                                             ->select(
                                                 'f.*',
@@ -850,12 +849,13 @@ class FabricInspectionController extends Controller
                                                 'f.clr_name as ref_clr_name',
                                                 'gid.gate_in_id',
                                                 'pim.pi_no',
-                                                'pr.po_id',
+                                                // 'pr.po_id',
                                                 'art.composition',
                                                 'art.art_name',
                                                 'g.shrinkage_sheet',
                                                 'g.mr_buyer_b_id',
                                             )
+                                            ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
                                             ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
                                             ->leftJoin('cm_pi_master AS pim', 'pim.id', 'gid.pi_id')
                                             ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
@@ -865,18 +865,16 @@ class FabricInspectionController extends Controller
                                             ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
                                             ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
                                             ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                                            ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
+                                            // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                                             ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
                                             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
 
                                             ->where([
-                                                ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
+                                                ['inm.gi_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
                                                 ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
                                                 ['f.stl_id', $request->stl_id]
                                             ])
                                             ->get();
-
-            // dd($data);
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
             

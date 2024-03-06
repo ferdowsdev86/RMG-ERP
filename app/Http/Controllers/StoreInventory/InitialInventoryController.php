@@ -870,7 +870,7 @@ class InitialInventoryController extends Controller
                             }
                         }
                     }
-                }else if ($dependsOn == 1 || $dependsOn == 3 || $dependsOn == 5) {
+                }else if (($dependsOn == 1 || $dependsOn == 3 || $dependsOn == 5) && !in_array($itemName, ['Zipper', 'Hidden Zipper','Drawcord','Draw Cord', 'Thread','D-core'])) {
                     $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'clr_id']);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         foreach ($pi as $item_id => $item) {
@@ -994,12 +994,14 @@ class InitialInventoryController extends Controller
                         }
                     }
                 } else {
+
                     $clrExists = collect($item_wise_pi_data)->whereNotNull('clr_id')->pluck('clr_id')->first();
-                    if($dependsOn == '1'){
+                    if($dependsOn == '1' && !in_array($itemName, ['Zipper', 'Hidden Zipper','Drawcord','Draw Cord', 'Thread','D-core'])){
                         $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'clr_id']);
                     }else{
                         $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id']);
                     }
+
                     // dd($dependsOn, $pi_item_color);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         // foreach ($pi as $item_id => $item) {
@@ -1582,7 +1584,7 @@ class InitialInventoryController extends Controller
                     if ($item->item_name == 'Thread' || $item->item_name == 'D-core') {
                         $details = collect([]);
                         // dd($item);
-                        $with_color = collect($size_data)->where('clr_id', $item->clr_id)->where('clr_id', '<>', 0);
+                        $with_color = collect($size_data)->where('clr_id', '!=', 0)->whereNotNull('clr_id');
                         if (count($with_color) > 0) {
                             $with_color = collect($with_color)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('clr_id')->map(function ($q) {
                                 $sd = (object) [];
@@ -1610,7 +1612,7 @@ class InitialInventoryController extends Controller
                             $details = collect($details)->merge($with_color);
                         }
 
-                        $without_color = collect($size_data)->where('clr_id', 0);
+                        $without_color = collect($size_data)->whereIn('clr_id', [0, '']);
                         if (count($without_color) > 0) {
                             // dd(collect($without_color)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('garment_qty'));
                             $without_color = collect($without_color)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('garment_qty')->map(function ($q) {

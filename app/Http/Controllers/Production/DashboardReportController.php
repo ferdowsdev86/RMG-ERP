@@ -25,6 +25,7 @@ class DashboardReportController extends Controller
     }
     public function dailyManpowerData(Request $request)
     {   
+        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
         $date = $request->production_date;
         $startDate = date('Y-m-01', strtotime($request->production_date));
         $params = [];
@@ -48,30 +49,27 @@ class DashboardReportController extends Controller
         $mbmData = $this->dashboardController->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
         $ceilData = $this->dashboardController->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
         $aqlData = $this->dashboardController->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
-        // dd($mbmData);
-        $mbm = $this->getProData($mbmData, $absentUnit[1]??0, $employeeOnroll[1]??0);
-        $ceil = $this->getProData($ceilData, $absentUnit[2]??0, $employeeOnroll[2]??0);
-        $aql = $this->getProData($aqlData, $absentUnit[3]??0, $employeeOnroll[3]??0);
-        
-        return  [
-            1 => $mbm,
-            2 => $ceil,
-            3 => $aql
+        $unitDataMap = [
+            1 => $mbmData,
+            2 => $ceilData,
+            3 => $aqlData,
         ];
+        $inputUnitData = $unitDataMap[$unit] ?? [];
+        return $this->getProData($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0);    
     }
     public function deptOTData(Request $request)
     {   
-        return $this->getDeptData($request->production_date);
+        return $this->getDeptData($request->production_date, $request->unit_id);
     }
     public function deptAttnData(Request $request)
     {   
-        return $this->getDeptData($request->production_date);
+        return $this->getDeptData($request->production_date, $request->unit_id);
     }
-    private function getDeptData($production_date){
+    private function getDeptData($production_date, $unit){
         $date = $production_date;
         $startDate = date('Y-m-01', strtotime($production_date));
         $params = [];
-        $params['unit'] = ['1','2','3'];
+        $params['unit'] = [1,2,3];
         $params['excludes']['as_department_id'] = [67];
         $params['excludes']['as_location'] = [12,13];
         $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
@@ -91,12 +89,13 @@ class DashboardReportController extends Controller
         $mbmData = $this->dashboardController->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
         $ceilData = $this->dashboardController->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
         $aqlData = $this->dashboardController->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
-        
-        return  [
-            1 => $this->getProDataDept($mbmData, $absentUnit[1]??0, $employeeOnroll[1]??0),
-            2 => $this->getProDataDept($ceilData, $absentUnit[2]??0, $employeeOnroll[2]??0),
-            3 => $this->getProDataDept($aqlData, $absentUnit[3]??0, $employeeOnroll[3]??0),
+        $unitDataMap = [
+            1 => $mbmData,
+            2 => $ceilData,
+            3 => $aqlData,
         ];
+        $inputUnitData = $unitDataMap[$unit] ?? [];
+        return $this->getProDataDept($inputUnitData, $absentUnit[$unit]??0, $employeeOnroll[$unit]??0);
     }
     public function getProData($unitData, $absent, $totalEmp)
     {
@@ -196,7 +195,7 @@ class DashboardReportController extends Controller
         return [
             0 => $otData,
             1 => $nonOtData
-        ];        
+        ];
     }
     public function dailyEfficiencyData(Request $request)
     {

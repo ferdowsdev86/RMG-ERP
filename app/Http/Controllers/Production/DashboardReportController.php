@@ -49,6 +49,7 @@ class DashboardReportController extends Controller
         $mbmData = $this->dashboardController->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
         $ceilData = $this->dashboardController->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
         $aqlData = $this->dashboardController->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+        
         $unitDataMap = [
             1 => $mbmData,
             2 => $ceilData,
@@ -201,7 +202,7 @@ class DashboardReportController extends Controller
     {
         return $this->line_target_data($request->unit_id, $request->production_date);
     }
-    private function line_target_data($unit_id, $production_date)
+    private function line_target_data($unit_id, $production_date) 
     {
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
@@ -236,13 +237,11 @@ class DashboardReportController extends Controller
                     $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
                     $calcResMin = collect($d['man_hrs'])->sum('calcResMin')??0;
                     $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
-                    
                     if($calcResMin == 0 && $d['total_man_hrs'] > 0){
-                        $efficiency_percentage = ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / $d['total_man_hrs']) * 100??0;
+                        $efficiency_percentage = ((((float)$d['out_d_p_prod_qty'] * (float)$r[0]->production_smv) / 60) / (float)$d['total_man_hrs']) * 100??0;
                     }else{
-                        $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['out_d_p_prod_qty'] * $r[0]->stl_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                        $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$r[0]->production_smv) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                     }
-
                     if (isset($r[0]->po_id) && $r[0]->po_id != '') {
                         $line_loading_plan_data = $line_loading_plan_l_p[$r[0]->hr_line_id][$r[0]->po_no] ?? null;
                         if ($line_loading_plan_data == null) {
@@ -252,9 +251,8 @@ class DashboardReportController extends Controller
                         $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
                     }
                     $plan_target_efficiency = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
-                     
-                    $d['efficiency_percentage'] = number_format($efficiency_percentage, 2);
                     $d['plan_target_efficiency'] = number_format($plan_target_efficiency, 2);
+                    $d['efficiency_percentage'] = number_format($efficiency_percentage, 2);
                     return $d;
                 })->values();
                 return $a;
@@ -262,59 +260,15 @@ class DashboardReportController extends Controller
             return $q;
         })->values();
 
-        $planSah = [];
-        $planManHour = [];
-        $daySah = [];
-        $manPowers = [];
+        $totalAvgEfficiency = collect($line_target_data)
+            ->flatten(2)
+            ->pluck('efficiency_percentage')
+            ->filter()
+            ->sum();
 
-        foreach ($line_target_data as $group) {
-            foreach ($group as $subGroup) {
-                foreach ($subGroup as $c) {
-                    $planSah[$c['stl_id']] = [
-                        'stl_smv' => $c['stl_smv'],
-                        'plan_target' => $c['plan_target'],
-                        'sah' => (floatval($c['stl_smv']) * floatval($c['plan_target'])) / 60,
-                    ];
-
-                    if (isset($c['number_worker'])) {
-                        $planManHour[$c['hr_line_id']] = floatval($c['number_worker']) * floatval($c['hour']);
-                    }
-
-                    if (isset($c['out_d_p_prod_qty']) && intval($c['out_d_p_prod_qty']) > 0) {
-                        $daySah[] = [
-                            'out_d_p_prod_qty' => $c['out_d_p_prod_qty'],
-                            'stl_smv' => $c['stl_smv'],
-                            'sah' => (floatval($c['out_d_p_prod_qty']) * floatval($c['stl_smv'])) / 60
-                        ];
-                    }
-
-                    if (isset($c['total_man_power'])) {
-                        $manPowers[$c['hr_line_id']] = $c['total_man_power'];
-                    }
-                }
-            }
-        }
-
-        $totalPlanSah = array_reduce($planSah, function ($carry, $item) {
-            return $carry + $item['sah'];
-        }, 0);
-
-        $totalPlanManHour = array_reduce($planManHour, function ($carry, $item) {
-            return $carry + $item;
-        }, 0);
-
-        $planTargetEffi = ($totalPlanManHour != 0) ? ($totalPlanSah / $totalPlanManHour) * 100 : 0;
-
-        $totalDaySah = array_reduce($daySah, function ($carry, $item) {
-            return $carry + $item['sah'];
-        }, 0);
-
-        $totalManPowers = array_reduce($manPowers, function ($carry, $item) {
-            return $carry + $item;
-        }, 0);
-
-        $avgEffi = ($totalManPowers != 0) ? ($totalDaySah / $totalManPowers) : 0;
+        $avgEffi = $totalAvgEfficiency > 0 ? $totalAvgEfficiency / count($line_target_data) : 0;
         $monthYear = Carbon::parse($production_date)->format('Y-m');
+
         $plan = DB::table('cuttingedgedb.line_loading_plan as llp')
         ->select("llt.plan_target", "llt.plan_date", "llp.plan_eff")
         ->join('line_loading_target as llt', 'llp.id', 'llt.line_loading_id')
@@ -323,9 +277,9 @@ class DashboardReportController extends Controller
         ->where('llp.plan_month_year', $monthYear)
         // ->groupBy('llp.line_id')
         ->avg('plan_eff');
+
         $data['value'] = $line_target_data;
-        $data['target_old'] = number_format($planTargetEffi, 2);
-        $data['achieved'] = number_format($avgEffi, 2);
+        $data['achieved'] = $avgEffi > 0 ? number_format($avgEffi, 2) : 0;
         $data['target'] = $plan > 0 ? number_format($plan, 2) : 0;
         return $data;
     }

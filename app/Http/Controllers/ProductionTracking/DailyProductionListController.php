@@ -172,6 +172,8 @@ class DailyProductionListController extends Controller
             }
 
             $defectList = DB::table('pt_defect')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get()->keyBy('id');
+            $defectPartList = DB::table('mbm_production.defect_parts')->select('id', 'name')->where('status', 1)->orderBy('sl', 'asc')->get()->keyBy('id');
+            // dd($defectPartList);
             $dailyProd = DB::table('daily_productions as p')
                 ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
                 ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
@@ -219,12 +221,37 @@ class DailyProductionListController extends Controller
                 $p = (object)[];
                 $p = clone $prod->first();
                 $defect = [];
+                $defectWiseParts = [];
                 $reject = [];
                 if(isset($defectProd[$p->order_id])){
                     $defect = collect($defectProd[$p->order_id])->where('type', 1);
                     $reject = collect($defectProd[$p->order_id])->where('type', 2);
                 }
-                // dd($defect, $reject);
+                // defect category part
+                foreach ($defect as $key => $defValue) {
+                    $defectData = json_decode($defValue->defect_point);
+                    foreach ($defectData as $key => $valueDefect) {
+                        $valueEx = explode('-', $valueDefect);
+                        // $value = $valueEx[0];
+                        $part = $valueEx[1]??'';
+                        // $hourDefe[]['category'] = $value;
+                        if($part != ''){
+                            // $hourDefe[]['category']['parts'] = $value;
+                            $defectWiseParts[$valueEx[0]][] = $part;
+                        }
+                    }
+                }
+                $p->defect_parts = collect($defectWiseParts)->map(function($dps){
+                    $pfs = (object)[];
+                    $pfs->parts = collect($dps)->unique()->toArray();
+                    // dd($pfs->parts);
+                    if(count($pfs->parts) > 0){
+                        sort($pfs->parts);
+                    }
+                    $pfs->count = count($pfs->parts)??0;
+                    return $pfs;
+                });
+                // dd($p->defect_parts);
                 $pass = $passProd[$p->order_id]??[];
                 $p->unit_name = $unit[$p->prod_unit_id]['hr_unit_name']??'';
                 $p->line_name = $line[$p->hr_line_id]['hr_line_name']??'';
@@ -244,11 +271,18 @@ class DailyProductionListController extends Controller
                     $hour = (object)[];
                     $hour->count = $h->count();
                     $hourDefe = [];
+                    $hourDefePart = [];
                     foreach ($h as $key => $d) {
                         $defectData = json_decode($d->defect_point);
-                        foreach ($defectData as $key => $value) {
-                            $value = explode('-', $value)[0];
+                        foreach ($defectData as $key => $valueDefect) {
+                            $valueEx = explode('-', $valueDefect);
+                            $value = $valueEx[0];
+                            $part = $valueEx[1]??'';
                             $hourDefe[]['category'] = $value;
+                            if($part != ''){
+                                // $hourDefe[]['category']['parts'] = $value;
+                                $hourDefePart[$value][]['parts'] = $part;
+                            }
                         }
                         /*dd($hourDefe);
                         if(count($hourDefe) == 0){
@@ -257,15 +291,27 @@ class DailyProductionListController extends Controller
                             $hourDefe = array_merge($hourDefe, json_decode($d->defect_point));
                         }*/
                     }
-                    $hour->category = collect($hourDefe)->groupBy('category', true)->map(function($hdp, $key){
-                        return $hdp->count()??0;
-                        /*$hdv = (object)[];
+                    // dd($hourDefePart, $hourDefe);
+                    $hour->category = collect($hourDefe)->groupBy('category', true)->map(function($hdp, $key)use($hourDefePart){
+                        // return $hdp->count()??0;
+                        $parts = $hourDefePart[$key]??'';
+                        $hdv = (object)[];
                         $hdv->name = $key;
+                        if($parts != ''){
+                            // dd($parts);
+                            $hdv->parts = collect($parts)->groupBy('parts', true)->map(function($par){
+                                return $par->count()??0;
+                            });
+                        }else{
+                            $hdv->parts = [];
+                        }
                         $hdv->count = $hdp->count()??0;
-                        return $hdv;*/
+                        return $hdv;
                     });
+                    // dd($hour->category);
                     return $hour;
                 });
+                
                 $defectMaxHour = array_keys($p->defect_hour->toArray());
                 $defectMaxHour = max($defectMaxHour);
                 $p->max_hour = $passMaxHour > $defectMaxHour?$passMaxHour:$defectMaxHour;
@@ -276,7 +322,7 @@ class DailyProductionListController extends Controller
             $maxHour = collect($orderWiseReport)->max('max_hour');
             $getHour = range(1, $maxHour);
             // dd($orderWiseReport);
-            $dailyProductionReportContentView = view('production.report.defect-production-report', compact('orderWiseReport','headerData', 'defectList', 'getHour'))->render();
+            $dailyProductionReportContentView = view('production.report.defect-production-report', compact('orderWiseReport','headerData', 'defectList', 'getHour', 'defectPartList'))->render();
 
             $data['value'] = $dailyProductionReportContentView;
             $data['type'] = 'success';

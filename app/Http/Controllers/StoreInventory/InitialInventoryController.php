@@ -1643,7 +1643,7 @@ class InitialInventoryController extends Controller
                         $size_details = $details;
                     } else {
                         // dd($item, $size_data);
-                        $size_details = collect($size_data)->where('clr_id', $item->clr_id)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('clr_id')->map(function ($q) {
+                        $size_details = collect($size_data)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('clr_id')->map(function ($q) {
                             $color = (object) [];
                             $color->clr_id = collect($q)->first()->clr_id;
                             $color->clr_name = collect($q)->first()->clr_name;

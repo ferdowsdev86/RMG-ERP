@@ -519,10 +519,10 @@ class ImportDataUpdateController extends Controller
             $provision_charges = ImportCfCharge::with('bill_type')->where([['type',in_array($import_master->ship_mode_id,[4,5]) ? 'External' : 'Internal'],['sm_id',$import_master->ship_mode_id ]])->get();
             $unit_id = DB::table('cm_file')->where('id',$import_master->btb_master->file_id)->value('hr_unit');
             $cost_center = $this->financeService->cost_center_by_unit_dept($unit_id,auth()->user()->employee['as_department_id']);
-
             $counter = 0;
             $provision_data = [];
             foreach ($provision_charges as $provision) {
+
                 $json_data = $provision->json_data;
                 $exchangeRateId = '';
                 if($provision->ibct_id == 35)
@@ -530,13 +530,13 @@ class ImportDataUpdateController extends Controller
                     $lc_data = collect($json_data)->where('type','LC/TT')->first();
                     if($import_master->ship_mode_id == 1 && $provision->sm_id == 1)
                     {
+                        $total_amount = 0;
                         $tolerance_date = date('Y-m-d',strtotime($import_master->container_unstaff_date.' +'.((int) (collect($lc_data['days'])->first()['start_day'] - 1)).' days'));
                         if($import_master->delivery >= $tolerance_date)
                         {
                             $exchange_rate = collect($lc_data['days'])->first()['currency'] == 'BDT' ?
                             $this->financeService->current_exchange_rate('USD') : $this->financeService->current_exchange_rate(collect($lc_data['days'])->first()['currency']);
                             $exchangeRateId = $exchange_rate->id;
-                            $total_amount = 0;
                             $start_date = $tolerance_date;
                             foreach ($lc_data['days'] as $days) {
                                 $end_date = $days['end_day'] == "∞" ? "∞" : date('Y-m-d',strtotime($start_date.' +'.(count(range($days['start_day'], $days['end_day'])) - 1).' days'));
@@ -781,7 +781,6 @@ class ImportDataUpdateController extends Controller
                         $total_amount = number_format($total_days * $per_days_cost,2,'.','');
                     }
                 }
-
                 if($total_amount > 0)
                 {
                     $total_amount = number_format($total_amount,2,'.','');

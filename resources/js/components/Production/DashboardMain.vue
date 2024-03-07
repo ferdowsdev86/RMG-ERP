@@ -85,6 +85,14 @@
                                                 <td class="text-center">{{ item.finishing }}</td>
                                                 <td class="text-center">{{ item.shipment  }}</td>
                                             </tr>
+                                            <tr>
+                                                <td colspan="2" class="font-bold">Total</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('cutting') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('sewing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('washing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('finishing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('shipment') }}</td>
+                                            </tr>
                                         </template>
                                         <template v-else>
                                             <tr>
@@ -350,28 +358,6 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <!-- <div class="col-md-6">
-                                <p class="justify-content-between">
-                                    <span>Daily Production Target</span>
-                                    <span class="float-right">{{ new Date().toLocaleDateString() }}</span>
-                                </p>
-                                <table class="table table-striped table-bordered w-100">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white">Unit</th>
-                                            <th class="text-center bg-custom text-white">Target</th>
-                                            <th class="text-center bg-custom text-white">Achieved</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>{{ units_shipment[selectedUnit].unit_name }}</td>
-                                            <td>{{ units_shipment[selectedUnit].daily_target }}</td>
-                                            <td>{{ units_shipment[selectedUnit].daily_achieved }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div> -->
                             <div class="col-md-12">
                                 <p class="justify-content-between">
                                     <span>Monthly Shiped</span>
@@ -669,6 +655,14 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+        sumOfColumn(columnName) {
+            if (this.buyerWiseProductionData && this.buyerWiseProductionData.length > 0) {
+                return this.buyerWiseProductionData.reduce((total, item) => {
+                    return total + (parseInt(item[columnName]) || 0);
+                }, 0);
+            }
+            return 0;
+        },
         handleUnitChange(e) {
             e.preventDefault();
             this.getDailyProductionTargets();
@@ -870,16 +864,16 @@ export default {
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {
-                            color: this.colorTarget,
+                            color: this.colorPlan,
                         },
                         label: {
                             show: true,
-                            position: 'top',
-                            color: '#000',
+                            position: 'left',
+                            color: this.colorPlan,
                             backgroundColor: '#fff',
-                            rotate: 45,
+                            rotate: 90,
                             align: 'center',
-                            offset: [0, 7],
+                            offset: [0, 0],
                         },
                     },
                     {
@@ -891,12 +885,12 @@ export default {
                         },
                         label: {
                             show: true,
-                            position: 'top',
-                            color: '#000',
+                            position: 'right',
+                            color: this.colorAchieved,
                             backgroundColor: '#fff',
-                            rotate: 45,
+                            rotate: 90,
                             align: 'center',
-                            offset: [0, 7],
+                            offset: [0, 0],
                         },
                     },
                 ],
@@ -1281,7 +1275,7 @@ export default {
                                 shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                        color: [this.colorAchieved, this.colorTarget]
+                        color: [this.colorAchieved, this.colorPlan]
                     },
                 ],
             };
@@ -1502,5 +1496,8 @@ export default {
 }
 .bg-custom {
     background: #0796a6;
+}
+.font-bold {
+    font-weight: 500;
 }
 </style>

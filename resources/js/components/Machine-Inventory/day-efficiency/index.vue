@@ -1487,6 +1487,8 @@ export default {
         },
         avgEfficiency(line_data)
         {
+            // console.log(line_data)
+            // console.log(line_data.flat(1))
             let total_effeciency = line_data.flat(1).reduce((total, item) => parseFloat(total) + parseFloat(item['efficiency_percentage'] || 0), 0);
             return parseFloat(total_effeciency).toFixed(2);
             // return line_data.flat(1).length > 0 ? (parseFloat(total_effeciency) / line_data.flat(1).length).toFixed(2) : 0;

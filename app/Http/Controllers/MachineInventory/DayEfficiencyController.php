@@ -53,7 +53,7 @@ class DayEfficiencyController extends Controller
         // $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
 
         $oprId = 2;
-        DB::enableQueryLog();
+        // DB::enableQueryLog();
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
             ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')

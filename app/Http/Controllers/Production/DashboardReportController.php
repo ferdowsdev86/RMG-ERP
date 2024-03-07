@@ -87,16 +87,15 @@ class DashboardReportController extends Controller
         $holidayOT = $this->dashboardController->getDashHolidays($date, $getEmp, $associates);
         $leave = $this->attendanceRepository->getLeave($date)->toArray();
 
-        $mbmData = $this->dashboardController->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
-        $ceilData = $this->dashboardController->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
-        $aqlData = $this->dashboardController->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
-        $unitDataMap = [
-            1 => $mbmData,
-            2 => $ceilData,
-            3 => $aqlData,
+        $unitMethods = [
+            1 => 'hr_attendance_mbm',
+            2 => 'hr_attendance_ceil',
+            3 => 'hr_attendance_aql',
         ];
-        $inputUnitData = $unitDataMap[$unit] ?? [];
-        return $this->getProDataDept($inputUnitData, $absentUnit[$unit]??0, $employeeOnroll[$unit]??0);
+        $methodName = $unitMethods[$unit] ?? 'hr_attendance_mbm';
+        $getUnitGroupEmpValue = isset($getUnitGroupEmp[$unit]) ? $getUnitGroupEmp[$unit] : null;
+        $inputUnitData = $this->dashboardController->getAttendanceData($methodName, $startDate, $date, $holidayOT, $leave, $getUnitGroupEmpValue);
+        return $this->getProDataDept($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0);   
     }
     public function getProData($unitData, $absent, $totalEmp)
     {

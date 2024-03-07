@@ -26,9 +26,11 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
+        $unitPermission = auth()->user()->unit_permissions();
+        // dd($unitPermission);
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
-        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
+        $unit = $request->unit_id ?? $unitPermission[0];
         $plan = $this->getDailyPlan($dailyDate, $unit);
         $target = $this->getDailyTarget($dailyDate, $unit);
         $achieved = $this->getDailyAchieved($dailyDate, $unit);
@@ -91,9 +93,7 @@ class DashboardController extends Controller
             $q->shipped_achieved_qty = isset($received_shipped['achieved_data'][$q->unit_id]) ? $received_shipped['achieved_data'][$q->unit_id]->achieved : 0;
             return  $q;
         });
-
-        // dd($unitsShipment);
-
+        
         if ($request->dailyDate) {
             $dailyBlock = [
                 "plan" => $plan,
@@ -107,7 +107,7 @@ class DashboardController extends Controller
                 "target" => $target,
                 "achieved" => $achieved,
             ];
-            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unit','unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment'));
+            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission','unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment'));
         }
     }
 
@@ -216,7 +216,8 @@ class DashboardController extends Controller
     
     public function modalSummary(Request $request)
     {
-        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
+        $unitPermission = auth()->user()->unit_permissions();
+        $unit = $request->unit_id ?? $unitPermission[0];
         if ($request->has('dailyDate') && $request->has('paramName')) {
             $summaryDetails = [];
             $totalQty = 0; 
@@ -350,9 +351,9 @@ class DashboardController extends Controller
     }
 
     public function monthlyTargetData(Request $request)
-    {
-        $defultUnit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
-        // return [];
+    {   
+        $unitPermission = auth()->user()->unit_permissions();
+        $defultUnit = $request->unit_id ?? $unitPermission[0];
         $selectedMonth = $request->input('selectedMonth');
         $startOfMonth = Carbon::parse($selectedMonth)->startOfMonth();
         $endOfMonth = Carbon::parse($selectedMonth)->endOfMonth();
@@ -1585,7 +1586,8 @@ class DashboardController extends Controller
 
     private function line_target_data()
     {   
-        $unit = auth()->user()->employee->as_unit_id??1;
+        $unitPermission = auth()->user()->unit_permissions();
+        $unit = $unitPermission[0];
         $query = DB::table('pt_sewing_daily_line_targets as a')
                     ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
                     ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')

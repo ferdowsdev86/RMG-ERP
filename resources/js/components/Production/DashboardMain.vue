@@ -6,9 +6,9 @@
                     <div class="panel-heading d-flex justify-content-between">
                         <h6 style="line-height: 37px;">Production</h6>
                         <div class="float-right prod-unit">
-                            <label v-for="unit in unitList" :key="unit.value" class="">
-                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit.value" @change="handleUnitChange"> 
-                                <span class="p-1">{{ unit.label }}</span>
+                            <label v-for="unit of unitPermission.slice(0, 3)" :key="unit.value">
+                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange"> 
+                                <span class="p-1">{{ unitList[unit-1] }}</span>
                             </label>
                         </div>
                     </div>
@@ -84,6 +84,14 @@
                                                 <td class="text-center">{{ item.washing }}</td>
                                                 <td class="text-center">{{ item.finishing }}</td>
                                                 <td class="text-center">{{ item.shipment  }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" class="font-bold">Total</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('cutting') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('sewing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('washing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('finishing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('shipment') }}</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -350,28 +358,6 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <!-- <div class="col-md-6">
-                                <p class="justify-content-between">
-                                    <span>Daily Production Target</span>
-                                    <span class="float-right">{{ new Date().toLocaleDateString() }}</span>
-                                </p>
-                                <table class="table table-striped table-bordered w-100">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white">Unit</th>
-                                            <th class="text-center bg-custom text-white">Target</th>
-                                            <th class="text-center bg-custom text-white">Achieved</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>{{ units_shipment[selectedUnit].unit_name }}</td>
-                                            <td>{{ units_shipment[selectedUnit].daily_target }}</td>
-                                            <td>{{ units_shipment[selectedUnit].daily_achieved }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div> -->
                             <div class="col-md-12">
                                 <p class="justify-content-between">
                                     <span>Monthly Shiped</span>
@@ -632,14 +618,15 @@ export default {
             manpowerData: [],
             otData: [],
             deptAttnData: [],
-            selectedUnit: this.cunit,
+            selectedUnit: this.cunit[0],
+            unitPermission: this.cunit,
             colorPlan: '#ffa500',
             colorTarget: '#2e90eb',
             colorAchieved: '#21a547',
             unitList: [
-                { label: 'MBM', value: 1 },
-                { label: 'CEIL', value: 2 },
-                { label: 'AQL', value: 3 }
+                'MBM',
+                'CEIL',
+                'AQL', 
             ],
             firstLoading: false,
             secondLoading: false,
@@ -648,6 +635,7 @@ export default {
         };
     },
     created() {
+        console.log("this.cunit", this.cunit);
         const currentDate = new Date();
         this.dailyDateDept = this.formatDate(currentDate);
         this.dailyDateMp = this.formatDate(currentDate);
@@ -669,6 +657,14 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+        sumOfColumn(columnName) {
+            if (this.buyerWiseProductionData && this.buyerWiseProductionData.length > 0) {
+                return this.buyerWiseProductionData.reduce((total, item) => {
+                    return total + (parseInt(item[columnName]) || 0);
+                }, 0);
+            }
+            return 0;
+        },
         handleUnitChange(e) {
             e.preventDefault();
             this.getDailyProductionTargets();
@@ -857,7 +853,7 @@ export default {
                     axisLabel: {
                         interval: 0,
                         formatter: function (value) {
-                            return '';
+                            return value.toFixed(2);
                         }
                     }
                 },
@@ -867,36 +863,37 @@ export default {
                 series: [
                     {
                         name: 'Plan',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {
-                            color: this.colorTarget,
+                            color: '#1e78b4',
                         },
                         label: {
                             show: true,
-                            position: 'top',
-                            color: '#000',
-                            backgroundColor: '#fff',
-                            rotate: 45,
+                            position: 'left',
+                            color: '#fff',
+                            // backgroundColor: '#fff',
+                            rotate: 90,
                             align: 'center',
-                            offset: [0, 7],
+                            offset: [0, 13],
                         },
+                        barWidth: 14,
                     },
                     {
                         name: 'Achieved',
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.achieved),
                         itemStyle: {
-                            color: this.colorAchieved,
+                            color: '#eb9f5b',
                         },
                         label: {
                             show: true,
-                            position: 'top',
+                            position: 'right',
                             color: '#000',
                             backgroundColor: '#fff',
-                            rotate: 45,
+                            rotate: 90,
                             align: 'center',
-                            offset: [0, 7],
+                            offset: [0, 0],
                         },
                     },
                 ],
@@ -1281,7 +1278,7 @@ export default {
                                 shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                        color: [this.colorAchieved, this.colorTarget]
+                        color: ['#eb9f5b', '#1e78b4']
                     },
                 ],
             };
@@ -1502,5 +1499,8 @@ export default {
 }
 .bg-custom {
     background: #0796a6;
+}
+.font-bold {
+    font-weight: 500;
 }
 </style>

@@ -25,6 +25,7 @@ use App\Repository\Hr\LeaveRepository;
 use App\Repository\Hr\RecruitmentRepository;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
+use App\Services\ProductionTracking\DailyLineTargetSetupService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use DB, Response;
@@ -42,8 +43,9 @@ class TestXYZController extends Controller
     public $attDataProcess;
     public $recruit;    
     public $attSyn;
+    public $dailyLineTarget;
 
-    public function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave)
+    public function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave, DailyLineTargetSetupService $dailyLineTarget)
     {
         $this->attProcess = $attProcess;
         $this->salary = $salary;
@@ -52,6 +54,7 @@ class TestXYZController extends Controller
         $this->recruit = $recruit;
         $this->attSyn = $attSyn;
         $this->leave = $leave;
+        $this->dailyLineTarget = $dailyLineTarget;
         // $this->att = $att;
     }
 
@@ -64,7 +67,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->aqlBillCheck();
+        return $this->lineManHourUpdate();
         return "";
     }
 
@@ -6784,6 +6787,14 @@ class TestXYZController extends Controller
             ->where('date', $date)
             ->delete();
         dd($getAbsent);
+    }
+
+    public function lineManHourUpdate($value='')
+    {
+        $production_date= '2024-03-06';
+        $unitId= 1;
+        $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
+        dd($d);
     }
 } 
 

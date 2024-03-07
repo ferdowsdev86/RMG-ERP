@@ -269,7 +269,7 @@ class DailyProductionListController extends Controller
                 });
                 $p->defect_hour = collect($defect)->groupBy('hour', true)->map(function($h){
                     $hour = (object)[];
-                    $hour->count = $h->count();
+                    // $hour->count = $h->count();
                     $hourDefe = [];
                     $hourDefePart = [];
                     foreach ($h as $key => $d) {
@@ -291,6 +291,7 @@ class DailyProductionListController extends Controller
                             $hourDefe = array_merge($hourDefe, json_decode($d->defect_point));
                         }*/
                     }
+                    $hour->count = count($hourDefe);
                     // dd($hourDefePart, $hourDefe);
                     $hour->category = collect($hourDefe)->groupBy('category', true)->map(function($hdp, $key)use($hourDefePart){
                         // return $hdp->count()??0;
@@ -311,7 +312,7 @@ class DailyProductionListController extends Controller
                     // dd($hour->category);
                     return $hour;
                 });
-                
+                // dd($p->defect_hour);
                 $defectMaxHour = array_keys($p->defect_hour->toArray());
                 $defectMaxHour = max($defectMaxHour);
                 $p->max_hour = $passMaxHour > $defectMaxHour?$passMaxHour:$defectMaxHour;

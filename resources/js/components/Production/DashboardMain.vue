@@ -6,9 +6,9 @@
                     <div class="panel-heading d-flex justify-content-between">
                         <h6 style="line-height: 37px;">Production</h6>
                         <div class="float-right prod-unit">
-                            <label v-for="unit in unitList" :key="unit.value" class="">
-                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit.value" @change="handleUnitChange"> 
-                                <span class="p-1">{{ unit.label }}</span>
+                            <label v-for="unit of unitPermission.slice(0, 3)" :key="unit.value">
+                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange"> 
+                                <span class="p-1">{{ unitList[unit-1] }}</span>
                             </label>
                         </div>
                     </div>
@@ -618,14 +618,15 @@ export default {
             manpowerData: [],
             otData: [],
             deptAttnData: [],
-            selectedUnit: this.cunit,
+            selectedUnit: this.cunit[0],
+            unitPermission: this.cunit,
             colorPlan: '#ffa500',
             colorTarget: '#2e90eb',
             colorAchieved: '#21a547',
             unitList: [
-                { label: 'MBM', value: 1 },
-                { label: 'CEIL', value: 2 },
-                { label: 'AQL', value: 3 }
+                'MBM',
+                'CEIL',
+                'AQL', 
             ],
             firstLoading: false,
             secondLoading: false,
@@ -634,6 +635,7 @@ export default {
         };
     },
     created() {
+        console.log("this.cunit", this.cunit);
         const currentDate = new Date();
         this.dailyDateDept = this.formatDate(currentDate);
         this.dailyDateMp = this.formatDate(currentDate);
@@ -851,7 +853,7 @@ export default {
                     axisLabel: {
                         interval: 0,
                         formatter: function (value) {
-                            return '';
+                            return value.toFixed(2);
                         }
                     }
                 },
@@ -861,32 +863,33 @@ export default {
                 series: [
                     {
                         name: 'Plan',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {
-                            color: this.colorPlan,
+                            color: '#1e78b4',
                         },
                         label: {
                             show: true,
                             position: 'left',
-                            color: this.colorPlan,
-                            backgroundColor: '#fff',
+                            color: '#fff',
+                            // backgroundColor: '#fff',
                             rotate: 90,
                             align: 'center',
-                            offset: [0, 0],
+                            offset: [0, 13],
                         },
+                        barWidth: 14,
                     },
                     {
                         name: 'Achieved',
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.achieved),
                         itemStyle: {
-                            color: this.colorAchieved,
+                            color: '#eb9f5b',
                         },
                         label: {
                             show: true,
                             position: 'right',
-                            color: this.colorAchieved,
+                            color: '#000',
                             backgroundColor: '#fff',
                             rotate: 90,
                             align: 'center',
@@ -1275,7 +1278,7 @@ export default {
                                 shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                        color: [this.colorAchieved, this.colorPlan]
+                        color: ['#eb9f5b', '#1e78b4']
                     },
                 ],
             };

@@ -24,7 +24,8 @@
 	</div>
 	<div class="col-md-4 col-sm-12">
 		<h4><b style="font-weight: bold; text-align: center;">Total Employee: {{ $data['total_emp'] }}</b></h4>
-		<h4><b>Total Working Hours: {{ $data['totalHours'] }}</b> </h4>
+		<h4><b>Total Working Hours: 
+			<a class="" data-toggle="tooltip" data-placement="top" title="" data-original-title="OPERATOR + IRONMAN + HELPER">{{ $data['totalOperatorHours'] }}</a> + <a class="" data-toggle="tooltip" data-placement="top" title="" data-original-title="OTHERS">{{ $data['totalOtherHours']}}</a> = {{ $data['totalHours'] }}</b> </h4>
 	</div>
 </div>
 <div class="table-responsive mt-2">

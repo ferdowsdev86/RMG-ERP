@@ -1246,6 +1246,8 @@ class DailyProductionStatusController extends Controller
             $q->designation_name = $designation[$q->designation_id]['hr_designation_name'];
             $q->defult_intime = $q->in_date.' 08:00:00';
             $q->hours = 0;
+            $q->operator_hours = 0;
+            $q->other_hours = 0;
             if($q->out_time != '' && $q->out_time != null){
                 if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 10 minutes', strtotime($q->in_time)))){
                     $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
@@ -1270,13 +1272,17 @@ class DailyProductionStatusController extends Controller
             if(in_array($q->designation_id, [283,298,329,374,398,400,405,414,425,454,472])){
                 $q->group_name = 'OPERATOR';
                 $q->group_key = 100;
+                $q->operator_hours = $q->hours;
             }elseif(in_array($q->designation_id, [255,271,285,315,355])){
                 $q->group_name = 'IRONMAN';
                 $q->group_key = 99;
+                $q->operator_hours = $q->hours;
             }elseif(in_array($q->designation_id, [201,426,473])){
                 $q->group_name = 'HELPER';
                 $q->group_key = 98;
+                $q->operator_hours = $q->hours;
             }else{
+                $q->other_hours = $q->hours;
                 $q->group_name = 'OTHERS';
                 $q->group_key = 1;
             }
@@ -1284,6 +1290,8 @@ class DailyProductionStatusController extends Controller
             return $q;
         })->sortByDesc('group_key');
         // dd($getAtt);
+        $data['totalOperatorHours'] = numberToTimeClockFormat(collect($getAtt)->sum('operator_hours'))??0;
+        $data['totalOtherHours'] = numberToTimeClockFormat(collect($getAtt)->sum('other_hours'))??0;
         $data['totalHours'] = numberToTimeClockFormat(collect($getAtt)->sum('hours'))??0;
         $data['total_emp'] = collect($getAtt)->groupBy('as_id')->count();
         $data['group_emp'] = collect($getAtt)->groupBy('group_name', true)->map(function($q){

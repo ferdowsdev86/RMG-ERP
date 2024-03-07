@@ -24,8 +24,9 @@ class DashboardReportController extends Controller
         $this->dashboardController = $dashboardController;
     }
     public function dailyManpowerData(Request $request)
-    {   
-        $unit = $request->unit_id ? $request->unit_id : auth()->user()->employee->as_unit_id;
+    {
+        $unitPermission = auth()->user()->unit_permissions();
+        $unit = $request->unit_id ?? $unitPermission[0];
         $date = $request->production_date;
         $startDate = date('Y-m-01', strtotime($request->production_date));
         $params = [];
@@ -46,17 +47,15 @@ class DashboardReportController extends Controller
         $holidayOT = $this->dashboardController->getDashHolidays($date, $getEmp, $associates);
         $leave = $this->attendanceRepository->getLeave($date)->toArray();
 
-        $mbmData = $this->dashboardController->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
-        $ceilData = $this->dashboardController->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
-        $aqlData = $this->dashboardController->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
-        
-        $unitDataMap = [
-            1 => $mbmData,
-            2 => $ceilData,
-            3 => $aqlData,
+        $unitMethods = [
+            1 => 'hr_attendance_mbm',
+            2 => 'hr_attendance_ceil',
+            3 => 'hr_attendance_aql',
         ];
-        $inputUnitData = $unitDataMap[$unit] ?? [];
-        return $this->getProData($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0);    
+        $methodName = $unitMethods[$unit] ?? 'hr_attendance_mbm';
+        $getUnitGroupEmpValue = isset($getUnitGroupEmp[$unit]) ? $getUnitGroupEmp[$unit] : null;
+        $inputUnitData = $this->dashboardController->getAttendanceData($methodName, $startDate, $date, $holidayOT, $leave, $getUnitGroupEmpValue);
+        return $this->getProData($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0);  
     }
     public function deptOTData(Request $request)
     {   
@@ -87,16 +86,15 @@ class DashboardReportController extends Controller
         $holidayOT = $this->dashboardController->getDashHolidays($date, $getEmp, $associates);
         $leave = $this->attendanceRepository->getLeave($date)->toArray();
 
-        $mbmData = $this->dashboardController->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
-        $ceilData = $this->dashboardController->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
-        $aqlData = $this->dashboardController->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
-        $unitDataMap = [
-            1 => $mbmData,
-            2 => $ceilData,
-            3 => $aqlData,
+        $unitMethods = [
+            1 => 'hr_attendance_mbm',
+            2 => 'hr_attendance_ceil',
+            3 => 'hr_attendance_aql',
         ];
-        $inputUnitData = $unitDataMap[$unit] ?? [];
-        return $this->getProDataDept($inputUnitData, $absentUnit[$unit]??0, $employeeOnroll[$unit]??0);
+        $methodName = $unitMethods[$unit] ?? 'hr_attendance_mbm';
+        $getUnitGroupEmpValue = isset($getUnitGroupEmp[$unit]) ? $getUnitGroupEmp[$unit] : null;
+        $inputUnitData = $this->dashboardController->getAttendanceData($methodName, $startDate, $date, $holidayOT, $leave, $getUnitGroupEmpValue);
+        return $this->getProDataDept($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0);   
     }
     public function getProData($unitData, $absent, $totalEmp)
     {
@@ -293,7 +291,8 @@ class DashboardReportController extends Controller
         $startOfMonth = Carbon::parse($selectedMonth)->startOfMonth();
         $endOfMonth = Carbon::parse($selectedMonth)->endOfMonth();
         $monthlyData = [];
-        $unit = $request->input('unit_id', auth()->user()->employee->as_unit_id);
+        $unitPermission = auth()->user()->unit_permissions();
+        $unit = $request->unit_id ?? $unitPermission[0];
 
         $currentDate = clone $startOfMonth;
         while ($currentDate <= $endOfMonth) {

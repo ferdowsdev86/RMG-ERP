@@ -28,6 +28,7 @@
                     <tr class="text-center">
                         <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Sl</th>
                         <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Process Name</th>
+                        <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Part Name</th>
                         @foreach($getHour as $hour)
                             <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">{{ number_format_digit($hour) }} </th>
                         @endforeach
@@ -37,9 +38,21 @@
                 <tbody>
                     @php $i = 0; @endphp
                     @foreach($defectList as $key => $defect)
+                    @php
+                        $defectParts = $order->defect_parts[$key]??'';
+                        $partCount = 1;
+                        if($defectParts != ''){
+                            $partCount = $defectParts->count+1;
+                        }
+                    @endphp
+                    @if($defectParts != '')
                     <tr>
-                        <td>{{ ++$i }}</td>
-                        <td>{{ $defect->name }}</td>
+                        <td rowspan="{{ $partCount }}">{{ ++$i }}</td>
+                        <td rowspan="{{ $partCount }}">{{ $defect->name }}</td>
+                    </tr>
+                    @foreach($defectParts->parts as $dKey => $dPart)
+                    <tr>
+                        <td>{{ $defectPartList[$dPart]->name??'' }}</td>
                         @php
                             $ttl_def = 0;
                         @endphp
@@ -49,7 +62,9 @@
                                 $hCount = '';
                                 $defect = $order->defect_hour[$hour]??'';
                                 if($defect != ''){
-                                    $hCount = $defect->category[$key]??'';
+                                    if(isset($defect->category[$key]) && isset($defect->category[$key]->parts)){
+                                        $hCount = $defect->category[$key]->parts[$dPart]??'';
+                                    }
                                 }
                                 if((int)$hCount>0){
                                     $ttl_def += $hCount;
@@ -64,6 +79,40 @@
                         </td>
                     </tr>
                     @endforeach
+                    @endif
+                    @if($defectParts == '')
+                    <tr>
+                        <td >{{ ++$i }}</td>
+                        <td >{{ $defect->name }}</td>
+                        <td>
+
+                        </td>
+                        @php
+                            $ttl_def = 0;
+                        @endphp
+                        @foreach($getHour as $hour)
+                        <td>
+                            @php
+                                $hCount = '';
+                                $defect = $order->defect_hour[$hour]??'';
+                                if($defect != ''){
+                                    $hCount = $defect->category[$key]->count??'';
+                                }
+                                if((int)$hCount>0){
+                                    $ttl_def += $hCount;
+                                }
+                                echo $hCount;
+                            @endphp
+
+                        </td>
+                        @endforeach
+                        <td>
+                            <b>{{ $ttl_def > 0?$ttl_def:'' }}</b>
+                        </td>
+                    </tr>
+                    @endif
+                    @endforeach
+                    
                 </tbody>
             </table>
             <table class="table table-bordered mb-0" style="border:1px solid #ccc;">

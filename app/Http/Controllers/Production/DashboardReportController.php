@@ -556,10 +556,61 @@ class DashboardReportController extends Controller
         ->avg('plan_eff');
 
         $data['value'] = $line_target_data;
-        $data['achieved'] = $avgEffi > 0 ? number_format($avgEffi, 2) : 0;
+        // $data['achieved'] = $avgEffi > 0 ? number_format($avgEffi, 2) : 0;
         $data['target'] = $plan > 0 ? number_format($plan, 2) : 0;
+        $achieved = $this->unitEfficiency($line_target_data);
+        $data['achieved'] = $achieved > 0 ? number_format($achieved, 2) : 0;
         return $data;
     }
+
+    private function unitEfficiency($data) {
+        $totalDaySah = $this->totalDaySah($data);
+        $totalDayManHour = $this->totalDayManHour($data);
+        $unitEfficiency = $totalDayManHour != 0 ? ($totalDaySah / $totalDayManHour) * 100 : 0;
+        return $unitEfficiency;
+    }    
+
+    private function totalDaySah($data) {
+        $daySah = [];
+        foreach ($data as $a) {
+            foreach ($a as $b) {
+                foreach ($b as $c) {
+                    if ((int)$c['hr_line_id'] != 406) {
+                        if ($c['out_d_p_prod_qty'] !== null && (int)$c['out_d_p_prod_qty'] > 0) {
+                            $daySah[] = [
+                                'out_d_p_prod_qty' => $c['out_d_p_prod_qty'],
+                                'stl_smv' => $c['stl_smv'],
+                                'sah' => ((float)$c['out_d_p_prod_qty'] * (float)$c['stl_smv']) / 60
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+    
+        $total = array_reduce($daySah, function ($accumulator, $currentValue) {
+            return $accumulator + (float)$currentValue['sah'];
+        }, 0);
+        return $total;
+    }    
+
+    private function totalDayManHour($data) {
+        $total = [];
+        foreach ($data as $a) {
+            foreach ($a as $b) {
+                foreach ($b as $c) {
+                    if ((int)$c['hr_line_id'] != 406) {
+                        $total[$c['hr_line_id']] = (float)$c['total_man_hrs'];
+                    }
+                }
+            }
+        }
+    
+        $res = array_reduce($total, function ($accumulator, $currentValue) {
+            return $accumulator + $currentValue;
+        }, 0); 
+        return $res;
+    }    
 
     public function monthlyEfficiencyData(Request $request)
     {

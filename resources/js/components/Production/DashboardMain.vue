@@ -317,10 +317,10 @@
                                         </tr>
                                         <tr>
                                             <td>OT Hour</td>
-                                            <td>{{ otData[0].cutting.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[0].sewing.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[0].finishing.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[0].others.ot_hour }}</td>
+                                            <td>{{ otData[0].cutting.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].sewing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].finishing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].others.ot_hour.toFixed(2) }}</td>
                                             <td class="text-center">{{ getTotalOtHour() }}</td>
                                         </tr>
                                     </tbody>

@@ -70,7 +70,9 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-12 extra-25 pr-0 pl-0 pt-3" style="position: relative;">
-                                                <div ref="linePercentageChart" style="width: 100%; height: 257px;"></div>
+                                                <div ref="linePercentageChart" style="width: 100%; height: 220px;"></div>
+                                                <div class="font-weight-bold text-center" style="height: 37px;font-size: 16px;">{{line_no}}</div>
+                                                <div class="font-weight-bold" style="position: absolute;top: 36%;left: 48%;font-size: 25px;">{{ line_pct }}</div>
                                                 <div v-if="firstLoading" class="spinner-loader">
                                                     <center>
                                                         <div class="spinner-border text-warning" role="status">
@@ -88,7 +90,7 @@
                             <div class="col-md-6 px-3">
                                 <div class="panel mb-0">
                                     <div class="panel-heading text-center bg-primary py-2">
-                                        <h5 class="font-weight-bold text-white"><i class="fa fa-bar-chart" aria-hidden="true"></i> Hour Wise Defect</h5>
+                                        <h5 class="font-weight-bold text-white"><i class="fa fa-bar-chart" aria-hidden="true"></i> Daily Defect</h5>
                                     </div>
                                     <div class="panel-body pb-0">
                                         <div class="row">
@@ -281,7 +283,9 @@ export default {
                 deffectToDate:'',
                 report_type:''
             },
-            monthlyDefectData:[]
+            monthlyDefectData:[],
+            line_no:'',
+            line_pct:'',
         };
     },
     created() {
@@ -330,6 +334,8 @@ export default {
         async getLinePercentageData()
         {
             if (this.fields.unit_id && this.fields.fg_stl_id) {
+                this.line_no = '';
+                this.line_pct = '';
                 this.firstLoading = true;
                 this.fields.report_type = 'line_percentage';
                 let self = this;
@@ -342,7 +348,6 @@ export default {
             }
         },
         linePercentageChart(data){
-
             const chartContainer = this.$refs.linePercentageChart;
             let chart = echarts.init(chartContainer);
 
@@ -353,50 +358,97 @@ export default {
                 return;
             }
 
+            const labels = data.map(item => item.hr_line_name);
+            const defectValues = data.map(item => ({
+            name: `Defect Qty: ${item.total_defect_qty}`,
+            value: item.total_defect_qty
+            }));
+            const inspectionValues = data.map(item => ({
+            name: `Inspection Qty: ${item.total_inspection_qty}`,
+            value: item.total_inspection_qty
+            }));
+            this.line_no = 'Line No: '+data[0].hr_line_name;
+            this.line_pct = data[0].defect_pct+'%';
+            // Define the chart options
             const options = {
-            tooltip: {
-                trigger: 'item',
-                formatter: params => {
-                const dataItem = params.data;
-                return `${dataItem.name}<br/>Inspection Qty: ${dataItem.total_inspection_qty}<br/>Defect Qty: ${dataItem.total_defect_qty}<br/>Defect Percentage: ${dataItem.value}%`;
-                }
-            },
+            // tooltip: {
+            //     trigger: 'item',
+            //     formatter: '{b}' // Display label and value in tooltip
+            // },
             legend: {
                 top: '5%',
-                left: 'center'
+                left: 'center',
+                // data: data.map(item => item.hr_line_name)
             },
             series: [
                 {
-                    name: 'Line Wise Defect Percentage',
+                    name: 'Doughnut Chart',
                     type: 'pie',
-                    // radius: '55%',
-                    radius: ['30%', '55%'],
-                    center: ['50%', '50%'],
+                    radius: ['50%', '70%'],
+                    avoidLabelOverlap: false,
                     label: {
-                        show:true,
-                        formatter: function(params) {
-                            return `Inspection Qty: ${params.data.total_inspection_qty}
-                            \nDefect Qty: ${params.data.total_defect_qty}
-                            \nDefect Percentage: ${params.data.value}%`;
-                        },
-                        // position: 'inside',
+                        show: false,
+                        formatter: '{b}', // Display label inside the doughnut
+                        position: 'inside'
                     },
-                    data: data.map(item => ({
-                        name: item.hr_line_name,
-                        value: item.defect_pct,
-                        total_inspection_qty: item.total_inspection_qty,
-                        total_defect_qty: item.total_defect_qty
-                    })),
                     emphasis: {
-                        itemStyle: {
-                            shadowBlur: 10,
-                            shadowOffsetX: 0,
-                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        label: {
+                            show: true,
+                            fontSize: '20',
+                            fontWeight: 'bold'
                         }
                     },
-                    color:['#089bab']
+                    labelLine: {
+                        show: false
+                    },
+                    data: inspectionValues.concat(defectValues),
+                    color:['#089bab','#ffa500']
                 }
             ]
+            // const options = {
+            // tooltip: {
+            //     trigger: 'item',
+            //     formatter: params => {
+            //     const dataItem = params.data;
+            //     return `${dataItem.name}<br/>Inspection Qty: ${dataItem.total_inspection_qty}<br/>Defect Qty: ${dataItem.total_defect_qty}<br/>Defect Percentage: ${dataItem.value}%`;
+            //     }
+            // },
+            // legend: {
+            //     top: '5%',
+            //     left: 'center'
+            // },
+            // series: [
+            //     {
+            //         name: 'Line Wise Defect Percentage',
+            //         type: 'pie',
+            //         // radius: '55%',
+            //         radius: ['30%', '55%'],
+            //         center: ['50%', '50%'],
+            //         label: {
+            //             show:true,
+            //             formatter: function(params) {
+            //                 return `Inspection Qty: ${params.data.total_inspection_qty}
+            //                 \nDefect Qty: ${params.data.total_defect_qty}
+            //                 \nDefect Percentage: ${params.data.value}%`;
+            //             },
+            //             // position: 'inside',
+            //         },
+            //         data: data.map(item => ({
+            //             name: item.hr_line_name,
+            //             value: item.defect_pct,
+            //             total_inspection_qty: item.total_inspection_qty,
+            //             total_defect_qty: item.total_defect_qty
+            //         })),
+            //         emphasis: {
+            //             itemStyle: {
+            //                 shadowBlur: 10,
+            //                 shadowOffsetX: 0,
+            //                 shadowColor: 'rgba(0, 0, 0, 0.5)'
+            //             }
+            //         },
+            //         color:['#089bab']
+            //     }
+            // ]
 
             // series: [
             //     {
@@ -510,7 +562,7 @@ export default {
                 await axios
                 .post('/production-tracking/quality-reports-data',this.fields)
                 .then(function (response) {
-
+                    // console.log(response.data.result);
                     self.dailyDeffectPointChart(response.data.result);
 
                     self.secondLoading = false;
@@ -531,53 +583,120 @@ export default {
                 return;
             }
 
-            const categories = Object.keys(defectData);
-            const xAxisData = [...Array(12).keys()].map(hour => hour + 1);
-            const seriesData = categories.map(category => ({
-                name: defectData[category].name,
-                type: 'bar',
-                stack: 'stack',
-                label: {
-                    show: true, // Display the label
-                    position: 'inside', // Display the label inside the bar
-                    // formatter: '{c}', // Format the label value with '%' sign
-                    color: 'white',
-                    formatter: function(params) {
-                        if (params.value !== 0) {
-                            return params.value;
-                        } else {
-                            return '';
-                        }
-                    }
-                },
-                data: xAxisData.map(hour => {
-                    const defect = defectData[category];
-                    if (defect) {
-                        const hourData = defect.values.find(value => value.hour === hour);
-                        return hourData ? hourData.qty : 0;
-                    }
-                    return 0;
-                })
-            }));
+            // const chart_data = Object.values(defectData).map(item => ({
+            // name: item.name,
+            // value: item.value
+            // }));
 
             // Define the chart options
+
+            // // Extract data for categories and series
+            const names = Object.values(defectData).map(defect => defect.name);
+            const values = Object.values(defectData).map(defect => defect.value);
+            const colors = values.map(() => `rgb(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255})`);
+            // // Define the chart options
             const options = {
+                toolbox: {
+                    show: true,
+                    feature: {
+                    //   mark: { show: true },
+                    //   dataView: { show: true, readOnly: false },
+                    //   restore: { show: true },
+                    saveAsImage: { show: true }
+                    }
+                },
                 tooltip: {
                     trigger: 'axis',
-                    axisPointer: { type: 'shadow' }
-                    // formatter: function(params) {
-                    // let content = params[0].name + '<br/>';
-                    // params.forEach(function(item) {
-                    //     content += item.seriesName + ': ' + item.value + '%' + '<br/>'; // Concatenate '%' sign
-                    // });
-                    // return content;
-                    // }
+                    axisPointer: { type: 'shadow' },
+                    formatter: '{b}: {c}'
                 },
-                legend: { data: categories.map(category => defectData[category].name) },
-                xAxis: { type: 'category', data: xAxisData },
-                yAxis: { type: 'value' },
-                series: seriesData
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: names,
+                        axisLabel: {
+                            rotate: 30, // Rotate labels by 45 degrees
+                            fontSize: 7,
+                            fontWeight: 'bold',
+                            color:'#000'
+                        }
+                    },
+                    {
+                        type: 'category',
+                        show: true,
+                        position: 'bottom',
+                        data: ['Defects'], // Add 'Day' as the only data point
+                        axisTick: { show: false }, // Hide tick marks
+                        axisLine: { show: false }, // Hide axis line
+                        axisLabel: { show: true,margin:50,fontWeight: 'bold' } // Show axis label
+                    }
+
+                ],
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        type: 'bar',
+                        data: values,
+                        label: {
+                            show: true,
+                            position: 'top' // Show labels on top of the bars
+                        },
+                        itemStyle: {
+                            color: (params) => colors[params.dataIndex] // Set color dynamically based on index
+                        }
+                    }
+                ]
             };
+            /* Stack Bar Chart */
+            // const categories = Object.keys(defectData);
+            // const xAxisData = [...Array(12).keys()].map(hour => hour + 1);
+            // const seriesData = categories.map(category => ({
+            //     name: defectData[category].name,
+            //     type: 'bar',
+            //     stack: 'stack',
+            //     label: {
+            //         show: true, // Display the label
+            //         position: 'inside', // Display the label inside the bar
+            //         // formatter: '{c}', // Format the label value with '%' sign
+            //         color: 'white',
+            //         formatter: function(params) {
+            //             if (params.value !== 0) {
+            //                 return params.value;
+            //             } else {
+            //                 return '';
+            //             }
+            //         }
+            //     },
+            //     data: xAxisData.map(hour => {
+            //         const defect = defectData[category];
+            //         if (defect) {
+            //             const hourData = defect.values.find(value => value.hour === hour);
+            //             return hourData ? hourData.qty : 0;
+            //         }
+            //         return 0;
+            //     })
+            // }));
+
+            // // Define the chart options
+            // const options = {
+            //     tooltip: {
+            //         trigger: 'axis',
+            //         axisPointer: { type: 'shadow' }
+            //         // formatter: function(params) {
+            //         // let content = params[0].name + '<br/>';
+            //         // params.forEach(function(item) {
+            //         //     content += item.seriesName + ': ' + item.value + '%' + '<br/>'; // Concatenate '%' sign
+            //         // });
+            //         // return content;
+            //         // }
+            //     },
+            //     legend: { data: categories.map(category => defectData[category].name) },
+            //     xAxis: { type: 'category', data: xAxisData },
+            //     yAxis: { type: 'value' },
+            //     series: seriesData
+            // };
 
             // Set the chart options
             chart.setOption(options);
@@ -618,6 +737,19 @@ export default {
                 // title: {
                 //     text: 'Bar Chart Example',
                 // },
+//                 grid: {
+//     top: '10%', // Adjust the top margin as needed
+//     bottom: '10%' // Adjust other margins as needed
+//   },
+                toolbox: {
+                    show: true,
+                    feature: {
+                    //   mark: { show: true },
+                    //   dataView: { show: true, readOnly: false },
+                    //   restore: { show: true },
+                    saveAsImage: { show: true }
+                    }
+                },
                 tooltip: {
                     trigger: 'item',
                     formatter: params => {
@@ -628,30 +760,42 @@ export default {
                     return `Date: ${date}<br/>Inspection Qty: ${inspectionQty}<br/>Defect Qty: ${defectQty}`;
                     }
                 },
-                xAxis: {
-                    type: 'category',
-                    data: bar_chart_data.map(item => item.day),
-                    axisLabel: {
-                        interval: 0,
-                        rotate: 0,
-                        rich: {
-                            narrow: {
-                                width: 30,
-                                align: 'center',
-                                verticalAlign: 'middle',
-                                text: '\n',
+
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: bar_chart_data.map(item => item.day),
+                        axisLabel: {
+                            interval: 0,
+                            rotate: 0,
+                            rich: {
+                                narrow: {
+                                    width: 30,
+                                    align: 'center',
+                                    verticalAlign: 'middle',
+                                    text: '\n',
+                                },
+                            },
+                            formatter: function (value) {
+                                const labelWidth = chartContainer.clientWidth / 5; // Assume similar width for all labels
+                                if (labelWidth < 30) {
+                                    return value;
+                                } else {
+                                    return '{narrow|' + value + '}';
+                                }
                             },
                         },
-                        formatter: function (value) {
-                            const labelWidth = chartContainer.clientWidth / 5; // Assume similar width for all labels
-                            if (labelWidth < 30) {
-                                return value;
-                            } else {
-                                return '{narrow|' + value + '}';
-                            }
-                        },
                     },
-                },
+                    {
+                        type: 'category',
+                        show: true,
+                        position: 'bottom',
+                        data: ['Day'], // Add 'Day' as the only data point
+                        axisTick: { show: false }, // Hide tick marks
+                        axisLine: { show: false }, // Hide axis line
+                        axisLabel: { show: true,margin:30,fontWeight: 'bold' } // Show axis label
+                    }
+                ],
                 yAxis: {
                     type: 'value',
                     axisLabel: {

@@ -2,6 +2,7 @@
 
 namespace App\Models\PmsModels\Purchase;
 
+use App\Models\MyProject\Project;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\IOUPO;
@@ -116,6 +117,11 @@ class PurchaseOrder extends Model
     public function iou_po()
     {
         return $this->hasOne(IOUPO::class, 'po_id', 'id');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class, 'project_id', 'id');
     }
 
 

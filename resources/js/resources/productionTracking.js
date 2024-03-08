@@ -38,3 +38,5 @@ Vue.component('po-wise-production-tracking', require('../components/ProductionTr
 
 Vue.component('prod-qr-generate', require('../components/ProductionTracking/ProdQrGenerate.vue').default);
 
+Vue.component('production-quality-report', require('../components/ProductionTracking/reports/QualityReport.vue').default);
+

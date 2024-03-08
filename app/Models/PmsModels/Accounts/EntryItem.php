@@ -13,6 +13,7 @@ class EntryItem extends Model
     protected $fillable = [
         'entry_id',
         'cost_centre_id',
+        'sub_cost_center_id',
         'chart_of_account_id',
         'amount',
         'debit_credit',

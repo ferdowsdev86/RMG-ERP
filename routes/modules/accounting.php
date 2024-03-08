@@ -96,6 +96,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::resource('process-depreciation','Myaccounting\FixedAssets\ProcessDepreciationController');//->middleware('permission:process-depreciation');
 
     Route::resource('depreciation-book','Myaccounting\FixedAssets\DepreciationBookController');//->middleware('permission:process-depreciation');
+    Route::post('depreciation-book-data','Myaccounting\FixedAssets\DepreciationBookController@dataTable');
 
     Route::resource('fixed-assets-valuations','Myaccounting\FixedAssets\FixedAssetsValuationController');//->middleware('permission:fixed-assets-valuations');
     //depreciation
@@ -165,7 +166,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('lease-payment-list','Myaccounting\Loan\LeaseController@payment_list');
     Route::post('lease-payment-update','Myaccounting\Loan\LeaseController@payment_update');
 
-    
+
     Route::resource('loan-payments','Myaccounting\Loan\LoanPaymentController');//->middleware('permission:loan-payments');
 
     Route::resource('supplier-balance', 'Myaccounting\SupplierBalanceController')

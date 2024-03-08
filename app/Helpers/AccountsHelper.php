@@ -44,7 +44,7 @@ function getCostCentres($ledger = false, $company_id = 0){
     return $costCentres;
 }
 
-function getUnitCostCentres($ledger = false, $unit_id = 0){
+function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
     $units = Unit::has('cost_centers')
     ->with([
         'cost_centers'
@@ -53,16 +53,27 @@ function getUnitCostCentres($ledger = false, $unit_id = 0){
         return $query->where('hr_unit_id', $unit_id);
     })
     ->get();
-
     $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Centre</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
             $costCentres .= '<optgroup label="['.$unit->hr_unit_name.'">';
             foreach($unit->cost_centers as $key => $costCentre){
-                $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
-                if($show){
-                    $costCentres .= '<option value="'.$costCentre->id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                if($with_common == 'no')
+                {
+                    if($costCentre->account_group_id)
+                    {
+                        $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                        if($show){
+                            $costCentres .= '<option value="'.$costCentre->id.'" data-account_group_id="'.$costCentre->account_group_id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                        }
+                    }
+                }else{
+                    $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                    if($show){
+                        $costCentres .= '<option value="'.$costCentre->id.'" data-account_group_id="'.$costCentre->account_group_id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                    }
                 }
+
             }
             $costCentres .= '</optgroup>';
         }
@@ -894,7 +905,8 @@ function getActiveFiscalYear($company_id = 0){
     ->orderBy('id', 'desc')->first();
 }
 
-function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$optional_data = []){
+function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0,
+ $is_manual = 0, $company_id = 0,$optional_data = []){
     if($company_id == 0){
         $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
     }
@@ -926,6 +938,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'is_manual' => $is_manual,
                 'subject_type' => isset($optional_data['subject_type']) ? $optional_data['subject_type'] : '',
                 'source_point' => isset($optional_data['source_point']) ? $optional_data['source_point'] : '',
+                'subject_id' => isset($optional_data['subject_id']) ? $optional_data['subject_id'] : '',
             ]);
 
             reviewStatus($entry, true);
@@ -935,6 +948,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                     \App\Models\PmsModels\Accounts\EntryItem::create([
                         'entry_id' => $entry->id,
                         'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                        'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
                         'chart_of_account_id' => $item['chart_of_account_id'],
                         'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
                         'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),

@@ -224,7 +224,7 @@ export default {
     mounted() {
         const date = new Date();
         const yesterday = new Date(date.getTime());
-        yesterday.setDate(date.getDate() - 4);
+        yesterday.setDate(date.getDate() - 1);
 
         this.yesterday = yesterday.toISOString().slice(0, 10);
         this.fields.production_date = this.yesterday;

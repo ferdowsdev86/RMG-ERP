@@ -392,7 +392,7 @@ class DailyLineTargetSetupService extends BaseService
     {
         try {
             $opr_id = 2;
-            // dd($production_date);
+            // dd($production_date, $unitId);
             $getAtt = DB::table('hr_att_line_device as a')
                 ->select('a.as_id', 'emp.as_unit_id', 'emp.as_floor_id', 'a.in_time', 'a.out_time', 'a.line_id', 'a.designation_id', 'a.in_date')
                 ->whereIn('emp.as_department_id',[65, 66])

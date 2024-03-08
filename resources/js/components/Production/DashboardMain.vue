@@ -6,9 +6,9 @@
                     <div class="panel-heading d-flex justify-content-between">
                         <h6 style="line-height: 37px;">Production</h6>
                         <div class="float-right prod-unit">
-                            <label v-for="unit in unitList" :key="unit.value" class="">
-                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit.value" @change="handleUnitChange"> 
-                                <span class="p-1">{{ unit.label }}</span>
+                            <label v-for="unit of unitPermission.slice(0, 3)" :key="unit.value">
+                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange"> 
+                                <span class="p-1">{{ unitList[unit-1] }}</span>
                             </label>
                         </div>
                     </div>
@@ -85,6 +85,14 @@
                                                 <td class="text-center">{{ item.finishing }}</td>
                                                 <td class="text-center">{{ item.shipment  }}</td>
                                             </tr>
+                                            <tr>
+                                                <td colspan="2" class="font-bold">Total</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('cutting') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('sewing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('washing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('finishing') }}</td>
+                                                <td class="text-center font-bold">{{ sumOfColumn('shipment') }}</td>
+                                            </tr>
                                         </template>
                                         <template v-else>
                                             <tr>
@@ -145,7 +153,7 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-7">
                                 <p class="justify-content-between">
                                     <span>Daily Attendance</span>
                                     <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
@@ -176,45 +184,26 @@
                                         <tr>
                                             <td>OT</td>
                                             <td>0</td>
-                                            <td class="text-center">{{ manpowerData[2].total_emp[1] }}</td>
-                                            <td class="text-center">{{ manpowerData[2].total_present[1] > 0 ?
-                                                manpowerData[2].total_present[1] : 0 }}</td>
-                                            <td class="text-center">{{ isNaN(manpowerData[2].total_emp[1] -
-                                                manpowerData[2].total_present[1]) ? '0' :
-                                                manpowerData[2].total_emp[1] - manpowerData[2].total_present[1] }}
-                                            </td>
-                                            <td class="text-center">{{
-                                                calculateAbsentPercent(manpowerData[2].total_emp[1],
-                                                    manpowerData[2].total_present[1]) }}</td>
+                                            <td class="text-center">{{ manpowerData[1].t }}</td>
+                                            <td class="text-center">{{ manpowerData[1].p }}</td>
+                                            <td class="text-center">{{ manpowerData[1].a }}</td>
+                                            <td class="text-center">{{ calculateAbsentPercentage(manpowerData[1]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
                                             <td>0</td>
-                                            <td class="text-center">{{ manpowerData[2].total_emp[0] }}</td>
-                                            <td class="text-center">{{ manpowerData[2].total_present[0] > 0 ?
-                                                manpowerData[2].total_present[0] : 0 }}</td>
-                                            <td class="text-center">{{ isNaN(manpowerData[2].total_emp[0] -
-                                                manpowerData[2].total_present[0]) ? '0' :
-                                                (manpowerData[2].total_emp[0] - manpowerData[2].total_present[0])
-                                            }}</td>
-                                            <td class="text-center">{{
-                                                calculateAbsentPercent(manpowerData[2].total_emp[0],
-                                                    manpowerData[2].total_present[0]) }}</td>
+                                            <td class="text-center">{{ manpowerData[0].t }}</td>
+                                            <td class="text-center">{{ manpowerData[0].p }}</td>
+                                            <td class="text-center">{{ manpowerData[0].a }}</td>
+                                            <td class="text-center">{{ calculateAbsentPercentage(manpowerData[0]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
                                             <td>0</td>
-                                            <td class="text-center">{{ manpowerData[2].total_emp[0] +
-                                                manpowerData[2].total_emp[1] }}</td>
-                                            <td class="text-center">{{ isNaN(manpowerData[2].total_present[0] +
-                                                manpowerData[2].total_present[1]) ? '0' :
-                                                manpowerData[2].total_present[0] +
-                                                manpowerData[2].total_present[1] }}</td>
-                                            <td class="text-center">{{ calculateTotalAbsentEmployees(manpowerData) }}</td>
-                                            <td class="text-center">{{
-                                                calculateTotalAbsentPercent(manpowerData[2].total_emp[0],
-                                                    manpowerData[2].total_present[0], manpowerData[2].total_emp[1],
-                                                    manpowerData[2].total_present[1]) }}</td>
+                                            <td class="text-center">{{ manpowerData[0].t + manpowerData[1].t }}</td>
+                                            <td class="text-center">{{ manpowerData[0].p + manpowerData[1].p }}</td>
+                                            <td class="text-center">{{ manpowerData[0].a + manpowerData[1].a }}</td>
+                                            <td class="text-center">{{ calculateAbsentPercentage({ t: manpowerData[0].t + manpowerData[1].t, a: manpowerData[0].a + manpowerData[1].a }) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -227,14 +216,18 @@
                                         <tr>
                                             <th class="text-center bg-custom text-white">Emp Type</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Finishing</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Others</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                         </tr>
                                     </thead>
                                     <tbody v-if="deptAttnLoading">
                                         <tr>
-                                            <td colspan="7">
+                                            <td colspan="9">
                                                 <center>
                                                     <div class="spinner-border text-primary" role="status">
                                                         <span class="sr-only">Loading...</span>
@@ -246,28 +239,44 @@
                                     <tbody v-else>
                                         <tr>
                                             <td>OT</td>
-                                            <td>{{deptAttnData[2][0].cutting.count }}</td>
-                                            <td class="text-center">{{deptAttnData[2][0].sewing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[2][0].finishing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[2][0].others.count }}</td>
+                                            <td>{{deptAttnData[0].cutting.count }}</td>
+                                            <td>{{deptAttnData[0].cutting.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.on_roll }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
-                                            <td>{{deptAttnData[2][1].cutting }}</td>
-                                            <td class="text-center">{{deptAttnData[2][1].sewing }}</td>
-                                            <td class="text-center">{{deptAttnData[2][1].finishing }}</td>
-                                            <td class="text-center">{{deptAttnData[2][1].others }}</td>
+                                            <td>{{deptAttnData[1].cutting.count }}</td>
+                                            <td>{{deptAttnData[1].cutting.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[1].sewing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[1].sewing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[1].finishing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[1].others.count }}</td>
+                                            <td class="text-center">{{deptAttnData[1].others.on_roll }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
-                                            <td>{{deptAttnData[2][0].cutting.count +deptAttnData[2][1].cutting
+                                            <td>{{deptAttnData[0].cutting.count +deptAttnData[1].cutting.count
                                             }}</td>
-                                            <td class="text-center">{{deptAttnData[2][0].sewing.count +
-                                               deptAttnData[2][1].sewing }}</td>
-                                            <td class="text-center">{{deptAttnData[2][0].finishing.count +
-                                               deptAttnData[2][1].finishing }}</td>
-                                            <td class="text-center">{{deptAttnData[2][0].others.count +
-                                               deptAttnData[2][1].others }}</td>
+                                            <td>{{deptAttnData[0].cutting.on_roll +deptAttnData[1].cutting.on_roll
+                                            }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.count +
+                                               deptAttnData[1].sewing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll +
+                                               deptAttnData[1].sewing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.count +
+                                               deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll +
+                                               deptAttnData[1].finishing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.count +
+                                               deptAttnData[1].others.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.on_roll +
+                                               deptAttnData[1].others.on_roll }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -300,28 +309,42 @@
                                     <tbody v-else>
                                         <tr>
                                             <td>OT</td>
-                                            <td>{{ otData[2][0].cutting.count }}</td>
-                                            <td class="text-center">{{ otData[2][0].sewing.count }}</td>
-                                            <td class="text-center">{{ otData[2][0].finishing.count }}</td>
-                                            <td class="text-center">{{ otData[2][0].others.count }}</td>
-                                            <td class="text-center">{{ otData[2][0].cutting.count + otData[2][0].sewing.count + otData[2][0].finishing.count + otData[2][0].others.count }}</td>
+                                            <td>{{ otData[0].cutting.count }}</td>
+                                            <td class="text-center">{{ otData[0].sewing.count }}</td>
+                                            <td class="text-center">{{ otData[0].finishing.count }}</td>
+                                            <td class="text-center">{{ otData[0].others.count }}</td>
+                                            <td class="text-center">{{ otData[0].cutting.count + otData[0].sewing.count + otData[0].finishing.count + otData[0].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>OT Hour</td>
-                                            <td>{{ otData[2][0].cutting.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[2][0].sewing.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[2][0].finishing.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[2][0].others.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[2][0].cutting.ot_hour + otData[2][0].sewing.ot_hour + otData[2][0].finishing.ot_hour + otData[2][0].others.ot_hour }}</td>
+                                            <td>{{ otData[0].cutting.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].sewing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].finishing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].others.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ getTotalOtHour() }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-5">
                                 <div ref="barChartAttn" style="width: 100%; height: 150px;"></div>
+                                <div v-if="manPLoading">
+                                    <center>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </center>
+                                </div>
                                 <p class="text-center">Daily Attendance - <input type="date" v-model="dailyDateMp"
                                         @change="getManpowerData" /></p>
                                 <div ref="barChartAttnDept" style="width: 100%; height: 150px;"></div>
+                                <div v-if="deptAttnLoading">
+                                    <center>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </center>
+                                </div>
                                 <p class="text-center">Dept wise Daily Attendance - <input type="date" v-model="dailyDateDept"
                                         @change="getDeptAttnData" /></p>
                             </div>
@@ -336,28 +359,6 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <!-- <div class="col-md-6">
-                                <p class="justify-content-between">
-                                    <span>Daily Production Target</span>
-                                    <span class="float-right">{{ new Date().toLocaleDateString() }}</span>
-                                </p>
-                                <table class="table table-striped table-bordered w-100">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white">Unit</th>
-                                            <th class="text-center bg-custom text-white">Target</th>
-                                            <th class="text-center bg-custom text-white">Achieved</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>{{ units_shipment[selectedUnit].unit_name }}</td>
-                                            <td>{{ units_shipment[selectedUnit].daily_target }}</td>
-                                            <td>{{ units_shipment[selectedUnit].daily_achieved }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div> -->
                             <div class="col-md-12">
                                 <p class="justify-content-between">
                                     <span>Monthly Shiped</span>
@@ -618,14 +619,15 @@ export default {
             manpowerData: [],
             otData: [],
             deptAttnData: [],
-            selectedUnit: this.cunit,
+            selectedUnit: this.cunit[0],
+            unitPermission: this.cunit,
             colorPlan: '#ffa500',
             colorTarget: '#2e90eb',
             colorAchieved: '#21a547',
             unitList: [
-                { label: 'MBM', value: 1 },
-                { label: 'CEIL', value: 2 },
-                { label: 'AQL', value: 3 }
+                'MBM',
+                'CEIL',
+                'AQL', 
             ],
             firstLoading: false,
             secondLoading: false,
@@ -655,6 +657,14 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+        sumOfColumn(columnName) {
+            if (this.buyerWiseProductionData && this.buyerWiseProductionData.length > 0) {
+                return this.buyerWiseProductionData.reduce((total, item) => {
+                    return total + (parseInt(item[columnName]) || 0);
+                }, 0);
+            }
+            return 0;
+        },
         handleUnitChange(e) {
             e.preventDefault();
             this.getDailyProductionTargets();
@@ -663,6 +673,8 @@ export default {
             this.getDailyEfficiency();
             this.getMonthlyEfficiency();
             this.getManpowerData();
+            this.getDeptAttnData();
+            this.getOTData();
         },
         handleWeekChange(e) {
             e.preventDefault();
@@ -679,20 +691,24 @@ export default {
             const options = { month: 'long' };
             return `${currentDate.toLocaleDateString()} - ${currentDate.toLocaleString('default', options)}`;
         },
+        getTotalOtHour() {
+            const total = this.otData[0].cutting.ot_hour + this.otData[0].sewing.ot_hour + this.otData[0].finishing.ot_hour + this.otData[0].others.ot_hour;
+            return total > 0 ? total.toFixed(2) : 0;
+        },
         getDeptAttnData() {
             this.deptAttnLoading = true;
             axios.get('production/dept-attn-data', {
                 params: {
-                    unit_id: this.cunit,
+                    unit_id: this.selectedUnit,
                     production_date: this.dailyDateDept
                 }
             })
             .then(response => {
                 this.deptAttnData = response.data;
-                this.barChartDataAttnDept[0].value = response.data[2][0].cutting.count + response.data[2][1].cutting;
-                this.barChartDataAttnDept[1].value = response.data[2][0].sewing.count + response.data[2][1].sewing;
-                this.barChartDataAttnDept[2].value = response.data[2][0].finishing.count + response.data[2][1].finishing;
-                this.barChartDataAttnDept[3].value = response.data[2][0].others.count + response.data[2][1].others;
+                this.barChartDataAttnDept[0].value = response.data[0].cutting.count + response.data[1].cutting.count;
+                this.barChartDataAttnDept[1].value = response.data[0].sewing.count + response.data[1].sewing.count;
+                this.barChartDataAttnDept[2].value = response.data[0].finishing.count + response.data[1].finishing.count;
+                this.barChartDataAttnDept[3].value = response.data[0].others.count + response.data[1].others.count;
                 this.barChartAttnDept(this.barChartDataAttnDept);
                 this.deptAttnLoading = false;
             })
@@ -705,7 +721,7 @@ export default {
             this.deptAttnOTLoading = true;
             axios.get('production/dept-ot-data', {
                 params: {
-                    unit_id: this.cunit,
+                    unit_id: this.selectedUnit,
                     production_date: this.dailyDateOT
                 }
             })
@@ -719,44 +735,38 @@ export default {
             });
         },
         calculateTotalAbsentEmployees(manpowerData) {
-            const otAbsent = manpowerData[2].total_emp[0] - manpowerData[2].total_present[0];
-            const nonOtAbsent = manpowerData[2].total_emp[1] - manpowerData[2].total_present[1];
+            const otAbsent = manpowerData.total_emp[0] - manpowerData.total_present[0];
+            const nonOtAbsent = manpowerData.total_emp[1] - manpowerData.total_present[1];
             if (isNaN(otAbsent) || isNaN(nonOtAbsent)) {
                 return 0;
             } else {
                 return otAbsent + nonOtAbsent;
             }
         },
-        calculateAbsentPercent(totalEmp, totalPresent) {
-            const val = ((totalEmp - totalPresent) / totalEmp) * 100;
-            return val > 0 ? val.toFixed(2) : 0;
-        },
-        calculateTotalAbsentPercent(otTotalEmp, otTotalPresent, nonOtTotalEmp, nonOtTotalPresent) {
-            const totalEmp = otTotalEmp + nonOtTotalEmp;
-            const totalPresent = otTotalPresent + nonOtTotalPresent;
-            const value = ((totalEmp - totalPresent) / totalEmp) * 100;
-            return value > 0 ? value.toFixed(2) : 0;
+        calculateAbsentPercentage(data) {
+            const total = data.t;
+            const absent = data.a;
+            if (total === 0) {
+                return 'N/A';
+            } else {
+                return ((absent / total) * 100).toFixed(2) + '%';
+            }
         },
         getManpowerData() {
             this.manPLoading = true;
             axios.get('production/daily-manpower-data', {
                 params: {
-                    unit_id: this.cunit,
+                    unit_id: this.selectedUnit,
                     production_date: this.dailyDateMp
                 }
             })
             .then(response => {
                 this.manpowerData = response.data;
                 this.barChartDataAttn[0].value = 0;
-                this.barChartDataAttn[1].value = response.data[2].total_emp[0] + response.data[2].total_emp[1];
-                this.barChartDataAttn[2].value = isNaN(response.data[2].total_present[0] +
-                                            response.data[2].total_present[1]) ? '0' :
-                                            response.data[2].total_present[0] +
-                                            response.data[2].total_present[1];
-                this.barChartDataAttn[3].value = this.calculateTotalAbsentEmployees(response.data);
-                this.barChartDataAttn[4].value = this.calculateTotalAbsentPercent(response.data[2].total_emp[0],
-                                                response.data[2].total_present[0], response.data[2].total_emp[1],
-                                                response.data[2].total_present[1]);
+                this.barChartDataAttn[1].value = response.data[0].t + response.data[1].t;
+                this.barChartDataAttn[2].value = response.data[0].p + response.data[1].p;
+                this.barChartDataAttn[3].value = response.data[0].a + response.data[1].a;
+                this.barChartDataAttn[4].value = this.calculateAbsentPercentage({ t: response.data[0].t + response.data[1].t, a: response.data[0].a + response.data[1].a });
                 this.barChartAttn(this.barChartDataAttn);
                 this.manPLoading = false;
             })
@@ -837,7 +847,7 @@ export default {
                     axisLabel: {
                         interval: 0,
                         formatter: function (value) {
-                            return '';
+                            return value.toFixed(2);
                         }
                     }
                 },
@@ -847,36 +857,37 @@ export default {
                 series: [
                     {
                         name: 'Plan',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {
-                            color: this.colorTarget,
+                            color: '#1e78b4',
                         },
                         label: {
                             show: true,
-                            position: 'top',
-                            color: '#000',
-                            backgroundColor: '#fff',
-                            rotate: 45,
+                            position: 'left',
+                            color: '#fff',
+                            // backgroundColor: '#fff',
+                            rotate: 90,
                             align: 'center',
-                            offset: [0, 7],
+                            offset: [0, 13],
                         },
+                        barWidth: 14,
                     },
                     {
                         name: 'Achieved',
                         type: 'line',
                         data: line_chart_data_effi.map(item => item.achieved),
                         itemStyle: {
-                            color: this.colorAchieved,
+                            color: '#eb9f5b',
                         },
                         label: {
                             show: true,
-                            position: 'top',
+                            position: 'right',
                             color: '#000',
                             backgroundColor: '#fff',
-                            rotate: 45,
+                            rotate: 90,
                             align: 'center',
-                            offset: [0, 7],
+                            offset: [0, 0],
                         },
                     },
                 ],
@@ -1067,8 +1078,8 @@ export default {
             const chart = echarts.init(chartContainer);
             const options = {
                 grid: {
-                    top: 40,
-                    bottom: 0,
+                    top: 35,
+                    bottom: 25
                 },
                 xAxis: {
                     type: 'category',
@@ -1119,8 +1130,8 @@ export default {
             const chart = echarts.init(chartContainer);
             const options = {
                 grid: {
-                    top: 40,
-                    bottom: 0,
+                    top: 35,
+                    bottom: 25
                 },
                 xAxis: {
                     type: 'category',
@@ -1138,9 +1149,6 @@ export default {
                             return '';
                         }
                     }
-                },
-                legend: {
-                    data: ['Budget','On Roll', 'Prersent', 'Absent','Absent %'],
                 },
                 series: [
                     {
@@ -1264,7 +1272,7 @@ export default {
                                 shadowColor: 'rgba(0, 0, 0, 0.5)',
                             },
                         },
-                        color: [this.colorAchieved, this.colorTarget]
+                        color: ['#eb9f5b', '#1e78b4']
                     },
                 ],
             };
@@ -1485,5 +1493,8 @@ export default {
 }
 .bg-custom {
     background: #0796a6;
+}
+.font-bold {
+    font-weight: 500;
 }
 </style>

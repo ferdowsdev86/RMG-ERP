@@ -167,7 +167,7 @@
                                         <td class="t-total" v-html="calculate_plan_sah(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_sah(line_data)"></td>
                                         <td class="t-total" v-html="calculate_plan_efficiency(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_efficiency(line_data)"></td>
+                                        <td class="t-total" v-html="calculate_efficiency(line_data, true, true)"></td>
                                         <td class="t-total" v-html="calculate_plan_target(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_output(line_data)"></td>
                                         <td class="t-total"></td>
@@ -180,7 +180,7 @@
                                     <td class="t-total" v-html="calculate_grant_plan_sah(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_sah(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_plan_efficiency(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_efficiency(input_field.data)"></td>
+                                    <td class="t-total" v-html="calculate_grant_efficiency(input_field.data, true, true)"></td>
                                     <td class="t-total" v-html="calculate_grant_plan_target(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_output(input_field.data)"></td>
                                     <td class="t-total"></td>
@@ -375,28 +375,82 @@ export default {
 
             // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
-        calculate_efficiency(line_data, showPercentage = true) {
-            let plan_man_hours = this.calculate_actual_man_hours(line_data);
-            let plan_sah = this.calculate_actual_sah(line_data);
+        calculate_efficiency(line_data, isNumberFormat = true, showPercentage = false) {
+            let actualSah = this.calculate_actual_sah(line_data);
+            let actualManHrs = this.calculate_actual_man_hours(line_data);
+            let floorEfficiency = (actualSah / actualManHrs) * 100;
 
-            let output = isFinite(plan_sah / plan_man_hours) ? ((parseFloat(plan_sah / plan_man_hours) * 100) / line_data.length).toFixed(2) : '0';
+            if (isNumberFormat) {
+                floorEfficiency = this.numberFormat(floorEfficiency, 2, '.', ',');
+            }
 
-            return showPercentage ? `${output}%` : output;
+            if (showPercentage) {
+                return floorEfficiency + '%';
+            }
+            
+            return floorEfficiency;
+            // let totalEfficiencyPercentage = line_data.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.efficiency_percentage); }, 0)
+
+            // let output = totalEfficiencyPercentage / line_data.length;
+            // // let plan_man_hours = this.calculate_actual_man_hours(line_data);
+            // // let plan_sah = this.calculate_actual_sah(line_data);
+
+            // // let output = isFinite(plan_sah / plan_man_hours) ? ((parseFloat(plan_sah / plan_man_hours) * 100) / line_data.length).toFixed(2) : '0';
+
+            // if (isNumberFormat) {
+            //     output = this.numberFormat(output, 2, '.', ',');
+            // }
+
+            // if (showPercentage) {
+            //     return output + '%';
+            // }
+
+            // return output;
 
             // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
-        calculate_grant_efficiency(data) {
-            let plan_man_hours = this.calculate_grant_actual_man_hours(data);
-            let plan_sah = this.calculate_grant_actual_sah(data);
+        calculate_grant_efficiency(data, isNumberFormat = true, showPercentage) {
+            let grandActualManHrs = this.calculate_grant_actual_man_hours(data);
+            let grandActualSah = this.calculate_grant_actual_sah(data);
 
-            let total = 0;
-            let count = data.length;
+            let grandEfficiency = (grandActualSah / grandActualManHrs) * 100;
 
-            data.map(d => {
-                total += this.calculate_efficiency(d, false);
-            })
+            if (isNumberFormat) {
+                grandEfficiency = this.numberFormat(grandEfficiency, 2, '.', ',');
+            }
 
-            return isFinite(total / count) ? parseFloat(total / count).toFixed(2) + '%' : '0%';
+            if (showPercentage) {
+                return grandEfficiency + '%';
+            }
+
+            return grandEfficiency;
+            // let totalFloorEfficiency = 0;
+            // data.map(d => {
+            //     totalFloorEfficiency += parseFloat(this.calculate_efficiency(d, false));
+            //     // console.log(totalFloorEfficiency)
+            // })
+            
+            // let plan_man_hours = this.calculate_grant_actual_man_hours(data);
+            // let plan_sah = this.calculate_grant_actual_sah(data);
+
+            // let total = 0;
+            // let count = data.length;
+
+            // data.map(d => {
+            //     total += this.calculate_efficiency(d, false);
+            // })
+
+            // let output = isFinite(totalFloorEfficiency / data.length) ? parseFloat(totalFloorEfficiency / data.length) : '0';
+
+            // if (isNumberFormat) {
+            //     output = this.numberFormat(output, 2, '.', ',');
+            // }
+
+            // if (showPercentage) {
+            //     return output + '%';
+            // }
+
+            // return output;
 
             // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },

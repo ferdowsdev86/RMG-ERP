@@ -37,7 +37,7 @@
                             <div class="col-md-6 px-3">
                                 <div class="panel mb-0">
                                     <div class="panel-heading text-center bg-primary py-2">
-                                        <h5 class="font-weight-bold text-white"><i class="fa fa-pie-chart" aria-hidden="true"></i> Line Wise Defect</h5>
+                                        <h5 class="font-weight-bold text-white"><i class="fa fa-pie-chart" aria-hidden="true"></i> Line Wise Defects</h5>
                                     </div>
                                     <div class="panel-body pb-0">
                                         <div class="row">
@@ -90,7 +90,7 @@
                             <div class="col-md-6 px-3">
                                 <div class="panel mb-0">
                                     <div class="panel-heading text-center bg-primary py-2">
-                                        <h5 class="font-weight-bold text-white"><i class="fa fa-bar-chart" aria-hidden="true"></i> Daily Defect</h5>
+                                        <h5 class="font-weight-bold text-white"><i class="fa fa-bar-chart" aria-hidden="true"></i> Daily Defects</h5>
                                     </div>
                                     <div class="panel-body pb-0">
                                         <div class="row">
@@ -141,7 +141,7 @@
                             <div class="col-md-12 px-3">
                                 <div class="panel mb-0">
                                     <div class="panel-heading text-center bg-primary py-2">
-                                        <h5 class="font-weight-bold text-white"><i class="fa fa-bar-chart" aria-hidden="true"></i> Month Wise Defect</h5>
+                                        <h5 class="font-weight-bold text-white"><i class="fa fa-bar-chart" aria-hidden="true"></i> Month Wise Defects</h5>
                                     </div>
                                     <div class="panel-body pb-0">
                                         <div class="row">

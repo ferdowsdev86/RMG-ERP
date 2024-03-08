@@ -114,22 +114,51 @@ class LineWiseEfficiencyController extends Controller
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
 
         $line_target_data = collect($line_target_data)->map(function ($q) use ($line_loading_plan_l_p, $line_loading_plan_l_o) {
+            // FLOOR SCOPE
             $q = collect($q)->map(function ($a) use ($line_loading_plan_l_p, $line_loading_plan_l_o) {
+                // LINE SCOPE
                 // dd($a);
                 $d = collect($a[0])->except(['d_p_status', 'd_p_prod_qty']);
+                $totalManHrs = $a->first()->total_man_hrs;
+                // dd($a);
 
+                $lineEfficiency = 0;
+                $po_wise_item = $a->where('d_p_status', 'Out')->groupBy('po_id');
+                $po_wise_item->map(function($item) use (&$lineEfficiency) {
+                    // dump($item);
+                    // PO SCOPE
+                    $_item = $item->first();
+                    // dd($_item);
+                    $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
+                    $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                    $sah = ($output * $smv) / 60;
+                    
+                    $totalManHrs = $_item->total_man_hrs;
+
+                    $efficiency = 0;
+                    if ($totalManHrs > 0) {
+                        $efficiency = number_format(($sah / $totalManHrs) * 100, 2, '.', ',');
+                    }
+                    $lineEfficiency += $efficiency;
+                    // dump("LINE: $_item->hr_line_name PO: $_item->po_no MAN HR: $totalManHrs SMV: $smv OUTPUT: $output SAH: $sah EFFI: $efficiency");
+                });
+                $d['efficiency_percentage'] = number_format($lineEfficiency, 2, '.', ',');
+// die;
                 $style_wise_item = $a->groupBy('stl_id');
                 $production_smv = 0;
+                // $d['efficiency_percentage'] = 0;
                 foreach ($style_wise_item as $s_item) {
+                    // STYLE SCOPE
+                    // if ($totalManHrs > 0) {
+                    //     $smv = $s_item[0]->production_smv;
+                    //     $sah = $smv * $s_item[0]->d_p_prod_qty / 60;
+                    //     $d['efficiency_percentage'] += number_format(($sah / $totalManHrs) * 100, 2, '.', ',');
+                    // }
+                    
+                    // dd(number_format(($sah / $totalManHrs) * 100, 2, '.', ','));
                     $production_smv += $s_item[0]->production_smv;
                 }
-// dd($style_wise_item);
-                // dump("line: " . $style_wise_item->first()->first()->hr_line_name);
-                // dump("total: " . $production_smv);
-                // dump("count: " . $style_wise_item->count());
-                // if ($d['hr_line_name'] == '1') {
-                //     dd($production_smv/$style_wise_item->count());
-                // }
+                // dd($lineWiseEfficiency);
                 $d['production_smv'] = $production_smv / $style_wise_item->count() ?? 0;
                 
                 $status_wise_out_qty = $a->groupBy('d_p_status');
@@ -156,34 +185,19 @@ class LineWiseEfficiencyController extends Controller
                 foreach ($line_data as $l_data) {
                     $calcResMin += isset($l_data[0]->man_hrs) ? collect(unserialize($l_data[0]->man_hrs))->sum('calcResMin') : 0;
                 }
-                // if ($d['hr_line_name'] == '21') {
-                //     // dd($d);
-                //     dd((float)$d['output_qty'], (float)$d['production_smv'], (float)$d['total_man_hrs']);
-                // }
-                    // dd($d);
-                    // dd($d['output_qty'], $d['production_smv'], $d['total_man_hrs']);
-                    // dump($d['man_hrs'], $d['output_qty'], $d['production_smv']);
-                    if (!is_null($d['man_hrs'])) {
-                        $d['man_hrs'] = unserialize($d['man_hrs']);
-                    }
-                    // if ($d['hr_line_name'] == '1') {
-                    //     dump("out: " . $d['output_qty']);
-                    //     dump("production_smv: " . $d['production_smv']);
-                    //     dd("calc mins: " . collect($d['man_hrs'])->sum('calcResMin'));
-                    //     $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['output_qty'] * (float)$d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
-                    //     // dd($d['efficiency_percentage']);
-                    // }
-                    // dump(collect($d['man_hrs'])->sum('calcResMin'));
-                if ($calcResMin == 0 && $d['total_man_hrs'] > 0) {
-                    
-                    $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100?? 0;
-                } else {
-                    $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+
+                if (!is_null($d['man_hrs'])) {
+                    $d['man_hrs'] = unserialize($d['man_hrs']);
                 }
+                   
+                // if ($calcResMin == 0 && $d['total_man_hrs'] > 0) {
+                    
+                //     $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100?? 0;
+                // } else {
+                //     $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                // }
 
-                // $d['efficiency_percentage'] = ($calcResMin / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / ($calcResMin / 60)) * 100 : 0;
-                $d['efficiency_percentage'] = number_format((float) ($d['efficiency_percentage']), 2, '.', '');
-
+                // $d['efficiency_percentage'] = number_format((float) ($d['efficiency_percentage']), 2, '.', '');
 
                 return $d;
             })->values();

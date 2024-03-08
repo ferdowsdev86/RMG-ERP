@@ -477,8 +477,7 @@
                                     <div class="row" style="justify-content: space-around;">
                                         <div class="col-6">
                                             <div class="form-group has-float-label">
-                                                <input type="number" v-model="total_smv" class="form-control text-center"
-                                                    id="total_smv" readonly />
+                                                <input type="number" v-model="total_smv" class="form-control text-center" id="total_smv" data-name="Costing SMV" readonly />
                                                 <label for="total_smv">Total SMV</label>
                                             </div>
                                         </div>
@@ -487,7 +486,7 @@
                                         <div class="col-6">
                                             <div class="form-group has-float-label">
                                                 <input type="number" v-model="production_smv"
-                                                    class="form-control text-center" id="production_smv" />
+                                                    class="form-control text-center" id="production_smv" data-name="Production SMV | Sewing SMV" />
                                                 <label for="production_smv">Production SMV</label>
                                             </div>
                                         </div>

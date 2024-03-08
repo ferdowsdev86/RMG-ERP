@@ -7,56 +7,288 @@ use App\Http\Controllers\Production\DashboardController;
 use App\Models\Hr\Line;
 use App\Repository\Hr\AttendanceRepository;
 use App\Repository\Hr\EmployeeRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardReportController extends Controller
 {   
+    public $employees; 
+	protected $associate; 
+	protected $runningShift; 
+	public $date;
+	public $unit;
     protected $employeeRepository;
     protected $attendanceRepository;
     protected $dashboardController;
-    public function __construct(AttendanceRepository $attendanceRepository, EmployeeRepository $employeeRepository, DashboardController $dashboardController)
+    protected $shiftRepository;
+    public function __construct(AttendanceRepository $attendanceRepository, EmployeeRepository $employeeRepository, DashboardController $dashboardController, ShiftRepository $shiftRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->attendanceRepository = $attendanceRepository;
         $this->employeeRepository = $employeeRepository;
         $this->dashboardController = $dashboardController;
+        $this->attendanceRepository = $attendanceRepository;
     }
+    public function getCurrentShift($date = null, $unit = [])
+	{ 
+		$date = $date??date('Y-m-d');
+
+		$shift = collect(shift_by_code())
+			->where('ot_status',0)
+			->all();
+
+		if($date == date('Y-m-d')){
+			$shift = collect($shift)
+				->where('hr_shift_start_time', '<=', date('H:i:s'))
+				->all();
+		}
+
+		if(count($unit) > 0){
+			$shift = collect($shift)
+				->whereIn('hr_shift_unit_id', $unit)
+				->all();
+
+		}
+
+		return collect($shift)->pluck('hr_shift_name','hr_shift_name');
+					
+	}
     public function dailyManpowerData(Request $request)
     {
         $unitPermission = auth()->user()->unit_permissions();
-        $unit = $request->unit_id ?? $unitPermission[0];
-        $date = $request->production_date;
-        $startDate = date('Y-m-01', strtotime($request->production_date));
-        $params = [];
-        $params['unit'] = ['1','2','3'];
-        $params['excludes']['as_department_id'] = [67];
-        $params['excludes']['as_location'] = [12,13];
-        $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
-        $getEmp = collect($getEmp)->keyBy('as_id');
-        $employeeOnroll =  collect($getEmp)->groupBy('as_unit_id', true)
-        ->map(function($q){
-            return collect($q)->groupBy('as_ot')->map(function($p){
-                return $p->count(); // 0=non-ot, 1=ot
-            });
-        });
+		$this->unit = [$unitPermission[0]];
+        $request['unit'] = [$unitPermission[0]];
+        $location = DB::table('hr_location')
+            ->where('hr_location_unit_id', $unitPermission[0])
+            ->pluck('hr_location_id')
+            ->toArray();
+        $valuesToExclude = [12, 13];
+        $location = array_diff($location, $valuesToExclude);
+        $request['location'] = $location;
+		$this->getEmployees($request);
 
-        $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
-        $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
-        $holidayOT = $this->dashboardController->getDashHolidays($date, $getEmp, $associates);
-        $leave = $this->attendanceRepository->getLeave($date)->toArray();
-
-        $unitMethods = [
-            1 => 'hr_attendance_mbm',
-            2 => 'hr_attendance_ceil',
-            3 => 'hr_attendance_aql',
-        ];
-        $methodName = $unitMethods[$unit] ?? 'hr_attendance_mbm';
-        $getUnitGroupEmpValue = isset($getUnitGroupEmp[$unit]) ? $getUnitGroupEmp[$unit] : null;
-        $inputUnitData = $this->dashboardController->getAttendanceData($methodName, $startDate, $date, $holidayOT, $leave, $getUnitGroupEmpValue);
-        return $this->getProData($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0);  
+		$untraced = [];
+		$allShift = collect($this->employees)
+				->pluck('as_shift_id')
+				->unique()
+				->toArray();
+		if($this->date == date('Y-m-d')){
+			$runningShift = $this->getCurrentShift($request->production_date, $this->unit);
+			$runningShift = collect($allShift)
+				->intersect($runningShift)
+				->toArray(); 
+			$untraced = collect($allShift)
+				->diff($runningShift)
+				->unique()
+				->toArray();
+		}else{
+			$runningShift = $allShift;
+		}
+		$att = $this->getEmployeeCustomizeAttendanceStatus($untraced, $this->unit, $request->production_date);
+        // dd($att);
+		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
+		$attSummary = $this->makeAttSummary($att);
+		return $attSummary;
     }
+    protected function makeAttSummary($att)
+	{
+		return collect($att)->map(function($q){
+			return (object)[
+				't' => collect($q)->count(),
+				'p' => collect($q)->where('status', 'P')->count(),
+				'a' => collect($q)->where('status', 'A')->count(),
+				'h' => collect($q)->where('status', 'H')->count(),
+				'l' => collect($q)->where('status', 'L')->count(),
+				'u' => collect($q)->where('status', 'U')->count(),
+			];
+		});		
+	}
+    public function getEmployees($request)
+	{
+		$this->employees = $this->getShiftEmployeeByDate($request, $this->date);
+
+		if(isset($request['shift'])){
+			$filterShift = $request['shift'];
+			$this->employees = collect($this->employees)->filter(function($q) use($filterShift){
+				return in_array($q->as_shift_id, $filterShift);
+			});
+		}
+	}
+    public function getShiftEmployeeByDate($request = [], $date = null, $select = null)
+	{
+
+		$roaster 	= $this->getShiftRoaster($date);
+
+		if($select){
+			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date, $select);
+		}else{
+
+			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date);
+		}
+		return collect($employees)->map(function($q) use ($roaster){
+				if(isset($roaster[$q->associate_id])){
+					$q->as_shift_id = $roaster[$q->associate_id]?? $q->as_shift_id;
+				}
+				return $q;
+			});
+
+	}
+    public function getShiftRoaster($date = null, $employee = null)
+	{
+		$date = $date??date('Y-m-d');
+		$col  = 'day_'.((int) date('d', strtotime($date)));
+		return  DB::table('hr_shift_roaster')->select($col.' as shift','shift_roaster_associate_id')
+			->where('shift_roaster_month', date('n', strtotime($date)))
+			->where('shift_roaster_year',date('Y', strtotime($date)))
+			->when($employee != null, function($q) use ($employee){
+				$employee = is_array($employee)?$employee:[$employee];
+				$q->whereIn('shift_roaster_associate_id', $employee);
+			})
+			->get()
+			->filter(function($q){
+				return $q->shift != null;
+			})
+			->pluck('shift','shift_roaster_associate_id');
+	}
+    public function getEmployeeCustomizeAttendanceStatus($untraced = [], $unit, $date)
+	{
+		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
+        // dd($this->associate);
+		$present = $this->getPresentAllEmp($date, $unit); 	// get present by as_id
+
+		// dd($present);
+		$present = collect($present)->map(function($q, $i) {
+			if(isset($this->associate[$q])){
+				return $this->associate[$q];
+			}
+		})->toArray();
+		$present = array_filter($present);
+		// get absent by associate_id
+		$absent = $this->attendanceRepository->getAbsent($date)->toArray();
+		// get holiday by associate_id	
+		$holidayOT = $this->getHoliday($date);	
+		// get leave by associate_id
+		$leave = $this->getLeave($date)->toArray();	
+		$otButHoliday = collect($holidayOT['ot'])->diff($present);
+		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
+		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
+				// update area
+				if($q->as_area_id == 1){
+					$q->as_area_id = 'Office';
+				}else if($q->as_area_id == 2){
+					$q->as_area_id = 'Factory';
+				}else if($q->as_area_id == 3){
+					$q->as_area_id = 'General Utilities';
+				}
+
+				// make present
+				if(in_array($q->associate_id, $present)){
+					$q->status = 'P';
+				}else if(in_array($q->associate_id, $holiday)){
+					$q->status = 'H';
+				}else if(in_array($q->associate_id, $leave)){
+					$q->status = 'L';
+				}else if(in_array($q->as_shift_id, $untraced)){
+					$q->status = 'U';
+				}else{
+					$q->status = 'A';
+				}
+				return $q;
+			});
+	}
+    public function getPresentAllEmp($date, $unit)
+	{	
+        // dd(attendance_table());
+		$attTable = collect(attendance_table())
+			->filter(function($q, $i) use ($unit){
+				return in_array($i, $unit);
+			})->unique(); 
+            // dd($attTable);
+		$query = DB::table(collect($attTable)->first())
+			->select('as_id')
+			->where('in_date', $date);
+			// ->whereIn('as_id', collect($this->associate)->keys());
+
+
+		// union all atttendance table
+		foreach($attTable as $key => $table){
+			if(collect($attTable)->first() != $table){
+				$q = DB::table($table)
+					->select('as_id')
+					->where('in_date', $date);
+					// ->whereIn('as_id', collect($this->associate)->keys());
+				$query->union($q);
+			}
+		}
+		// fetch and return employees from query
+		return $query->pluck('as_id');
+	}
+    public function getHoliday($date)
+	{
+
+		// get holidays form holiday roaster
+		$roaster = $this->getHolidayRoaster($date);
+
+		$holiday = collect($roaster)
+			->where('remarks','Holiday')
+			->pluck('as_id');
+
+		$ot = collect($roaster)
+			->where('remarks','OT')
+			->pluck('as_id');
+
+		// check is there any global holiday
+		$holidayUnits = $this->getHolidayPlanner($date);
+		if(count($holidayUnits) > 0){
+			$shiftEmployee = collect($this->employees)
+				->where('shift_roaster_status', 0)
+				->whereIn('as_unit_id', $holidayUnits)
+				->pluck('associate_id', 'as_id');
+
+			$general = collect($roaster)
+				->whereIn('as_id', $shiftEmployee )
+				->where('remarks','General')
+				->pluck('as_id');
+
+			$holiday = collect($holiday)
+				->merge($shiftEmployee) // merge global holiday employees
+				->diff($general) // remove general employees
+				->diff($ot)
+				->unique();  
+		}
+
+		return [
+			'ot' => $ot,
+			'holiday' => $holiday
+		];
+	}
+    public function getHolidayRoaster($date)
+	{
+		return DB::table('holiday_roaster')
+			->select('remarks','as_id')
+			->where('date', $date)
+			->whereIn('as_id', $this->associate)
+			->get()
+			->keyBy('as_id');
+	}
+    public function getHolidayPlanner($date)
+	{
+		return DB::table('hr_yearly_holiday_planner')
+			->where('hr_yhp_dates_of_holidays', $date)
+			->where('hr_yhp_open_status', 0)
+			->pluck('hr_yhp_unit');
+	}
+    public function getLeave($date)
+	{   
+		return DB::table('hr_leave')
+			->where('leave_from','<=', $date)
+			->where('leave_to','>=', $date)
+			// ->whereIn('leave_ass_id', $this->associate)
+			->where('leave_status', 1)
+			->pluck('leave_ass_id');
+	}
     public function deptOTData(Request $request)
     {   
         return $this->getDeptData($request->production_date, $request->unit_id);
@@ -72,7 +304,15 @@ class DashboardReportController extends Controller
         $params['unit'] = [1,2,3];
         $params['excludes']['as_department_id'] = [67];
         $params['excludes']['as_location'] = [12,13];
-        $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+        $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]); 
+        
+        $employeeOnrollData =  collect($getEmp)->groupBy('as_unit_id', true)
+        ->map(function($q){
+            return collect($q)->groupBy('as_ot')->map(function($p){
+                return $p; // 0=non-ot, 1=ot
+            });
+        });
+
         $getEmp = collect($getEmp)->keyBy('as_id');
         $employeeOnroll =  collect($getEmp)->groupBy('as_unit_id', true)
         ->map(function($q){
@@ -80,11 +320,10 @@ class DashboardReportController extends Controller
                 return $p->count(); // 0=non-ot, 1=ot
             });
         });
-
         $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
         $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
         $holidayOT = $this->dashboardController->getDashHolidays($date, $getEmp, $associates);
-        $leave = $this->attendanceRepository->getLeave($date)->toArray();
+        $leave = $this->getLeave($date)->toArray();
 
         $unitMethods = [
             1 => 'hr_attendance_mbm',
@@ -94,7 +333,7 @@ class DashboardReportController extends Controller
         $methodName = $unitMethods[$unit] ?? 'hr_attendance_mbm';
         $getUnitGroupEmpValue = isset($getUnitGroupEmp[$unit]) ? $getUnitGroupEmp[$unit] : null;
         $inputUnitData = $this->dashboardController->getAttendanceData($methodName, $startDate, $date, $holidayOT, $leave, $getUnitGroupEmpValue);
-        return $this->getProDataDept($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0);   
+        return $this->getProDataDept($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0, $employeeOnrollData[$unit] ?? 0);   
     }
     public function getProData($unitData, $absent, $totalEmp)
     {
@@ -140,9 +379,23 @@ class DashboardReportController extends Controller
             // 'total_vari' => round($totalEmp - $present)
         ];
     }
-    public function getProDataDept($unitData, $absent, $totalEmp)
-    { 
+    public function getProDataDept($unitData, $absent, $totalEmp, $rolldata)
+    {   
+        // dd($rolldata);
         $proData = $unitData['att'] ?? [];
+        $total = $rolldata->values();
+        $nonOtTotal = $total[0];
+        $otTotal = $total[1];
+        $nonOtRoll = $nonOtTotal->groupBy('as_section_id')->map(function ($q) {
+            $x = (object)[];
+            $x->count = $q->count();
+            return $x;
+        });
+        $otRoll = $otTotal->groupBy('as_section_id')->map(function ($q) {
+            $x = (object)[];
+            $x->count = $q->count();
+            return $x;
+        });
         $group = collect($proData)->groupBy('as_ot', true)->map(function($a){
             return $a->groupBy('as_section_id', true)->map(function($q){
                 $x = (object)[];
@@ -159,19 +412,23 @@ class DashboardReportController extends Controller
         $otData = [
             "cutting" => [
                 "count" => ($group_ot[124]->count ?? 0) + ($group_ot[170]->count ?? 0),
-                "ot_hour" => ($group_ot[124]->ot_hour ?? 0) + ($group_ot[170]->ot_hour ?? 0)
+                "ot_hour" => ($group_ot[124]->ot_hour ?? 0) + ($group_ot[170]->ot_hour ?? 0),
+                "on_roll" => ($otRoll[124]->count ?? 0) + ($otRoll[170]->count ?? 0)
             ],
             "sewing" => [
                 "count" => ($group_ot[126]->count ?? 0) + ($group_ot[168]->count ?? 0),
-                "ot_hour" => ($group_ot[126]->ot_hour ?? 0) + ($group_ot[168]->ot_hour ?? 0)
+                "ot_hour" => ($group_ot[126]->ot_hour ?? 0) + ($group_ot[168]->ot_hour ?? 0),
+                "on_roll" => ($otRoll[126]->count ?? 0) + ($otRoll[168]->count ?? 0)
             ],
             "washing" => [
                 "count" => ($group_ot[152]->count ?? 0) + ($group_ot[167]->count ?? 0) + ($group_ot[199]->count ?? 0),
-                "ot_hour" => ($group_ot[152]->ot_hour ?? 0) + ($group_ot[167]->ot_hour ?? 0) + ($group_ot[199]->ot_hour ?? 0)
+                "ot_hour" => ($group_ot[152]->ot_hour ?? 0) + ($group_ot[167]->ot_hour ?? 0) + ($group_ot[199]->ot_hour ?? 0),
+                "on_roll" => ($otRoll[152]->count ?? 0) + ($otRoll[167]->count ?? 0) + ($otRoll[199]->count ?? 0)
             ],
             "finishing" => [
                 "count" => ($group_ot[127]->count ?? 0) + ($group_ot[171]->count ?? 0),
-                "ot_hour" => ($group_ot[127]->ot_hour ?? 0) + ($group_ot[171]->ot_hour ?? 0)
+                "ot_hour" => ($group_ot[127]->ot_hour ?? 0) + ($group_ot[171]->ot_hour ?? 0),
+                "on_roll" => ($otRoll[127]->count ?? 0) + ($otRoll[171]->count ?? 0)
             ],
             "others" => [
                 "count" => $group_ot ? $group_ot->reject(function ($value, $key) use ($excludedSectionIDs) {
@@ -179,17 +436,37 @@ class DashboardReportController extends Controller
                 })->sum('count') : 0,
                 "ot_hour" => $group_ot ? round($group_ot->reject(function ($value, $key) use ($excludedSectionIDs) {
                     return in_array($key, $excludedSectionIDs);
-                })->sum('ot_hour'), 2) : 0                
+                })->sum('ot_hour'), 2) : 0,
+                "on_roll" => $otRoll ? $otRoll->reject(function ($value, $key) use ($excludedSectionIDs) {
+                    return in_array($key, $excludedSectionIDs);
+                })->sum('count') : 0,
             ]
         ];
         $nonOtData = [
-            "cutting" => ($group_nonot[124]->count ?? 0) + ($group_nonot[170]->count ?? 0),
-            "sewing" => ($group_nonot[126]->count ?? 0) + ($group_nonot[168]->count ?? 0),
-            "washing" => ($group_nonot[152]->count ?? 0) + ($group_nonot[167]->count ?? 0) + ($group_nonot[199]->count ?? 0),
-            "finishing" => ($group_nonot[127]->count ?? 0) + ($group_nonot[171]->count ?? 0),
-            "others" => $group_nonot ? $group_nonot->reject(function ($value, $key) {
-                return in_array($key, [124, 170, 126, 168, 152, 167, 199, 127, 171]);
-            })->sum('count') : 0,
+            "cutting" => [
+                "count" => ($group_nonot[124]->count ?? 0) + ($group_nonot[170]->count ?? 0),
+                "on_roll" => ($nonOtRoll[124]->count ?? 0) + ($nonOtRoll[170]->count ?? 0)
+            ],
+            "sewing" => [
+                "count" => ($group_nonot[126]->count ?? 0) + ($group_nonot[168]->count ?? 0),
+                "on_roll" => ($nonOtRoll[126]->count ?? 0) + ($nonOtRoll[168]->count ?? 0)
+            ],
+            "washing" => [
+                "count" => ($group_nonot[152]->count ?? 0) + ($group_nonot[167]->count ?? 0) + ($group_nonot[199]->count ?? 0),
+                "on_roll" => ($nonOtRoll[152]->count ?? 0) + ($nonOtRoll[167]->count ?? 0)+ ($group_nonot[199]->count ?? 0)
+            ],
+            "finishing" => [
+                "count" => ($group_nonot[127]->count ?? 0) + ($group_nonot[171]->count ?? 0),
+                "on_roll" => ($nonOtRoll[127]->count ?? 0) + ($nonOtRoll[171]->count ?? 0)
+            ],
+            "others" => [
+                "count" => $group_nonot ? $group_nonot->reject(function ($value, $key) {
+                    return in_array($key, [124, 170, 126, 168, 152, 167, 199, 127, 171]);
+                })->sum('count') : 0,
+                "on_roll" => $nonOtRoll ? $nonOtRoll->reject(function ($value, $key) use ($excludedSectionIDs) {
+                    return in_array($key, $excludedSectionIDs);
+                })->sum('count') : 0,
+            ]
         ];
         return [
             0 => $otData,
@@ -252,6 +529,8 @@ class DashboardReportController extends Controller
                     $d['plan_target_efficiency'] = number_format($plan_target_efficiency, 2);
                     $d['efficiency_percentage'] = number_format($efficiency_percentage, 2);
                     return $d;
+                })->reject(function ($r) {
+                    return $r['plan_target_efficiency'] == 0;
                 })->values();
                 return $a;
             })->values();
@@ -277,10 +556,61 @@ class DashboardReportController extends Controller
         ->avg('plan_eff');
 
         $data['value'] = $line_target_data;
-        $data['achieved'] = $avgEffi > 0 ? number_format($avgEffi, 2) : 0;
+        // $data['achieved'] = $avgEffi > 0 ? number_format($avgEffi, 2) : 0;
         $data['target'] = $plan > 0 ? number_format($plan, 2) : 0;
+        $achieved = $this->unitEfficiency($line_target_data);
+        $data['achieved'] = $achieved > 0 ? number_format($achieved, 2) : 0;
         return $data;
     }
+
+    private function unitEfficiency($data) {
+        $totalDaySah = $this->totalDaySah($data);
+        $totalDayManHour = $this->totalDayManHour($data);
+        $unitEfficiency = $totalDayManHour != 0 ? ($totalDaySah / $totalDayManHour) * 100 : 0;
+        return $unitEfficiency;
+    }    
+
+    private function totalDaySah($data) {
+        $daySah = [];
+        foreach ($data as $a) {
+            foreach ($a as $b) {
+                foreach ($b as $c) {
+                    if ((int)$c['hr_line_id'] != 406) {
+                        if ($c['out_d_p_prod_qty'] !== null && (int)$c['out_d_p_prod_qty'] > 0) {
+                            $daySah[] = [
+                                'out_d_p_prod_qty' => $c['out_d_p_prod_qty'],
+                                'stl_smv' => $c['stl_smv'],
+                                'sah' => ((float)$c['out_d_p_prod_qty'] * (float)$c['stl_smv']) / 60
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+    
+        $total = array_reduce($daySah, function ($accumulator, $currentValue) {
+            return $accumulator + (float)$currentValue['sah'];
+        }, 0);
+        return $total;
+    }    
+
+    private function totalDayManHour($data) {
+        $total = [];
+        foreach ($data as $a) {
+            foreach ($a as $b) {
+                foreach ($b as $c) {
+                    if ((int)$c['hr_line_id'] != 406) {
+                        $total[$c['hr_line_id']] = (float)$c['total_man_hrs'];
+                    }
+                }
+            }
+        }
+    
+        $res = array_reduce($total, function ($accumulator, $currentValue) {
+            return $accumulator + $currentValue;
+        }, 0); 
+        return $res;
+    }    
 
     public function monthlyEfficiencyData(Request $request)
     {

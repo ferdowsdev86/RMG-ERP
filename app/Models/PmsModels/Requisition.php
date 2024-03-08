@@ -2,14 +2,17 @@
 
 namespace App\Models\PmsModels;
 
-use App\Models\MyProject\Project;
-use App\Models\MyProject\ProjectTask;
 use App\User;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
+use App\Models\MyProject\Project;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\MyProject\ProjectTask;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 
 class Requisition extends Model
 {
@@ -44,6 +47,18 @@ class Requisition extends Model
         'pmd_user_id'
     ];
 
+    public function goodsReceiveNotes() : HasManyThrough
+    {
+        return $this->hasManyThrough(
+            GoodsReceivedNote::class,
+            PurchaseOrderRequisition::class,
+            'requisition_id', // Foreign key on PurchaseOrderRequisition
+            'purchase_order_id', // Foreign key on GoodsReceiveNote
+            'id', // Local key on Requisition
+            'purchase_order_id' // Local key on PurchaseOrder
+        );
+    }
+
 
     public function items()
     {
@@ -54,6 +69,7 @@ class Requisition extends Model
     {
         return $this->belongsTo(Requisition::class, 'parent_id', 'id');
     }
+
     public function has_child_requisition()
     {
         return $this->hasMany(Requisition::class, 'parent_id', 'id');

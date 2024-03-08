@@ -3,6 +3,7 @@
 namespace App\Models\PmsModels\Purchase;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\PmsModels\RequisitionDelivery;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PurchaseOrderRequisition extends Model
@@ -23,6 +24,11 @@ class PurchaseOrderRequisition extends Model
     public function requisition()
     {
         return $this->belongsTo(\App\Models\PmsModels\Requisition::class,'requisition_id','id');
+    }
+
+    public function requisitionDelivery()
+    {
+        return $this->belongsTo(RequisitionDelivery::class,'requisition_id','requisition_id');
     }
 
     public function department()

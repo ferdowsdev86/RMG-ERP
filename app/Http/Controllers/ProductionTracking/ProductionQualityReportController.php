@@ -52,6 +52,8 @@ class ProductionQualityReportController extends Controller
                     $line->defect_pct = round(($line->total_defect_qty/$line->total_inspection_qty) * 100);
                     return $line;
                 })->values();
+                // dd($result);
+
                 if(!$result->isEmpty())
                 {
                     $data['status'] = 'success';
@@ -76,6 +78,7 @@ class ProductionQualityReportController extends Controller
                         $q->deffects = $deffects;
                         return $q;
                     });
+                // dd($result);
                 $max_hour = collect($result)->max('hour');
                 $deffect_points = [];
                 foreach ($result as $value) {
@@ -84,32 +87,36 @@ class ProductionQualityReportController extends Controller
 
                         $deffect_points[$deffect_point]['id'] =  $deffect_point;
                         $deffect_points[$deffect_point]['name'] =  $deffects[$deffect_point]->name;
-
-
-                        if (!isset($deffect_points[$deffect_point]['values'])) {
-                            $deffect_points[$deffect_point]['values'] = [];
+                        if (!isset($deffect_points[$deffect_point]['value'])) {
+                            $deffect_points[$deffect_point]['value'] = $total_deffect;
+                        }else{
+                            $deffect_points[$deffect_point]['value'] += $total_deffect;
                         }
-                        if (!isset($deffect_points[$deffect_point]['total'])) {
-                            $deffect_points[$deffect_point]['total'] = 0;
-                        }
-                        for ($i=1; $i <= $max_hour; $i++) {
-                            if ($i == (int) $value->hour && isset($deffect_points[$deffect_point]['values'][$i - 1])) {
-                                $deffect_points[$deffect_point]['values'][$i - 1]['qty'] += $total_deffect;
-                                $deffect_points[$deffect_point]['total'] += $total_deffect;
-                            } else {
-                                if(!isset($deffect_points[$deffect_point]['values'][$i - 1]))
-                                {
-                                    $deffect_points[$deffect_point]['values'][] = [
-                                        'hour' => $i,
-                                        'qty' => ($i == (int) $value->hour) ? $total_deffect : 0,
-                                    ];
-                                    $deffect_points[$deffect_point]['total'] += ($i == (int) $value->hour) ? $total_deffect : 0;
-                                }
-                            }
-                        }
+                        // dd($deffect_point,$total_deffect,$deffect_points);
+                        // if (!isset($deffect_points[$deffect_point]['values'])) {
+                        //     $deffect_points[$deffect_point]['values'] = [];
+                        // }
+                        // if (!isset($deffect_points[$deffect_point]['total'])) {
+                        //     $deffect_points[$deffect_point]['total'] = 0;
+                        // }
+                        // for ($i=1; $i <= $max_hour; $i++) {
+                        //     if ($i == (int) $value->hour && isset($deffect_points[$deffect_point]['values'][$i - 1])) {
+                        //         $deffect_points[$deffect_point]['values'][$i - 1]['qty'] += $total_deffect;
+                        //         $deffect_points[$deffect_point]['total'] += $total_deffect;
+                        //     } else {
+                        //         if(!isset($deffect_points[$deffect_point]['values'][$i - 1]))
+                        //         {
+                        //             $deffect_points[$deffect_point]['values'][] = [
+                        //                 'hour' => $i,
+                        //                 'qty' => ($i == (int) $value->hour) ? $total_deffect : 0,
+                        //             ];
+                        //             $deffect_points[$deffect_point]['total'] += ($i == (int) $value->hour) ? $total_deffect : 0;
+                        //         }
+                        //     }
+                        // }
                     }
                 }
-                $report_data = collect($deffect_points)->values()->sortByDesc('total');
+                $report_data = collect($deffect_points)->where('value','>',0)->values()->sortByDesc('value');
                 if(!$report_data->isEmpty())
                 {
                     $data['status'] = 'success';

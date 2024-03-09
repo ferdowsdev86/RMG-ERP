@@ -123,25 +123,31 @@ class LineWiseEfficiencyController extends Controller
                 // dd($a);
 
                 $lineEfficiency = 0;
-                $po_wise_item = $a->where('d_p_status', 'Out')->groupBy('po_id');
-                $po_wise_item->map(function($item) use (&$lineEfficiency) {
-                    // dump($item);
-                    // PO SCOPE
-                    $_item = $item->first();
-                    // dd($_item);
-                    $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
-                    $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
-                    $sah = ($output * $smv) / 60;
-                    
-                    $totalManHrs = $_item->total_man_hrs;
+                $actualSah = 0;
+                if ($d['hr_line_id'] != '406') {
+                    $po_wise_item = $a->where('d_p_status', 'Out')->groupBy('po_id');
+                    $po_wise_item->map(function($item) use (&$lineEfficiency, &$actualSah) {
+                        // dump($item);
+                        // PO SCOPE
+                        $_item = $item->first();
+                        // dd($_item);
+                        $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
+                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        $sah = ($output * $smv) / 60;
+                        $actualSah += $sah;
+                        
+                        $totalManHrs = $_item->total_man_hrs;
 
-                    $efficiency = 0;
-                    if ($totalManHrs > 0) {
-                        $efficiency = number_format(($sah / $totalManHrs) * 100, 2, '.', ',');
-                    }
-                    $lineEfficiency += $efficiency;
-                    // dump("LINE: $_item->hr_line_name PO: $_item->po_no MAN HR: $totalManHrs SMV: $smv OUTPUT: $output SAH: $sah EFFI: $efficiency");
-                });
+                        $efficiency = 0;
+                        if ($totalManHrs > 0) {
+                            $efficiency = number_format(($sah / $totalManHrs) * 100, 2, '.', ',');
+                        }
+                        $lineEfficiency += $efficiency;
+                        // dump("LINE: $_item->hr_line_name PO: $_item->po_no MAN HR: $totalManHrs SMV: $smv OUTPUT: $output SAH: $sah EFFI: $efficiency");
+                    });
+                }
+                
+                $d['actual_sah'] = $actualSah;
                 $d['efficiency_percentage'] = number_format($lineEfficiency, 2, '.', ',');
 // die;
                 $style_wise_item = $a->groupBy('stl_id');

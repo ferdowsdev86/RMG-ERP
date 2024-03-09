@@ -889,7 +889,7 @@ class QuotationController extends Controller
                 'status' => 'active',
                 'is_po_generate' => 'no',
             ]);
-            if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin'))
+            if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Department-Head'))
             {
                 $quotations->where([['is_approved', 'processing'],['pm_approved',1]])
                 ->whereDoesntHave('relRequestProposal.relQuotations', function($query){

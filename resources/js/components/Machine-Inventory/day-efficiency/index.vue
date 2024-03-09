@@ -1234,7 +1234,7 @@ export default {
                                 daySah.push({
                                     'out_d_p_prod_qty': c.out_d_p_prod_qty,
                                     'stl_smv': c.stl_smv,
-                                    'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.stl_smv)) / 60
+                                    'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv)) / 60
                                 });
                             }
                         }

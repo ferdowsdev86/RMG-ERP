@@ -28,6 +28,8 @@ class Line extends Model
     const OPR_SHIPPING = 5;
     const OPR_WASH = 6;
 
+    const TC_LINE_ID = 406; 
+
     public static function getSelectedLineIdName($floor_id){
     	return Line::select(['hr_line_id','hr_line_name'])->where('hr_line_floor_id',$floor_id)->get();
     }

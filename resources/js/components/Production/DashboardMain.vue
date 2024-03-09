@@ -173,7 +173,7 @@
                                     </thead>
                                     <tbody v-if="manPLoading">
                                         <tr>
-                                            <td colspan="7">
+                                            <td colspan="8">
                                                 <center>
                                                     <div class="spinner-border text-primary" role="status">
                                                         <span class="sr-only">Loading...</span>
@@ -565,6 +565,8 @@ export default {
                 { label: 'Budget', value: 0 },
                 { label: 'On Roll', value: 0 },
                 { label: 'Present', value: 0 },
+                { label: 'Leave', value: 0 },
+                { label: 'Holiday', value: 0 },
                 { label: 'Absent', value: 0 },
                 { label: 'Absent %', value: 0 },
             ],
@@ -765,8 +767,10 @@ export default {
                 this.barChartDataAttn[0].value = 0;
                 this.barChartDataAttn[1].value = response.data[0].t + response.data[1].t;
                 this.barChartDataAttn[2].value = response.data[0].p + response.data[1].p;
-                this.barChartDataAttn[3].value = response.data[0].a + response.data[1].a;
-                this.barChartDataAttn[4].value = this.calculateAbsentPercentage({ t: response.data[0].t + response.data[1].t, a: response.data[0].a + response.data[1].a });
+                this.barChartDataAttn[3].value = response.data[0].l + response.data[1].l;
+                this.barChartDataAttn[4].value = response.data[0].h + response.data[1].h;
+                this.barChartDataAttn[5].value = response.data[0].a + response.data[1].a;
+                this.barChartDataAttn[6].value = this.calculateAbsentPercentage({ t: response.data[0].t + response.data[1].t, a: response.data[0].a + response.data[1].a });
                 this.barChartAttn(this.barChartDataAttn);
                 this.manPLoading = false;
             })
@@ -1119,7 +1123,7 @@ export default {
                             align: 'center',
                             offset: [0, 0],
                         },
-                        barWidth: 40,
+                        barWidth: 20,
                     },
                 ],
             };
@@ -1157,7 +1161,7 @@ export default {
                         data: bar_chart_data_attn.map(item => item.value),
                         itemStyle: {
                             color: function(params) {
-                                const colorList = ['#c23531', '#28a745', '#61a0a8', '#d48265'];
+                                const colorList = ['#c23531', '#28a745', '#61a0a8', '#d48265', '#ff7f0e', '#9467bd', '#1f77b4'];
                                 return colorList[params.dataIndex];
                             }
                         },
@@ -1168,7 +1172,7 @@ export default {
                             align: 'center',
                             offset: [0, 0],
                         },
-                        barWidth: 40,
+                        barWidth: 20,
                     },
                 ],
             };

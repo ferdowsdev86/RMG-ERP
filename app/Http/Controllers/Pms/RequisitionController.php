@@ -91,7 +91,10 @@ class RequisitionController extends Controller
             ->get();
 
             $requisitions = Requisition::with(['items','items.product.category.category','purchaseOrders.purchaseOrder'])
-            ->where('author_id', auth()->user()->id)
+            ->when(!auth()->user()->hasRole('Super Admin'),function($q){
+                $q->where('author_id', auth()->user()->id);
+            })
+
             ->when(strtotime($from)>0, function($query) use($from){
                 return $query->whereDate('requisition_date', '>=', $from);
             })
@@ -783,6 +786,7 @@ class RequisitionController extends Controller
                 'relUsersList.employee.location',
                 'relUsersList.employee.department',
                 'relUsersList.employee.unit',
+                'Unit',
                 'items.material',
                 'reference_requisition'
             ])->findOrFail($id);

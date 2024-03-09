@@ -121,7 +121,7 @@ class LineEfficiencyAnalysis extends Controller
             });
 
             $d['achieve_sah'] = $sahInLine;
-            $d['efficiency_percentage'] = ($d['achieve_sah'] / $d['man_hrs']) * 100;
+            $d['efficiency_percentage'] = $d['man_hrs'] > 0 ? ($d['achieve_sah'] / $d['man_hrs']) * 100 : 0;
 
             $style_wise_item = $q->groupBy('stl_id');
             $production_smv = 0;

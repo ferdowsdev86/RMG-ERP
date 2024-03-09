@@ -114,7 +114,7 @@
                                             <th>UOM</th>
                                             <th class="text-center">Qty</th>
                                             @foreach($quotations as $quotation)
-                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') )
+                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin')  || auth()->user()->hasRole('Department-Head'))
                                             <th class="text-center" style="width: 25px">
                                                 <input type="checkbox" name="quotaion_radios" value="{{ $quotation->id }}" class="quotation-radios quotation-radio-{{ $quotation->id }}" data-quotation-id="{{ $quotation->id }}" style="cursor: pointer;transform: scale(1.5, 1.5)">
                                             </th>
@@ -144,7 +144,7 @@
                                                 $this_prices = ($quotation->relQuotationItems->where('product_id', $item->product_id)->count() > 0 ? collect($quotation->relQuotationItems->where('product_id', $item->product_id)->first()) : false);
                                                 $item_id = $quotation->relQuotationItems->where('product_id', $item->product_id)->first()->id;
                                             @endphp
-                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') )
+                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Department-Head') )
                                             <td class="text-center">
                                                 <input type="checkbox" name="item_radios[{{ $item->id }}]" value="{{ $item_id }}" class="item-radios item-radio-{{ $quotation->id }} itemized-radio-{{ $item->id }}" data-quotation-id="{{ $quotation->id }}" data-item-id="{{ $item->id }}" style="cursor: pointer;transform: scale(1.5, 1.5);">
                                             </td>

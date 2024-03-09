@@ -303,25 +303,9 @@
                                         <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                         <td>
                                             {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat((parseFloat(item.day_achieve_sah) / parseFloat(item.day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
-                                            <!-- {{
-                                                isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) == 0 ? 0 : 
-                                                parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ?
-                                                    0
-                                                    : parseFloat(item.day_achieve_sah)) /
-                                                    isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) * 100).toFixed(2)
-                                            }}% -->
                                         </td>
                                         <td>
                                             {{ parseFloat(item.monthly_day_man_hrs) > 0 ? numberFormat((parseFloat(item.monthly_day_achieve_sah) / parseFloat(item.monthly_day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
-                                            <!-- {{
-                                                parseFloat(parseFloat(item.monthly_day_achieve_sah == null ||
-                                                    isNaN(item.monthly_day_achieve_sah) ?
-                                                    0
-                                                    : parseFloat(item.monthly_day_achieve_sah)) /
-                                                    parseFloat(item.without_minute_monthly_day_man_hrs == null ||
-                                                        isNaN(item.without_minute_monthly_day_man_hrs) ? 0
-                                                        : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)
-                                            }}% -->
                                         </td>
                                         <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
@@ -417,7 +401,7 @@ export default {
     mounted() {
         const date = new Date();
         const yesterday = new Date(date.getTime());
-        yesterday.setDate(date.getDate() - 1);
+        yesterday.setDate(date.getDate() - 3);
 
         this.yesterday = yesterday.toISOString().slice(0, 10);
         this.fields.production_date = this.yesterday;

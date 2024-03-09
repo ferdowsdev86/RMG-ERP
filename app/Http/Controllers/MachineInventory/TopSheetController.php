@@ -170,6 +170,7 @@ class TopSheetController extends Controller
 
                     $sahInLine = 0;
                     $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine) {
+                        // PO SCOPE
                         $_item = $poItem->first();
                         $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
                         $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
@@ -184,6 +185,7 @@ class TopSheetController extends Controller
             $d = collect($q[0]);
             $d['day_man_hrs'] = $totalManHrsInFloor;
             $d['day_achieve_sah'] = $totalSahInFloor;
+            $d['day_achieve_efficiency'] = ($d['day_achieve_sah'] / $d['day_man_hrs']) * 100;
             // daily Calculation
             $line_item = $q->groupBy('id');
             // dd($line_item);
@@ -243,6 +245,53 @@ class TopSheetController extends Controller
             //monthly calculation
             $monthly_data = $monthly_line_target_data[$q[0]->hr_floor_name];
 
+            $mtdTotalManHrsInFloor = 0;
+            $mtdTotalSahInFloor = 0;
+            $monthly_data->groupBy('hr_line_name')->map(function($lineItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor) {
+                // LINE SCOPE
+                $lineItem->where('hr_line_id', '<>', Line::TC_LINE_ID)
+                            ->groupBy('d_prod_date')
+                            ->map(function($dateItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor) {
+                    // PRODUCTION DATE SCOPE
+                    $mtdTotalHrs = $dateItem->first()->total_man_hrs;
+                    $mtdTotalManHrsInFloor += $mtdTotalHrs;
+
+                    $mtdSahInLine = 0;
+                    $dateItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine) {
+                        // PO SCOPE
+                        $_item = $poItem->first();
+                        $output = is_null($_item->d_p_prod_qty) ? 0 : (float) $_item->d_p_prod_qty;
+                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        $mtdSah = ($output * $smv) / 60;
+
+                        $mtdSahInLine += $mtdSah;
+                    });
+
+                    $mtdTotalSahInFloor += $mtdSahInLine;
+                });
+
+                // if ($lineItem->first()->hr_line_id != '406') {
+                //     $mtdTotalHrs = $lineItem->first()->total_man_hrs;
+                //     $mtdTotalManHrsInFloor += $mtdTotalHrs;
+
+                //     $mtdSahInLine = 0;
+                //     $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine) {
+                //         // PO SCOPE
+                //         $_item = $poItem->first();
+                //         $output = is_null($_item->d_p_prod_qty) ? 0 : (float) $_item->d_p_prod_qty;
+                //         $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                //         $mtdSah = ($output * $smv) / 60;
+
+                //         $mtdSahInLine += $mtdSah;
+                //     });
+
+                //     $mtdTotalSahInFloor += $mtdSahInLine;
+                // }
+            });
+            $d['monthly_day_man_hrs'] = $mtdTotalManHrsInFloor;
+            $d['monthly_day_achieve_sah'] = $mtdTotalSahInFloor;
+            $d['monthly_achieve_efficiency'] = ($d['monthly_day_achieve_sah'] / $d['monthly_day_man_hrs']) * 100;
+
             $monthly_line_item = $monthly_data->groupBy('id');
             $monthly_present_mp = 0;
             $monthly_man_hrs = 0;
@@ -260,10 +309,10 @@ class TopSheetController extends Controller
             $d['monthly_output_qty'] = isset($monthly_data->groupBy('d_p_status')['Out']) ? $monthly_data->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
             $d['monthly_dev'] =  ($d['monthly_output_qty'] ?? 0) - ($d['monthly_plan_target'] ?? 0);
 
-            $d['monthly_day_man_hrs'] =  ($monthly_man_hrs  / 60);
+            // $d['monthly_day_man_hrs'] =  ($monthly_man_hrs  / 60);
             $d['without_minute_monthly_day_man_hrs'] = $d['monthly_day_man_hrs'];
             $monthly_day_man_hour_data = explode(".", $d['monthly_day_man_hrs']) ?? 0;
-            $d['monthly_day_man_hrs'] = $monthly_day_man_hour_data[0] . '.' . (int)ceil(($d['monthly_day_man_hrs'] - $monthly_day_man_hour_data[0]) * 60);
+            // $d['monthly_day_man_hrs'] = $monthly_day_man_hour_data[0] . '.' . (int)ceil(($d['monthly_day_man_hrs'] - $monthly_day_man_hour_data[0]) * 60);
 
 
             $monthly_style_wise_item = $monthly_data->groupBy('stl_id');
@@ -277,8 +326,8 @@ class TopSheetController extends Controller
             }
             $d['monthly_plan_day_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $monthly_plan_target / 60;
             $d['monthly_plan_day_sah'] = number_format((float) ($d['monthly_plan_day_sah']), 2, '.', '');
-            $d['monthly_day_achieve_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $d['monthly_output_qty'] / 60;
-            $d['monthly_day_achieve_sah'] = number_format((float) ($d['monthly_day_achieve_sah']), 2, '.', '');
+            // $d['monthly_day_achieve_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $d['monthly_output_qty'] / 60;
+            // $d['monthly_day_achieve_sah'] = number_format((float) ($d['monthly_day_achieve_sah']), 2, '.', '');
 
             $d['eff_mtd'] = $d['without_minute_monthly_day_man_hrs'] > 0 ? number_format($d['monthly_day_achieve_sah'] / $d['without_minute_monthly_day_man_hrs'] * 100,2,'.','') : 0;
 

@@ -571,10 +571,10 @@ export default {
                 { label: 'Absent %', value: 0 },
             ],
             barChartDataAttnDept: [
-                { label: 'Cutting', value: 0 },
-                { label: 'Sewing', value: 0 },
-                { label: 'Finishing', value: 0 },
-                { label: 'Others', value: 0 },
+                { label: 'Cutting', dept: 0, roll: 0 },
+                { label: 'Sewing', dept: 0, roll: 0 },
+                { label: 'Finishing', dept: 0, roll: 0 },
+                { label: 'Others', dept: 0, roll: 0 },
             ],
             lineChartDataMonthly: Array.from({ length: 5 }, (_, index) => ({
                 floor: `Week ${index + 1}`,
@@ -635,6 +635,7 @@ export default {
             secondLoading: false,
             thirdLoading: false,
             fourthLoading: false,
+            monthlyEffidata: []
         };
     },
     created() {
@@ -707,10 +708,16 @@ export default {
             })
             .then(response => {
                 this.deptAttnData = response.data;
-                this.barChartDataAttnDept[0].value = response.data[0].cutting.count + response.data[1].cutting.count;
-                this.barChartDataAttnDept[1].value = response.data[0].sewing.count + response.data[1].sewing.count;
-                this.barChartDataAttnDept[2].value = response.data[0].finishing.count + response.data[1].finishing.count;
-                this.barChartDataAttnDept[3].value = response.data[0].others.count + response.data[1].others.count;
+                this.barChartDataAttnDept[0].dept = response.data[0].cutting.count + response.data[1].cutting.count;
+                this.barChartDataAttnDept[1].dept = response.data[0].sewing.count + response.data[1].sewing.count;
+                this.barChartDataAttnDept[2].dept = response.data[0].finishing.count + response.data[1].finishing.count;
+                this.barChartDataAttnDept[3].dept = response.data[0].others.count + response.data[1].others.count;
+                
+                this.barChartDataAttnDept[0].roll = response.data[0].cutting.on_roll + response.data[1].cutting.on_roll;
+                this.barChartDataAttnDept[1].roll = response.data[0].sewing.on_roll + response.data[1].sewing.on_roll;
+                this.barChartDataAttnDept[2].roll = response.data[0].finishing.on_roll + response.data[1].finishing.on_roll;
+                this.barChartDataAttnDept[3].roll = response.data[0].others.on_roll + response.data[1].others.on_roll;
+                // console.log("this.barChartDataAttnDept", this.barChartDataAttnDept);
                 this.barChartAttnDept(this.barChartDataAttnDept);
                 this.deptAttnLoading = false;
             })
@@ -788,6 +795,7 @@ export default {
                 }
             })
             .then(response => {
+                this.monthlyEffidata = response.data;
                 if (!Array.isArray(this.lineChartDataMonthlyEffi)) {
                     this.lineChartDataMonthlyEffi = [];
                 }
@@ -827,7 +835,6 @@ export default {
                 this.thirdLoading = false;
             });
         },
-
         lineChartMonthlyEffi(line_chart_data_effi) {
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
@@ -861,25 +868,25 @@ export default {
                 series: [
                     {
                         name: 'Plan',
-                        type: 'bar',
+                        type: 'line',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {
                             color: '#1e78b4',
                         },
                         label: {
                             show: true,
-                            position: 'left',
-                            color: '#fff',
+                            position: 'top',
+                            color: '#000',
                             // backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 13],
+                            align: 'top',
+                            offset: [0, 8],
                         },
                         barWidth: 14,
                     },
                     {
                         name: 'Achieved',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data_effi.map(item => item.achieved),
                         itemStyle: {
                             color: '#eb9f5b',
@@ -887,15 +894,23 @@ export default {
                         label: {
                             show: true,
                             position: 'right',
-                            color: '#000',
-                            backgroundColor: '#fff',
+                            color: '#fff',
+                            // backgroundColor: '#fff',
                             rotate: 90,
                             align: 'center',
-                            offset: [0, 0],
+                            offset: [0, -14],
                         },
                     },
                 ],
             };
+            chart.off('click').on('click', params => {
+                const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
+                this.efficiencyData = this.monthlyEffidata[dataIndex].value;
+                this.efficiencyPieChartData[1].value = this.monthlyEffidata[dataIndex].target;
+                this.efficiencyPieChartData[0].value = this.monthlyEffidata[dataIndex].achieved;
+                this.modalTitle = params.seriesName;
+                this.showEffiModal = true;
+            });
             chart.setOption(options);
         },
         lineChartMonthly(line_chart_data) {
@@ -942,11 +957,11 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#000',
+                            color: this.colorPlan,
                             backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
                             formatter: function(params) {
                                 if (params.seriesName === 'Target') {
                                     return `{target|${params.value}}`;
@@ -958,7 +973,7 @@ export default {
                     },
                     {
                         name: 'Target',
-                        type: 'bar',
+                        type: 'line',
                         data: line_chart_data.map(item => item.target),
                         itemStyle: {
                             color: this.colorTarget,
@@ -966,16 +981,16 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#000',
+                            color: this.colorTarget,
                             backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
                         },
                     },
                     {
                         name: 'Achieved',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data.map(item => item.achieved),
                         itemStyle: {
                             color: this.colorAchieved,
@@ -983,11 +998,11 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#000',
+                            color: this.colorAchieved,
                             backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
                         },
                     },
                 ],
@@ -1035,8 +1050,9 @@ export default {
                             show: true,
                             position: 'top',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
+                            color: this.colorPlan,
                         },
                     },
                     {
@@ -1050,8 +1066,9 @@ export default {
                             show: true,
                             position: 'top',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
+                            color: this.colorTarget,
                         },
                     },
                     {
@@ -1065,8 +1082,9 @@ export default {
                             show: true,
                             position: 'top',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
+                            color: this.colorAchieved,
                         },
                     },
                 ],
@@ -1103,25 +1121,40 @@ export default {
                     }
                 },
                 legend: {
-                    data: ['Dept wise Attn'],
+                    data: ['Roll', 'Present'],
                 },
                 series: [
                     {
-                        name: 'Attn',
+                        name: 'Roll',
                         type: 'bar',
-                        data: bar_chart_data_attn_dept.map(item => item.value),
+                        data: bar_chart_data_attn_dept.map(item => item.roll),
                         itemStyle: {
-                            color: function(params) {
-                                const colorList = ['#c23531', '#28a745', '#61a0a8', '#d48265'];
-                                return colorList[params.dataIndex];
-                            }
+                            color: this.colorTarget,
                         },
                         label: {
                             show: true,
                             position: 'top',
-                            rotate: 0,
+                            rotate: 20,
                             align: 'center',
                             offset: [0, 0],
+                            color: this.colorTarget,
+                        },
+                        barWidth: 20,
+                    },
+                    {
+                        name: 'Present',
+                        type: 'bar',
+                        data: bar_chart_data_attn_dept.map(item => item.dept),
+                        itemStyle: {
+                            color: this.colorAchieved,
+                        },
+                        label: {
+                            show: true,
+                            position: 'top',
+                            rotate: 20,
+                            align: 'center',
+                            offset: [0, 0],
+                            color: this.colorAchieved,
                         },
                         barWidth: 20,
                     },

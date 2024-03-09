@@ -185,7 +185,7 @@ class TopSheetController extends Controller
             $d = collect($q[0]);
             $d['day_man_hrs'] = $totalManHrsInFloor;
             $d['day_achieve_sah'] = $totalSahInFloor;
-            $d['day_achieve_efficiency'] = ($d['day_achieve_sah'] / $d['day_man_hrs']) * 100;
+            $d['day_achieve_efficiency'] = $d['day_man_hrs'] > 0 ? ($d['day_achieve_sah'] / $d['day_man_hrs']) * 100 : 0;
             // daily Calculation
             $line_item = $q->groupBy('id');
             // dd($line_item);

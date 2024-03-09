@@ -215,6 +215,7 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Emp Type</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
@@ -222,7 +223,6 @@
                                             <th class="text-center bg-custom text-white">Finishing</th>
                                             <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Others</th>
-                                            <th class="text-center bg-custom text-white">On Roll</th>
                                         </tr>
                                     </thead>
                                     <tbody v-if="deptAttnLoading">
@@ -239,44 +239,36 @@
                                     <tbody v-else>
                                         <tr>
                                             <td>OT</td>
-                                            <td>{{deptAttnData[0].cutting.count }}</td>
                                             <td>{{deptAttnData[0].cutting.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.count }}</td>
+                                            <td>{{deptAttnData[0].cutting.count }}</td>
                                             <td class="text-center">{{deptAttnData[0].sewing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.count }}</td>
                                             <td class="text-center">{{deptAttnData[0].finishing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.count }}</td>
                                             <td class="text-center">{{deptAttnData[0].others.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
-                                            <td>{{deptAttnData[1].cutting.count }}</td>
                                             <td>{{deptAttnData[1].cutting.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[1].sewing.count }}</td>
+                                            <td>{{deptAttnData[1].cutting.count }}</td>
                                             <td class="text-center">{{deptAttnData[1].sewing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[1].sewing.count }}</td> 
                                             <td class="text-center">{{deptAttnData[1].finishing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[1].others.count }}</td>
+                                            <td class="text-center">{{deptAttnData[1].finishing.count }}</td>
                                             <td class="text-center">{{deptAttnData[1].others.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[1].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
-                                            <td>{{deptAttnData[0].cutting.count +deptAttnData[1].cutting.count
-                                            }}</td>
-                                            <td>{{deptAttnData[0].cutting.on_roll +deptAttnData[1].cutting.on_roll
-                                            }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.count +
-                                               deptAttnData[1].sewing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll +
-                                               deptAttnData[1].sewing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].finishing.count +
-                                               deptAttnData[1].finishing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll +
-                                               deptAttnData[1].finishing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.count +
-                                               deptAttnData[1].others.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.on_roll +
-                                               deptAttnData[1].others.on_roll }}</td>
+                                            <td>{{ deptAttnData[0].cutting.on_roll +deptAttnData[1].cutting.on_roll }}</td>
+                                            <td>{{ deptAttnData[0].cutting.count +deptAttnData[1].cutting.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll + deptAttnData[1].sewing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.count + deptAttnData[1].sewing.count }}</td> 
+                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll + deptAttnData[1].finishing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.count + deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.on_roll + deptAttnData[1].others.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.count + deptAttnData[1].others.count }}</td>
                                         </tr>
                                     </tbody>
                                 </table>

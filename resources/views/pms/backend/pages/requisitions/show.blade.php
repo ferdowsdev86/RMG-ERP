@@ -5,8 +5,7 @@
                 <div class="well col-6">
                     <ul class="list-unstyled mb0">
                         <li><strong>{{__('Name') }} :</strong> {{isset($requisition->relUsersList->name)?$requisition->relUsersList->name:''}}</li>
-
-                        <li><strong>{{__('Unit')}} :</strong> {{isset($requisition->relUsersList->employee->unit->hr_unit_short_name)?$requisition->relUsersList->employee->unit->hr_unit_short_name:''}}</li>
+                        <li><strong>{{__('Employee Unit')}} :</strong> {{isset($requisition->relUsersList->employee->unit->hr_unit_short_name)?$requisition->relUsersList->employee->unit->hr_unit_short_name:''}}</li>
                         <li><strong>{{__('Location')}} :</strong> {{isset($requisition->relUsersList->employee->location->hr_location_name)?$requisition->relUsersList->employee->location->hr_location_name:''}}</li>
                         <li><strong>{{__('Department')}} :</strong> {{isset($requisition->relUsersList->employee->department->hr_department_name)?$requisition->relUsersList->employee->department->hr_department_name:''}}</li>
                     </ul>
@@ -15,6 +14,7 @@
                     <ul class="list-unstyled mb0 pull-right">
 
                         <li><strong>{{__('Date')}} :</strong> {{date('d-m-Y',strtotime($requisition->requisition_date))}}</li>
+                        <li><strong>{{__('Requisition Unit')}}:</strong> {{optional($requisition->unit)->hr_unit_short_name}}</li>
                         <li><strong>{{__('Reference No')}}:</strong> {{$requisition->reference_no}}</li>
                         @if(isset($requisition->reference_requisition->reference_no))
                         <li><strong>{{__('Reference Requisition No')}}:</strong> {{$requisition->reference_requisition->reference_no}}</li>

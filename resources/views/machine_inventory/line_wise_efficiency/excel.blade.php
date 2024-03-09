@@ -73,14 +73,10 @@
             </td>
             <td style="text-align: center; border: solid;">{{ $item['total_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">
-                {{
-                number_format((float)($item['production_smv']*$item['plan_target'] / 60), 2, '.', '')
-                }}
+                {{ number_format((float)($item['production_smv']*$item['plan_target'] / 60), 2, '.', '') }}
             </td>
             <td style="text-align: center; border: solid;">
-                {{
-                number_format((float)($item['production_smv']*$item['output_qty'] / 60), 2, '.', '')
-                }}
+                {{ number_format((float)$item['actual_sah'], 2, '.', '') }}
             </td>
             <td style="text-align: center; border: solid;">
                 {{ isset($item['plan_target_efficiency']) ? $item['plan_target_efficiency'] . '%' : '' }}
@@ -108,7 +104,7 @@
             </td>
             <td style="text-align: center; border: solid;">
                 {{
-                number_format((float)($item['production_smv']*$item['output_qty'] / 60), 2, '.', '')
+                number_format((float)$item['actual_sah'], 2, '.', '')
                 }}
             </td>
             <td style="text-align: center; border: solid;">
@@ -132,12 +128,12 @@
             $plan_man_hours +=(isset($value['number_worker']) && $value['number_worker']!=0 ?$value['number_worker']:0) *
             (isset($value['hour']) && $value['hour']!=0 ?$value['hour']:0);
             $plan_sah += (float)($value['production_smv']*$value['plan_target'] / 60);
-            $actual_sah += (float)($value['production_smv']*$value['output_qty'] / 60);
+            $actual_sah += (float)$value['actual_sah'];
         }
         $floorPlanEfficiency = $totalLineOnFloor > 0 ? $totalPlanTargetEfficiency / $totalLineOnFloor : 0;
 
-        $floorEfficiency = $floorWiseTotalActualPlanManHour > 0 ? (($floorWiseTotalActualPlanSah / $floorWiseTotalActualPlanManHour) * 100) / $totalLineOnFloor : 0;
-
+        // $floorEfficiency = $floorWiseTotalActualPlanManHour > 0 ? (($floorWiseTotalActualPlanSah / $floorWiseTotalActualPlanManHour) * 100) / $totalLineOnFloor : 0;
+        $floorEfficiency = ($actual_sah / $plan_man_hours) * 100;
         
         $floorEfficiencies[] = $floorEfficiency;
         $floorCount++;
@@ -158,7 +154,7 @@
                 {{ number_format($floorPlanEfficiency, 2, '.', ',') }}%
             </td>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 600">
-                {{ number_format($floorEfficiency, 2, '.', ',') }}%
+                {{ number_format((float)($actual_sah / $line_data->sum('total_man_hrs')) * 100, 2, '.', ',') }}%
             </td>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 600">{{ $line_data->sum('plan_target') }} </td>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 600">{{ $line_data->sum('output_qty') }} </td>
@@ -174,13 +170,14 @@
             $actual_output = 0;
             foreach ($export['value'] as $l_index => $l_data){
                 $actual_man_hours += $l_data->sum('total_man_hrs');
+                $actual_sah += $l_data->sum('actual_sah');
                 $plan_target += $l_data->sum('plan_target');
                 $actual_output += $l_data->sum('output_qty');
                 foreach ($l_data as $key => $value) {
                     $plan_man_hours +=(isset($value['number_worker']) && $value['number_worker']!=0 ?$value['number_worker']:0) *
                     (isset($value['hour']) && $value['hour']!=0 ?$value['hour']:0);
                     $plan_sah += (float)($value['production_smv']*$value['plan_target'] / 60);
-                    $actual_sah += (float)($value['production_smv']*$value['output_qty'] / 60);
+                    // $actual_sah += (float)$item['actual_sah'];
                 }
             }
         @endphp
@@ -189,18 +186,10 @@
                 Total/Avg</th>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ $plan_man_hours }}</td>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ $actual_man_hours }}</td>
-            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">
-                {{ number_format((float)$plan_sah, 2, '.', '') }}
-            </td>
-            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">
-                {{ number_format((float)$actual_sah, 2, '.', '') }}
-            </td>
-            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">
-                {{ number_format($grandCount > 0 ? $grandTotalPlanTargetEfficiency / $grandCount : 0, 2, '.', ',')}}
-            </td>
-            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">
-                {{ number_format(array_sum($floorEfficiencies) / $floorCount, 2, '.', ',') }}
-            </td>
+            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ number_format((float)$plan_sah, 2, '.', '') }}</td>
+            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ number_format((float)$actual_sah, 2, '.', '') }}</td>
+            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ number_format($grandCount > 0 ? $grandTotalPlanTargetEfficiency / $grandCount : 0, 2, '.', ',')}}%</td>
+            <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ number_format((float)($actual_sah / $actual_man_hours) * 100, 2, '.', ',') }}%</td>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ $plan_target }}</td>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700">{{ $actual_output }}</td>
             <td style="text-align: center; border: solid; background: #aed3f4; font-weight: 700"></td>

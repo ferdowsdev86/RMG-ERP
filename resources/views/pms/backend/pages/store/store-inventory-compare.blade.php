@@ -7,7 +7,7 @@
                         <li><strong>{{__('Name') }} :</strong>
                             {{isset($requisition->relUsersList->name)?$requisition->relUsersList->name:''}}</li>
 
-                        <li><strong>{{__('Unit')}} :</strong>
+                        <li><strong>{{__('Employee Unit')}} :</strong>
                             {{isset($requisition->relUsersList->employee->unit->hr_unit_short_name)?$requisition->relUsersList->employee->unit->hr_unit_short_name:''}}
                         </li>
                         <li><strong>{{__('Location')}} :</strong>
@@ -23,6 +23,7 @@
 
                         <li><strong>{{__('Date')}} :</strong>
                             {{date('d-m-Y',strtotime($requisition->requisition_date))}}</li>
+                        <li><strong>{{__('Requisition Unit')}}:</strong> {{optional($requisition->unit)->hr_unit_short_name}}</li>
                         <li><strong>{{__('Reference No')}}:</strong> {{$requisition->reference_no}}</li>
                         @if(isset($requisition->reference_requisition->reference_no))
                         <li><strong>{{__('Reference Requisition No')}}:</strong> {{$requisition->reference_requisition->reference_no}}</li>
@@ -110,5 +111,22 @@
                 </tbody>
             </table>
         </div>
+        @if($requisition->remarks)
+        <div class="col-md-12" >
+            <b>Notes:</b> {{$requisition->remarks}}
+        </div>
+        @endif
+
+        @if($requisition->admin_remark)
+        <div class="col-md-12" >
+           <b> Remarks from {{$requisition->approvedBy->name}}:</b> {{$requisition->admin_remark}}
+        </div>
+        @endif
+        <br>
+        <br>
+        <div class="col-md-4 offset-md-8 text-center">
+            <p style="font-weight:bold;width:200px;">{{$requisition->approvedBy->name}}</p>
+            <p style="border-top: 1px dashed black;width:200px;">Approved By</p>
+         </div>
     </div>
 </div>

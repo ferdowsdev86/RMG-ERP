@@ -74,12 +74,12 @@
                                 <div class="table-responsive">
 
                                     <table class="table table-bordered table-hover ">
-                                        
+
                                             <tr>
                                                 <th colspan="5">Party Name</th>
                                                 @if(isset($quotations[0]))
                                                 @foreach($quotations as $quotation)
-                                                <?php 
+                                                <?php
                                                 $TS = number_format($quotation->relSuppliers->SupplierRatings->sum('total_score'),2);
                                                 $TC = $quotation->relSuppliers->SupplierRatings->count();
 
@@ -127,7 +127,7 @@
                                             @endforeach
                                             @endif
                                         </tr>
-                                    
+
                                     <tbody>
                                         @if(isset($quotation->id))
                                         <?php $total_qty=0;?>
@@ -182,7 +182,7 @@
                                             <td colspan="5" class="text-right"></td>
                                             @if(isset($quotations[0]))
                                             @foreach($quotations as $key=>$quotation)
-                                            @php 
+                                            @php
                                             $total_price= $quotation->relQuotationItems->sum('sub_total_price');
                                             $exchangeRate = exchangeRate($quotation->exchangeRate, $systemCurrency->id);
                                             @endphp
@@ -202,10 +202,10 @@
                                             <td colspan="5" class="text-right"></td>
                                             @if(isset($quotations[0]))
                                             @foreach($quotations as $key=>$quotation)
-                                            <?php 
+                                            <?php
                                                 $total_price = $quotation->relQuotationItems->sum('sub_total_price');
-                                                $exchangeRate = exchangeRate($quotation->exchangeRate, $systemCurrency->id); 
-                                            ?> 
+                                                $exchangeRate = exchangeRate($quotation->exchangeRate, $systemCurrency->id);
+                                            ?>
                                             <td><strong>(+) Vat</strong></td>
                                             <td class="text-right"><strong> {{$quotation->vat}}</strong></td>
                                             @if($systemCurrency->id != ($quotation->exchangeRate ? $quotation->exchangeRate->currency_id : ''))
@@ -219,10 +219,10 @@
                                             <td colspan="5" class="text-right"></td>
                                             @if(isset($quotations[0]))
                                             @foreach($quotations as $key=>$quotation)
-                                            <?php 
+                                            <?php
                                             $total_price= $quotation->relQuotationItems->sum('sub_total_price');
-                                            $exchangeRate = exchangeRate($quotation->exchangeRate, $systemCurrency->id); 
-                                            ?> 
+                                            $exchangeRate = exchangeRate($quotation->exchangeRate, $systemCurrency->id);
+                                            ?>
                                             <td><strong>Gross Total</strong></td>
                                             <td class="text-right"><strong><?= number_format($quotation->gross_price,2); ?> </strong>
                                             </td>
@@ -277,7 +277,7 @@
 
                         </div>
                         <div class="modal-footer">
-                            <button type="submit" class="btn btn-success submit-button"><i class="la la-check"></i>&nbsp;{{$project_id ? 'Send for Project Manager Approval' : 'Send for Management Approval'}}</button>
+                            <button type="submit" class="btn btn-success submit-button"><i class="la la-check"></i>&nbsp;{{$project_id > 0 ? 'Send for Project Manager Approval' : 'Send For Approval'}}</button>
                             <a type="button" class="btn btn-danger" href="{{route('pms.quotation.quotations.cs.analysis')}}">Close</a>
                         </div>
                     </div>
@@ -327,7 +327,7 @@
         var button = form.find('.submit-button');
         form.on('submit', function(e){
             e.preventDefault();
-            button.html('<i class="las la-spinner"></i>&nbsp;Sending to Management for Approval').prop('disabled', true);
+            button.html('<i class="las la-spinner"></i>&nbsp;Sending for Approval').prop('disabled', true);
             $.ajax({
                 url: form.attr('action'),
                 type: form.attr('method'),
@@ -335,7 +335,7 @@
                 data: form.serializeArray(),
             })
             .done(function(response) {
-                button.html('<i class="la la-check"></i>&nbsp;Send for Management Approval').prop('disabled', false);
+                button.html('<i class="la la-check"></i>&nbsp;Send for Approval').prop('disabled', false);
                 if(response.success){
                     window.open(response.url, "_parent");
                 }else{
@@ -343,7 +343,7 @@
                 }
             })
             .fail(function(response) {
-                button.html('<i class="la la-check"></i>&nbsp;Send for Management Approval').prop('disabled', false);
+                button.html('<i class="la la-check"></i>&nbsp;Send for Approval').prop('disabled', false);
                 $.each(response.responseJSON.errors, function(index, val) {
                     toastr.error(val[0]);
                 });

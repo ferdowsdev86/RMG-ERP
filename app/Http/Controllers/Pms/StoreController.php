@@ -865,10 +865,12 @@ class StoreController extends Controller
                 'items.product.productUnit',
                 'items.product.attributes.attributeOption.attribute',
                 'relUsersList.employee.unit',
+                'Unit',
                 'relUsersList.employee.department',
                 'relUsersList.employee.location',
                 'projectTask.subDeliverable.deliverable.project',
-                'reference_requisition'
+                'reference_requisition',
+                'approvedBy'
             ])
             // ->when(isset(auth()->user()->employee->as_unit_id), function($query){
             //     return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);

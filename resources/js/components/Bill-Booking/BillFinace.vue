@@ -71,6 +71,13 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-md-3 pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control" id="amount" type="text"
+                                    v-model="filterAmount" />
+                                <label for="amount">Amount</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-12 col-md-10">
@@ -674,7 +681,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 options: {},
                 iou_list:[],
                 billRecieveDialog: false,
-
+                amount:null,
                 dialogDelete: false,
                 viewDialog: false,
                 dialogView: true,
@@ -729,6 +736,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 unitList: [],
                 errors: {},
                 delayTimeout:null,
+                debounceTimer: null,
                 top: "0px",
                 left: "0px",
                 defaultOrder: "",
@@ -854,7 +862,8 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                         to_date:'',
                         invoice_no:'',
                         min_amount:'',
-                        max_amount:''
+                        max_amount:'',
+                        amount:'',
                     },
                 },
             };
@@ -876,32 +885,42 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
         },
         watch: {
             "options.request.per_page": function () {
+                console.log('per_page');
                 this.getListData();
             },
             "options.request.search": function () {
-
+                console.log('search');
                 clearTimeout(this.delayTimeout);
                     this.delayTimeout = setTimeout(() => {
                         this.getListData();
                     }, 700);
             },
             "options.filter.bill_type_id": function () {
+                console.log('bill_type_id');
                 this.getListData();
             },
             "options.filter.unit_id": function () {
+                console.log('unit_id');
                 this.getListData();
             },
             "options.filter.department_id": function () {
+                console.log('department_id');
                 this.getListData();
             },
             "options.filter.user_id": function () {
+                console.log('user_id');
                 this.getListData();
             },
             "options.filter.invoice_no": function () {
+                console.log('invoice_no');
+                this.getListData();
+            },
+            'options.filter.amount': function(newValue) {
+                console.log('amount');
                 this.getListData();
             },
             "options.filter.from_date": function () {
-
+                console.log('from_date');
                 if (this.options.filter.from_date && this.options.filter.to_date) {
                     if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
                         $.notify("The to date must be greater than or equal from date", "error");
@@ -912,7 +931,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
             "options.filter.to_date": function () {
-
+                console.log('to_date');
                 if (this.options.filter.from_date && this.options.filter.to_date) {
                     if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
                         $.notify("The to date must be greater than or equal from date", "error");
@@ -923,7 +942,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
             "options.filter.min_amount": function () {
-
+                console.log('min_amount');
                 if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
                     if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
                         this.getListData();
@@ -933,7 +952,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
             "options.filter.max_amount": function () {
-
+                console.log('max_amount');
                 if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
                     if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
                         this.getListData();
@@ -943,6 +962,22 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
 
+        },
+        computed:{
+            filterAmount:{
+                get() {
+                    return this.amount;
+                },
+                set(value) {
+                    this.amount = value;
+                    if (value.length >= 2) {
+                        clearTimeout(this.debounceTimer);
+                        this.debounceTimer = setTimeout(() => {
+                            this.options.filter.amount = parseFloat(String(value).replace(/,/g, ""));
+                        }, 500);
+                    }
+                }
+            }
         },
         methods: {
             //Start::DataTable

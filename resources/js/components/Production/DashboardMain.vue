@@ -165,6 +165,8 @@
                                             <th class="text-center bg-custom text-white">Budget</th>
                                             <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Present</th>
+                                            <th class="text-center bg-custom text-white">Leave</th>
+                                            <th class="text-center bg-custom text-white">Holiday</th>
                                             <th class="text-center bg-custom text-white">Absent</th>
                                             <th class="text-center bg-custom text-white">Absent %</th>
                                         </tr>
@@ -186,6 +188,8 @@
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[1].t }}</td>
                                             <td class="text-center">{{ manpowerData[1].p }}</td>
+                                            <td class="text-center">{{ manpowerData[1].l }}</td>
+                                            <td class="text-center">{{ manpowerData[1].h }}</td>
                                             <td class="text-center">{{ manpowerData[1].a }}</td>
                                             <td class="text-center">{{ calculateAbsentPercentage(manpowerData[1]) }}</td>
                                         </tr>
@@ -194,6 +198,8 @@
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[0].t }}</td>
                                             <td class="text-center">{{ manpowerData[0].p }}</td>
+                                            <td class="text-center">{{ manpowerData[0].l }}</td>
+                                            <td class="text-center">{{ manpowerData[0].h }}</td>
                                             <td class="text-center">{{ manpowerData[0].a }}</td>
                                             <td class="text-center">{{ calculateAbsentPercentage(manpowerData[0]) }}</td>
                                         </tr>
@@ -202,6 +208,8 @@
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[0].t + manpowerData[1].t }}</td>
                                             <td class="text-center">{{ manpowerData[0].p + manpowerData[1].p }}</td>
+                                            <td class="text-center">{{ manpowerData[0].l + manpowerData[1].l }}</td>
+                                            <td class="text-center">{{ manpowerData[0].h + manpowerData[1].h }}</td>
                                             <td class="text-center">{{ manpowerData[0].a + manpowerData[1].a }}</td>
                                             <td class="text-center">{{ calculateAbsentPercentage({ t: manpowerData[0].t + manpowerData[1].t, a: manpowerData[0].a + manpowerData[1].a }) }}</td>
                                         </tr>

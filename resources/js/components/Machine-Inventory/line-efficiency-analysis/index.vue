@@ -118,7 +118,7 @@
                                                             parseFloat(line_data.hour))).toFixed(2)
                                                 }}
                                             </td>
-                                            <td>{{ line_data.total_man_hrs }}</td>
+                                            <td>{{ numberFormat(line_data.man_hrs, 2, '.', ',') }}</td>
                                             <td>
                                                 {{
                                                     parseFloat(((line_data.production_smv == null || isNaN(line_data.production_smv) ? 0 :
@@ -128,17 +128,18 @@
                                                 }}
                                             </td>
                                             <td>
-                                                {{
+                                                {{ numberFormat(line_data.achieve_sah, 2, '.', ',') }}
+                                                <!-- {{
                                                     parseFloat(((line_data.output_qty == null || isNaN(line_data.output_qty) ?
                                                         0 : parseFloat(line_data.output_qty)) *
                                                         (line_data.production_smv == null || isNaN(line_data.production_smv) ? 0 :
                                                             parseFloat(line_data.production_smv))) / 60).toFixed(2)
-                                                }}
+                                                }} -->
                                             </td>
                                             <td>
                                                 {{ line_data.plan_target_efficiency ? line_data.plan_target_efficiency + '%' : '' }}
                                             </td>
-                                            <td>{{ line_data.efficiency_percentage }}%</td>
+                                            <td>{{ numberFormat(line_data.efficiency_percentage, 2, '.', ',') }}%</td>
                                             <td>{{ line_data.plan_target }}</td>
                                             <td>{{ line_data.output_qty }}</td>
                                             <td>{{ line_data.remarks }}</td>

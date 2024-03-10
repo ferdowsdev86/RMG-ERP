@@ -2469,17 +2469,17 @@ class QuotationController extends Controller
             $po_ref_last_no = end($reference_no);
             if($project_data->fr_sname)
             {
-                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
             }else{
-                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
             }
 
         }else{
             if($project_data->fr_sname)
             {
-                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
             }else{
-                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
             }
         }
         if(!PurchaseOrder::where('reference_no',$refNo)->exists())
@@ -2524,7 +2524,6 @@ class QuotationController extends Controller
         }else{
             $refNo = uniqueCode(16,$prefix,'pms.purchase_orders','id');
         }
-
         DB::beginTransaction();
         try{
 

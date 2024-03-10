@@ -114,12 +114,18 @@
                                             <th>UOM</th>
                                             <th class="text-center">Qty</th>
                                             @foreach($quotations as $quotation)
-                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin')  || auth()->user()->hasRole('Department-Head'))
+                                            @if (auth()->user()->hasRole('PM') && $limit_count == 1)
+                                            <th class="text-center" style="width: 25px">
+                                                <input type="checkbox" name="quotaion_radios" value="{{ $quotation->id }}" class="quotation-radios quotation-radio-{{ $quotation->id }}" data-quotation-id="{{ $quotation->id }}" style="cursor: pointer;transform: scale(1.5, 1.5)">
+                                            </th>
+                                            @elseif(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin')  || auth()->user()->hasRole('Department-Head'))
+                                            @if(!auth()->user()->hasRole('PM'))
                                             <th class="text-center" style="width: 25px">
                                                 <input type="checkbox" name="quotaion_radios" value="{{ $quotation->id }}" class="quotation-radios quotation-radio-{{ $quotation->id }}" data-quotation-id="{{ $quotation->id }}" style="cursor: pointer;transform: scale(1.5, 1.5)">
                                             </th>
                                             @endif
-                                            <th class="text-center" colspan="{{auth()->user()->hasRole('PM') ? 2 : 1}}">Unit Price ({{ $quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '' }})</th>
+                                            @endif
+                                            <th class="text-center" colspan="{{auth()->user()->hasRole('PM') && $quotation->gross_price > 50000 ? 2 : 1}}">Unit Price ({{ $quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '' }})</th>
                                             <th class="text-center">Item Total ({{ $quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '' }})</th>
                                             @if($systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : ''))
                                             <th class="text-center">Item Total ({{ $systemCurrency->code }})</th>
@@ -144,12 +150,18 @@
                                                 $this_prices = ($quotation->relQuotationItems->where('product_id', $item->product_id)->count() > 0 ? collect($quotation->relQuotationItems->where('product_id', $item->product_id)->first()) : false);
                                                 $item_id = $quotation->relQuotationItems->where('product_id', $item->product_id)->first()->id;
                                             @endphp
-                                            @if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Department-Head') )
+                                            @if (auth()->user()->hasRole('PM') && $limit_count == 1)
+                                            <td class="text-center">
+                                                <input type="checkbox" name="item_radios[{{ $item->id }}]" value="{{ $item_id }}" class="item-radios item-radio-{{ $quotation->id }} itemized-radio-{{ $item->id }}" data-quotation-id="{{ $quotation->id }}" data-item-id="{{ $item->id }}" style="cursor: pointer;transform: scale(1.5, 1.5);">
+                                            </td>
+                                            @elseif(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Department-Head'))
+                                            @if(!auth()->user()->hasRole('PM'))
                                             <td class="text-center">
                                                 <input type="checkbox" name="item_radios[{{ $item->id }}]" value="{{ $item_id }}" class="item-radios item-radio-{{ $quotation->id }} itemized-radio-{{ $item->id }}" data-quotation-id="{{ $quotation->id }}" data-item-id="{{ $item->id }}" style="cursor: pointer;transform: scale(1.5, 1.5);">
                                             </td>
                                             @endif
-                                            <td class="text-right" colspan="{{auth()->user()->hasRole('PM') ? 2 : 1}}">{{number_format(isset($this_prices['unit_price']) ? $this_prices['unit_price'] : 0, 2)}}</td>
+                                            @endif
+                                            <td class="text-right" colspan="{{(auth()->user()->hasRole('PM') && $limit_count == 0) ? 2 : 1}}">{{number_format(isset($this_prices['unit_price']) ? $this_prices['unit_price'] : 0, 2)}}</td>
                                             <td class="text-right">{{number_format(isset($this_prices['sub_total_price']) ? $this_prices['sub_total_price'] : 0,2)}}</td>
                                             @if($systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : ''))
                                             <td class="text-right">{{number_format(isset($this_prices['sub_total_price']) ? $this_prices['sub_total_price']*exchangeRate($quotation->exchangeRate, $systemCurrency->id) : 0,2)}}</td>
@@ -218,7 +230,7 @@
                                             @foreach($quotations as $key=>$quotation)
                                             <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}" class="text-left">
                                                 Payment Term:
-                                                <strong>{{ makePaymentTermsString($quotation->supplier_payment_terms_id)}}</strong>
+                                                <strong>{{ $quotation->supplier_payment_terms_id ? makePaymentTermsString($quotation->supplier_payment_terms_id) : 'Not Mentioned'}}</strong>
                                             </td>
                                             @endforeach
                                         </tr>
@@ -226,19 +238,29 @@
                                             <td colspan="5" class="text-right"></td>
                                             @foreach($quotations as $key => $quotation)
                                             <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}">
-                                                Delivery Date: <span><strong>{!! date('l d M Y', strtotime($quotation->delivery_date)) !!}</strong></span></td>
+                                                Delivery Date: <span><strong>{!! $quotation->delivery_date ? date('l d M Y', strtotime($quotation->delivery_date)) : 'Not Mentioned' !!}</strong></span></td>
                                             @endforeach
                                         </tr>
                                         <tr>
                                             <td colspan="5" class="text-right">Notes</td>
                                             @foreach($quotations as $key => $quotation)
-                                            <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}"><span><strong>@if(!empty($quotation->note)) {{ $quotation->creator->name }}: @endif</strong>{!! $quotation->note !!}</span></td>
+                                            <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}">
+                                                <span><strong>@if(!empty($quotation->note)) {{ $quotation->creator->name }}: @endif</strong>{!! $quotation->note !!}</span>
+                                                @if(!empty($quotation->remarks))<br><span><strong> {{ $quotation->project_manager->name }}: </strong>{!! $quotation->remarks !!}</span>@endif
+                                            </td>
                                             @endforeach
                                         </tr>
                                         <tr>
                                             <td colspan="5" class="text-right">Remarks</td>
                                             @foreach($quotations as $key=>$quotation)
-                                            <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}"><textarea class="form-control" name="remarks" rows="1" id="remarks" placeholder="What is the reason for choosing this supplier?">{!! $quotation->remarks?$quotation->remarks:'' !!}</textarea></td>
+                                            <td colspan="{{ $systemCurrency->code != ($quotation->exchangeRate ? $quotation->exchangeRate->currency->code : '') ? 4 : 3 }}">
+                                                @if(auth()->user()->hasRole('PM') && $limit_count == 0)
+                                                <input type="hidden" name="quotation[{{$key}}][id]" value="{{$quotation->id}}">
+                                                <textarea class="form-control" name="quotation[{{$key}}][remarks]" rows="1"></textarea>
+                                                @else
+                                                <textarea class="form-control" name="remarks[{{$quotation->id}}]" rows="1"></textarea>
+                                                @endif
+                                            </td>
                                             @endforeach
                                         </tr>
                                     </tbody>
@@ -246,7 +268,10 @@
                             </div>
                         </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-success cs-button"><i class="la la-check"></i>&nbsp;Approve</button>
+                        <input type="hidden" name="limit_count" value="{{$limit_count}}" />
+                        <button type="submit" class="btn btn-success cs-button"><i class="la la-check"></i>
+                            {{ (auth()->user()->hasRole('PM') && $limit_count == 0 )? "Approve & Send For Management Approval" : 'Approve'}}
+                        </button>
                         <a type="button" class="btn btn-warning" onclick="rejectAllQuotation('{{route('pms.quotation.quotations.reject.all',$requestProposalId)}}?type={{ request()->get('type') }}')"><i class="la la-ban"></i>&nbsp;Reject All</a>
                         <a type="button" class="btn btn-danger" href="{{route('pms.quotation.approval.list')}}"><i class="la la-times"></i>&nbsp;Close</a>
                     </div>

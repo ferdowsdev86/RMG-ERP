@@ -91,12 +91,26 @@ class IOUController extends BaseController
                     <option value='1' data-id='$value->id' ".($value->iou_approval_status == 1 ? 'selected' : '').">Approve</option>
                     <option value='2' data-id='$value->id' ".($value->iou_approval_status == 2 ? 'selected' : '').">Reject</option>
                     </select>";
-                }elseif(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0 && auth()->user()->id != $value->created_by){
-                    $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
-                    <option value='0' data-id='$value->id'>Pending</option>
-                    <option value='1' data-id='$value->id'>Approve</option>
-                    <option value='2' data-id='$value->id'>Reject</option>
-                    </select>";
+                }elseif(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0){
+                    if(auth()->user()->canany(['IOU Self Approve']) && $value->total_amount <= 50000){
+                        $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
+                        <option value='0' data-id='$value->id'>Pending</option>
+                        <option value='1' data-id='$value->id'>Approve</option>
+                        <option value='2' data-id='$value->id'>Reject</option>
+                        </select>";
+                    }else{
+                        if(auth()->user()->id != $value->created_by)
+                        {
+                            $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
+                            <option value='0' data-id='$value->id'>Pending</option>
+                            <option value='1' data-id='$value->id'>Approve</option>
+                            <option value='2' data-id='$value->id'>Reject</option>
+                            </select>";
+                        }else{
+                            $row[] = $value->iou_approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->iou_approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                        }
+                    }
+
                 }else{
                     $row[] = $value->iou_approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->iou_approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
                 }

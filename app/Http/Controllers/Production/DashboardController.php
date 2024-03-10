@@ -28,6 +28,7 @@ class DashboardController extends Controller
     {
         $unitPermission = auth()->user()->unit_permissions();
         // dd($unitPermission);
+        $todaysDate = Carbon::today()->toDateString();
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
         $unit = $request->unit_id ?? $unitPermission[0];
@@ -42,9 +43,13 @@ class DashboardController extends Controller
         $endOfWeek = Carbon::now()->endOfWeek()->toDateString();
         $currentWeekDate = Carbon::parse($startOfWeek);
         $curStartDate = $currentWeekDate->toDateString();
-        $curEndDate = Carbon::parse($endOfWeek)->toDateString();
-        $weeklyData = $this->getWeeklyData($unit, $curStartDate, $curEndDate);
-        
+        $curEndDate = Carbon::parse($endOfWeek)->toDateString(); 
+
+        $tomorrow = Carbon::tomorrow(); 
+        $tomorrowString = $tomorrow->toDateString(); 
+        $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString(); 
+        $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString); 
+
         $monthlyEffiData = $this->line_target_data();
 
         // return response()->json($monthlyEffiData);
@@ -166,7 +171,7 @@ class DashboardController extends Controller
         foreach ($period as $key => $dt) {
             $dayData = [
                 'date' => $dt->format('Y-m-d'),
-                'floor' => $dt->format('l'),
+                'floor' => $dt->format('d-M'),
                 'plan' => isset($weeklyPlanTarget[$dt->format('Y-m-d')])?$weeklyPlanTarget[$dt->format('Y-m-d')]->plan??0:0,
                 'target' => isset($weeklyPlanTarget[$dt->format('Y-m-d')])?$weeklyPlanTarget[$dt->format('Y-m-d')]->target??0:0,
                 'achieved' => $weeklyAchieved[$dt->format('Y-m-d')]??0,

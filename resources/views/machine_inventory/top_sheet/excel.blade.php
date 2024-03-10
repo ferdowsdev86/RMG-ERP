@@ -146,7 +146,8 @@
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalMonthlyAchieveSah, 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalDayHrs, 1, '.', ',') }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalMtdHrs, 0, '.', ',') }}</td>
-            <td colspan="2" style="border: solid;">&nbsp;</td>
+            <td style="text-align: center; border: solid; font-weight: 700">{{ number_format(($totalDayAchieveSah / $totalDayHrs) * 100, 2, '.', ',') }}%</td>
+            <td style="text-align: center; border: solid; font-weight: 700">{{ number_format(($totalMonthlyAchieveSah / $totalMtdHrs) * 100, 2, '.', ',') }}%</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalEarnMtd, 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalCostMtd, 2, '.', ',') }}</td>
             <td style="{{ ($totalEarnMtd - $totalCostMtd) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">{{ number_format(($totalEarnMtd - $totalCostMtd), 2, '.', ',') }}</td>

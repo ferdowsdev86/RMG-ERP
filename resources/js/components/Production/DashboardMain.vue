@@ -492,7 +492,7 @@
                                     <template v-for="(line_data, line_index) in efficiencyData">
                                         <template v-for="(order_data, order_index) in line_data">
                                             <template v-for="(item, po_index) in order_data">
-                                                <tr>
+                                                <tr v-show="item.plan_target_efficiency > 0">
                                                     <td>{{ item.hr_floor_name.split(" ")[0] }}</td>
                                                     <td>{{ item.hr_line_name }}</td>
                                                     <td>{{ item.stl_no }}</td>

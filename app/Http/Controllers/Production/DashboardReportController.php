@@ -20,6 +20,7 @@ class DashboardReportController extends Controller
 	protected $runningShift; 
 	public $date;
 	public $unit;
+	public $location;
     protected $employeeRepository;
     protected $attendanceRepository;
     protected $dashboardController;
@@ -46,9 +47,9 @@ class DashboardReportController extends Controller
 				->all();
 		}
 
-		if(count($unit) > 0){
+		if($unit > 0){
 			$shift = collect($shift)
-				->whereIn('hr_shift_unit_id', $unit)
+				->where('hr_shift_unit_id', $unit)
 				->all();
 
 		}
@@ -59,14 +60,17 @@ class DashboardReportController extends Controller
     public function dailyManpowerData(Request $request)
     {
         $unitPermission = auth()->user()->unit_permissions();
-		$this->unit = [$unitPermission[0]];
-        $request['unit'] = [$unitPermission[0]];
+        $unit = $request->unit_id ?? $unitPermission[0];
+        $this->date = $request->production_date;
+		$this->unit = $unit;
+        $request['unit'] = [$unit];
         $location = DB::table('hr_location')
-            ->where('hr_location_unit_id', $unitPermission[0])
+            ->where('hr_location_unit_id', $unit)
             ->pluck('hr_location_id')
             ->toArray();
         $valuesToExclude = [12, 13];
         $location = array_diff($location, $valuesToExclude);
+        $this->location = $location;
         $request['location'] = $location;
 		$this->getEmployees($request);
 
@@ -76,7 +80,8 @@ class DashboardReportController extends Controller
 				->unique()
 				->toArray();
 		if($this->date == date('Y-m-d')){
-			$runningShift = $this->getCurrentShift($request->production_date, $this->unit);
+			$runningShift = $this->getCurrentShift($request->production_date, $unit);
+            // dd($runningShift);
 			$runningShift = collect($allShift)
 				->intersect($runningShift)
 				->toArray(); 
@@ -87,7 +92,7 @@ class DashboardReportController extends Controller
 		}else{
 			$runningShift = $allShift;
 		}
-		$att = $this->getEmployeeCustomizeAttendanceStatus($untraced, $this->unit, $request->production_date);
+		$att = $this->getEmployeeCustomizeAttendanceStatus($untraced, $unit, $request->production_date);
         // dd($att);
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
 		$attSummary = $this->makeAttSummary($att);
@@ -107,9 +112,9 @@ class DashboardReportController extends Controller
 		});		
 	}
     public function getEmployees($request)
-	{
-		$this->employees = $this->getShiftEmployeeByDate($request, $this->date);
-
+	{   
+		$this->employees = $this->getShiftEmployeeByDate($request);
+        // dd($this->employees);
 		if(isset($request['shift'])){
 			$filterShift = $request['shift'];
 			$this->employees = collect($this->employees)->filter(function($q) use($filterShift){
@@ -119,14 +124,11 @@ class DashboardReportController extends Controller
 	}
     public function getShiftEmployeeByDate($request = [], $date = null, $select = null)
 	{
-
-		$roaster 	= $this->getShiftRoaster($date);
-
+		$roaster = $this->getShiftRoaster($this->date);
 		if($select){
-			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date, $select);
+			$employees = $this->getEmployeeBy($request, $this->date, $select);
 		}else{
-
-			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date);
+			$employees = $this->getEmployeeBy($request, $this->date);
 		}
 		return collect($employees)->map(function($q) use ($roaster){
 				if(isset($roaster[$q->associate_id])){
@@ -134,8 +136,44 @@ class DashboardReportController extends Controller
 				}
 				return $q;
 			});
-
 	}
+    public function getEmployeeBy($input, $date = null, $select = '*')
+    {
+        $excludes = isset($input['excludes'])?$input['excludes']:[];
+        $input['otnonot'] = isset($input['otnonot'])?$input['otnonot']:null;
+
+        $date = $this->date??date('Y-m-d');
+        // dd($this->unit);
+        // dd($input['unit']);
+        $info = DB::table('hr_as_basic_info')
+            ->select($select)
+            ->where('as_unit_id', $this->unit)
+            ->whereIn('as_location', $this->location)
+            /*
+             * Excludes Operation for Employees
+             */
+            ->when(count($excludes) > 0, function($q) use ($excludes){
+                foreach($excludes as $key => $value){
+                    if(count($value) > 0){
+                        $q->whereNotIn($key, $value);
+                    }
+                }
+            })
+            ->where('as_doj' , '<=', $date)
+            ->where(function($q) use ($date){
+                $q->where(function($qa){
+                    $qa->where('as_status',1);
+                });
+                if($date != date('Y-m-d')){
+                    $q->orWhere(function($qa) use ($date){
+                        $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                        $qa->where('as_status_date' , '>', $date);
+                    });
+                }
+            })
+            ->get(); 
+            return $info;
+    }
     public function getShiftRoaster($date = null, $employee = null)
 	{
 		$date = $date??date('Y-m-d');
@@ -156,7 +194,7 @@ class DashboardReportController extends Controller
     public function getEmployeeCustomizeAttendanceStatus($untraced = [], $unit, $date)
 	{
 		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
-        // dd($this->associate);
+        // dd($this->employees);
 		$present = $this->getPresentAllEmp($date, $unit); 	// get present by as_id
 
 		// dd($present);
@@ -202,9 +240,11 @@ class DashboardReportController extends Controller
     public function getPresentAllEmp($date, $unit)
 	{	
         // dd(attendance_table());
+        $unitArray = [$unit];
+        // dd($unitArray);
 		$attTable = collect(attendance_table())
-			->filter(function($q, $i) use ($unit){
-				return in_array($i, $unit);
+			->filter(function($q, $i) use ($unitArray){
+				return in_array($i, $unitArray);
 			})->unique(); 
             // dd($attTable);
 		$query = DB::table(collect($attTable)->first())
@@ -485,44 +525,44 @@ class DashboardReportController extends Controller
         $year = date('Y',strtotime($startOfTheMonth));
         $cpm = FactoryCapacity::select('cpm')->where('hr_unit_id', $unit_id)->where('month', $month)->where('year', $year)->first()->cpm;
         $query = DB::table('pt_sewing_daily_line_targets as a')
-            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
-            ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
-            ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
-            ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
-            ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
-            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
-            ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
-            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
-            ->select(
-                'a.*',
-                'b.hr_floor_name',
-                'c.hr_line_name',
-                'e.stl_no',
-                'e.mr_buyer_b_id',
-                'f.prd_type_name',
-                'e.stl_smv',
-                'e.production_smv',
-                'g.cm',
-                'h.order_code',
-                'd.order_id',
-                'd.status as d_p_status',
-                'd.prod_qty as d_p_prod_qty',
-                'd.po_id',
-                'i.po_no',
-                'd.clr_id',
-                'd.mr_operation_type_id',
-                'd.prod_date as d_prod_date',
-                'd.stl_id',
-                'a.hr_line_id',
-                DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key")
-            )
-            ->where('d.mr_operation_type_id', Line::OPR_SEWING)
-            ->where('d.prod_qty', '>', '0')
-            ->where('a.hr_unit_id', $unit_id)
-            ->where('a.production_date', $production_date)
-            ->orderBy('c.serial', 'ASC')
-            ->get();
+        ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+        ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+        ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+        ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+        ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+        ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+        ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+        ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+        ->select('a.mo', 'a.helper', 'a.iron_man', 'a.man_hrs', 'a.hour', 'g.cm', 'b.hr_floor_name', 'a.total_man_hrs', 
+        'c.hr_line_name', 'e.stl_no', 'f.prd_type_name', 'e.mr_buyer_b_id', 'e.stl_smv', 'e.production_smv', 'h.order_code', 
+        'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'd.prod_date as d_prod_date', 'i.po_no', 
+        'd.clr_id', 'd.mr_operation_type_id', 'd.stl_id', 'a.hr_line_id', 'a.hr_unit_id', 'a.number_worker', 'a.plan_target', 
+        'a.production_date', DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key"))
+        ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+        ->where('d.prod_qty', '>', '0')
+        ->where('a.hr_unit_id', $unit_id)
+        ->where('a.production_date', $production_date)
+        ->orderBy('c.serial', 'ASC')
+        ->get();
 
+        $lineWiseGrp = $query->groupBy('hr_line_name');
+        
+        $avg_production_smv = [];
+        $production_smv_total = [];
+        $count = [];
+        $lineWiseGrp->map(function($lineWise, $key) use (&$production_smv_total, &$count) {
+            $style_wise_item = $lineWise->groupBy('stl_id');
+            $production_smv_total[$key] = 0;
+            $count[$key] = 0;
+            foreach ($style_wise_item as $s_item) {
+                $line = $s_item[0]->hr_line_name;
+                $production_smv_total[$line] += $s_item[0]->production_smv;
+                $count[$line]++;
+            }
+        });
+        foreach ($production_smv_total as $line => $production_smv) {
+            $avg_production_smv[$line] = $production_smv_total[$line] / $count[$line];
+        }
             $lineWiseGrp = $query->groupBy('hr_line_name');
         
             $avg_production_smv = [];
@@ -541,70 +581,69 @@ class DashboardReportController extends Controller
             foreach ($production_smv_total as $line => $production_smv) {
                 $avg_production_smv[$line] = $production_smv_total[$line] / $count[$line];
             }
-
-        $monthYear = Carbon::parse($production_date)->format('Y-m');
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
-        $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
-        $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
-        $color = material_color_by_id();
-        $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
-
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $avg_production_smv) {
-            $style_wise_item = $q->groupBy('stl_id');
-            $q = collect($q)->map(function ($a) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $style_wise_item, $avg_production_smv) {
-                $a = collect($a)->map(function ($r) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $style_wise_item, $avg_production_smv) {
-                    $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
-                    $status_wise_out_qty = $r->groupBy('d_p_status');
-                    $d['color_name'] = isset($r[0]->clr_id) ? $color[$r[0]->clr_id]->clr_name : null;
-                    $d['man_hrs'] = isset($r[0]->man_hrs) ? unserialize($r[0]->man_hrs) : null;
-                    $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
-                    $calcResMin = collect($d['man_hrs'])->sum('calcResMin')??0;
-                    if($calcResMin == 0 && $d['total_man_hrs'] > 0){
-                        $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ($d['total_man_hrs'] / $d['total_man_power']) : 0;
-                    }else{
-                        $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ((collect($d['man_hrs'])->sum('calcResMin') / $d['total_man_power']) / 60) : 0;
-                    }
-                    $hour_data = explode(".", $d['day_working_hour']) ?? 0;
-                    $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
-                    $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
-                    $d['running_days'] = isset($countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]) ? $countDay[$r[0]->hr_line_id][$r[0]->stl_id][$r[0]->order_id][$r[0]->po_id][$r[0]->clr_id]->count() : null;
-                    $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
-                    $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
-                    $production_smv = 0;
-                    $count = 0;
-                    foreach (collect($style_wise_item)->first() as $s_item) {
-                        foreach ($s_item as $item) {
-                            $production_smv += $item->first()->production_smv;
-                            $count++;
+            $monthYear = Carbon::parse($production_date)->format('Y-m');
+            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+            $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
+            $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+            $color = material_color_by_id();
+    
+            $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
+    
+            $line_target_data = collect($line_target_data)->map(function ($q) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $avg_production_smv) {
+                $style_wise_item = $q->groupBy('stl_id');
+                $q = collect($q)->map(function ($a) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $style_wise_item, $avg_production_smv) {
+                    $a = collect($a)->map(function ($r) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $style_wise_item, $avg_production_smv) {
+                        $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
+                        $status_wise_out_qty = $r->groupBy('d_p_status');
+                        $d['color_name'] = isset($r[0]->clr_id) ? $color[$r[0]->clr_id]->clr_name : null;
+                        $d['man_hrs'] = isset($r[0]->man_hrs) ? unserialize($r[0]->man_hrs) : null;
+                        $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
+                        $calcResMin = collect($d['man_hrs'])->sum('calcResMin')??0;
+                        if($calcResMin == 0 && $d['total_man_hrs'] > 0){
+                            $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ($d['total_man_hrs'] / $d['total_man_power']) : 0;
+                        }else{
+                            $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ((collect($d['man_hrs'])->sum('calcResMin') / $d['total_man_power']) / 60) : 0;
                         }
-                    }
-                    $d['avg_production_smv'] = $production_smv / $count ?? 0;
-                    $efficiency_percentage = 0;
-                    if($calcResMin == 0 && $d['total_man_hrs'] > 0){
-                        $efficiency_percentage = ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (float)$d['total_man_hrs']) * 100??0;
-                    } else {
-                        $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
-                    }
-                    $d['efficiency_percentage'] = $efficiency_percentage > 0 ? number_format($efficiency_percentage, 2) : 0;
-                    $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', ''); 
-                    if (isset($r[0]->po_id) && $r[0]->po_id != '') {
-                        $line_loading_plan_data = $line_loading_plan_l_p[$r[0]->hr_line_id][$r[0]->po_no] ?? null;
-                        if ($line_loading_plan_data == null) {
+                        $hour_data = explode(".", $d['day_working_hour']) ?? 0;
+                        $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
+                        $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
+                        $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
+                        $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
+                        $production_smv = 0;
+                        $count = 0;
+                        foreach (collect($style_wise_item)->first() as $s_item) {
+                            foreach ($s_item as $item) {
+                                $production_smv += $item->first()->production_smv;
+                                $count++;
+                            }
+                        }
+                        $d['avg_production_smv'] = $production_smv / $count ?? 0;
+    
+                        if($calcResMin == 0 && $d['total_man_hrs'] > 0){
+                            $efficiency_percentage = ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (float)$d['total_man_hrs']) * 100??0;
+                        } else {
+                            $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                        }
+                        
+                        $d['cpm'] = $cpm;
+                        $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');
+                        if (isset($r[0]->po_id) && $r[0]->po_id != '') {
+                            $line_loading_plan_data = $line_loading_plan_l_p[$r[0]->hr_line_id][$r[0]->po_no] ?? null;
+                            if ($line_loading_plan_data == null) {
+                                $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
+                            }
+                        } else {
                             $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
                         }
-                    } else {
-                        $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
-                    }
-                    $d['plan_target_efficiency'] = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
-
-                    return $d;
-                })->reject(function ($r) {
-                    return $r['plan_target_efficiency'] == 0;
+                        $plan_target_efficiency = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
+                        $d['plan_target_efficiency'] = number_format($plan_target_efficiency, 2);
+                        $d['efficiency_percentage'] = number_format($efficiency_percentage, 2);
+                        return $d;
+                    })->values();
+                    return $a;
                 })->values();
-                return $a;
+                return $q;
             })->values();
-            return $q;
-        })->values();
 
 
         $monthYear = Carbon::parse($production_date)->format('Y-m');
@@ -636,7 +675,7 @@ class DashboardReportController extends Controller
             foreach ($a as $b) {
                 foreach ($b as $c) {
                     if ((int)$c['hr_line_id'] != 406) {
-                        if ($c['out_d_p_prod_qty'] !== null && (int)$c['out_d_p_prod_qty'] > 0) {
+                        if ($c['out_d_p_prod_qty'] !== null && (int)$c['out_d_p_prod_qty'] > 0 && $c['total_man_hrs'] > 0) {
                             $daySah[] = [
                                 'sah' => ((float)$c['out_d_p_prod_qty'] * (float)$c['production_smv']) / 60
                             ];

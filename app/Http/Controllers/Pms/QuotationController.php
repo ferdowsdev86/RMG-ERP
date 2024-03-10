@@ -2467,9 +2467,20 @@ class QuotationController extends Controller
         {
             $reference_no = explode('/',$project_po->reference_no);
             $po_ref_last_no = end($reference_no);
-            $refNo = $project_data->unit.'/'.$project_data->project_shortname.'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+            if($project_data->fr_sname)
+            {
+                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+            }else{
+                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+            }
+
         }else{
-            $refNo = $project_data->unit.'/'.$project_data->project_shortname.'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+            if($project_data->fr_sname)
+            {
+                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+            }else{
+                $refNo = $project_data->unit.'/'.str_replace(' ','-',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+            }
         }
         if(!PurchaseOrder::where('reference_no',$refNo)->exists())
         {
@@ -2480,6 +2491,7 @@ class QuotationController extends Controller
     }
 
     public function generatePoStore(Request $request){
+
         $this->validate($request, [
             'quotation_id' => ['required'],
             'po_qty' => ['required'],
@@ -2500,11 +2512,11 @@ class QuotationController extends Controller
         if(!empty($request->project_id))
         {
             $project = Project::find($request->project_id);
-            $fund_reference = FundReference::find($request->fr_id);
+            $fund_reference = $request->fr_id ? FundReference::find($request->fr_id) : null;
             $project_data = (Object)[
                 'project_id' => $request->project_id,
                 'project_shortname' => $project->short_name,
-                'fr_sname'      => $fund_reference->fr_sname,
+                'fr_sname'      => $fund_reference ? $fund_reference->fr_sname : null,
                 'unit'       => unitName($request->hr_unit_id)->hr_unit_short_name,
                 'supplier'   => $modal->relSuppliers->name,
             ];

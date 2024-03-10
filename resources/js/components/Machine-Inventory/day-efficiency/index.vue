@@ -423,8 +423,8 @@
                                 <th scope="row" style="width: 745px; display: inline-block; text-align: left;" class="t_body">Total</th>
                                 <!-- <td scope="row" class="t_head" style="width: 855px; display: inline-block;">Total</td> -->
                                 <td colspan="2">&nbsp;</td>
-                                <td v-text="totalSewingSMV(input_field.data)"></td>
                                 <td v-text="totalCostingSMV(input_field.data)"></td>
+                                <td v-text="totalSewingSMV(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalPlanManPower(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget(input_field.data)"></td>
                                 <td v-text="totalPlanWorkingHour(input_field.data)"></td>
@@ -894,17 +894,7 @@ export default {
         },
 
         totalSewingSMV(data, isNumberFormat = true) {
-            let res = (this.totalDaySah(data, false) * 60) / this.totalOutputQty(data, false);
-
-            if (isNumberFormat) {
-                return this.numberFormat(res, 0, '.', ',');
-            }
-
-            return res;
-        },
-
-        totalCostingSMV(data, isNumberFormat = true) {
-            let totalCostingSMV = 0;
+            let totalSewingSMV = 0;
             let count = 0;
 
             data.map(_data => {
@@ -912,7 +902,7 @@ export default {
                     d.map(a => {
                         if (a.production_smv != undefined) {
                             count++;
-                            totalCostingSMV += parseFloat(a.production_smv);
+                            totalSewingSMV += parseFloat(a.production_smv);
                         }
                     })
                     
@@ -920,10 +910,33 @@ export default {
             });
 
             if (isNumberFormat) {
-                return this.numberFormat(totalCostingSMV / count, 0, '.', ',')
+                return this.numberFormat(totalSewingSMV / count, 2, '.', ',')
             }
 
-            return totalCostingSMV/ count;
+            return totalSewingSMV / count;
+        },
+
+        totalCostingSMV(data, isNumberFormat = true) {
+            let totalStlSMV = 0;
+            let count = 0;
+
+            data.map(_data => {
+                _data.map(d => {
+                    d.map(a => {
+                        if (a.production_smv != undefined) {
+                            count++;
+                            totalStlSMV += parseFloat(a.stl_smv);
+                        }
+                    })
+                    
+                })
+            });
+
+            if (isNumberFormat) {
+                return this.numberFormat(totalStlSMV / count, 2, '.', ',')
+            }
+
+            return totalStlSMV / count;
         },
 
         totalPlanWorkingHour(data, isNumberFormat = true) {

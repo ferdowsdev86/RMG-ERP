@@ -68,7 +68,7 @@
                                                                 {{ row.many_departments.length > 0 ? (row.many_departments.map(item => item.department.hr_department_name)).join(', ') : '' }}
                                                             </template>
                                                             <template v-else-if="column.key === 'payable_account'">
-                                                                {{ row.hasOwnProperty('acc_head') ?  row.acc_head?.name : '' }}
+                                                                {{ row.hasOwnProperty('acc_head') ?  row.acc_head?.name+'['+row.acc_head?.code+']' : '' }}
                                                             </template>
                                                             <template v-else-if="column.key === 'section_type'">
                                                                 {{ row.section_type ?  section_type.find(item => parseInt(item.value) === parseInt(row.section_type))?.key : '' }}

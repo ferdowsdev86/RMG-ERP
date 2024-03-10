@@ -219,6 +219,13 @@
             </div>
 
             @endif
+            @if($requisition->status==4 && !empty($requisition->admin_remark))
+            <div>
+                <strong> Rejection Reason: </strong>
+                {!!$requisition->admin_remark!!}
+            </div>
+
+            @endif
 
         </div>
     </div>

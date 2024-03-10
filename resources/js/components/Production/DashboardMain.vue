@@ -970,6 +970,7 @@ export default {
                                 }
                             }
                         },
+                        barWidth: 20,
                     },
                     {
                         name: 'Target',
@@ -987,6 +988,7 @@ export default {
                             align: 'top',
                             offset: [0, 8],
                         },
+                        barWidth: 20,
                     },
                     {
                         name: 'Achieved',
@@ -1004,9 +1006,14 @@ export default {
                             align: 'top',
                             offset: [0, 8],
                         },
+                        barWidth: 20,
                     },
                 ],
             };
+            chart.off('click').on('click', params => {
+                const startDate = line_chart_data[params.dataIndex].date;
+                this.getSummaryData(startDate, params.seriesName, 'monthlyProduction');
+            });
             chart.setOption(options);
         },
         barChart(bar_chart_data) {
@@ -1401,26 +1408,29 @@ export default {
             });
         },
         getSummaryData(param1, param2, summaryType) {
-            if (summaryType == 'production') {
+            if (summaryType == 'production' || summaryType == 'monthlyProduction') {
+                // console.log("param1, param2, summaryType", param1, param2, summaryType);
                 this.modalLoading = true;
                 axios.get('/production/modalSummary', {
                     params: {
                         dailyDate: param1,
                         paramName: param2,
-                        unit_id: this.selectedUnit
+                        unit_id: this.selectedUnit,
+                        summaryType: summaryType
                     }
                 })
-                    .then(response => {
-                        this.modalData = response.data.summaryDetails;
-                        this.totalProdQty = response.data.totalQty;
-                        this.modalLoading = false;
-                        this.modalTitle = param2;
-                        this.showModal = true;
-                    })
-                    .catch(error => {
-                        console.error('API error:', error);
-                        this.modalLoading = false;
-                    });
+                .then(response => {
+                    // console.log("response.data", response.data);
+                    this.modalData = response.data.summaryDetails;
+                    this.totalProdQty = response.data.totalQty;
+                    this.modalLoading = false;
+                    this.modalTitle = param2;
+                    this.showModal = true;
+                })
+                .catch(error => {
+                    console.error('API error:', error);
+                    this.modalLoading = false;
+                });
                 this.modalTitle = param2;
                 this.showModal = true;
             } else if (summaryType == 'efficiency') {

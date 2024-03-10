@@ -144,6 +144,7 @@
 						<label for="admin_remark">Notes:</label>
 
 						<input type="hidden" readonly required name="id" id="requisitionId">
+						<input type="hidden" readonly required name="status" id="requisitionStatus">
 						<textarea class="form-control" required name="admin_remark" rows="3" id="admin_remark" placeholder="Write here...."></textarea>
 					</div>
 				</div>
@@ -245,6 +246,7 @@
 @include('yajra.js')
 <script>
 	$(document).ready(function() {
+        $('body').addClass('sidebar-main');
 		var form = $('#approved-status-form');
 		var button = $('.approved-status-button');
 		var content = button.html();
@@ -290,8 +292,11 @@
 			$('#requisitionApprovedId').val(id);
 			$('#requisitionStatus').val(status);
 			return $('#requisitionAckModal').modal('show');
-		}else if (status == 2){
-			$('#requisitionId').val(id)
+		}else if (status == 2 || status == 4){
+            const text = status == 2 ? 'Halt the Requisition' : (status == 4 ? 'Reject the Requisition' : '');
+            $('#requisitionHoldModal .modal-title').text(text);
+			$('#requisitionId').val(id);
+			$('#requisitionStatus').val(status);
 			return $('#requisitionHoldModal').modal('show');
 		}else if(status == 0){
 			texStatus='Pending';

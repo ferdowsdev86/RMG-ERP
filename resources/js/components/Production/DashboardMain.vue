@@ -876,7 +876,7 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#000',
+                            color: '#1e78b4',
                             // backgroundColor: '#fff',
                             rotate: 90,
                             align: 'top',
@@ -1023,7 +1023,7 @@ export default {
                     data: bar_chart_data.map(item => item.floor),
                     axisLabel: {
                         interval: 0,
-                        rotate: 15,
+                        rotate: 0,
                     },
                 },
                 yAxis: {

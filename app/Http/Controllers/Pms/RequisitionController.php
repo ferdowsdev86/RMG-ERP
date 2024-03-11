@@ -1120,7 +1120,6 @@ class RequisitionController extends Controller
     public function requisitionListView(Request $request)
     {
         try {
-            // dd($request->all());
             $title = 'User Requisition List';
             $status = request()->has('status') ? request()->get('status') : -1;
             $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
@@ -1154,7 +1153,9 @@ class RequisitionController extends Controller
             ];
 
             $requisitions = Requisition::with(['items','items.product.category.category','relUsersList','relUsersList.employee.unit','project'])
-
+            ->when(auth()->user()->hasRole('PMD Head'),function($q){
+                $q->where('project_id','>',0);
+            })
             ->where(function($q) use ($includeUsers){
                 $q->whereIn('author_id', $includeUsers)->orWhereIn('approved_by',[auth()->user()->id]);
             })
@@ -1184,7 +1185,7 @@ class RequisitionController extends Controller
                 return Datatables::of($requisitions)
                 ->addIndexColumn()
                 ->editColumn('reference_no', function($requisition){
-                    return  '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" class="btn btn-link requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->reference_no .'</a>';
+                    return  '<a href="javascript:void(0)" style="text-decoration:none;" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" class="text-primary requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->reference_no .'</a>';
                 })
                 ->addColumn('project', function($requisition){
                     return optional($requisition->project)->short_name;

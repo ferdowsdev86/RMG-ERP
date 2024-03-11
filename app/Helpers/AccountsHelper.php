@@ -1149,6 +1149,46 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
     ];
 }
 
+function getDailyExchangeRates($currency_id, $date = false, $time = false, $id = false){
+    $currency = \App\Models\PmsModels\Accounts\Currency::find($currency_id);
+
+    $date = ($date ? $date : date('Y-m-d'));
+    $time = ($time ? $time : date('H:i:s'));
+    $rate = \App\Models\PmsModels\Accounts\ExchangeRate::where('currency_id', $currency_id)
+    ->when($id, function($query) use($id){
+        return $query->where('id', $id);
+    })
+    ->when(!$id, function($query) use($date, $time){
+        return $query->where('datetime', '<=', $date.' '.$time);
+    })
+    ->orderBy('datetime', 'desc')
+    ->first();
+
+    $rates = false;
+    if(isset($rate->id)){
+        $exchangeRates = json_decode($rate->rates, true);
+        if(is_array($exchangeRates) && count($exchangeRates) > 0){
+            $rates = [];
+            foreach($exchangeRates as $this_currency_id => $this_rate){
+                $this_currency = \App\Models\PmsModels\Accounts\Currency::find($this_currency_id);
+                if(isset($this_currency->id)){
+                    $rates[$this_currency->code] = [
+                        'currency' => $this_currency,
+                        'rate' => $this_rate['rate'],
+                        'description' => $this_rate['description']
+                    ];
+                }
+            }
+        }
+    }
+
+    return [
+        'currency' => $currency,
+        'rate' => isset($rate->id) ? $rate : false,
+        'rates' => $rates
+    ];
+}
+
 function systemCurrency($currency_id = 0, $accountDefaultSettings = false){
     if(!$accountDefaultSettings){
         $accountDefaultSettings = accountDefaultSettings();

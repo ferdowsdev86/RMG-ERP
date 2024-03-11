@@ -468,6 +468,7 @@ class CutPlanController extends Controller
         $po_size_list = DB::table('mr_po_size_qty as psq')
         ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
         ->whereIn('psq.po_id',collect($po)->pluck('po_id')->all())
+        ->where('psq.qty', '>', 0)
         ->selectRaw("psq.po_id,SUM(psq.qty) as qty,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no,null as inseam")
         ->groupBy('psq.po_id','ps.mr_product_pallete_name')
         ->get();

@@ -76,10 +76,23 @@
                                     <input type="text" name="country" id="country" value="{{ old('country') }}" class="form-control rounded">
                                 </div>
                             </div>
-                            <div class="col-md-8">
+                            <div class="col-md-4">
                                 <label for="desc"><strong>{{ __('Description') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="desc" id="desc" value="{{ old('desc') }}" class="form-control rounded">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="mr_currency_id"><strong>{{ __('Commercial Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <select name="mr_currency_id" id="mr_currency_id" class="form-control rounded">
+                                        <option value="">Select Please</option>
+                                        @if(!$currencies->isEmpty())
+                                        @foreach($currencies as $key => $currency)
+                                        <option value="{{ $currency->id }}">{{ $currency->currency_name }}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
                                 </div>
                             </div>
                         </div>

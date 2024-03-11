@@ -191,7 +191,7 @@ class PurchaseController extends Controller
             'purchaseOrderRequisitions'
         ])->findOrFail($id);
 
-        $data['units'] = collect(unit_by_id())->where('hr_unit_id','<>',5)->all();
+        $data['units'] = Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get();
         $data['users'] = User::with('employee.department')->get();
         $data['requisition'] = Requisition::with('requisitionItems')->find($data['purchaseOrder']->purchaseOrderRequisitions[0]['requisition_id']);
         $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
@@ -206,10 +206,11 @@ class PurchaseController extends Controller
         DB::beginTransaction();
         try {
             $purchaseOrder = PurchaseOrder::with('purchaseOrderRequisitions.requisition.requisitionItems')->find($request->update_id);
-        
+
             $purchaseOrder->update([
                 'hr_unit_id' => $request->hr_unit_id,
                 'receiver_id' => $request->receiver_id,
+                'remarks' => $request->remarks,
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
@@ -263,10 +264,10 @@ class PurchaseController extends Controller
 
         $response .= '<ul>
         <li value="" data-uom="">Select Product</li>';
-        
+
         if (!empty($products)) {
             foreach ($products as $data) {
-                $response.= '<li data-uom="'.($data->productUnit ? $data->productUnit->unit_name : '').'" class="product_list" data-value="' . $data->id . '" 
+                $response.= '<li data-uom="'.($data->productUnit ? $data->productUnit->unit_name : '').'" class="product_list" data-value="' . $data->id . '"
                 data-sub-category-id="' . $data->category_id .'" data-category-id="' . $data->category->parent_id .'">'. $data->name . ' '.getProductAttributesFaster($data).'</li>';
             }
         }

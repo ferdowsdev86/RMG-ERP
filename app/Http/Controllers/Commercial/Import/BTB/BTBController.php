@@ -10,6 +10,7 @@ use App\Models\Commercial\BTBMaster;
 use Illuminate\Support\Facades\File;
 use App\Models\Commercial\BTBChildPI;
 use App\Models\Commercial\CmPiMaster;
+use App\Models\GlobalSetting\BankCoa;
 use App\Models\Commercial\SalesContract;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\BTBChildInsurance;
@@ -17,6 +18,7 @@ use App\Models\Commercial\cmSalesContractOrder;
 use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\PmsModels\Accounts\EntryItem;
 
 class BTBController extends Controller
 {
@@ -109,6 +111,8 @@ class BTBController extends Controller
                 ])
                 ->all());
 
+                $lc_type = DB::table('mbmcomm.setup_lc_type')->where('id',$btb_master->lc_type_id)->value('lc_type_name');
+                $currency_code = DB::table('currencies')->where('id',$btb_master->lc_currency)->value('currency_name');
                 if($btb_master)
                 {
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
@@ -117,18 +121,23 @@ class BTBController extends Controller
                     {
                         $default_coa = accountDefaultSettings();
 
-                        $exchange_rate = $this->financeService->current_exchange_rate('USD');
+                        $exchange_rate = $this->financeService->current_exchange_rate($currency_code);
                         $file_info = $this->financeService->file_info($request->file_id);
                         $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
-                        $bank_accounts =  $this->financeService->bank_accounts($request->bank_id);
+                        $bank_coa = BankCoa::where([['bank_id',$request->bank_id],['unit_id',$file_info->hr_unit]])->first();
+                        // $this->financeService->bank_accounts($request->bank_id);
                         //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=FCC,7=CD-NONDEG,8=NONE
-                        $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
-                            return collect($q)->first();
-                        }) : [];
+                        // $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                        //     return collect($q)->first();
+                        // }) : [];
+                        $total_lc_charge = 0;
                         foreach ($request->btb_child as $key => $value) {
-
+                            $amend_amount = number_format($value['amount'] * $exchange_rate->rate,2,'.','');
+                            $lc_charge = number_format($amend_amount * ($bank_coa->lc_commission/100),2,'.','');
+                            $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
+                            $total_lc_charge += $lc_charge;
                             $btb_child = BTBChild::create(collect($value)->except(['id','pi_id','insurance'])
-                            ->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
+                            ->merge(['btb_master_id' => $btb_master->id,'lc_charge'=>$lc_charge,'created_by'=>auth()->user()->id])->all());
                             $btb_child_insurance = [];
                             if(count($value['insurance']) > 0 && $insurance_company)
                             {
@@ -179,19 +188,20 @@ class BTBController extends Controller
 
 
                              //L/C Charge Journal Create
-                            if($btb_child->lc_charge > 0 && isset($bank_coa[1]) && !empty($default_coa['lc_com_cha_acc_id']))
+                            if($lc_charge > 0 && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
                             {
 
-                                $total_amount = number_format($btb_child->lc_charge * $exchange_rate->rate,2,'.','');
                                 $json_data = (object)[
                                     'source_point' => 'GIT L/C Charge',
                                     'show_json_data' => 1,
                                     'details' => [
                                         ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                        ['key'=> 'L/C DATE','value'=> $btb_master->lc_date],
+                                        ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
+                                        ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                        ['key'=> 'L/C TYPE','value'=> $lc_type],
                                         ['key'=> 'BANK','value'=> $request->bank],
-                                        ['key'=> 'AMOUNT','value'=> $total_amount],
-                                        ['key'=> 'USD','value'=> $btb_child->lc_charge],
+                                        ['key'=> 'LC CHARGE','value'=> 'BDT '.$lc_charge],
+                                        ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
                                         ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->rate],
                                         ['key'=> 'GIT','value'=> 'YES'],
                                     ],
@@ -203,23 +213,22 @@ class BTBController extends Controller
                                 array_push($item_data, [
                                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                     'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                    'debit' => $total_amount,
+                                    'debit' => $lc_charge,
                                     'credit' => 0,
-                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
+                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
                                     'type' => 'git_lc_charge',
                                     'source' => $btb_child->id,
 
                                 ]);
                                 array_push($item_data, [
                                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                    'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
+                                    'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
                                     'debit' => 0,
-                                    'credit' => $total_amount,
-                                    'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number] L/C Charge",
+                                    'credit' => $lc_charge,
+                                    'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
                                     'type' => 'git_lc_charge',
                                     'source' => $btb_child->id
                                 ]);
-
                                 $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($btb_master->lc_date)), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                             }
 
@@ -235,6 +244,8 @@ class BTBController extends Controller
                                             'show_json_data' => 1,
                                             'details' => [
                                                 ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                                ['key'=> 'L/C TYPE','value'=> $lc_type],
                                                 ['key'=> 'MARINE COVER NO.','value'=> $insurance['mc_prefix_code']],
                                                 ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
                                                 ['key'=> 'AMOUNT','value'=> $total_amount],
@@ -271,6 +282,8 @@ class BTBController extends Controller
                             }
 
                         }
+
+                        BTBMaster::find($btb_master->id)->update(['total_lc_charge'=>$total_lc_charge]);
                     }
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Saved Successfully';
@@ -371,9 +384,10 @@ class BTBController extends Controller
                     "from_port_id", "to_port_id","total_ic","total_lc_charge","epz_status"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
-                $btb_master = BTBMaster::with('has_btb_child','supplier','ins_comp')->find($request->id);
-
-
+                $btb_master = BTBMaster::with('has_btb_child','supplier','ins_comp','currency','lc_type')->find($request->id);
+                $lc_type = $btb_master->lc_type->lc_type_name;
+                $currency_code = $btb_master->currency->currency_name;
+                $total_lc_charge = 0;
                 if($btb_master->update($collection))
                 {
                     $btb_old_child    = collect($btb_master->has_btb_child)->pluck('id')->all();
@@ -392,33 +406,38 @@ class BTBController extends Controller
 
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];//Fetch Insurance Compoany Info
                     $default_coa = accountDefaultSettings();
-                    $exchange_rate = $this->financeService->current_exchange_rate('USD');
+                    $exchange_rate = $this->financeService->current_exchange_rate($currency_code);
                     $file_info = $this->financeService->file_info($btb_master->file_id);
                     $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
-                    $bank_accounts =  $this->financeService->bank_accounts($request->bank_id);
+                    // $bank_accounts =  $this->financeService->bank_accounts($request->bank_id);
                     //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-                    $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
-                        return collect($q)->first();
-                    }) : [];
-
+                    // $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                    //     return collect($q)->first();
+                    // }) : [];
+                    $bank_coa = BankCoa::where([['bank_id',$request->bank_id],['unit_id',$file_info->hr_unit]])->first();
                     if(collect($request->btb_child)->count() > 0)
                     {
 
 
                         $removed_insurance = collect([]);
                         foreach ($request->btb_child as $key => $value) {
-                            // $value['mc_code'] = '';
-                            // if(!empty($value['marine_cover_no']) && $insurance_company)
-                            // {
-                            //     $value['mc_code'] = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';//Marine Cover Insurance Code
-                            // }
+
                             if(!empty($value['id']))
                             {
                                 $amend = BTBChild::with(['amend_pi','amend_insurance'])->find($value['id']);
-                                $old_lc_charge = $amend->lc_charge ? $amend->lc_charge : 0;
-                                // $old_insurance_charge = $amend->insurance_charge ? $amend->insurance_charge : 0;
-
-                                $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());//Amend Update
+                                $amend_value = $amend->amount ? $amend->amount : 0;
+                                if($amend_value != $value['amount'])
+                                {
+                                    $amend_amount = number_format($value['amount'] * $exchange_rate->rate,2,'.','');
+                                    $lc_charge = number_format($amend_amount * ($bank_coa->lc_commission/100),2,'.','');
+                                    $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
+                                    $total_lc_charge += $lc_charge;
+                                }else{
+                                    $lc_charge = $amend->lc_charge;
+                                    $total_lc_charge += $lc_charge;
+                                }
+                                $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])
+                                ->merge(['lc_charge'=>$lc_charge,'updated_by'=>auth()->user()->id])->all());//Amend Update
                                 $btb_child_insurance = [];
                                 if(count($value['insurance']) > 0 && $insurance_company)
                                 {
@@ -467,20 +486,48 @@ class BTBController extends Controller
                                     }
                                 }
                                  //L/C Charge Journal Update If Previous Value Mismatched
-                                if(isset($value['lc_charge']) && $value['lc_charge'] > 0)
+                                if($amend_value != $value['amount'])
                                 {
-                                    if($old_lc_charge != $value['lc_charge']  && isset($bank_coa[1]))
+                                    $entry_items = EntryItem::with('entry')->where(['type' => 'git_lc_charge','source' => $value['id']])->get();
+                                    if(!$entry_items->isEmpty())
                                     {
-                                        $lc_charge = $value['lc_charge'] > ($old_lc_charge ?? 0) ? ($value['lc_charge'] - ($old_lc_charge ?? 0)) : (($old_lc_charge ?? 0) - $value['lc_charge']);
-                                        $total_amount = number_format($lc_charge * $exchange_rate->rate,2,'.','');
+                                        $reverse_items  = [];
+                                        $entry = collect($entry_items)->first()->entry;
+                                        $reverse_json_data = (object)[
+                                            'source_point' => $entry->source_point,
+                                            'show_json_data' => 1,
+                                            'details' => $entry->json_details,
+                                            'subject_id' => $btb_master->id,
+                                            'subject_type' => 'lc_charge_reverse',
+                                            'is_reversed' => 1
+                                        ];
+                                        foreach ($entry_items as $entry_item) {
+                                            array_push($reverse_items, [
+                                                'cost_centre_id' => $entry_item->cost_centre_id,
+                                                'chart_of_account_id' => $entry_item->chart_of_account_id,
+                                                'debit' => $entry_item->debit_credit == 'C' ? $entry_item->amount : 0,
+                                                'credit' => $entry_item->debit_credit == 'D' ? $entry_item->amount : 0,
+                                                'narration' => $entry_item->narration.". Revered For Amend value changed",
+                                                'type' => 'git_lc_charge',
+                                                'source' => $value['id'],
+                                            ]);
+                                        }
+                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s'), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
+                                    }
+
+                                    if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
+                                    {
                                         $json_data = (object)[
                                             'source_point' => 'GIT L/C Charge',
                                             'show_json_data' => 1,
                                             'details' => [
                                                 ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                                ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
+                                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                                ['key'=> 'L/C TYPE','value'=> $lc_type],
                                                 ['key'=> 'BANK','value'=> $request->bank],
-                                                ['key'=> 'AMOUNT','value'=> $total_amount],
-                                                ['key'=> 'USD','value'=> $lc_charge],
+                                                ['key'=> 'LC CHARGE','value'=> 'BDT '.$lc_charge],
+                                                ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
                                                 ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->rate],
                                                 ['key'=> 'GIT','value'=> 'YES'],
                                             ],
@@ -489,47 +536,27 @@ class BTBController extends Controller
                                         ];
 
                                         $item_data = [];
-                                        if($value['lc_charge'] > ($old_lc_charge ?? 0))
-                                        {
-                                            array_push($item_data, [
-                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                                'debit' => $total_amount,
-                                                'credit' => 0,
-                                                'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
-                                                'type' => 'git_lc_charge',
-                                                'source' => $value['id'],
 
-                                            ]);
-                                            array_push($item_data, [
-                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
-                                                'debit' => 0,
-                                                'credit' => $total_amount,
-                                                'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number] L/C Charge",
-                                                'type' => 'git_lc_charge',
-                                                'source' => $value['id']
-                                            ]);
-                                        }else{
-                                            array_push($item_data, [
-                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
-                                                'debit' => $total_amount,
-                                                'credit' => 0,
-                                                'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number] L/C Charge",
-                                                'type' => 'git_lc_charge',
-                                                'source' => $value['id']
-                                            ]);
-                                            array_push($item_data, [
-                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                                'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                                'debit' => 0,
-                                                'credit' => $total_amount,
-                                                'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
-                                                'type' => 'git_lc_charge',
-                                                'source' => $value['id'],
-                                            ]);
-                                        }
+                                        array_push($item_data, [
+                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                            'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
+                                            'debit' => $lc_charge,
+                                            'credit' => 0,
+                                            'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                            'type' => 'git_lc_charge',
+                                            'source' => $value['id'],
+
+                                        ]);
+                                        array_push($item_data, [
+                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                            'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
+                                            'debit' => 0,
+                                            'credit' => $lc_charge,
+                                            'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                            'type' => 'git_lc_charge',
+                                            'source' => $value['id']
+                                        ]);
+
                                         $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($btb_master->lc_date)), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                                     }
                                 }
@@ -649,7 +676,11 @@ class BTBController extends Controller
                                     }
                                 }
                             }else{
-                                $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());//Amend Create
+                                $amend_amount = number_format($value['amount'] * $exchange_rate->rate,2,'.','');
+                                $lc_charge = number_format($amend_amount * ($bank_coa->lc_commission/100),2,'.','');
+                                $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
+                                $total_lc_charge += $lc_charge;
+                                $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'lc_charge'=>$lc_charge,'created_by'=>auth()->user()->id])->all());//Amend Create
                                 $amend     = BTBChild::with('amend_pi')->find($btb_child->id);
                                 $btb_child_insurance = [];
                                 if(count($value['insurance']) > 0 && $insurance_company)
@@ -674,17 +705,19 @@ class BTBController extends Controller
                                     }
                                 }
                                 //  L/C Charge Journal Create
-                                if($btb_child->lc_charge > 0 && isset($bank_coa[1]) && $default_coa['lc_com_cha_acc_id'])
+                                if($lc_charge > 0 && $bank_coa->lc_charge_acc_id && $default_coa['lc_com_cha_acc_id'])
                                 {
-                                    $total_amount = number_format($btb_child->lc_charge * $exchange_rate->rate,2,'.','');
                                     $json_data = (object)[
                                         'source_point' => 'GIT L/C Charge',
                                         'show_json_data' => 1,
                                         'details' => [
                                             ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                            ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
+                                            ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                            ['key'=> 'L/C TYPE','value'=> $lc_type],
                                             ['key'=> 'BANK','value'=> $request->bank],
-                                            ['key'=> 'AMOUNT','value'=> $total_amount],
-                                            ['key'=> 'USD','value'=> $btb_child->lc_charge],
+                                            ['key'=> 'LC CHARGE','value'=> 'BDT '.$lc_charge],
+                                            ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
                                             ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->rate],
                                             ['key'=> 'GIT','value'=> 'YES'],
                                         ],
@@ -696,19 +729,19 @@ class BTBController extends Controller
                                     array_push($item_data, [
                                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                                         'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                        'debit' => $total_amount,
+                                        'debit' => $lc_charge,
                                         'credit' => 0,
-                                        'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",
+                                        'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
                                         'type' => 'git_lc_charge',
                                         'source' => $btb_child->id,
 
                                     ]);
                                     array_push($item_data, [
                                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                        'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
+                                        'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
                                         'debit' => 0,
-                                        'credit' => $total_amount,
-                                        'narration' => "GIT :: $request->bank L/C $btb_master->lc_number L/C Charge",
+                                        'credit' => $lc_charge,
+                                        'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
                                         'type' => 'git_lc_charge',
                                         'source' => $btb_child->id
                                     ]);
@@ -852,7 +885,7 @@ class BTBController extends Controller
                     {
                         DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->whereIn('cm_pi_master_id',$ref_pi_id)->update(['status'=>1]);//Update Revision PI Status
                     }
-
+                    BTBMaster::find($btb_master->id)->update(['total_lc_charge'=>$total_lc_charge]);
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
                     $this->logFileWrite("BTB Entry Data Updated", $request->id);
@@ -861,6 +894,7 @@ class BTBController extends Controller
                     $data['message'] = 'Failed To Update BTB Entry Data!';
                 }
             }
+            // dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

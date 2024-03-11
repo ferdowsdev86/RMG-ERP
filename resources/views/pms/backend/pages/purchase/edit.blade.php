@@ -65,7 +65,7 @@
                         <form id="po_update_form">
                             @csrf
                             <div class="row">
-                                <div class="col-md-2">
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <label for="iou_date">Reference</label>
                                         <input type="text" disabled value="{{$purchaseOrder->reference_no}}" name="reference_no" id="reference_no" class="form-control">
@@ -79,21 +79,22 @@
                                         <input type="checkbox" name="checkall_discount" id="checkAllDiscount" class="form-control" {{$purchaseOrder->discount > 0 ? 'checked' : ''}}>
                                     </div>
                                 </div> --}}
-                                <div class="col-md-3 col-sm-6">
+
+                                <div class="col-md-4 col-sm-6">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="hr_unit_id" id="hr_unit_id"
                                             style="width: 100%" class="form-control">
                                             <option value="">Select Please</option>
-                                            @if(collect($units)->count() > 0)
+                                            @if(!$units->isEmpty())
                                             @foreach($units as $unit)
-                                                <option value="{{ $unit['hr_unit_id'] }}" {{$unit['hr_unit_id'] == $purchaseOrder->hr_unit_id ? 'selected' : ''}}>{{ $unit['hr_unit_name'] }}</option>
+                                                <option value="{{ $unit->hr_unit_id }}" {{$unit->hr_unit_id == $purchaseOrder->hr_unit_id ? 'selected' : ''}}>{{ $unit->hr_unit_name }}</option>
                                             @endforeach
                                             @endif
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-3 col-sm-6 approver">
+                                <div class="col-md-4 col-sm-6 approver">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Receive By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="receiver_id" id="receiver_id"
@@ -108,7 +109,7 @@
                                     </div>
                                 </div>
 
-                               
+
                             </div>
                             <div class="row">
                                 <div class="table-responsive mt-10">
@@ -156,7 +157,7 @@
                                                     <input type="hidden" name="po_items[{{$key+1}}][id]" class="form-control mask-money" value="{{$item->id}}">
                                                     <input type="hidden" name="po_items[{{$key+1}}][product_id]" class="form-control mask-money" value="{{$item->product_id}}">
                                                 </td>
-                                                
+
                                                 <td>
                                                     {{isset($item->relMaterial->item_uom->uom->measurement_short_name)?$item->relMaterial->item_uom->uom->measurement_short_name:''}}
                                                 </td>
@@ -297,6 +298,14 @@
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mt-5">
+                                    <div class="form-group has-float-label">
+                                        <textarea class="form-control" name="remarks" id="remarks">{{$purchaseOrder->remarks}}</textarea>
+                                        <label for="remarks">Remarks</label>
+                                    </div>
                                 </div>
                             </div>
                             <div class="row">
@@ -630,7 +639,7 @@ function searchProduct(value,id)
     {
         setTimeout(() => {
             var $searchResults = $(`#searchResults_${id}`);
-            $searchResults.empty(); 
+            $searchResults.empty();
             $.ajax({
                 url: "{{url('pms/purchase/search-product')}}?search_text="+value,
                 type: "GET",
@@ -649,8 +658,8 @@ function searchProduct(value,id)
             });
         }, 1000);
     }
-    
-    
+
+
 }
 </script>
 @endsection

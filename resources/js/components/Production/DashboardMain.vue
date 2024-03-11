@@ -153,7 +153,7 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-7">
+                            <div class="col-md-8">
                                 <p class="justify-content-between">
                                     <span>Daily Attendance</span>
                                     <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
@@ -164,6 +164,8 @@
                                             <th class="text-center bg-custom text-white">Emp Type</th>
                                             <th class="text-center bg-custom text-white">Budget</th>
                                             <th class="text-center bg-custom text-white">On Roll</th>
+                                            <th class="text-center bg-custom text-white" v-if="shiftCheck">Day Shift</th>
+                                            <th class="text-center bg-custom text-white" v-if="shiftCheck">Night Shift</th>
                                             <th class="text-center bg-custom text-white">Present</th>
                                             <th class="text-center bg-custom text-white">Leave</th>
                                             <th class="text-center bg-custom text-white">Holiday</th>
@@ -173,7 +175,7 @@
                                     </thead>
                                     <tbody v-if="manPLoading">
                                         <tr>
-                                            <td colspan="8">
+                                            <td :colspan="shiftCheck ? 10 : 8">
                                                 <center>
                                                     <div class="spinner-border text-primary" role="status">
                                                         <span class="sr-only">Loading...</span>
@@ -187,6 +189,8 @@
                                             <td>OT</td>
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[1].t }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].t - manpowerData[1].se }}</td>
                                             <td class="text-center">{{ manpowerData[1].p }}</td>
                                             <td class="text-center">{{ manpowerData[1].l }}</td>
                                             <td class="text-center">{{ manpowerData[1].h }}</td>
@@ -197,6 +201,8 @@
                                             <td>Non OT</td>
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[0].t }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].t - manpowerData[0].se }}</td>
                                             <td class="text-center">{{ manpowerData[0].p }}</td>
                                             <td class="text-center">{{ manpowerData[0].l }}</td>
                                             <td class="text-center">{{ manpowerData[0].h }}</td>
@@ -207,11 +213,13 @@
                                             <td>Total</td>
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[0].t + manpowerData[1].t }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se + manpowerData[1].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ (manpowerData[0].t + manpowerData[1].t) - (manpowerData[0].se + manpowerData[1].se) }}</td>
                                             <td class="text-center">{{ manpowerData[0].p + manpowerData[1].p }}</td>
                                             <td class="text-center">{{ manpowerData[0].l + manpowerData[1].l }}</td>
                                             <td class="text-center">{{ manpowerData[0].h + manpowerData[1].h }}</td>
                                             <td class="text-center">{{ manpowerData[0].a + manpowerData[1].a }}</td>
-                                            <td class="text-center">{{ calculateAbsentPercentage({ t: manpowerData[0].t + manpowerData[1].t, a: manpowerData[0].a + manpowerData[1].a }) }}</td>
+                                            <td class="text-center">{{ calculateAbsentPercentage({ t: manpowerData[0].se + manpowerData[1].se, a: manpowerData[0].a + manpowerData[1].a }) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -326,7 +334,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <div ref="barChartAttn" style="width: 100%; height: 150px;"></div>
                                 <div v-if="manPLoading">
                                     <center>
@@ -635,7 +643,8 @@ export default {
             secondLoading: false,
             thirdLoading: false,
             fourthLoading: false,
-            monthlyEffidata: []
+            monthlyEffidata: [],
+            shiftCheck: true,
         };
     },
     created() {
@@ -780,6 +789,11 @@ export default {
                 this.barChartDataAttn[6].value = this.calculateAbsentPercentage({ t: response.data[0].t + response.data[1].t, a: response.data[0].a + response.data[1].a });
                 this.barChartAttn(this.barChartDataAttn);
                 this.manPLoading = false;
+                if((response.data[0].t + response.data[1].t) == (response.data[0].se + response.data[1].se)){
+                    this.shiftCheck = false;
+                }else{
+                    this.shiftCheck = true;
+                }
             })
             .catch(error => {
                 console.error('API error:', error);

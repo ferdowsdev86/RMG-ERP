@@ -1055,6 +1055,15 @@ function printBarcode($barcode, $style='', $letter_spacing='12px'){
 		<span style="letter-spacing: '.$letter_spacing.';">'.$barcode.'</span>
 	</div>';
 }
+function printProjectBarcode($barcode, $style='', $letter_spacing='12px'){
+	//return '';
+	// barcode comment
+	return '<div class="text-center" style="'.$style.'">
+		<img src="data:image/png;base64,'.DNS1D::getBarcodePNG($barcode, 'C128').'" alt="'.$barcode.'"/>
+		<br>
+		<span style="letter-spacing: '.$letter_spacing.';">'.$barcode.'</span>
+	</div>';
+}
 
 function wordRestrictions(){
 	$words = [];

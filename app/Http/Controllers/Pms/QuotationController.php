@@ -2541,7 +2541,10 @@ class QuotationController extends Controller
             $poSubTotal = 0;
             $poVat = 0;
             $poGrossTotal = 0;
-
+            if($po_data)
+            {
+                $modal->update(['is_po_generate' => 'yes']);
+            }
             $items = QuotationsItems::where('quotation_id', $modal->id)->whereIn('product_id',$collectProductId)->where('is_approved', 'approved')->get();
             foreach($items as $key => $values){
 

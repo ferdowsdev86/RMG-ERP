@@ -108,6 +108,7 @@ class DashboardReportController extends Controller
 				'h' => collect($q)->where('status', 'H')->count(),
 				'l' => collect($q)->where('status', 'L')->count(),
 				'u' => collect($q)->where('status', 'U')->count(),
+				'se' => collect($q)->where('status', 'P')->count() + collect($q)->where('status', 'L')->count() + collect($q)->where('status', 'H')->count() + collect($q)->where('status', 'A')->count(),
 			];
 		});		
 	}

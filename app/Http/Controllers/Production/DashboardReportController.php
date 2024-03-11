@@ -541,7 +541,7 @@ class DashboardReportController extends Controller
         'a.production_date', DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key"))
         ->where('d.mr_operation_type_id', Line::OPR_SEWING)
         ->where('d.prod_qty', '>', '0')
-        ->where('a.hr_unit_id', $unit_id)
+        ->where('a.prod_unit_id', $unit_id)
         ->where('a.production_date', $production_date)
         ->orderBy('c.serial', 'ASC')
         ->get();

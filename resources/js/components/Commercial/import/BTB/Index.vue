@@ -435,7 +435,7 @@
                                                                         <input type="text" v-model="btb_child.insurance_charge" @input="calculateToalInsuranceCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.insurance_chrage`] ? 'is-invalid' : ''" />
                                                                     </td> -->
                                                                     <td>
-                                                                        <input type="text" v-model="btb_child.lc_charge" @input="calculateToalLcCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.lc_chrage`] ? 'is-invalid' : ''" />
+                                                                        <input type="text" v-model="btb_child.lc_charge" readonly @input="calculateToalLcCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.lc_chrage`] ? 'is-invalid' : ''" />
                                                                     </td>
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.amend_value" :disabled="!btb_child.amend_no" @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
@@ -465,9 +465,8 @@
                                                                         </button>
                                                                     </td>
                                                                     <td colspan="2" class="text-right"><b>Total</b></td>
-                                                                    <td class="text-right pr-4"><b>{{fields.total_ic}}</b></td>
                                                                     <td class="text-right pr-4"><b>{{fields.total_lc_charge}}</b></td>
-                                                                    <td></td>
+                                                                    <td colspan="2"></td>
                                                                     <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                                     <!-- <td colspan="8"></td> -->
                                                                 </tr>

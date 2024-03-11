@@ -42,6 +42,7 @@ class FinanceService
                     'advance_category_id' => $advance_category_id,
                     'notes' => (empty($notes) ? $code : $notes),
                     'is_manual' => $is_manual,
+                    'is_reversed' => isset($json_data->is_reversed) ? $json_data->is_reversed : 0,
                     'subject_id' => $json_data->subject_id,
                     'subject_type' => $json_data->subject_type,
                     'source_point' => $json_data->source_point,

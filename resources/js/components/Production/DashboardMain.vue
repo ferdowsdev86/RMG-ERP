@@ -153,7 +153,7 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-7">
+                            <div class="col-md-8">
                                 <p class="justify-content-between">
                                     <span>Daily Attendance</span>
                                     <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
@@ -164,7 +164,8 @@
                                             <th class="text-center bg-custom text-white">Emp Type</th>
                                             <th class="text-center bg-custom text-white">Budget</th>
                                             <th class="text-center bg-custom text-white">On Roll</th>
-                                            <th class="text-center bg-custom text-white" v-if="shiftCheck">Shift Enrolled</th>
+                                            <th class="text-center bg-custom text-white" v-if="shiftCheck">Day Shift</th>
+                                            <th class="text-center bg-custom text-white" v-if="shiftCheck">Night Shift</th>
                                             <th class="text-center bg-custom text-white">Present</th>
                                             <th class="text-center bg-custom text-white">Leave</th>
                                             <th class="text-center bg-custom text-white">Holiday</th>
@@ -174,7 +175,7 @@
                                     </thead>
                                     <tbody v-if="manPLoading">
                                         <tr>
-                                            <td :colspan="shiftCheck ? 9 : 8">
+                                            <td :colspan="shiftCheck ? 10 : 8">
                                                 <center>
                                                     <div class="spinner-border text-primary" role="status">
                                                         <span class="sr-only">Loading...</span>
@@ -189,6 +190,7 @@
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[1].t }}</td>
                                             <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].t - manpowerData[1].se }}</td>
                                             <td class="text-center">{{ manpowerData[1].p }}</td>
                                             <td class="text-center">{{ manpowerData[1].l }}</td>
                                             <td class="text-center">{{ manpowerData[1].h }}</td>
@@ -200,6 +202,7 @@
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[0].t }}</td>
                                             <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].t - manpowerData[0].se }}</td>
                                             <td class="text-center">{{ manpowerData[0].p }}</td>
                                             <td class="text-center">{{ manpowerData[0].l }}</td>
                                             <td class="text-center">{{ manpowerData[0].h }}</td>
@@ -211,6 +214,7 @@
                                             <td>0</td>
                                             <td class="text-center">{{ manpowerData[0].t + manpowerData[1].t }}</td>
                                             <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se + manpowerData[1].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ (manpowerData[0].t + manpowerData[1].t) - (manpowerData[0].se + manpowerData[1].se) }}</td>
                                             <td class="text-center">{{ manpowerData[0].p + manpowerData[1].p }}</td>
                                             <td class="text-center">{{ manpowerData[0].l + manpowerData[1].l }}</td>
                                             <td class="text-center">{{ manpowerData[0].h + manpowerData[1].h }}</td>
@@ -330,7 +334,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <div ref="barChartAttn" style="width: 100%; height: 150px;"></div>
                                 <div v-if="manPLoading">
                                     <center>

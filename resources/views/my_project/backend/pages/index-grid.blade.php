@@ -41,7 +41,7 @@ div[role="progressbar"] {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: 
+  background:
     radial-gradient(closest-side, white 80%, transparent 0 99.9%, white 0),
     conic-gradient(var(--fg) calc(var(--pgPercentage) * 1%), var(--bg) 0)
     ;
@@ -170,7 +170,8 @@ div[role="progressbar"]::before {
                                     <table class="table table-striped table-bordered table-head" border="1">
                                         <thead>
                                             <tr>
-                                                <th style="width: 60%">Project</th>
+                                                <th style="width: 5%">SL</th>
+                                                <th style="width: 55%">Project</th>
                                                 <th style="width: 20%">Progress</th>
                                                 <th style="width: 20%" class="text-center">Action</th>
                                             </tr>
@@ -187,6 +188,7 @@ div[role="progressbar"]::before {
                                                 ->get();
                                             @endphp
                                             <tr class="tr" data-start-date="{{ date('Y-m-d', strtotime($project->start_date)) }}" data-end-date="{{ date('Y-m-d', strtotime($project->end_date)) }}" data-project-name="{{ $project->name }}" data-pm="{{ $project->assignUser ? $project->assignUser->name : '' }}" data-unit="{{ $project->unit ? $project->unit->hr_unit_name  : ''}}" data-budget="{{ $project->budget }}">
+                                                <td class="text-center">{{$key+1}}</td>
                                                 <td class="pt-3">
                                                     <a href="{{ route('my_project.status', $project->id) }}">
                                                         <p class="h6 text-dark mb-2"
@@ -604,7 +606,7 @@ function searchProject(element) {
                 show = false;
             }
          }
-         
+
          if(show){
             $(this).show();
          }else{

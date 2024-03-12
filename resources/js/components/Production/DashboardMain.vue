@@ -479,6 +479,10 @@
                                     <th class="text-center bg-custom text-white sticky-head">PO No</th>
                                     <th class="text-center bg-custom text-white sticky-head">Color</th>
                                     <th class="text-center bg-custom text-white sticky-head">Target Effi %</th>
+                                    <th class="text-center bg-custom text-white sticky-head">SMV</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Prod. Qty.</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Day Man Hrs</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Day SAH</th>
                                     <th class="text-center bg-custom text-white sticky-head">Achieved Effi %</th>
                                 </tr>
                             </thead>
@@ -501,8 +505,11 @@
                                                     <td>{{ item.color_name }}</td>
                                                     <td>{{ item.plan_target_efficiency > 0 ? item.plan_target_efficiency +
                                                         '%' : 0 }}</td>
-                                                    <td>{{ item.efficiency_percentage > 0 ? item.efficiency_percentage + '%'
-                                                        : 0 }}</td>
+                                                    <td>{{ item.production_smv }}</td>
+                                                    <td>{{ item.out_d_p_prod_qty }}</td>
+                                                    <td>{{ item.total_man_hrs }}</td>
+                                                    <td>{{ numberFormat(parseFloat(item.production_smv) > 0 && parseFloat(item.out_d_p_prod_qty) > 0 ? (parseFloat(item.production_smv) * parseFloat(item.out_d_p_prod_qty)) / 60 : 0.0, 2, '.', ',') }}</td>
+                                                    <td>{{ item.efficiency_percentage > 0 ? item.efficiency_percentage + '%' : 0 }}</td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -510,6 +517,7 @@
                                     <tr v-if="efficiencyData.length > 0">
                                         <td colspan="6"><strong>Total</strong></td>
                                         <td><strong>{{ efficiencyPieChartData[1].value }}%</strong></td>
+                                        <td colspan="4">&nbsp;</td>
                                         <td><strong>{{ this.efficiencyPieChartData[0].value }}%</strong></td>
                                     </tr>
                                 </template>
@@ -804,7 +812,7 @@ export default {
                 }
                 response.data.forEach((dataPoint, index) => {
                     this.lineChartDataMonthlyEffi[index].target = dataPoint.target || "0";
-                    this.lineChartDataMonthlyEffi[index].achieved = dataPoint.achieved || "0";
+                    this.lineChartDataMonthlyEffi[index].achieved = dataPoint.efficiency || "0";
                 });
                 this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
                 this.fourthLoading = false;
@@ -903,14 +911,14 @@ export default {
                     },
                 ],
             };
-            chart.off('click').on('click', params => {
-                const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
-                this.efficiencyData = this.monthlyEffidata[dataIndex].value;
-                this.efficiencyPieChartData[1].value = this.monthlyEffidata[dataIndex].target;
-                this.efficiencyPieChartData[0].value = this.monthlyEffidata[dataIndex].achieved;
-                this.modalTitle = params.seriesName;
-                this.showEffiModal = true;
-            });
+            // chart.off('click').on('click', params => {
+            //     const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
+            //     this.efficiencyData = this.monthlyEffidata[dataIndex].value;
+            //     this.efficiencyPieChartData[1].value = this.monthlyEffidata[dataIndex].target;
+            //     this.efficiencyPieChartData[0].value = this.monthlyEffidata[dataIndex].achieved;
+            //     this.modalTitle = params.seriesName;
+            //     this.showEffiModal = true;
+            // });
             chart.setOption(options);
         },
         lineChartMonthly(line_chart_data) {

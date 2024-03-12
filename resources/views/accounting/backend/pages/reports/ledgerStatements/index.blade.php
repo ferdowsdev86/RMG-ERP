@@ -48,16 +48,6 @@
                     <form action="{{ url('accounting/ledger-statement') }}" method="get" accept-charset="utf-8" id="report-form">
                     <input type="hidden" name="report_type" id="report_type" value="report">
                         <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="chart_of_account_id"><strong>Ledger Account</strong></label>
-                                    <div class="input-group input-group-md mb-3 d-">
-                                        <select name="chart_of_account_id" id="chart_of_account_id" class="form-control">
-                                            {!! chartOfAccountsOptions([], $chart_of_account_id, 0, getAllGroupAndLedgers()) !!}
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
                             <div class="col-md-4 col-sm-6">
                                 <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:</strong></label> </p>
                                 <div class="input-group input-group-md mb-3 d-">
@@ -72,6 +62,17 @@
                                     </select>
                                 </div>
                             </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="chart_of_account_id"><strong>Ledger Account</strong></label>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="chart_of_account_id" id="chart_of_account_id" class="form-control">
+                                            {!! chartOfAccountsOptions([], $chart_of_account_id, 0, getAllGroupAndLedgers()) !!}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <label for="currency_id"><strong>Currency</strong></label>

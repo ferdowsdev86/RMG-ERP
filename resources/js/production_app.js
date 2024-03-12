@@ -27,6 +27,10 @@ require('./resources/productionTracking');
 // Datatable Core Component
 require('./resources/datatable');
 
+import mixin from "./plugins/mixin.js";
+
+Vue.mixin(mixin);
+
 //import vue barcoade
 import VueBarcode from '@chenfengyuan/vue-barcode';
 Vue.component(VueBarcode.name, VueBarcode);

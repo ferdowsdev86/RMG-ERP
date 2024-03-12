@@ -30,6 +30,9 @@ class DashboardController extends Controller
         $unitPermission = auth()->user()->unit_permissions();
         // dd($unitPermission);
         $todaysDate = Carbon::today()->toDateString();
+        $startOfTheMonth = Carbon::today()->startOfMonth()->format('Y-m-d');
+        $endOfTheMonth = Carbon::today()->endOfMonth()->format('Y-m-d');
+// dd($startOfTheMonth, $endOfTheMonth);
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
         $unit = $request->unit_id ?? $unitPermission[0];
@@ -54,8 +57,8 @@ class DashboardController extends Controller
         $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString); 
         // dd($weeklyData);
 
-        $monthlyEffiData = $this->line_target_data();
-
+        // $monthlyEffiData = $this->line_target_data($unit, [$startOfTheMonth, $endOfTheMonth]);
+        $monthlyEffiData = [];
         // return response()->json($monthlyEffiData);
         // shipment data
         $units = collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3])->map(function($q){
@@ -268,8 +271,14 @@ class DashboardController extends Controller
                 case 'Plan':
                     $summaryDetails = $this->getPlanSummaryDetails($request->dailyDate, $unit, $request->summaryType);
                     break;
-            } 
+            }
+
+            if (count($summaryDetails) == 0) {
+                return response()->json(['message' => 'No Data Found!'], 400);
+            }
+
             $totalQty = $summaryDetails->sum('qty'); 
+
             return response()->json([
                 'summaryDetails' => $summaryDetails,
                 'totalQty' => $totalQty
@@ -1619,10 +1628,10 @@ class DashboardController extends Controller
             ->keyBy('as_id');
     }
 
-    private function line_target_data()
+    private function line_target_data($unit, array $dates)
     {   
-        $unitPermission = auth()->user()->unit_permissions();
-        $unit = $unitPermission[0];
+        // $unitPermission = auth()->user()->unit_permissions();
+        // $unit = $unitPermission[0];
         $query = DB::table('pt_sewing_daily_line_targets as a')
                     ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
                     ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -1655,20 +1664,20 @@ class DashboardController extends Controller
                         'a.hr_line_id',
                     )
 
-                    ->where('d.mr_operation_type_id', 2)
+                    ->where('d.mr_operation_type_id', Line::OPR_SEWING)
                     ->where('d.prod_qty', '>', '0')
-                    ->where('a.prod_unit_id', 2)
-                    ->where('c.hr_line_id', 441)
-                    ->whereBetween('a.production_date', ["2023-11-01", "2023-11-30"])
-                    ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                    ->where('a.prod_unit_id', $unit)
+                    // ->where('c.hr_line_id', 441)
+                    ->whereBetween('a.production_date', [$dates[0], $dates[1]])
+                    ->orderBy('c.serial')
                     ->get();
         // dd($query);
         $line_target_data = $query->groupBy(['hr_floor_name', 'hr_line_name']);
 
         $line_target_data_2 = $query->groupBy('d_prod_date');
 
-        $monthYear = Carbon::parse("2023-11-02")->format('Y-m');
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', 2)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $monthYear = Carbon::parse($dates[0])->format('Y-m');
+        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $unit)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
 
@@ -1722,8 +1731,8 @@ class DashboardController extends Controller
 
         $data['value'] = $line_target_data_2;
         $data['unit_name'] = unit_by_id()[$unit]['hr_unit_short_name'];
-        $data['start_date'] = "2023-11-01";
-        $data['end_date'] = "2023-11-31";
+        $data['start_date'] = $dates[0];
+        $data['end_date'] = $dates[1];
 
         return $data;
     }

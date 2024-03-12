@@ -1124,7 +1124,7 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
     ->orderBy('datetime', 'desc')
     ->first();
 
-    $rates = false;
+    $rates = [];
     if(isset($rate->id)){
         $exchangeRates = json_decode($rate->rates, true);
         if(is_array($exchangeRates) && count($exchangeRates) > 0){
@@ -1137,11 +1137,12 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
                         'rate' => $this_rate['rate'],
                         'description' => $this_rate['description']
                     ];
+                }else{
+                    echo $this_currency_id.'<br>';
                 }
             }
         }
     }
-
     return [
         'currency' => $currency,
         'rate' => isset($rate->id) ? $rate : false,
@@ -1164,7 +1165,7 @@ function getDailyExchangeRates($currency_id, $date = false, $time = false, $id =
     ->orderBy('datetime', 'desc')
     ->first();
 
-    $rates = false;
+    $rates = [];
     if(isset($rate->id)){
         $exchangeRates = json_decode($rate->rates, true);
         if(is_array($exchangeRates) && count($exchangeRates) > 0){

@@ -58,6 +58,20 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-md-4 col-sm-6">
+                                <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:</strong></label> </p>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <select name="hr_unit_id" id="hr_unit_id"
+                                        style="width: 100%" class="form-control">
+                                        <option value="">Select Please</option>
+                                        @if(!$units->isEmpty())
+                                        @foreach($units as $unit)
+                                            <option value="{{ $unit->hr_unit_id }}">{{ $unit->hr_unit_name }}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <label for="currency_id"><strong>Currency</strong></label>
@@ -93,7 +107,7 @@
                             <div class="col-md-6">
                                 @can('ledger-statement-excel')
                                     @include('accounting.backend.pages.reports.buttons', [
-                                        'url' => url('accounting/ledger-statement?chart_of_account_id='.request()->get('chart_of_account_id').'&from='.request()->get('from').'&to='.request()->get('to')),
+                                        'url' => url('accounting/ledger-statement?chart_of_account_id='.request()->get('chart_of_account_id').'&from='.request()->get('from').'&to='.request()->get('to').'&hr_unit_id='.request()->get('hr_unit_id')),
                                     ])
                                 @endcan
                                 </div>
@@ -105,9 +119,17 @@
         </div>
     </div>
     <div class="panel panel-info mt-2 p-2 report-view">
-        
+
     </div>
 </div>
 </div>
 </div>
 @endsection
+
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+@endpush

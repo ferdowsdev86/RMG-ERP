@@ -384,7 +384,7 @@ class BTBController extends Controller
                     "from_port_id", "to_port_id","total_ic","total_lc_charge","epz_status"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
-                $btb_master = BTBMaster::with('has_btb_child','supplier','ins_comp','currency','lc_type')->find($request->id);
+                $btb_master = BTBMaster::with(['has_btb_child','supplier','ins_comp','currency','lc_type'])->find($request->id);
                 $lc_type = $btb_master->lc_type->lc_type_name;
                 $currency_code = $btb_master->currency->currency_name;
                 $total_lc_charge = 0;
@@ -414,11 +414,10 @@ class BTBController extends Controller
                     // $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                     //     return collect($q)->first();
                     // }) : [];
+
                     $bank_coa = BankCoa::where([['bank_id',$request->bank_id],['unit_id',$file_info->hr_unit]])->first();
                     if(collect($request->btb_child)->count() > 0)
                     {
-
-
                         $removed_insurance = collect([]);
                         foreach ($request->btb_child as $key => $value) {
 

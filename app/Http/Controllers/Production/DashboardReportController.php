@@ -540,7 +540,7 @@ class DashboardReportController extends Controller
         'a.production_date', DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key"))
         ->where('d.mr_operation_type_id', Line::OPR_SEWING)
         ->where('d.prod_qty', '>', '0')
-        ->where('a.prod_unit_id', $unit_id)
+        ->where('a.hr_unit_id', $unit_id)
         ->where('a.production_date', $production_date)
         ->orderBy('c.serial', 'ASC')
         ->get();
@@ -657,8 +657,10 @@ class DashboardReportController extends Controller
 
         $data['value'] = $line_target_data;
         $data['target'] = $plan > 0 ? number_format($plan, 2) : 0;
+        $data['date'] = $production_date;
         $achieved = $this->unitEfficiency($line_target_data);
         $data['achieved'] = $achieved > 0 ? number_format($achieved, 2) : 0;
+
         return $data;
     }
 
@@ -666,6 +668,10 @@ class DashboardReportController extends Controller
         $totalDaySah = $this->totalDaySah($data);
         $totalDayManHour = $this->totalDayManHour($data);
         $unitEfficiency = $totalDayManHour != 0 ? ($totalDaySah / $totalDayManHour) * 100 : 0;
+
+        // if ($date == '2024-03-10') {
+        //     dd($totalDaySah, $totalDayManHour);
+        // }
         return $unitEfficiency;
     }    
 
@@ -674,9 +680,15 @@ class DashboardReportController extends Controller
         foreach ($data as $a) {
             foreach ($a as $b) {
                 foreach ($b as $c) {
+                    // if ($date == '2024-03-10') {
+                    // //     dd($daySah);
+                    //             dd($c);
+                    // }
                     if ((int)$c['hr_line_id'] != 406) {
                         if ($c['out_d_p_prod_qty'] !== null && (int)$c['out_d_p_prod_qty'] > 0 && $c['total_man_hrs'] > 0) {
                             $daySah[] = [
+                                'line' => $c['hr_line_name'],
+                                'po' => $c['po_no'],
                                 'sah' => ((float)$c['out_d_p_prod_qty'] * (float)$c['production_smv']) / 60
                             ];
                         }
@@ -684,6 +696,32 @@ class DashboardReportController extends Controller
                 }
             }
         }
+
+        // if ($date == '2024-03-10') {
+        //     // print("<pre>");
+        //     // print_r($daySah);
+
+        //     $filePath = "data.csv";
+
+        //     // Open file handle for writing
+        //     $file = fopen($filePath, 'w');
+
+        //     // Write CSV headers
+        //     fputcsv($file, array_keys($daySah[0]));
+
+        //     // Write CSV rows
+        //     foreach ($daySah as $row) {
+        //         fputcsv($file, $row);
+        //     }
+
+        //     // Close the file handle
+        //     fclose($file);
+
+        //     echo "CSV file generated successfully at: $filePath";
+        //     die;
+        //             // dd($data);
+        // }
+        
     
         $total = array_reduce($daySah, function ($accumulator, $currentValue) {
             return $accumulator + (float)$currentValue['sah'];
@@ -711,6 +749,7 @@ class DashboardReportController extends Controller
 
     public function monthlyEfficiencyData(Request $request)
     {
+        // dd($request->all);
         $selectedMonth = $request->input('selectedMonth');
         if (!Carbon::parse($selectedMonth)->isValid()) {
             return response()->json(['error' => 'Invalid date selected.'], 400);
@@ -731,7 +770,159 @@ class DashboardReportController extends Controller
             $currentDate->addDay();
         }
 
+        // $monthlyData = $this->_getEfficiencyData($unit, $startOfMonth);
+
         return response()->json($monthlyData);
     }
 
+    private function _getEfficiencyData($unit_id, $production_date) 
+    {   
+        $startOfTheMonth = Carbon::parse($production_date)->startOfMonth()->format('Y-m-d');
+        $endOfTheMonth = Carbon::parse($production_date)->endOfMonth()->format('Y-m-d');
+        $month = date('m',strtotime($startOfTheMonth));
+        $year = date('Y',strtotime($startOfTheMonth));
+        $cpm = FactoryCapacity::select('cpm')->where('hr_unit_id', $unit_id)->where('month', $month)->where('year', $year)->first()->cpm;
+        $query = DB::table('pt_sewing_daily_line_targets as a')
+                    ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+                    ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                    ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                    ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                    ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                    ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+                    ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                    ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                    ->select('a.mo', 'a.helper', 'a.iron_man', 'a.man_hrs', 'a.hour', 'g.cm', 'b.hr_floor_name', 'a.total_man_hrs', 
+                    'c.hr_line_name', 'e.stl_no', 'f.prd_type_name', 'e.mr_buyer_b_id', 'e.stl_smv', 'e.production_smv', 'h.order_code', 
+                    'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'd.prod_date as d_prod_date', 'i.po_no', 
+                    'd.clr_id', 'd.mr_operation_type_id', 'd.stl_id', 'a.hr_line_id', 'a.hr_unit_id', 'a.number_worker', 'a.plan_target', 
+                    'a.production_date', DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key"))
+                    ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+                    ->where('d.prod_qty', '>', '0')
+                    ->where('a.hr_unit_id', $unit_id)
+                    ->whereBetween('a.production_date', [$startOfTheMonth, $endOfTheMonth])
+                    ->orderBy('c.serial', 'ASC')
+                    ->get()->groupBy('production_date');
+
+        $monthlyData = [];
+        $query->map(function($value, $date) use ($cpm, $production_date, $unit_id, &$monthlyData) {
+            $lineWiseGrp = $value->groupBy('hr_line_name');
+        
+            $avg_production_smv = [];
+            $production_smv_total = [];
+            $count = [];
+            $lineWiseGrp->map(function($lineWise, $key) use (&$production_smv_total, &$count) {
+                $style_wise_item = $lineWise->groupBy('stl_id');
+                $production_smv_total[$key] = 0;
+                $count[$key] = 0;
+                foreach ($style_wise_item as $s_item) {
+                    $line = $s_item[0]->hr_line_name;
+                    $production_smv_total[$line] += $s_item[0]->production_smv;
+                    $count[$line]++;
+                }
+            });
+            foreach ($production_smv_total as $line => $production_smv) {
+                $avg_production_smv[$line] = $production_smv_total[$line] / $count[$line];
+            }
+            $lineWiseGrp = $value->groupBy('hr_line_name');
+        
+            $avg_production_smv = [];
+            $production_smv_total = [];
+            $count = [];
+            $lineWiseGrp->map(function($lineWise, $key) use (&$avg_production_smv, &$production_smv_total, &$count) {
+                $style_wise_item = $lineWise->groupBy('stl_id');
+                $production_smv_total[$key] = 0;
+                $count[$key] = 0;
+                foreach ($style_wise_item as $s_item) {
+                    $line = $s_item[0]->hr_line_name;
+                    $production_smv_total[$line] += $s_item[0]->production_smv;
+                    $count[$line]++;
+                }
+            });
+            foreach ($production_smv_total as $line => $production_smv) {
+                $avg_production_smv[$line] = $production_smv_total[$line] / $count[$line];
+            }
+            $monthYear = Carbon::parse($production_date)->format('Y-m');
+            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $value->pluck('hr_line_id')->unique())->get();
+            $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
+            $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+            $color = material_color_by_id();
+    
+            $line_target_data = $value->groupBy(['group_key', 'order_id', 'po_id']);
+    
+            $line_target_data = collect($line_target_data)->map(function ($q) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $avg_production_smv) {
+                $style_wise_item = $q->groupBy('stl_id');
+                $q = collect($q)->map(function ($a) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $style_wise_item, $avg_production_smv) {
+                    $a = collect($a)->map(function ($r) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $style_wise_item, $avg_production_smv) {
+                        $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
+                        $status_wise_out_qty = $r->groupBy('d_p_status');
+                        $d['color_name'] = isset($r[0]->clr_id) ? $color[$r[0]->clr_id]->clr_name : null;
+                        $d['man_hrs'] = isset($r[0]->man_hrs) ? unserialize($r[0]->man_hrs) : null;
+                        $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
+                        $calcResMin = collect($d['man_hrs'])->sum('calcResMin')??0;
+                        if($calcResMin == 0 && $d['total_man_hrs'] > 0){
+                            $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ($d['total_man_hrs'] / $d['total_man_power']) : 0;
+                        }else{
+                            $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ((collect($d['man_hrs'])->sum('calcResMin') / $d['total_man_power']) / 60) : 0;
+                        }
+                        $hour_data = explode(".", $d['day_working_hour']) ?? 0;
+                        $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
+                        $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
+                        $d['out_d_p_prod_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
+                        $d['in_d_p_prod_qty'] = isset($status_wise_out_qty['In']) ? $status_wise_out_qty['In']->sum('d_p_prod_qty') : null;
+                        $production_smv = 0;
+                        $count = 0;
+                        foreach (collect($style_wise_item)->first() as $s_item) {
+                            foreach ($s_item as $item) {
+                                $production_smv += $item->first()->production_smv;
+                                $count++;
+                            }
+                        }
+                        $d['avg_production_smv'] = $production_smv / $count ?? 0;
+    
+                        if($calcResMin == 0 && $d['total_man_hrs'] > 0){
+                            $efficiency_percentage = ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (float)$d['total_man_hrs']) * 100??0;
+                        } else {
+                            $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+                        }
+                        
+                        $d['cpm'] = $cpm;
+                        $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');
+                        if (isset($r[0]->po_id) && $r[0]->po_id != '') {
+                            $line_loading_plan_data = $line_loading_plan_l_p[$r[0]->hr_line_id][$r[0]->po_no] ?? null;
+                            if ($line_loading_plan_data == null) {
+                                $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
+                            }
+                        } else {
+                            $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
+                        }
+                        $plan_target_efficiency = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
+                        $d['plan_target_efficiency'] = number_format($plan_target_efficiency, 2);
+                        $d['efficiency_percentage'] = number_format($efficiency_percentage, 2);
+                        return $d;
+                    })->values();
+                    return $a;
+                })->values();
+                return $q;
+            })->values();
+
+
+            $monthYear = Carbon::parse($production_date)->format('Y-m');
+            $plan = DB::table('cuttingedgedb.line_loading_plan as llp')
+            ->select("llt.plan_target", "llt.plan_date", "llp.plan_eff")
+            ->join('line_loading_target as llt', 'llp.id', 'llt.line_loading_id')
+            ->where('llp.unit_id', $unit_id)
+            ->where('llt.plan_date', $production_date)
+            ->where('llp.plan_month_year', $monthYear)
+            ->avg('plan_eff');
+
+            $data['value'] = $line_target_data;
+            $data['target'] = $plan > 0 ? number_format($plan, 2) : 0;
+            $achieved = $this->unitEfficiency($line_target_data);
+            $data['achieved'] = $achieved > 0 ? number_format($achieved, 2) : 0;
+
+            $monthlyData[$date] = $data;
+        });
+
+        return $monthlyData;
+    }
 }

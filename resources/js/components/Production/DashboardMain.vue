@@ -1011,6 +1011,8 @@ export default {
                 ],
             };
             chart.off('click').on('click', params => {
+                // console.log('i am clicked');
+                this.loading = true;
                 const startDate = line_chart_data[params.dataIndex].date;
                 this.getSummaryData(startDate, params.seriesName, 'monthlyProduction');
             });
@@ -1408,9 +1410,10 @@ export default {
             });
         },
         getSummaryData(param1, param2, summaryType) {
+            this.showModal = false;
             if (summaryType == 'production' || summaryType == 'monthlyProduction') {
                 // console.log("param1, param2, summaryType", param1, param2, summaryType);
-                this.modalLoading = true;
+                // this.modalLoading = true;
                 axios.get('/production/modalSummary', {
                     params: {
                         dailyDate: param1,
@@ -1428,11 +1431,16 @@ export default {
                     this.showModal = true;
                 })
                 .catch(error => {
-                    console.error('API error:', error);
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error')
+                    }
                     this.modalLoading = false;
+                })
+                .finally(() => {
+                    this.loading = false;
                 });
                 this.modalTitle = param2;
-                this.showModal = true;
+                // this.showModal = true;
             } else if (summaryType == 'efficiency') {
                 this.showEffiModal = true;
             }

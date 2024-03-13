@@ -320,9 +320,14 @@ export default {
             });
             return parseFloat(plan_sah).toFixed(2);
         },
-        calculate_actual_sah(line_data, isNumberFormat = true) {
+        calculate_actual_sah(line_data, isNumberFormat = true, forEfficiency = false) {
             // let actual_sah = 0;
-            let actual_sah = Object.values(line_data).reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.actual_sah), 0);
+            
+            let actual_sah = !forEfficiency 
+                                ? Object.values(line_data).reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.actual_sah), 0) 
+                                : Object.values(line_data)
+                                        .filter(lineData => parseFloat(lineData.total_man_hrs) > 0)
+                                        .reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.actual_sah), 0);
 
             if (isNumberFormat) {
                 return this.numberFormat(actual_sah, 2, '.', ',');
@@ -337,17 +342,12 @@ export default {
             // });
             // return parseFloat(actual_sah).toFixed(2);
         },
-        calculate_grant_actual_sah(data, isNumberFormat = true) {
+        calculate_grant_actual_sah(data, isNumberFormat = true, forEfficiency = false) {
             let actual_sah = 0;
             Object.values(data).forEach((line_data) => {
-                actual_sah += this.calculate_actual_sah(line_data, false);
-                // Object.values(line_data).forEach((item) => {
-
-                //     actual_sah += parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
-                //         0 : parseFloat(item.output_qty)) *
-                //         (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                //             parseFloat(item.production_smv))) / 60);
-                // });
+                actual_sah += !forEfficiency 
+                                ? this.calculate_actual_sah(line_data, false) 
+                                : this.calculate_actual_sah(line_data, false, true);
             });
 
             if (isNumberFormat) {
@@ -392,7 +392,7 @@ export default {
             // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
         },
         calculate_efficiency(line_data, isNumberFormat = true, showPercentage = false) {
-            let actualSah = this.calculate_actual_sah(line_data, false);
+            let actualSah = this.calculate_actual_sah(line_data, false, true);
             let actualManHrs = this.calculate_actual_man_hours(line_data);
             let floorEfficiency = (actualSah / actualManHrs) * 100;
 
@@ -408,7 +408,7 @@ export default {
         },
         calculate_grant_efficiency(data, isNumberFormat = true, showPercentage) {
             let grandActualManHrs = this.calculate_grant_actual_man_hours(data);
-            let grandActualSah = this.calculate_grant_actual_sah(data, false);
+            let grandActualSah = this.calculate_grant_actual_sah(data, false, true);
 
             let grandEfficiency = (grandActualSah / grandActualManHrs) * 100;
 

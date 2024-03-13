@@ -849,7 +849,7 @@ class DashboardReportController extends Controller
                 if ((int)$lineScope->first()->hr_line_id != Line::TC_LINE_ID) {
                     $lineScope->map(function ($poScope) use (&$totalSah) {
                         if ($poScope->d_p_status == 'Out') {
-                            $totalSah += ((float)$poScope->production_smv * (float)$poScope->d_p_prod_qty) / 60;
+                            $totalSah += (float)$poScope->total_man_hrs > 0 ? ((float)$poScope->production_smv * (float)$poScope->d_p_prod_qty) / 60 : 0;
                         }
                     });
                     $totalManHours += (float)$lineScope->first()->total_man_hrs;

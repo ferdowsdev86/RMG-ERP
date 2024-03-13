@@ -1332,6 +1332,7 @@ class QuotationController extends Controller
             collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : '';
             $project = $project_id ? Project::find($project_id) : null;
             $limit_count = collect($quotations)->where('gross_price','<=',50000)->count();
+
             // if($slug == 'list'){
                 return view('pms.backend.pages.quotation._compare_view_list', compact('title','quotations','requestProposalId', 'systemCurrency','project','project_id','limit_count'));
             // }else{
@@ -1427,7 +1428,7 @@ class QuotationController extends Controller
                 'requestProposalDetails', 'relQuotations'
             ])
             ->findOrFail($request->request_proposal_id);
-            if($request->project_id && auth()->user()->hasRole('PM') && $request->limit_count == 0)
+            if($request->project_id && auth()->user()->hasRole('PM') && $request->limit_count <= 0)
             {
                 $approved = Quotations::whereIn('id',collect($proposal->relQuotations)->pluck('id')->all())->update(['pm_approved'=>1,'pm_approved_date'=>date('Y-m-d H:i:s')]);
                 DB::commit();
@@ -1480,7 +1481,7 @@ class QuotationController extends Controller
                         $quotationItem->save();
 
                         $quotationItem->relQuotation->is_approved = 'approved';
-                        if($request->project_id && auth()->user()->hasRole('PM') && $request->limit_count == 1)
+                        if($request->project_id && auth()->user()->hasRole('PM') && $request->limit_count >= 1)
                         {
                             $quotationItem->relQuotation->pm_approved = 1;
                             $quotationItem->relQuotation->pm_approved_date = date('Y-m-d H:i:s');

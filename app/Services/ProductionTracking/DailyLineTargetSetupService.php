@@ -407,7 +407,7 @@ class DailyLineTargetSetupService extends BaseService
             if(count($asIds) > 0){
                 $tableName = get_att_table($unitId);
                 $attdata = DB::table($tableName)
-                    ->select('as_id', 'in_time', 'out_time', 'break_minute')
+                    ->select('as_id', 'in_time', 'out_time', 'break_minute', 'shift_start')
                     ->where('in_date', $production_date)
                     ->whereIn('as_id', $asIds)
                     ->get()
@@ -431,7 +431,12 @@ class DailyLineTargetSetupService extends BaseService
                 $q->hours = 0;
                 if($q->out_time != '' && $q->out_time != null){
                     if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 10 minutes', strtotime($q->in_time)))){
-                        $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
+                        // $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
+                        if($empAtt->shift_start > $q->in_time){
+                            $to = Carbon::createFromFormat('Y-m-d H:s:i', $empAtt->shift_start);
+                        }else{
+                            $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->in_time);
+                        }
                         $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->subMinutes($q->break_minute);
                         // $q->hours = $to->diffInHours($from);
                         $toMinutes = $to->diffInSeconds($from);
@@ -478,7 +483,6 @@ class DailyLineTargetSetupService extends BaseService
                 });
             });
             $update = [];
-            // dd($getAttLine);
             foreach ([1,2] as $key => $unit_id) {
                 if(!isset($getAttLine[$unit_id])){
                     continue;

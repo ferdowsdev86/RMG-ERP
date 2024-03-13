@@ -1251,6 +1251,7 @@ class BookingPiService
             $q->construction = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->construction : '';
             $q->color_name = isset( $color[$q->clr_id]) ? $color[$q->clr_id]->clr_name : '';
             $q->supplier_name = isset($supplier[$q->mr_supplier_sup_id]) ? $supplier[$q->mr_supplier_sup_id]->sup_name : '';
+            $q->supplier_type = isset($supplier[$q->mr_supplier_sup_id]) ? $supplier[$q->mr_supplier_sup_id]->sup_type : '';
             $q->category_name = $q->mr_material_category_mcat_id == 1?'fabric':'trims';
             $article_id = $q->mr_article_id == null?'N/A':$q->mr_article_id;
             $color_id = $q->clr_id == null?'N/A':$q->clr_id;

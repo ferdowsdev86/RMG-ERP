@@ -204,7 +204,7 @@
                                                                             dy="1.6em" fill="#333"
                                                                             :style="{ fontSize: '24px' }"
                                                                             transform="rotate(90, 40, 40)">
-                                                                            {{ item.eff_day }}%
+                                                                            {{ item.eff_day }}
                                                                         </text>
                                                                     </svg>
                                                                 </div>
@@ -302,7 +302,7 @@
                                         <td>{{ numberFormat(item.day_man_hrs, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                         <td>
-                                            {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat((parseFloat(item.day_achieve_sah) / parseFloat(item.day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
+                                            {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat(parseFloat(item.eff_day), 2, '.', ',') : 0.0 }}%
                                         </td>
                                         <td>
                                             {{ parseFloat(item.monthly_day_man_hrs) > 0 ? numberFormat((parseFloat(item.monthly_day_achieve_sah) / parseFloat(item.monthly_day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%

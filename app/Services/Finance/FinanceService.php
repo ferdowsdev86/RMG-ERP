@@ -114,7 +114,8 @@ class FinanceService
             'payment_details' => $supplier_ledger->payment_details,
             'notes' => $supplier_ledger->notes,
             'bank_account_id' => $supplier_ledger->bank_account_id,
-            'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : 2
+            'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : 2,
+            'entry_id' => isset($supplier_ledger->entry_id) ? $supplier_ledger->entry_id : 0
         ]);
     }
 

@@ -1236,7 +1236,7 @@ export default {
                 department_id:'',
                 iou_id:'',
                 iou_adjust:1,
-
+                exchange_rate:''
             },
             fieldsEdit: {
                 id: "",
@@ -1612,6 +1612,7 @@ export default {
                 bill_of_date: this.attributes.current_date,
                 amount: "",
                 remarks: "",
+                exchange_rate:"",
                 commercial_invoice: [],
                 truck_no: "",
                 supplier_id: "",
@@ -1723,6 +1724,7 @@ export default {
             this.fields.invoice_information = data.invoice.length > 0 ? data.invoice : [{invoice: "", invoice_date: "",description:"",amount:""}];
             this.truck_no = edit_truck_no;
             this.fields.remarks = data.remarks;
+            this.fields.exchange_rate = data.exchange_rate;
             this.fields.supplier_name = data.supplier_name;
             this.fields.currency = parseInt(data.currency);
             this.fields.commercial_invoice = data.com_invoice.length > 0 ? data.com_invoice : [];

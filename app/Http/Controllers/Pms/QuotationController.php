@@ -133,14 +133,14 @@ class QuotationController extends Controller
                 })
                 ->addColumn('actions', function($values){
                     $actions = '';
-                    // if(in_array($values->is_approved,["pending"])){
-                    //     $actions .= "<a href='".url('pms/quotation/edit/'.$values->id)."' class='btn btn-xs btn-primary mr-2' title='Edit'><i class='las la-edit'></i></a>";
-                    // }
+                    if(in_array($values->is_approved,["pending"])){
+                        $actions .= "<a href='".url('pms/quotation/edit/'.$values->id)."' class='btn btn-xs btn-primary mr-2' title='Edit'><i class='las la-edit'></i></a>";
+                    }
                     $actions .='<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-xs btn-info mr-2" title="View"><i class="las la-eye"></i></a>';
 
-                    if(in_array($values->is_approved,["pre-processing","pending"])){
-                        $actions .= '<a onclick="sendToManagement('.$values->id.')" class="btn btn-xs btn-success" title="Send to Management"><i class="fa fa-paper-plane"></i></a>';
-                    }
+                    // if(in_array($values->is_approved,["pre-processing","pending"])){
+                    //     $actions .= '<a onclick="sendToManagement('.$values->id.')" class="btn btn-xs btn-success" title="Send to Management"><i class="fa fa-paper-plane"></i></a>';
+                    // }
 
 
                  return $actions;
@@ -187,15 +187,52 @@ class QuotationController extends Controller
 
     public function update(Request $request)
     {
-        // $data['status'] = 'error';
-        // DB::beginTransaction();
-        // try {
-        //     dd($request->all());
-        //     DB::commit();
-        // } catch (\Throwable $th) {
-        //     DB::rollback();
-        //     $data['message'] = $th->getMessage();
-        // }
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            // dd($request->all());
+            $quotation = Quotations::find($request->quotation_id);
+            $quotationFilePath=$quotation->quotation_file;
+            if ($request->hasFile('quotation_file'))
+            {
+                $quotationFilePath=$this->fileUpload($request->file('quotation_file'),'upload/quotation/pdf-file');
+            }
+            $quotation->update([
+                "total_price" => $request->sum_of_subtoal,
+                "discount" => $request->discount,
+                "vat" => $request->vat,
+                "gross_price" => $request->gross_price,
+                'updated_by' => auth()->user()->id,
+                'quotation_file'=>$quotationFilePath
+            ]);
+            if(count($request->form_data) > 0)
+            {
+                foreach ($request->form_data as $key => $value) {
+                    QuotationsItems::find($value['id'])->update([
+                        'unit_price' => $value['unit_price'],
+                        'qty' => $value['qty'],
+                        'sub_total_price' => $value['sub_total_price'],
+                        'discount' => $value['item_discount_percent'],
+                        'discount_amount' => $value['item_discount_amount'],
+                        'vat_percentage' => $value['product_vat'],
+                        'vat' => $value['sub_total_vat_price'],
+                        'total_price' => ($value['sub_total_price'] - ($value['item_discount_amount'] ?? 0)) + ($value['sub_total_vat_price'] ?? 0),
+                    ]);
+                }
+            }
+            if($quotation)
+            {
+                $data['status'] = 'success';
+                $data['message'] = "Quotation data updated";
+            }else{
+                $data['message'] = "Failed to update";
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
     public function estimateHeaderColumns($value='')

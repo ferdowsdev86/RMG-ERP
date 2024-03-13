@@ -926,6 +926,7 @@ export default {
                 ],
             };
             // chart.off('click').on('click', params => {
+            //     this.getDayEfficiencyData(params)
             //     const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
             //     this.efficiencyData = this.monthlyEffidata[dataIndex].value;
             //     this.efficiencyPieChartData[1].value = this.monthlyEffidata[dataIndex].target;
@@ -934,6 +935,9 @@ export default {
             //     this.showEffiModal = true;
             // });
             chart.setOption(options);
+        },
+        getDayEfficiencyData() {
+            console.log(params)
         },
         lineChartMonthly(line_chart_data) {
             const chartContainer = this.$refs.lineChartMonthly;

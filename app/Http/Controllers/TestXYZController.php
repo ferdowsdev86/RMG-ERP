@@ -3385,9 +3385,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-01-01';
+        $start_date = '2024-02-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -6791,7 +6791,7 @@ class TestXYZController extends Controller
 
     public function lineManHourUpdate($value='')
     {
-        $production_date= '2024-03-06';
+        $production_date= '2024-03-12';
         $unitId= 1;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);

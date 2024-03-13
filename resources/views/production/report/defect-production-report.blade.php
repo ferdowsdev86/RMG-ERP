@@ -160,6 +160,11 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @php
+                        $totalInspection = 0;
+                        $totalPass = 0;
+                        $totalDefect = 0;
+                    @endphp
                     @foreach($getHour as $hour)
                     @php
                         $hourlyCheck = 0;
@@ -172,9 +177,16 @@
                             @if($prod > 0 || $defect > 0)
                             {{ $prod + $defect }}
                             @endif
+                            @php $totalInspection += ($prod + $defect); @endphp
                         </td>
-                        <td>{{ $prod > 0?$prod:'' }}</td>
-                        <td>{{ $defect > 0?$defect:'' }}</td>
+                        <td>
+                            {{ $prod > 0?$prod:'' }}
+                            @php $totalPass += $prod; @endphp
+                        </td>
+                        <td>
+                            {{ $defect > 0?$defect:'' }}
+                            @php $totalDefect += $defect; @endphp
+                        </td>
                         <td></td>
                         <td></td>
                         <td></td>
@@ -184,9 +196,9 @@
                     @endforeach
                     <tr>
                         <td><b>Total: </b></td>
-                        <td><b>{{ $order->prod_qty + $order->defect_qty + $order->reject_qty }}</b></td>
-                        <td><b>{{ $order->prod_qty }}</b></td>
-                        <td><b>{{ $order->defect_qty }}</b></td>
+                        <td><b>{{ $totalInspection }}</b></td>
+                        <td><b>{{ $totalPass }}</b></td>
+                        <td><b>{{ $totalDefect }}</b></td>
                         <td><b></b></td>
                         <td><b>{{ $order->reject_qty > 0?$order->reject_qty:'' }}</b></td>
                         <td><b></b></td>

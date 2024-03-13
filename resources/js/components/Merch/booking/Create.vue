@@ -668,6 +668,7 @@
                     booking_category: 'Assort',
                     po_status: 'yes',
                     zipper_uom:'',
+                    auto_pi:'',
                     all_checked:[]
                 },
                 inputs: {
@@ -975,6 +976,7 @@
                                 this.summary = response.data.summary;
                             }else{
                                 this.summary = response.data.summary.item;
+                                this.fields.supplier_type = response.data.summary.item[0].supplier_type;
                                 this.fields.shipment_date = this.attributes.date;
                                 if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
                                     this.editIndex = "";
@@ -993,6 +995,7 @@
                                 } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' || response.data.summary.item[0].item_name === 'Drawcord') {
                                     this.editIndex = "";
                                     this.fields.description = response.data.summary.item_description;
+                                    
                                     this.tapes = response.data.tapes;
                                     this.article_measurements = response.data.article_measurements;
                                     this.singleBom = response.data.summary.item;

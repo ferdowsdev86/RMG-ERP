@@ -451,7 +451,13 @@
                     <label for="piDate"> Shipment Date</label>
                 </div>
             </div>
-            <div class="col-xs-12 col-sm-2 pr0">
+            <div class='col-sm-2' v-if="typeof fields.supplier_type != 'undefined' && fields.supplier_type.supplier_type == 'Local'">
+                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
+                    <input type="checkbox" class="custom-control-input" id="auto-pi-create" v-model="fields.auto_pi">
+                    <label class="custom-control-label control-labelbox text-red" for="auto-pi-create" style="padding-left:22px;">Generate auto PI & send to store</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2 pr0 pull-right">
                 <div class="submit-invoice invoice-save-btn pull-right">
                     <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
                         class="fa fa-save"></i> Save

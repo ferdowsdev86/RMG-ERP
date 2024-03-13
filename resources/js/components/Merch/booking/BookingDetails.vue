@@ -2,7 +2,7 @@
     <div class="load-costing">
         <div class="page-content content-show table-section-content" id="booking-details">
             <div class="panel panel-info border-panel">
-                <div class="panel-heading">Order Booking For - <b>{{ summary.supplier_name }}</b></div>
+                <div class="panel-heading">Order Booking For - <b>{{ summary.supplier_name?summary.supplier_name:summary[0].supplier_name }}</b></div>
                 <div class="panel-body">
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
@@ -401,26 +401,19 @@
                                     </div>
                                 </div>
                             </div>
-                            <br>
+                            
                         </div>
-
                     </div>
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
                             <div class='row'>
-                                <div class='col-xs-12 col-sm-3'>
+                                <div class='col-xs-12 col-sm-2'>
                                     <div class="form-group has-float-label mb-0">
                                         <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div>
-                                <div class='col-sm-1 p-0'>
-                                    <!-- <div class="form-group has-float-label has-required mb-0">
-                                        <input type="number" step="any" class="form-control" id="total-garments" placeholder="Total Garments Qty" v-model="cal_summary.garment_qty" required readonly>
-                                        <label for="total-garments"> Garments</label>
-                                    </div> -->
-                                </div>
-
+                                
                                 <div class='col-sm-2 pr-0'>
                                     <div class="form-group has-float-label has-required mb-0">
                                         <input type="number" step="any" class="form-control" id="total-qty" placeholder="Total Qty" v-model="cal_summary.qty" required readonly>
@@ -437,6 +430,12 @@
                                     <div class="form-group has-float-label has-required mb-0">
                                         <input type="date" class="form-control" id="piDate" placeholder=" Ex-Mil Date" v-model="fields.shipment_date" required>
                                         <label for="piDate"> Ex-Mil Date</label>
+                                    </div>
+                                </div>
+                                <div class='col-sm-2'>
+                                    <div v-if="typeof summary[0] != 'undefined' && summary[0].supplier_type == 'Local'" class="custom-control custom-checkbox custom-control-inline move-checkbox" >
+                                        <input type="checkbox" class="custom-control-input" id="auto-pi-create" v-model="fields.auto_pi">
+                                        <label class="custom-control-label control-labelbox text-red" for="auto-pi-create" style="padding-left:22px;">Generate auto PI & send to store</label>
                                     </div>
                                 </div>
                                 <div class='col-xs-12 col-sm-2 pr0'>
@@ -1060,6 +1059,17 @@
                     $.notify("The booking value can't zero!", 'error');
                     flag = 1;
                 }
+                // console.log(this.fields.auto_pi);
+                if(flag === 0){
+                    if(typeof this.fields.auto_pi != 'undefined' && this.fields.auto_pi != '' && this.fields.auto_pi === true){
+                        if (confirm("Are you sure you want to create auto PI?")) {
+                            flag = 0;
+                        }else{
+                            flag = 1;
+                        }
+                    }
+                }
+                
                 if(flag === 0){
                     $('.app-loader').show();
                     this.fields.data = this.getdata;

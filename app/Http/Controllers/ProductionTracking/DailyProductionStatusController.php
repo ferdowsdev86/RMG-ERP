@@ -1225,7 +1225,7 @@ class DailyProductionStatusController extends Controller
         if(count($asIds) > 0){
             $tableName = get_att_table($request->unit);
             $attdata = DB::table($tableName)
-                ->select('as_id', 'in_time', 'out_time', 'break_minute')
+                ->select('as_id', 'in_time', 'out_time', 'break_minute', 'shift_start')
                 ->where('in_date', $request->in_date)
                 ->whereIn('as_id', $asIds)
                 ->get()
@@ -1234,6 +1234,7 @@ class DailyProductionStatusController extends Controller
         // dd($attdata);
         $getAtt = collect($getAtt)->map(function($q)use($designation, $attdata){
             $empAtt = $attdata[$q->as_id]??'';
+            
             $q->in_time = $empAtt->in_time??$q->in_time;
             if($q->out_time != '' && $q->out_time != null){
                 $addOutTime = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->addMinutes(20);
@@ -1250,9 +1251,15 @@ class DailyProductionStatusController extends Controller
             $q->other_hours = 0;
             if($q->out_time != '' && $q->out_time != null){
                 if($q->out_time > date('Y-m-d H:i:s', strtotime('+ 10 minutes', strtotime($q->in_time)))){
-                    $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
+                    if($empAtt->shift_start > $q->in_time){
+                        $to = Carbon::createFromFormat('Y-m-d H:s:i', $empAtt->shift_start);
+                    }else{
+                        $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->in_time);
+                    }
+                    // $to = Carbon::createFromFormat('Y-m-d H:s:i', $q->defult_intime);
                     // $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time);
                     $from = Carbon::createFromFormat('Y-m-d H:s:i', $q->out_time)->subMinutes($q->break_minute);
+                    
                     // $q->hours = $to->diffInHours($from);
                     $toMinutes = $to->diffInSeconds($from);
                     $minexp  = explode('.', ($toMinutes/3600));
@@ -1264,6 +1271,7 @@ class DailyProductionStatusController extends Controller
                     $q->out_time = null;
                 }
             }
+            
             if(date('Y-m-d') > $q->in_date && $q->hours == 0){
                 $q->hours = 8;
             }
@@ -1289,8 +1297,8 @@ class DailyProductionStatusController extends Controller
             $q->group_key = $q->group_key.'-'.$q->as_id;
             return $q;
         })->sortByDesc('group_key');
-        // dd($getAtt);
         $data['totalOperatorHours'] = numberToTimeClockFormat(collect($getAtt)->sum('operator_hours'))??0;
+        // dd($data['totalOperatorHours']);
         $data['totalOtherHours'] = numberToTimeClockFormat(collect($getAtt)->sum('other_hours'))??0;
         $data['totalHours'] = numberToTimeClockFormat(collect($getAtt)->sum('hours'))??0;
         $data['total_emp'] = collect($getAtt)->groupBy('as_id')->count();

@@ -43,14 +43,14 @@
                             <template v-else>
                                 <div class="row">
                                     <div class="col-2">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <v-select class="select-data" v-model="inputField.type"
                                                 :options="['Internal', 'External']" placeholder="Choose Type..."></v-select>
                                             <label for="type"> Type </label>
                                         </div>
                                     </div>
                                     <div class="col-2">
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-float-label">
                                             <input type="file" class="form-control"
                                                     style="line-height: 17px; margin-bottom: 0px;"
                                                     @change="onFileChange($event)" id="files" ref="files"
@@ -59,7 +59,7 @@
                                         </div>
                                     </div>
                                     <div class="col-4 pb-0" v-if="inputField.type == 'External'">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group mb-0 pb-0 has-float-label has-required">
                                             <v-select v-model="inputField.cnf_agent_id" :options="agents" id="supplier_id"
                                                     label="name" :reduce="(sup) => parseInt(sup.id)"
                                                     placeholder="Select Please..."></v-select>
@@ -67,7 +67,7 @@
                                         </div>
                                     </div>
                                     <div class="col-2 pb-0" v-if="inputField.type == 'External'">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group mb-0 pb-0 has-float-label has-required">
                                             <v-select v-model="inputField.epz_id" :options="epzs" id="epz_id"
                                                     label="name" :reduce="(epz) => parseInt(epz.id)"
                                                     placeholder="Select Please..."></v-select>
@@ -75,21 +75,22 @@
                                         </div>
                                     </div>
                                     <div class="col-2 pb-0" v-if="inputField.type == 'External'">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group mb-0 pb-0 has-float-label has-required">
                                             <input type="date" class="form-control" v-model="inputField.bill_of_date" id="bill_of_date"/>
                                             <label for="bill_of_date">Bill/Invoice Date</label>
                                         </div>
                                     </div>
+
                                 </div>
                                 <div class="row">
                                     <div class="col-md-2 col-sm-4">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <input type="text" class="form-control text-right" id="package_qty" v-model="inputField.file_no" readonly>
                                             <label for="import_master_id" >File No.</label>
                                         </div>
                                     </div>
                                     <!-- <div class="col-md-2 col-sm-4" v-else>
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <v-select v-model="inputField.file_id" :filterable="false" @input="setFileData()"
                                                 :options="files" label="file_no" :reduce="file => file.file_id" @search="onSearch"
                                                 id="file_no" placeholder="Type to search File No. ...">
@@ -101,13 +102,13 @@
                                         </div>
                                     </div> -->
                                     <div class="col-md-2 col-sm-4" v-if="inputField.id">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <input type="text" class="form-control text-right" id="bl_no" v-model="inputField.bl_no" readonly>
                                             <label for="bl_no" >BL No.</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 col-sm-4" v-else>
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <v-select v-model="inputField.import_master_id" :filterable="false" @input="setConsignmentData()"
                                                 :options="consignments" label="bl_no" @search="onSearch"
                                                 :reduce="consignment => consignment.import_master_id" id="import_master_id"
@@ -121,31 +122,43 @@
                                     </div>
 
                                     <div class="col-md-2 col-sm-4">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <input type="text" class="form-control text-right" id="bl_date"
                                                 v-model="inputField.bl_date" readonly>
                                             <label for="bl_date">BL Date</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 col-sm-4">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <input type="text" class="form-control text-right" id="ctns"
                                                 v-model="inputField.package" readonly>
                                             <label for="ctns">CTNS</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 col-sm-4">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <input type="text" class="form-control text-right" id="pkg_value"
                                                 v-model="inputField.pkg_value" readonly>
                                             <label for="pkg_value">INV Value US $</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 col-sm-4">
-                                        <div class="form-group has-required has-float-label">
+                                        <div class="form-group mb-0 pb-0 has-required has-float-label">
                                             <input type="text" class="form-control" id="bill_no"
                                                 v-model="inputField.bill_no">
                                             <label for="bill_no">{{ inputField.type == 'Internal' ? 'BE No.' : 'Bill/Invoice No.' }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-2 pb-0" v-if="inputField.type == 'External'">
+                                        <div class="form-group mb-0 pb-0 has-float-label">
+                                            <input type="text" class="form-control text-right" v-model="inputField.exchange_rate" id="exchange_rate"/>
+                                            <label for="exchange_rate">Exchange Rate</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-10 pb-0" v-if="inputField.type == 'External'">
+                                        <div class="form-group mb-0 pb-0 has-float-label">
+                                            <input type="text" class="form-control" v-model="inputField.remarks" id="remarks"/>
+                                            <label for="remarks">Remarks</label>
                                         </div>
                                     </div>
 
@@ -306,6 +319,7 @@
                                             </tfoot>
                                         </table>
                                     </div>
+
                                 </div>
                             </template>
                         </div>
@@ -357,6 +371,8 @@ export default {
                 pkg_value: '',
                 bill_no: '',
                 bill_type:'',
+                remarks:'',
+                exchange_rate:'',
                 internal: {
                     miscellaneous_account_id: null,
                     category_groups: [],
@@ -454,6 +470,8 @@ export default {
                         this.inputField.bill_type= bill.bill_type;
                         this.inputField.cnf_agent_id= bill.cnf_agent_id;
                         this.inputField.epz_id= bill.epz_id;
+                        this.inputField.remarks= this.fields.remarks;
+                        this.inputField.exchange_rate= this.fields.exchange_rate;
 
                         if(this.inputField.type === 'Internal')
                         {

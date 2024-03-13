@@ -38,7 +38,9 @@ class Quotations extends Model
         'tpm_user_id',
         'pm_approved_date',
         'tpm_approved_date',
-        'management_remarks'
+        'management_remarks',
+        'created_by',
+        'updated_by'
     ];
 
     public function relSuppliers()

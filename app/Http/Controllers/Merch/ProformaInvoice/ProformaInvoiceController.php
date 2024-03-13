@@ -71,7 +71,7 @@ class ProformaInvoiceController extends Controller
         $developer = auth()->user()->hasRole("Developer");
         $data = DB::table("cm_pi_master as a")
             // ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
-            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", 'a.mr_buyer_b_id', "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.created_by', 'a.c_n_b_comment',"a.ship_mode", 'a.lc_amend_path',
+            ->select(["a.id", 'a.create_status', 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", 'a.mr_buyer_b_id', "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", 'a.sent_date', "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.created_by', 'a.c_n_b_comment',"a.ship_mode", 'a.lc_amend_path',
                 DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),"a.tt_foc_type","a.tt_approval_status","a.tt_payment_type"
                 /*DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),*/
@@ -424,7 +424,7 @@ class ProformaInvoiceController extends Controller
                 }
                 $piEClass = "disabled-color";
                 $piEDisble = "disabled";
-                if (!in_array($data->status, [1,3])) {
+                if (!in_array($data->status, [1,3]) || ($data->status == 3 && $data->create_status == 2)) {
                     $piEditFlag = 0;
                     if($data->block_status == 1){
                         if($data->approval != 2 || $data->status == 2){
@@ -481,7 +481,7 @@ class ProformaInvoiceController extends Controller
                         $data->id .
                         ')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
                 }
-                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && $data->tt_foc_type != 1 && ($data->status != 1 && $data->btb_status != 1)) {
+                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && $data->tt_foc_type != 1 && ($data->status != 1 && $data->btb_status != 1 && $data->status != 3)) {
                     $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" onClick="rollBackPI(' . $data->id . ')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
                 } else {
                     $return .= '<a class="dropdown-item btn btn-md popover-text disabled-color" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" disabled style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
@@ -492,7 +492,7 @@ class ProformaInvoiceController extends Controller
                 }
                 $sentFlag = 0;
                 if (($sc_id != "" || $data->pi_type != 0) && $send_to_commercial_or_store) {
-                    if ($data->status != '1' && $data->status != '3' && $data->status != '6') {
+                    if ($data->status != '1' && $data->status != '6') {
                         if($data->block_status == 1){
                             if($data->approval != 1){
                                 $sentFlag = 1;

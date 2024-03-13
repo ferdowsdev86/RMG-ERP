@@ -363,7 +363,13 @@
                     <label for="piDate"> Shipment Date</label>
                 </div>
             </div>
-            <div class="col-xs-12 col-sm-2 pr0">
+            <div class='col-sm-2' v-if="typeof fields.supplier_type != 'undefined' && fields.supplier_type == 'Local'">
+                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
+                    <input type="checkbox" class="custom-control-input" id="auto-pi-create" v-model="fields.auto_pi">
+                    <label class="custom-control-label control-labelbox text-red" for="auto-pi-create" style="padding-left:22px;">Generate auto PI & send to store</label>
+                </div>
+            </div>
+            <div class="pr0" :class="typeof fields.supplier_type != 'undefined' && fields.supplier_type == 'Local'?'col-sm-12 pull-right':'col-sm-2'">
                 <div class="submit-invoice invoice-save-btn pull-right">
                     <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
                         class="fa fa-save"></i> Save
@@ -406,12 +412,27 @@ export default {
             if (this.qtyFlag) {
                 $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
             } else {
-                this.bookingInfo.totalBookingQty = this.totalBookingQty
-                this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty
-                this.bookingInfo.totalBookingValue = this.final_total_booking_value
-                this.bookingInfo.singleBoms = this.singleBoms
-                this.bookingInfo.zipper_uom = this.fields.zipper_uom
-                this.$emit("submitForm", this.bookingInfo);
+                let flag = 0;
+                if(flag === 0){
+                    if(typeof this.fields.auto_pi != 'undefined' && this.fields.auto_pi != '' && this.fields.auto_pi === true){
+                        if (confirm("Are you sure you want to create auto PI?")) {
+                            flag = 0;
+                        }else{
+                            flag = 1;
+                        }
+                    }
+                }
+                if(flag === 0){
+                    this.bookingInfo.totalBookingQty = this.totalBookingQty
+                    this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty
+                    this.bookingInfo.totalBookingValue = this.final_total_booking_value
+                    this.bookingInfo.singleBoms = this.singleBoms
+                    this.bookingInfo.zipper_uom = this.fields.zipper_uom
+                    this.$emit("submitForm", this.bookingInfo);
+                }else{
+                    $.notify("Something wrong, please try again", 'error');
+                }
+                
             }
 
         },

@@ -213,10 +213,10 @@
                                                             class="btn btn-xs btn-primary text-white"
                                                             @click="confirmBillAudit(row,  options.responseData.indexOf(row))"><i
                                                                 class="fa fa-paper-plane-o bigger-120"></i></a>
-                                                        <a v-if="parseInt(row.status) === 1"
+                                                        <a v-else-if="parseInt(row.status) === 1"
                                                             class="btn btn-xs btn-success text-white"><i
                                                                 class="fa fa-check-circle-o bigger-120"></i></a>
-                                                        <a v-if="parseInt(row.status) === 2"
+                                                        <a v-else-if="parseInt(row.status) === 2"
                                                             class="btn btn-xs btn-danger text-white"><i
                                                                 class="fa fa-times-circle-o bigger-120"></i></a>
                                                         <a @click="viewBillAudit(row,  options.responseData.indexOf(row))"

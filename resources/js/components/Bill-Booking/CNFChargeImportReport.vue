@@ -144,10 +144,16 @@
                                             <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.billData.package }}</b></td>
                                         </tr>
                                         <tr>
-                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">BL Date</b></td>
-                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_date }}</b></td>
-                                            <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">INV Value:</b></td>
-                                            <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">$ {{ item.billData.pkg_value }}</b></td>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"><b style="font-size: 13px;">BL Date</b></td>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"><b style="font-size: 13px;">: {{ item.billData.bill_date }}</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"><b style="font-size: 13px;">INV Value:</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;border-bottom: 1px solid white;"><b style="font-size: 13px;">$ {{ item.billData.pkg_value }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Exchange Rate</b></td>
+                                            <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.exchange_rate }}</b></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;"></td>
+                                            <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;"></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -192,6 +198,10 @@
 
                                     </tfoot>
                                 </table>
+                                <div class="col-md-12">
+                                    <b>Remarks:</b>
+                                    <p>{{ item.remarks }}</p>
+                                </div>
                             </template>
                           </div>
 

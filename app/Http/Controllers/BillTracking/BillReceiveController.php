@@ -1091,6 +1091,8 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'subject_id' => $bill_master->id,
                     'subject_type' => 'App\Models\Commercial\CFImportBillMaster',
+                    'exchange_rate' => $input->exchange_rate,
+                    'remarks' => $input->remarks,
                     'supplier_id' => $input->cnf_agent_id,
                     'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : ''
                 ];

@@ -453,6 +453,8 @@
             });
         });
     }
-
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
 </script>
 @endsection

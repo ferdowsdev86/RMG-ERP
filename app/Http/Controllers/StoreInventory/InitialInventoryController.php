@@ -802,7 +802,7 @@ class InitialInventoryController extends Controller
                 })->values()->all();
                 $pi_data = [];
                 $getItemsData = collect($item_wise_pi_data)->groupBy('item_group');
-                
+
                 $dependsOn = collect($item_wise_pi_data)->pluck('depends_on')->first()??0;
                 $itemName = collect($item_wise_pi_data)->pluck('item_name')->first()??'';
                 // ['Zipper', 'Hidden Zipper','Drawcord','Draw Cord', 'Thread','D-core'];
@@ -1064,7 +1064,7 @@ class InitialInventoryController extends Controller
                         // }
                     }
                 }
-                
+
                 $pi_data = collect($pi_data);
             }
             // dd($pi_data);
@@ -1083,7 +1083,7 @@ class InitialInventoryController extends Controller
 
             $item_color_article = collect($art_segregate_pi_data)->sortBy('reference_clr_name')->groupBy(['mr_cat_item_id', 'clr_id', 'article_id', 'unit_price']);
             $item_color_article_data = [];
-            
+
             foreach ($item_color_article as $item_id => $item) {
                 foreach ($item as $clr_id => $color) {
                     foreach ($color as $art_id => $article) {
@@ -1147,7 +1147,7 @@ class InitialInventoryController extends Controller
                 ->leftJoin('mr_supplier as c', 'a.mr_supplier_id', 'c.sup_id')
                 ->select('a.*', 'b.hr_unit_short_name', 'c.sup_name', DB::raw("DATE_FORMAT(a.created_at, '%M-%Y') monthyear"))
                 ->where('a.id', $gate_id)->first();
-            
+
             $inspection_master = DB::table('mbm_store_inventory.st_inspection_master')->where('gi_id', $gate_id)->first();
 
             $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric as a')
@@ -1465,7 +1465,7 @@ class InitialInventoryController extends Controller
                 )
                 ->where([['a.gate_in_id', $gate_id], ['acc.received_qty', '>', 0]])
                 ->get();
-            
+
             $items = collect($items)->map(function ($q) {
                 $q->pi_qty = $q->direct_status == '1' ? $q->import_child_pi_qty : $q->pi_qty;
                 $q->depends_on = $q->direct_status == '1' ? $q->g_depends_on : $q->p_depends_on;
@@ -1572,7 +1572,7 @@ class InitialInventoryController extends Controller
                     )
                     ->get();
             }
-           
+
             // dd(collect($size_data)->where('import_child_item_details_id',83));
 
             $st_accessories_details_data = DB::table('mbm_store_inventory.st_accessories_details')
@@ -1683,7 +1683,7 @@ class InitialInventoryController extends Controller
 
                     $item->size_details = $size_details;
                 } else {
-                    
+
                     if ($item->depends_on == 1 || $item->depends_on == 2 || $item->depends_on == 3 || $item->depends_on == 5) {
                         if ($items->first()->direct_status == "1") {
                             if(in_array($item->depends_on, [1,3,5]) && $item->clr_id != '' && $item->clr_id != '0'){
@@ -1704,7 +1704,7 @@ class InitialInventoryController extends Controller
                                     return $s;
                                 });
                             }
-                            
+
                         }else{
                             $newSizeDetails = collect($size_data)->where('import_child_item_details_id', $item->import_child_details_id)->map(function ($s) {
                                 $s->receive_qty = optional($s)->receive_qty ? optional($s)->receive_qty : 0;
@@ -1747,7 +1747,7 @@ class InitialInventoryController extends Controller
                         $item->rowSpan = count($size_data);
                     }
                 }
-                
+
                 $item->total_pi_qty = isset($item->size_details) && count($item->size_details) > 0?collect($item->size_details)->sum('pi_qty')??0:0;
                 $item->total_receive_pi_qty = isset($item->size_details) && count($item->size_details) > 0?collect($item->size_details)->sum('receive_qty')??0:0;
             }
@@ -2213,7 +2213,7 @@ class InitialInventoryController extends Controller
                 $item = item_by_id();
                 $summary_date = DB::table('mbm_store_inventory.st_accessories_inspection as a')
                 ->leftJoin('mbm_store_inventory.st_accessories_details as b', 'a.id', 'b.st_acc_inspection_id')->select('a.id as st_acc_inspection_id', 'a.gi_child_id', 'a.inspection_id', 'b.receive_qty', 'b.stl_id', 'b.order_id', 'b.mr_cat_item_id', 'b.tape_id', 'b.shade_id', 'b.clr_id', 'b.id as st_acc_dtl_id', 'b.po_id')->where('b.gate_in_id', $request->data[0]['gate_in_id'])->get();
-                
+
                 collect($summary_date)->map(function ($q) use ($item) {
                     $q->item_name = $item[$q->mr_cat_item_id]->item_name ?? null;
                     if ($q->item_name == 'Thread' || $q->item_name == 'Zipper' || $q->item_name == 'Hidden Zipper' || $q->item_name == 'Drawcord' || $q->item_name == 'D-CORE') {
@@ -2262,7 +2262,7 @@ class InitialInventoryController extends Controller
                         ]
                     );
                     DB::table('mbm_store_inventory.st_accessories_details')->where('id', $value->st_acc_dtl_id)->update(['st_acc_inspection_sum_id' => $st_acc_ins_sum->id]);
-                    
+
                 }
                 /*foreach ($summary as $gi_child_id => $gi_dtl) {
                     foreach ($gi_dtl as $stl_id => $style) {
@@ -3605,7 +3605,6 @@ class InitialInventoryController extends Controller
             }else{
                 $data['message'] = 'Failed to save data!';
             }
-
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -4059,7 +4058,9 @@ class InitialInventoryController extends Controller
                         ->get())->groupBy('source')->map(function($q){
                             return number_format(collect($q)->where('debit_credit','D')->sum('amount') - collect($q)->where('debit_credit','C')->sum('amount'),2,'.','');
                         });
-
+                        $lc_commission = Entry::where('subject_id',$cm_bank_acpt_id)
+                        ->where('subject_type','lc_commission')->orderBy('id')->first();
+                        $lc_commission_amount = $lc_commission ? $lc_commission->debit : 0;
                         $insurance_charges = collect(DB::table('mbmcomm.btb_child_insurance as bci')
                         ->join('pms.entry_items as ei','bci.id','ei.source')
                         ->where([['ei.chart_of_account_id',$default_coa['git_ins_pre_acc_id']],['ei.type','git_lc_insurance']])
@@ -4087,7 +4088,7 @@ class InitialInventoryController extends Controller
                         // });
 
                         $bill_types = $provision_data;
-     
+
                         $systemCurrency = systemCurrency();
                         $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'),$import_git_bank->exchange_rate_id);
                         $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
@@ -4099,7 +4100,8 @@ class InitialInventoryController extends Controller
 
                             foreach ($item->pi_items as $pi_item) {
                                 $amend_id = isset($pi_btb_amend[$pi_item->cm_pi_master_id]) ? $pi_btb_amend[$pi_item->cm_pi_master_id] : '';
-                                $pi_lc_charge = $amend_id ? (isset($lc_charges[$amend_id]) ? $lc_charges[$amend_id] : 0) : 0;
+                                $pi_lc_charge = $amend_id ? (isset($lc_charges[$amend_id]) ? $lc_charges[$amend_id]+$lc_commission_amount : 0) : 0;
+
                                 $pi_insurance_charge = $amend_id ? (isset($insurance_charges[$amend_id]) ? $insurance_charges[$amend_id] : 0) : 0;
 
                                 $pi_item_price = number_format($pi_item->value * $exchangeRate,2,'.','');
@@ -4242,7 +4244,7 @@ class InitialInventoryController extends Controller
                     $data['message'] = 'This is not foreign challan!';
                 }
             }
-            // dd('ok');
+            dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

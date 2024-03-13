@@ -24,7 +24,8 @@ class SupplierLedgers extends Model
         'payment_details',
         'notes',
         'bank_account_id',
-        'supplier_type'
+        'supplier_type',
+        'entry_id'
     ];
 
     protected $dates = [

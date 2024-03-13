@@ -396,12 +396,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as' => 'quotations.index',
             'uses' => 'QuotationController@index'
         ]);
-        // Route::get('edit/{id}', [
-        //     'uses' => 'QuotationController@edit'
-        // ]);
-        // Route::post('update', [
-        //     'uses' => 'QuotationController@update'
-        // ]);
+        Route::get('edit/{id}', [
+            'uses' => 'QuotationController@edit'
+        ]);
+        Route::post('update', [
+            'uses' => 'QuotationController@update'
+        ]);
 
         Route::get('quotation-items/{id}','QuotationController@quotationItems');
 

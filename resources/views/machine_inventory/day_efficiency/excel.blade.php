@@ -1,5 +1,126 @@
 @php
     $data = $export['value'];
+
+    function lineEfficiency($lineData, $isNumberFormat = true) {
+        $lineData = $lineData->toArray();
+        $lineEfficiency = 0;
+        for ($i = 0; $i <= count($lineData) - 1; $i++) {
+            for ($j = 0; $j <= count($lineData[$i]) - 1; $j++) {
+                $lineEfficiency += calculatePoEfficiency($lineData[$i][$j], false);
+            }
+        }
+
+        if ($isNumberFormat) {
+            return number_format($lineEfficiency, 2, '.', ',');
+        }
+
+        return $lineEfficiency;
+    }
+
+    function calculatePoEfficiency($item, $isNumberFormat = true) {
+        $productionQty = is_null($item['out_d_p_prod_qty']) || (int)$item['out_d_p_prod_qty'] == 0 ? 0 : (int)$item['out_d_p_prod_qty'];
+
+        $productionSmv = is_null($item['production_smv']) || (float)$item['production_smv'] == 0.0 ? 0.0 : (float)$item['production_smv'];
+
+        $sah = ($productionQty * $productionSmv) / 60;
+
+        $efficiency = $item['total_man_hrs'] > 0 ? ($sah / $item['total_man_hrs']) * 100: 0.0;
+
+        if ($isNumberFormat) {
+            return number_format($efficiency, 2, '.', ',');
+        }
+
+        return $efficiency;
+    }
+
+    function poSah($item, $isNumberFormat = true) {
+        $productionQty = is_null($item['out_d_p_prod_qty']) || (int)$item['out_d_p_prod_qty'] == 0 ? 0 : (int)$item['out_d_p_prod_qty'];
+
+        $productionSmv = is_null($item['production_smv']) || (float)$item['production_smv'] == 0.0 ? 0.0 : (float)$item['production_smv'];
+
+        $sah = ($productionQty * $productionSmv) / 60;
+
+        if ($isNumberFormat) {
+            return number_format($sah, 2, '.', ',');
+        }
+
+        return $sah;
+    }
+
+
+    function totalDayWorkingHrs($data, $isNumberFormat = true) {
+        $dayWorkingHours = [];
+        $count = 0;
+
+        $data = $data->toArray();
+        collect($data)->map(function ($lineScope) use (&$dayWorkingHours, &$count) {
+            collect($lineScope)->map(function ($orderScope) use (&$dayWorkingHours, &$count) {
+                collect($orderScope)->map(function ($poScope) use (&$dayWorkingHours, &$count) {
+                    if (isset($poScope['day_working_hour'])) {
+                        $dayWorkingHours[$poScope['hr_line_id']] = (float)$poScope['day_working_hour'];
+                    }
+                });
+            });
+        });
+
+        $_totalDayWorkingHrs = array_sum($dayWorkingHours) / count($dayWorkingHours);
+        
+        if ($isNumberFormat) {
+            return number_format($_totalDayWorkingHrs, 2, '.', ',');
+        }
+
+        return $_totalDayWorkingHrs;
+    }
+
+    function avgCostingSMV($data, $isNumberFormat = true) {
+        $_totalCostingSMV = 0;
+        $count = 0;
+        collect($data)->map(function ($lineScope) use (&$_totalCostingSMV, &$count) {
+            collect($lineScope)->map(function ($orderScope) use (&$_totalCostingSMV, &$count) {
+                collect($orderScope)->map(function ($poScope) use (&$_totalCostingSMV, &$count) {
+                    if (isset($poScope['stl_smv'])) {
+                        $_totalCostingSMV += (float)$poScope['stl_smv'];
+                        $count++;
+                    }
+                });
+            });
+        });
+        
+        $_totalCostingSMV = $_totalCostingSMV / $count;
+        
+        if ($isNumberFormat) {
+            return number_format($_totalCostingSMV, 2, '.', ',');
+        }
+
+        return $_totalCostingSMV;
+    }
+
+    function avgSewingSMV($data, $isNumberFormat = true) {
+        $_totalSewingSMV = 0;
+        $count = 0;
+        collect($data)->map(function ($lineScope) use (&$_totalSewingSMV, &$count) {
+            collect($lineScope)->map(function ($orderScope) use (&$_totalSewingSMV, &$count) {
+                collect($orderScope)->map(function ($poScope) use (&$_totalSewingSMV, &$count) {
+                    if (isset($poScope['production_smv'])) {
+                        $_totalSewingSMV += (float)$poScope['production_smv'];
+                        $count++;
+                    }
+                });
+            });
+        });
+        
+        $_totalSewingSMV = $_totalSewingSMV / $count;
+        
+        if ($isNumberFormat) {
+            return number_format($_totalSewingSMV, 2, '.', ',');
+        }
+
+        return $_totalSewingSMV;
+    }
+    // function getTotalSah($data) {
+    //     dump($data);
+    // }
+    // getTotalSah($data)
 @endphp
 @foreach ($data as $line_index => $line_data)
 @php
@@ -47,8 +168,8 @@
             <th style="text-align: center;  border: solid;"><b>MBM Order No.</b></th>
             <th style="text-align: center;  border: solid;"><b>PO NO</b></th>
             <th style="text-align: center;  border: solid;"><b>Color</b></th>
-            <th style="text-align: center;  border: solid;"><b>Sewing SMV</b></th>
             <th style="text-align: center;  border: solid;"><b>Costing SMV</b></th>
+            <th style="text-align: center;  border: solid;"><b>Sewing SMV</b></th>
             <th style="text-align: center;  border: solid;"><b>Plan MP</b></th>
             <th style="text-align: center;  border: solid;"><b>Plan Target</b></th>
             <th style="text-align: center;  border: solid;"><b>Plan WH</b></th>
@@ -107,6 +228,7 @@
         $totalProductionSMVCount = 0;
         $totalPlanWorkingHrs = [];
         $totalPlanTargetEfficiency = 0;
+        $totalAchieveTargetEfficiency = 0;
 
         $totalCM = 0;
         $totalMO = [];
@@ -148,8 +270,11 @@
         // $totalDayManHr += $item['total_man_hrs'];
         if (!is_null($item['out_d_p_prod_qty']) && (int)$item['out_d_p_prod_qty'] > 0) {
             $daySah[] = [
+                'hr_line_name' => $item['hr_line_name'],
+                'hr_line_id' => $item['hr_line_id'],
+                'total_man_hrs' => $item['total_man_hrs'],
                 'out_d_p_prod_qty' => $item['out_d_p_prod_qty'],
-                'stl_smv' => $item['stl_smv']
+                'production_smv' => $item['production_smv']
             ];
         }
         
@@ -204,7 +329,7 @@
             <td style="text-align: center;  border: solid;">{{ $item['mo'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['helper'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['iron_man'] }}</td>
-            <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ $item['total_man_power'] }}</td>
+            <td style="text-align: center;  border: solid; vertical-align: middle;" rowspan="{{$total_child}}">{{ $item['total_man_power'] }}</td>
             <td style="text-align: center;  border: solid;">{{$item['number_worker'] - $item['total_man_power']}}</td>
             <td style="text-align: center;  border: solid;">{{ $item['day_working_hour'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['in_d_p_prod_qty'] }}</td>
@@ -213,10 +338,10 @@
             </td>
             <td style="text-align: center;  border: solid;">{{ $item['sewing_start_date'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['running_days'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['total_man_hrs'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', ',')  }}</td>
-            <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', ',')  }}%</td>
-            <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ number_format($avg_effeciency, 2, '.', ',') ?? 0  }}%</td>
+            <td style="text-align: center;  border: solid; vertical-align: middle;" rowspan="{{$total_child}}">{{ $item['total_man_hrs'] }}</td>
+            <td style="text-align: center;  border: solid;">{{ poSah($item) }}</td>
+            <td style="text-align: center;  border: solid;">{{ calculatePoEfficiency($item) }}% </td>
+            <td style="text-align: center;  border: solid; vertical-align: middle;" rowspan="{{$total_child}}">{{lineEfficiency($line_data)}}%</td>
             <td style="text-align: center;  border: solid;">{{$item['cpm'] }}</td>
             <td style="text-align: center;  border: solid;">{{number_format((float) $item['line_cost_as_per_cpm'], 2, '.', '') }}</td>
             <td style="text-align: center;  border: solid;">{{ number_format((float) ($item['out_d_p_prod_qty']*$item['cm']), 2, '.', ',')}}</td>
@@ -256,9 +381,9 @@
             </td>
             <td style="text-align: center;  border: solid;">{{ $item['sewing_start_date'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['running_days'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['total_man_hrs'] }}</td>
-            <td style="text-align: center;  border: solid;">{{ number_format((float)($item['out_d_p_prod_qty']*$item['stl_smv'] / 60), 2, '.', ',')  }}</td>
-            <td style="text-align: center;  border: solid;">{{number_format((float)$item['efficiency_percentage'], 2, '.', ',')  }}%</td>
+            {{-- <td style="text-align: center;  border: solid;">{{ $item['total_man_hrs'] }}</td> --}}
+            <td style="text-align: center;  border: solid;">{{ poSah($item) }}</td>
+            <td style="text-align: center;  border: solid;">{{ calculatePoEfficiency($item) }}%</td>
             {{-- <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ $total_child > 0 ? number_format((float)$avg_effeciency/$total_child, 2, '.', '') : 0  }}%</td> --}}
             <td style="text-align: center;  border: solid;">{{$item['cpm'] }}</td>
             <td style="text-align: center;  border: solid;">{{number_format((float) $item['line_cost_as_per_cpm'], 2, '.', ',') }}</td>
@@ -278,22 +403,29 @@
             $totalPlanSah = collect($planSah)->sum('sah');
 
             foreach($daySah as $dk => $sah) {
-                $daySah[$dk]['sah'] = ((float)$sah['stl_smv'] * (float)$sah['out_d_p_prod_qty']) / 60;
+                $daySah[$dk]['sah'] = ((float)$sah['production_smv'] * (float)$sah['out_d_p_prod_qty']) / 60;
             }
-            $totalSah = collect($daySah)->sum('sah');
+            // dd($daySah);
+            $totalAchieveSah = collect($daySah)->filter(function($item) {
+                return $item['hr_line_id'] != '406' && (float)$item['total_man_hrs'] > 0 ? true : false;
+            })->sum('sah');
+            // $totalPlanSah = collect($daySah)->filter(function($item) {
+            //     return $item['hr_line_id'] != '406' && (float)$item['total_man_hrs'] > 0 ? true : false;
+            // })->sum('sah');
 
             // calculate total sewing smv
             $totalSewingSMV = $totalSah * 60 / $totalOutput;
 
             // calculate total plan target efficiency
-            $totalPlanTargetEfficiency += $totalSah / $totalManHr * 100;
+            $totalAchieveTargetEfficiency += $totalAchieveSah / $totalDayManHr * 100;
+            $totalPlanTargetEfficiency += $totalPlanSah / $totalManHr * 100;
 
             
         @endphp
         <tr>
             <td colspan="8" style="text-align: left; border: solid; font-weight: 700;">Total</td>
-            <td style="text-align: center; border: solid; font-weight: 700;">{{ number_format($totalSewingSMV, 0, '.', ',') }}</td>
-            <td style="text-align: center; border: solid; font-weight: 700;">{{ number_format($totalProductionSMV / $totalProductionSMVCount, 0, '.', ',') }}</td>
+            <td style="text-align: center; border: solid; font-weight: 700;">{{ avgCostingSMV($data) }}</td>
+            <td style="text-align: center; border: solid; font-weight: 700;">{{ avgSewingSMV($data) }}</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalMP, 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalTarget, 0, '.', ',') }}</td>
             <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format(array_sum($totalPlanWorkingHrs) / count($totalPlanWorkingHrs), 2, '.', ',') }}</td>
@@ -306,16 +438,16 @@
             <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format(array_sum($totalIM), 0, '.', ',') }}</td>
             <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format(array_sum($totalManPower), 0, '.', ',') }}</td>
             <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format($totalNumberOfWorkers / $totalManPowers, 2, '.', ',') }}</td>
-            <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format(array_sum($totalDayWorkingHrs) / count($totalDayWorkingHrs), 2, '.', ',') }}</td>
+            <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format(totalDayWorkingHrs($data), 2, '.', ',') }}</td>
             <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format($totalInputQtys, 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalInput, 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalOutput, 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalWip, 0, '.', ',') }}</td>
             <td colspan="1" style="border: solid;">&nbsp;</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalDayManHr, 2, '.', ',') }}</td>
-            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalSah, 2, '.', ',') }}</td>
-            <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format($totalSah / array_sum($totalManPower) , 2, '.', ',') }}</td>
-            <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format($totalSah / array_sum($totalManPower) , 2, '.', ',') }}</td>
+            <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalAchieveSah, 2, '.', ',') }}</td>
+            <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format($totalAchieveSah / $totalDayManHr * 100 , 2, '.', ',') }}%</td>
+            <td style="border: solid; text-align: center; font-weight: 700;">{{ number_format($totalAchieveSah / $totalDayManHr * 100 , 2, '.', ',') }}%</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalCpm, 2, '.', ',') }}</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalCostCpm, 2, '.', ',') }}</td>
             <td style="text-align: center;  border: solid; font-weight: 700;">{{ number_format($totalEarnCpm, 2, '.', ',') }}</td>

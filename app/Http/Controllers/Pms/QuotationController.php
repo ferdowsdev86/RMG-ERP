@@ -746,14 +746,16 @@ class QuotationController extends Controller
                 'exchangeRate.currency',
                 'relQuotationItems.relProduct.productUnit',
                 'relQuotationItems.relProduct.category.category',
-                'relQuotationItems.relProduct.attributes.attributeOption.attribute'
+                'relQuotationItems.relProduct.attributes.attributeOption.attribute',
             ])
             ->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['pending', 'pre-processing'] : ['pending', 'pre-processing']))
             ->where('request_proposal_id',$request_proposal_id)
             ->orderby('gross_price','asc')
             ->get();
+
             $project_id = isset(collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]) ?
-            collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : '';
+            collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : 0;
+
             $systemCurrency = systemCurrency();
             if (isset($quotations[0])) {
                 return view('pms.backend.pages.quotation._compare', compact('title','quotations', 'systemCurrency','project_id'));
@@ -771,6 +773,7 @@ class QuotationController extends Controller
      */
 
     public function compareStore(Request $request){
+
         if(isset($request->quotation_id[0])){
             foreach($request->quotation_id as $key => $quotation_id){
                 if(empty($request->supplier_payment_terms_id[$quotation_id])){
@@ -797,11 +800,12 @@ class QuotationController extends Controller
         DB::beginTransaction();
         try {
             $project_manager_id = '';
-            if(!empty($request->project_id))
+            if(!empty($request->project_id) && $request->project_id > 0)
             {
                 $project = Project::find($request->project_id);
                 $project_manager_id = $project ? $project->assign_to : '';
             }
+
             foreach ($request->quotation_id as $key=>$quotation_id){
                 $modal=Quotations::where([
                     'id' => $quotation_id,
@@ -829,11 +833,9 @@ class QuotationController extends Controller
                 //Notification
                 if(auth()->user()->hasRole('Purchase-Employee')){
                     $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Purchase Approval.</span>';
-
                     CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'), $message,'unread','send-to-purchase-department','');
                 }else{
                     $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Management Approval.</span>';
-
                     CreateOrUpdateNotification('',getManagerInfo('Management'), $message,'unread','send-to-manager','');
                 }
             }
@@ -889,9 +891,8 @@ class QuotationController extends Controller
                 'status' => 'active',
                 'is_po_generate' => 'no',
             ]);
-            if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin'))
-            {
-                $quotations->where([['is_approved', 'processing'],['pm_approved',1]])
+            if (auth()->user()->hasRole('PM')) {
+                $quotations->where([['pm_user_id', auth()->user()->id],['pm_approved',0]])
                 ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
                     return $query->where('is_approved', 'approved');
                 })
@@ -900,8 +901,9 @@ class QuotationController extends Controller
                     return $query->orderby('id', 'desc');
                 })
                 ->groupBy('request_proposal_id');
-            }elseif (auth()->user()->hasRole('PM') || auth()->user()->hasRole('Super Admin')) {
-                $quotations->where([['pm_user_id', auth()->user()->id],['pm_approved',0]])
+            }elseif(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Department-Head'))
+            {
+                $quotations->where([['is_approved', 'processing'],['pm_approved',1]])
                 ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
                     return $query->where('is_approved', 'approved');
                 })
@@ -1279,6 +1281,7 @@ class QuotationController extends Controller
                 'relQuotationItems.relProduct.category.category',
                 'relQuotationItems.relProduct.productUnit',
                 'relQuotationItems.relProduct.attributes.attributeOption.attribute',
+                'project_manager'
             ])
             ->where([
                 'status' => 'active',
@@ -1291,11 +1294,12 @@ class QuotationController extends Controller
             $project_id = isset(collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]) ?
             collect($quotations)->first()->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : '';
             $project = $project_id ? Project::find($project_id) : null;
-            if($slug == 'list'){
-                return view('pms.backend.pages.quotation._compare_view_list', compact('title','quotations','requestProposalId', 'systemCurrency','project','project_id'));
-            }else{
-                return view('pms.backend.pages.quotation._compare_view_grid', compact('title','quotations','requestProposalId','project'));
-            }
+            $limit_count = collect($quotations)->where('gross_price','<=',50000)->count();
+            // if($slug == 'list'){
+                return view('pms.backend.pages.quotation._compare_view_list', compact('title','quotations','requestProposalId', 'systemCurrency','project','project_id','limit_count'));
+            // }else{
+            //     return view('pms.backend.pages.quotation._compare_view_grid', compact('title','quotations','requestProposalId','project'));
+            // }
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -1379,18 +1383,22 @@ class QuotationController extends Controller
      */
 
     public function approved(Request $request){
+
         DB::beginTransaction();
         try {
             $proposal = RequestProposal::with([
                 'requestProposalDetails', 'relQuotations'
             ])
             ->findOrFail($request->request_proposal_id);
-            if($request->project_id && auth()->user()->hasRole('PM'))
+            if($request->project_id && auth()->user()->hasRole('PM') && $request->limit_count == 0)
             {
                 $approved = Quotations::whereIn('id',collect($proposal->relQuotations)->pluck('id')->all())->update(['pm_approved'=>1,'pm_approved_date'=>date('Y-m-d H:i:s')]);
                 DB::commit();
                 if($approved)
                 {
+                    foreach ($request->quotation as $key => $value) {
+                        Quotations::find($value['id'])->update(['remarks'=>$value['remarks']]);
+                    }
                     $message= '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view/'.$proposal->id.'/list?type=rfp').'" data-ttile="Request Proposal Details">Reference No:'.$proposal->reference_no.'.Watting for Management approval.</span>';
                     $users = User::role('Top Management')->get();
 
@@ -1419,10 +1427,9 @@ class QuotationController extends Controller
                 if($proposal->requestProposalDetails->count() > (isset($request->item_radios) && is_array($request->item_radios) ? count($request->item_radios) : 0)){
                     return response()->json([
                         'success' => false,
-                        'message' => "Please Chhose All ".$proposal->requestProposalDetails->count()." Products"
+                        'message' => "Please Choose All ".$proposal->requestProposalDetails->count()." Products"
                     ]);
                 }
-
                 $quotationItems = QuotationsItems::with([
                     'relQuotation'
                 ])
@@ -1436,9 +1443,19 @@ class QuotationController extends Controller
                         $quotationItem->save();
 
                         $quotationItem->relQuotation->is_approved = 'approved';
-                        $quotationItem->relQuotation->remarks = $request->remarks;
+                        if($request->project_id && auth()->user()->hasRole('PM') && $request->limit_count == 1)
+                        {
+                            $quotationItem->relQuotation->pm_approved = 1;
+                            $quotationItem->relQuotation->pm_approved_date = date('Y-m-d H:i:s');
+                        }
+                        if(auth()->user()->hasRole('Top Management'))
+                        {
+                            $quotationItem->relQuotation->management_remarks = isset($request->remarks[$quotationItem->quotation_id]) ? $request->remarks[$quotationItem->quotation_id] : '';
+                            $quotationItem->relQuotation->tpm_approved_date = date('Y-m-d H:i:s');
+                        }else{
+                            $quotationItem->relQuotation->remarks = isset($request->remarks[$quotationItem->quotation_id]) ? $request->remarks[$quotationItem->quotation_id] : '';
+                        }
                         $quotationItem->relQuotation->save();
-
                         array_push($references, $quotationItem->relQuotation->reference_no);
                         array_push($quotations, $quotationItem->relQuotation->id);
                     }
@@ -1456,7 +1473,11 @@ class QuotationController extends Controller
                         }
                     }
                 }
-
+                if($proposal->created_by)
+                {
+                    $message = '<span class="notification-links" data-src="'.url('pms/quotation/generate-po-list').'" data-title="Quotation CS">References ('.implode(', ', $references).') Approved.</span>';
+                    CreateOrUpdateNotification('',$proposal->created_by,$message,'unread','sent-to-purchase','');
+                }
                 $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">References ('.implode(', ', $references).') Approved By Management.</span>';
                 CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
                 DB::commit();
@@ -2446,9 +2467,20 @@ class QuotationController extends Controller
         {
             $reference_no = explode('/',$project_po->reference_no);
             $po_ref_last_no = end($reference_no);
-            $refNo = $project_data->unit.'/'.$project_data->project_shortname.'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+            if($project_data->fr_sname)
+            {
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+            }else{
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/'.str_pad(($po_ref_last_no+1), 2, '0', STR_PAD_LEFT);
+            }
+
         }else{
-            $refNo = $project_data->unit.'/'.$project_data->project_shortname.'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+            if($project_data->fr_sname)
+            {
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.$project_data->fr_sname.'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+            }else{
+                $refNo = $project_data->unit.'/'.str_replace(' ','_',$project_data->project_shortname).'/'.explode(' ',$project_data->supplier)[0].'/'.date('y').'/01';
+            }
         }
         if(!PurchaseOrder::where('reference_no',$refNo)->exists())
         {
@@ -2459,6 +2491,7 @@ class QuotationController extends Controller
     }
 
     public function generatePoStore(Request $request){
+
         $this->validate($request, [
             'quotation_id' => ['required'],
             'po_qty' => ['required'],
@@ -2479,11 +2512,11 @@ class QuotationController extends Controller
         if(!empty($request->project_id))
         {
             $project = Project::find($request->project_id);
-            $fund_reference = FundReference::find($request->fr_id);
+            $fund_reference = $request->fr_id ? FundReference::find($request->fr_id) : null;
             $project_data = (Object)[
                 'project_id' => $request->project_id,
                 'project_shortname' => $project->short_name,
-                'fr_sname'      => $fund_reference->fr_sname,
+                'fr_sname'      => $fund_reference ? $fund_reference->fr_sname : null,
                 'unit'       => unitName($request->hr_unit_id)->hr_unit_short_name,
                 'supplier'   => $modal->relSuppliers->name,
             ];
@@ -2491,7 +2524,6 @@ class QuotationController extends Controller
         }else{
             $refNo = uniqueCode(16,$prefix,'pms.purchase_orders','id');
         }
-
         DB::beginTransaction();
         try{
 
@@ -2509,7 +2541,10 @@ class QuotationController extends Controller
             $poSubTotal = 0;
             $poVat = 0;
             $poGrossTotal = 0;
-
+            if($po_data)
+            {
+                $modal->update(['is_po_generate' => 'yes']);
+            }
             $items = QuotationsItems::where('quotation_id', $modal->id)->whereIn('product_id',$collectProductId)->where('is_approved', 'approved')->get();
             foreach($items as $key => $values){
 

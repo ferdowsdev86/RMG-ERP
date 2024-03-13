@@ -153,7 +153,7 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-8">
                                 <p class="justify-content-between">
                                     <span>Daily Attendance</span>
                                     <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
@@ -164,14 +164,18 @@
                                             <th class="text-center bg-custom text-white">Emp Type</th>
                                             <th class="text-center bg-custom text-white">Budget</th>
                                             <th class="text-center bg-custom text-white">On Roll</th>
+                                            <th class="text-center bg-custom text-white" v-if="shiftCheck">Day Shift</th>
+                                            <th class="text-center bg-custom text-white" v-if="shiftCheck">Night Shift</th>
                                             <th class="text-center bg-custom text-white">Present</th>
+                                            <th class="text-center bg-custom text-white">Leave</th>
+                                            <th class="text-center bg-custom text-white">Holiday</th>
                                             <th class="text-center bg-custom text-white">Absent</th>
                                             <th class="text-center bg-custom text-white">Absent %</th>
                                         </tr>
                                     </thead>
                                     <tbody v-if="manPLoading">
                                         <tr>
-                                            <td colspan="7">
+                                            <td :colspan="shiftCheck ? 10 : 8">
                                                 <center>
                                                     <div class="spinner-border text-primary" role="status">
                                                         <span class="sr-only">Loading...</span>
@@ -184,45 +188,38 @@
                                         <tr>
                                             <td>OT</td>
                                             <td>0</td>
-                                            <td class="text-center">{{ manpowerData.total_emp[1] }}</td>
-                                            <td class="text-center">{{ manpowerData.total_present[1] > 0 ?
-                                                manpowerData.total_present[1] : 0 }}</td>
-                                            <td class="text-center">{{ isNaN(manpowerData.total_emp[1] -
-                                                manpowerData.total_present[1]) ? '0' :
-                                                manpowerData.total_emp[1] - manpowerData.total_present[1] }}
-                                            </td>
-                                            <td class="text-center">{{
-                                                calculateAbsentPercent(manpowerData.total_emp[1],
-                                                    manpowerData.total_present[1]) }}</td>
+                                            <td class="text-center">{{ manpowerData[1].t }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].t - manpowerData[1].se }}</td>
+                                            <td class="text-center">{{ manpowerData[1].p }}</td>
+                                            <td class="text-center">{{ manpowerData[1].l }}</td>
+                                            <td class="text-center">{{ manpowerData[1].h }}</td>
+                                            <td class="text-center">{{ manpowerData[1].a }}</td>
+                                            <td class="text-center">{{ calculateAbsentPercentage(manpowerData[1]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
                                             <td>0</td>
-                                            <td class="text-center">{{ manpowerData.total_emp[0] }}</td>
-                                            <td class="text-center">{{ manpowerData.total_present[0] > 0 ?
-                                                manpowerData.total_present[0] : 0 }}</td>
-                                            <td class="text-center">{{ isNaN(manpowerData.total_emp[0] -
-                                                manpowerData.total_present[0]) ? '0' :
-                                                (manpowerData.total_emp[0] - manpowerData.total_present[0])
-                                            }}</td>
-                                            <td class="text-center">{{
-                                                calculateAbsentPercent(manpowerData.total_emp[0],
-                                                    manpowerData.total_present[0]) }}</td>
+                                            <td class="text-center">{{ manpowerData[0].t }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].t - manpowerData[0].se }}</td>
+                                            <td class="text-center">{{ manpowerData[0].p }}</td>
+                                            <td class="text-center">{{ manpowerData[0].l }}</td>
+                                            <td class="text-center">{{ manpowerData[0].h }}</td>
+                                            <td class="text-center">{{ manpowerData[0].a }}</td>
+                                            <td class="text-center">{{ calculateAbsentPercentage(manpowerData[0]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
                                             <td>0</td>
-                                            <td class="text-center">{{ manpowerData.total_emp[0] +
-                                                manpowerData.total_emp[1] }}</td>
-                                            <td class="text-center">{{ isNaN(manpowerData.total_present[0] +
-                                                manpowerData.total_present[1]) ? '0' :
-                                                manpowerData.total_present[0] +
-                                                manpowerData.total_present[1] }}</td>
-                                            <td class="text-center">{{ calculateTotalAbsentEmployees(manpowerData) }}</td>
-                                            <td class="text-center">{{
-                                                calculateTotalAbsentPercent(manpowerData.total_emp[0],
-                                                    manpowerData.total_present[0], manpowerData.total_emp[1],
-                                                    manpowerData.total_present[1]) }}</td>
+                                            <td class="text-center">{{ manpowerData[0].t + manpowerData[1].t }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se + manpowerData[1].se }}</td>
+                                            <td class="text-center" v-if="shiftCheck">{{ (manpowerData[0].t + manpowerData[1].t) - (manpowerData[0].se + manpowerData[1].se) }}</td>
+                                            <td class="text-center">{{ manpowerData[0].p + manpowerData[1].p }}</td>
+                                            <td class="text-center">{{ manpowerData[0].l + manpowerData[1].l }}</td>
+                                            <td class="text-center">{{ manpowerData[0].h + manpowerData[1].h }}</td>
+                                            <td class="text-center">{{ manpowerData[0].a + manpowerData[1].a }}</td>
+                                            <td class="text-center">{{ calculateAbsentPercentage({ t: manpowerData[0].se + manpowerData[1].se, a: manpowerData[0].a + manpowerData[1].a }) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -234,15 +231,19 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">Emp Type</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Finishing</th>
+                                            <th class="text-center bg-custom text-white">On Roll</th>
                                             <th class="text-center bg-custom text-white">Others</th>
                                         </tr>
                                     </thead>
                                     <tbody v-if="deptAttnLoading">
                                         <tr>
-                                            <td colspan="7">
+                                            <td colspan="9">
                                                 <center>
                                                     <div class="spinner-border text-primary" role="status">
                                                         <span class="sr-only">Loading...</span>
@@ -254,28 +255,36 @@
                                     <tbody v-else>
                                         <tr>
                                             <td>OT</td>
+                                            <td>{{deptAttnData[0].cutting.on_roll }}</td>
                                             <td>{{deptAttnData[0].cutting.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll }}</td>
                                             <td class="text-center">{{deptAttnData[0].sewing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll }}</td>
                                             <td class="text-center">{{deptAttnData[0].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.on_roll }}</td>
                                             <td class="text-center">{{deptAttnData[0].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
-                                            <td>{{deptAttnData[1].cutting }}</td>
-                                            <td class="text-center">{{deptAttnData[1].sewing }}</td>
-                                            <td class="text-center">{{deptAttnData[1].finishing }}</td>
-                                            <td class="text-center">{{deptAttnData[1].others }}</td>
+                                            <td>{{deptAttnData[1].cutting.on_roll }}</td>
+                                            <td>{{deptAttnData[1].cutting.count }}</td>
+                                            <td class="text-center">{{deptAttnData[1].sewing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[1].sewing.count }}</td> 
+                                            <td class="text-center">{{deptAttnData[1].finishing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[1].others.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[1].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
-                                            <td>{{deptAttnData[0].cutting.count +deptAttnData[1].cutting
-                                            }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.count +
-                                               deptAttnData[1].sewing }}</td>
-                                            <td class="text-center">{{deptAttnData[0].finishing.count +
-                                               deptAttnData[1].finishing }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.count +
-                                               deptAttnData[1].others }}</td>
+                                            <td>{{ deptAttnData[0].cutting.on_roll +deptAttnData[1].cutting.on_roll }}</td>
+                                            <td>{{ deptAttnData[0].cutting.count +deptAttnData[1].cutting.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll + deptAttnData[1].sewing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].sewing.count + deptAttnData[1].sewing.count }}</td> 
+                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll + deptAttnData[1].finishing.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].finishing.count + deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.on_roll + deptAttnData[1].others.on_roll }}</td>
+                                            <td class="text-center">{{deptAttnData[0].others.count + deptAttnData[1].others.count }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -316,16 +325,16 @@
                                         </tr>
                                         <tr>
                                             <td>OT Hour</td>
-                                            <td>{{ otData[0].cutting.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[0].sewing.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[0].finishing.ot_hour }}</td>
-                                            <td class="text-center">{{ otData[0].others.ot_hour }}</td>
+                                            <td>{{ otData[0].cutting.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].sewing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].finishing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center">{{ otData[0].others.ot_hour.toFixed(2) }}</td>
                                             <td class="text-center">{{ getTotalOtHour() }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div ref="barChartAttn" style="width: 100%; height: 150px;"></div>
                                 <div v-if="manPLoading">
                                     <center>
@@ -478,6 +487,10 @@
                                     <th class="text-center bg-custom text-white sticky-head">PO No</th>
                                     <th class="text-center bg-custom text-white sticky-head">Color</th>
                                     <th class="text-center bg-custom text-white sticky-head">Target Effi %</th>
+                                    <th class="text-center bg-custom text-white sticky-head">SMV</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Prod. Qty.</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Day Man Hrs</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Day SAH</th>
                                     <th class="text-center bg-custom text-white sticky-head">Achieved Effi %</th>
                                 </tr>
                             </thead>
@@ -491,7 +504,7 @@
                                     <template v-for="(line_data, line_index) in efficiencyData">
                                         <template v-for="(order_data, order_index) in line_data">
                                             <template v-for="(item, po_index) in order_data">
-                                                <tr>
+                                                <tr v-show="item.plan_target_efficiency > 0">
                                                     <td>{{ item.hr_floor_name.split(" ")[0] }}</td>
                                                     <td>{{ item.hr_line_name }}</td>
                                                     <td>{{ item.stl_no }}</td>
@@ -500,8 +513,11 @@
                                                     <td>{{ item.color_name }}</td>
                                                     <td>{{ item.plan_target_efficiency > 0 ? item.plan_target_efficiency +
                                                         '%' : 0 }}</td>
-                                                    <td>{{ item.efficiency_percentage > 0 ? item.efficiency_percentage + '%'
-                                                        : 0 }}</td>
+                                                    <td>{{ item.production_smv }}</td>
+                                                    <td>{{ item.out_d_p_prod_qty }}</td>
+                                                    <td>{{ item.total_man_hrs }}</td>
+                                                    <td>{{ numberFormat(parseFloat(item.production_smv) > 0 && parseFloat(item.out_d_p_prod_qty) > 0 ? (parseFloat(item.production_smv) * parseFloat(item.out_d_p_prod_qty)) / 60 : 0.0, 2, '.', ',') }}</td>
+                                                    <td>{{ item.efficiency_percentage > 0 ? item.efficiency_percentage + '%' : 0 }}</td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -509,6 +525,7 @@
                                     <tr v-if="efficiencyData.length > 0">
                                         <td colspan="6"><strong>Total</strong></td>
                                         <td><strong>{{ efficiencyPieChartData[1].value }}%</strong></td>
+                                        <td colspan="4">&nbsp;</td>
                                         <td><strong>{{ this.efficiencyPieChartData[0].value }}%</strong></td>
                                     </tr>
                                 </template>
@@ -564,14 +581,16 @@ export default {
                 { label: 'Budget', value: 0 },
                 { label: 'On Roll', value: 0 },
                 { label: 'Present', value: 0 },
+                { label: 'Leave', value: 0 },
+                { label: 'Holiday', value: 0 },
                 { label: 'Absent', value: 0 },
                 { label: 'Absent %', value: 0 },
             ],
             barChartDataAttnDept: [
-                { label: 'Cutting', value: 0 },
-                { label: 'Sewing', value: 0 },
-                { label: 'Finishing', value: 0 },
-                { label: 'Others', value: 0 },
+                { label: 'Cutting', dept: 0, roll: 0 },
+                { label: 'Sewing', dept: 0, roll: 0 },
+                { label: 'Finishing', dept: 0, roll: 0 },
+                { label: 'Others', dept: 0, roll: 0 },
             ],
             lineChartDataMonthly: Array.from({ length: 5 }, (_, index) => ({
                 floor: `Week ${index + 1}`,
@@ -632,10 +651,11 @@ export default {
             secondLoading: false,
             thirdLoading: false,
             fourthLoading: false,
+            monthlyEffidata: [],
+            shiftCheck: true,
         };
     },
     created() {
-        console.log("this.cunit", this.cunit);
         const currentDate = new Date();
         this.dailyDateDept = this.formatDate(currentDate);
         this.dailyDateMp = this.formatDate(currentDate);
@@ -705,10 +725,16 @@ export default {
             })
             .then(response => {
                 this.deptAttnData = response.data;
-                this.barChartDataAttnDept[0].value = response.data[0].cutting.count + response.data[1].cutting;
-                this.barChartDataAttnDept[1].value = response.data[0].sewing.count + response.data[1].sewing;
-                this.barChartDataAttnDept[2].value = response.data[0].finishing.count + response.data[1].finishing;
-                this.barChartDataAttnDept[3].value = response.data[0].others.count + response.data[1].others;
+                this.barChartDataAttnDept[0].dept = response.data[0].cutting.count + response.data[1].cutting.count;
+                this.barChartDataAttnDept[1].dept = response.data[0].sewing.count + response.data[1].sewing.count;
+                this.barChartDataAttnDept[2].dept = response.data[0].finishing.count + response.data[1].finishing.count;
+                this.barChartDataAttnDept[3].dept = response.data[0].others.count + response.data[1].others.count;
+                
+                this.barChartDataAttnDept[0].roll = response.data[0].cutting.on_roll + response.data[1].cutting.on_roll;
+                this.barChartDataAttnDept[1].roll = response.data[0].sewing.on_roll + response.data[1].sewing.on_roll;
+                this.barChartDataAttnDept[2].roll = response.data[0].finishing.on_roll + response.data[1].finishing.on_roll;
+                this.barChartDataAttnDept[3].roll = response.data[0].others.on_roll + response.data[1].others.on_roll;
+                // console.log("this.barChartDataAttnDept", this.barChartDataAttnDept);
                 this.barChartAttnDept(this.barChartDataAttnDept);
                 this.deptAttnLoading = false;
             })
@@ -743,15 +769,14 @@ export default {
                 return otAbsent + nonOtAbsent;
             }
         },
-        calculateAbsentPercent(totalEmp, totalPresent) {
-            const val = ((totalEmp - totalPresent) / totalEmp) * 100;
-            return val > 0 ? val.toFixed(2) : 0;
-        },
-        calculateTotalAbsentPercent(otTotalEmp, otTotalPresent, nonOtTotalEmp, nonOtTotalPresent) {
-            const totalEmp = otTotalEmp + nonOtTotalEmp;
-            const totalPresent = otTotalPresent + nonOtTotalPresent;
-            const value = ((totalEmp - totalPresent) / totalEmp) * 100;
-            return value > 0 ? value.toFixed(2) : 0;
+        calculateAbsentPercentage(data) {
+            const total = data.t;
+            const absent = data.a;
+            if (total === 0) {
+                return 'N/A';
+            } else {
+                return ((absent / total) * 100).toFixed(2) + '%';
+            }
         },
         getManpowerData() {
             this.manPLoading = true;
@@ -764,17 +789,19 @@ export default {
             .then(response => {
                 this.manpowerData = response.data;
                 this.barChartDataAttn[0].value = 0;
-                this.barChartDataAttn[1].value = response.data.total_emp[0] + response.data.total_emp[1];
-                this.barChartDataAttn[2].value = isNaN(response.data.total_present[0] +
-                                            response.data.total_present[1]) ? '0' :
-                                            response.data.total_present[0] +
-                                            response.data.total_present[1];
-                this.barChartDataAttn[3].value = this.calculateTotalAbsentEmployees(response.data);
-                this.barChartDataAttn[4].value = this.calculateTotalAbsentPercent(response.data.total_emp[0],
-                                                response.data.total_present[0], response.data.total_emp[1],
-                                                response.data.total_present[1]);
+                this.barChartDataAttn[1].value = response.data[0].t + response.data[1].t;
+                this.barChartDataAttn[2].value = response.data[0].p + response.data[1].p;
+                this.barChartDataAttn[3].value = response.data[0].l + response.data[1].l;
+                this.barChartDataAttn[4].value = response.data[0].h + response.data[1].h;
+                this.barChartDataAttn[5].value = response.data[0].a + response.data[1].a;
+                this.barChartDataAttn[6].value = this.calculateAbsentPercentage({ t: response.data[0].t + response.data[1].t, a: response.data[0].a + response.data[1].a });
                 this.barChartAttn(this.barChartDataAttn);
                 this.manPLoading = false;
+                if((response.data[0].t + response.data[1].t) == (response.data[0].se + response.data[1].se)){
+                    this.shiftCheck = false;
+                }else{
+                    this.shiftCheck = true;
+                }
             })
             .catch(error => {
                 console.error('API error:', error);
@@ -790,6 +817,7 @@ export default {
                 }
             })
             .then(response => {
+                this.monthlyEffidata = response.data;
                 if (!Array.isArray(this.lineChartDataMonthlyEffi)) {
                     this.lineChartDataMonthlyEffi = [];
                 }
@@ -798,7 +826,7 @@ export default {
                 }
                 response.data.forEach((dataPoint, index) => {
                     this.lineChartDataMonthlyEffi[index].target = dataPoint.target || "0";
-                    this.lineChartDataMonthlyEffi[index].achieved = dataPoint.achieved || "0";
+                    this.lineChartDataMonthlyEffi[index].achieved = dataPoint.efficiency || "0";
                 });
                 this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
                 this.fourthLoading = false;
@@ -829,7 +857,6 @@ export default {
                 this.thirdLoading = false;
             });
         },
-
         lineChartMonthlyEffi(line_chart_data_effi) {
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
@@ -863,25 +890,25 @@ export default {
                 series: [
                     {
                         name: 'Plan',
-                        type: 'bar',
+                        type: 'line',
                         data: line_chart_data_effi.map(item => item.target),
                         itemStyle: {
                             color: '#1e78b4',
                         },
                         label: {
                             show: true,
-                            position: 'left',
-                            color: '#fff',
+                            position: 'top',
+                            color: '#1e78b4',
                             // backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 13],
+                            align: 'top',
+                            offset: [0, 8],
                         },
                         barWidth: 14,
                     },
                     {
                         name: 'Achieved',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data_effi.map(item => item.achieved),
                         itemStyle: {
                             color: '#eb9f5b',
@@ -889,15 +916,23 @@ export default {
                         label: {
                             show: true,
                             position: 'right',
-                            color: '#000',
-                            backgroundColor: '#fff',
+                            color: '#fff',
+                            // backgroundColor: '#fff',
                             rotate: 90,
                             align: 'center',
-                            offset: [0, 0],
+                            offset: [0, -14],
                         },
                     },
                 ],
             };
+            // chart.off('click').on('click', params => {
+            //     const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
+            //     this.efficiencyData = this.monthlyEffidata[dataIndex].value;
+            //     this.efficiencyPieChartData[1].value = this.monthlyEffidata[dataIndex].target;
+            //     this.efficiencyPieChartData[0].value = this.monthlyEffidata[dataIndex].achieved;
+            //     this.modalTitle = params.seriesName;
+            //     this.showEffiModal = true;
+            // });
             chart.setOption(options);
         },
         lineChartMonthly(line_chart_data) {
@@ -944,11 +979,11 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#000',
+                            color: this.colorPlan,
                             backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
                             formatter: function(params) {
                                 if (params.seriesName === 'Target') {
                                     return `{target|${params.value}}`;
@@ -957,10 +992,11 @@ export default {
                                 }
                             }
                         },
+                        barWidth: 20,
                     },
                     {
                         name: 'Target',
-                        type: 'bar',
+                        type: 'line',
                         data: line_chart_data.map(item => item.target),
                         itemStyle: {
                             color: this.colorTarget,
@@ -968,16 +1004,17 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#000',
+                            color: this.colorTarget,
                             backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
                         },
+                        barWidth: 20,
                     },
                     {
                         name: 'Achieved',
-                        type: 'line',
+                        type: 'bar',
                         data: line_chart_data.map(item => item.achieved),
                         itemStyle: {
                             color: this.colorAchieved,
@@ -985,15 +1022,22 @@ export default {
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#000',
+                            color: this.colorAchieved,
                             backgroundColor: '#fff',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
                         },
+                        barWidth: 20,
                     },
                 ],
             };
+            chart.off('click').on('click', params => {
+                // console.log('i am clicked');
+                this.loading = true;
+                const startDate = line_chart_data[params.dataIndex].date;
+                this.getSummaryData(startDate, params.seriesName, 'monthlyProduction');
+            });
             chart.setOption(options);
         },
         barChart(bar_chart_data) {
@@ -1010,7 +1054,7 @@ export default {
                     data: bar_chart_data.map(item => item.floor),
                     axisLabel: {
                         interval: 0,
-                        rotate: 15,
+                        rotate: 0,
                     },
                 },
                 yAxis: {
@@ -1037,8 +1081,9 @@ export default {
                             show: true,
                             position: 'top',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
+                            color: this.colorPlan,
                         },
                     },
                     {
@@ -1052,8 +1097,9 @@ export default {
                             show: true,
                             position: 'top',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
+                            color: this.colorTarget,
                         },
                     },
                     {
@@ -1067,8 +1113,9 @@ export default {
                             show: true,
                             position: 'top',
                             rotate: 90,
-                            align: 'center',
-                            offset: [0, 7],
+                            align: 'top',
+                            offset: [0, 8],
+                            color: this.colorAchieved,
                         },
                     },
                 ],
@@ -1105,27 +1152,42 @@ export default {
                     }
                 },
                 legend: {
-                    data: ['Dept wise Attn'],
+                    data: ['Roll', 'Present'],
                 },
                 series: [
                     {
-                        name: 'Attn',
+                        name: 'Roll',
                         type: 'bar',
-                        data: bar_chart_data_attn_dept.map(item => item.value),
+                        data: bar_chart_data_attn_dept.map(item => item.roll),
                         itemStyle: {
-                            color: function(params) {
-                                const colorList = ['#c23531', '#28a745', '#61a0a8', '#d48265'];
-                                return colorList[params.dataIndex];
-                            }
+                            color: this.colorTarget,
                         },
                         label: {
                             show: true,
                             position: 'top',
-                            rotate: 0,
+                            rotate: 20,
                             align: 'center',
                             offset: [0, 0],
+                            color: this.colorTarget,
                         },
-                        barWidth: 40,
+                        barWidth: 20,
+                    },
+                    {
+                        name: 'Present',
+                        type: 'bar',
+                        data: bar_chart_data_attn_dept.map(item => item.dept),
+                        itemStyle: {
+                            color: this.colorAchieved,
+                        },
+                        label: {
+                            show: true,
+                            position: 'top',
+                            rotate: 20,
+                            align: 'center',
+                            offset: [0, 0],
+                            color: this.colorAchieved,
+                        },
+                        barWidth: 20,
                     },
                 ],
             };
@@ -1163,7 +1225,7 @@ export default {
                         data: bar_chart_data_attn.map(item => item.value),
                         itemStyle: {
                             color: function(params) {
-                                const colorList = ['#c23531', '#28a745', '#61a0a8', '#d48265'];
+                                const colorList = ['#c23531', '#28a745', '#61a0a8', '#d48265', '#ff7f0e', '#9467bd', '#1f77b4'];
                                 return colorList[params.dataIndex];
                             }
                         },
@@ -1174,7 +1236,7 @@ export default {
                             align: 'center',
                             offset: [0, 0],
                         },
-                        barWidth: 40,
+                        barWidth: 20,
                     },
                 ],
             };
@@ -1370,28 +1432,37 @@ export default {
             });
         },
         getSummaryData(param1, param2, summaryType) {
-            if (summaryType == 'production') {
-                this.modalLoading = true;
+            this.showModal = false;
+            if (summaryType == 'production' || summaryType == 'monthlyProduction') {
+                // console.log("param1, param2, summaryType", param1, param2, summaryType);
+                // this.modalLoading = true;
                 axios.get('/production/modalSummary', {
                     params: {
                         dailyDate: param1,
                         paramName: param2,
-                        unit_id: this.selectedUnit
+                        unit_id: this.selectedUnit,
+                        summaryType: summaryType
                     }
                 })
-                    .then(response => {
-                        this.modalData = response.data.summaryDetails;
-                        this.totalProdQty = response.data.totalQty;
-                        this.modalLoading = false;
-                        this.modalTitle = param2;
-                        this.showModal = true;
-                    })
-                    .catch(error => {
-                        console.error('API error:', error);
-                        this.modalLoading = false;
-                    });
+                .then(response => {
+                    // console.log("response.data", response.data);
+                    this.modalData = response.data.summaryDetails;
+                    this.totalProdQty = response.data.totalQty;
+                    this.modalLoading = false;
+                    this.modalTitle = param2;
+                    this.showModal = true;
+                })
+                .catch(error => {
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error')
+                    }
+                    this.modalLoading = false;
+                })
+                .finally(() => {
+                    this.loading = false;
+                });
                 this.modalTitle = param2;
-                this.showModal = true;
+                // this.showModal = true;
             } else if (summaryType == 'efficiency') {
                 this.showEffiModal = true;
             }

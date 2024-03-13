@@ -26,6 +26,12 @@ use Illuminate\Support\Facades\Auth;
 
 class TrialBalanceController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1000);
+    }
+
     public function index()
     {
         $title = 'Report - Trial Balance';
@@ -33,7 +39,7 @@ class TrialBalanceController extends Controller
         try {
             $fiscalYear = getActiveFiscalYear();
             $accountDefaultSettings = accountDefaultSettings();
-            
+
             $trialBalance = '';
             if(request()->has('report_type')){
                 $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
@@ -56,7 +62,6 @@ class TrialBalanceController extends Controller
                     return $query->where('company_id', request()->get('company_id'));
                 })
                 ->get();
-
                 $carryForwarded = FiscalYearClosingLedger::with([
                     'fiscalYearClosing.exchangeRate',
                     'chartOfAccount'
@@ -64,6 +69,8 @@ class TrialBalanceController extends Controller
                 ->whereHas('FiscalYearClosing', function($query) use($fiscalYear){
                     return $query->where('to_fiscal_year_id', $fiscalYear->id);
                 })->get();
+
+
 
                 $exchangeRates = ExchangeRate::where('currency_id', '!=', $currency_id)
                 ->whereHas('entries.items', function($query) use($entryItems){
@@ -143,7 +150,7 @@ class TrialBalanceController extends Controller
         try {
             $fiscalYear = getActiveFiscalYear();
             $accountDefaultSettings = accountDefaultSettings();
-            
+
             $trialBalance = '';
             if(request()->has('report_type')){
                 $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;

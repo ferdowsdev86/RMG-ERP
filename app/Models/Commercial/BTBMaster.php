@@ -6,7 +6,7 @@ use App\Models\Merch\McatItem;
 use App\Models\Merch\Supplier;
 
 use App\Models\Commercial\CmFile;
-use App\Models\Commercial\LcType;
+use App\Models\Commercial\Setup\LcType;
 use App\Models\GlobalSetting\Bank;
 use App\Models\Commercial\BTBChild;
 use App\Models\Commercial\FromDate;
@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\InsuranceCompany;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Models\Commercial\BTBChildInsurance;
+use App\Models\Currency;
 
 class BTBMaster extends Model
 {
@@ -92,6 +93,10 @@ class BTBMaster extends Model
     public function lc_type()
     {
         return $this->belongsTo(LcType::class,'lc_type_id','id');
+    }
+    public function currency()
+    {
+        return $this->belongsTo(Currency::class,'lc_currency','id');
     }
 
     protected $dates = [

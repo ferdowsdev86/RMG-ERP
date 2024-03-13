@@ -71,7 +71,7 @@
 
                                 @if($project_id)
                                 <div class="col-md-3 col-sm-6">
-                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Fund Reference') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
+                                    <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Fund Reference') }}:</strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="fr_id" id="fr_id"
                                             style="width: 100%" class="form-control">

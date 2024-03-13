@@ -42,6 +42,7 @@ class FinanceService
                     'advance_category_id' => $advance_category_id,
                     'notes' => (empty($notes) ? $code : $notes),
                     'is_manual' => $is_manual,
+                    'is_reversed' => isset($json_data->is_reversed) ? $json_data->is_reversed : 0,
                     'subject_id' => $json_data->subject_id,
                     'subject_type' => $json_data->subject_type,
                     'source_point' => $json_data->source_point,
@@ -130,16 +131,16 @@ class FinanceService
     public function current_exchange_rate($currency_type)
     {
         $systemCurrency = systemCurrency();
-        $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'));
+        $systemExchangeRates = getDailyExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'));
         $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
-        if($currency_type == 'USD')
-        {
-            $exchangeRate = isset($systemExchangeRates['rates'][2]['rate']) ? $systemExchangeRates['rates'][2]['rate'] : 0;
-        }elseif ($currency_type == 'EUR') {
-            $exchangeRate = isset($systemExchangeRates['rates'][3]['rate']) ? $systemExchangeRates['rates'][3]['rate'] : 0;
-        }elseif ($currency_type == 'GBP') {
-            $exchangeRate = isset($systemExchangeRates['rates'][4]['rate']) ? $systemExchangeRates['rates'][4]['rate'] : 0;
-        }
+        // if($currency_type == 'USD')
+        // {
+            $exchangeRate = isset($systemExchangeRates['rates'][$currency_type]['rate']) ? $systemExchangeRates['rates'][$currency_type]['rate'] : 0;
+        // }elseif ($currency_type == 'EUR') {
+        //     $exchangeRate = isset($systemExchangeRates['rates'][3]['rate']) ? $systemExchangeRates['rates'][3]['rate'] : 0;
+        // }elseif ($currency_type == 'GBP') {
+        //     $exchangeRate = isset($systemExchangeRates['rates'][4]['rate']) ? $systemExchangeRates['rates'][4]['rate'] : 0;
+        // }
         return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate];
     }
 

@@ -87,13 +87,13 @@ class LineEfficiencyAnalysis extends Controller
                         'd.stl_id',
                         'a.hr_line_id',
                     )
-
-                    ->where('d.mr_operation_type_id', 2)
+                    ->where('d.mr_operation_type_id', Line::OPR_SEWING)
                     ->where('d.prod_qty', '>', '0')
                     ->where('a.hr_unit_id', $fields['unit_id'])
                     ->where('c.hr_line_id', $fields['line_id'])
                     ->whereBetween('a.production_date', [$fields['start_date'], $fields['end_date']])
-                    ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                    ->orderBy('c.serial', 'ASC')
+                    // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
                     ->get();
         // dd($query);
         $line_target_data = $query->groupBy(['hr_floor_name', 'hr_line_name']);
@@ -107,6 +107,21 @@ class LineEfficiencyAnalysis extends Controller
 
         $line_target_data_2 = collect($line_target_data_2)->map(function ($q) use ($line_loading_plan_l_p, $line_loading_plan_l_o) {
             $d = collect($q[0])->except(['d_p_status', 'd_p_prod_qty']);
+            // dd($d['total_man_hrs']);
+            $d['man_hrs'] = $d['total_man_hrs'];
+
+            $sahInLine = 0;
+            $q->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine) {
+                $_item = $poItem->first();
+                $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
+                $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                $sah = ($output * $smv) / 60;
+
+                $sahInLine += $sah;
+            });
+
+            $d['achieve_sah'] = $sahInLine;
+            $d['efficiency_percentage'] = $d['man_hrs'] > 0 ? ($d['achieve_sah'] / $d['man_hrs']) * 100 : 0;
 
             $style_wise_item = $q->groupBy('stl_id');
             $production_smv = 0;
@@ -139,15 +154,15 @@ class LineEfficiencyAnalysis extends Controller
                 $calcResMin += isset($l_data[0]->man_hrs) ? collect(unserialize($l_data[0]->man_hrs))->sum('calcResMin') : 0;
             }
 
-            if ($calcResMin == 0 && $d['total_man_hrs'] > 0) {
+            // if ($calcResMin == 0 && $d['total_man_hrs'] > 0) {
                     
-                $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100?? 0;
-            } else {
-                $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
-            }
+            //     $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100?? 0;
+            // } else {
+            //     $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
+            // }
 
-            // $d['efficiency_percentage'] = ($calcResMin / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / ($calcResMin / 60)) * 100 : 0;
-            $d['efficiency_percentage'] = number_format((float) ($d['efficiency_percentage']), 2, '.', '');
+            // // $d['efficiency_percentage'] = ($calcResMin / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / ($calcResMin / 60)) * 100 : 0;
+            // $d['efficiency_percentage'] = number_format((float) ($d['efficiency_percentage']), 2, '.', '');
 
 
             return $d;

@@ -69,6 +69,11 @@ class BillFinanceController extends Controller
                 $u->where('invoice_no','LIKE',"%".$request->invoice_no."%");
             });
         })
+        ->when(isset($request->amount) && !empty($request->amount),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('amount',$request->amount);
+            });
+        })
         ->when(isset($request->from_date) && !empty($request->from_date) && isset($request->to_date) && !empty($request->to_date),function($q) use ($request){
                 $q->whereBetween('created_at',[$request->from_date.' 00:00:01',$request->to_date.' 23:59:59']);
         })
@@ -112,7 +117,7 @@ class BillFinanceController extends Controller
         } else {
             $per_page = $request->per_page;
         }
-
+        // dd($query->get());
         $query = $query->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($query);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pms;
 
+use App\Exports\PMD\Project as PMDProject;
 use View;
 
 use App\User;
@@ -91,7 +92,10 @@ class RequisitionController extends Controller
             ->get();
 
             $requisitions = Requisition::with(['items','items.product.category.category','purchaseOrders.purchaseOrder'])
-            ->where('author_id', auth()->user()->id)
+            ->when(!auth()->user()->hasRole('Super Admin'),function($q){
+                $q->where('author_id', auth()->user()->id);
+            })
+
             ->when(strtotime($from)>0, function($query) use($from){
                 return $query->whereDate('requisition_date', '>=', $from);
             })
@@ -165,6 +169,9 @@ class RequisitionController extends Controller
                     elseif($requisition->status==3){
                         $status.='<span class="btn btn-xs btn-warning">Draft</span>';
                     }
+                    elseif($requisition->status==4){
+                        $status.='<span class="btn btn-xs btn-danger">Rejected</span>';
+                    }
                     $status .='</p>';
                     return $status;
                 })
@@ -214,7 +221,7 @@ class RequisitionController extends Controller
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></span></button>
                     <ul class="dropdown-menu">
                     <li><a href="javascript:void(0)" title="Tracking Requisition" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" class="showRequistionDetails"  onclick="requistionDetails($(this))"><i class="la la-eye"></i>View</a></li>';
-                    if($requisition->status==3){
+                    if(in_array($requisition->status,[3,4])){
                         $actions.='<li><a href="'. route('pms.requisition.requisition.edit',$requisition->id) .'?redirect=requisition&editor=author" title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a>
                         </li>';
                         $actions.='<li><a href="javascript:void(0)"  onclick="sendRequisition($(this))" class="sendRequisition" data-id="'.$requisition->id.'"
@@ -562,7 +569,7 @@ class RequisitionController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-     protected function referenceNo($prefix)
+     protected function referenceNo($prefix,Object $project = null)
      {
         $replacements = [
             'MBM-2' => 'MBM2',
@@ -572,10 +579,18 @@ class RequisitionController extends Controller
             'CEW-2' => 'CEW2'
         ];
         $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
-        $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
+        if($project)
+        {
+            $project_requisitions = Requisition::where('project_id',$project->id)->count();
+            $refNo = $prefix.str_replace(' ','_',$project->short_name).'-'.($project_requisitions > 0 ? ($project_requisitions+1) : 1);
+        }else{
+            $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
+        }
+
+
         if(Requisition::where('reference_no',$refNo)->exists())
         {
-            return $this->referenceNo($prefix);
+            return $this->referenceNo($prefix,$project);
         }else{
             return $refNo;
         }
@@ -606,18 +621,23 @@ class RequisitionController extends Controller
             $units = unit_by_id();
             $prefix = collect(explode('-',$request->prefix))->filter()->all();
             $rprefix = $prefix[0].'-'.$prefix[1].'-'.($units[$request->hr_unit_id]['hr_unit_short_name']).'-';
-            $refNo = $this->referenceNo($rprefix);
-
+            if(!isset($request->project_task_id) && empty($request->project_task_id))
+            {
+                $refNo = $this->referenceNo($rprefix,null);
+            }
 
             //Task Budget Validation
             $project_id = '';
             if(!in_array($request->type,[1,2,3]))
             {
                 $project_task_id = ($request->approval_qty=='true') ? $request->project_task_id : (isset($request->project_task_id) ? $request->project_task_id : null);
+
                 if($project_task_id)
                 {
                     $projectTask = ProjectTask::with('subDeliverable.deliverable')->find($project_task_id);
                     $project_id = $projectTask->subDeliverable->deliverable->project_id;
+                    $project = Project::find($project_id);
+                    $refNo = $this->referenceNo($rprefix,$project);
                     // if(isset($projectTask->id)){
                     //     $consumptions = 0;
                     //     // dd($projectTask->requisitions[0]->items);
@@ -783,6 +803,7 @@ class RequisitionController extends Controller
                 'relUsersList.employee.location',
                 'relUsersList.employee.department',
                 'relUsersList.employee.unit',
+                'Unit',
                 'items.material',
                 'reference_requisition'
             ])->findOrFail($id);
@@ -1084,6 +1105,7 @@ class RequisitionController extends Controller
         $row= array(
             ['SL', 'SL'],
             ['reference_no', 'reference_no', 'text-center'],
+            ['project', 'project', 'text-center'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
             ['requisition_by', 'requisition_by', 'text-center'],
@@ -1095,10 +1117,9 @@ class RequisitionController extends Controller
         return $row;
     }
 
-    public function requisitionListView()
+    public function requisitionListView(Request $request)
     {
         try {
-
             $title = 'User Requisition List';
             $status = request()->has('status') ? request()->get('status') : -1;
             $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
@@ -1131,7 +1152,10 @@ class RequisitionController extends Controller
                 'headerColumns' => $this->userHeaderColumns()
             ];
 
-            $requisitions = Requisition::with(['items','items.product.category.category','relUsersList','relUsersList.employee.unit'])
+            $requisitions = Requisition::with(['items','items.product.category.category','relUsersList','relUsersList.employee.unit','project'])
+            ->when(auth()->user()->hasRole('PMD Head'),function($q){
+                $q->where('project_id','>',0);
+            })
             ->where(function($q) use ($includeUsers){
                 $q->whereIn('author_id', $includeUsers)->orWhereIn('approved_by',[auth()->user()->id]);
             })
@@ -1155,13 +1179,16 @@ class RequisitionController extends Controller
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             })
-            ->whereNotIn('status', [3]);
+            ->whereNotIn('status', [3,4]);
 
             if (request()->ajax()) {
                 return Datatables::of($requisitions)
                 ->addIndexColumn()
                 ->editColumn('reference_no', function($requisition){
-                    return  '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" class="btn btn-link requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->reference_no .'</a>';
+                    return  '<a href="javascript:void(0)" style="text-decoration:none;" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" class="text-primary requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->reference_no .'</a>';
+                })
+                ->addColumn('project', function($requisition){
+                    return optional($requisition->project)->short_name;
                 })
                 ->editColumn('requisition_date', function($requisition){
                     return date('Y-m-d',strtotime($requisition->requisition_date));
@@ -1175,6 +1202,14 @@ class RequisitionController extends Controller
                 ->filterColumn('product_category', function ($query, $keyword) {
                     return $query->whereHas('items.product.category.category', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->filterColumn('project', function ($query, $keyword) {
+                    // return $query->whereHas('items.product.category.category', function ($query) use($keyword) {
+                    //     $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    // });
+                    return $query->whereHas('project',function($query) use ($keyword){
+                            $query->where('short_name','LIKE','%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('product_category', function ($query, $order) {
@@ -1249,24 +1284,23 @@ class RequisitionController extends Controller
                             $actions.='<li><a href="javascript:void(0)" title="Click Here To Pending" class="requisitionApprovedBtn" data-id="'.$values->id.'" onclick="requisitionApprovedBtn($(this))"  data-data="pending" data-status="0"><i class="la la-pause"></i>Pending</a></li>';
                         }
                         $actions .='<li><a href="'.route('pms.requisition.requisition.edit',$values->id).'?redirect=list-view&editor=boss" title="Click Here To Edit"><i class="la la-edit"></i>Edit</a></li>';
-
                         if($values->status !=1 && !$values->project_task_id){
-
-
                             if(auth()->user()->hasPermissionTo('requisition-acknowledge')){
                                 $actions.='<li><a href="javascript:void(0)" title="Click Here To Acknowledge" class="requisitionApprovedBtn" onclick="requisitionApprovedBtn($(this))" data-id="'.$values->id.'" data-data="acknowledged" data-status="1"><i class="la la-check"></i>Acknowledge</a></li>';
                             }
                         }
-
                         if(auth()->user()->hasPermissionTo('halt')){
                             if($values->status != 2){
                                 $actions .='<li><a href="javascript:void(0)" title="Click Here To Halt" class="requisitionApprovedBtn" onclick="requisitionApprovedBtn($(this))" data-data="halt" data-id="'.$values->id.'" data-status="2"><i class="la la-ban"></i>Halt</a></li>';
+                            }
+                            if($values->status != 2){
+                                $actions .='<li><a href="javascript:void(0)" title="Click Here To Reject" class="requisitionApprovedBtn" onclick="requisitionApprovedBtn($(this))" data-data="reject" data-id="'.$values->id.'" data-status="4"><i class="las la-times-circle"></i>Reject</a></li>';
                             }
                         }
                     }
                     if($values->project_task_id && $values->is_send_to_rfp=='no')
                     {
-                        $actions .='<li><a class="text-primary" onclick="distributeRFP('.$values->id.')"  data-id="'.$values->id.'"  title="Send To procurement"><i class="fa fa-send"></i>Send To Procurement</a></li>';
+                        $actions .='<li><a class="text-primary" onclick="distributeRFP('.$values->id.')"  data-id="'.$values->id.'"  title="Send To procurement"><i class="las la-paper-plane"></i>Send To Procurement</a></li>';
                     }else{
                         if(auth()->user()->hasPermissionTo('send-to-rfp') && $values->is_send_to_rfp=='no'){
                             $actions .='<li><a class="sendToPurchaseDepartment" data-src="'.route('pms.store-manage.send.to.purchase.department').'" onclick="sendToPurchaseDepartment($(this))"  data-id="'.$values->id.'"  title="Send To procurement">Send To Procurement</a></li>';
@@ -1288,7 +1322,7 @@ class RequisitionController extends Controller
             }
             $data['users'] = User::whereHas('employee',function($q){
                 $q->where('as_department_id',auth()->user()->employee->as_department_id);
-            })->where('id','<>',auth()->user()->id)->get();
+            })->get();
             return view('pms.backend.pages.requisitions.requisition-list-index', $data);
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -1688,19 +1722,23 @@ class RequisitionController extends Controller
             //If find then update
             $requisition->update([
                 'admin_remark' => $request->admin_remark,
-                'status' => 2,
+                'status' => $request->status,
                 'updated_at' => date('Y-m-d H:i:s'),
                 'updated_by' => Auth::user()->id
             ]);
+            if($request->status == 2)
+            {
+                $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'. Department Head Halt This Requisition..</span>';
+                CreateOrUpdateNotification('',$requisition->author_id,$message,'unread','requisition','');
+                RequisitionTracking::storeRequisitionTracking($requisition->id,'halt',$request->admin_remark);
+                return $this->backWithSuccess('Requisition Successfully Halt');
+            }elseif ($request->status == 4) {
+                $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'. Department Head Reject This Requisition..</span>';
+                CreateOrUpdateNotification('',$requisition->author_id,$message,'unread','requisition','');
+                RequisitionTracking::storeRequisitionTracking($requisition->id,'reject',$request->admin_remark);
+                return $this->backWithSuccess('Requisition Successfully Rejected');
+            }
 
-            $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'. Department Head Halt This Requisition..</span>';
-            CreateOrUpdateNotification('',$requisition->author_id,$message,'unread','requisition','');
-
-            //Requistion tracking function call
-            RequisitionTracking::storeRequisitionTracking($requisition->id,'halt',$request->admin_remark);
-            //Nottification
-            //If success then return with success message
-            return $this->backWithSuccess('Requisition Successfully Halt');
 
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());

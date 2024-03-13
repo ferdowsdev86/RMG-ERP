@@ -2,24 +2,26 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
-use App\Http\Controllers\Controller;
-use App\Exports\MachineInventory\ExportTopSheet;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
-use DB;
+use App\Models\Hr\Line;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\MachineInventory\ExportTopSheet;
 
 class TopSheetController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response | \Illuminate\Contracts\View\Factory|\Illuminate\View\View 
      */
     public function index()
     {
         $data['units'] = unit_by_id();
         $data['auth_user_unit'] = auth()->user()->employee->as_unit_id ?? null;
+
         return view('machine_inventory/top_sheet/index', compact('data'));
     }
 
@@ -75,88 +77,115 @@ class TopSheetController extends Controller
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
 
         $query = DB::table('pt_sewing_daily_line_targets as a')
-            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
-            ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
-            ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
-            ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
-            ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
-            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
-            ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
-            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
-            ->select(
-                'a.*',
-                'b.hr_floor_name',
-                'c.hr_line_name',
-                'e.stl_no',
-                'e.mr_buyer_b_id',
-                'f.prd_type_name',
-                'e.stl_smv',
-                'e.production_smv',
-                'g.cm',
-                'h.order_code',
-                'd.order_id',
-                'd.status as d_p_status',
-                'd.prod_qty as d_p_prod_qty',
-                'd.po_id',
-                'i.po_no',
-                'd.clr_id',
-                'd.mr_operation_type_id',
-                'd.prod_date as d_prod_date',
-                'd.stl_id',
-                'a.hr_line_id',
-            )
+                    ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+                    ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                    ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                    ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                    ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                    ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+                    ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                    ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                    ->select(
+                        'a.*',
+                        'b.hr_floor_name',
+                        'c.hr_line_name',
+                        'e.stl_no',
+                        'e.mr_buyer_b_id',
+                        'f.prd_type_name',
+                        'e.stl_smv',
+                        'e.production_smv',
+                        'g.cm',
+                        'h.order_code',
+                        'd.order_id',
+                        'd.status as d_p_status',
+                        'd.prod_qty as d_p_prod_qty',
+                        'd.po_id',
+                        'i.po_no',
+                        'd.clr_id',
+                        'd.mr_operation_type_id',
+                        'd.prod_date as d_prod_date',
+                        'd.stl_id',
+                        'a.hr_line_id',
+                    )
+                    ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+                    ->where('d.prod_qty', '>', '0')
+                    ->where('a.hr_unit_id', $fields->unit_id)
+                    ->where('a.production_date', $fields->production_date)
+                    // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                    ->orderBy('c.serial', 'ASC')
+                    ->get();
 
-            ->where('d.mr_operation_type_id', 2)
-            ->where('d.prod_qty', '>', '0')
-            ->where('a.hr_unit_id', $fields->unit_id)
-            ->where('a.production_date', $fields->production_date)
-            ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
-            ->get();
         $monthly_query = DB::table('pt_sewing_daily_line_targets as a')
-            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
-            ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
-            ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
-            ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
-            ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
-            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
-            ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
-            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
-            ->select(
-                'a.*',
-                'b.hr_floor_name',
-                'c.hr_line_name',
-                'e.stl_no',
-                'e.mr_buyer_b_id',
-                'f.prd_type_name',
-                'e.stl_smv',
-                'e.production_smv',
-                'g.cm',
-                'h.order_code',
-                'd.order_id',
-                'd.status as d_p_status',
-                'd.prod_qty as d_p_prod_qty',
-                'd.po_id',
-                'i.po_no',
-                'd.clr_id',
-                'd.mr_operation_type_id',
-                'd.prod_date as d_prod_date',
-                'd.stl_id',
-                'a.hr_line_id',
-            )
+                            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+                            ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                            ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                            ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                            ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+                            ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                            ->select(
+                                'a.*',
+                                'b.hr_floor_name',
+                                'c.hr_line_name',
+                                'e.stl_no',
+                                'e.mr_buyer_b_id',
+                                'f.prd_type_name',
+                                'e.stl_smv',
+                                'e.production_smv',
+                                'g.cm',
+                                'h.order_code',
+                                'd.order_id',
+                                'd.status as d_p_status',
+                                'd.prod_qty as d_p_prod_qty',
+                                'd.po_id',
+                                'i.po_no',
+                                'd.clr_id',
+                                'd.mr_operation_type_id',
+                                'd.prod_date as d_prod_date',
+                                'd.stl_id',
+                                'a.hr_line_id',
+                            )
 
-            ->where('d.mr_operation_type_id', 2)
-            ->where('d.prod_qty', '>', '0')
-            ->where('a.hr_unit_id', $fields->unit_id)
-            ->whereBetween('a.production_date', [$startOfTheMonth, $fields->production_date])
-            ->whereIn('b.hr_floor_name', $query->pluck('hr_floor_name'))
-            ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
-            ->get();
+                            ->where('d.mr_operation_type_id', 2)
+                            ->where('d.prod_qty', '>', '0')
+                            ->where('a.hr_unit_id', $fields->unit_id)
+                            ->whereBetween('a.production_date', [$startOfTheMonth, $fields->production_date])
+                            ->whereIn('b.hr_floor_name', $query->pluck('hr_floor_name'))
+                            ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                            ->get();
         $monthly_line_target_data = $monthly_query->groupBy('hr_floor_name');
 
         $line_target_data = $query->groupBy('hr_floor_name');
 
         $line_target_data = collect($line_target_data)->map(function ($q) use ($monthly_line_target_data) {
+            // FLOOR SCOPE
+            $totalManHrsInFloor = 0;
+            $totalSahInFloor = 0;
+            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor) {
+                // LINE SCOPE
+                if ($lineItem->first()->hr_line_id != '406') {
+                    $totalManHrs = $lineItem->first()->total_man_hrs;
+                    $totalManHrsInFloor += $totalManHrs;
+
+                    $sahInLine = 0;
+                    $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine) {
+                        // PO SCOPE
+                        $_item = $poItem->first();
+                        $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
+                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        $sah = ($output * $smv) / 60;
+
+                        $sahInLine += $sah;
+                    });
+
+                    $totalSahInFloor += $sahInLine;
+                }
+            });
             $d = collect($q[0]);
+            $d['day_man_hrs'] = $totalManHrsInFloor;
+            $d['day_achieve_sah'] = $totalSahInFloor;
+            $d['day_achieve_efficiency'] = $d['day_man_hrs'] > 0 ? ($d['day_achieve_sah'] / $d['day_man_hrs']) * 100 : 0;
             // daily Calculation
             $line_item = $q->groupBy('id');
             // dd($line_item);
@@ -192,11 +221,11 @@ class TopSheetController extends Controller
             $d['output_qty'] = isset($q->groupBy('d_p_status')['Out']) ? $q->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
             $d['day_dev'] = ($d['output_qty'] ?? 0) - ($d['plan_target'] ?? 0);
 
-            $d['day_man_hrs'] =  ($man_hrs  * 60);
+            // $d['day_man_hrs'] =  ($man_hrs  * 60);
             // dump($d['day_man_hrs']);
             $d['without_minute_day_man_hrs'] = $d['day_man_hrs'];
             $day_man_hour_data = explode(".", $d['day_man_hrs']) ?? 0;
-            $d['day_man_hrs'] = $day_man_hour_data[0] . '.' . (int)ceil(($d['day_man_hrs'] - $day_man_hour_data[0]) * 60);
+            // $d['day_man_hrs'] = $day_man_hour_data[0] . '.' . (int)ceil(($d['day_man_hrs'] - $day_man_hour_data[0]) * 60);
 
 
             $style_wise_item = $q->groupBy('stl_id');
@@ -206,8 +235,8 @@ class TopSheetController extends Controller
             }
             $d['plan_day_sah'] = ($production_smv / $style_wise_item->count()) * $plan_target / 60;
             $d['plan_day_sah'] = number_format((float) ($d['plan_day_sah']), 2, '.', '');
-            $d['day_achieve_sah'] = ($production_smv / $style_wise_item->count()) * $d['output_qty'] / 60;
-            $d['day_achieve_sah'] = number_format((float) ($d['day_achieve_sah']), 2, '.', '');
+            // $d['day_achieve_sah'] = ($production_smv / $style_wise_item->count()) * $d['output_qty'] / 60;
+            // $d['day_achieve_sah'] = number_format((float) ($d['day_achieve_sah']), 2, '.', '');
 
             
 
@@ -215,6 +244,53 @@ class TopSheetController extends Controller
             
             //monthly calculation
             $monthly_data = $monthly_line_target_data[$q[0]->hr_floor_name];
+
+            $mtdTotalManHrsInFloor = 0;
+            $mtdTotalSahInFloor = 0;
+            $monthly_data->groupBy('hr_line_name')->map(function($lineItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor) {
+                // LINE SCOPE
+                $lineItem->where('hr_line_id', '<>', Line::TC_LINE_ID)
+                            ->groupBy('d_prod_date')
+                            ->map(function($dateItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor) {
+                    // PRODUCTION DATE SCOPE
+                    $mtdTotalHrs = $dateItem->first()->total_man_hrs;
+                    $mtdTotalManHrsInFloor += $mtdTotalHrs;
+
+                    $mtdSahInLine = 0;
+                    $dateItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine) {
+                        // PO SCOPE
+                        $_item = $poItem->first();
+                        $output = is_null($_item->d_p_prod_qty) ? 0 : (float) $_item->d_p_prod_qty;
+                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        $mtdSah = ($output * $smv) / 60;
+
+                        $mtdSahInLine += $mtdSah;
+                    });
+
+                    $mtdTotalSahInFloor += $mtdSahInLine;
+                });
+
+                // if ($lineItem->first()->hr_line_id != '406') {
+                //     $mtdTotalHrs = $lineItem->first()->total_man_hrs;
+                //     $mtdTotalManHrsInFloor += $mtdTotalHrs;
+
+                //     $mtdSahInLine = 0;
+                //     $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine) {
+                //         // PO SCOPE
+                //         $_item = $poItem->first();
+                //         $output = is_null($_item->d_p_prod_qty) ? 0 : (float) $_item->d_p_prod_qty;
+                //         $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                //         $mtdSah = ($output * $smv) / 60;
+
+                //         $mtdSahInLine += $mtdSah;
+                //     });
+
+                //     $mtdTotalSahInFloor += $mtdSahInLine;
+                // }
+            });
+            $d['monthly_day_man_hrs'] = $mtdTotalManHrsInFloor;
+            $d['monthly_day_achieve_sah'] = $mtdTotalSahInFloor;
+            $d['monthly_achieve_efficiency'] = ($d['monthly_day_achieve_sah'] / $d['monthly_day_man_hrs']) * 100;
 
             $monthly_line_item = $monthly_data->groupBy('id');
             $monthly_present_mp = 0;
@@ -233,10 +309,10 @@ class TopSheetController extends Controller
             $d['monthly_output_qty'] = isset($monthly_data->groupBy('d_p_status')['Out']) ? $monthly_data->groupBy('d_p_status')['Out']->sum('d_p_prod_qty') : 0;
             $d['monthly_dev'] =  ($d['monthly_output_qty'] ?? 0) - ($d['monthly_plan_target'] ?? 0);
 
-            $d['monthly_day_man_hrs'] =  ($monthly_man_hrs  / 60);
+            // $d['monthly_day_man_hrs'] =  ($monthly_man_hrs  / 60);
             $d['without_minute_monthly_day_man_hrs'] = $d['monthly_day_man_hrs'];
             $monthly_day_man_hour_data = explode(".", $d['monthly_day_man_hrs']) ?? 0;
-            $d['monthly_day_man_hrs'] = $monthly_day_man_hour_data[0] . '.' . (int)ceil(($d['monthly_day_man_hrs'] - $monthly_day_man_hour_data[0]) * 60);
+            // $d['monthly_day_man_hrs'] = $monthly_day_man_hour_data[0] . '.' . (int)ceil(($d['monthly_day_man_hrs'] - $monthly_day_man_hour_data[0]) * 60);
 
 
             $monthly_style_wise_item = $monthly_data->groupBy('stl_id');
@@ -250,8 +326,8 @@ class TopSheetController extends Controller
             }
             $d['monthly_plan_day_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $monthly_plan_target / 60;
             $d['monthly_plan_day_sah'] = number_format((float) ($d['monthly_plan_day_sah']), 2, '.', '');
-            $d['monthly_day_achieve_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $d['monthly_output_qty'] / 60;
-            $d['monthly_day_achieve_sah'] = number_format((float) ($d['monthly_day_achieve_sah']), 2, '.', '');
+            // $d['monthly_day_achieve_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $d['monthly_output_qty'] / 60;
+            // $d['monthly_day_achieve_sah'] = number_format((float) ($d['monthly_day_achieve_sah']), 2, '.', '');
 
             $d['eff_mtd'] = $d['without_minute_monthly_day_man_hrs'] > 0 ? number_format($d['monthly_day_achieve_sah'] / $d['without_minute_monthly_day_man_hrs'] * 100,2,'.','') : 0;
 

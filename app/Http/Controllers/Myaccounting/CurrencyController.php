@@ -80,7 +80,9 @@ class CurrencyController extends Controller
         $data = [
             'title' => 'New Currency',
             'currencyTypes' => CurrencyType::all(),
+            'currencies' => DB::table('currencies')->select('id','currency_name')->get()
         ];
+
 
         return view('accounting.backend.pages.currency.currencies.create', $data);
     }

@@ -33,7 +33,12 @@ class Quotations extends Model
         'quotation_file',
         'supplier_payment_terms_id',
         'is_service',
-        'pm_user_id','pm_approved','tpm_user_id','pm_approved_date','tpm_approved_date'
+        'pm_user_id',
+        'pm_approved',
+        'tpm_user_id',
+        'pm_approved_date',
+        'tpm_approved_date',
+        'management_remarks'
     ];
 
     public function relSuppliers()
@@ -82,6 +87,10 @@ class Quotations extends Model
     public function editor()
     {
         return $this->hasOne(\App\User::class, 'id', 'updated_by');
+    }
+    public function project_manager()
+    {
+        return $this->hasOne(\App\User::class, 'id', 'pm_user_id');
     }
 
     public static function boot(){

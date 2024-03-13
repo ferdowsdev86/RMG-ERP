@@ -171,7 +171,13 @@ function subCategoryWithCategoryOptions($subCategories, $chosen = 0, $step = 0, 
 
 		$category = $subCategory->parent_id ? '('.$categories[$subCategory->parent_id]->name.')':'';
 
-		$data .=    '<option value="'.$subCategory->id.'" '.($chosen == $subCategory->id ? 'selected' : '').' '.($subCategory->subCategory->count() > 0 ? 'disabled' : '').' data-attributes="'.$attributes.'" data-attribute-options="'.$attributeOptions.'" inventory_account_id="'.$subCategory->inventory_account_id.'" cwip_asset_account_id="'.$subCategory->cwip_asset_account_id.'" cogs_account_id="'.$subCategory->cogs_account_id.'" inventory_adjustments_account_id="'.$subCategory->inventory_adjustments_account_id.'" is_fixed_asset="'.$subCategory->is_fixed_asset.'" is_cwip="'.$subCategory->is_cwip.'" depreciation_rate="'.$subCategory->depreciation_rate.'" sales_account_id="'.$subCategory->sales_account_id.'" depreciation_cost_account_id="'.$subCategory->depreciation_cost_account_id.'" depreciation_disposal_account_id="'.$subCategory->depreciation_disposal_account_id.'" data-product-type="'.($subCategory->is_fixed_asset == 1 ? 'fixed_asset' : ($subCategory->is_cwip == 1 ? 'cwip' : 'products')).'" data-service="'.($subCategory->is_service).'">'.spaces($step).$subCategory->name.$category.($subCategories->count() > 0 ? '('.($subCategory->is_fixed_asset == 1 ? 'Fixed Asset' : ($subCategory->is_cwip == 1 ? 'CWIP' : 'Products')).')' : '').'</option>';
+		$data .=    '<option value="'.$subCategory->id.'" '.($chosen == $subCategory->id ? 'selected' : '').' '.($subCategory->subCategory->count() > 0 ? 'disabled' : '').' data-attributes="'.$attributes.'"
+         data-attribute-options="'.$attributeOptions.'" inventory_account_id="'.$subCategory->inventory_account_id.'" cwip_asset_account_id="'.$subCategory->cwip_asset_account_id.'"
+          cogs_account_id="'.$subCategory->cogs_account_id.'" inventory_adjustments_account_id="'.$subCategory->inventory_adjustments_account_id.'"
+           is_fixed_asset="'.$subCategory->is_fixed_asset.'" is_cwip="'.$subCategory->is_cwip.'" depreciation_rate="'.$subCategory->depreciation_rate.'"
+           sales_account_id="'.$subCategory->sales_account_id.'" depreciation_cost_account_id="'.$subCategory->depreciation_cost_account_id.'"
+            depreciation_disposal_account_id="'.$subCategory->depreciation_disposal_account_id.'"
+             data-product-type="'.($subCategory->is_fixed_asset == 1 ? 'fixed_asset' : ($subCategory->is_cwip == 1 ? 'cwip' : 'products')).'" data-service="'.($subCategory->is_service).'">'.spaces($step).$subCategory->name.($subCategories->count() == 0 && $subCategory->is_cwip == 1 ? '(CWIP)' : '').$category.($subCategories->count() > 0 ? '('.($subCategory->is_fixed_asset == 1 ? 'Fixed Asset' : ($subCategory->is_cwip == 1 ? 'CWIP' : 'Products')).')' : '').'</option>';
 		if($subCategories->count() > 0){
 			$data .= subCategoryWithCategoryOptions($subCategories, $chosen, $step+1, $is_fixed_asset, $is_cwip, $allSubCategories, $allCategoryAttributes);
 		}
@@ -771,7 +777,7 @@ function getStoreManagerInfo($roles_name,$unit_id=null)
 		}
 	}
 
-              
+
 
 	$associateData=User::whereIn('id', $heads)->pluck('associate_id');
 
@@ -780,7 +786,7 @@ function getStoreManagerInfo($roles_name,$unit_id=null)
 	if(isset($employeeInfo->first()->associate_id)){
                       $userData=User::where('associate_id', $employeeInfo->first()->associate_id)->first();
 	}
-	
+
 	return isset($userData->id) ? $userData->id : 0;
 }
 
@@ -1045,6 +1051,15 @@ function printBarcode($barcode, $style='', $letter_spacing='12px'){
 	// barcode comment
 	return '<div class="text-center" style="'.$style.'">
 		<img src="data:image/png;base64,'.DNS1D::getBarcodePNG($barcode, 'C39',1,33).'" alt="'.$barcode.'"/>
+		<br>
+		<span style="letter-spacing: '.$letter_spacing.';">'.$barcode.'</span>
+	</div>';
+}
+function printProjectBarcode($barcode, $style='', $letter_spacing='12px'){
+	//return '';
+	// barcode comment
+	return '<div class="text-center" style="'.$style.'">
+		<img src="data:image/png;base64,'.DNS1D::getBarcodePNG($barcode, 'C128').'" alt="'.$barcode.'"/>
 		<br>
 		<span style="letter-spacing: '.$letter_spacing.';">'.$barcode.'</span>
 	</div>';

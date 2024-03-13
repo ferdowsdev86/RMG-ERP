@@ -3,7 +3,7 @@
 <table class="table table-bordered export-table">
     <tbody>
         <tr>
-            <td colspan="11">
+            <td colspan="12">
                 <table class="table table-bordered">
                     <thead>
                         <tr>
@@ -30,6 +30,7 @@
         </tr>
         <tr>
             <td style="width: 7%"><strong>Date</strong></td>
+            <td style="width: 8%"><strong>Unit</strong></td>
             <td style="width: 8%"><strong>Reference</strong></td>
             <td style="width: 10%"><strong>Ledger</strong></td>
             <td style="width: 10%"><strong>Supplier</strong></td>
@@ -51,10 +52,12 @@
         @php
             $debit = 0;
             $credit = 0;
+            $hr_unit = '';
             if($entry->items->where('chart_of_account_id', $chart_of_account_id)->count() > 0){
                 foreach($entry->items->where('chart_of_account_id', $chart_of_account_id) as $key => $item){
                     $debit += ($item->debit_credit == "D" ? $item->amount : 0);
                     $credit += ($item->debit_credit == "C" ? $item->amount : 0);
+                    $hr_unit = optional($item->costCentre->unit)->hr_unit_short_name;
                 }
             }
 
@@ -70,11 +73,13 @@
         @endphp
         <tr>
             <td>{{ $entry->date }}</td>
+            <td>{{ $hr_unit }}</td>
             <td>{{ $entry->number }}</td>
+
             <td>
                 <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
-                    <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ') }}</p>
-                    <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ') }}</p>
+                    <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
+                    <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']' }}</p>
                 </a>
             </td>
             <td>
@@ -94,7 +99,7 @@
         @endif
 
         <tr>
-            <td colspan="8" class="text-right"><strong>Balance: ({{ $currency->code }})</strong></td>
+            <td colspan="9" class="text-right"><strong>Balance: ({{ $currency->code }})</strong></td>
             <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
             <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
             <td class="text-right"><strong>{{ systemMoneyFormat($closing_balance) }}</strong></td>

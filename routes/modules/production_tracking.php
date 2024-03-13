@@ -118,6 +118,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('reports/floor-attendance', 'DailyProductionStatusController@floorAtt');
     $router->get('reports/floor-attendance-data', 'DailyProductionStatusController@floorAttReport');
 
+    $router->get('reports/quality', 'ProductionQualityReportController@index');
+    $router->post('quality-reports-data', 'ProductionQualityReportController@reportsData');
 });
 
 Route::prefix('production')->namespace('Production\Finance')->group(function (Router $router) {

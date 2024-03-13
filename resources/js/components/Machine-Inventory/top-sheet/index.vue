@@ -101,7 +101,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;" :class="input_field.total_day_plan_target - input_field.total_day_output < 0 ? 'text-danger': 'text-success'">{{ numberFormat((input_field.total_day_plan_target - input_field.total_day_output), 2, '.', ',') }}</b>
+                                                            style="font-size:15px;" :class="input_field.total_day_output - input_field.total_day_plan_target < 0 ? 'text-danger': 'text-success'">{{ numberFormat((input_field.total_day_output - input_field.total_day_plan_target), 2, '.', ',') }}</b>
                                                     </div>
                                                 </div>
                                                 <div class="panel text-center"
@@ -113,7 +113,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;">{{ parseFloat(input_field.total_day_avg_eff).toFixed(1) }}%</b>
+                                                            style="font-size:15px;" v-text="`${numberFormat(totalDayAchieveSah(input_field.data, false) / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></b>
                                                     </div>
                                                 </div>
                                             </div>
@@ -303,25 +303,9 @@
                                         <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                         <td>
                                             {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat((parseFloat(item.day_achieve_sah) / parseFloat(item.day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
-                                            <!-- {{
-                                                isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) == 0 ? 0 : 
-                                                parseFloat(parseFloat(item.day_achieve_sah == null || isNaN(item.day_achieve_sah) ?
-                                                    0
-                                                    : parseFloat(item.day_achieve_sah)) /
-                                                    isNaN(parseFloat(item.without_minute_day_man_hrs)) ? 0 : parseFloat(item.without_minute_day_man_hrs) * 100).toFixed(2)
-                                            }}% -->
                                         </td>
                                         <td>
                                             {{ parseFloat(item.monthly_day_man_hrs) > 0 ? numberFormat((parseFloat(item.monthly_day_achieve_sah) / parseFloat(item.monthly_day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
-                                            <!-- {{
-                                                parseFloat(parseFloat(item.monthly_day_achieve_sah == null ||
-                                                    isNaN(item.monthly_day_achieve_sah) ?
-                                                    0
-                                                    : parseFloat(item.monthly_day_achieve_sah)) /
-                                                    parseFloat(item.without_minute_monthly_day_man_hrs == null ||
-                                                        isNaN(item.without_minute_monthly_day_man_hrs) ? 0
-                                                        : parseFloat(item.without_minute_monthly_day_man_hrs)) * 100).toFixed(2)
-                                            }}% -->
                                         </td>
                                         <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
@@ -355,7 +339,8 @@
                                     <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalDayHrs(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
-                                    <td colspan="2"></td>
+                                    <td style="font-weight: 700;" v-text="`${numberFormat(totalDayAchieveSah(input_field.data, false) / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
+                                    <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
                                     <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-html="totalPLMtd(input_field.data)"></td>

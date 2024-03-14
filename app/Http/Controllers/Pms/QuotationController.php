@@ -2322,6 +2322,7 @@ class QuotationController extends Controller
             return $query->whereIn('product_id', $quotation->relQuotationItems->where('is_approved', 'approved')->pluck('product_id')->toArray());
         })
         ->get();
+
         $project_id = isset($quotation->relRequestProposal->requestProposalRequisition[0]) ?
         $quotation->relRequestProposal->requestProposalRequisition[0]->relRequisition->project_id : '';
         $unit_ids = $requisitions->pluck('hr_unit_id')->toArray();

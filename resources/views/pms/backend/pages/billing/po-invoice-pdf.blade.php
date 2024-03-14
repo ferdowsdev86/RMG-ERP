@@ -219,7 +219,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                         @else
                         {!! printBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
                         @endif
-                        
+
                     </td>
                 </tr>
 
@@ -338,7 +338,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     <td style="text-align: center;">
                         {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
                     </td>
-                    <td style="text-align: center;">{{number_format($item->qty, 0)}}</td>
+                    <td style="text-align: center;">{{number_format($item->qty, 2)}}</td>
                     <td class="text-right">{{number_format($item->unit_price, 2)}}</td>
                     @if($purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
                     <td class="text-right">{{number_format($item->sub_total_price, 2)}}</td>

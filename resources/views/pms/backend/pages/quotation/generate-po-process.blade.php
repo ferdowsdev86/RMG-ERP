@@ -341,11 +341,11 @@
 
     getRequisitions();
     function getRequisitions() {
-        let hrUnitId = $('#hr_unit_id').val() !="" ? $('#hr_unit_id').val() : 0;
+        let hrUnitId = $('#hr_unit_id option:selected').val() !="" ? $('#hr_unit_id option:selected').val() : 0;
         let hr_department_id = $('#hr_department_id').val();
         let quotationId= $('.quotation-id').val();
         $.ajax({
-            url: "{{url('pms/quotation/unit-wise-requisition')}}/"+hrUnitId+'/'+quotationId+"?hr_department_id="+hr_department_id+"&uncommon={{ $uncommon }}",
+            url: "{{url('pms/quotation/unit-wise-requisition')}}/"+hrUnitId+'/'+quotationId+"?hr_department_id="+(hr_department_id ? hr_department_id : '')+"&uncommon={{ $uncommon }}",
             type: 'GET',
             dataType: 'json',
             data: {},
@@ -469,5 +469,8 @@
         }
 
     }
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
 </script>
 @endsection

@@ -366,7 +366,7 @@
         var discount = parseFloat($('#discount').val() != '' ? $('#discount').val() : 0).toFixed(2);
         var sumOfSubtoal = parseFloat($("#sumOfSubtoal").val() != '' ? $("#sumOfSubtoal").val() : 0).toFixed(2);
         var discountPercetage = parseFloat(discount) > 0 ? (discount*100)/sumOfSubtoal : 0;
-        console.log(discountPercetage);
+
         $(".calculateDiscount").val(parseFloat(discountPercetage));
         ////console.log(discountPercetage);
         var calculateDiscount = document.querySelectorAll('.calculateDiscount')

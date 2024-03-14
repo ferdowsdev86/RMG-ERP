@@ -144,13 +144,13 @@
                                                 {{-- <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control text-right" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any' value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})"> --}}
                                             </td>
                                             <td>
-                                                <input type="number" name="qty[{{$item->product->id}}]" required class="form-control summation-qty"  min="0" id="qty{{$item->product->id}}" value="{{round($item->request_qty)}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})" step='any' onchange="calculateSubtotal({{$item->product->id}})">
+                                                <input type="number" name="qty[{{$item->product->id}}]" required class="form-control summation-qty"  min="0" id="qty{{$item->product->id}}" value="{{round($item->request_qty)}}" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
                                             </td>
                                             <td>
                                                 <input type="number" name="sub_total_price[{{$item->product->id}}]" required class="form-control calculateSumOfSubtotal" readonly id="subTotalPrice_{{$item->product->id}}" placeholder="0.00" value="0.00">
                                             </td>
                                             <td>
-                                                <input type="text" step='any' name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white" id="itemDiscountPercent{{$item->product->id}}" placeholder="0" onKeyPress="if(this.value.length==5) return false;" onkeyup="calculateItemDiscount('{{$item->product->id}}', true)"  onchange="calculateItemDiscount('{{$item->product->id}}', true)" data-id="{{$item->product->id}}" min="0">
+                                                <input type="text" step='any' name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white" id="itemDiscountPercent{{$item->product->id}}" placeholder="0"  onkeyup="calculateItemDiscount('{{$item->product->id}}', true)"  onchange="calculateItemDiscount('{{$item->product->id}}', true)" data-id="{{$item->product->id}}" min="0">
 
                                                 <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount">
 

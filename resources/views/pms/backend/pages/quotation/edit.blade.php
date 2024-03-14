@@ -121,12 +121,12 @@
                                             </td>
                                             <td>
                                                 <input type="text" name="form_data[{{$key+1}}][unit_price]" value="{{$item->unit_price}}" required class="form-control text-right"
-                                                onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any' value="0.00"  id="unitPrice{{$key+1}}" placeholder="0.00"
+                                                  min="0.0" step='any' value="0.00"  id="unitPrice{{$key+1}}" placeholder="0.00"
                                                  onkeyup="calculateSubtotal({{$key+1}})" onchange="calculateSubtotal({{$key+1}})">
                                             </td>
                                             <td>
                                                 <input type="number" name="form_data[{{$key+1}}][qty]" required class="form-control summation-qty"  min="0"
-                                                id="qty{{$key+1}}" value="{{round($item->qty)}}" onKeyPress="if(this.value.length==4) return false;"
+                                                id="qty{{$key+1}}" value="{{round($item->qty)}}"
                                                 onkeyup="calculateSubtotal({{$key+1}})" step='any' onchange="calculateSubtotal({{$key+1}})">
                                             </td>
                                             <td>
@@ -135,7 +135,7 @@
                                             </td>
                                             <td>
                                                 <input type="text"  name="form_data[{{$key+1}}][item_discount_percent]" value="{{$item->discount}}"
-                                                class="form-control calculateDiscount bg-white text-right" id="itemDiscountPercent{{$key+1}}" placeholder="0" onKeyPress="if(this.value.length==5) return false;"
+                                                class="form-control calculateDiscount bg-white text-right" id="itemDiscountPercent{{$key+1}}" placeholder="0"
                                                 onkeyup="calculateItemDiscount('{{$key+1}}', true)"  onchange="calculateItemDiscount('{{$key+1}}', true)" data-id="{{$key+1}}" min="0">
 
                                                 <input type="hidden" name="form_data[{{$key+1}}][item_discount_amount]" value="{{$item->discount_amount}}" id="itemWiseDiscount_{{$key+1}}" class="itemWiseDiscount">

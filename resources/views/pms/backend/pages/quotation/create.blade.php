@@ -343,13 +343,13 @@
         }
     }
 
-    $('#vat').on('change', function () {
-        calculateVatValue();
-    });
-
-    // $('#vat').on('keyup', function () {
+    // $('#vat').on('change', function () {
     //     calculateVatValue();
     // });
+
+    $('#vat').on('keyup', function () {
+        calculateVatValue();
+    });
 
     function calculateVatValue(){
         //console.log('calculateVatValue');
@@ -372,22 +372,22 @@
         summation();
     }
 
-    $('#discount').on('change', function () {
-        calculateDiscountValue();
-    });
-
-    // $('#discount').on('keyup', function () {
+    // $('#discount').on('change', function () {
     //     calculateDiscountValue();
     // });
+
+    $('#discount').on('keyup', function () {
+        calculateDiscountValue();
+    });
 
     function calculateDiscountValue(){
         //console.log('calculateDiscountValue');
 
         var discount = parseFloat($('#discount').val() != '' ? $('#discount').val() : 0).toFixed(2);
         var sumOfSubtoal = parseFloat($("#sumOfSubtoal").val() != '' ? $("#sumOfSubtoal").val() : 0).toFixed(2);
-        var discountPercetage = parseFloat(discount > 0 ? (discount*100)/sumOfSubtoal : 0).toFixed(2);
+        var discountPercetage = parseFloat(discount > 0) ? (discount*100)/sumOfSubtoal : 0;
 
-        $(".calculateDiscount").val(parseFloat(discountPercetage).toFixed(2));
+        $(".calculateDiscount").val(parseFloat(discountPercetage));
         ////console.log(discountPercetage);
         var calculateDiscount = document.querySelectorAll('.calculateDiscount')
         Array.from(calculateDiscount).map(item => {

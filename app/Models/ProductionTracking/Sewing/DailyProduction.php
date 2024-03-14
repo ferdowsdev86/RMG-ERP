@@ -45,6 +45,9 @@ class DailyProduction extends Model
         'created_at', 'updated_at'
     ];
 
+    const STATUS_IN = 'In';
+    const STATUS_OUT = 'Out';
+
     protected static function boot() {
         parent::boot();
         //commented for temporarily zero output

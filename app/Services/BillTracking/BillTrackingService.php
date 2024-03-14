@@ -182,7 +182,7 @@ class BillTrackingService
                         'show_json_data' => 1,
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
-                        'subject_type' => 'bill_settlement',
+                        'subject_type' => 'Bill Settlement',
                     ];
 
                     $item_data = [];
@@ -194,7 +194,7 @@ class BillTrackingService
                         'debit' => $billReceive->amount,
                         'credit' => 0,
                         'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill settlement :: [Bill NO:: ".$billReceive->invoice_no."]",
-                        'type' => 'bill_settlement',
+                        'type' => 'Bill Settlement',
                         'source' => $billReceive->id
                     ]);
 
@@ -205,7 +205,7 @@ class BillTrackingService
                         'credit' => $billReceive->amount,
                         'narration' => $iouData ? "IOU $iouData->iou_code Adjustment for ".$billReceive->bill->bill_type." bill Settlement ::  [Bill NO:: ".$billReceive->invoice_no."] Employee  ". $iouData->employee->name.' ['.$iouData->employee->associate_id.']' :
                             $billReceive->bill->bill_type." bill Settlement :: ".$billReceive->acc_head->name." [Bill NO:: ".$billReceive->invoice_no."]",
-                        'type' => 'bill_settlement',
+                        'type' => 'Bill Settlement',
                         'source' =>$billReceive->id,
                     ]);
 
@@ -414,7 +414,7 @@ class BillTrackingService
                         'show_json_data' => 1,
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
-                        'subject_type' => 'bill_settlement',
+                        'subject_type' => 'Bill Settlement',
                     ];
 
                     $item_data = [];
@@ -425,7 +425,7 @@ class BillTrackingService
                         'debit' => $bill_amount,
                         'credit' => 0,
                         'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
-                        'type' => 'bill_settlement',
+                        'type' => 'Bill Settlement',
                         'source' => $billReceive->id
                     ]);
 
@@ -438,7 +438,7 @@ class BillTrackingService
                             'debit' => 0,
                             'credit' => $bill_amount -  $billReceive->payable_amount,
                             'narration' => $bill_rcv_credit_account,
-                            'type' => 'bill_settlement',
+                            'type' => 'Bill Settlement',
                             'source' => $billReceive->id,
                         ]);
                         array_push($item_data, [
@@ -447,7 +447,7 @@ class BillTrackingService
                             'debit' => 0,
                             'credit' => $billReceive->payable_amount,
                             'narration' => "Cash payment to employee  ". $employee_name." [".$employee_id."] for bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
-                            'type' => 'bill_settlement',
+                            'type' => 'Bill Settlement',
                             'source' => $billReceive->id
                         ]);
                     }elseif($billReceive->receivable_amount > 0){
@@ -457,7 +457,7 @@ class BillTrackingService
                             'debit' => 0,
                             'credit' => $bill_amount + $billReceive->receivable_amount,
                             'narration' => $bill_rcv_credit_account,
-                            'type' => 'bill_settlement',
+                            'type' => 'Bill Settlement',
                             'source' => $billReceive->id,
                         ]);
                         array_push($item_data, [
@@ -466,7 +466,7 @@ class BillTrackingService
                             'debit' => $billReceive->receivable_amount,
                             'credit' => 0,
                             'narration' => "Cash received from employee ". $employee_name." [".$employee_id."] to bill settlement :: [Invoice No. ".$billReceive->invoice_no."]",
-                            'type' => 'bill_settlement',
+                            'type' => 'Bill Settlement',
                             'source' => $billReceive->id
                         ]);
 
@@ -477,7 +477,7 @@ class BillTrackingService
                             'debit' => 0,
                             'credit' => $bill_amount,
                             'narration' => $bill_rcv_credit_account,
-                            'type' => 'bill_settlement',
+                            'type' => 'Bill Settlement',
                             'source' => $billReceive->id,
                         ]);
                     }

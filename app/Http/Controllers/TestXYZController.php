@@ -2,35 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use Response;
+use Carbon\Carbon;
+use App\Models\Hr\Line;
+use App\Models\Employee;
+use App\Models\Hr\Leave;
+use Carbon\CarbonPeriod;
+use Illuminate\Http\Request;
+use App\Models\Hr\HrLateCount;
 use App\Helpers\EmployeeHelper;
-use App\Http\Controllers\Controller;
-use App\Jobs\ProcessAttendanceInOutTime;
-use App\Jobs\ProcessAttendanceIntime;
-use App\Jobs\ProcessAttendanceOuttime;
 use App\Jobs\ProcessBuyerSalary;
+use App\Models\Hr\YearlyHolyDay;
+use App\Models\Hr\HolidayRoaster;
+use Illuminate\Support\Facades\DB;
 use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessUnitWiseSalary;
-use App\Models\Employee;
-use App\Models\Hr\HolidayRoaster;
-use App\Models\Hr\HrLateCount;
-use App\Models\Hr\Leave;
-use App\Models\Hr\SalaryAdjustMaster;
-use App\Models\Hr\YearlyHolyDay;
-use App\Models\PmsModels\Accounts\FiscalYear;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Repository\Hr\AttDataProcessRepository;
-use App\Repository\Hr\AttendacneSynRepository;
-use App\Repository\Hr\AttendanceProcessRepository;
-use App\Repository\Hr\LeaveRepository;
-use App\Repository\Hr\RecruitmentRepository;
-use App\Repository\Hr\SalaryRepository;
-use App\Repository\Hr\ShiftRepository;
-use App\Services\ProductionTracking\DailyLineTargetSetupService;
-use Carbon\Carbon;
-use Carbon\CarbonPeriod;
-use DB, Response;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Jobs\ProcessAttendanceIntime;
+use App\Models\Hr\SalaryAdjustMaster;
+use App\Jobs\ProcessAttendanceOuttime;
+use App\Repository\Hr\LeaveRepository;
+use App\Repository\Hr\ShiftRepository;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Repository\Hr\SalaryRepository;
+use App\Jobs\ProcessAttendanceInOutTime;
+use App\Repository\Hr\RecruitmentRepository;
+use App\Models\PmsModels\Accounts\FiscalYear;
+use App\Repository\Hr\AttendacneSynRepository;
+use App\Repository\Hr\AttDataProcessRepository;
+use App\Repository\Hr\AttendanceProcessRepository;
+use App\Services\ProductionTracking\DailyLineTargetSetupService;
 
 class TestXYZController extends Controller
 {
@@ -67,8 +69,135 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        return $this->lineManHourUpdate();
+        // return $this->lineManHourUpdate();
         return "";
+    }
+
+
+    private function _ieCheck()
+    {
+        $startOfTheMonth = Carbon::parse('2024-03-04')->startOfMonth()->format('Y-m-d');
+    
+            $monthlyData = DB::table('pt_sewing_daily_line_targets as a')
+                                ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+                                ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                                ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                                ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                                ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                                ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+                                ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                                ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                                ->select(
+                                    'a.*',
+                                    'b.hr_floor_name',
+                                    'c.hr_line_name',
+                                    'e.stl_no',
+                                    'e.mr_buyer_b_id',
+                                    'f.prd_type_name',
+                                    'e.stl_smv',
+                                    'e.production_smv',
+                                    'g.cm',
+                                    'h.order_code',
+                                    'd.order_id',
+                                    'd.status as d_p_status',
+                                    'd.prod_qty as d_p_prod_qty',
+                                    'd.po_id',
+                                    'i.po_no',
+                                    'd.clr_id',
+                                    'd.mr_operation_type_id',
+                                    'd.prod_date as d_prod_date',
+                                    'd.stl_id',
+                                    'a.hr_line_id',
+                                ) 
+                                ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+                                ->where('d.prod_qty', '>', '0')
+                                ->where('a.hr_unit_id', 1)
+                                ->whereBetween('a.production_date', [$startOfTheMonth, '2024-03-04'])
+                                ->orderBy('d.prod_date', 'ASC')->orderBy('c.serial', 'ASC')
+                                ->get();
+            
+            // dd($monthlyData);
+            $achieveEfficiency = [];
+            $unitId = 1;
+            $monthlyData->groupBy('d_prod_date')->map(function ($dateWise) use (&$achieveEfficiency, $unitId) {
+                // DATE SCOPE
+                dump("Unit: ".$unitId);
+                dump("DATE: " .$dateWise->first()->d_prod_date);
+                $achieveEfficiency[$dateWise->first()->d_prod_date] = 0;
+                // dd($achieveEfficiency);
+                $totalManHrsInUnitDayWise = 0;
+                $totalSahInUnitDayWise = 0;
+                // dd($dateWise->where('hr_line_name', '<>', Line::TC_LINE_ID)->groupBy('hr_line_name'));
+                $dateWise->where('hr_line_name', '<>', Line::TC_LINE_ID)->groupBy('hr_line_name')->map(function ($lineWise) use (&$achieveEfficiency, &$totalManHrsInUnitDayWise, &$totalSahInUnitDayWise) {
+                    // LINE SCOPE
+                    if ($lineWise->first()->hr_line_id != '406') {
+                        $totalManHrsInLine = (float)$lineWise->first()->total_man_hrs;
+                        $totalManHrsInUnitDayWise += $totalManHrsInLine;
+                        // dd($totalManHrsInLine);
+                        if ($totalManHrsInLine != 0) {
+                            // $totalSahInLine = 0;
+                            $lineWise->where('d_p_status', 'Out')->groupBy('po_id')->map(function ($poWise) use(&$totalSahInUnitDayWise) { 
+                                $_item = $poWise->first();
+                                $output = $poWise->sum('d_p_prod_qty');
+                                // $output = is_null($_item->d_p_prod_qty) ? 0 : (float) $_item->d_p_prod_qty;
+                                $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                                $sah = ($output * $smv) / 60;
+                                dump("PO NO.: ".$_item->po_no);
+                                dump("PROD QTY: ".$output);
+                                dump("SMV: ".$smv);
+                                dump("PO SAH: " . $sah);
+                                dump("----------------------------------------------");
+                                // $totalSahInLine += $sah;
+                                $totalSahInUnitDayWise += $sah;
+                            });
+                            // $totalSahInUnitDayWise += $totalSahInLine;
+                        }
+                    }
+                    
+                    
+                });
+                // dump("Unit: ".$unitId);
+                // dump("DATE: " .$dateWise->first()->d_prod_date);
+                // dump("SAH: ".$totalSahInUnitDayWise);
+                // dump("MAN HRS: ".$totalManHrsInUnitDayWise);
+                // $achieveEfficiency[$dateWise->first()->d_prod_date] = ($totalSahInUnitDayWise / $totalManHrsInUnitDayWise) * 100;
+                // dump("MAN HRS: ".$achieveEfficiency[$dateWise->first()->d_prod_date]);
+            });
+            dd($achieveEfficiency);
+    }
+
+    private function _syncPoIdWithGateInDetailsOnStAccessoriesInspectionSummary()
+    {
+        $x = DB::table('mbm_store_inventory.st_accessories_inspection_summary')->where('po_id', NULL)->get();
+        // $x = $x->keyBy('gi_child_id');
+        $giChildIds = $x->pluck('gi_child_id');
+
+        $giChildIds = array_unique($giChildIds->toArray());
+
+        $pos = DB::table('mbm_store_inventory.st_accessories_details')->select('gate_in_details_id', 'po_id')->whereIn('gate_in_details_id', $giChildIds)->get()->keyBy('gate_in_details_id')->toArray();
+
+        $x->map(function ($y) use ($pos) {
+            // dump($orders[$y->gi_child_id]->order_id);
+            DB::table('mbm_store_inventory.st_accessories_inspection_summary')->where('id', $y->id)->update(['po_id' => $pos[$y->gi_child_id]->po_id]);
+        });
+        // dd($orders);
+    }
+
+    private function _syncOrderIdWithGateInDetailsOnStAccessoriesInspectionSummary()
+    {
+        $x = DB::table('mbm_store_inventory.st_accessories_inspection_summary')->where('order_id', NULL)->get();
+        // $x = $x->keyBy('gi_child_id');
+        $giChildIds = $x->pluck('gi_child_id');
+
+        $giChildIds = array_unique($giChildIds->toArray());
+
+        $orders = DB::table('mbm_store_inventory.gate_in_details')->select('id', 'order_id')->whereIn('id', $giChildIds)->get()->keyBy('id')->toArray();
+
+        $x->map(function ($y) use ($orders) {
+            // dump($orders[$y->gi_child_id]->order_id);
+            DB::table('mbm_store_inventory.st_accessories_inspection_summary')->where('id', $y->id)->update(['order_id' => $orders[$y->gi_child_id]->order_id]);
+        });
+        // dd($orders);
     }
 
     public function otNewCheck()

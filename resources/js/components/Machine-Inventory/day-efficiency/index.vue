@@ -444,7 +444,7 @@
                                 <td colspan="2"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(input_field.data)"></td>
-                                <td v-text="unitEfficiency(input_field.data)"></td>
+                                <td v-text="unitEfficiency(input_field.data)" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Calculate based on only defined man hours row greater than 0"></td>
                                 <td v-text="unitAvgEfficiency(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible" v-text="totalCpm(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" v-text="totalLineCostPerCpm(input_field.data)"></td>
@@ -1153,7 +1153,7 @@ export default {
         },
 
         unitEfficiency(data, isNumberFormat = true) {
-            let totalDaySah = this.totalDaySah(data, false);
+            let totalDaySah = this.totalDaySah(data, false, true);
             let totalDayManHour = this.totalDayManHour(data, false);
             let unitEfficiency = totalDaySah / totalDayManHour * 100;
 
@@ -1237,18 +1237,29 @@ export default {
 
             return res;
         },
-        totalDaySah(data, isNumberFormat = true) {
+        totalDaySah(data, isNumberFormat = true, forEfficiency = false) {
             let daySah = [];
             data.map(a => {
                 a.map(b => {
                     b.map(c => {
                         if (parseInt(c.hr_line_id) != 406) {
+                            
                             if (c.out_d_p_prod_qty != null && parseInt(c.out_d_p_prod_qty) > 0) {
-                                daySah.push({
-                                    'out_d_p_prod_qty': c.out_d_p_prod_qty,
-                                    'stl_smv': c.stl_smv,
-                                    'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv)) / 60
-                                });
+                                if (!forEfficiency) {
+                                    daySah.push({
+                                        'out_d_p_prod_qty': c.out_d_p_prod_qty,
+                                        'stl_smv': c.stl_smv,
+                                        'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv)) / 60
+                                    });
+                                } else {
+                                    if (c.total_man_hrs > 0) {
+                                        daySah.push({
+                                            'out_d_p_prod_qty': c.out_d_p_prod_qty,
+                                            'stl_smv': c.stl_smv,
+                                            'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv)) / 60
+                                        });
+                                    }
+                                }
                             }
                         }
                     });

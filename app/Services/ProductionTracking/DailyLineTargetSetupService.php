@@ -121,8 +121,7 @@ class DailyLineTargetSetupService extends BaseService
     public function store($request): \Illuminate\Http\JsonResponse
     {
         DB::transaction(function () use ($request) {
-
-            $this->model = $this->model->newQuery()->create([
+            $dataValue = [
                 'hr_unit_id' => $request->unit_id,
                 'hr_floor_id' => $request->floor_id,
                 'hr_line_id' => $request->line_id,
@@ -138,7 +137,16 @@ class DailyLineTargetSetupService extends BaseService
                 'monthly_target' => $request->monthly_target??0,
                 'created_by' => auth()->id(),
                 'updated_by' => auth()->id(),
-            ]);
+            ];
+
+            if ((int)$request->line_id == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) { // only developer can insert and update this roles
+                if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
+                if (isset($dataValue['mo'])) unset($dataValue['mo']);
+                if (isset($dataValue['helper'])) unset($dataValue['helper']);
+                if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
+            }
+
+            $this->model = $this->model->newQuery()->create($dataValue);
         });
 
 
@@ -192,7 +200,7 @@ class DailyLineTargetSetupService extends BaseService
 
             $this->model = $this->model->newQuery()->find($id);
 
-            $this->model->update([
+            $dataValue = [
                 'hr_unit_id' => $request->unit_id,
                 'hr_floor_id' => $request->floor_id,
                 'opr_id' => $request->opr_id,
@@ -207,7 +215,16 @@ class DailyLineTargetSetupService extends BaseService
                 // 'plan_target' => $request->plan_target??0,
                 'monthly_target' => $request->monthly_target??0,
                 'updated_by' => auth()->id(),
-            ]);
+            ];
+
+            if ((int)$request->line_id == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) { // only developer can insert and update this roles
+                if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
+                if (isset($dataValue['mo'])) unset($dataValue['mo']);
+                if (isset($dataValue['helper'])) unset($dataValue['helper']);
+                if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
+            }
+
+            $this->model->update($dataValue);
         });
 
         return response()->json([

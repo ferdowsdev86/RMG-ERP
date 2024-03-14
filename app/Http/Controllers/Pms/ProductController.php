@@ -80,6 +80,19 @@ class ProductController extends Controller
                     ->addColumn('category', function($product){
                         return isset($product->category->category->name) ? $product->category->category->name : '';
                     })
+                    ->filterColumn('product_type', function ($query, $keyword) {
+                        return $query->whereHas('category.category', function ($query) use($keyword) {
+                            if(strtolower($keyword) == 'cwip')
+                            {
+                                $query->where('is_cwip', 1);
+                            }elseif (strtolower($keyword) == 'fixed asset' || strtolower($keyword) == 'fixed' || strtolower($keyword) == 'asset') {
+                                $query->where('is_fixed_asset', 1);
+                            }elseif(strtolower($keyword) == 'products'){
+                                $query->where('is_fixed_asset','<>', 1)->where('is_cwip','<>', 1);
+                            }
+
+                        });
+                    })
                     ->filterColumn('category', function ($query, $keyword) {
                         return $query->whereHas('category.category', function ($query) use($keyword) {
                             $query->where('name', 'LIKE', '%'.$keyword.'%');
@@ -830,8 +843,8 @@ class ProductController extends Controller
     public function copyProductCreate(Request $request, Product $product)
     {
 
-      
-       
+
+
         $this->validate($request, [
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'string', 'max:255'],
@@ -958,7 +971,7 @@ class ProductController extends Controller
                 session()->flash('alert-type', 'success');
                 session()->flash('message', "Product has been added successfully");
             }
-          
+
             return response()->json([
                 'success' => true,
                 'new' => ($request->where_to_go == 'save-and-new'),

@@ -158,18 +158,20 @@ class TopSheetController extends Controller
 
         $line_target_data = $query->groupBy('hr_floor_name');
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($monthly_line_target_data) {
+        $totalSahForEfficiency = 0;
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($monthly_line_target_data, &$totalSahForEfficiency) {
             // FLOOR SCOPE
             $totalManHrsInFloor = 0;
             $totalSahInFloor = 0;
-            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor) {
+            $totalSahInFloorForEff = 0;
+            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff) {
                 // LINE SCOPE
                 if ($lineItem->first()->hr_line_id != '406') {
                     $totalManHrs = $lineItem->first()->total_man_hrs;
                     $totalManHrsInFloor += $totalManHrs;
 
                     $sahInLine = 0;
-                    $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine) {
+                    $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine, &$totalSahForEfficiency, &$totalSahInFloorForEff) {
                         // PO SCOPE
                         $_item = $poItem->first();
                         $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
@@ -177,6 +179,11 @@ class TopSheetController extends Controller
                         $sah = ($output * $smv) / 60;
 
                         $sahInLine += $sah;
+
+                        if ((float)$_item->total_man_hrs > 0) {
+                            $totalSahForEfficiency += $sah;
+                            $totalSahInFloorForEff += $sah;
+                        }
                     });
 
                     $totalSahInFloor += $sahInLine;
@@ -240,7 +247,7 @@ class TopSheetController extends Controller
 
             
 
-            $d['eff_day'] = $d['without_minute_day_man_hrs'] > 0 ? number_format($d['day_achieve_sah'] / $d['without_minute_day_man_hrs'] * 100,2,'.','') : 0;
+            $d['eff_day'] = $d['without_minute_day_man_hrs'] > 0 ? number_format($totalSahInFloorForEff / $d['without_minute_day_man_hrs'] * 100,2,'.','') : 0;
             
             //monthly calculation
             $monthly_data = $monthly_line_target_data[$q[0]->hr_floor_name];
@@ -339,6 +346,8 @@ class TopSheetController extends Controller
             return $d;
         })->values();
 
+
+        $data['total_sah_for_efficienct'] = $totalSahForEfficiency;
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;

@@ -113,7 +113,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;" v-text="`${numberFormat(totalDayAchieveSah(input_field.data, false) / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></b>
+                                                            style="font-size:15px;" v-text="`${numberFormat(input_field.total_sah_for_efficienct / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></b>
                                                     </div>
                                                 </div>
                                             </div>
@@ -302,7 +302,7 @@
                                         <td>{{ numberFormat(item.day_man_hrs, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                         <td>
-                                            {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat((parseFloat(item.day_achieve_sah) / parseFloat(item.day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
+                                            {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat(parseFloat(item.eff_day), 2, '.', ',') : 0.0 }}%
                                         </td>
                                         <td>
                                             {{ parseFloat(item.monthly_day_man_hrs) > 0 ? numberFormat((parseFloat(item.monthly_day_achieve_sah) / parseFloat(item.monthly_day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
@@ -339,7 +339,7 @@
                                     <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalDayHrs(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="`${numberFormat(totalDayAchieveSah(input_field.data, false) / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
+                                    <td style="font-weight: 700;" v-text="`${numberFormat(input_field.total_sah_for_efficienct / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
                                     <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
                                     <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>
@@ -647,6 +647,7 @@ export default {
                         self.input_field.total_earn_mtd = response.data.total_earn_mtd;
                         self.input_field.total_cost_mtd = response.data.total_cost_mtd;
                         self.input_field.total_day_avg_eff = response.data.total_day_avg_eff;
+                        self.input_field.total_sah_for_efficienct = response.data.total_sah_for_efficienct;
                         // self.loading = false;
                         // if(response.data.bar_chart.length > 0)
                         // {

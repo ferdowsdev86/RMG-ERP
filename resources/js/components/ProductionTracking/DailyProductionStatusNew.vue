@@ -226,7 +226,7 @@
                                                             </td>
                                                             <td class="total-sub-td">
                                                                 <!-- Achieved efficiency -->
-                                                                {{ lineData.avg }} %
+                                                                {{ lineData.avg }}%
                                                             </td>
                                                             <td></td>
                                                             <td></td>
@@ -245,7 +245,7 @@
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ floorWiseTotalOut(floorData) }}</td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;" v-html="floorWiseTotalShortQty(floorData)"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;font-weight:bold">{{ floorWiseArchEff(floorData) }} %</td>
+                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;font-weight:bold">{{ floorWiseAchEff(floorData) }}%</td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ floorWiseTotalTillTodayIn(floorData) }}</td>
                                                     <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ floorWiseTotalTillTodayOut(floorData) }}</td>
@@ -266,7 +266,7 @@
                                                 <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalOut() }}</td>
                                                 <td style="vertical-align: middle; text-align: center; background-color: #ceebee;" v-html="grandTotalShortQty()"></td>
                                                 <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
-                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;font-weight:bold">{{ grandArchEff() }} %</td>
+                                                <td style="vertical-align: middle; text-align: center; background-color: #ceebee;font-weight:bold">{{ grandAchEff() }} %</td>
                                                 <td style="vertical-align: middle; background-color: #ceebee;" colspan="2"></td>
                                                 <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalTillTodayIn() }}</td>
                                                 <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{ grandTotalTillTodayOut() }}</td>
@@ -414,28 +414,49 @@
 
                 return total;
             },
-            floorWiseArchEff(floorData) {
-                var avg = Object.values(floorData).reduce(
-                    (total, value) => parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0),
-                    0
-                );
-                
-                var avgTotal = parseFloat(avg/floorData.length).toFixed(2);
+            floorWiseAchEff(floorData, isNumberFormat = true) { 
+                let totalManHrs = 0
+                let totalSah = 0
+                floorData.map(line => { // LINE SCOPE
+                    totalManHrs += parseFloat(line.total_man_hrs);
+                    if (parseFloat(line.total_man_hrs) > 0) {
+                        Object.values(line.value).map(po => { // PO SCOPE
+                            totalSah += (parseFloat(po.production_smv) * parseInt(po.out_qty)) / 60;
+                        })
+                    }
+                })
 
-                return avgTotal;
+                let achivedEfficiency = totalManHrs > 0 ? totalSah / totalManHrs * 100 : 0;
+
+                if (isNumberFormat) {
+                    return this.numberFormat(achivedEfficiency, 2, '.', ',');
+                }
+
+                return achivedEfficiency;
             },
-            grandArchEff() {
+            grandAchEff(isNumberFormat = true) {
                 let total = 0;
                 
+                let totalManHrs = 0;
+                let totalSah = 0;
                 this.tableData.map(floorData => {
-                    var avg = Object.values(floorData).reduce(
-                        (total, value) => parseFloat(total) + parseFloat(!isNaN(value.avg) && value.avg != null && value.avg != "" ? value.avg : 0),
-                        0
-                    );
-                    total += parseFloat(avg/floorData.length);
+                    Object.values(floorData).map(line => { // LINE SCOPE
+                    totalManHrs += parseFloat(line.total_man_hrs);
+                        if (parseFloat(line.total_man_hrs) > 0) {
+                            Object.values(line.value).map(po => { // PO SCOPE
+                                totalSah += (parseFloat(po.production_smv) * parseInt(po.out_qty)) / 60;
+                            })
+                        }
+                    })
                 });
 
-                return (parseFloat(total) / parseFloat(this.tableData.length)).toFixed(2);
+                let achivedEfficiency = totalManHrs > 0 ? totalSah / totalManHrs * 100 : 0;
+
+                if (isNumberFormat) {
+                    return this.numberFormat(achivedEfficiency, 2, '.', ',');
+                }
+
+                return achivedEfficiency;
             },
             floorWiseTotalTillTodayIn(floorData) {
                 let floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(

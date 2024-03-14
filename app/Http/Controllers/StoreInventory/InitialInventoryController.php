@@ -1511,6 +1511,7 @@ class InitialInventoryController extends Controller
                         'mr_product_size_id' => $pi->mr_product_size_id ?? null,
                         'mr_product_size_name' => $pi->mr_product_size_name ?? null,
                         'order_id' => $pi->order_id ?? null,
+                        'order_code' => $pi->order_code ?? null,
                         'pi_qty' => $pi->pi_qty ?? null,
                         'receive_qty' => $pi->receive_qty ?? 0,
                         'pi_value' => $pi->pi_value ?? null,
@@ -2119,6 +2120,8 @@ class InitialInventoryController extends Controller
 
             }
             // dd($st_acc_data);
+            // delete receive qty
+            
             if (count($st_acc_data) > 0) {
                 foreach ($st_acc_data as $value) {
                     if ($value['type'] == 1) {
@@ -2150,7 +2153,7 @@ class InitialInventoryController extends Controller
                             $counter++;
                         }
                     } elseif ($value['type'] == 2) {
-                        $st_acc = StAccessoriesDetail::where([
+                        /*$st_acc = StAccessoriesDetail::where([
                             'gate_in_id' => $value['gate_in_id'],
                             'gate_in_details_id' => $value['gate_in_details_id'],
                             'import_child_pi_id' => $value['import_child_pi_id'],
@@ -2159,7 +2162,35 @@ class InitialInventoryController extends Controller
                             'cm_pi_size_details_id' => $value['cm_pi_size_details_id'],
                             'order_id' => $value['order_id'],
                             'type' => 2,
-                        ])->first();
+                        ])->first();*/
+
+                        $stAccQuery = StAccessoriesDetail::where([
+                            'gate_in_id' => $value['gate_in_id'],
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'import_child_pi_id' => $value['import_child_pi_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'cm_pi_size_details_id' => $value['cm_pi_size_details_id'],
+                            'order_id' => $value['order_id'],
+                            'type' => 2,
+                        ]);
+                        if(isset($value['clr_id']) && $value['clr_id'] != ''){
+                            $stAccQuery->where('clr_id', $value['clr_id']);
+                        }
+                        if(isset($value['shade_id']) && $value['shade_id'] != ''){
+                            $stAccQuery->where('shade_id', $value['shade_id']);
+                        }
+                        if(isset($value['tape_id']) && $value['tape_id'] != ''){
+                            $stAccQuery->where('tape_id', $value['tape_id']);
+                        }
+                        if(isset($value['tex_id']) && $value['tex_id'] != ''){
+                            $stAccQuery->where('tex_id', $value['tex_id']);
+                        }
+                        if(isset($value['size_id']) && $value['size_id'] != ''){
+                            $stAccQuery->where('size_id', $value['size_id']);
+                        }
+                        $st_acc = $stAccQuery->first();
+                        
                         if ($st_acc) {
                             if ($value['receive_qty'] > 0) {
                                 $result = $st_acc->update($value);
@@ -2212,8 +2243,8 @@ class InitialInventoryController extends Controller
             if (isset($request->data[0]['gate_in_id'])) {
                 $item = item_by_id();
                 $summary_date = DB::table('mbm_store_inventory.st_accessories_inspection as a')
-                ->leftJoin('mbm_store_inventory.st_accessories_details as b', 'a.id', 'b.st_acc_inspection_id')->select('a.id as st_acc_inspection_id', 'a.gi_child_id', 'a.inspection_id', 'b.receive_qty', 'b.stl_id', 'b.order_id', 'b.mr_cat_item_id', 'b.tape_id', 'b.shade_id', 'b.clr_id', 'b.id as st_acc_dtl_id', 'b.po_id')->where('b.gate_in_id', $request->data[0]['gate_in_id'])->get();
-
+                ->join('mbm_store_inventory.st_accessories_details as b', 'a.id', 'b.st_acc_inspection_id')->select('a.id as st_acc_inspection_id', 'a.gi_child_id', 'a.inspection_id', 'b.receive_qty', 'b.stl_id', 'b.order_id', 'b.mr_cat_item_id', 'b.tape_id', 'b.shade_id', 'b.clr_id', 'b.id as st_acc_dtl_id', 'b.po_id', 'b.tape_id')->where('b.gate_in_id', $request->data[0]['gate_in_id'])->get();
+                // dd($summary_date);
                 collect($summary_date)->map(function ($q) use ($item) {
                     $q->item_name = $item[$q->mr_cat_item_id]->item_name ?? null;
                     if ($q->item_name == 'Thread' || $q->item_name == 'Zipper' || $q->item_name == 'Hidden Zipper' || $q->item_name == 'Drawcord' || $q->item_name == 'D-CORE') {
@@ -2379,6 +2410,7 @@ class InitialInventoryController extends Controller
                 'i.construction',
                 'h.stl_id',
                 'h.stl_no',
+                'f.order_code',
                 // 'acc.receive_qty',
             ])
             ->whereIn('a.id', $pi_ids)

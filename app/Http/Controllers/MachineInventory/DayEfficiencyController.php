@@ -301,22 +301,28 @@ class DayEfficiencyController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|array
      */
     public function update(Request $request, $id)
     {
-
         DB::beginTransaction();
         try {
+            $dataValue = [
+                'man_hrs' => isset($request->man_hrs) ? serialize($request->man_hrs) : null,
+                'total_man_hrs' => $request->total_man_hrs ?? null,
+                'mo' => $request->mo ?? null,
+                'helper' => $request->helper ?? null,
+                'iron_man' => $request->iron_man ?? null,
+            ];
+            if ($request->hr_line_name == '21' && !auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) { // only developer can insert and update this roles
+                if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
+                if (isset($dataValue['mo'])) unset($dataValue['mo']);
+                if (isset($dataValue['helper'])) unset($dataValue['helper']);
+                if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
+            }
             DB::table('pt_sewing_daily_line_targets')
                 ->where('id', $id)
-                ->update([
-                    'man_hrs' => isset($request->man_hrs) ? serialize($request->man_hrs) : null,
-                    'total_man_hrs' => $request->total_man_hrs ?? null,
-                    'mo' => $request->mo ?? null,
-                    'helper' => $request->helper ?? null,
-                    'iron_man' => $request->iron_man ?? null,
-                ]);
+                ->update($dataValue);
 
             DB::commit();
             $data['type'] = 'success';

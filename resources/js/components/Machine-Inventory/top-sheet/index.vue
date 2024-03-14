@@ -204,7 +204,7 @@
                                                                             dy="1.6em" fill="#333"
                                                                             :style="{ fontSize: '24px' }"
                                                                             transform="rotate(90, 40, 40)">
-                                                                            {{ item.eff_day }}
+                                                                            {{ item.eff_day }}%
                                                                         </text>
                                                                     </svg>
                                                                 </div>

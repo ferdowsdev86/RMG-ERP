@@ -272,7 +272,6 @@ class DailyLineTargetSetupController extends Controller
     public function update(DailyLineTargetSetupRequest $request, $id)
     {
         try {
-
             return $this->services->update($request, $id);
 
         } catch (\Exception $exception) {
@@ -430,7 +429,7 @@ class DailyLineTargetSetupController extends Controller
     public function generateAvailableLinesForTarget(Request $request)
     {
         DB::beginTransaction();
-        // dd($request->all());
+        // dd($request->lines_for_target);
         try {
             if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
                 throw new \Exception("Unit information required.");
@@ -455,7 +454,7 @@ class DailyLineTargetSetupController extends Controller
             $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
             // line replace 461=24 - 632, 633, 451 = 11 - 630, 631
             // get line loading plan
-            if($request->opr_id == 2){
+            if($request->opr_id == Line::OPR_SEWING) {
                 $getLinePlan = DB::table('line_loading_plan as p')
                     ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
                         'p.line_id',
@@ -496,12 +495,13 @@ class DailyLineTargetSetupController extends Controller
                     $p->allocated_qty = $q->sum('allocated_qty')??0;
                     return $p;
                 });
-            }else{
+            } else {
                 $lineWisePlan = [];
             }
             
             $pt_ids = [];
             $lines_for_target->map(function($line) use ($request, $lineWisePlan, &$pt_ids) {
+                
                 $allocated_qty = $lineWisePlan[$line['hr_line_id']]->allocated_qty??0;
                 $plan_target = $lineWisePlan[$line['hr_line_id']]->plan_target??0;
                 $manpower = $lineWisePlan[$line['hr_line_id']]->manpower??0;
@@ -537,56 +537,26 @@ class DailyLineTargetSetupController extends Controller
                     'monthly_target' => $line['monthly_target']??0,
                     'updated_by' => auth()->id(),
                 ];
-                if($request->opr_id != 2){
+
+                if($request->opr_id != Line::OPR_SEWING) {
                     $dataValue['man_hrs'] = serialize($line['man_hrs']);
                     $dataValue['total_man_hrs'] = $totalManHrs;
                 }
+                
+                if ((int)$line['hr_line_id'] == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) { // only developer can insert and update this roles
+                    if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
+                    if (isset($dataValue['mo'])) unset($dataValue['mo']);
+                    if (isset($dataValue['helper'])) unset($dataValue['helper']);
+                    if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
+                }
+                
                 if ($dailyLineTarget->exists()) {
                     $dailyLineTarget->update($dataValue);
-                    /*$dailyLineTarget->update([
-                        'hr_unit_id' => $request->unit_id,
-                        'hr_floor_id' => $line['hr_floor_id'],
-                        'hr_line_id' => $line['hr_line_id'],
-                        'opr_id' => $request->opr_id,
-                        'hour' => $line['target_hour']??0,
-                        'act_hour' => $line['actual_hour'],
-                        'act_worker' => $line['actual_worker'],
-                        'line_Style_smv' => $line['line_Style_smv']??0,
-                        'production_date' => $request->prod_date,
-                        'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $manpower,
-                        'plan_target' => $plan_target,
-                        'allocated_qty' => $allocated_qty,
-                        'monthly_target' => $line['monthly_target']??0,
-                        'total_man_hrs' => $totalManHrs,
-                        'man_hrs' => serialize($line['man_hrs']),
-                        'updated_by' => auth()->id(),
-                    ]);*/
                     
                     $pt_ids[] = $dailyLineTarget->first()->id;
                 } else {
                     $dataValue['created_by'] = auth()->id();
                     $lineTarget = DailyLineTarget::create($dataValue);
-                    /*$lineTarget = DailyLineTarget::create([
-                        'hr_unit_id' => $request->unit_id,
-                        'hr_floor_id' => $line['hr_floor_id'],
-                        'hr_line_id' => $line['hr_line_id'],
-                        'opr_id' => $request->opr_id,
-                        'hour' => $line['target_hour']??0,
-                        'act_hour' => $line['actual_hour'],
-                        'act_worker' => $line['actual_worker'],
-                        'line_Style_smv' => $line['line_Style_smv']??0,
-                        'production_date' => $request->prod_date,
-                        'target_qty' => $line['floor_quantity'],
-                        'number_worker' => $manpower,
-                        'plan_target' => $plan_target,
-                        'allocated_qty' => $allocated_qty,
-                        'monthly_target' => $line['monthly_target']??0,
-                        'man_hrs' => serialize($line['man_hrs']),
-                        'total_man_hrs' => $totalManHrs,
-                        'created_by' => auth()->id(),
-                        'updated_by' => auth()->id(),
-                    ]);*/
 
                     $pt_ids[] = $lineTarget->id;
                 }

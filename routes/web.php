@@ -250,6 +250,7 @@ Route::group(['middleware' => 'auth'], function(){
 Route::get('test-check', 'TestXYZController@rfidUpdate');
 Route::get('test-php-info', 'TestXYZController@phpInfoCheck');
 Route::get('test-mail', 'TestController@testMail');
+Route::get('update-auto-line/{date}', 'TestXYZController@lineManHourUpdate');
 
 Route::group(['prefix' => 'mkt/style-sample','namespace' => 'MKT'], function(){
     Route::get('/list', 'StyleInfoSampleController@index');

@@ -6789,9 +6789,12 @@ class TestXYZController extends Controller
         dd($getAbsent);
     }
 
-    public function lineManHourUpdate($value='')
+    public function lineManHourUpdate($production_date=null)
     {
-        $production_date= '2024-03-12';
+        if($production_date == null){
+            $production_date = date('Y-m-d', strtotime('-1 day'));
+        }
+        // $production_date= '2024-03-13';
         $unitId= 1;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);

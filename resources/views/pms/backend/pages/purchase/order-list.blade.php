@@ -68,6 +68,9 @@
 @section('page-script')
 @include('yajra.js')
 <script>
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
      function poActions(element){
         var content = element.html();
         element.html('<i class="las la-spinner la-spin"></i>').prop('disabled', true);

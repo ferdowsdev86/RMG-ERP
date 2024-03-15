@@ -310,6 +310,9 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                         </strong>
                     </td>
                 </tr>
+                @if(!empty($purchaseOrder->project_id))
+                <tr><td colspan="2"><b>Project Name: </b>{{optional($purchaseOrder->project)->name}}</td></tr>
+                @endif
             </tbody>
         </table>
 

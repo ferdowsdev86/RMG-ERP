@@ -259,9 +259,7 @@
                                             <tr>
                                                 <th class="text-center table-title"
                                                     v-for="(column, index) in options.columns" v-if="column.isVisible"
-                                                    :class="column.type !== 'sl' && column.type !== 'action' && column.key !== 'control_bank_sub_date'
-                                                        ? 'col_width_170'
-                                                        : (column.key === 'control_bank_sub_date' ? 'col_width_210' : '')"
+
                                                     :key="index">
                                                     {{ column.title }}
 
@@ -324,7 +322,9 @@
                                                                 {{ (parseInt(row_index) + parseInt(1)) }}
                                                             </template>
                                                             <template v-else-if="column.type === 'text'">
-                                                                {{ row[column.key] }}
+
+                                                                    {{ row[column.key] }}
+
                                                             </template>
                                                             <template v-else-if="column.type === 'link'">
                                                                 <a :href="column.url">{{ row[column.key] }}</a>
@@ -333,8 +333,7 @@
                                                                 {{ column.modifier(row[column.key], row) }}
                                                             </template>
                                                             <template v-else-if="column.type === 'component'">
-                                                                <component :is="column.componentName"
-                                                                    :value="row[column.key]" />
+                                                                <component :is="column.componentName" :value="row[column.key]" />
                                                             </template>
                                                             <template v-else-if="column.type === 'action'">
                                                                 <center>
@@ -566,7 +565,18 @@
                                                                 {{ (parseInt(row_index) + parseInt(1)) }}
                                                             </template>
                                                             <template v-else-if="column.type === 'text'">
-                                                                {{ row[column.key] }}
+                                                                <template v-if="column.key === 'sup_name'">
+                                                                    {{ supplier_list[parseInt(row.mr_supplier_id)]?.sup_name }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'inco_term'">
+                                                                    {{ row.inco_term_id ? incoterm_list[parseInt(row.inco_term_id)]?.name : '' }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'shipping_mode_name'">
+                                                                    {{ row.ship_mode_id ? shiiping_mode_list[parseInt(row.ship_mode_id)]?.shipping_mode_name : '' }}
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ row[column.key] }}
+                                                                </template>
                                                             </template>
                                                             <template v-else-if="column.type === 'link'">
                                                                 <a :href="column.url">{{ row[column.key] }}</a>
@@ -1072,7 +1082,7 @@ import CartonEntryModal from "./cartonEntryModal";
 
 export default {
     name: "Consignment_Data_List",
-    props: ["ship_modes", "suppliers", "permission"],
+    props: ["ship_modes", "suppliers", "permission",'incoterms'],
     components: {
         ShippingGuaranteeModal,
         OriginalDocumentModal,
@@ -1099,6 +1109,9 @@ export default {
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
             ],
+            supplier_list:[],
+            shiiping_mode_list:[],
+            incoterm_list:[],
             packingEntryModal: false,
             packingEntryData: [],
             cartonEntryModal: false,
@@ -1212,14 +1225,14 @@ export default {
                         title: 'House BL',
                         type: 'text',
                         key: 'transp_doc_no2',
-                        isVisible: true,
+                        isVisible: false,
                         orderable: true,
                     },
                     {
                         title: 'Invoice No',
                         type: 'text',
                         key: 'inv_no',
-                        isVisible: true,
+                        isVisible: false,
                         orderable: true,
                     },
                     {
@@ -1233,14 +1246,14 @@ export default {
                         title: 'Type',
                         type: 'text',
                         key: 'lc_status',
-                        isVisible: true,
+                        isVisible: false,
                         orderable: true,
                     },
                     {
                         title: 'S. G. Invoice No',
                         type: 'text',
                         key: 'imp_code',
-                        isVisible: true,
+                        isVisible: false,
                         orderable: true,
                     },
 
@@ -1251,13 +1264,13 @@ export default {
                         isVisible: true,
                         orderable: true,
                     },
-                    {
-                        title: 'Bill Of Entry Bank Sub Date',
-                        type: 'text',
-                        key: 'control_bank_sub_date',
-                        isVisible: true,
-                        orderable: true,
-                    },
+                    // {
+                    //     title: 'Bill Of Entry Bank Sub Date',
+                    //     type: 'text',
+                    //     key: 'control_bank_sub_date',
+                    //     isVisible: true,
+                    //     orderable: true,
+                    // },
                     {
                         title: 'Delivery Date',
                         type: 'text',
@@ -1305,7 +1318,25 @@ export default {
                     supplier: '',
                 },
             },
+
         }
+    },
+    created(){
+        console.log('ok');
+
+        this.supplier_list = this.suppliers.reduce((acc, item) => {
+    acc[item.sup_id] = item;
+    return acc;
+}, {});
+        this.shiiping_mode_list = this.ship_modes.reduce((acc, item) => {
+    acc[item.id] = item;
+    return acc;
+}, {});
+        this.incoterm_list = this.incoterms.reduce((acc, item) => {
+    acc[item.id] = item;
+    return acc;
+}, {});
+
     },
     mounted() {
         this.getListData()
@@ -1777,10 +1808,6 @@ export default {
     overflow: scroll;
 }
 
-table th,
-table td {
-    white-space: nowrap;
-}
 
 table tr th:last-child {
     position: sticky;
@@ -1812,4 +1839,15 @@ table tr th {
 .col_width_210 {
     min-width: 210px !important;
 }
+table tr th,
+table tr td{white-space:nowrap;}
+
+table tr th:nth-child(2){min-width: 83px !important;}
+table tr th:nth-child(5){min-width: 100px !important;}
+table tr th:nth-child(6){min-width: 100px !important;}
+table tr th:nth-child(7){min-width: 67px !important;}
+table tr th:nth-child(10){min-width: 92px !important;}
+table tr th:nth-child(11){min-width: 110px !important;}
+table tr th:nth-child(13){min-width: 125px !important;}
 </style>
+

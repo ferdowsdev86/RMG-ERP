@@ -183,6 +183,7 @@
                                                                 <span v-if="parseInt(item.depends_on) == 5"> || PO </span>
                                                             </th>
                                                             <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">Size</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 0">Order</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">UOM</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">Qty</th>
                                                             <th scope="col" class="bg-primary text-center" width="15%"> Receive Qty</th>
@@ -200,6 +201,7 @@
                                                                 <span v-if="parseInt(item.depends_on) == 5"> | {{ s.po_no }}</span>
                                                             </td>
                                                             <td width="15%" class="text-center" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3 || parseInt(item.depends_on) == 5">{{s.size_name}}</td>
+                                                            <td width="15%" class="text-center" v-if="parseInt(item.depends_on) == 0">{{s.order_code}}</td>
                                                             <td width="10%" class="text-center">{{s.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{s.pi_qty}}</td>
                                                             <td width="15%" :class="s.receive_qty ? 'table-warning' : 'table-danger'">
@@ -212,8 +214,8 @@
                                                         </tr>
                                                         <tr v-if="item.total_pi_qty > 0 && item.size_details.length > 1">
                                                             <td colspan="3"><b>Total</b></td>
-                                                            <td><b class="text-center">{{ item.total_pi_qty }}</b></td>
-                                                            <td><b class="text-center">{{ item.total_receive_pi_qty }}</b></td>
+                                                            <td class="text-center"><b>{{ item.total_pi_qty }}</b></td>
+                                                            <td class="text-center"><b>{{ item.total_receive_pi_qty }}</b></td>
                                                             <td></td>
                                                         </tr>
                                                     </tbody>
@@ -271,7 +273,7 @@
                 </div>
             </div>
         </div>
-
+        <!-- roll entry -->
         <slip_print
             :data="slip_data"
             v-if="printDialog"
@@ -284,7 +286,7 @@
 <script>
 import slip_print from "./SlipPrint.vue";
 export default {
-    name: "Roll_entry",
+    name: "acc_entry",
     components: {
         slip_print,
     },

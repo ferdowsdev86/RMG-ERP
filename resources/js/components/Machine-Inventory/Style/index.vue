@@ -499,8 +499,15 @@
                                         <label class="custom-file-input"  for="bulletin_file">Bulletin File</label>
                                         <input type="file" class="form-control" ref="bulletin_file" id="bulletin_file" @change="handleBulletinFileUpload($event)">
                                     </div>
-                                    <div v-if="hasBulletinFile" class="text-success">This style has a bulletin file</div>
-                                    <div v-else class="text-info">This style has no bulletin file</div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div v-if="hasBulletinFile" class="text-success" style="cursor: pointer;" @click="downloadBulletinFile">This style has a bulletin file</div>
+                                            <div v-else class="text-warning" style="cursor: pointer;">This style has no bulletin file</div></div>
+                                        <div class="col-md-6">
+                                            <button v-if="hasBulletinFile" class="btn btn-sm btn-danger" @click="deleteBulletinFile">Delete Bulletin File</button>
+                                        </div>
+                                    </div>
+                                    
                                     <div v-if="selectedStyleOrderExist"
                                         style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
                                         <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
@@ -713,6 +720,8 @@ export default {
             },
             isCritical: false,
             hasBulletinFile: false,
+            bulletin_file: null,
+            styleId: null,
         };
     },
 
@@ -914,8 +923,10 @@ export default {
                 )
                 .then((response) => {
                     if (response.data.type === "success") {
+                        this.styleId = response.data.stl_id;
                         this.operation = response.data.value;
                         this.isCritical = response.data.is_critical;
+                        this.bulletin_file = response.data.bulletin_file;
                         this.hasBulletinFile = response.data.has_bulletin_file;
                         this.loader = false;
                     }
@@ -930,6 +941,26 @@ export default {
                 total_smv += val.opr_smv ? parseFloat(val.opr_smv) : 0;
             });
             this.total_smv = total_smv;
+        },
+        downloadBulletinFile() {
+            let url = `${window.location.origin}/download-bulletin-file/${this.bulletin_file}`;
+            window.open(url, '_blank');
+        },
+        deleteBulletinFile() {
+            let self = this
+            axios.delete(`${window.location.origin}/delete-bulletin-file/${this.styleId}`)
+                .then(function (response) {
+                    if (response.status == 204) {
+                        self.hasBulletinFile = false;
+                        // console.log(self.hasBulletinFile)
+                    }
+                    $.notify("Bulletin File Has Been Deleted", "success");
+                })
+                .catch(function (error) {
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, "error")
+                    }
+                });
         },
         store_operation_cost() {
             if (this.operation != null) {

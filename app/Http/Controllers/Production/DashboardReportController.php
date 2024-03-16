@@ -100,18 +100,39 @@ class DashboardReportController extends Controller
     }
     protected function makeAttSummary($att)
 	{
-		return collect($att)->map(function($q){
-			return (object)[
-				't' => collect($q)->count(),
-				'p' => collect($q)->where('status', 'P')->count(),
-				'a' => collect($q)->where('status', 'A')->count(),
-				'h' => collect($q)->where('status', 'H')->count(),
-				'l' => collect($q)->where('status', 'L')->count(),
-				'u' => collect($q)->where('status', 'U')->count(),
-				'se' => collect($q)->where('status', 'P')->count() + collect($q)->where('status', 'L')->count() + collect($q)->where('status', 'H')->count() + collect($q)->where('status', 'A')->count(),
-			];
-		});		
-	}
+        return collect($att)->map(function ($q) {
+            return (object)[
+                't' => [
+                    "count" => collect($q)->count(),
+                    "ids" => collect($q)->pluck('as_id')->toArray()
+                ],
+                'p' => [
+                    "count" => collect($q)->where('status', 'P')->count(),
+                    "ids" => collect($q)->where('status', 'P')->pluck('as_id')->toArray()
+                ],
+                'a' => [
+                    "count" => collect($q)->where('status', 'A')->count(),
+                    "ids" => collect($q)->where('status', 'A')->pluck('as_id')->toArray()
+                ],
+                'h' => [
+                    "count" => collect($q)->where('status', 'H')->count(),
+                    "ids" => collect($q)->where('status', 'H')->pluck('as_id')->toArray()
+                ],
+                'l' => [
+                    "count" => collect($q)->where('status', 'L')->count(),
+                    "ids" => collect($q)->where('status', 'L')->pluck('as_id')->toArray()
+                ],
+                'u' => [
+                    "count" => collect($q)->where('status', 'U')->count(),
+                    "ids" => collect($q)->where('status', 'U')->pluck('as_id')->toArray()
+                ],
+                'se' => [
+                    "count" => collect($q)->whereIn('status', ['P', 'L', 'H', 'A'])->count(),
+                    "ids" => collect($q)->whereIn('status', ['P', 'L', 'H', 'A'])->pluck('as_id')->toArray()
+                ]
+            ];
+        });		
+    }
     public function getEmployees($request)
 	{   
 		$this->employees = $this->getShiftEmployeeByDate($request);
@@ -431,17 +452,20 @@ class DashboardReportController extends Controller
         $nonOtRoll = $nonOtTotal->groupBy('as_section_id')->map(function ($q) {
             $x = (object)[];
             $x->count = $q->count();
+            $x->get = $q->pluck('as_id')->toArray();
             return $x;
         });
         $otRoll = $otTotal->groupBy('as_section_id')->map(function ($q) {
             $x = (object)[];
             $x->count = $q->count();
+            $x->get = $q->pluck('as_id')->toArray();
             return $x;
         });
         $group = collect($proData)->groupBy('as_ot', true)->map(function($a){
             return $a->groupBy('as_section_id', true)->map(function($q){
                 $x = (object)[];
                 $x->count = $q->count();
+                $x->get = $q->pluck('as_id')->toArray();
                 $x->ot_hour = round($q->sum('ot_hour'), 2);
                 return $x;
             });
@@ -455,22 +479,30 @@ class DashboardReportController extends Controller
             "cutting" => [
                 "count" => ($group_ot[124]->count ?? 0) + ($group_ot[170]->count ?? 0),
                 "ot_hour" => ($group_ot[124]->ot_hour ?? 0) + ($group_ot[170]->ot_hour ?? 0),
-                "on_roll" => ($otRoll[124]->count ?? 0) + ($otRoll[170]->count ?? 0)
+                "on_roll" => ($otRoll[124]->count ?? 0) + ($otRoll[170]->count ?? 0),
+                'roll' => $this->mergeObjectArrays($otRoll[124]->get ?? [], $otRoll[170]->get ?? []),
+                'present' => $this->mergeObjectArrays(($group_ot[124]->get ?? []), ($group_ot[170]->get ?? []))
             ],
             "sewing" => [
                 "count" => ($group_ot[126]->count ?? 0) + ($group_ot[168]->count ?? 0),
                 "ot_hour" => ($group_ot[126]->ot_hour ?? 0) + ($group_ot[168]->ot_hour ?? 0),
-                "on_roll" => ($otRoll[126]->count ?? 0) + ($otRoll[168]->count ?? 0)
+                "on_roll" => ($otRoll[126]->count ?? 0) + ($otRoll[168]->count ?? 0),
+                'roll' => $this->mergeObjectArrays($otRoll[126]->get ?? [], $otRoll[168]->get ?? []),
+                'present' => $this->mergeObjectArrays($group_ot[126]->get ?? [], $group_ot[168]->get ?? [])
             ],
             "washing" => [
                 "count" => ($group_ot[152]->count ?? 0) + ($group_ot[167]->count ?? 0) + ($group_ot[199]->count ?? 0),
                 "ot_hour" => ($group_ot[152]->ot_hour ?? 0) + ($group_ot[167]->ot_hour ?? 0) + ($group_ot[199]->ot_hour ?? 0),
-                "on_roll" => ($otRoll[152]->count ?? 0) + ($otRoll[167]->count ?? 0) + ($otRoll[199]->count ?? 0)
+                "on_roll" => ($otRoll[152]->count ?? 0) + ($otRoll[167]->count ?? 0) + ($otRoll[199]->count ?? 0),
+                "roll" => isset($otRoll[152]) ? $this->mergeObjectArrays($otRoll[152]->get ?? [], $otRoll[167]->get ?? [], $otRoll[199]->get ?? []) : [],
+                "present" => isset($group_ot[152]) ? $this->mergeObjectArrays($group_ot[152]->get ?? [], $group_ot[167]->get ?? [], $group_ot[199]->get ?? []) : [],
             ],
             "finishing" => [
                 "count" => ($group_ot[127]->count ?? 0) + ($group_ot[171]->count ?? 0),
                 "ot_hour" => ($group_ot[127]->ot_hour ?? 0) + ($group_ot[171]->ot_hour ?? 0),
-                "on_roll" => ($otRoll[127]->count ?? 0) + ($otRoll[171]->count ?? 0)
+                "on_roll" => ($otRoll[127]->count ?? 0) + ($otRoll[171]->count ?? 0),
+                'roll' => $this->mergeObjectArrays($otRoll[127]->get ?? [], $otRoll[171]->get ?? []),
+                'present' => $this->mergeObjectArrays($group_ot[127]->get ?? [], $group_ot[171]->get ?? []),
             ],
             "others" => [
                 "count" => $group_ot ? $group_ot->reject(function ($value, $key) use ($excludedSectionIDs) {
@@ -482,24 +514,42 @@ class DashboardReportController extends Controller
                 "on_roll" => $otRoll ? $otRoll->reject(function ($value, $key) use ($excludedSectionIDs) {
                     return in_array($key, $excludedSectionIDs);
                 })->sum('count') : 0,
+                'roll' => $otRoll ? $otRoll->reject(function ($value, $key) use ($excludedSectionIDs) {
+                    return in_array($key, $excludedSectionIDs);
+                })->flatMap(function ($value) {
+                    return $value->get;
+                })->toArray() : [],
+                'present' => $group_ot ? $group_ot->reject(function ($value, $key) use ($excludedSectionIDs) {
+                    return in_array($key, $excludedSectionIDs);
+                })->flatMap(function ($value) {
+                    return $value->get;
+                })->toArray() : [],
             ]
         ];
         $nonOtData = [
             "cutting" => [
                 "count" => ($group_nonot[124]->count ?? 0) + ($group_nonot[170]->count ?? 0),
-                "on_roll" => ($nonOtRoll[124]->count ?? 0) + ($nonOtRoll[170]->count ?? 0)
+                "on_roll" => ($nonOtRoll[124]->count ?? 0) + ($nonOtRoll[170]->count ?? 0),
+                'roll' => $this->mergeObjectArrays($nonOtRoll[124]->get ?? [], isset($nonOtRoll[170]) ? $nonOtRoll[170]->get : []),
+                'present' => $this->mergeObjectArrays($group_nonot[124]->get ?? [], isset($group_nonot[170]) ? $group_nonot[170]->get : [])
             ],
             "sewing" => [
                 "count" => ($group_nonot[126]->count ?? 0) + ($group_nonot[168]->count ?? 0),
-                "on_roll" => ($nonOtRoll[126]->count ?? 0) + ($nonOtRoll[168]->count ?? 0)
+                "on_roll" => ($nonOtRoll[126]->count ?? 0) + ($nonOtRoll[168]->count ?? 0),
+                'roll' => $this->mergeObjectArrays($nonOtRoll[126]->get ?? [], $nonOtRoll[168]->get ?? []),
+                'present' => $this->mergeObjectArrays($group_nonot[126]->get ?? [], $group_nonot[168]->get ?? []),
             ],
             "washing" => [
                 "count" => ($group_nonot[152]->count ?? 0) + ($group_nonot[167]->count ?? 0) + ($group_nonot[199]->count ?? 0),
-                "on_roll" => ($nonOtRoll[152]->count ?? 0) + ($nonOtRoll[167]->count ?? 0)+ ($group_nonot[199]->count ?? 0)
+                "on_roll" => ($nonOtRoll[152]->count ?? 0) + ($nonOtRoll[167]->count ?? 0)+ ($group_nonot[199]->count ?? 0),
+                'roll' => $this->mergeObjectArrays(isset($nonOtRoll[152]) ? $nonOtRoll[152]->get : [], isset($nonOtRoll[167]) ? $nonOtRoll[167]->get : [], isset($nonOtRoll[199]) ? $nonOtRoll[199]->get : []),
+                'present' => $this->mergeObjectArrays(isset($group_nonot[152]) ? $group_nonot[152]->get : [], isset($group_nonot[167]) ? $group_nonot[167]->get : [], isset($group_nonot[199]) ? $group_nonot[199]->get : [])
             ],
             "finishing" => [
                 "count" => ($group_nonot[127]->count ?? 0) + ($group_nonot[171]->count ?? 0),
-                "on_roll" => ($nonOtRoll[127]->count ?? 0) + ($nonOtRoll[171]->count ?? 0)
+                "on_roll" => ($nonOtRoll[127]->count ?? 0) + ($nonOtRoll[171]->count ?? 0),
+                'roll' => $this->mergeObjectArrays($nonOtRoll[127]->get ?? [], $nonOtRoll[171]->get ?? []),
+                'present' => $this->mergeObjectArrays($group_nonot[127]->get ?? [], $group_nonot[171]->get ?? [])
             ],
             "others" => [
                 "count" => $group_nonot ? $group_nonot->reject(function ($value, $key) {
@@ -508,6 +558,16 @@ class DashboardReportController extends Controller
                 "on_roll" => $nonOtRoll ? $nonOtRoll->reject(function ($value, $key) use ($excludedSectionIDs) {
                     return in_array($key, $excludedSectionIDs);
                 })->sum('count') : 0,
+                'roll' => $nonOtRoll ? $nonOtRoll->reject(function ($value, $key) use ($excludedSectionIDs) {
+                    return in_array($key, $excludedSectionIDs);
+                })->flatMap(function ($value) {
+                    return $value->get;
+                })->toArray() : [],
+                'present' => $group_nonot ? $group_nonot->reject(function ($value, $key) use ($excludedSectionIDs) {
+                    return in_array($key, $excludedSectionIDs);
+                })->flatMap(function ($value) {
+                    return $value->get;
+                })->toArray() : [],
             ]
         ];
         return [
@@ -515,6 +575,19 @@ class DashboardReportController extends Controller
             1 => $nonOtData
         ];
     }
+    public function mergeObjectArrays($array1 = [], $array2 = [], $array3 = []) {
+        $mergedArray = [];
+        foreach ($array1 as $item) {
+            $mergedArray[] = $item;
+        }
+        foreach ($array2 as $item) {
+            $mergedArray[] = $item;
+        }
+        foreach ($array3 as $item) {
+            $mergedArray[] = $item;
+        }
+        return $mergedArray;
+    }  
     public function dailyEfficiencyData(Request $request)
     {
         return $this->line_target_data($request->unit_id, $request->production_date);
@@ -768,26 +841,11 @@ class DashboardReportController extends Controller
             $dayData = [];
             $dayData['efficiency'] = $efficiencyData[$currentDate->toDateString()] ?? 0;
             $target = $planData[$currentDate->toDateString()] ?? [];
-            // dump($target);
-            // if (!$dayData) {
-            //     $dayData = [];
-            // }
             $dayData['target'] = number_format($target->avg ?? 0, 2, '.', ',');
+            $dayData['date'] = $currentDate->toDateString();
             $monthlyData[] = $dayData;
             $currentDate->addDay();
         }
-
-        // $currentDate = clone $startOfMonth;
-        // while ($currentDate <= $endOfMonth) {
-        //     $dayData = $this->line_target_data($unit, $currentDate->toDateString());
-        //     if (!$dayData) {
-        //         $dayData = [];
-        //     }
-        //     $monthlyData[] = $dayData;
-        //     $currentDate->addDay();
-        // }
-
-
         return response()->json($monthlyData);
     }
 

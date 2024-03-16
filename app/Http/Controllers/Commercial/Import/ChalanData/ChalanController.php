@@ -905,17 +905,7 @@ class ChalanController extends Controller
     {
         $data = DB::table('mbmcomm.import_master AS a')
             ->select(
-                'a.id',
-                'a.transp_doc_no1',
-                'a.transp_doc_date',
-                'a.package',
-                'a.freight',
-                'a.transp_doc_no2',
-                'a.inv_no',
-                'a.imp_code',
-                'a.pkg_value',
-                'a.delivery',
-                'a.hscode',
+                'a.*',
                 'b.lc_number',
                 'b.lc_status',
                 'c.cnt_name',

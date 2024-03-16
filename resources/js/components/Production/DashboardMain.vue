@@ -26,7 +26,7 @@
                                 <p class="text-center">Daily - <input type="date" v-model="dailyDate"
                                         @change.prevent="handleDateChange" /></p>
                             </div>
-                            <div class="col-md-5 extra-45 pl-0 pr-0">
+                            <div class="col-md-5 extra-45">
                                 <div ref="barChart" style="width: 100%; height: 257px;"></div>
                                 <div v-if="secondLoading">
                                     <center>
@@ -79,19 +79,19 @@
                                             <tr v-for="(item, index) in buyerWiseProductionData" :key="index">
                                                 <td>{{ index+1 }}</td>
                                                 <td class="nowrap">{{ item.b_shortname }}</td>
-                                                <td class="text-center">{{ item.cutting }}</td>
-                                                <td class="text-center">{{ item.sewing }}</td>
-                                                <td class="text-center">{{ item.washing }}</td>
-                                                <td class="text-center">{{ item.finishing }}</td>
-                                                <td class="text-center">{{ item.shipment  }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(1, item.b_id, item.cutting)">{{ item.cutting }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(2, item.b_id, item.sewing)">{{ item.sewing }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(9, item.b_id, item.washing)">{{ item.washing }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(3, item.b_id, item.finishing)">{{ item.finishing }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(5, item.b_id, item.shipment)">{{ item.shipment }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2" class="font-bold">Total</td>
-                                                <td class="text-center font-bold">{{ sumOfColumn('cutting') }}</td>
-                                                <td class="text-center font-bold">{{ sumOfColumn('sewing') }}</td>
-                                                <td class="text-center font-bold">{{ sumOfColumn('washing') }}</td>
-                                                <td class="text-center font-bold">{{ sumOfColumn('finishing') }}</td>
-                                                <td class="text-center font-bold">{{ sumOfColumn('shipment') }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(1, 0, sumOfColumn('cutting'))">{{ sumOfColumn('cutting') }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(2, 0, sumOfColumn('sewing'))">{{ sumOfColumn('sewing') }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(9, 0, sumOfColumn('washing'))">{{ sumOfColumn('washing') }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(3, 0, sumOfColumn('finishing'))">{{ sumOfColumn('finishing') }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(5, 0, sumOfColumn('shipment'))">{{ sumOfColumn('shipment') }}</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -187,39 +187,39 @@
                                     <tbody v-else>
                                         <tr>
                                             <td>OT</td>
-                                            <td>0</td>
-                                            <td class="text-center">{{ manpowerData[1].t }}</td>
-                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].se }}</td>
-                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[1].t - manpowerData[1].se }}</td>
-                                            <td class="text-center">{{ manpowerData[1].p }}</td>
-                                            <td class="text-center">{{ manpowerData[1].l }}</td>
-                                            <td class="text-center">{{ manpowerData[1].h }}</td>
-                                            <td class="text-center">{{ manpowerData[1].a }}</td>
-                                            <td class="text-center">{{ calculateAbsentPercentage(manpowerData[1]) }}</td>
+                                            <td class="text-center">0</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].t.ids, dailyDateMp)">{{ manpowerData[1].t.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetails(manpowerData[1].se.ids, dailyDateMp)">{{ manpowerData[1].se.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetailsNightShift(dailyDateMp)">{{ manpowerData[1].t.count - manpowerData[1].se.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].p.ids, dailyDateMp)">{{ manpowerData[1].p.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].l.ids, dailyDateMp)">{{ manpowerData[1].l.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].h.ids, dailyDateMp)">{{ manpowerData[1].h.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].a.ids, dailyDateMp)">{{ manpowerData[1].a.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].a.ids, dailyDateMp)">{{ calculateAbsentPercentage(manpowerData[1]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
-                                            <td>0</td>
-                                            <td class="text-center">{{ manpowerData[0].t }}</td>
-                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se }}</td>
-                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].t - manpowerData[0].se }}</td>
-                                            <td class="text-center">{{ manpowerData[0].p }}</td>
-                                            <td class="text-center">{{ manpowerData[0].l }}</td>
-                                            <td class="text-center">{{ manpowerData[0].h }}</td>
-                                            <td class="text-center">{{ manpowerData[0].a }}</td>
-                                            <td class="text-center">{{ calculateAbsentPercentage(manpowerData[0]) }}</td>
+                                            <td class="text-center">0</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].t.ids, dailyDateMp)">{{ manpowerData[0].t.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetails(manpowerData[0].se.ids, dailyDateMp)">{{ manpowerData[0].se.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck">{{ manpowerData[0].t.count - manpowerData[0].se.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].p.ids, dailyDateMp)">{{ manpowerData[0].p.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].l.ids, dailyDateMp)">{{ manpowerData[0].l.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].h.ids, dailyDateMp)">{{ manpowerData[0].h.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].a.ids, dailyDateMp)">{{ manpowerData[0].a.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].a.ids, dailyDateMp)">{{ calculateAbsentPercentage(manpowerData[0]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
-                                            <td>0</td>
-                                            <td class="text-center">{{ manpowerData[0].t + manpowerData[1].t }}</td>
-                                            <td class="text-center" v-if="shiftCheck">{{ manpowerData[0].se + manpowerData[1].se }}</td>
-                                            <td class="text-center" v-if="shiftCheck">{{ (manpowerData[0].t + manpowerData[1].t) - (manpowerData[0].se + manpowerData[1].se) }}</td>
-                                            <td class="text-center">{{ manpowerData[0].p + manpowerData[1].p }}</td>
-                                            <td class="text-center">{{ manpowerData[0].l + manpowerData[1].l }}</td>
-                                            <td class="text-center">{{ manpowerData[0].h + manpowerData[1].h }}</td>
-                                            <td class="text-center">{{ manpowerData[0].a + manpowerData[1].a }}</td>
-                                            <td class="text-center">{{ calculateAbsentPercentage({ t: manpowerData[0].se + manpowerData[1].se, a: manpowerData[0].a + manpowerData[1].a }) }}</td>
+                                            <td class="text-center">0</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('on_roll', dailyDateMp)">{{ manpowerData[0].t.count + manpowerData[1].t.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetailsTotal('day_shift', dailyDateMp)">{{ manpowerData[0].se.count + manpowerData[1].se.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetailsTotal('night_shift', dailyDateMp)">{{ (manpowerData[0].t.count + manpowerData[1].t.count) - (manpowerData[0].se.count + manpowerData[1].se.count) }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('present', dailyDateMp)">{{ manpowerData[0].p.count + manpowerData[1].p.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('leave', dailyDateMp)">{{ manpowerData[0].l.count + manpowerData[1].l.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('holiday', dailyDateMp)">{{ manpowerData[0].h.count + manpowerData[1].h.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('absent', dailyDateMp)">{{ manpowerData[0].a.count + manpowerData[1].a.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('absent', dailyDateMp)">{{ calculateAbsentPercentageTotal({ t: manpowerData[0].se.count + manpowerData[1].se.count, a: manpowerData[0].a.count + manpowerData[1].a.count }) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -255,36 +255,36 @@
                                     <tbody v-else>
                                         <tr>
                                             <td>OT</td>
-                                            <td>{{deptAttnData[0].cutting.on_roll }}</td>
-                                            <td>{{deptAttnData[0].cutting.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].finishing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_cutting_on_roll', dailyDateDept)">{{ deptAttnData[0].cutting.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_cutting_present', dailyDateDept)">{{ deptAttnData[0].cutting.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_sewing_on_roll', dailyDateDept)">{{ deptAttnData[0].sewing.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_sewing_present', dailyDateDept)">{{ deptAttnData[0].sewing.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_finishing_on_roll', dailyDateDept)">{{ deptAttnData[0].finishing.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_finishing_present', dailyDateDept)">{{ deptAttnData[0].finishing.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_others_on_roll', dailyDateDept)">{{ deptAttnData[0].others.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('ot_dept_others_present', dailyDateDept)">{{ deptAttnData[0].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
-                                            <td>{{deptAttnData[1].cutting.on_roll }}</td>
-                                            <td>{{deptAttnData[1].cutting.count }}</td>
-                                            <td class="text-center">{{deptAttnData[1].sewing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[1].sewing.count }}</td> 
-                                            <td class="text-center">{{deptAttnData[1].finishing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[1].finishing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[1].others.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[1].others.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_cutting_on_roll', dailyDateDept)">{{ deptAttnData[1].cutting.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_cutting_present', dailyDateDept)">{{ deptAttnData[1].cutting.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_sewing_on_roll', dailyDateDept)">{{ deptAttnData[1].sewing.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_sewing_present', dailyDateDept)">{{ deptAttnData[1].sewing.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_finishing_on_roll', dailyDateDept)">{{ deptAttnData[1].finishing.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_finishing_present', dailyDateDept)">{{ deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_others_on_roll', dailyDateDept)">{{ deptAttnData[1].others.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('not_dept_others_present', dailyDateDept)">{{ deptAttnData[1].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
-                                            <td>{{ deptAttnData[0].cutting.on_roll +deptAttnData[1].cutting.on_roll }}</td>
-                                            <td>{{ deptAttnData[0].cutting.count +deptAttnData[1].cutting.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.on_roll + deptAttnData[1].sewing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].sewing.count + deptAttnData[1].sewing.count }}</td> 
-                                            <td class="text-center">{{deptAttnData[0].finishing.on_roll + deptAttnData[1].finishing.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].finishing.count + deptAttnData[1].finishing.count }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.on_roll + deptAttnData[1].others.on_roll }}</td>
-                                            <td class="text-center">{{deptAttnData[0].others.count + deptAttnData[1].others.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_cutting_on_roll_total', dailyDateDept)">{{ deptAttnData[0].cutting.on_roll + deptAttnData[1].cutting.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_cutting_present_total', dailyDateDept)">{{ deptAttnData[0].cutting.count + deptAttnData[1].cutting.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_sewing_on_roll_total', dailyDateDept)">{{ deptAttnData[0].sewing.on_roll + deptAttnData[1].sewing.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_sewing_present_total', dailyDateDept)">{{ deptAttnData[0].sewing.count + deptAttnData[1].sewing.count }}</td> 
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_finishing_on_roll_total', dailyDateDept)">{{ deptAttnData[0].finishing.on_roll + deptAttnData[1].finishing.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_finishing_present_total', dailyDateDept)">{{ deptAttnData[0].finishing.count + deptAttnData[1].finishing.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_others_on_roll_total', dailyDateDept)">{{ deptAttnData[0].others.on_roll + deptAttnData[1].others.on_roll }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_others_present_total', dailyDateDept)">{{ deptAttnData[0].others.count + deptAttnData[1].others.count }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -317,19 +317,19 @@
                                     <tbody v-else>
                                         <tr>
                                             <td>OT</td>
-                                            <td>{{ otData[0].cutting.count }}</td>
-                                            <td class="text-center">{{ otData[0].sewing.count }}</td>
-                                            <td class="text-center">{{ otData[0].finishing.count }}</td>
-                                            <td class="text-center">{{ otData[0].others.count }}</td>
-                                            <td class="text-center">{{ otData[0].cutting.count + otData[0].sewing.count + otData[0].finishing.count + otData[0].others.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_cutting', dailyDateOT)">{{ otData[0].cutting.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_sewing', dailyDateOT)">{{ otData[0].sewing.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_finishing', dailyDateOT)">{{ otData[0].finishing.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_others', dailyDateOT)">{{ otData[0].others.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_total', dailyDateOT)">{{ otData[0].cutting.count + otData[0].sewing.count + otData[0].finishing.count + otData[0].others.count }}</td>
                                         </tr>
                                         <tr>
                                             <td>OT Hour</td>
-                                            <td>{{ otData[0].cutting.ot_hour.toFixed(2) }}</td>
-                                            <td class="text-center">{{ otData[0].sewing.ot_hour.toFixed(2) }}</td>
-                                            <td class="text-center">{{ otData[0].finishing.ot_hour.toFixed(2) }}</td>
-                                            <td class="text-center">{{ otData[0].others.ot_hour.toFixed(2) }}</td>
-                                            <td class="text-center">{{ getTotalOtHour() }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_cutting', dailyDateOT)">{{ otData[0].cutting.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_sewing', dailyDateOT)">{{ otData[0].sewing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_finishing', dailyDateOT)">{{ otData[0].finishing.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_others', dailyDateOT)">{{ otData[0].others.ot_hour.toFixed(2) }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_ot_total', dailyDateOT)">{{ getTotalOtHour() }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -383,8 +383,8 @@
                                     <tbody>
                                         <tr>
                                             <td>{{ units_shipment[selectedUnit].unit_name }}</td>
-                                            <td class="text-center">{{ units_shipment[selectedUnit].shipped_target_qty }}</td>
-                                            <td class="text-center">{{ units_shipment[selectedUnit].shipped_achieved_qty }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="getProdDetails(0, 0, units_shipment[selectedUnit].shipped_target_qty)">{{ units_shipment[selectedUnit].shipped_target_qty }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="getProdDetails(5, 0, units_shipment[selectedUnit].shipped_achieved_qty)">{{ units_shipment[selectedUnit].shipped_achieved_qty }}</td>
                                         </tr>
                                     </tbody>
                                 </table> 
@@ -460,6 +460,71 @@
                 </div>
             </div>
         </div>
+        <div v-if="showEmpModal" role="dialog" aria-labelledby="right_modal_item" id="right_modal_item"
+            class="modal fade right show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="showEmpModal = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Summary Details</h5>
+                        
+                    </div>
+                    <div class="modal-body p-3">
+                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center bg-custom text-white sticky-head">SL</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">Line No</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">Style</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">Color</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">Order</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">PO</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">PO Qty</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">{{ modalTitle }} Qty</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">Ex-fty</th>
+                                </tr>
+                            </thead>
+                            <tbody v-if="modalLoading">
+                                <tr>
+                                    <td colspan="9">
+                                        <center>
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                        </center>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tbody v-else>
+                                <tr v-for="(item, i) in modalData.get" :key="i">
+                                    <td class="text-center">{{ i + 1 }}</td>
+                                    <td class="text-center">{{ item.hr_line_name }}</td>
+                                    <td class="text-center">{{ item.stl_no || '-' }}</td>
+                                    <td class="text-center">{{ item.clr_name || '-' }}</td>
+                                    <td class="text-right">{{ item.order_code || '-'   }}</td>
+                                    <td class="text-center">{{ item.po_no || '-' }}</td>
+                                    <td class="text-center">{{ item.po_qty || '-' }}</td>
+                                    <td class="text-center">{{ item.qty }}</td>
+                                    <td class="text-center">{{ item.po_ex_fty || '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6"></td>
+                                    <td class="text-center"><strong>Total:</strong></td>
+                                    <td class="text-center">{{ modalData.sum }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger btn-sm text-white mr-2"
+                            @click="showEmpModal = false"><i class="las la-times"></i> Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div v-if="showEffiModal" role="dialog" aria-labelledby="right_modal_item" id="right_modal_effi"
             class="modal fade right show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document">
@@ -497,7 +562,7 @@
                             <tbody>
                                 <template v-if="efficiencyData.length === 0">
                                     <tr>
-                                        <td colspan="8" class="text-center">No data found</td>
+                                        <td colspan="12" class="text-center">No data found</td>
                                     </tr>
                                 </template>
                                 <template v-else>
@@ -535,6 +600,71 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger btn-sm text-white mr-2"
                             @click="showEffiModal = false"><i class="las la-times"></i> Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-if="showAttnModal" role="dialog" aria-labelledby="right_modal_item" id="right_modal_item"
+            class="modal fade right show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="showAttnModal = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Employee Details</h5>
+                    </div>
+                    <div class="modal-body p-3">
+                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center bg-custom text-white sticky-head">SL</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Associate ID</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Name</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Phone</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Designation</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Department</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Section</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Sub Section</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Floor</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Line</th>
+                                    <th class="text-center bg-custom text-white sticky-head">In Time</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Out Time</th>
+                                </tr>
+                            </thead>
+                            <tbody v-if="modalLoading">
+                                <tr>
+                                    <td colspan="12">
+                                        <center>
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                        </center>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tbody v-else>
+                                <tr v-for="(item, i) in attnModalData" :key="i">
+                                    <td class="text-center">{{ i + 1 }}</td>
+                                    <td class="text-center">{{ item.as_id }}</td>
+                                    <td class="text-center">{{ item.as_name }}</td>
+                                    <td class="text-center">{{ item.as_contact }}</td>
+                                    <td class="text-center">{{ item.hr_designation_name }}</td>
+                                    <td class="text-center">{{ item.hr_department_name }}</td>
+                                    <td class="text-center">{{ item.hr_section_name }}</td>
+                                    <td class="text-center">{{ item.hr_subsec_name }}</td>
+                                    <td class="text-center">{{ item.hr_floor_name }}</td>
+                                    <td class="text-center">{{ item.hr_line_name }}</td>
+                                    <td class="text-center">{{ item.in_time }}</td>
+                                    <td class="text-center">{{ item.out_time }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button"  class="btn btn-danger btn-sm text-white mr-2"
+                            @click="showAttnModal = false"><i class="las la-times"></i> Close</button>
                     </div>
                 </div>
             </div>
@@ -616,6 +746,7 @@ export default {
             deptAttnLoading: false,
             deptAttnOTLoading: false,
             showModal: false,
+            showEmpModal: false,
             showEffiModal: false,
             modalData: {
                 stl_no: 0,
@@ -653,6 +784,7 @@ export default {
             fourthLoading: false,
             monthlyEffidata: [],
             shiftCheck: true,
+            showAttnModal: false,
         };
     },
     created() {
@@ -677,6 +809,164 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+        getProdDetails(opr_id, b_id, value){
+            if(value > 0){
+                this.modalLoading = true;
+                this.showEmpModal = true;
+                axios.get('/production/attnProdDetails', {
+                    params: {
+                        opr_id: opr_id,
+                        b_id: b_id,
+                        month: this.monthlyDate,
+                        unit: this.selectedUnit,
+                    }
+                })
+                .then(response => {
+                    this.modalData = response.data;
+                    this.modalLoading = false;
+                })
+                .catch(error => {
+                })
+                .finally(() => {
+                });
+            }
+        },
+        tableDetailsNightShift(date1) {
+            const param1 = this.manpowerData[1].t.ids.filter(id => !this.manpowerData[1].se.ids.includes(id));
+            if(param1.length > 0){
+                this.showAttnModal = true;
+                this.getAttnDetails(param1, date1);
+            }
+        },
+        tableDetailsTotal(param1, date1) {
+            let idList = [];
+            if (param1 === 'on_roll') {
+                idList = this.manpowerData[0].t.ids.concat(this.manpowerData[1].t.ids);
+            } else if (param1 === 'day_shift') {
+                idList = this.manpowerData[0].se.ids.concat(this.manpowerData[1].se.ids);
+            } else if (param1 === 'night_shift') {
+                const tIdsConcatenated = this.manpowerData[0].t.ids.concat(this.manpowerData[1].t.ids);
+                const seIdsConcatenated = this.manpowerData[0].se.ids.concat(this.manpowerData[1].se.ids);
+                const nightShiftIds = tIdsConcatenated.filter(id => !seIdsConcatenated.includes(id));
+                idList = nightShiftIds;
+            } else if (param1 === 'present') {
+                idList = this.manpowerData[0].p.ids.concat(this.manpowerData[1].p.ids);
+            } else if (param1 == 'leave') {
+                idList = this.manpowerData[0].l.ids.concat(this.manpowerData[1].l.ids);
+            } else if (param1 == 'holiday') {
+                idList = this.manpowerData[0].h.ids.concat(this.manpowerData[1].h.ids);
+            } else if (param1 == 'absent') {
+                idList = this.manpowerData[0].a.ids.concat(this.manpowerData[1].a.ids);
+            } else if (param1 == 'ot_dept_cutting_on_roll') {
+                idList = this.deptAttnData[0].cutting.roll;
+            } else if (param1 == 'ot_dept_cutting_present') {
+                idList = this.deptAttnData[0].cutting.present;
+            } else if (param1 == 'ot_dept_sewing_on_roll') {
+                idList = this.deptAttnData[0].sewing.roll;
+            } else if (param1 == 'ot_dept_sewing_present') {
+                idList = this.deptAttnData[0].sewing.present;
+            } else if (param1 == 'ot_dept_finishing_on_roll') {
+                idList = this.deptAttnData[0].finishing.roll; 
+            } else if (param1 == 'ot_dept_finishing_present') {
+                idList = this.deptAttnData[0].finishing.present;
+            } else if (param1 == 'ot_dept_others_on_roll') {
+                idList = this.deptAttnData[0].others.roll;
+            } else if (param1 == 'ot_dept_others_present') {
+                idList = this.deptAttnData[0].others.present;
+            } else if (param1 == 'not_dept_cutting_on_roll') {
+                idList = this.deptAttnData[1].cutting.roll;
+            } else if (param1 == 'not_dept_cutting_present') {
+                idList = this.deptAttnData[1].cutting.present;
+            } else if (param1 == 'not_dept_sewing_on_roll') {
+                idList = this.deptAttnData[1].sewing.roll;
+            } else if (param1 == 'not_dept_sewing_present') {
+                idList = this.deptAttnData[1].sewing.present;
+            } else if (param1 == 'not_dept_finishing_on_roll') {
+                idList = this.deptAttnData[1].finishing.roll; 
+            } else if (param1 == 'not_dept_finishing_present') {
+                idList = this.deptAttnData[1].finishing.present;
+            } else if (param1 == 'not_dept_others_on_roll') {
+                idList = this.deptAttnData[1].others.roll;
+            } else if (param1 == 'not_dept_others_present') {
+                idList = this.deptAttnData[1].others.present;
+            } else if (param1 == 'dept_cutting_on_roll_total') {
+                idList = this.deptAttnData[0].cutting.roll.concat(this.deptAttnData[1].cutting.roll);
+            } else if (param1 == 'dept_cutting_present_total') {
+                idList = this.deptAttnData[0].cutting.present.concat(this.deptAttnData[1].cutting.present);
+            } else if (param1 == 'dept_sewing_on_roll_total') {
+                idList = this.deptAttnData[0].sewing.roll.concat(this.deptAttnData[1].sewing.roll);
+            } else if (param1 == 'dept_sewing_present_total') {
+                idList = this.deptAttnData[0].sewing.present.concat(this.deptAttnData[1].sewing.present);
+            } else if (param1 == 'dept_finishing_on_roll_total') {
+                idList = this.deptAttnData[0].finishing.roll.concat(this.deptAttnData[1].finishing.roll);
+            } else if (param1 == 'dept_finishing_present_total') {
+                idList = this.deptAttnData[0].finishing.present.concat(this.deptAttnData[1].finishing.present);
+            } else if (param1 == 'dept_others_on_roll_total') {
+                idList = this.deptAttnData[0].others.roll.concat(this.deptAttnData[1].others.roll);
+            } else if (param1 == 'dept_others_present_total') {
+                idList = this.deptAttnData[0].others.present.concat(this.deptAttnData[1].others.present);
+            } else if (param1 == 'dept_ot_cutting') {
+                idList = this.otData[0].cutting.present;
+            } else if (param1 == 'dept_ot_sewing') {
+                idList = this.otData[0].sewing.present;
+            } else if (param1 == 'dept_ot_finishing') {
+                idList = this.otData[0].finishing.present;
+            } else if (param1 == 'dept_ot_others') {
+                idList = this.otData[0].others.present;
+            } else if (param1 == 'dept_ot_total') {
+                const cuttingPresent = this.otData[0].cutting.present;
+                const sewingPresent = this.otData[0].sewing.present;
+                const finishingPresent = this.otData[0].finishing.present;
+                const othersPresent = this.otData[0].others.present;
+                const mergedArray = [...cuttingPresent, ...sewingPresent, ...finishingPresent, ...othersPresent];
+                idList = mergedArray;
+            }
+            if(idList.length > 0){
+                this.showAttnModal = true;
+                this.getAttnDetails(idList, date1);
+            }
+        },
+        tableDetails(param1, date1) {
+            if(param1.length > 0){
+                this.showAttnModal = true;
+                this.getAttnDetails(param1, date1);
+            }
+        },
+        getAttnDetails(idList, date1) {
+            this.modalLoading = true;
+            axios.get('/production/attnSummary', {
+                params: {
+                    idList: idList,
+                    unit: this.selectedUnit,
+                    date: date1
+                }
+            })
+            .then(response => {
+                this.attnModalData = response.data;
+                this.modalLoading = false;
+            })
+            .catch(error => {
+                if (error && error.response && error.response.data && error.response.data.message) {
+                    $.notify(error.response.data.message, 'error')
+                }
+                this.modalLoading = false;
+            })
+            .finally(() => {
+                this.loading = false;
+                this.firstLoading = false;
+                this.secondLoading = false;
+                this.modalLoading = false;
+            });
+        },
+        calculateAbsentPercentageTotal(data) {
+            const total = data.t;
+            const absent = data.a;
+            if (total === 0) {
+                return 'N/A';
+            } else {
+                return ((absent / total) * 100).toFixed(2) + '%';
+            }
+        },
         sumOfColumn(columnName) {
             if (this.buyerWiseProductionData && this.buyerWiseProductionData.length > 0) {
                 return this.buyerWiseProductionData.reduce((total, item) => {
@@ -770,8 +1060,8 @@ export default {
             }
         },
         calculateAbsentPercentage(data) {
-            const total = data.t;
-            const absent = data.a;
+            const total = data.t.count;
+            const absent = data.a.count;
             if (total === 0) {
                 return 'N/A';
             } else {
@@ -789,15 +1079,15 @@ export default {
             .then(response => {
                 this.manpowerData = response.data;
                 this.barChartDataAttn[0].value = 0;
-                this.barChartDataAttn[1].value = response.data[0].t + response.data[1].t;
-                this.barChartDataAttn[2].value = response.data[0].p + response.data[1].p;
-                this.barChartDataAttn[3].value = response.data[0].l + response.data[1].l;
-                this.barChartDataAttn[4].value = response.data[0].h + response.data[1].h;
-                this.barChartDataAttn[5].value = response.data[0].a + response.data[1].a;
-                this.barChartDataAttn[6].value = this.calculateAbsentPercentage({ t: response.data[0].t + response.data[1].t, a: response.data[0].a + response.data[1].a });
+                this.barChartDataAttn[1].value = response.data[0].t.count + response.data[1].t.count;
+                this.barChartDataAttn[2].value = response.data[0].p.count + response.data[1].p.count;
+                this.barChartDataAttn[3].value = response.data[0].l.count + response.data[1].l.count;
+                this.barChartDataAttn[4].value = response.data[0].h.count + response.data[1].h.count;
+                this.barChartDataAttn[5].value = response.data[0].a.count + response.data[1].a.count;
+                this.barChartDataAttn[6].value = this.calculateAbsentPercentage({ t: response.data[0].t.count + response.data[1].t.count, a: response.data[0].a.count + response.data[1].a.count });
                 this.barChartAttn(this.barChartDataAttn);
                 this.manPLoading = false;
-                if((response.data[0].t + response.data[1].t) == (response.data[0].se + response.data[1].se)){
+                if((response.data[0].t.count + response.data[1].t.count) == (response.data[0].se.count + response.data[1].se.count)){
                     this.shiftCheck = false;
                 }else{
                     this.shiftCheck = true;
@@ -925,27 +1215,21 @@ export default {
                     },
                 ],
             };
-            // chart.off('click').on('click', params => {
-            //     this.getDayEfficiencyData(params)
-            //     const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
-            //     this.efficiencyData = this.monthlyEffidata[dataIndex].value;
-            //     this.efficiencyPieChartData[1].value = this.monthlyEffidata[dataIndex].target;
-            //     this.efficiencyPieChartData[0].value = this.monthlyEffidata[dataIndex].achieved;
-            //     this.modalTitle = params.seriesName;
-            //     this.showEffiModal = true;
-            // });
+            chart.off('click').on('click', params => {
+                this.fourthLoading = true;
+                const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
+                const selectedDate = this.monthlyEffidata[dataIndex].date;
+                this.getSummaryData(selectedDate, params.seriesName, 'efficiency');
+            });
             chart.setOption(options);
-        },
-        getDayEfficiencyData() {
-            console.log(params)
         },
         lineChartMonthly(line_chart_data) {
             const chartContainer = this.$refs.lineChartMonthly;
             const chart = echarts.init(chartContainer);
             const options = {
                 grid: {
-                    left: 5,
-                    right: 5,
+                    left: 15,
+                    right: 15,
                     bottom: 40
                 },
                 xAxis: {
@@ -1037,7 +1321,6 @@ export default {
                 ],
             };
             chart.off('click').on('click', params => {
-                // console.log('i am clicked');
                 this.loading = true;
                 const startDate = line_chart_data[params.dataIndex].date;
                 this.getSummaryData(startDate, params.seriesName, 'monthlyProduction');
@@ -1125,6 +1408,7 @@ export default {
                 ],
             };
             chart.off('click').on('click', params => {
+                this.secondLoading = true;
                 const clickedDate = bar_chart_data[params.dataIndex].date;
                 this.getSummaryData(clickedDate, params.seriesName, 'production');
             });
@@ -1195,6 +1479,19 @@ export default {
                     },
                 ],
             };
+            chart.off('click').on('click', params => {
+                const name = params.name;
+                const nameLow = name.toLowerCase();
+                const seriesName = params.seriesName;
+                const seriesNameLow = seriesName.toLowerCase();
+                const otList = this.deptAttnData[0][nameLow][seriesNameLow];
+                const nonOtList = this.deptAttnData[1][nameLow][seriesNameLow];
+                const idList = otList.concat(nonOtList);
+                if(idList.length > 0){
+                    this.showAttnModal = true;
+                    this.getAttnDetails(idList, this.dailyDateDept);
+                }
+            });
             chart.setOption(options);
         },
         barChartAttn(bar_chart_data_attn) {
@@ -1244,6 +1541,34 @@ export default {
                     },
                 ],
             };
+            chart.off('click').on('click', params => {
+                let list = [];
+                if(params.name == 'On Roll'){
+                    const otIds = this.manpowerData[0].t.ids;
+                    const nonOtIds = this.manpowerData[1].t.ids;
+                    list = otIds.concat(nonOtIds);
+                } else if(params.name == 'Present') {
+                    const otIds = this.manpowerData[0].p.ids;
+                    const nonOtIds = this.manpowerData[1].p.ids;
+                    list = otIds.concat(nonOtIds);
+                } else if(params.name == 'Leave') {
+                    const otIds = this.manpowerData[0].l.ids;
+                    const nonOtIds = this.manpowerData[1].l.ids;
+                    list = otIds.concat(nonOtIds);
+                } else if(params.name == 'Absent') {
+                    const otIds = this.manpowerData[0].a.ids;
+                    const nonOtIds = this.manpowerData[1].a.ids;
+                    list = otIds.concat(nonOtIds); 
+                } else if(params.name == 'Holiday') {
+                    const otIds = this.manpowerData[0].h.ids;
+                    const nonOtIds = this.manpowerData[1].h.ids;
+                    list = otIds.concat(nonOtIds);
+                }
+                if(list.length > 0){
+                    this.showAttnModal = true;
+                    this.getAttnDetails(list, this.dailyDateMp);
+                }
+            });
             chart.setOption(options);
         },
         pieChart() {
@@ -1300,6 +1625,7 @@ export default {
                 ],
             };
             chart.on('click', params => {
+                this.firstLoading = true;
                 this.getSummaryData(this.dailyDate, params.name, 'production');
                 return false;
             });
@@ -1349,6 +1675,7 @@ export default {
                 ],
             };
             chart.off('click').on('click', params => {
+                this.thirdLoading = true;
                 this.getSummaryData(this.dailyDate, params.name, 'efficiency');
             });
             chart.setOption(options);
@@ -1436,10 +1763,27 @@ export default {
             });
         },
         getSummaryData(param1, param2, summaryType) {
-            this.showModal = false;
-            if (summaryType == 'production' || summaryType == 'monthlyProduction') {
-                // console.log("param1, param2, summaryType", param1, param2, summaryType);
-                // this.modalLoading = true;
+            if(summaryType == 'efficiency'){
+                axios.get('production/daily-efficiency-data', {
+                    params: {
+                        unit_id: this.selectedUnit,
+                        production_date: param1
+                    }
+                })
+                .then(response => {
+                    let outPut = response.data.value ? Object.values(response.data.value) : [];
+                    this.efficiencyData = outPut;
+                    this.efficiencyPieChartData[1].value = response.data.target || 0;
+                    this.efficiencyPieChartData[0].value = response.data.achieved || 0;
+                    this.fourthLoading = false;
+                    this.thirdLoading = false;
+                    this.showEffiModal = true;
+                })
+                .catch(error => {
+                    console.error('API error:', error);
+                });
+            } else {
+                this.showModal = false; 
                 axios.get('/production/modalSummary', {
                     params: {
                         dailyDate: param1,
@@ -1449,7 +1793,6 @@ export default {
                     }
                 })
                 .then(response => {
-                    // console.log("response.data", response.data);
                     this.modalData = response.data.summaryDetails;
                     this.totalProdQty = response.data.totalQty;
                     this.modalLoading = false;
@@ -1464,11 +1807,11 @@ export default {
                 })
                 .finally(() => {
                     this.loading = false;
+                    this.firstLoading = false;
+                    this.secondLoading = false;
+                    this.thirdLoading = false;
+                    this.fourthLoading = false;
                 });
-                this.modalTitle = param2;
-                // this.showModal = true;
-            } else if (summaryType == 'efficiency') {
-                this.showEffiModal = true;
             }
         }
     },

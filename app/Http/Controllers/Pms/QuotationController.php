@@ -593,14 +593,20 @@ class QuotationController extends Controller
             'requestProposalDetails.product.attributes.attributeOption.attribute',
         ])
         ->first();
-
+        $replacements = [
+            'MBM-2' => 'MBM2',
+            'CEW-1' => 'CEW1',
+            'FCL-1' => 'FCL1',
+            'FCL-2' => 'FCL2',
+            'CEW-2' => 'CEW2'
+        ];
         $clue = 'GRP';
         $units = \App\Models\Hr\Unit::whereIn('hr_unit_id', $requestProposal->requestProposalRequisition->pluck('relRequisition.hr_unit_id'))->get();
         if($units->count() == 1){
             $clue = $units[0]->hr_unit_short_name;
         }
 
-        $prefix = 'QG-'.date('y', strtotime(date('Y-m-d'))).'-'.$clue.'-';
+        $prefix = 'QG-'.date('y', strtotime(date('Y-m-d'))).'-'.(str_replace(array_keys($replacements), array_values($replacements), $clue)).'-';
         // $refNo = uniqueCode(15,$prefix,'pms.quotations','id');
         try {
 
@@ -666,7 +672,7 @@ class QuotationController extends Controller
         try {
             $prefix = $request->prefix;
 
-            $refNo =  uniqueCode(15,$prefix,'pms.quotations','id');
+            $refNo =  uniqueCode(16,$prefix,'pms.quotations','id');
 
             if(Quotations::where('reference_no',$refNo)->exists())
             {
@@ -2563,6 +2569,7 @@ class QuotationController extends Controller
         }else{
             $refNo = uniqueCode(16,$prefix,'pms.purchase_orders','id');
         }
+
         DB::beginTransaction();
         try{
 

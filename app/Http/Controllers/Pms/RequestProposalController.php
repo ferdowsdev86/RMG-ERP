@@ -549,7 +549,8 @@ class RequestProposalController extends Controller
 
             $requisitions = Requisition::with([
                 'items.product.category.category',
-                'relUsersList.employee.unit'
+                'relUsersList.employee.unit',
+                'reference_requisition'
             ])
             ->when(strtotime($from)>0, function($query) use($from){
                 return $query->whereDate('requisition_date', '>=', $from);
@@ -598,6 +599,9 @@ class RequestProposalController extends Controller
                 })
                 ->addColumn('product_category', function($values){
                     return isset($values->items[0]->product->category->category->name)?$values->items[0]->product->category->category->name:'';
+                })
+                ->addColumn('reference_requisition', function($values){
+                    return isset($values->reference_requisition->reference_no)? $values->reference_requisition->reference_no :'';
                 })
                 ->filterColumn('product_category', function ($query, $keyword) {
                     return $query->whereHas('items.product.category.category', function ($query) use($keyword) {
@@ -1528,7 +1532,7 @@ class RequestProposalController extends Controller
 
             //Generate Quotation
             $eprefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements), $requisition->unit->hr_unit_short_name).'-';
-            $erefNo=uniqueCode(15,$eprefix,'pms.quotations','id');
+            $erefNo=uniqueCode(isset($replacements[$requisition->unit->hr_unit_short_name]) ? 16 : 15,$eprefix,'pms.quotations','id');
 
             $quotationFilePath='';
             if ($request->hasFile('quotation_file'))

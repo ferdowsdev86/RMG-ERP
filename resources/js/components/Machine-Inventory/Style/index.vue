@@ -495,6 +495,12 @@
                                         <input type="checkbox" class="custom-control-input bg-danger me-1" id="critical" v-model="isCritical">
                                         <label class="custom-control-label" for="critical">Critical</label>
                                     </div>
+                                    <div class="form-group">
+                                        <label class="custom-file-input"  for="bulletin_file">Bulletin File</label>
+                                        <input type="file" class="form-control" ref="bulletin_file" id="bulletin_file" @change="handleBulletinFileUpload($event)">
+                                    </div>
+                                    <div v-if="hasBulletinFile" class="text-success">This style has a bulletin file</div>
+                                    <div v-else class="text-info">This style has no bulletin file</div>
                                     <div v-if="selectedStyleOrderExist"
                                         style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
                                         <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
@@ -538,6 +544,7 @@ export default {
             isCritical: false,
             loader: true,
             search: null,
+            bulletin_file: '',
             headers: [
             ],
 
@@ -705,6 +712,7 @@ export default {
 
             },
             isCritical: false,
+            hasBulletinFile: false,
         };
     },
 
@@ -783,6 +791,10 @@ export default {
         },
     },
     methods: {
+        handleBulletinFileUpload(event) {
+            console.log("I am here.")
+            this.bulletin_file = event.target.files[0];
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -904,6 +916,7 @@ export default {
                     if (response.data.type === "success") {
                         this.operation = response.data.value;
                         this.isCritical = response.data.is_critical;
+                        this.hasBulletinFile = response.data.has_bulletin_file;
                         this.loader = false;
                     }
                 });
@@ -921,11 +934,22 @@ export default {
         store_operation_cost() {
             if (this.operation != null) {
                 let self = this;
+                let formData = new FormData();
+                formData.append('bulletin_file', this.bulletin_file);
+                // let operation = Object.keys(this.operation).map((key) => [key, operation[key]]);
+                formData.append('operation', JSON.stringify(this.operation));
+                formData.append('production_smv', this.production_smv);
+                formData.append('is_critical', this.isCritical);
                 axios
                     .post(
                         "/industrial_engineering/style/store_operation_cost/" +
                         this.selected_style_id,
-                        { operation: this.operation, production_smv: this.production_smv, is_critical: this.isCritical }
+                        formData,
+                        {
+                            headers: {
+                                'Content-Type': 'multipart/form-data'
+                            }
+                        }
                     )
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);
@@ -935,6 +959,7 @@ export default {
                             self.dialog = false;
                             self.getListData();
                         }
+                        this.bulletin_file = ''
                     });
             }
 

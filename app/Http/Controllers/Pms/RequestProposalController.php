@@ -1514,7 +1514,8 @@ class RequestProposalController extends Controller
                 'CEW-2' => 'CEW2'
             ];
             $rprefix = str_replace(array_keys($replacements), array_values($replacements), $rprefix);
-            $refNo = uniqueCode(14,$rprefix,'pms.request_proposals','id');
+            $refNo = uniqueCode(16,$rprefix,'pms.request_proposals','id');
+
             if(RequestProposal::where('reference_no',$refNo)->exists())
             {
                 $ref_no = explode('-',$refNo);
@@ -1532,7 +1533,7 @@ class RequestProposalController extends Controller
 
             //Generate Quotation
             $eprefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements), $requisition->unit->hr_unit_short_name).'-';
-            $erefNo=uniqueCode(isset($replacements[$requisition->unit->hr_unit_short_name]) ? 16 : 15,$eprefix,'pms.quotations','id');
+            $erefNo=uniqueCode(17,$eprefix,'pms.quotations','id');
 
             $quotationFilePath='';
             if ($request->hasFile('quotation_file'))
@@ -1562,7 +1563,6 @@ class RequestProposalController extends Controller
 
             $pprefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements), $requisition->unit->hr_unit_short_name).'-';
             $pprefNo = uniqueCode(17,$pprefix,'pms.purchase_orders','id');
-
             $po_data              = PurchaseOrder::create([
                 'quotation_id'    => $quotation->id,
                 'hr_unit_id'      => $requisition->hr_unit_id,

@@ -4,9 +4,11 @@ namespace App\Http\Controllers\IndustrialEngineering\Style;
 
 use App\User;
 use App\Models\Merch\Style;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Storage;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
@@ -468,7 +470,10 @@ class StyleController extends Controller
                 );
             }
             DB::commit();
+            $data['stl_id'] = $style->stl_id;
             $data['value'] = $opr;
+            $data['bulletin_file'] = $style->bulletin_file;
+            $data['has_bulletin_file'] = !is_null($style->bulletin_file) ? true : false;
             $data['is_critical'] = (int)$style->is_critical ? true : false;
             $data['type'] = 'success';
 
@@ -485,9 +490,18 @@ class StyleController extends Controller
     public function store_operation_cost($style_id, Request $request)
     {
         DB::beginTransaction();
+        // dd($request->all());
         $total_smv = 0;
         try {
-            foreach ($request->operation as $opr) {
+
+            $operations = [];
+            if ($request->has('operation')) {
+                $operations = json_decode($request->operation);
+            }
+            $operations = collect($operations)->map(function($opr) {
+                return collect($opr)->toArray();
+            })->toArray();
+            foreach ($operations as $opr) {
                 $total_smv += $opr['opr_smv'] ?? 0;
                 DB::table('mr_style_operation_smv')->updateOrInsert(
                     ['mr_style_stl_id' => $style_id ?? null, 'mr_operation_opr_id' => $opr['mr_operation_opr_id'] ?? null],
@@ -497,8 +511,28 @@ class StyleController extends Controller
                 );
             }
 
+            // dd($request->has('bulletin_file'));
+
+            
             $stl = Style::findOrFail($style_id);
-            $stl->update(['stl_smv' => $total_smv, 'production_smv' => $request->production_smv ?? null, 'is_critical' => $request->is_critical]);
+
+            $filePath = NULL;
+            $file = $request->file('bulletin_file');
+            if (!is_null($file)) {
+                if ($stl->bulletin_file) {
+                    Storage::disk('public')->delete($stl->bulletin_file);
+                }
+                // $fileName = $file->getClientOriginalName();
+                $filePath = $file->store('uploads', 'public');
+                // dd($fileName, $filePath);
+            }
+
+            $stl->update([
+                'stl_smv' => $total_smv, 
+                'production_smv' => $request->production_smv ?? null, 
+                'is_critical' => $request->is_critical,
+                'bulletin_file' => $filePath,
+            ]);
             $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
 
             $notifyData["subject"] = "Style SMV Update. $stl->stl_no";
@@ -514,6 +548,7 @@ class StyleController extends Controller
 
             DB::commit();
 
+            $data['stl_id'] = $stl->id;
             $data['stl_smv'] = $total_smv;
             $data['production_smv'] = $request->production_smv ?? null;
             $data['message'] = 'Successfully SMV update';
@@ -526,6 +561,40 @@ class StyleController extends Controller
             $data['message'] = 'Try Again';
             $data['type'] = 'error';
             return $data;
+        }
+    }
+
+    /**
+     * Download Bulletin File
+     *
+     * @param string $folder
+     * @param string $file
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse
+     */
+    public function downloadBulletinFile($folder, $file)
+    {
+        return Storage::disk('public')->download("$folder/$file");
+    }
+
+    /**
+     * Delete Bulletin File
+     *
+     * @param string $folder
+     * @param string $file
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse
+     */
+    public function deleteBulletinFile(Style $style)
+    {
+        try {
+            $bulletinFile = $style->bulletin_file;
+            Storage::disk('public')->delete($bulletinFile);
+
+            $style->bulletin_file = NULL;
+            $style->save();
+
+            return response()->json([], 204);
+        } catch (\Exception $exception) {
+            return response()->json(['message' => $exception->getMessage()], 400);
         }
     }
 }

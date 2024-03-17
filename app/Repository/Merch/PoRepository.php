@@ -11,6 +11,8 @@ use App\Models\Merch\PoBOM;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\User;
 use DB;
 use Illuminate\Support\Facades\Cache;
 
@@ -233,10 +235,38 @@ class PoRepository implements PoInterface
 
     public function poAutoUpdate($po, $params)
     {
+        $result['type'] = 'error';
         // dd($params);
         DB::beginTransaction();
         try {
             $poId = $po->po_id;
+            $checkFlag = 0;
+            // check po cutting / production
+            $poProduction = DB::table('daily_productions')
+                ->where('po_id', $poId)
+                ->exists();
+            if($poProduction){
+                $checkFlag = 1;
+                $message = 'This PO has already completed cutting';
+            }
+            if($checkFlag == 0){
+                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                    ->where('cpps.po_id', $poId)
+                    ->whereNotNull('cpms.st_marker_no')
+                    ->exists();
+                if($poCutting){
+                    $checkFlag = 1;
+                    $message = 'This PO has already completed cut marker';
+                }
+            }
+            if($checkFlag == 1){
+                DB::rollback();
+                $result['message'] = $message;
+                return $result;
+            }
+            $poNo = $po->po_no;
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
             $poSize = DB::table('mr_po_size_qty')
@@ -346,6 +376,8 @@ class PoRepository implements PoInterface
                     }
                 }
             }
+            // 
+            $this->poDeleteMail($poId, $poNo);
             DB::commit();
 
             $result['type'] = 'success';
@@ -578,6 +610,27 @@ class PoRepository implements PoInterface
             ->where('name', 'size color breakdown')
             ->pluck('file')
             ->first();
+    }
+
+    public function poDeleteMail($poId, $poNo)
+    {
+        $poCutting = DB::table('mbm_production.cut_plan_po_size')
+            ->where('po_id', $poId)
+            ->exists();
+        if($poCutting){
+            $mail["btn_link"] = url('/');
+            $mail["subject"] = "PO(".$poNo.") deleted in ERP";
+            $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+            
+            foreach ($users as $user) {
+                $user->notify(
+                    (new NotifyWithEmail($mail))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
+            }
+        }
     }
 
 }

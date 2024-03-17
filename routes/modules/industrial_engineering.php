@@ -11,3 +11,6 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     });
 });
 Route::get('industrial_engineering/style/style_profile/{styleId}', 'Merch\Style\StyleController@getStyleProfile');
+
+Route::get('download-bulletin-file/{folder}/{file}', 'IndustrialEngineering\Style\StyleController@downloadBulletinFile');
+Route::delete('delete-bulletin-file/{style}', 'IndustrialEngineering\Style\StyleController@deleteBulletinFile');

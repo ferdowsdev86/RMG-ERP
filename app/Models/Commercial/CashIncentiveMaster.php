@@ -175,7 +175,7 @@ class CashIncentiveMaster extends Model
         DB::raw("null as net_fob_value"),DB::raw("null as incentive_value"),'a.gdes as goods_description','a.fbdes as fabric_description',
         DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("'2' AS invoice_source"),'a.byr','a.bnk','a.billno as bill_no',
         DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(SUBSTR(a.expno,1,4),'-'),SUBSTR(a.expno,5,6)),'-'),SUBSTR(a.expno,11)) as export_number"),
-        DB::raw("SUBSTR(a.expno,5,6) as exp_number"))
+        DB::raw("SUBSTR(a.expno,5,6) as exp_number"),'a.ship_bill_no',DB::raw("to_char(a.ship_bill_dt,'yyyy-mm-dd') AS ship_bill_date"))
         ->where('a.fno',$file_no)
         ->whereNotNull('a.ram')
         ->when($incentive_type == 4,function($q){

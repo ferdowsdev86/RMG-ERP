@@ -198,12 +198,23 @@ class ShippingController extends Controller
 
     public function update(Request $request, $id)
     {
-
+        if(!empty($request->shipping_bill_no) && empty($request->shipping_bill_date))
+        {
+            $data['type'] = 'error';
+            $data['message'] = 'Shipping bill date is required!';
+            return $data;
+        }
+        if(!empty($request->bl_no) && empty($request->bl_date))
+        {
+            $data['type'] = 'error';
+            $data['message'] = 'Bl date is required!';
+            return $data;
+        }
         DB::beginTransaction();
         try {
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
-            
+
             if($export_master->bl_date == null){
                 if($request->bl_date != null){
                     $journalFlag = 1;
@@ -213,19 +224,16 @@ class ShippingController extends Controller
                 $data['message'] = 'BL date is required, because BL date has been assigned earlier!';
                 return $data;
             }
-            
+
             $export_master->update([
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
                 'staffing_date' => $request->staffing_dt,
                 'staffing_location' => $request->staffing_location,
-                'bl_no' => $request->forwarder_bl_no,
-                'bl_date' => $request->forwarder_bl_dt,
                 'vessel_berth' => $request->vsl_berth,
                 'mother_vessel' => $request->mother_vessel,
                 'feeder_vessel' => $request->feeder_vessel,
                 'vessel_sail' => $request->vessel_sail,
-                // 'forwarder_name' => $request->forwarder_name,
                 'forwarder_id' => $request->forwarder_id,
                 'hub_id' => $request->hub,
                 'etd_hub_date' => $request->etd_hub,
@@ -361,7 +369,7 @@ class ShippingController extends Controller
                 $accountInfo['des'] = 'GITE to COGS';
                 $this->createChallanJournal($export_master, $accountInfo);
             }
-            
+
             DB::commit();
             $this->logFileWrite("Export Shipping Info Updated", $id);
             $data['type'] = 'success';
@@ -440,7 +448,7 @@ class ShippingController extends Controller
         }else{
             $journalInfo['price'] = $data->total_invoice_value;
         }
-        
+
         $journalInfo['debit_account_id'] = $accountInfo['debit_account_id'];
         $journalInfo['credit_account_id'] = $accountInfo['credit_account_id'];
         $journalInfo['details_id'] = $data->id;
@@ -530,7 +538,7 @@ class ShippingController extends Controller
             'type' => 'mbmcomm.export_master',
             'source' => $data->id,
         ]);
-        
+
         if($accountInfo['des'] == 'TRE to RE'){
             $buyer_ledger = (object)[
                 'supplier_id' => $data->buyer_id,

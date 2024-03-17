@@ -95,8 +95,13 @@ class HourlyProductionOutputService extends BaseService
 
                 $totalHourlyOut = (int)$dailyProduction->outputs()->sum('prod_qty');
 
+                $dailyProduction->prod_qty = $totalHourlyOut;
+                $saved = $dailyProduction->save();
+
                 if (in_array((int)$dailyProduction->mr_operation_type_id, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH])) {
-                    $totalInQty = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
+
+                    // total in till date
+                    $totalInQtyTillDate = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
                                                     ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                                     ->where('dp.hr_unit_id', $dailyProduction->hr_unit_id)
                                                     ->where('dp.stl_id', $dailyProduction->stl_id)
@@ -107,15 +112,29 @@ class HourlyProductionOutputService extends BaseService
                                                     ->where('dp.clr_qty', $dailyProduction->clr_qty)
                                                     ->where('dp.status', 'In')
                                                     ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
-                                                    ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)->first()->total_prod_qty;
+                                                    ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
+                                                    ->where('dp.prod_date', '<=', $productionDate)
+                                                    ->first()->total_prod_qty;
 
-                    if ($totalInQty < $totalHourlyOut) {
+                    $totalOutQtyTillDate = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
+                                                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                                    ->where('dp.hr_unit_id', $dailyProduction->hr_unit_id)
+                                                    ->where('dp.stl_id', $dailyProduction->stl_id)
+                                                    ->where('dp.order_id', $dailyProduction->order_id)
+                                                    ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
+                                                    ->where('dp.po_id', $dailyProduction->po_id)
+                                                    ->where('dp.clr_id', $dailyProduction->clr_id)
+                                                    ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                                    ->where('dp.status', 'Out')
+                                                    ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
+                                                    ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
+                                                    ->where('dp.prod_date', '<=', $productionDate)
+                                                    ->first()->total_prod_qty;
+
+                    if ($totalOutQtyTillDate > $totalInQtyTillDate) {
                         throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
                     }
                 }
-
-                $dailyProduction->prod_qty = $totalHourlyOut;
-                $saved = $dailyProduction->save();
 
                 if ($saved) {
                     DB::commit();
@@ -226,27 +245,47 @@ class HourlyProductionOutputService extends BaseService
 
             $totalHourlyOut = (int)$dailyProduction->outputs()->sum('prod_qty');
 
-            if (in_array((int)$dailyProduction->mr_operation_type_id, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH])) {
-                $totalInQty = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
-                                            ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                                            ->where('dp.hr_unit_id', $dailyProduction->hr_unit_id)
-                                            ->where('dp.stl_id', $dailyProduction->stl_id)
-                                            ->where('dp.order_id', $dailyProduction->order_id)
-                                            ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
-                                            ->where('dp.po_id', $dailyProduction->po_id)
-                                            ->where('dp.clr_id', $dailyProduction->clr_id)
-                                            ->where('dp.clr_qty', $dailyProduction->clr_qty)
-                                            ->where('dp.status', 'In')
-                                            ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
-                                            ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)->first()->total_prod_qty;
-
-                if ($totalInQty < $totalHourlyOut) {
-                    throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
-                }
-            }
+            
 
             $dailyProduction->prod_qty = $totalHourlyOut;
             $saved = $dailyProduction->save();
+
+            if (in_array((int)$dailyProduction->mr_operation_type_id, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH])) {
+                // total in till date
+                $totalInQtyTillDate = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
+                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->where('dp.hr_unit_id', $dailyProduction->hr_unit_id)
+                                ->where('dp.stl_id', $dailyProduction->stl_id)
+                                ->where('dp.order_id', $dailyProduction->order_id)
+                                ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
+                                ->where('dp.po_id', $dailyProduction->po_id)
+                                ->where('dp.clr_id', $dailyProduction->clr_id)
+                                ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                ->where('dp.status', 'In')
+                                ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
+                                ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
+                                ->where('dp.prod_date', '<=', $dailyProduction->prod_date)
+                                ->first()->total_prod_qty;
+
+                $totalOutQtyTillDate = (int)DB::table('daily_productions as dp')->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'))
+                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->where('dp.hr_unit_id', $dailyProduction->hr_unit_id)
+                                ->where('dp.stl_id', $dailyProduction->stl_id)
+                                ->where('dp.order_id', $dailyProduction->order_id)
+                                ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
+                                ->where('dp.po_id', $dailyProduction->po_id)
+                                ->where('dp.clr_id', $dailyProduction->clr_id)
+                                ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                ->where('dp.status', 'Out')
+                                ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
+                                ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
+                                ->where('dp.prod_date', '<=', $dailyProduction->prod_date)
+                                ->first()->total_prod_qty;
+                                
+                if ($totalOutQtyTillDate > $totalInQtyTillDate) {
+                    throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
+                }
+            }
 
             if (!$saved) {
                 DB::rollback();

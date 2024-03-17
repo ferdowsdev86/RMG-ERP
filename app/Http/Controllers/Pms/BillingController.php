@@ -371,7 +371,7 @@ class BillingController extends Controller
                 'Unit',
                 'purchaseOrderRequisitions',
                 'purchaseOrderRequisitions.requisition',
-                'receiver'
+                'receiver','project'
             ])->findOrFail($id);
 
             $deliveryContact = \App\User::find(getStoreManagerInfo('Store-Manager', $purchaseOrder->hr_unit_id));
@@ -790,7 +790,7 @@ class BillingController extends Controller
      */
     public function billingAttachmentSubmit(Request $request)
     {
-
+        // dd($request->all());
         $model = PurchaseOrder::where('id', $request->purchase_order_id)->first();
         if (empty($model)) {
             return $this->backWithError('Purchase Order Not Found!!');

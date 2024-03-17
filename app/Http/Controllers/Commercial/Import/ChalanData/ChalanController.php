@@ -490,12 +490,16 @@ class ChalanController extends Controller
         //     ->orderByDesc('a.id')
         //     ->get();
         $data = [];
-        $shipModes = SetupShippingMode::query()->get(['shipping_mode_name', 'id']);
-        $suppliers = DB::table('mr_supplier')->select('sup_name', 'sup_id')->get();
+        $shipModes = SetupShippingMode::toBase()->select('shipping_mode_name', 'id')->get();
+        $suppliers = DB::table('mr_supplier')->select('sup_name', 'sup_id')->orderBy('sup_id','asc')->get();
+        $incoterms = DB::table('mbmcomm.setup_inco_term')->select('name', 'id')->get();
+        // dd($suppliers);
+        // $ports = DB::table('mr_port')->select('port_name', 'id')->get()->keyBy('id');
+        // $shipping_companies = DB::table('mbmcomm.setup_shipping_company_name')->select('short_name', 'id','ship_company_name')->get()->keyBy('id');
         $permission['packing_entry'] = auth()->user()->can('Commercial Packing Entry');
         $permission['carton_entry'] = auth()->user()->can('Commercial Carton Entry');
 
-        return view('commercial/import/local_chalan/local_chalan_list', compact('data', 'shipModes', 'suppliers', 'permission'));
+        return view('commercial/import/local_chalan/local_chalan_list', compact('data', 'shipModes', 'suppliers','incoterms', 'permission'));
     }
 
     public function consignmentListExportCSV()
@@ -901,27 +905,45 @@ class ChalanController extends Controller
     {
         $data = DB::table('mbmcomm.import_master AS a')
             ->select(
-                'a.*',
+                'a.id',
+                'a.transp_doc_no1',
+                'a.transp_doc_date',
+                'a.package',
+                'a.freight',
+                'a.transp_doc_no2',
+                'a.inv_no',
+                'a.imp_code',
+                'a.pkg_value',
+                'a.delivery',
+                'a.hscode',
+                'a.vsl_berth',
+                'a.cnf_agent_child_id',
+                'a.document_dsp',
+                'a.status','a.store_receive_status',
                 'b.lc_number',
                 'b.lc_status',
                 'c.cnt_name',
-                'd.port_name',
-                'e.shipping_mode_name',
-                'f.short_name AS shipping_company_name',
-                'cf.file_no',
-                'boe.control_bank_sub_date',
-                's.sup_name','inc.name as inco_term',
-                DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACC' WHEN b.mr_cat_id = '1' THEN 'FAB' WHEN b.mr_cat_id = '2' THEN 'ACC' WHEN b.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS btb_item")
+                // 'd.port_name',
+                // 'e.shipping_mode_name',
+                // 'f.short_name AS shipping_company_name',
+                'cf.file_no', 'b.mr_supplier_id','a.port_id', 'a.ship_mode_id','a.ship_company_id',
+                'a.inco_term_id',
+                // 'boe.control_bank_sub_date',
+                // 's.sup_name',
+                // 'inc.name as inco_term',
+                DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACC' WHEN b.mr_cat_id = '3,2' THEN 'ACC' WHEN b.mr_cat_id = '1'
+                THEN 'FAB' WHEN b.mr_cat_id = '2' THEN 'ACC' WHEN b.mr_cat_id = '3'
+                THEN 'ACC' ELSE 'FAB & ACC' END AS btb_item")
             )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->join('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
-            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
-            ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->leftjoin('mbmcomm.setup_inco_term as inc', 'a.inco_term_id', '=', 'inc.id')
+            // ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            // ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            // ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            // ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            // ->join('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            // ->leftjoin('mbmcomm.setup_inco_term as inc', 'a.inco_term_id', '=', 'inc.id')
             ->when($request->filled('supplier'), function ($q) use ($request) {
                 $q->where('mr_supplier_id', $request->supplier);
             })
@@ -968,11 +990,11 @@ class ChalanController extends Controller
                 $q->where('b.lc_number', 'like', "%{$request->search}%")
                     ->orWhere('b.lc_status', 'like', "%{$request->search}%")
                     ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
-                    ->orWhere('d.port_name', 'like', "%{$request->search}%")
-                    ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
-                    ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                    // ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                    // ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                    // ->orWhere('f.short_name', 'like', "%{$request->search}%")
                     ->orWhere('cf.file_no', 'like', "%{$request->search}%")
-                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                    // ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
                     ->orWhere('inv_no', 'like', "%{$request->search}%")
                     ->orWhere('imp_code', 'like', "%{$request->search}%")
                     ->orWhere('transp_doc_no1', 'like', "%{$request->search}%")
@@ -980,9 +1002,9 @@ class ChalanController extends Controller
                     ->orWhere('transp_doc_date', 'like', "%{$request->search}%")
                     ->orWhere('package', 'like', "%{$request->search}%")
                     ->orWhere('pkg_value', 'like', "%{$request->search}%")
-                    ->orWhere('delivery', 'like', "%{$request->search}%")
-                    ->orWhere('inc.name', 'like', "%{$request->search}%")
-                    ->orWhere('s.sup_name', 'like', "%{$request->search}%");
+                    ->orWhere('delivery', 'like', "%{$request->search}%");
+                    // ->orWhere('inc.name', 'like', "%{$request->search}%")
+                    // ->orWhere('s.sup_name', 'like', "%{$request->search}%");
             })
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->get('orderBy'), $request->get('orderDir'));

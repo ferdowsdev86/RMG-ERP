@@ -42,10 +42,10 @@
                         </div>
                     </div>
                 </div>
-                <a href="javascript:void(0)" v-show="exports.excel" @click="exportData('excel')" class="btn btn-outline-warning btn-sm mr-1">
+                <a href="javascript:void(0)" v-show="exports.excel" @click.prevent="exportData('excel')" class="btn btn-outline-warning btn-sm mr-1">
                     <i class="la la-file-excel"></i> EXCEL
                 </a>
-                <a href="javascript:void(0)" v-show="exports.print" @click="exportData('print')" class="btn btn-outline-secondary btn-sm mr-1">
+                <a href="javascript:void(0)" v-show="exports.print" @click.prevent="exportData('print')" class="btn btn-outline-secondary btn-sm mr-1">
                     <i class="la la-print"></i> PRINT
                 </a>
                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2 text-white"><i class="la la-refresh"></i> Refresh </a>
@@ -415,15 +415,25 @@ export default {
             });
         },
         filter(name, value) {
-            this.options.request.filter = {
-                "name": name,
-                "value": value
+            if (!this.options.request.filter) {
+                this.options.request.filter = {};
             }
+            this.options.request.filter[name] = value; 
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
                 this.getListData();
             }, 1000);
         },
+        // filter(name, value) {
+        //     this.options.request.filter = {
+        //         "name": name,
+        //         "value": value
+        //     }
+        //     clearTimeout(this.delayTimeout);
+        //     this.delayTimeout = setTimeout(() => {
+        //         this.getListData();
+        //     }, 1000);
+        // },
         updateInside(id, value) {
             this.options.responseData = this.options.responseData.map(val => {
                 if (val.id === id) {
@@ -471,7 +481,9 @@ export default {
                 })
                 .then((res) => {
                     if (res.data.download) {
-                        window.open(window.location.origin + '/' + res.data.download, '_blank');
+                        window.open(res.data.download, '_blank');
+                        // console.log("res.data.download", res.data.download);
+                        // window.open(window.location.origin + '/' + res.data.download, '_blank');
                     }else if (res.data.html) {
                         const printWindow = window.open('', '_blank');
                         printWindow.document.write(res.data.html);

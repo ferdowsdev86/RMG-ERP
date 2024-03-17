@@ -41,6 +41,7 @@ class PurchaseController extends Controller
             ['approval_date', 'approval_date', 'text-center'],
             ['reference_no', 'reference_no', 'text-center'],
             ['supplier', 'supplier', 'text-left'],
+            ['project', 'project', 'text-left'],
             ['quotation_ref_no', 'quotation_ref_no', 'text-center'],
             ['total_price', 'total_price', 'text-right'],
             ['vat', 'vat', 'text-right'],
@@ -59,7 +60,7 @@ class PurchaseController extends Controller
                 'relQuotation.exchangeRate.currency',
                 'relPoAttachment',
                 'relSupplierPayments',
-                'relPurchaseOrderItems'
+                'relPurchaseOrderItems','project'
             ])
             ->whereHas('relQuotation', function($query){
                 return $query->whereNotIn('type',['direct-purchase']);
@@ -84,11 +85,20 @@ class PurchaseController extends Controller
                 ->filterColumn('approval_date', function ($query, $keyword) {
                     $query->where('po_date', 'LIKE', '%'.$keyword.'%');
                 })
+                ->addColumn('project', function($values){
+                    return optional($values->project)->name;
+                })
+                ->filterColumn('project', function ($query, $keyword) {
+                    $query->whereHas('project',function($q,$keyword){
+                        $q->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
+
+                })
                 ->orderColumn('approval_date', function ($query, $order) {
                     return $query->orderBy('po_date', $order);
                 })
                 ->editColumn('reference_no', function($values){
-                    return  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="'.route('pms.purchase.order-list.show',$values->id).'">'.$values->reference_no.'</a>';
+                    return  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="text-primary font-weight-bold" style="text-decoration:none;" data-src="'.route('pms.purchase.order-list.show',$values->id).'">'.$values->reference_no.'</a>';
                 })
                 ->addColumn('supplier', function($values){
                     return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';

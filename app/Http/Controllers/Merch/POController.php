@@ -97,49 +97,61 @@ class POController extends Controller
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
-                
-                if ($filter && isset($filter['name']) && isset($filter['value'])) {
-                    $value = trim($filter['value']);
-            
+
+                if ($filter && isset($filter['mr_buyer_b_id'])) {
+                    $value = trim($filter['mr_buyer_b_id']);
                     if (!empty($value)) {
-                        switch ($filter['name']) {
-                            case 'unit_id':
-                                $q->where('o.unit_id', $value);
-                                break;
-                            case 'mr_buyer_b_id':
-                                $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-                                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
-                                    return stripos($shortname, $value) !== false;
-                                })->keys()->toArray();
-                                $q->whereIn('o.mr_buyer_b_id', $filteredBuyerIds);
-                                break;
-                            case 'po_delivery_country':
-                                $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-                                $filteredCountries = $countries->filter(function ($cnt_name) use ($value) {
-                                    return stripos($cnt_name, $value) !== false;
-                                })->keys()->toArray();
-                                $q->whereIn('po.po_delivery_country', $filteredCountries);
-                                break;
-                            case 'clr_id':
-                                $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-                                $filteredColors = $colors->filter(function ($clr_name) use ($value) {
-                                    return stripos($clr_name, $value) !== false;
-                                })->keys()->toArray();
-                                $q->whereIn('po.clr_id', $filteredColors);
-                                break;
-                            case 'stl_no':
-                                $q->where(function($query) use ($value) {
-                                    $query->where('s.stl_no', 'like', "%{$value}%")
-                                        ->orWhere('ms.se_name', 'like', "%{$value}%")
-                                        ->orWhereRaw("CONCAT(s.stl_no, '-', ms.se_name) LIKE ?", ["%{$value}%"]);
-                                });
-                                break;
-                            default:
-                                $q->where($filter['name'], 'like', "%{$value}%");
-                                break;
-                        }
+                        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                        $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                            return stripos($shortname, $value) !== false;
+                        })->keys()->toArray();
+                        $q->whereIn('o.mr_buyer_b_id', $filteredBuyerIds);
                     }
                 }
+                
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'unit_id':
+                                    $q->where('o.unit_id', $value);
+                                    break;
+                                case 'mr_buyer_b_id':
+                                    $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('o.mr_buyer_b_id', $filteredBuyerIds);
+                                    break;
+                                case 'po_delivery_country':
+                                    $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+                                    $filteredCountries = $countries->filter(function ($cnt_name) use ($value) {
+                                        return stripos($cnt_name, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('po.po_delivery_country', $filteredCountries);
+                                    break;
+                                case 'clr_id':
+                                    $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+                                    $filteredColors = $colors->filter(function ($clr_name) use ($value) {
+                                        return stripos($clr_name, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('po.clr_id', $filteredColors);
+                                    break;
+                                case 'stl_no':
+                                    $q->where(function ($query) use ($value) {
+                                        $query->where('s.stl_no', 'like', "%{$value}%")
+                                            ->orWhere('ms.se_name', 'like', "%{$value}%")
+                                            ->orWhereRaw("CONCAT(s.stl_no, '-', ms.se_name) LIKE ?", ["%{$value}%"]);
+                                    });
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }                
             })                              
             ->when($request->filled('range'), function ($q) use ($request) {
                 $range = json_decode($request->range, true);
@@ -155,15 +167,16 @@ class POController extends Controller
         $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
 
         if($request->export == 'excel'){
-            $exportedFilePath = (new FastExcel($query->get()))->export('PO-List.xlsx', function($row) use ($unitList, $buyerList, $countries, $colors) {
+            $filename = 'PO-List.xlsx';
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($unitList, $buyerList, $countries, $colors) {
                 return [
                     'Order No' => $row->order_code,
-                    'Unit' => $unitList[$row->unit_id],
-                    'Buyer' => $buyerList[$row->mr_buyer_b_id],
+                    'Unit' => $unitList[$row->unit_id] ?? "",
+                    'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
                     'Style Season' => $row->stl_no,
                     'PO No' => $row->po_no,
-                    'Color' => $colors[$row->clr_id],
-                    'Country' => $countries[$row->po_delivery_country],
+                    'Color' => $colors[$row->clr_id] ?? "",
+                    'Country' => $countries[$row->po_delivery_country] ?? "",
                     'Qty' => $row->po_qty,
                     'Value' => $row->country_fob,
                     'Price' => $row->selling_fob,
@@ -175,7 +188,10 @@ class POController extends Controller
                                             : 'PO Not Sent Commercial')
                 ];                
             });
-            return response()->json(['download' => 'PO-List.xlsx']);
+            // return response()->json(['download' => $filename]);
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
         } elseif ($request->export == 'print') {
             $columns = json_decode(request()->get('columns'), true); 
             foreach ($columns as $key => $column) {

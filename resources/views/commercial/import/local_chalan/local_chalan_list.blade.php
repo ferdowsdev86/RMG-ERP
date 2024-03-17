@@ -7,7 +7,7 @@
     @if(request()->filled('clear') && request('clear') == 'search')
     localStorage.setItem('consignment_search', '')
     @endif
-    
+
 </script>
 @endpush
 
@@ -31,12 +31,15 @@
         </div>
         @include('inc/message')
         <consignment-data-list :data="{{ json_encode($data) }}" :ship_modes="{{ $shipModes }}"
-            :suppliers="{{ $suppliers }}" :permission="{{ json_encode($permission) }}" />
+            :suppliers="{{ $suppliers }}" :incoterms="{{$incoterms}}" :permission="{{ json_encode($permission) }}" />
     </div>
 </div>
 <!--main-content-->
 @push('js')
 <script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
 </script>
 
 @endpush

@@ -1064,7 +1064,8 @@ class POController extends Controller
                     ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
                     ->whereIn('cpps.po_id', $checkProdIds)
                     ->whereNotNull('cpms.st_marker_no')
-                    ->pluck('cpps.po_id');
+                    ->pluck('cpps.po_id')
+                    ->unique();
                 if(count($poCutting) > 0){
                     $getPurchase = $getPurchase->whereNotIn('po_id', $poCutting);
                 }

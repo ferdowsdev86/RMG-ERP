@@ -247,7 +247,7 @@ class PoRepository implements PoInterface
                 ->exists();
             if($poProduction){
                 $checkFlag = 1;
-                $message = 'This PO has already completed cutting';
+                $message = 'This PO '.$po->po_no.' has already completed cutting';
             }
             if($checkFlag == 0){
                 $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
@@ -258,7 +258,7 @@ class PoRepository implements PoInterface
                     ->exists();
                 if($poCutting){
                     $checkFlag = 1;
-                    $message = 'This PO has already completed cut marker';
+                    $message = 'This PO '.$po->po_no.' has already completed cut marker';
                 }
             }
             if($checkFlag == 1){

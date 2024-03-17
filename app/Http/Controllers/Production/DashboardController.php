@@ -96,6 +96,7 @@ class DashboardController extends Controller
             'to_date' => $endDate,
             'date_type'=>1
         ];
+        
         $received_shipped = $this->receivable_vs_shipped_report($input);
 
         $unitsShipment = collect($units)->map(function($q) use ($unitWiseDailyProductionTarget,$unitWiseDailyProductionAchieved,$received_shipped){ 
@@ -250,6 +251,48 @@ class DashboardController extends Controller
             ->get()
             ->pluck('achieve', 'prod_date');
     }
+
+    public function attnSummary(Request $request) {
+        $query = DB::table('cuttingedgedb.hr_as_basic_info as a')
+                    ->select(
+                        'a.as_id',
+                        'a.as_name',
+                        'a.as_contact',
+                        'd.hr_designation_name',
+                        'dp.hr_department_name',
+                        's.hr_section_name',
+                        'sub.hr_subsec_name',
+                        'f.hr_floor_name',
+                        'l.hr_line_name',
+                        DB::raw("DATE_FORMAT(b.in_time, '%H:%i') AS in_time"),
+                        DB::raw("DATE_FORMAT(b.out_time, '%H:%i') AS out_time")
+                    )
+                    ->leftJoin('cuttingedgedb.hr_designation as d', 'a.as_designation_id', 'd.hr_designation_id')
+                    ->leftJoin('cuttingedgedb.hr_department as dp', 'a.as_department_id', 'dp.hr_department_id')
+                    ->leftJoin('cuttingedgedb.hr_section as s', 'a.as_section_id', 's.hr_section_id')
+                    ->leftJoin('cuttingedgedb.hr_subsection as sub', 'a.as_subsection_id', 'sub.hr_subsec_id')
+                    ->leftJoin('cuttingedgedb.hr_floor as f', 'a.as_floor_id', 'f.hr_floor_id')
+                    ->leftJoin('cuttingedgedb.hr_line as l', 'a.as_line_id', 'l.hr_line_id')
+                    ->whereIn('a.as_id', $request->idList);
+    
+        $attendanceTable = '';
+        if ($request->unit == 1) {
+            $attendanceTable = 'cuttingedgedb.hr_attendance_mbm';
+        } elseif ($request->unit == 2) {
+            $attendanceTable = 'cuttingedgedb.hr_attendance_ceil';
+        } elseif ($request->unit == 3) {
+            $attendanceTable = 'cuttingedgedb.hr_attendance_aql';
+        }
+    
+        if (!empty($attendanceTable)) {
+            $query->leftJoin($attendanceTable . ' as b', function ($join) use ($request) {
+                $join->on('a.as_id', 'b.as_id')->where('b.in_date', $request->date)->whereIn('b.as_id', $request->idList);
+            });
+        }
+    
+        $query = $query->get();
+        return response()->json($query);
+    }    
     
     public function modalSummary(Request $request)
     {
@@ -272,7 +315,7 @@ class DashboardController extends Controller
                     $summaryDetails = $this->getPlanSummaryDetails($request->dailyDate, $unit, $request->summaryType);
                     break;
             }
-
+            
             if (count($summaryDetails) == 0) {
                 return response()->json(['message' => 'No Data Found!'], 400);
             }
@@ -360,47 +403,87 @@ class DashboardController extends Controller
 
     private function getPlanSummaryDetails($dailyDate, $unit, $summaryType)
     {
-        $query = DB::table('pt_sewing_daily_line_targets as pt')
-            ->select('pt.plan_target as qty', 'pt.id as pt_id', 'hl.hr_line_name')
-            ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
-            ->where('pt.hr_unit_id', $unit)
-            ->where('pt.plan_target', '>', 0)
-            ->where('pt.opr_id', Line::OPR_SEWING);
+        $carbonDate = Carbon::createFromFormat('Y-m-d', $dailyDate);
+        $newDate = $carbonDate->addDays(6);
+        $query = DB::table('line_loading_plan as llp')
+        ->select('llt.plan_target as qty', 'llp.po_no', 'llp.color_name as clr_name', 'hl.hr_line_name', 'llp.order_no as order_code', 'llp.style_no as stl_no', 'po.po_qty', 'po.po_ex_fty')
+        ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
+        ->leftJoin('hr_line as hl', 'llp.line_id', '=', 'hl.hr_line_id')
+        ->leftJoin('mr_purchase_order as po', 'llp.po_no', '=', 'po.po_no')
+        ->where('llp.unit_id', $unit);
 
         if ($summaryType == 'monthlyProduction') {
-            $dailyDateCarbon = Carbon::parse($dailyDate);
-            $endOfWeek = $dailyDateCarbon->copy()->addDays(6);
-            $query->whereBetween('pt.production_date', [$dailyDateCarbon->toDateString(), $endOfWeek->toDateString()]);
+            $query = $query->whereBetween('llt.plan_date', [$dailyDate, $newDate->toDateString()]);
         } else {
-            $query->where('pt.production_date', $dailyDate);
+            $query->where('llt.plan_date', $dailyDate);
         }
+        return $query->get();
+    }
 
-        $ptIds = $query->pluck('pt_id')->toArray();
-
-        $dailyProductions = DB::table('daily_productions as dp')
-            ->select('dp.pt_daily_line_target_id as pt_id', 'dp.stl_id', 'o.order_code', 'po.po_no', 'po.po_qty', 'po.po_ex_fty', 'stl.stl_no', 'mmc.clr_name')
-            ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
-            ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
-            ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
-            ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
-            ->whereIn('dp.pt_daily_line_target_id', $ptIds)
-            ->get()
-            ->keyBy('pt_id');
-
-        return collect($query->get())->map(function ($row) use ($dailyProductions) {
-            $dpData = $dailyProductions[$row->pt_id] ?? null;
-            return (object)[
-                "qty" => $row->qty,
-                "hr_line_name" => $row->hr_line_name,
-                "stl_id" => $dpData->stl_id ?? null,
-                "order_code" => $dpData->order_code ?? null,
-                "po_no" => $dpData->po_no ?? null,
-                "po_qty" => $dpData->po_qty ?? null,
-                "po_ex_fty" => $dpData->po_ex_fty ?? null,
-                "stl_no" => $dpData->stl_no ?? null,
-                "clr_name" => $dpData->clr_name ?? null,
-            ];
-        });
+    public function attnProdDetails(Request $request){
+        $selectedMonth = $request->month;
+        $from_date = date('Y-m-01', strtotime($selectedMonth));
+        $to_date = date('Y-m-t', strtotime($selectedMonth));
+        if($request->opr_id == 5){
+            $query = DB::table('mbmcomm.export_child_po_info as a')
+                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'a.inv_qty as qty', 'mmc.clr_name', 'byr.b_shortname','oe.order_code','s.stl_no')
+                ->join('mr_purchase_order as po', 'a.mr_purchase_order_id', 'po.po_id')
+                ->join('mbmcomm.export_master as em', 'a.export_master_id', '=', 'em.id')
+                ->join('cm_file as cf', 'em.file_id', '=', 'cf.id')
+                ->join('hr_unit as hu', 'cf.hr_unit', '=', 'hu.hr_unit_id')
+                ->leftJoin('mr_buyer as byr', 'em.buyer_id', '=', 'byr.b_id')
+                ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+                ->leftJoin('mr_order_entry as oe', 'oe.order_id', 'a.mr_order_entry_order_id')
+                ->leftJoin('mr_style as s', 'oe.mr_style_stl_id', 's.stl_id')
+                ->whereBetween('em.ex_factory_date', [$from_date, $to_date])
+                ->where('hu.hr_unit_id', $request->unit);
+                if ($request->b_id != 0) {
+                    $query->where('em.buyer_id', $request->b_id);
+                }
+                // $out = $query->sum('inv_qty');
+                $out = [
+                    "sum" => $query->sum('inv_qty'),
+                    "get" => $query->get()
+                ];
+        } elseif ($request->opr_id == 0){
+                    $query = DB::table('mr_purchase_order as po')
+                        ->select( 'o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 'hu.hr_unit_id', 'hu.hr_unit_short_name','s.stl_no', 'mmc.clr_name')
+                        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                        ->join('hr_unit as hu', 'o.unit_id', '=', 'hu.hr_unit_id')
+                        ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+                        ->whereBetween('po.po_ex_fty',[$from_date,$to_date])
+                        ->where('hu.hr_unit_id',$request->unit);
+                        // ->sum('po.po_qty');
+                        $out = [
+                            "sum" => $query->sum('po.po_qty'),
+                            "get" => $query->get()
+                        ];
+        } else {
+            $query = DB::table('daily_productions as dp')
+                        ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
+                        ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+                        ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
+                        ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
+                        ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
+                        ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
+                        ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
+                        ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
+                        ->whereBetween('dp.prod_date', [$from_date, $to_date])
+                        ->where('dp.status', 'Out')
+                        ->where('dp.prod_unit_id', $request->unit)
+                        ->where('dp.mr_operation_type_id', $request->opr_id);
+                        if($request->b_id != 0){
+                            $query = $query->where('o.mr_buyer_b_id', $request->b_id);
+                        }
+                        // $out = $query->sum('prod_qty');
+                        // $out = $query->get();
+                        $out = [
+                            "sum" => $query->sum('prod_qty'),
+                            "get" => $query->get()
+                        ];
+        }
+        return response()->json($out);
     }
 
     public function monthlyTargetData(Request $request)
@@ -490,8 +573,8 @@ class DashboardController extends Controller
             $buyer->b_shortname = $b->b_shortname;
             $buyer->cutting = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',1)->sum('prod_qty');//1=Cutting
             $buyer->sewing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',2)->sum('prod_qty');//2=Sewing
-            $buyer->washing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',9)->sum('prod_qty');//3=Washing
-            $buyer->finishing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',3)->sum('prod_qty');//4=Finishing
+            $buyer->washing = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',9)->sum('prod_qty');//3=Washing
+            $buyer->finishing = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',3)->sum('prod_qty');//4=Finishing
             $buyer->shipment = isset($getPacking[$b->b_id]) ? $getPacking[$b->b_id] : 0;
             if($buyer->cutting > 0 ||
             $buyer->sewing > 0 ||
@@ -503,19 +586,6 @@ class DashboardController extends Controller
             }
             return null;
         })->filter()->values();
-        // $getProduction = collect($getProduction)->groupBy('b_id', true)
-        //     ->merge($getPacking)
-        //     ->map(function($b, $bk)use($getPacking, $buyer){
-        //         $p = (object)[];
-        //         $p->buyer_name = $buyer[$bk]->b_shortname;
-        //         $opr = $b->groupBy('opr_id', true)->map(function($q){
-        //             return $q->sum('prod_qty')??0;
-        //         });
-        //         $opr[4] = (isset($getPacking[$bk]) && $getPacking[$bk] > 0)?$getPacking[$bk]:0;
-        //         $p->sum = $opr->sum();
-        //         $p->opr = $opr;
-        //         return $p;
-        //     })->sortByDesc('sum')->values();
         
         return response()->json(["monthlyData" => $monthlyData, "monthlyProd" => $getProduction, "from_date" => $from_date, "to_date" => $to_date]); 
     }
@@ -608,13 +678,13 @@ class DashboardController extends Controller
             $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
             $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
             // get leave by associate_id
-            $leave = $this->attendanceRepository->getLeave($date)->toArray();   
+            $leave = $this->attendanceRepository->getLeave($date)->toArray();
             
             $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
             // dd($mbmData);
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
-            // absent 
+            // absent
             /*$absent = DB::table("hr_absent")
                 ->select('associate_id', DB::raw("CASE WHEN hr_unit IN (1,4,5) then 1 ELSE hr_unit END AS hr_unit"))
                 ->where('date', $date)

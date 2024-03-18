@@ -233,7 +233,7 @@ class BlSurrenderController extends Controller
 
     public function view(int $id)
     {
-            $data = DB::table('mbmcomm.export_master as a')
+            $data['export_master'] = DB::table('mbmcomm.export_master as a')
             ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
 
             ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
@@ -247,7 +247,7 @@ class BlSurrenderController extends Controller
             ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
             ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
             ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
-
+            ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
             ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -259,7 +259,6 @@ class BlSurrenderController extends Controller
             ->leftJoin('users as user','bl.created_by', '=', 'user.id')
             ->leftJoin('hr_as_basic_info as info','user.associate_id', '=', 'info.associate_id')
             ->leftJoin('hr_designation as des','info.as_designation_id', '=', 'des.hr_designation_id')
-
 
             ->select(
                 'a.id',
@@ -292,7 +291,7 @@ class BlSurrenderController extends Controller
                 'a.total_invoice_value',
                 'b.lc_contract_no', DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'), 'b.lc_contract_type',
                 'a.cif_cpt_master_id',
-                'c.hr_unit_id',
+                'c.hr_unit_id','j.port_name','a.port_of_loading',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_short_name',
@@ -300,7 +299,7 @@ class BlSurrenderController extends Controller
                 'c.hr_unit_telephone',
                 'e.ship_company_name',
                 // 'b.mr_buyer_b_id',
-                'h.cnt_name',
+                'h.cnt_name','bl.forwarded_id',
                 'ef.name as forwarded_name',
                 'ef.address as forwarded_address',
                 // 'b.lc_bank_branch_id as branch_id',
@@ -312,7 +311,7 @@ class BlSurrenderController extends Controller
                 'fi.file_no as file_no',
                 'ssm.shipping_mode_name',
                 'a.ship_mode',
-                'a.eta_destination_date',
+                'a.eta_destination_date','a.feeder_vessel','a.feeder_voyage_no',
                 'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),DB::raw('DATE_FORMAT(bl.date,"%d-%b-%y") as submission_date'),
                 DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = a.id) export_qty"),
                 'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date')
@@ -321,7 +320,7 @@ class BlSurrenderController extends Controller
             ->groupBy('a.invoice_no')
             ->get();
 
-
+            $data['containers'] = DB::table('mbmcomm.export_child_container')->whereIn('export_master_id',collect($data['export_master'])->pluck('id')->all())->pluck('container_no')->toArray();
 
          return response()->json($data);
     }

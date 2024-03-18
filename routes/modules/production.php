@@ -6,6 +6,8 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('/reports/builder', 'DashboardController@search');
         Route::get('/', 'DashboardController@index');
         Route::get('/modalSummary', 'DashboardController@modalSummary');
+        Route::get('/attnSummary', 'DashboardController@attnSummary');
+        Route::get('/attnProdDetails', 'DashboardController@attnProdDetails');
         Route::get('/weekly-target-data', 'DashboardController@weeklyTargetData');
         Route::get('/monthly-target-data', 'DashboardController@monthlyTargetData');
         Route::get('/group-status-report', 'DashboardController@report');
